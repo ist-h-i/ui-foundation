@@ -144,7 +144,7 @@ For a route that only needs a button or link, use the action entry to keep card 
 import { ActionControl, ActionLink } from '../.ui/generated/angular/action-control';
 ```
 
-When upgrading to a version that supports this public entry, run `sync`, remove any `generated-internal-import` exception for this import from the app's configuration, and then run `check`.
+When upgrading to a version that supports this public entry, remove any `generated-internal-import` exception for this import from the app's configuration, then run `sync` and `check`.
 
 Use `core` after installing and syncing a version that provides this entry point. For example, with the default output path:
 
