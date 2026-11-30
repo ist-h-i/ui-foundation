@@ -22,13 +22,16 @@ const { values: options } = parseArgs({ options: {
   workspace: { type: 'string' },
   layout: { type: 'boolean' },
   'form-messages': { type: 'boolean' },
+  'action-entry': { type: 'boolean' },
 } });
 assert.ok(['21', '22', 'both'].includes(options.angular), 'Choose --angular 21, 22 or both.');
 assert.ok(options.candidate || options.angular === '22', 'The recorded comparison uses Angular 22.');
 assert.ok(options.angular !== 'both' || !options['angular-node'], 'Choose one Angular version when specifying its Node runtime.');
-assert.ok(!(options.layout && options['form-messages']), 'Choose one additional probe suite.');
-assert.ok(!(options.layout || options['form-messages']) || options.candidate, 'Additional probe suites require --candidate');
 const formMessages = options['form-messages'];
+const actionEntry = options['action-entry'];
+const additionalSuites = [options.layout, formMessages, actionEntry].filter(Boolean).length;
+assert.ok(additionalSuites <= 1, 'Choose one additional probe suite.');
+assert.ok(!additionalSuites || options.candidate, 'Additional probe suites require --candidate');
 const angularNode = options['angular-node'] ? resolve(options['angular-node']) : process.execPath;
 const repository = fileURLToPath(new URL('../../../', import.meta.url));
 const patch = fileURLToPath(new URL('./prototype.patch', import.meta.url));
@@ -40,7 +43,7 @@ const generator = 'node_modules/@hiroshi.inoue/ui-foundation/dist/cli.js';
 
 const build = {
   builder: '@angular/build:application',
-  options: { browser: 'src/main.ts', index: 'src/index.html', tsConfig: 'tsconfig.app.json', outputPath: 'dist', ...((options.layout || formMessages) ? { styles: ['.ui/generated/tokens.css', '.ui/generated/angular/styles.css'] } : {}) },
+  options: { browser: 'src/main.ts', index: 'src/index.html', tsConfig: 'tsconfig.app.json', outputPath: 'dist', ...(additionalSuites ? { styles: ['.ui/generated/tokens.css', '.ui/generated/angular/styles.css'] } : {}) },
   configurations: {
     development: { optimization: false, sourceMap: true },
     production: { optimization: true, sourceMap: false, outputHashing: 'all', extractLicenses: false },
@@ -80,6 +83,8 @@ const splitShell = shell.replace("@Component({selector:'app-home',template:'<p i
 @Component({selector:'app-home',imports:[Icon],providers:[selected(shape)],template:'<p id="home">Home<ui-icon name="search" /></p>'})`);
 const searchPath = 'm21 21-4.34-4.34';
 const folderPathPrefix = 'M20 20a2 2 0 0 0 2-2V8a2 2';
+const actionMessageIds = ['uiFoundation.actionControl.busy', 'uiFoundation.actionLink.external'];
+const actionProbeModule = /\/\/ [^\n]*\.ui\/generated\/angular\/(action-control|card|form-field)\.ts(?:\r?\n|$)/g;
 const cases = {
   empty: { imports: '', provider: '' },
   direct: { imports: `import {Icon,provideUiIcons} from '${entry}icon';`, provider: 'provideUiIcons()' },
@@ -110,6 +115,17 @@ function switchLocale(mode: string) {
         + (runtime ? `<button type="button" (pointerdown)="$event.preventDefault()" (click)="switchLocale('custom')">Custom</button><button type="button" (pointerdown)="$event.preventDefault()" (click)="switchLocale('blank')">Blank</button><button type="button" (pointerdown)="$event.preventDefault()" (click)="switchLocale('id')">ID</button>` : ''),
     }];
   }))),
+  ...Object.fromEntries([['action-core', 'core'], ['action-control', 'action-control']].map(([label, publicEntry]) => [label, {
+    imports: `import {ActionControl,ActionLink,type ActionSize,type ActionTone} from '${entry}${publicEntry}';`
+      + `import {selected} from '${entry}icons';import {shape} from '${entry}icons/search';`,
+    components: 'ActionControl,ActionLink',
+    provider: 'selected(shape)',
+    setup: 'const resetCount = signal(0);',
+    members: "readonly resetCount = resetCount; readonly size: ActionSize = 'small'; readonly tone: ActionTone = 'normal';",
+    content: '<button uiAction icon="search" [size]="size" [tone]="tone" (click)="resetCount.set(resetCount() + 1)">Clear filters</button>'
+      + '<button uiAction type="button" busy>Apply filters</button>'
+      + '<a uiAction href="/probe#result" target="_self" external>Filter help</a><output>{{resetCount()}}</output>',
+  }])),
   layout: {
     imports: `import {Stack,type LayoutSpace} from '${entry}layout';import {Disclosure} from '${entry}disclosure';`,
     components: 'Stack,Disclosure', provider: '',
@@ -202,6 +218,18 @@ async function measurePage(browser, url, label) {
     await page.locator('#result').waitFor({ state: 'attached' });
     if (label === 'split') {
       await page.locator(`#result svg path[d^="${folderPathPrefix}"]`).waitFor({ state: 'attached' });
+    } else if (label.startsWith('action-')) {
+      const clear = page.getByRole('button', { name: 'Clear filters' });
+      await clear.locator(`svg path[d="${searchPath}"]`).waitFor({ state: 'attached' });
+      await clear.press('Enter');
+      await page.waitForFunction(() => document.querySelector('output')?.textContent === '1');
+      const pending = page.getByRole('button', { name: 'Apply filters 処理中' });
+      assert.ok(await pending.isDisabled());
+      assert.equal(await pending.getAttribute('aria-busy'), 'true');
+      const help = page.getByRole('link', { name: 'Filter help 外部リンク' });
+      assert.equal(await help.getAttribute('href'), '/probe#result');
+      await help.press('Enter');
+      await page.waitForURL('**/probe#result');
     } else if (label.startsWith('form-')) {
       const requirements = page.locator('#result .ui-form-field-requirement');
       assert.deepEqual(await requirements.allTextContents(), ['必須', '任意']);
@@ -245,17 +273,29 @@ async function measurePage(browser, url, label) {
     assert.deepEqual(errors, []);
     const result = { initial: { total: 0, max: 0 }, route: { total: 0, max: 0 } };
     const folderSeen = new Set();
+    const messageIds = new Set();
+    const actionModules = new Set();
     for (const response of responses) {
       assert.ok(response.ok(), 'Failed JS response ' + response.url());
       const body = await response.body();
       const size = body.length;
       const responsePhase = phases.get(response.request());
       if (label === 'split' && body.includes(folderPathPrefix)) folderSeen.add(responsePhase);
+      if (label.startsWith('action-')) {
+        const code = body.toString();
+        for (const id of code.match(/uiFoundation\.[a-z]\w*\.[a-z]\w*/g) ?? []) messageIds.add(id);
+        for (const match of code.matchAll(actionProbeModule)) actionModules.add(match[1]);
+      }
       const bucket = result[responsePhase];
       bucket.total += size;
       bucket.max = Math.max(bucket.max, size);
     }
     if (label === 'split') assert.deepEqual([...folderSeen], ['route'], 'The lazy icon shape must be sent only after navigation.');
+    if (label.startsWith('action-')) {
+      result.actionMessageIds = actionMessageIds.filter(id => messageIds.has(id));
+      result.unrelatedMessageCount = messageIds.size - result.actionMessageIds.length;
+      result.actionProbeModules = [...actionModules].sort();
+    }
     return result;
   } finally {
     await context.close();
@@ -359,7 +399,9 @@ async function measureProduction(app, label, major, candidate, browser) {
   }
   const bytes = files => [...files].reduce((total, key) => total + outputs[key].bytes, 0);
   const production = { initial: bytes(initial), route: bytes(route) };
-  if (label === 'layout' || label.startsWith('form-')) production.browser = await inspectProduction(browser, join(app, out, 'browser'), label);
+  if (label === 'layout' || label.startsWith('form-') || label.startsWith('action-')) {
+    production.browser = await inspectProduction(browser, join(app, out, 'browser'), label);
+  }
   return production;
 }
 
@@ -383,7 +425,8 @@ const candidate = options.candidate ? await prepareCandidate({
   repository, root: workspace, execute: (file, args, cwd) => runProcess(file, args, { cwd }),
 }) : undefined;
 const majors = options.angular === 'both' ? ['21', '22'] : [options.angular];
-const variants = formMessages ? { candidate: ['form-core', 'form-forms', 'form-core-locale'] } : options.layout ? { candidate: ['layout'] } : candidate ? { candidate: ['empty', 'selected', 'defaults', 'split', 'basics'] }
+const variants = actionEntry ? { candidate: ['action-core', 'action-control'] }
+  : formMessages ? { candidate: ['form-core', 'form-forms', 'form-core-locale'] } : options.layout ? { candidate: ['layout'] } : candidate ? { candidate: ['empty', 'selected', 'defaults', 'split', 'basics'] }
   : { published: ['empty', 'direct', 'core'], prototype: ['core', 'selected', 'defaults'] };
 const browser = await chromium.launch({ channel: 'chromium' });
 try {
@@ -428,7 +471,25 @@ try {
         await writeFile(join(app, label + '.json'), JSON.stringify(record, null, 2) + '\n');
         console.log('Measured', JSON.stringify(record));
       }
-      if (candidate && !options.layout && !formMessages) enforceBudgets(records);
+      if (actionEntry) {
+        const core = records['action-core'].development;
+        const narrow = records['action-control'].development;
+        assert.ok(narrow.initial.total + narrow.route.total <= core.initial.total + core.route.total);
+        assert.deepEqual(narrow.actionProbeModules, ['action-control'], 'only the action module is needed in development');
+        for (const result of [narrow, records['action-control'].production.browser]) {
+          assert.deepEqual(result.actionMessageIds, actionMessageIds);
+          assert.equal(result.unrelatedMessageCount, 0, 'an action-only route must deliver only its own message IDs');
+        }
+        // Check the app's action imports separately from the RouterOutlet used
+        // to measure the lazy route in the browser.
+        await writeFile(join(app, 'src/main.ts'), "import {bootstrapApplication} from '@angular/platform-browser';\nimport {Probe} from './probe';\nbootstrapApplication(Probe);\n");
+        await writeFile(join(app, 'src/probe.ts'), probe(cases['action-control']).replace("selector:'app-probe'", "selector:'app-root'"));
+        const report = JSON.parse(execFileSync(process.execPath, [generator, 'check', '--require-source-checks', '--format', 'json'],
+          { cwd: app, env: environment, encoding: 'utf8' }));
+        assert.ok(report.valid && report.source.checked > 0);
+        assert.deepEqual(report.source.diagnostics.filter(diagnostic => diagnostic.rule === 'generated-internal-import'), []);
+      }
+      if (candidate && !additionalSuites) enforceBudgets(records);
     }
   }
   if (candidate) await assertFrozenCandidate(candidate);

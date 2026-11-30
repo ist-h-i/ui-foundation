@@ -236,6 +236,7 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 
 | 公開入口 | 用途 |
 | --- | --- |
+| `angular/action-control.ts` | ボタンの `ActionControl`、リンクの `ActionLink` とその型を個別に読み込む。この入口をサポートする版で使えます。 |
 | `angular/core.ts` | 操作部品、Card、ネイティブ入力欄と、対応するアイコン・翻訳 API を使う。 |
 | `angular/forms.ts` | テキスト入力、複数行入力、ラベル付きのネイティブ入力欄を使う。 |
 | `angular/layout.ts` | `Stack` などの配置部品とレイアウト用の型を使う。 |
@@ -243,7 +244,13 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 | `angular/step-navigation.ts` | 導入した版にこの入口がある場合、個別に読み込んで手続きの進行状況を表示できる。 |
 | `angular/index.ts` | ほかの部品を使う場合や、全件の Angular API が必要な場合に使う。 |
 
-`layout` と `disclosure` は `@angular/core` と共通の生成トークン・部品用 CSS を使います。この2つの入口だけを利用するアプリでは、CDK や専門部品向けの依存は不要です。
+`action-control`、`layout`、`disclosure` が実行時に参照する Angular パッケージは `@angular/core` です。共通の生成トークンと部品用 CSS を読み込んでください。
+
+ボタンやリンクだけを使う画面では、生成先が既定の `.ui/generated/` の場合は次のように指定できます。この入口からは、遅延ルートの開発ビルドでも操作部品に必要な翻訳だけを読み込みます。アイコンを使う場合は [必要なアイコンを登録](#アイコンの登録) してください。
+
+```ts
+import { ActionControl, ActionLink } from '../.ui/generated/angular/action-control';
+```
 
 `core` を提供する版を導入して同期すると、生成先が既定の `.ui/generated/` の場合は次のように指定できます。
 

@@ -39,3 +39,14 @@ test('packed native fields preserve translations and keep unrelated messages out
     ], { cwd: repository, signal: t.signal, timeout: 600_000 });
     for (const line of result.split('\n').filter(line => line.startsWith('Measured '))) t.diagnostic(line);
   });
+
+test('the packed action entry keeps unrelated translations out of an action-only lazy route',
+  { timeout: 610_000 }, async t => {
+    const workspace = await mkdtemp(join(tmpdir(), 'ui-action-entry-'));
+    t.after(() => rm(workspace, { recursive: true, force: true }));
+    const result = await run(process.execPath, [
+      'docs/verification/generated-icon-loading-56/reproduce.mjs',
+      '--candidate', '--action-entry', '--angular', 'both', '--workspace', workspace,
+    ], { cwd: repository, signal: t.signal, timeout: 600_000 });
+    for (const line of result.split('\n').filter(line => line.startsWith('Measured '))) t.diagnostic(line);
+  });
