@@ -252,6 +252,8 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 import { ActionControl, ActionLink } from '../.ui/generated/angular/action-control';
 ```
 
+この公開入口に対応した版へ更新するときは、`sync` の後、この import 用の `generated-internal-import` 例外があれば設定から削除し、`check` を実行してください。
+
 `core` を提供する版を導入して同期すると、生成先が既定の `.ui/generated/` の場合は次のように指定できます。
 
 ```ts
