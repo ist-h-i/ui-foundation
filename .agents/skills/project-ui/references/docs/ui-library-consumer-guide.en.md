@@ -128,6 +128,7 @@ Choose the generated public entry point for your app.
 
 | Entry point | When to use it |
 | --- | --- |
+| `angular/action-control.ts` | Load `ActionControl`, `ActionLink`, and their types individually when the installed version supports this entry point. |
 | `angular/core.ts` | Only actions, cards, native form fields, and their icons and locale APIs. |
 | `angular/forms.ts` | Text inputs, text areas, and labeled native form fields. |
 | `angular/layout.ts` | Layout components such as `Stack` and their layout types. |
@@ -135,7 +136,15 @@ Choose the generated public entry point for your app.
 | `angular/step-navigation.ts` | Controlled procedure progress through an individual entry when the installed version generates it. |
 | `angular/index.ts` | Any other components or the complete Angular API. |
 
-`layout` and `disclosure` use `@angular/core` and the shared generated tokens and component styles. Apps using only these entries do not need CDK or specialist dependencies.
+`action-control`, `layout`, and `disclosure` use `@angular/core` at runtime. Load the shared generated tokens and component styles.
+
+For a route that only needs a button or link, use the action entry to keep card and form translations out of its development JavaScript. The import below uses the default output path. If you use an icon, [register its shape](#register-icons).
+
+```ts
+import { ActionControl, ActionLink } from '../.ui/generated/angular/action-control';
+```
+
+When upgrading to a version that supports this public entry, remove any `generated-internal-import` exception for this import from the app's configuration, then run `sync` and `check`.
 
 Use `core` after installing and syncing a version that provides this entry point. For example, with the default output path:
 
