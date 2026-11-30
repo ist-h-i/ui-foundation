@@ -733,7 +733,8 @@ test('copied CLI follows child-host inheritance from global and None consumers w
 
 test('standalone and full CLI share workspace, baseline and required-check results', async t => {
   const source = `import { ActionControl } from '../foundation/angular/action-control';
-export const action = ActionControl;`;
+import { actionControlMessages } from '../foundation/angular/action-control-messages';
+export { ActionControl, actionControlMessages };`;
   const { root, config, run } = await consumer(t, source);
   await writeFile(resolve(root, 'angular.json'), JSON.stringify({
     projects: { app: { sourceRoot: 'app' }, admin: { sourceRoot: 'projects/admin/src' } },
@@ -744,7 +745,8 @@ export const action = ActionControl;`;
   const baseline = await checkProject({ root });
   assert.equal(baseline.valid, false);
   assert.ok(baseline.source.diagnostics.some(item => item.rule === 'uncovered-project'));
-  assert.ok(baseline.source.diagnostics.some(item => item.rule === 'generated-internal-import'));
+  const internalImports = baseline.source.diagnostics.filter(item => item.rule === 'generated-internal-import');
+  assert.deepEqual(internalImports.map(item => item.source), ["'../foundation/angular/action-control-messages'"]);
   await writeFile(resolve(root, 'baseline.json'), JSON.stringify(baseline));
 
   const cli = (...args: string[]) => spawnSync(process.execPath, [
