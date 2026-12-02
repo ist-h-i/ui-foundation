@@ -47,13 +47,13 @@
       "sha256": "f4adcdf2d8b41dbaacfb7f277e91e65f1e1bd52d04885dc30780313688e4bfe4"
     },
     ".agents/skills/project-ui/references/docs/ui-components.en.md": {
-      "sha256": "9eaa0849592954b1a2c34fc32354ef76f87f7e256909087386de649e3af88d10"
+      "sha256": "fc2a9e32b49de06c57ba5ee42984987a9d76a572a6a9b466463d14283fa707d7"
     },
     ".agents/skills/project-ui/references/docs/ui-components.md": {
-      "sha256": "37f9d507a72f551b11ff3e16b8ebf0926cb09749ea9fcea4212ff6572c2342cf"
+      "sha256": "fd8d5455532bf18a2f6cac1f0f56f08736d818655ec3de1e7d208b731951fe68"
     },
     ".agents/skills/project-ui/references/docs/ui-library-api.json": {
-      "sha256": "c894d61402eaa60d3c5b97d1a1de3f98b6648d33b7c5a3e6f480766bd5d1fa4c"
+      "sha256": "edb09489fd002f387cd0ec39b051a7c19f3b52173493544ae448eac523b8304b"
     },
     ".agents/skills/project-ui/references/docs/ui-library-consumer-guide.en.md": {
       "sha256": "475b1732986629ccbba64e6105c53801a1def8a444135d70c374f96e008751da"
@@ -146,7 +146,7 @@
       "sha256": "7a97b65a203f843a5c4007659f06daacbc943a9614c62b04b4aac5a3392f0e2b"
     },
     ".ui/generated/angular/action-control.ts": {
-      "sha256": "e2ad5f3ddb359863e2bccfeb8f0ab7f67d1ca52e4453b7a1db6f779b21e27f4e"
+      "sha256": "44f328fd6f4793959ac1335468047f71c1593eea2a29f3904e296fd4d3256b45"
     },
     ".ui/generated/angular/action-feedback.ts": {
       "sha256": "ea4ca30bc85704218f2fdeba50279809894195d8e9c0b78005f990481ad67721"

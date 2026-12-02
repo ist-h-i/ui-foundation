@@ -26,9 +26,9 @@ Sample guided uses blue actions, initial18px body, broad spacing and12px control
 
 Native `<button uiAction>`/`<a uiAction href="…">`; variant:primary|secondary|danger defaults secondary; busy/disabled are booleans. Button type defaults button and preserves explicit submit/reset. Busy suppresses repeated actions, exposes aria-busy and visible pending text, and retains projected labels. ActionLink suppresses actual navigation and consumer click/auxclick while disabled/busy, removes itself from tab order, and becomes operable at default tabindex0 when href returns. The app owns busy/disabled. RouterLink/custom keyboard composition is unverified.
 
-Set `retainFocusWhileBusy` on a retry button to keep it in the tab order with the same accessible name while `busy` is true. The button displays the translated pending text, exposes `aria-busy` and `aria-disabled`, and suppresses activation. An explicit `disabled` still disables the native button. If the app removes the button after success, move focus only if the button still had focus.
+Set `retainFocusWhileBusy` on a retry button to keep it in the tab order with the same accessible name while `busy` is true. The button displays the translated pending text, exposes `aria-busy` and `aria-disabled`, and suppresses activation. Let the component manage `aria-disabled` in this mode. Bind `disabled` for a separate restriction that requires native disabling. If the app removes the button after success, move focus only if the button still had focus.
 
-Renderer2 capture listeners suppress before consumer handlers; DestroyRef removes them. DOM access is limited to this interaction guard. Server rendering/hydration are unverified.
+Renderer2 capture listeners suppress before consumer handlers; DestroyRef removes them. The focus-retaining mode also manages the pending button’s ARIA attribute. Server rendering/hydration are unverified.
 
 Labels project into .ui-action-label. Long/unbroken names wrap without shrinking pending text. Retain full names/status inside the control at narrow widths/large text rather than truncating.
 

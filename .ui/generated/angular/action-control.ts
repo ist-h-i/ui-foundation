@@ -98,6 +98,7 @@ export class ActionControl {
       const previous = button.getAttribute('aria-disabled');
       renderer.setAttribute(button, 'aria-disabled', 'true');
       onCleanup(() => {
+        if (button.getAttribute('aria-disabled') !== 'true') return;
         if (previous === null) renderer.removeAttribute(button, 'aria-disabled');
         else renderer.setAttribute(button, 'aria-disabled', previous);
       });

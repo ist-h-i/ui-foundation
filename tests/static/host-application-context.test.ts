@@ -238,9 +238,7 @@ test('the project label-cap exception retains the audited fixed ratio and produc
   assert.equal(sha256(historical), prior.prior_audit_sha256, 'historical label-cap audit changed');
   assert.equal(sha256(priorBytes), review.prior_audit_sha256, 'prior label-cap re-audit changed');
   assert.equal(sha256(formAppearanceBytes), merged.prior_audit_sha256, 'standalone label-cap audit changed');
-  const styles = 'templates/angular/styles.css';
-  assert.equal(merged.dependency.prior_sha256, review.dependencies[styles].current_sha256);
-  assert.ok(merged.dependency.judgment.trim());
+  assert.deepEqual(Object.keys(merged.dependencies).sort(), ['templates/angular/form-field.ts', 'templates/angular/styles.css']);
   const files = Object.keys(audit.producer_sha256);
   assert.deepEqual(Object.keys(review.dependencies).sort(), [...files].sort());
   const root = await mkdtemp(resolve(tmpdir(), 'ui-project-label-cap-'));
@@ -251,7 +249,12 @@ test('the project label-cap exception retains the audited fixed ratio and produc
     assert.equal(dependency.prior_sha256, prior.dependencies[file].current_sha256, file);
     assert.ok(dependency.judgment.trim(), file);
     const bytes = await readFile(new URL('../../' + file, import.meta.url));
-    assert.equal(sha256(bytes), file === styles ? merged.dependency.current_sha256 : dependency.current_sha256, `${file}: re-audit the structural label cap before refreshing the proof`);
+    const updated = merged.dependencies[file];
+    if (updated) {
+      assert.equal(updated.prior_sha256, dependency.current_sha256, file);
+      assert.ok(updated.judgment.trim(), file);
+    }
+    assert.equal(sha256(bytes), (updated ?? dependency).current_sha256, `${file}: re-audit the structural label cap before refreshing the proof`);
     const target = resolve(root,file);
     await mkdir(resolve(target,'..'), {recursive:true});
     await writeFile(target,bytes);

@@ -26,9 +26,9 @@ guidedは青の主操作、初期本文18px、広い余白、12pxの操作角丸
 
 `<button uiAction>`（ActionControl）と `<a uiAction href="…">`（ActionLink）。`variant: 'primary' | 'secondary' | 'danger'`（既定secondary）、`busy: boolean`、`disabled: boolean`。buttonのtype既定値はbuttonで、明示したsubmit/resetを保つ。busyの間は再操作を抑止し、aria-busyと見える処理中表示を持つ。投影されたラベルは残す。ActionLinkはhrefを受け取り、無効・処理中の間は実際の遷移と利用者のclick/auxclick処理を抑止し、タブ順から外す。hrefを復元すると既定tabindex=0で再び操作できる。busy/disabledの所有権は部品に接続するアプリ側。RouterLinkや独自キーボードハンドラーとの合成は未検証。
 
-再試行ボタンに `retainFocusWhileBusy` を指定すると、処理中も Tab で移動でき、ボタンのアクセシブル名を保ちます。処理中の文言を表示し、`aria-busy` と `aria-disabled` を設定して再操作を抑止します。`disabled` を明示するとネイティブのボタンが無効になります。成功後にボタンを取り除くアプリは、その時点までボタンにフォーカスが残っていた場合に移動先を指定してください。
+再試行ボタンに `retainFocusWhileBusy` を指定すると、処理中も Tab で移動でき、ボタンのアクセシブル名を保ちます。処理中の文言を表示し、`aria-busy` と `aria-disabled` を設定して再操作を抑止します。この指定を使う場合は `aria-disabled` の更新を部品に任せてください。別の条件でボタンを無効にするには `disabled` を指定します。成功後にボタンを取り除くアプリは、その時点までボタンにフォーカスが残っていた場合に移動先を指定してください。
 
-consumerのイベント処理より前に抑止するため、ActionControl/ActionLinkはRenderer2のcapture listenerを持ち、DestroyRefで解除する。DOMへのアクセスはこの操作ガードに限定する。サーバーレンダリング／hydrationは検証対象外。
+consumerのイベント処理より前に抑止するため、ActionControl/ActionLinkはRenderer2のcapture listenerを持ち、DestroyRefで解除する。フォーカス保持を指定した場合は、処理中のボタンの ARIA 属性も部品が管理する。サーバーレンダリング／hydrationは検証対象外。
 
 ラベルは部品内の `.ui-action-label` に投影する。長い操作名や区切りのない文字列は折り返し、処理中表示は縮めない。ラベルを省略・切り詰めず、狭い画面や文字拡大時にも操作名と処理中表示を枠内に収める。
 
