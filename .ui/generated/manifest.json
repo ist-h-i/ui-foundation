@@ -29,16 +29,16 @@
       "sha256": "82abad736f139a3ea8e34670cfb99465b7b14f096a68cb64e62f614a15759184"
     },
     ".agents/skills/project-ui/references/docs/npm-beta-readiness.en.md": {
-      "sha256": "86c5f275730043aadc17492735589328f9e8f5a4458551d5a1e484e2b482b2cd"
+      "sha256": "9c68998fb353805e0276ef8ef22ede6b2d7124a01ea110320119c8b80a8c892d"
     },
     ".agents/skills/project-ui/references/docs/npm-beta-readiness.ja.md": {
-      "sha256": "43a14ae1dd54bd707980e024c4b75734ee82700362d448029de94baa9da77d69"
+      "sha256": "48e5f5c02edfda3da4ba39aed429b959ac97f4c0ffb7f10855fb710abd463630"
     },
     ".agents/skills/project-ui/references/docs/npm-beta-release-notes.en.md": {
-      "sha256": "7ae4d5938ea7ae7277fb1ac60fe9b3078999ee404debe1f064440a33e2325145"
+      "sha256": "9828e34ebe7a37103bf5f7ffcf89524147628ca0c5394574ab52cf30fa5217a7"
     },
     ".agents/skills/project-ui/references/docs/npm-beta-release-notes.ja.md": {
-      "sha256": "31b657f9c03fe17088bcfd625789ec9cd24b297c9e0a69a4c0b6c26a0276d7d7"
+      "sha256": "d9449a423292dbdbbfc356ce03222135dd710291da9aadb260f79cf76da45903"
     },
     ".agents/skills/project-ui/references/docs/static-checks.en.md": {
       "sha256": "049897cbc8cf15cf76cc9a45e5d077bd46b4f635f6dc6e82e304f74ec68bf371"
@@ -56,10 +56,10 @@
       "sha256": "edb09489fd002f387cd0ec39b051a7c19f3b52173493544ae448eac523b8304b"
     },
     ".agents/skills/project-ui/references/docs/ui-library-consumer-guide.en.md": {
-      "sha256": "475b1732986629ccbba64e6105c53801a1def8a444135d70c374f96e008751da"
+      "sha256": "b99019b79d4e1b361098a6f7b9a5db452589001015865c623183e0860add5a77"
     },
     ".agents/skills/project-ui/references/docs/ui-library-consumer-guide.ja.md": {
-      "sha256": "8de41fa76b18a803ed4e12c45f801f84ecde77b2dbd63f0927dda7589954b6ce"
+      "sha256": "706a54550ab3f79d5750cccf8d3c18d8570b2eb4c1686019e64c072e9984399d"
     },
     ".agents/skills/project-ui/references/docs/ui-library-media-expansion-spec.en.md": {
       "sha256": "e8523016d5c2a1da0b101b4d5ed267641ebef1284d982bfdc705f8a113a8d6ce"
@@ -1052,6 +1052,6 @@
       "sha256": "8a37eec5a3c72f402f170a31547a367d5d3f8d252538dbc72dfe44d9a088f5cd"
     }
   },
-  "tool_version": "0.2.0",
+  "tool_version": "0.3.0",
   "version": 1
 }
