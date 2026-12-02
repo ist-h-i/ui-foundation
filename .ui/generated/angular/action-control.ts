@@ -6,6 +6,7 @@ import {
   Component,
   computed,
   DestroyRef,
+  effect,
   ElementRef,
   inject,
   input,
@@ -52,13 +53,13 @@ function guardActivation(isBlocked: () => boolean): void {
     <span class="ui-action-icon" aria-hidden="true" [style.order]="iconPosition()==='end'?2:0"><ng-content select="[uiActionIcon]" />@if(icon()){<ui-icon [name]="icon()!" />}</span>
     <span class="ui-action-label" style="order:1"><ng-content /></span>
     @if (busy()) {
-      <span class="ui-action-busy">{{messageText({id: 'uiFoundation.actionControl.busy'})}}</span>
+      <span class="ui-action-busy" [attr.aria-hidden]="retainFocusWhileBusy() ? 'true' : null">{{messageText({id: 'uiFoundation.actionControl.busy'})}}</span>
     }
   `,
   host: {
     class: 'ui-action',
     '[attr.type]': 'type()',
-    '[disabled]': 'blocked()',
+    '[disabled]': 'disabled() || (busy() && !retainFocusWhileBusy())',
     '[attr.aria-busy]': 'busy() ? "true" : null',
     '[attr.data-variant]': 'variant()',
     '[attr.data-emphasis]': 'usesAppearance() ? appearance().emphasis : null',
@@ -82,12 +83,25 @@ export class ActionControl {
   readonly icon = input<string | null>(null);
   readonly iconPosition = input<'start' | 'end'>('start');
   readonly busy = input(false, { transform: booleanAttribute });
+  readonly retainFocusWhileBusy = input(false, { transform: booleanAttribute });
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly type = input<'button' | 'submit' | 'reset'>('button');
   protected readonly blocked = computed(() => this.busy() || this.disabled());
 
   constructor() {
     guardActivation(this.blocked);
+    const button = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
+    const renderer = inject(Renderer2);
+    effect(onCleanup => {
+      if (!this.retainFocusWhileBusy() || !this.busy() || this.disabled()) return;
+      // Consumers can supply aria-disabled themselves when this component is idle.
+      const previous = button.getAttribute('aria-disabled');
+      renderer.setAttribute(button, 'aria-disabled', 'true');
+      onCleanup(() => {
+        if (previous === null) renderer.removeAttribute(button, 'aria-disabled');
+        else renderer.setAttribute(button, 'aria-disabled', previous);
+      });
+    });
   }
 }
 

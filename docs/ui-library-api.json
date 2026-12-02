@@ -60,7 +60,7 @@
     },
     {
       "path": "templates/angular/action-control.ts",
-      "sha256": "c0b0c0981c58ba2cdadb5f7dc185b055cf3a9eddf4b5618a4624434a642dd6e4",
+      "sha256": "e2ad5f3ddb359863e2bccfeb8f0ab7f67d1ca52e4453b7a1db6f779b21e27f4e",
       "declarations": [
         {
           "names": [
@@ -130,6 +130,12 @@
               "name": "busy",
               "kind": "input",
               "declaration": "readonly busy = input(false, { transform: booleanAttribute });",
+              "initializer": "input(false, { transform: booleanAttribute })"
+            },
+            {
+              "name": "retainFocusWhileBusy",
+              "kind": "input",
+              "declaration": "readonly retainFocusWhileBusy = input(false, { transform: booleanAttribute });",
               "initializer": "input(false, { transform: booleanAttribute })"
             },
             {
@@ -8940,7 +8946,7 @@
     },
     {
       "path": "templates/angular/form-field.ts",
-      "sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+      "sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
       "declarations": [
         {
           "kind": "export",

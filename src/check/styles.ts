@@ -12,7 +12,8 @@ const supportedMath = /^(calc|min|max|clamp)$/;
 const resets = new Set(['inherit', 'initial', 'unset', 'revert', 'revert-layer']);
 const borderStyles = ['none', 'hidden', 'solid', 'dashed', 'dotted', 'double', 'groove', 'ridge', 'inset', 'outset'];
 const colorKeywords = ['transparent', 'currentcolor'];
-const lengthKeywords = ['auto', 'none', 'min-content', 'max-content', 'fit-content', 'stretch', 'contain'];
+const intrinsicSizeKeywords = ['min-content', 'max-content', 'fit-content'];
+const lengthKeywords = ['auto', 'none', ...intrinsicSizeKeywords, 'stretch', 'contain'];
 const colorSpec: RuleSpec = { categories: ['color'], keywords: colorKeywords };
 
 /** Only token-controlled properties are inspected. Layout/name/behavior keywords remain CSS. */
@@ -41,7 +42,7 @@ function specFor(property: string): RuleSpec | undefined {
   if (/^(?:top|right|bottom|left|inset(?:-(?:block|inline)(?:-(?:start|end))?)?)$/.test(p)) return { categories: ['size', 'space', 'border'], keywords: ['auto'] };
   if (/^((?:background|mask)-(?:size|position|position-x|position-y)|object-position|transform-origin|perspective-origin)$/.test(p)) return { categories: ['size', 'space'], keywords: ['auto', 'cover', 'contain', 'center', 'left', 'right', 'top', 'bottom'] };
   if (/^(grid-template-(?:columns|rows)|grid-auto-(?:columns|rows))$/.test(p)) return { categories: ['size', 'space'], keywords: [...lengthKeywords, 'subgrid', 'masonry'] };
-  if (p === 'flex') return { categories: ['size', 'space', 'border'], keywords: ['auto', 'none', 'content'] };
+  if (p === 'flex') return { categories: ['size', 'space', 'border'], keywords: ['auto', 'none', 'content', ...intrinsicSizeKeywords] };
   if (/^(stroke-dasharray|stroke-dashoffset)$/.test(p)) return { categories: ['border', 'size'], keywords: ['none'] };
   if (p === 'columns' || p === 'column-width' || p === 'tab-size' || p === 'vertical-align') return { categories: ['size', 'space'], keywords: ['auto', 'baseline', 'sub', 'super', 'text-top', 'text-bottom', 'middle', 'top', 'bottom'] };
   if (p === 'zoom') return { categories: ['size'], keywords: ['normal'], identity: true };
