@@ -35,10 +35,10 @@
       "sha256": "48e5f5c02edfda3da4ba39aed429b959ac97f4c0ffb7f10855fb710abd463630"
     },
     ".agents/skills/project-ui/references/docs/npm-beta-release-notes.en.md": {
-      "sha256": "2bafaf89cef8be303c73b66ca1ecd433b5b5eaf490e1f13555ce4939ccded0e9"
+      "sha256": "3cc4085f2ceb2ba826c095f8ac78b83ba20ceeff507fa562c4a6c95362cb46a2"
     },
     ".agents/skills/project-ui/references/docs/npm-beta-release-notes.ja.md": {
-      "sha256": "2fba01866d719e742aec9b4a9a35b4dbf310b8346dd829c2350f3631a5b8cabc"
+      "sha256": "964ad0fe11b4d889d3e7bd602c0245f818151e3f2b6ce9fbff217ad442a83603"
     },
     ".agents/skills/project-ui/references/docs/static-checks.en.md": {
       "sha256": "049897cbc8cf15cf76cc9a45e5d077bd46b4f635f6dc6e82e304f74ec68bf371"
