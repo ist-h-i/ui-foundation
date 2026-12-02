@@ -3179,7 +3179,7 @@
     },
     {
       "path": "templates/angular/command-palette.ts",
-      "sha256": "917f2f077936d8031ad4dbfd078129fef82486274edc9fd76d25a693dbd6d84f",
+      "sha256": "8cd56180efaf238a8fac5b731a6eff4a0cf80019d7847aaec71523a214ddbaae",
       "declarations": [
         {
           "name": "CommandPalette",

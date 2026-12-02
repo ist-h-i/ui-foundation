@@ -141,8 +141,25 @@ for(const matrix of cases){test.describe(`runtime-layout ${matrix.name}`,()=>{
   for(const columns of [1,4])for(const profile of ['guided','dense']){await update(page,id,{columns});await host(page,id).evaluate((el,p)=>el.setAttribute('data-ui-profile',p),profile);const g=await dl.evaluate(el=>{const s=getComputedStyle(el),r=el.getBoundingClientRect();return {raw:(el as HTMLElement).style.getPropertyValue('--ui-description-columns'),priority:(el as HTMLElement).style.getPropertyPriority('grid-template-columns'),tracks:s.gridTemplateColumns.split(' ').map(Number.parseFloat),width:r.width,gap:parseFloat(s.columnGap)};});expect(g.raw).toBe(String(columns));expect(g.priority).toBe('important');expect(g.tracks).toHaveLength(2);for(const track of g.tracks)expect(Math.abs(track-(g.width-g.gap)/2)).toBeLessThanOrEqual(1);await expect(editor).toHaveValue('外部上書きの後も保持');await expect(editor).toBeFocused();}
   await dl.evaluate(el=>(el as HTMLElement).style.removeProperty('grid-template-columns'));const normal=await dl.evaluate(el=>({small:matchMedia('(max-width:40rem)').matches,tracks:getComputedStyle(el).gridTemplateColumns.split(' ').length}));expect(normal.tracks).toBe(normal.small?1:4);await tabFromAnchor(page,editor);await destroy(page,id);
  });
- test('typography native headings and strong semantics survive profile changes',async({page})=>{
-  await page.goto('/catalog/display');const heading=page.getByRole('heading',{name:'意味と見出し',level:2,exact:true}),strong=page.locator('strong.ui-typography').filter({hasText:'nativeの強い意味'});for(const profile of ['guided','dense']){await page.getByLabel('プロファイル',{exact:true}).selectOption(profile);await expect(heading).toBeVisible();expect(await heading.evaluate(el=>el.tagName)).toBe('H2');expect(parseFloat(await heading.evaluate(el=>getComputedStyle(el).fontSize))).toBeCloseTo(await tokenPx(heading,'--ui-text-heading'),1);expect(await strong.evaluate(el=>el.tagName)).toBe('STRONG');await expect(strong).toHaveCSS('font-weight','600');expect(parseFloat(await strong.evaluate(el=>getComputedStyle(el).fontSize))).toBeCloseTo(await tokenPx(strong,'--ui-text-small'),1);await expect(strong).toHaveText('nativeの強い意味');}
+ test('typography native headings and strong semantics survive profile changes', async ({page}) => {
+  await page.goto('/catalog/display');
+  await page.evaluate(font => { document.documentElement.style.fontSize = `${font}%`; }, matrix.font);
+  await page.getByLabel('RTL', {exact: true}).setChecked(matrix.dir === 'rtl');
+  const section = page.getByRole('heading', {name: '意味と見出し', level: 2, exact: true});
+  const legacy = page.getByRole('heading', {name: '従来の見出し', level: 2, exact: true});
+  const strong = page.locator('strong.ui-typography').filter({hasText: 'nativeの強い意味'});
+  for (const profile of ['guided', 'dense']) {
+   await page.getByLabel('プロファイル', {exact: true}).selectOption(profile);
+   await expect(page.locator('main')).toHaveAttribute('data-ui-profile', profile);
+   for (const [heading, token] of [[section, '--ui-text-section-title'], [legacy, '--ui-text-heading']] as const) {
+    await expect(heading).toBeVisible();
+    expect(await heading.evaluate(el => el.tagName)).toBe('H2');
+    expect(parseFloat(await heading.evaluate(el => getComputedStyle(el).fontSize))).toBeCloseTo(await tokenPx(heading, token), 1);
+   }
+   await expect(strong).toHaveText('nativeの強い意味');
+   await expect(strong).toHaveCSS('font-weight', await strong.evaluate(el => getComputedStyle(el).getPropertyValue('--ui-weight-control').trim()));
+   expect(parseFloat(await strong.evaluate(el => getComputedStyle(el).fontSize))).toBeCloseTo(await tokenPx(strong, '--ui-text-small'), 1);
+  }
  });
  if(matrix.name==='A')test('image-aspect-fit-domain projected live video decodes local marker frames and preserves fit paint',async({page})=>{
   const id=await create(page,'AspectRatio',{ratio:1,fit:'contain'},'<video aria-label="描画を検証する動画" autoplay muted playsinline></video>'),element=host(page,id),video=element.locator('video');

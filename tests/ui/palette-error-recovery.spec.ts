@@ -94,6 +94,8 @@ for(const profile of ['guided','dense'])test.describe(`palette error recovery ${
   const palette=page.getByRole('dialog',{name:'業務のコマンド',exact:true}),search=palette.getByRole('combobox'),error=palette.getByRole('alert'),retry=palette.getByRole('button',{name:'選択中のコマンドを再試行',exact:true});
   await search.fill('保存');await search.press('Enter');await expect(palette).toHaveAttribute('aria-busy','true');await page.getByTestId('command-fail').dispatchEvent('click');
   await expect(error).toContainText('エラーの先頭。');await expect.poll(()=>exposed(error,'prefix')).toBe(true);await expect(search).toBeFocused();
+  const commandName=palette.locator('[role=option][aria-selected=true] .ui-palette-label > span').first();
+  await expect.poll(()=>exposed(commandName)).toBe(true);
   await search.press('Tab');await expect(error).toBeFocused();
   const steps=[await scrollError(page,error,'PageDown'),await scrollError(page,error,'End')];
   expect(steps[0]!.after,'PageDown advances through the retained error text').toBeGreaterThan(steps[0]!.before);

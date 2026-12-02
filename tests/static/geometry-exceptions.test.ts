@@ -22,6 +22,8 @@ type GeometryReview = {
   dependencies: Record<string, {prior_sha256: string; current_sha256: string; judgment: string}>;
 };
 const messageReview: GeometryReview = JSON.parse(messageReviewBytes.toString('utf8'));
+const palettePaddingReview: GeometryReview & {positions: Record<string, Pick<Diagnostic, 'line' | 'column'>>} =
+  JSON.parse(await readFile(resolve(directory, 'command-palette-padding-reaudit.json'), 'utf8'));
 const actionAppearanceReviewBytes = await readFile(resolve(directory, 'action-appearance-reaudit.json'));
 const actionAppearanceReview: GeometryReview & {
   positions: Record<string, Pick<Diagnostic, 'line' | 'column'>>;
@@ -42,7 +44,7 @@ const anchorReview: Pick<GeometryReview, 'dependencies'> & {
 } = JSON.parse(await readFile(resolve(directory, 'anchor-navigation-reaudit.json'), 'utf8'));
 const originalApprovals: Approval[] = audit.eligible;
 const approvedIds = new Set(originalApprovals.map(item => item.id));
-const positions = {...actionAppearanceReview.positions, ...anchorReview.geometry_positions};
+const positions = {...actionAppearanceReview.positions, ...anchorReview.geometry_positions, ...palettePaddingReview.positions};
 for (const id of Object.keys(positions)) assert.ok(approvedIds.has(id), id);
 const approvals = originalApprovals.map(item => {
   const position = positions[item.id];
@@ -52,7 +54,7 @@ const example=await readFile(resolve(root,'examples/ui.config.repository.yaml'),
 const digest=(data:Uint8Array)=>createHash('sha256').update(data).digest('hex');
 const dependencies=new Map<string,string>();
 for(const item of approvals)for(const[file,hash]of Object.entries(item.proof_sha256)){assert.ok(!dependencies.has(file)||dependencies.get(file)===hash);dependencies.set(file,hash);}
-for (const audit of [messageReview, actionAppearanceReview, formAppearanceReview, anchorReview]) {
+for (const audit of [messageReview, actionAppearanceReview, formAppearanceReview, anchorReview, palettePaddingReview]) {
   for (const [file, review] of Object.entries(audit.dependencies)) {
     assert.equal(dependencies.get(file), review.prior_sha256, `${file}: re-audit must start at the previous proof`);
     assert.ok(review.judgment.trim(), `${file}: missing geometry purpose review`);
@@ -86,6 +88,9 @@ test('only the fourteen audited geometry purposes are configured, retaining Unkn
  assert.equal(digest(messageReviewBytes),formAppearanceReview.prior_audit_sha256,'prior geometry re-audit changed');
  assert.deepEqual(Object.keys(formAppearanceReview.dependencies),['templates/angular/selection-input.ts']);
  assert.equal(digest(messageReviewBytes),anchorReview.prior_geometry_audit_sha256,'historical message geometry audit changed');
+ assert.equal(digest(messageReviewBytes),palettePaddingReview.prior_audit_sha256,'prior palette geometry audit changed');
+ assert.deepEqual(Object.keys(palettePaddingReview.dependencies),['templates/angular/command-palette.ts']);
+ assert.deepEqual(Object.keys(palettePaddingReview.positions).sort(),['D014','D015','D016']);
  assert.deepEqual(Object.keys(anchorReview.dependencies),['templates/angular/anchor-navigation.ts']);
  assert.deepEqual(Object.keys(anchorReview.geometry_positions).sort(),['D007','D008']);
  const baseline=JSON.parse(await readFile(resolve(root,audit.source_report),'utf8'));

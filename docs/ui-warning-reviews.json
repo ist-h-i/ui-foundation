@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "inputs": {
-    "examples/ui.config.repository.yaml": "88ef4c3dcd2d6b8141c29600a24f3a23723e599a609a4533872e2ddb720f5126",
+    "examples/ui.config.repository.yaml": "ef4cec3259330238c3cf572aa41af3be10c50686724ffa96121a8f62f1f3aeb3",
     "package.json": "e7ea36ec30e9e187e5cea4f7154d3a44e830efce7b878de37c27fc70e26e2395",
     "package-lock.json": "5621d739dfb73cbc11bb9faa72881ffe2b58a37487b5aafc4309c0090cf2b0be",
     "src/config.ts": "a209ceff0eebb07fac142aa65103ae1284d6d718da0cbbee00538b9991cc2b63",
@@ -150,7 +150,7 @@
         {
           "file": "tests/ui/static-runtime-layout.spec.ts",
           "anchor": "divider-line-style-domain guards producer and applies semantic pseudo-element border",
-          "sha256": "5c5cff50777049f954e2aa418cc4e16e4b826276728e79e79f53ef6ce3c05a75",
+          "sha256": "bddd8a3f20adcb53d6520abf7fec3127d0d636006b66b873c2a103951ee1591c",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -264,7 +264,7 @@
         {
           "file": "tests/ui/static-runtime-layout.spec.ts",
           "anchor": "divider-line-style-domain guards producer and applies semantic pseudo-element border",
-          "sha256": "5c5cff50777049f954e2aa418cc4e16e4b826276728e79e79f53ef6ce3c05a75",
+          "sha256": "bddd8a3f20adcb53d6520abf7fec3127d0d636006b66b873c2a103951ee1591c",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -3565,7 +3565,7 @@
         {
           "file": "tests/ui/static-runtime-layout.spec.ts",
           "anchor": "form-label-input-geometry",
-          "sha256": "5c5cff50777049f954e2aa418cc4e16e4b826276728e79e79f53ef6ce3c05a75",
+          "sha256": "bddd8a3f20adcb53d6520abf7fec3127d0d636006b66b873c2a103951ee1591c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -3619,7 +3619,7 @@
         {
           "file": "tests/ui/static-runtime-layout.spec.ts",
           "anchor": "form-label-input-geometry",
-          "sha256": "5c5cff50777049f954e2aa418cc4e16e4b826276728e79e79f53ef6ce3c05a75",
+          "sha256": "bddd8a3f20adcb53d6520abf7fec3127d0d636006b66b873c2a103951ee1591c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -3685,7 +3685,7 @@
         {
           "file": "tests/ui/static-runtime-layout.spec.ts",
           "anchor": "form-label-input-geometry",
-          "sha256": "5c5cff50777049f954e2aa418cc4e16e4b826276728e79e79f53ef6ce3c05a75",
+          "sha256": "bddd8a3f20adcb53d6520abf7fec3127d0d636006b66b873c2a103951ee1591c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -5427,7 +5427,7 @@
         {
           "file": "tests/ui/static-runtime-layout.spec.ts",
           "anchor": "mega-menu-column-guard-timing",
-          "sha256": "5c5cff50777049f954e2aa418cc4e16e4b826276728e79e79f53ef6ce3c05a75",
+          "sha256": "bddd8a3f20adcb53d6520abf7fec3127d0d636006b66b873c2a103951ee1591c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -6639,7 +6639,7 @@
         {
           "file": "tests/ui/static-runtime-layout.spec.ts",
           "anchor": "image-aspect-fit-domain guards fit",
-          "sha256": "5c5cff50777049f954e2aa418cc4e16e4b826276728e79e79f53ef6ce3c05a75",
+          "sha256": "bddd8a3f20adcb53d6520abf7fec3127d0d636006b66b873c2a103951ee1591c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
