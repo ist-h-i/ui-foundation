@@ -1,0 +1,15 @@
+{
+  "prior_audit_sha256": "5fa91b11a3c2bba557815d0b62521e736688bf07970b9187dcc9339cb38429f9",
+  "dependencies": {
+    "templates/angular/command-palette.ts": {
+      "prior_sha256": "917f2f077936d8031ad4dbfd078129fef82486274edc9fd76d25a693dbd6d84f",
+      "current_sha256": "8cd56180efaf238a8fac5b731a6eff4a0cf80019d7847aaec71523a214ddbaae",
+      "judgment": "The palette now sets dialog padding from the control spacing tokens. The geometry calculation reads the computed block padding when it calculates the visible area. D014 still offsets recovery by the measured search controls. D015 and D016 still limit the recovery and results heights using the available viewport space. The added stylesheet lines shift the three assignments without changing their operands or destinations."
+    }
+  },
+  "positions": {
+    "D014": { "line": 166, "column": 75 },
+    "D015": { "line": 167, "column": 72 },
+    "D016": { "line": 180, "column": 71 }
+  }
+}

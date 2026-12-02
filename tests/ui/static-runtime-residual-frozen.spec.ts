@@ -8,7 +8,7 @@ import {test,expect,contexts,ready,environment,settle,create,host,update,destroy
 // the shared fail-on-every-warning fixture. No pageerror is admitted.
 const spreadsheetTest=test.extend({runtimeErrors:async({page,browser,browserName,baseURL},use,testInfo)=>{
  const pins=[
-  {path:'dist/fixture-app/assets/sheet-formula.worker.js',sha256:'4a9463eff8bedf354b5bd21281a634d4a62ac6a72348d103aa89b43561163a93'},
+  {path:'dist/fixture-app/assets/sheet-formula.worker.js',sha256:'a2be580aad371f5fe20abde91bcb44e68bb989bb7fc75aefbb0e9a839a0c34b5'},
   {path:'dist/fixture-app/assets/sheet-formula.worker.js.map',sha256:'f6431718e46b352083b6b0e18656ecab3d45d1dfa48402630651202de1242dc0'},
   {path:'node_modules/chevrotain/src/utils/utils.ts',sha256:'044d850e8605c28f46dbab03a94b7e907e5de04a60a914a818c33a7bd1dac9fc'},
  ];

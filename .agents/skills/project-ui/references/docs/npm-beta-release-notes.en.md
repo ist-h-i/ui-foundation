@@ -2,7 +2,17 @@
 
 [Japanese](npm-beta-release-notes.ja.md)
 
-Consumer changes through `@hiroshi.inoue/ui-foundation@0.2.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+Consumer changes through `@hiroshi.inoue/ui-foundation@0.3.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+
+## 0.3.0
+
+- For actions, set `emphasis` and `tone` independently or keep existing `variant` bindings. On retry buttons, `retainFocusWhileBusy` preserves the button name and keyboard focus while preventing repeated activation. Action-only routes can import from `angular/action-control`.
+- Forms can show instructions before an input with `hintPosition` and set the preferred editor width with `controlCharacters`. A short required or optional marker stays together when the label wraps.
+- Use the optional page, section and subheading typography roles and the separate field and section spacing. `StepNavigation` supports progress across pages while the app owns routing and drafts. The generated Skill includes guidance on choosing components and arranging a screen.
+- The source checker accepts intrinsic basis keywords such as `max-content` in the `flex` shorthand. Fixed lengths still require semantic tokens or a justified exception.
+- The command palette leaves room for the error text and the selected command name on narrow screens with enlarged text, so users can read the error before retrying.
+
+When upgrading from 0.2.0, save the package, lockfile, YAML, generated output and Skill together. If you track generated files in Git, preserve their exact bytes using the attribute rules in the guide. Remove scoped checker exceptions for a now-public action import or an intrinsic flex basis that no longer produces a diagnostic. Run `sync --dry-run`, `sync`, `check`, then build and test your app. To roll back, restore the saved files together, including any removed exceptions. Use `npm ls @hiroshi.inoue/ui-foundation` to check the installed package and `tool_version` in the generated `manifest.json` to check which version last synchronized the files. [Consumer guide](ui-library-consumer-guide.en.md) · [Upgrade and recovery](npm-beta-readiness.en.md)
 
 ## 0.2.0
 

@@ -2166,19 +2166,19 @@ checks:
     - file: "templates/angular/command-palette.ts"
       rule: "unresolved"
       source: "recovery.style.insetBlockStart = margin + 'px';"
-      line: 163
+      line: 166
       column: 75
       reason: "[D014] CommandPaletteで検索control、選択command名、error/retryを実測して可視scrollportを分配する構造容量。dialog padding/rectとviewport内の内高、controlsの実高、recovery margin/gapからinsetを作り、recovery最大高をviewport/3と残余、results最大高をviewport/2と残余で制限する。文字量や画面に従う操作可能領域であり、theme寸法として固定しない。 用途限定の例外であり、任意入力・全CSS cascade・viewport・OS・補助技術の位置／操作の正しさを保証しない。実行時の数値は静的Unknownのまま。"
     - file: "templates/angular/command-palette.ts"
       rule: "unresolved"
       source: "recovery.style.maxBlockSize = height + 'px';"
-      line: 164
+      line: 167
       column: 72
       reason: "[D015] CommandPaletteで検索control、選択command名、error/retryを実測して可視scrollportを分配する構造容量。dialog padding/rectとviewport内の内高、controlsの実高、recovery margin/gapからinsetを作り、recovery最大高をviewport/3と残余、results最大高をviewport/2と残余で制限する。文字量や画面に従う操作可能領域であり、theme寸法として固定しない。 用途限定の例外であり、任意入力・全CSS cascade・viewport・OS・補助技術の位置／操作の正しさを保証しない。実行時の数値は静的Unknownのまま。"
     - file: "templates/angular/command-palette.ts"
       rule: "unresolved"
       source: "results.style.maxBlockSize = height + 'px';"
-      line: 177
+      line: 180
       column: 71
       reason: "[D016] CommandPaletteで検索control、選択command名、error/retryを実測して可視scrollportを分配する構造容量。dialog padding/rectとviewport内の内高、controlsの実高、recovery margin/gapからinsetを作り、recovery最大高をviewport/3と残余、results最大高をviewport/2と残余で制限する。文字量や画面に従う操作可能領域であり、theme寸法として固定しない。 用途限定の例外であり、任意入力・全CSS cascade・viewport・OS・補助技術の位置／操作の正しさを保証しない。実行時の数値は静的Unknownのまま。"
     - file: "templates/angular/dialog.ts"
