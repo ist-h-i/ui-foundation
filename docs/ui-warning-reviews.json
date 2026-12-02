@@ -16,7 +16,7 @@
     "src/check/policy.ts": "7657b3050d8a63e5be226fbedf91211d783d01058ad2dea91679deb70925be42",
     "src/check/report.ts": "c0b262dabfecb9a7febbff5a57e7517777cf77a6117af85e93cd6569be3b3468",
     "src/check/scanner.ts": "9ac612770e721ce9220bf557106874eb54534c43a74e7047056de9ea8960661e",
-    "src/check/styles.ts": "2d49119d0b4bc953afd2479b7004aa9eecf4d7f54fb3e54bb96009498ea18f46",
+    "src/check/styles.ts": "7892264bd03a1e15d9e4d4098f2366579e74251e2b62ad755e88a77bf3e1c7aa",
     "src/check/tailwind.ts": "7d4147bee78cc6a70abed1f149297139909c684b459603670b3a0f79b8696802",
     "src/check/types.ts": "be71f7618feface64b14c86c2804b03204e63b5812215de659342ab3ace54c6c",
     "src/warning-review.ts": "b91a4e326f6b9b8633bc48714bf338d5fe4ecbafeecd80b4d10e2d329c9291e8",
@@ -162,7 +162,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "2d49119d0b4bc953afd2479b7004aa9eecf4d7f54fb3e54bb96009498ea18f46",
+          "sha256": "7892264bd03a1e15d9e4d4098f2366579e74251e2b62ad755e88a77bf3e1c7aa",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -180,13 +180,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4a8dffcaeee07bdb9c6ae8c47c1d2c8911ac3481addff3a0f556e16730d331f5",
+          "sha256": "36ad8325ba70bd6127b0b455803716287d2d6016428a9d11ba4ced9033532e35",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -276,7 +276,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "2d49119d0b4bc953afd2479b7004aa9eecf4d7f54fb3e54bb96009498ea18f46",
+          "sha256": "7892264bd03a1e15d9e4d4098f2366579e74251e2b62ad755e88a77bf3e1c7aa",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -294,13 +294,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4a8dffcaeee07bdb9c6ae8c47c1d2c8911ac3481addff3a0f556e16730d331f5",
+          "sha256": "36ad8325ba70bd6127b0b455803716287d2d6016428a9d11ba4ced9033532e35",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -408,7 +408,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "2d49119d0b4bc953afd2479b7004aa9eecf4d7f54fb3e54bb96009498ea18f46",
+          "sha256": "7892264bd03a1e15d9e4d4098f2366579e74251e2b62ad755e88a77bf3e1c7aa",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -426,13 +426,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4a8dffcaeee07bdb9c6ae8c47c1d2c8911ac3481addff3a0f556e16730d331f5",
+          "sha256": "36ad8325ba70bd6127b0b455803716287d2d6016428a9d11ba4ced9033532e35",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -3527,7 +3527,7 @@
       "category": "public-css-override",
       "detail": "form-label-track-inheritance",
       "disposition": "retained-warning",
-      "source_sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+      "source_sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
       "producer": "FormField/FormLayout の labelPosition 分岐 → min(var(--ui-form-label-width,var(--ui-size-form-label)),40%) minmax(0,1fr) を --ui-field/form-label-columns に設定 → native grid consumer。",
       "reason": "文字列自体は固定の構造式でも、継承する --ui-form-label-width は public px と任意 CSS writer を許す。固定 40% や semantic fallback を見て alias 全値を承認すると上書き契約を壊す。",
       "remaining_scope": "任意 alias token stream、全 writer/slot/入れ子 FormLayout、long label の全可読性・全 cascade は未証明。",
@@ -3541,13 +3541,13 @@
         {
           "file": "templates/angular/form-field.ts",
           "anchor": "'[style.--ui-field-label-columns]'",
-          "sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+          "sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/form-field.ts",
           "anchor": "'[style.--ui-field-label-columns]'",
-          "sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+          "sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -3667,7 +3667,7 @@
         {
           "file": "templates/angular/form-field.ts",
           "anchor": "'[style.--ui-field-label-columns]'",
-          "sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+          "sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6202,7 +6202,7 @@
         {
           "file": "templates/angular/form-field.ts",
           "anchor": "'[style.--ui-field-label-layout]'",
-          "sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+          "sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6292,7 +6292,7 @@
         {
           "file": "templates/angular/form-field.ts",
           "anchor": "'[style.--ui-field-label-layout]'",
-          "sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+          "sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6382,7 +6382,7 @@
         {
           "file": "templates/angular/form-field.ts",
           "anchor": "'[style.--ui-field-label-layout]'",
-          "sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+          "sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6472,7 +6472,7 @@
         {
           "file": "templates/angular/form-field.ts",
           "anchor": "'[style.--ui-field-label-layout]'",
-          "sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+          "sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6562,7 +6562,7 @@
         {
           "file": "templates/angular/form-field.ts",
           "anchor": "'[style.--ui-field-label-layout]'",
-          "sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+          "sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -7416,7 +7416,7 @@
       "category": "fixture-input",
       "detail": "fixture-controlled-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "0013ff9edf137f7183e9e4772573fdec2bb2cb718a3b86018cd5eb4295ff7048",
+      "source_sha256": "49d2cabb9cbd5192c0c78e61aa9e283337a20dab28f0cc3569688542c821d967",
       "producer": "1000/280/160のoptionからtoolbarWidth signalを更新しconsumer幅へ設定。ActionsCatalog.toolbarWidth signalは1000で開始し、fixture selectのoption値1000/280/160をvalue($event)からunary+で数値化して直接style.inline-size.pxへ渡す。library Toolbarの公開入力ではなく幅縮小/overflow試験のconsumer設定である。",
       "reason": "fixtureの幅境界を作る構造用途は確認できるが、unary+ DOM入力と書換可能signalの静的値域を閉鎖せずwarningを維持する。",
       "remaining_scope": "select由来の通常操作値は有限でもDOM文字列は実行時入力で、signal.set/イベント改変を含む全callsite閉鎖は未証明。現在fixture用途を根拠に任意px全体を暗黙許可しない。",
@@ -7429,19 +7429,19 @@
         {
           "file": "tests/fixture-app/actions-catalog.ts",
           "anchor": "[style.inline-size.px]=\"toolbarWidth()\"",
-          "sha256": "0013ff9edf137f7183e9e4772573fdec2bb2cb718a3b86018cd5eb4295ff7048",
+          "sha256": "49d2cabb9cbd5192c0c78e61aa9e283337a20dab28f0cc3569688542c821d967",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/actions-catalog.ts",
           "anchor": "[style.inline-size.px]=\"toolbarWidth()\"",
-          "sha256": "0013ff9edf137f7183e9e4772573fdec2bb2cb718a3b86018cd5eb4295ff7048",
+          "sha256": "49d2cabb9cbd5192c0c78e61aa9e283337a20dab28f0cc3569688542c821d967",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/actions-catalog.ts",
           "anchor": "readonly toolbarWidth=signal(1000)",
-          "sha256": "0013ff9edf137f7183e9e4772573fdec2bb2cb718a3b86018cd5eb4295ff7048",
+          "sha256": "49d2cabb9cbd5192c0c78e61aa9e283337a20dab28f0cc3569688542c821d967",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -8164,7 +8164,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "scoped source aliases inspect every state candidate in the consuming property category",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8182,7 +8182,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "2d49119d0b4bc953afd2479b7004aa9eecf4d7f54fb3e54bb96009498ea18f46",
+          "sha256": "7892264bd03a1e15d9e4d4098f2366579e74251e2b62ad755e88a77bf3e1c7aa",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8200,13 +8200,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4a8dffcaeee07bdb9c6ae8c47c1d2c8911ac3481addff3a0f556e16730d331f5",
+          "sha256": "36ad8325ba70bd6127b0b455803716287d2d6016428a9d11ba4ced9033532e35",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8266,7 +8266,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "scoped source aliases inspect every state candidate in the consuming property category",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8284,7 +8284,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "2d49119d0b4bc953afd2479b7004aa9eecf4d7f54fb3e54bb96009498ea18f46",
+          "sha256": "7892264bd03a1e15d9e4d4098f2366579e74251e2b62ad755e88a77bf3e1c7aa",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8302,13 +8302,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4a8dffcaeee07bdb9c6ae8c47c1d2c8911ac3481addff3a0f556e16730d331f5",
+          "sha256": "36ad8325ba70bd6127b0b455803716287d2d6016428a9d11ba4ced9033532e35",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8368,7 +8368,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "scoped source aliases inspect every state candidate in the consuming property category",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8386,7 +8386,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "2d49119d0b4bc953afd2479b7004aa9eecf4d7f54fb3e54bb96009498ea18f46",
+          "sha256": "7892264bd03a1e15d9e4d4098f2366579e74251e2b62ad755e88a77bf3e1c7aa",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8404,13 +8404,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4a8dffcaeee07bdb9c6ae8c47c1d2c8911ac3481addff3a0f556e16730d331f5",
+          "sha256": "36ad8325ba70bd6127b0b455803716287d2d6016428a9d11ba4ced9033532e35",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8470,13 +8470,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "scoped source aliases inspect every state candidate in the consuming property category",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "anonymous CSS math groups keep enclosing categories and coefficient semantics",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8500,7 +8500,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "2d49119d0b4bc953afd2479b7004aa9eecf4d7f54fb3e54bb96009498ea18f46",
+          "sha256": "7892264bd03a1e15d9e4d4098f2366579e74251e2b62ad755e88a77bf3e1c7aa",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8518,13 +8518,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4a8dffcaeee07bdb9c6ae8c47c1d2c8911ac3481addff3a0f556e16730d331f5",
+          "sha256": "36ad8325ba70bd6127b0b455803716287d2d6016428a9d11ba4ced9033532e35",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8584,13 +8584,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "scoped source aliases inspect every state candidate in the consuming property category",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "anonymous CSS math groups keep enclosing categories and coefficient semantics",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8614,7 +8614,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "2d49119d0b4bc953afd2479b7004aa9eecf4d7f54fb3e54bb96009498ea18f46",
+          "sha256": "7892264bd03a1e15d9e4d4098f2366579e74251e2b62ad755e88a77bf3e1c7aa",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8632,13 +8632,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4a8dffcaeee07bdb9c6ae8c47c1d2c8911ac3481addff3a0f556e16730d331f5",
+          "sha256": "36ad8325ba70bd6127b0b455803716287d2d6016428a9d11ba4ced9033532e35",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8698,7 +8698,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "same selector bases and explicit ancestors trace aliases without crossing unrelated selectors",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8722,7 +8722,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "2d49119d0b4bc953afd2479b7004aa9eecf4d7f54fb3e54bb96009498ea18f46",
+          "sha256": "7892264bd03a1e15d9e4d4098f2366579e74251e2b62ad755e88a77bf3e1c7aa",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8740,7 +8740,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         }
       ],
@@ -8782,7 +8782,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "same selector bases and explicit ancestors trace aliases without crossing unrelated selectors",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8806,7 +8806,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "2d49119d0b4bc953afd2479b7004aa9eecf4d7f54fb3e54bb96009498ea18f46",
+          "sha256": "7892264bd03a1e15d9e4d4098f2366579e74251e2b62ad755e88a77bf3e1c7aa",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8824,7 +8824,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         }
       ],
@@ -8872,13 +8872,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "same selector bases and explicit ancestors trace aliases without crossing unrelated selectors",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "alias candidate applicability does not certify conditional or ancestor-only coverage",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8890,19 +8890,19 @@
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "Buttonは種類、サイズ、全幅、icon位置とnative submit/resetを反映",
-          "sha256": "4f46a997556707808c7ad9bbb407636da700f19f8c66136904ff9346794ccbc0",
+          "sha256": "00efd611dfea38e1fe2657b96176fe7684b2b0effcac464e77706623c95b0760",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "ButtonGroupの共通サイズ、連結border、方向がnative操作へ適用",
-          "sha256": "4f46a997556707808c7ad9bbb407636da700f19f8c66136904ff9346794ccbc0",
+          "sha256": "00efd611dfea38e1fe2657b96176fe7684b2b0effcac464e77706623c95b0760",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "2d49119d0b4bc953afd2479b7004aa9eecf4d7f54fb3e54bb96009498ea18f46",
+          "sha256": "7892264bd03a1e15d9e4d4098f2366579e74251e2b62ad755e88a77bf3e1c7aa",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8920,7 +8920,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         }
       ],
@@ -8968,13 +8968,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "same selector bases and explicit ancestors trace aliases without crossing unrelated selectors",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "alias candidate applicability does not certify conditional or ancestor-only coverage",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8986,19 +8986,19 @@
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "Buttonは種類、サイズ、全幅、icon位置とnative submit/resetを反映",
-          "sha256": "4f46a997556707808c7ad9bbb407636da700f19f8c66136904ff9346794ccbc0",
+          "sha256": "00efd611dfea38e1fe2657b96176fe7684b2b0effcac464e77706623c95b0760",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "ButtonGroupの共通サイズ、連結border、方向がnative操作へ適用",
-          "sha256": "4f46a997556707808c7ad9bbb407636da700f19f8c66136904ff9346794ccbc0",
+          "sha256": "00efd611dfea38e1fe2657b96176fe7684b2b0effcac464e77706623c95b0760",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "2d49119d0b4bc953afd2479b7004aa9eecf4d7f54fb3e54bb96009498ea18f46",
+          "sha256": "7892264bd03a1e15d9e4d4098f2366579e74251e2b62ad755e88a77bf3e1c7aa",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9016,7 +9016,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         }
       ],
@@ -9064,13 +9064,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "same selector bases and explicit ancestors trace aliases without crossing unrelated selectors",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "alias candidate applicability does not certify conditional or ancestor-only coverage",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -9082,19 +9082,19 @@
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "Buttonは種類、サイズ、全幅、icon位置とnative submit/resetを反映",
-          "sha256": "4f46a997556707808c7ad9bbb407636da700f19f8c66136904ff9346794ccbc0",
+          "sha256": "00efd611dfea38e1fe2657b96176fe7684b2b0effcac464e77706623c95b0760",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "ButtonGroupの共通サイズ、連結border、方向がnative操作へ適用",
-          "sha256": "4f46a997556707808c7ad9bbb407636da700f19f8c66136904ff9346794ccbc0",
+          "sha256": "00efd611dfea38e1fe2657b96176fe7684b2b0effcac464e77706623c95b0760",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "2d49119d0b4bc953afd2479b7004aa9eecf4d7f54fb3e54bb96009498ea18f46",
+          "sha256": "7892264bd03a1e15d9e4d4098f2366579e74251e2b62ad755e88a77bf3e1c7aa",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9112,7 +9112,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "71eb18151edd4bf702130b58e735ece58bf434d6b78bd98aa6404e432b9743ec",
+          "sha256": "290aa39d10da0fa684d09f3e061edfaeec1c65bc56aae18d1dc06cd7458f90f5",
           "scope": "Read existing executable test source; not rerun by this audit."
         }
       ],
@@ -9404,7 +9404,7 @@
       "category": "runtime-input",
       "detail": "optional-character-based-editor-sizing",
       "disposition": "retained-warning",
-      "source_sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+      "source_sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
       "producer": "FormField.controlCharacters defaults to null. fieldCharacterWidth validates a positive safe integer and resolvedCharacterWidth emits a ch length for that field.",
       "reason": "The optional input expresses the approximate editor width. The native field and the select or combobox anchor use that length with semantic padding and control size. The runtime value is neither a fixed theme token nor a validation limit.",
       "verified_scope": "The source model checks absence, invalid numeric values and the ch producer. The fixture exercises editor and anchor width, retained content and adjacent UI at both profiles.",
@@ -9423,7 +9423,7 @@
         {
           "file": "templates/angular/form-field.ts",
           "anchor": "readonly resolvedCharacterWidth = computed",
-          "sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+          "sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
           "scope": "Scoped serialization to an intrinsic CSS ch length."
         },
         {
@@ -9476,7 +9476,7 @@
         {
           "file": "templates/angular/form-field.ts",
           "anchor": "readonly resolvedCharacterWidth = computed",
-          "sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+          "sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
           "scope": "Scoped serialization to an intrinsic CSS ch length."
         },
         {
@@ -9529,7 +9529,7 @@
         {
           "file": "templates/angular/form-field.ts",
           "anchor": "readonly resolvedCharacterWidth = computed",
-          "sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+          "sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
           "scope": "Scoped serialization to an intrinsic CSS ch length."
         },
         {
@@ -9582,7 +9582,7 @@
         {
           "file": "templates/angular/form-field.ts",
           "anchor": "readonly resolvedCharacterWidth = computed",
-          "sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+          "sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
           "scope": "Scoped serialization to an intrinsic CSS ch length."
         },
         {

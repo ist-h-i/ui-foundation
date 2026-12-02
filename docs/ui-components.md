@@ -26,7 +26,9 @@ guidedは青の主操作、初期本文18px、広い余白、12pxの操作角丸
 
 `<button uiAction>`（ActionControl）と `<a uiAction href="…">`（ActionLink）。`variant: 'primary' | 'secondary' | 'danger'`（既定secondary）、`busy: boolean`、`disabled: boolean`。buttonのtype既定値はbuttonで、明示したsubmit/resetを保つ。busyの間は再操作を抑止し、aria-busyと見える処理中表示を持つ。投影されたラベルは残す。ActionLinkはhrefを受け取り、無効・処理中の間は実際の遷移と利用者のclick/auxclick処理を抑止し、タブ順から外す。hrefを復元すると既定tabindex=0で再び操作できる。busy/disabledの所有権は部品に接続するアプリ側。RouterLinkや独自キーボードハンドラーとの合成は未検証。
 
-consumerのイベント処理より前に抑止するため、ActionControl/ActionLinkはRenderer2のcapture listenerを持ち、DestroyRefで解除する。DOMへのアクセスはこの操作ガードに限定する。サーバーレンダリング／hydrationは検証対象外。
+再試行ボタンに `retainFocusWhileBusy` を指定すると、処理中も Tab で移動でき、ボタンのアクセシブル名を保ちます。処理中の文言を表示し、`aria-busy` と `aria-disabled` を設定して再操作を抑止します。この指定を使う場合は `aria-disabled` の更新を部品に任せてください。別の条件でボタンを無効にするには `disabled` を指定します。成功後にボタンを取り除くアプリは、その時点までボタンにフォーカスが残っていた場合に移動先を指定してください。
+
+consumerのイベント処理より前に抑止するため、ActionControl/ActionLinkはRenderer2のcapture listenerを持ち、DestroyRefで解除する。フォーカス保持を指定した場合は、処理中のボタンの ARIA 属性も部品が管理する。サーバーレンダリング／hydrationは検証対象外。
 
 ラベルは部品内の `.ui-action-label` に投影する。長い操作名や区切りのない文字列は折り返し、処理中表示は縮めない。ラベルを省略・切り詰めず、狭い画面や文字拡大時にも操作名と処理中表示を枠内に収める。
 
@@ -35,6 +37,8 @@ consumerのイベント処理より前に抑止するため、ActionControl/Acti
 IconButtonとToggleButtonで新しい軸を指定すると、無効時や処理中も選択状態を表示する。強制配色では枠線の太さとラベルの下線で強調度を表し、選択中は強調度の枠線を維持し、その内側に選択を示す線を表示する。ConfirmDialogを危険トーンで開いたときは、操作可能な取消ボタンにダイアログ内の初期フォーカスを置く。開いた後にトーンを変えても、その時点のフォーカスを保つ。
 
 ### FormField / FieldControl
+
+「必須」「任意」はラベルの横に収まらなければ、一語のまま次の行に移ります。翻訳が欄より長い場合は欄内で折り返します。
 
 `<ui-form-field controlId="name" label="申請名" [required]="true" hint="…" [error]="error()"><input uiFieldControl …></ui-form-field>`。FormFieldは一つのHTML標準input/select/textareaを扱い、FieldControlがid、required、aria-invalid、aria-describedbyを接続する。追加の説明IDは `describedBy`（空白区切り）に渡す。controlIdはアプリ内で一意、空白なしとする。labelは空にせず、input/select/textareaにuiFieldControlを付ける。値と入力イベントは標準HTML／Angular formsでアプリが所有する。checkbox/selectの選択状態も標準要素を使う。radioグループは後述RadioGroupを使う。複合コントロール、独自ControlValueAccessorは初版の範囲外。Angular formsとの接続は標準要素にformControl等を置ける構造で、初版試験はnative value/input/changeのみ。
 
@@ -269,7 +273,7 @@ NotificationService.notify(request)で通知をFIFOへ追加し、NotificationHo
 
 ## 操作部品
 
-`ActionControl`（`button[uiAction]`）のvariant/type/busy/disabledに、size=small/medium/large、width=auto/full、icon、iconPosition=start/end、`uiActionIcon`の投影を接続する。サイズは現profileのsemantic値に追随し、小サイズも最小操作寸法を縮めない。処理中/無効はnative disabledとcapture guardでconsumerのclickも抑止する。`ActionLink`（`a[uiAction]`）はhref、external、target、relを持ち、externalは「外部リンク」を示し既定target=_blank、noopener/noreferrerを追加する。指定したrelを保持し、無効/処理中はhrefとTab順を外す。
+`ActionControl`（`button[uiAction]`）のvariant/type/busy/disabledに、size=small/medium/large、width=auto/full、icon、iconPosition=start/end、`uiActionIcon`の投影を接続する。サイズは現profileのsemantic値に追随し、小サイズも最小操作寸法を縮めない。既定では処理中・無効のボタンに native disabled を適用し、capture guard で click を抑止する。`ActionLink`（`a[uiAction]`）はhref、external、target、relを持ち、externalは「外部リンク」を示し既定target=_blank、noopener/noreferrerを追加する。指定したrelを保持し、無効/処理中はhrefとTab順を外す。
 
 `IconButton`（`button[uiIconButton]`）はicon/label必須、shape=square/round、sizeとselected=null/boolean。選択状態を持つ場合はaria-pressedを接続する。`ToggleButton`（`button[uiToggleButton]`）はlabel、checked/checkedChange、on/offLabel、on/offIconを持つ。labelを一定にしてaria-pressedを伝え、状態文言と装飾iconを差し替える。共通icon/iconPositionも使用できる。`ButtonGroup`はlabel、direction、gap、connected、共通sizeを持ち、投影したnative uiActionの明示sizeは共通設定より優先する。
 

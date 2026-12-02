@@ -26,7 +26,9 @@ Sample guided uses blue actions, initial18px body, broad spacing and12px control
 
 Native `<button uiAction>`/`<a uiAction href="…">`; variant:primary|secondary|danger defaults secondary; busy/disabled are booleans. Button type defaults button and preserves explicit submit/reset. Busy suppresses repeated actions, exposes aria-busy and visible pending text, and retains projected labels. ActionLink suppresses actual navigation and consumer click/auxclick while disabled/busy, removes itself from tab order, and becomes operable at default tabindex0 when href returns. The app owns busy/disabled. RouterLink/custom keyboard composition is unverified.
 
-Renderer2 capture listeners suppress before consumer handlers; DestroyRef removes them. DOM access is limited to this interaction guard. Server rendering/hydration are unverified.
+Set `retainFocusWhileBusy` on a retry button to keep it in the tab order with the same accessible name while `busy` is true. The button displays the translated pending text, exposes `aria-busy` and `aria-disabled`, and suppresses activation. Let the component manage `aria-disabled` in this mode. Bind `disabled` for a separate restriction that requires native disabling. If the app removes the button after success, move focus only if the button still had focus.
+
+Renderer2 capture listeners suppress before consumer handlers; DestroyRef removes them. The focus-retaining mode also manages the pending button’s ARIA attribute. Server rendering/hydration are unverified.
 
 Labels project into .ui-action-label. Long/unbroken names wrap without shrinking pending text. Retain full names/status inside the control at narrow widths/large text rather than truncating.
 
@@ -35,6 +37,8 @@ Optional `emphasis: 'primary' | 'secondary' | 'tertiary' | null` and `tone: 'nor
 When IconButton or ToggleButton uses either appearance axis, the selected indicator remains visible when the control is disabled or busy. Forced colors distinguishes primary, secondary and tertiary with border weight and label underlining. An inset border indicates selection and preserves the outer emphasis. When a danger ConfirmDialog opens, its enabled cancel button takes initial focus within the active dialog. A tone change while the dialog is open preserves the current focus.
 
 ### FormField / FieldControl
+
+A short required or optional marker moves to the next line as a whole when it no longer fits beside the label. Longer translations wrap within the label width.
 
 `<ui-form-field controlId="name" label="Request name" [required]="true" hint="…" [error]="error()"><input uiFieldControl …></ui-form-field>` manages one native input/select/textarea. FieldControl connects id/required/aria-invalid/aria-describedby; extra description IDs go in whitespace-separated describedBy. Control IDs are unique/whitespace-free and labels nonempty; attach uiFieldControl to the actual control. The app owns value/input through native HTML/Angular forms, including native checkbox/select state; use RadioGroup for radios. This base wrapper does not itself implement composite/custom CVAs (extended input components below provide their own contracts). Its structure accepts formControl on native elements; initial wrapper tests cover native value/input/change only.
 
@@ -267,7 +271,7 @@ References: [APG Accordion](https://www.w3.org/WAI/ARIA/apg/patterns/accordion/)
 
 ## Action components
 
-ActionControl (button[uiAction]) extends variant/type/busy/disabled with size:small|medium|large, width:auto|full, icon/iconPosition:start|end/uiActionIcon projection. Sizes follow profile semantics; small does not reduce minimum targets. Busy/disabled use native disabled/capture guard to suppress consumer clicks. ActionLink (a[uiAction]) adds href/external/target/rel; external announces external link, defaults target=_blank and adds noopener/noreferrer while retaining supplied rel. Busy/disabled remove href/tab access.
+ActionControl (button[uiAction]) extends variant/type/busy/disabled with size:small|medium|large, width:auto|full, icon/iconPosition:start|end/uiActionIcon projection. Sizes follow profile semantics; small does not reduce minimum targets. By default, busy and disabled buttons use native disabled and a capture guard. ActionLink (a[uiAction]) adds href/external/target/rel; external announces external link, defaults target=_blank and adds noopener/noreferrer while retaining supplied rel. Busy/disabled remove href/tab access.
 
 IconButton (button[uiIconButton]) requires icon/label, shape:square|round, size, selected:null|boolean with aria-pressed when stateful. ToggleButton (button[uiToggleButton]) has stable label/checked/checkedChange/on-off labels-icons, aria-pressed, shared icon/iconPosition and replaceable state text/decorative icons. ButtonGroup has label/direction/gap/connected/shared size; explicit projected action sizes win.
 

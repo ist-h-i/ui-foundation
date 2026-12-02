@@ -73,6 +73,7 @@ export class FieldControl {
       margin-block-end: var(--ui-space-control-gap);
     }
     .ui-form-field-requirement {
+      display: inline-block;
       margin-inline-start: var(--ui-space-control-gap);
       font-size: var(--ui-text-small);
       font-weight: var(--ui-weight-body);

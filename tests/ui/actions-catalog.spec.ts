@@ -14,6 +14,41 @@ async function colorFromToken(control: Locator, token: string): Promise<string> 
 
 for(const profile of ['guided','dense'])test.describe('操作 '+profile,()=>{
  test.beforeEach(async({page})=>{await page.goto('/catalog/actions');await page.getByLabel('表示設定',{exact:true}).selectOption(profile);});
+ test('再取得の処理中もフォーカスと名前を保ち、連打と二重送信を防ぐ', async ({page}) => {
+   const retry = page.getByRole('button', {name: '一覧を再取得する', exact: true});
+   const finish = page.getByRole('button', {name: '再取得の結果を返す', exact: true});
+   const counts = page.getByTestId('retry-counts');
+   await expect(page.getByRole('button', {name: '全件の再取得は利用できません'})).toHaveAttribute('aria-disabled', 'true');
+   await finish.focus();
+   await page.keyboard.press('Shift+Tab');
+   await expect(retry).toBeFocused();
+   await page.keyboard.press('Space');
+   await expect(retry).toBeFocused();
+   await expect(retry).toHaveJSProperty('disabled', false);
+   await expect(retry).toHaveAttribute('aria-disabled', 'true');
+   await expect(retry).toHaveAttribute('aria-busy', 'true');
+   await expect(retry.getByText('処理中', {exact: true})).toBeVisible();
+   await page.keyboard.press('Enter');
+   await page.keyboard.press('Space');
+   await retry.click({force: true});
+   await expect(counts).toHaveText('操作 1 / 送信 1');
+   await finish.dispatchEvent('click');
+   await expect(retry).toBeEnabled();
+   await expect(retry).not.toHaveAttribute('aria-busy');
+   await expect(retry).toBeFocused();
+   await page.keyboard.press('Enter');
+   await expect(counts).toHaveText('操作 2 / 送信 2');
+   await page.keyboard.press('Tab');
+   await expect(finish).toBeFocused();
+   await page.keyboard.press('Enter');
+   await expect(retry).toBeEnabled();
+   await expect(finish).toBeFocused();
+   await retry.click();
+   await page.getByLabel('操作を無効にする', {exact: true}).check();
+   await expect(retry).toHaveJSProperty('disabled', true);
+   await retry.dispatchEvent('click');
+   await expect(counts).toHaveText('操作 3 / 送信 3');
+ });
  test('コピー先に渡した内容だけに完了を表示する', async ({page}) => {
    const draft = page.getByLabel('コピーする下書き', {exact: true});
    const copy = page.locator('ui-copy-button').getByRole('button');
@@ -36,7 +71,7 @@ for(const profile of ['guided','dense'])test.describe('操作 '+profile,()=>{
    await expect(status).toBeEmpty();
  });
  test('Buttonは種類、サイズ、全幅、icon位置とnative submit/resetを反映',async({page})=>{const primary=page.getByRole('button',{name:/^確認して申請する/});await expect(primary).toHaveAttribute('data-variant','primary');await page.getByLabel('操作のサイズ',{exact:true}).selectOption('small');await expect(primary).toHaveAttribute('data-size','small');const small=await primary.evaluate(el=>({font:parseFloat(getComputedStyle(el).fontSize),height:el.getBoundingClientRect().height}));expect(small.height).toBeGreaterThanOrEqual(44);await page.getByLabel('操作のサイズ',{exact:true}).selectOption('large');await expect(primary).toHaveAttribute('data-size','large');expect(await primary.evaluate(el=>parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThan(small.font);await page.getByLabel('幅いっぱいに表示',{exact:true}).check();await expect(primary).toHaveAttribute('data-width','full');expect(await primary.evaluate(el=>el.getBoundingClientRect().width/(el.parentElement!.getBoundingClientRect().width))).toBeGreaterThan(0.98);const positions=()=>primary.evaluate(el=>({icon:el.querySelector('.ui-action-icon')!.getBoundingClientRect().x,label:el.querySelector('.ui-action-label')!.getBoundingClientRect().x}));expect((await positions()).icon).toBeLessThan((await positions()).label);await page.getByLabel('アイコンを末尾に表示',{exact:true}).check();await expect.poll(async()=>{const p=await positions();return p.icon>p.label;}).toBe(true);await primary.click();await page.getByRole('button',{name:'送信',exact:true}).click();await page.getByRole('button',{name:'入力を戻す',exact:true}).click();await expect(page.getByTestId('action-result')).toHaveText('操作 1 / 遷移 0');await expect(page.getByTestId('native-result')).toHaveText('送信 1 / 戻す 1');});
- test('disabled/busyは手動dispatchも抑止しLinkは外部表示と安全なrelを保持',async({page})=>{const primary=page.getByRole('button',{name:/^確認して申請する/}),link=page.getByRole('link',{name:/参照資料/});await expect(link).toHaveAttribute('href','#action-result');await expect(link).toHaveAttribute('target','_blank');await expect(link).toHaveAttribute('rel','nofollow noopener noreferrer');await link.click();await expect(page.getByTestId('action-result')).toHaveText('操作 0 / 遷移 1');await page.getByLabel('処理中にする',{exact:true}).check();await expect(primary).toBeDisabled();await expect(primary).toHaveAttribute('aria-busy','true');await expect(link).not.toHaveAttribute('href');await primary.evaluate(el=>el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})));await link.evaluate(el=>el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})));await expect(page.getByTestId('action-result')).toHaveText('操作 0 / 遷移 1');await page.getByLabel('処理中にする',{exact:true}).uncheck();await page.getByLabel('操作を無効にする',{exact:true}).check();await expect(primary).toBeDisabled();await expect(link).toHaveAttribute('aria-disabled','true');});
+ test('disabled/busyは手動dispatchも抑止しLinkは外部表示と安全なrelを保持',async({page})=>{const primary=page.getByRole('button',{name:/^確認して申請する/}),link=page.getByRole('link',{name:/参照資料/});await expect(link).toHaveAttribute('href','#action-result');await expect(link).toHaveAttribute('target','_blank');await expect(link).toHaveAttribute('rel','nofollow noopener noreferrer');await link.click();await expect(page.getByTestId('action-result')).toHaveText('操作 0 / 遷移 1');await page.getByLabel('処理中にする',{exact:true}).check();await expect(primary).toBeDisabled();await expect(primary).toHaveAttribute('aria-busy','true');await expect(primary).toHaveJSProperty('disabled',true);await expect(link).not.toHaveAttribute('href');await primary.evaluate(el=>el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})));await link.evaluate(el=>el.dispatchEvent(new MouseEvent('click',{bubbles:true,cancelable:true})));await expect(page.getByTestId('action-result')).toHaveText('操作 0 / 遷移 1');await page.getByLabel('処理中にする',{exact:true}).uncheck();await page.getByLabel('操作を無効にする',{exact:true}).check();await expect(primary).toBeDisabled();await expect(link).toHaveAttribute('aria-disabled','true');});
  test('IconButtonとToggleは説明を保ち、Space/Enterで選択し処理中は抑止',async({page})=>{const icon=page.getByRole('button',{name:'確認済み',exact:true}),toggle=page.getByRole('button',{name:'履歴を固定',exact:true});await expect(icon).toHaveAttribute('data-shape','round');await expect(icon).toHaveAttribute('aria-pressed','false');await icon.press('Space');await expect(icon).toHaveAttribute('aria-pressed','true');await toggle.press('Enter');await expect(toggle).toHaveAttribute('aria-pressed','true');await expect(toggle).toContainText('固定中');await expect(toggle).toHaveAccessibleName('履歴を固定');await toggle.press('Space');await expect(toggle).toHaveAttribute('aria-pressed','false');await expect(toggle).toContainText('未固定');await page.getByLabel('処理中にする',{exact:true}).check();await expect(toggle).toBeDisabled();await toggle.evaluate(el=>el.dispatchEvent(new MouseEvent('click',{bubbles:true})));await expect(toggle).toHaveAttribute('aria-pressed','false');});
  test('選択中のIcon/Toggle/Segmentedは検査済みsurfaceに背景を持ち、祖先背景へ透過しない',async({page})=>{const icon=page.getByRole('button',{name:'確認済み',exact:true}),toggle=page.getByRole('button',{name:'履歴を固定',exact:true});await icon.click();await toggle.click();await expect(icon).toHaveAttribute('aria-pressed','true');await expect(toggle).toHaveAttribute('aria-pressed','true');const selected=page.locator('ui-segmented-control .ui-segment[data-selected="true"]');for(const target of [icon,toggle,selected]){const colors=await target.evaluate(el=>{const expected=document.createElement('span');expected.style.backgroundColor='var(--ui-color-surface)';el.append(expected);const surface=getComputedStyle(expected).backgroundColor;expected.remove();return {surface,background:getComputedStyle(el).backgroundColor};});expect(colors.background).not.toBe('rgba(0, 0, 0, 0)');expect(colors.background).toBe(colors.surface);}});
  test('旧指定の選択済みボタンは無効化と処理中の色を維持する',async({page})=>{

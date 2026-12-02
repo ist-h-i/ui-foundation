@@ -1,6 +1,45 @@
 import {test,expect} from './catalog-test';
 import AxeBuilder from '@axe-core/playwright';
 test.beforeEach(async({page})=>{await page.goto('/catalog/foundation');await expect(page.locator('#range-status')).toHaveText('VALID');});
+test('FormField keeps short requirement words together and wraps long translations within the label', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 800});
+  const editor = page.locator('#reflow-draft');
+  const field = page.locator('ui-form-field').filter({has: editor});
+  const marker = field.locator('.ui-form-field-requirement');
+  await field.evaluate(node => {
+    document.documentElement.style.fontSize = '200%';
+    (node as HTMLElement).style.inlineSize = '228px';
+  });
+  const textLayout = () => marker.evaluate(node => {
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    const lines = Array.from(range.getClientRects());
+    const label = node.closest('label')!.getBoundingClientRect();
+    return {
+      lines: lines.length,
+      insideLabel: lines.every(rect => rect.left >= label.left - 1 && rect.right <= label.right + 1),
+    };
+  });
+  await editor.fill('保持する下書き');
+  for (const [required, word] of [[false, '任意'], [true, '必須']] as const) {
+    await page.evaluate(value => (window as any).__stage.draftRequired.set(value), required);
+    await expect(marker).toHaveText(word);
+    await expect(editor).toHaveAccessibleName(`下書き本文 ${word}`);
+    expect(await textLayout()).toEqual({lines: 1, insideLabel: true});
+  }
+  const translation = 'Erforderlich für die Antragsbearbeitung';
+  await page.evaluate(word => (window as any).__stage.rootLocale.set({
+    locale: 'de-DE',
+    translate: ({id}: {id: string}) => id === 'uiFoundation.formField.required' ? word : undefined,
+  }), translation);
+  await expect(marker).toHaveText(translation);
+  const wrapped = await textLayout();
+  expect(wrapped.lines).toBeGreaterThan(1);
+  expect(wrapped.insideLabel).toBe(true);
+  await field.locator('label').click();
+  await expect(editor).toBeFocused();
+  await expect(editor).toHaveValue('保持する下書き');
+});
 test('DateRange retains the last complete range while either raw endpoint is invalid',async({page})=>{
  const inputs=page.locator('#range-case input');await inputs.nth(0).fill('31/02/2026');await expect(inputs.nth(0)).toHaveValue('31/02/2026');await expect(page.locator('#range-status')).toHaveText('INVALID');await expect(page.locator('#range-value')).toHaveText('{"start":"2026-02-01","end":"2026-02-07"}');
  await inputs.nth(1).fill('09/02/2026');await expect(inputs.nth(0)).toHaveValue('31/02/2026');await expect(inputs.nth(1)).toHaveValue('09/02/2026');await expect(page.locator('#range-value')).toHaveText('{"start":"2026-02-01","end":"2026-02-07"}');

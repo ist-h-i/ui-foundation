@@ -47,13 +47,13 @@
       "sha256": "f4adcdf2d8b41dbaacfb7f277e91e65f1e1bd52d04885dc30780313688e4bfe4"
     },
     ".agents/skills/project-ui/references/docs/ui-components.en.md": {
-      "sha256": "97f93592e601a8c4f18e3f1315b4e1e5a957c2dcb08a3695072b1be130db997f"
+      "sha256": "fc2a9e32b49de06c57ba5ee42984987a9d76a572a6a9b466463d14283fa707d7"
     },
     ".agents/skills/project-ui/references/docs/ui-components.md": {
-      "sha256": "5d9f2048bcd4c240edd9b66125bf3199d74a7757f9f4f013a7033bf1eb8609c5"
+      "sha256": "fd8d5455532bf18a2f6cac1f0f56f08736d818655ec3de1e7d208b731951fe68"
     },
     ".agents/skills/project-ui/references/docs/ui-library-api.json": {
-      "sha256": "a71d1badc659c477f8219e852b0826c9043fea75f480d82f36c08eaca7b2deb5"
+      "sha256": "edb09489fd002f387cd0ec39b051a7c19f3b52173493544ae448eac523b8304b"
     },
     ".agents/skills/project-ui/references/docs/ui-library-consumer-guide.en.md": {
       "sha256": "475b1732986629ccbba64e6105c53801a1def8a444135d70c374f96e008751da"
@@ -146,7 +146,7 @@
       "sha256": "7a97b65a203f843a5c4007659f06daacbc943a9614c62b04b4aac5a3392f0e2b"
     },
     ".ui/generated/angular/action-control.ts": {
-      "sha256": "c0b0c0981c58ba2cdadb5f7dc185b055cf3a9eddf4b5618a4624434a642dd6e4"
+      "sha256": "44f328fd6f4793959ac1335468047f71c1593eea2a29f3904e296fd4d3256b45"
     },
     ".ui/generated/angular/action-feedback.ts": {
       "sha256": "ea4ca30bc85704218f2fdeba50279809894195d8e9c0b78005f990481ad67721"
@@ -323,7 +323,7 @@
       "sha256": "2689df4df138c9685124d1b5d287fd38dd7d94431f46bd13fb4cb415a762bbce"
     },
     ".ui/generated/angular/form-field.ts": {
-      "sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c"
+      "sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248"
     },
     ".ui/generated/angular/form-layout.ts": {
       "sha256": "e90f68ee5efddee97ab80df23bca87e0fe8f30d29c21e706ed331e807bf07f5e"
@@ -701,7 +701,7 @@
       "sha256": "5e5221a9e66ffc7d6f4e1027ed026c8eb8eeedbe73b8dc4380c6fde19ab803af"
     },
     ".ui/generated/check-ui.cjs": {
-      "sha256": "2b198d722ec9d10df51a1ba0407015d004977b31b723e911ac817db9864d945a"
+      "sha256": "3b9f6edffe8ea438b06b03b21f863c02b03975cf220d4fe548570a6619f6b34d"
     },
     ".ui/generated/checker-lib/lib.d.ts": {
       "sha256": "0e6477e5049e579cc5de741a70ac91235252edc0468b2e569f22de9db3357786"

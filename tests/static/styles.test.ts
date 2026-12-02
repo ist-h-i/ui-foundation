@@ -91,6 +91,14 @@ test('track/flex geometry and responsive query literals are inspected; proportio
   assert.equal(bad.diagnostics.filter((d) => d.rule === 'literal-token').length, 4);
 });
 
+test('flex accepts intrinsic basis keywords and still reports fixed basis lengths', () => {
+  for (const basis of ['min-content', 'max-content', 'fit-content', 'auto']) {
+    assert.deepEqual(run(`a{flex:1 1 ${basis};flex-basis:${basis}}`).diagnostics, [], basis);
+  }
+  const { diagnostics } = run('a{flex:1 1 24px}');
+  assert.deepEqual(diagnostics.map(d => [d.rule, d.source]), [['literal-token', 'a{flex:1 1 24px}']]);
+});
+
 test('gradient utilities inspect stops, and full opacity modifiers preserve semantic colors', () => {
   const result = run('');
   checkClasses('bg-linear-to-r from-color-test to-color-test/100', { file: 'app.html', text: '', offset: 0 }, result.context);

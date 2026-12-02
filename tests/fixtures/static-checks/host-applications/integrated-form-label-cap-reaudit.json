@@ -10,9 +10,16 @@
       "column": 93
     }
   },
-  "dependency": {
-    "prior_sha256": "ec4b0e940fae88032c45e7996faaf24936dc523b538e1cfc52b1e16af42c9dfd",
-    "current_sha256": "5533d5806a7f846cf55e335e54d95d7bbfbfcaf056a4171a3788c366bdf8f7f7",
-    "judgment": "The action rules inserted in shared CSS move the two form selectors by 16 lines. The literal 40% cap and the alternate form-level or semantic width operand are unchanged, and the field alias still requires its exact source and current position."
+  "dependencies": {
+    "templates/angular/styles.css": {
+      "prior_sha256": "ec4b0e940fae88032c45e7996faaf24936dc523b538e1cfc52b1e16af42c9dfd",
+      "current_sha256": "5533d5806a7f846cf55e335e54d95d7bbfbfcaf056a4171a3788c366bdf8f7f7",
+      "judgment": "The action rules inserted in shared CSS move the two form selectors by 16 lines. The literal 40% cap and the alternate form-level or semantic width operand are unchanged, and the field alias still requires its exact source and current position."
+    },
+    "templates/angular/form-field.ts": {
+      "prior_sha256": "e5da05fa10106b67579c17373d2c712c7007024e1682e0029ddd1b8feda6e55c",
+      "current_sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
+      "judgment": "The requirement word in the label now uses inline-block. The inline label grid still takes the smaller of the configured label width and 40% of the parent width, and the label-position binding still clears its grid columns outside the inline layout."
+    }
   }
 }
