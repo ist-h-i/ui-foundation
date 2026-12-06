@@ -41,10 +41,10 @@
       "sha256": "964ad0fe11b4d889d3e7bd602c0245f818151e3f2b6ce9fbff217ad442a83603"
     },
     ".agents/skills/project-ui/references/docs/static-checks.en.md": {
-      "sha256": "18e7bfbc524a6fa30d65711316bb8919b9e20470d414c4faf82fae6d7b63361f"
+      "sha256": "7d9d6c39c185e9369a560b92bef2bc8dd50e284391f45f075e87574b6b66d1c2"
     },
     ".agents/skills/project-ui/references/docs/static-checks.ja.md": {
-      "sha256": "4a3761e95a69a88b930ef6704325532a883d87b3d5d85b792fee05b6f8519ff6"
+      "sha256": "6e02b9d2a389090289b4dcbd137663429e9717711ac2c94faaa1e7af91446c96"
     },
     ".agents/skills/project-ui/references/docs/ui-components.en.md": {
       "sha256": "fc2a9e32b49de06c57ba5ee42984987a9d76a572a6a9b466463d14283fa707d7"
@@ -701,7 +701,7 @@
       "sha256": "5e5221a9e66ffc7d6f4e1027ed026c8eb8eeedbe73b8dc4380c6fde19ab803af"
     },
     ".ui/generated/check-ui.cjs": {
-      "sha256": "23dcc71fd3fd54aba57d08e303a544394b083e84356525871526467b1b6e0634"
+      "sha256": "7becbdc6006a1085ac75bd3394785b7245282b9546286e725269c65657c88c05"
     },
     ".ui/generated/checker-lib/lib.d.ts": {
       "sha256": "0e6477e5049e579cc5de741a70ac91235252edc0468b2e569f22de9db3357786"

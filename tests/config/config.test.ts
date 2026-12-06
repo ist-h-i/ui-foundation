@@ -410,7 +410,7 @@ test('source check config rejects invalid roots, approvals, and exceptions', () 
     { source_roots: ['src'], approved_components: [{ module: '@vendor/ui', export: 'Button', reason: '' }] },
     { source_roots: ['src'], exceptions: [{ file: 'src/app.css', rule: 'parse-error', source: 'invalid', reason: 'Cannot suppress unreadable sources' }] },
     { source_roots: ['src'], unknown: true },
-    ...[[], ['../shared'], ['/shared'], ['packages/*'], ['node_modules/shared'], ['.git'], ['.agents'], ['src/dist'], ['src', 'src']]
+    ...[[], ['../shared'], ['/shared'], ['packages/*'], ['packages/[a-z]'], ['packages/{a,b}'], ['node_modules/shared'], ['.git'], ['.agents'], ['src/dist'], ['src', 'src']]
       .map(local_component_roots => ({ source_roots: ['src'], local_component_roots })),
     ...['off', true, null].map(unchecked_local_components => ({ source_roots: ['src'], unchecked_local_components })),
     { source_roots: ['src'], exceptions: [{ file: 'src/app.ts', rule: 'unchecked-local-component', source: '<app-child />', reason: 'Migration' }] },

@@ -479,7 +479,7 @@ export declare class ForeignModule { static ɵmod: i0.ɵɵNgModuleDeclaration<Fo
 
 test('foreign Ivy component/directive and NgModule exports require module/public-export approvals', async t => {
   const files = {
-    'node_modules/foreign-ui/package.json': JSON.stringify({ name: 'foreign-ui', types: 'index.d.ts' }),
+    'node_modules/foreign-ui/package.json': JSON.stringify({ name: 'foreign-ui', version: '1.0.0', types: 'index.d.ts' }),
     'node_modules/foreign-ui/index.d.ts': foreign,
     'app/reexports.ts': `export {ForeignCard as PublicCard,ForeignMark,ForeignModule} from 'foreign-ui';`,
     'app/app.ts': `import {Component} from '@angular/core'; import {PublicCard as Card,ForeignModule} from './reexports';
@@ -508,7 +508,7 @@ test('foreign Ivy component/directive and NgModule exports require module/public
 
 test('asterisk microsyntax matches foreign structural directive selectors without passing AST values to CSS selectors', async t => {
   const { config, scan } = await fixture(t, {
-    'node_modules/foreign-ui/package.json': JSON.stringify({ name: 'foreign-ui', types: 'index.d.ts' }),
+    'node_modules/foreign-ui/package.json': JSON.stringify({ name: 'foreign-ui', version: '1.0.0', types: 'index.d.ts' }),
     'node_modules/foreign-ui/index.d.ts': `import * as i0 from '@angular/core';
 export declare class ForeignRepeat { static ɵdir: i0.ɵɵDirectiveDeclaration<ForeignRepeat, "[foreignRepeat][foreignRepeatOf]", never, {foreignRepeatOf:"foreignRepeatOf"}, {}, never, never, true, never>; }`,
     'app/app.ts': `import {Component} from '@angular/core'; import {ForeignRepeat} from 'foreign-ui';
@@ -890,7 +890,7 @@ test('nested decorated declarations are inspected and native dimensions do not i
 
 test('foreign static class selectors match Angular compiler conditions, not runtime class bindings', async t => {
   const files = {
-    'node_modules/foreign-ui/package.json': JSON.stringify({ name: 'foreign-ui', types: 'index.d.ts' }),
+    'node_modules/foreign-ui/package.json': JSON.stringify({ name: 'foreign-ui', version: '1.0.0', types: 'index.d.ts' }),
     'node_modules/foreign-ui/index.d.ts': `import * as i0 from '@angular/core'; export declare class Mark { static ɵdir:i0.ɵɵDirectiveDeclaration<Mark,'.foreign',never,{}, {},never,never,true,never>; }`,
     'app/app.ts': `import {Component} from '@angular/core'; import {Mark} from 'foreign-ui'; @Component({selector:'app-test',imports:[Mark],template:'<p class="foreign"></p>'}) export class App {}`,
   };
@@ -1268,7 +1268,7 @@ import {Unused} from '../legacy/unused';
 @Component({selector:'app-screen', imports:[ForeignCard,Unused], template:'<foreign-card />'}) export class Screen {}`,
     'app/local.ts': component('').replace('app-test', 'foreign-card').replace('class App', 'class LocalCard'),
     'legacy/unused.ts': component('').replace('class App', 'class Unused'),
-    'node_modules/foreign-ui/package.json': '{"name":"foreign-ui","types":"index.d.ts"}',
+    'node_modules/foreign-ui/package.json': '{"name":"foreign-ui","version":"1.0.0","types":"index.d.ts"}',
     'node_modules/foreign-ui/index.d.ts': foreign,
   }, { ...checks(), unchecked_local_components: 'warning' });
   const report = await scan();
@@ -1281,7 +1281,7 @@ import {Unused} from '../legacy/unused';
 });
 
 test('Issue #86 requires a real installed public package identity through barrels and tsconfig paths', async t => {
-  const { scan, config } = await fixture(t, {
+  const { scan, config, root } = await fixture(t, {
     'tsconfig.json': JSON.stringify({ compilerOptions: { module: 'ESNext', moduleResolution: 'bundler', paths: { '@app/barrel': ['./legacy/barrel.ts'], '@app/fake': ['./node_modules/foreign-ui/index.d.ts'] } } }),
     'legacy/barrel.ts': "export {ForeignCard as LocalName} from '@app/fake';",
     'legacy/public.ts': "export * from '@app/barrel';",
@@ -1300,6 +1300,8 @@ import type {} from 'facade';
   const denied = await scan();
   assert.deepEqual(denied.diagnostics.map(item => item.rule), ['unapproved-component']);
   config.checks!.approved_components = [{ module: 'facade', export: 'PublishedCard', reason: 'Reviewed public re-export' }];
+  assert.deepEqual((await scan()).diagnostics.map(item => item.rule), ['unapproved-component']);
+  await writeFile(resolve(root, 'legacy/barrel.ts'), "export {PublishedCard as LocalName} from 'facade';");
   assert.deepEqual((await scan()).diagnostics, []);
 });
 
@@ -1347,4 +1349,31 @@ export class Screen { @HostBinding('style.color') readonly color = shade; }`,
   assert.ok(errors(report).some(item => item.source.includes('red')));
   assert.ok(warnings(report).some(item => item.rule === 'i18n-raw-text'));
   assert.equal(report.files, 1);
+});
+
+
+test('Issue #86 requires package provenance for an external declaration-only fallback', async t => {
+  const { scan } = await fixture(t, {
+    'node_modules/foreign-ui/index.d.ts': foreign,
+    'app/screen.ts': `import {Component} from '@angular/core'; import {ForeignCard} from 'foreign-ui';
+@Component({selector:'app-screen', imports:[ForeignCard], template:'<foreign-card />'}) export class Screen {}`,
+  }, { ...checks(), unchecked_local_components: 'warning',
+    approved_components: [{ module: 'foreign-ui', export: 'ForeignCard', reason: 'Reviewed public export' }] });
+  assert.deepEqual((await scan()).diagnostics.map(item => item.rule), ['unapproved-component']);
+});
+
+test('Issue #86 reports a declaring NgModule excluded from the resolved program', async t => {
+  const { scan, config } = await fixture(t, {
+    'app/screen.ts': `import {Component} from '@angular/core';
+@Component({selector:'app-screen', standalone:false, template:'<p legacyMark></p>'}) export class Screen {}`,
+    'app/module.ts': `import {NgModule} from '@angular/core'; import {Screen} from './screen'; import {LegacyMark} from '../legacy/mark';
+@NgModule({declarations:[Screen, LegacyMark]}) export class ScreenModule {}`,
+    'legacy/mark.ts': `import {Directive} from '@angular/core';
+@Directive({selector:'[legacyMark]', standalone:false}) export class LegacyMark {}`,
+  }, { ...checks(), source_roots: ['app/screen.ts'], unchecked_local_components: 'warning' });
+  const report = await scan();
+  assert.equal(report.valid, false);
+  assert.deepEqual(report.diagnostics.map(item => item.rule), ['source-error']);
+  config.checks!.source_roots.push('app/module.ts');
+  assert.deepEqual((await scan()).diagnostics.map(item => item.rule), ['unchecked-local-component']);
 });

@@ -214,6 +214,7 @@ function validateChecks(input: unknown, validator: Validator): ChecksConfig {
     ? validator.list(checks.local_component_roots, 'checks.local_component_roots', true).map((value, index) => {
       const at = `checks.local_component_roots.${index}`;
       const normalized = path(value, at);
+      if (/[\[\]{}]/.test(normalized) || normalized.startsWith('!')) validator.issue(at, 'Glob patterns are not permitted');
       if (normalized.split('/').some(part => ['.agents', 'dist', 'build', 'coverage', 'artifacts'].includes(part.toLowerCase()))) {
         validator.issue(at, 'Generated and build directories cannot establish application component ownership');
       }
