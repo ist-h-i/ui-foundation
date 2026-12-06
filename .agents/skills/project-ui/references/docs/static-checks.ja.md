@@ -117,6 +117,24 @@ checks:
 
 `generated-internal-import` は、設定した tsconfig のパスエイリアスも含めて、import や再エクスポートの解決先が生成内部ファイルなら警告します。警告に公開入口が示されている場合は、その入口へ変更します。アプリ独自の部品や公開入口を経由するラッパーも使えます。必要な内部参照を残すときは、範囲を絞った例外に理由と再確認条件を記録します。
 
+## 画面単位で検査を導入する
+
+```yaml
+checks:
+  source_roots: [apps/portal/src/screen.ts]
+  local_component_roots: [apps/portal/src, packages/shared/src]
+  tsconfig: apps/portal/tsconfig.app.json
+  unchecked_local_components: warning
+```
+
+`source_roots` は品質検査にかけるファイルを選びます。`local_component_roots` は、TypeScript が解決したソース宣言をアプリ内の部品と判定する範囲です。省略時はプロジェクトルートが境界です。モノレポではワークスペースを検査器のプロジェクトルートとし、アプリと共有部品を含む、直接解決可能なソースディレクトリを指定できます。指定先はプロジェクト内に実在する必要があります。絶対パス、親への移動、glob、生成・ビルド・依存ディレクトリ、ソースの symlink は拒否します。既存の読み取り制限にかかるワークスペースのパッケージリンクは、プロジェクト内のソースへ直接解決する設定か、別途対応が必要です。
+
+検査対象の画面が範囲外の自作部品や directive をテンプレートで使うと、画面と宣言の組み合わせごとに `unchecked-local-component` を出します。利用箇所、宣言元、selector を確認できます。`warning` ならこの診断だけでは終了コードは 0 です。既定の `error` では 1 になります。呼び出し側の検査は続き、子部品本体は検査対象に加えた時点で集計されます。未検査の部品を、CSS カスタムプロパティの供給元やホストの状態が網羅されている根拠には使いません。import しただけの部品にはこの診断を出しません。
+
+段階導入では、移行した子部品のファイルまたはディレクトリを `source_roots` に追加します。アプリ全体を検査して既存の品質違反を管理する場合は、全体を対象にしてレビュー済みベースラインを使います。未検査部品の診断はベースラインや理由付き例外の対象外です。自作の子部品向けに記録した旧 `unapproved-component` 例外は、警告モードへの切り替え、または子部品の検査対象への追加と同時に削除してください。外部部品の承認や他の例外は、それぞれの根拠を確認します。
+
+外部部品の承認には、実際にインストールされたパッケージのモジュール名と公開 export 名を `approved_components` に指定します。検査器は別名、namespace、再 export、解決可能な Angular のスコープを辿ります。ローカルの barrel や tsconfig のエイリアスはパッケージの承認名に使えません。パッケージ自体が公開する再 export は承認に使えます。未解決の宣言やプロジェクト内の宣言ファイルだけでは、アプリ内の部品と判定できません。
+
 ## 対象と結果
 
 TypeScriptとAngularの構文を読み、inline/外部template・styles、host metadata、`HostBinding`、class/style/ngClass/ngStyle、静的に識別できるDOM style操作を検査します。コメントや通常の業務文字列をCSSとして検索せず、アプリのコードを実行しません。
@@ -133,7 +151,7 @@ CSSはPostCSS、SCSSは[postcss-scssの仕様](https://github.com/postcss/postcs
 | CSS値 | 省略形、論理プロパティ、関数、fallback。`calc(var(--ui-space-page) + 12px)`の固定値も検査する。ゼロ、継承・リセット、適合する構造用キーワード、無次元の計算係数は許可する。 |
 | Tailwind | 保護対象utilityと状態・レスポンシブ等のvariant。固定版の組み込み構文解析で得た宣言をCSSと同じ値検査へ通す。 |
 | native寸法 | HTML/SVGの`width`・`height`。Angular部品の同名の業務入力とは区別する。データ寸法は用途を確認し、表示寸法はsemanticを使う。 |
-| Angular部品・directive | native HTML、生成部品、対象内で宣言された自作部品、Angular標準のcore/common/forms/routerを許可する。その他は参照元モジュールと公開名で明示承認する。 |
+| Angular部品・directive | native HTML、生成部品、対象内で宣言された自作部品、Angular標準のcore/common/forms/routerを許可する。範囲外の自作部品には未検査の診断を出す。外部部品の利用にはパッケージの公開名で明示承認が必要。 |
 
 Tailwindの生成テーマutilityはpolicyのsemanticへ接続します。ローカルclassは対応するCSS宣言を検査し、Emulated/ShadowDomの部品内classを他部品へ許可しません。global CSSと明示した`ViewEncapsulation.None`のclassは共有できます。アプリのTailwind設定・plugin・importは実行しません。数値utilityや具体的な任意値は違反です。任意値はTailwindの型指定と既定動作で用途を判定し、例えば文字サイズは`text-(length:--ui-text-body)`、境界幅は`border-(length:--ui-border-control)`とします。slash modifierの未解決変数は警告です。名前付きbreakpointはframeworkの構造として許可し、`min-[900px]`や`@min-[40rem]/sidebar`等の明示寸法は複合variantを含めて個別例外を必要とします。
 

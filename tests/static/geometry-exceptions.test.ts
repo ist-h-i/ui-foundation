@@ -127,7 +127,8 @@ test('copied CLI scopes every geometry approval by file, rule, source and exact 
  config.checks!.source_roots=['templates'];delete config.checks!.tsconfig;
  // Declaration-only consumer fixture metadata supplies type/selector identity, with no runtime imports or node_modules.
  await writeFile(resolve(fixture,'templates/angular/core.d.ts'),`declare module '@angular/core'{export declare class ElementRef<T=any>{nativeElement:T;}export declare function inject<T>(token:any):T;}`);
- for(const[file,exportName,selector]of[['icon.ts','Icon','ui-icon'],['display.ts','ShortcutHint','ui-shortcut-hint'],['form-field.ts','FormField','ui-form-field']])await writeFile(resolve(fixture,'templates/angular',file!),`import{Component}from'@angular/core';@Component({selector:'${selector}',template:''})export class ${exportName}{}`);
+ await mkdir(resolve(fixture,'templates/angular/icons'));
+ for(const[file,exportName,selector]of[['icons/renderer.ts','Icon','ui-icon'],['display.ts','ShortcutHint','ui-shortcut-hint'],['form-field.ts','FormField','ui-form-field']])await writeFile(resolve(fixture,'templates/angular',file!),`import{Component}from'@angular/core';@Component({selector:'${selector}',template:''})export class ${exportName}{}`);
  const configuredExceptions=config.checks!.exceptions.filter(e=>dependencies.has(e.file));
  config.checks!.exceptions=[];
  const save=async()=>{await writeFile(resolve(fixture,'ui.config.yaml'),stringify(config));await writeFile(resolve(fixture,'foundation/policy.json'),JSON.stringify({source_policy:createSourcePolicy(resolveConfig(config))}));};

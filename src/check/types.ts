@@ -10,6 +10,8 @@ export interface I18nChecks {
 }
 export interface ChecksConfig {
   source_roots: string[];
+  unchecked_local_components?: 'warning' | 'error';
+  local_component_roots?: string[];
   tsconfig?: string;
   excluded_projects?: { name: string; reason: string }[];
   approved_components: ComponentApproval[];
@@ -25,6 +27,14 @@ export interface SourceDiagnostic {
   message: string;
   suggestion: string;
   source: string;
+  component?: {
+    name: string;
+    declaration: string;
+    selector: string;
+    ownership: 'application';
+    inspection: 'outside';
+    usage: 'warning' | 'error';
+  };
   exception?: string;
   baseline_context?: string[] | null;
   baseline_subject?: string;

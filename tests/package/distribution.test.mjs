@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, readdir, writeFile, rm, cp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
@@ -176,6 +176,28 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   const warning = JSON.parse(run(process.execPath, [checker, '--format', 'json'], standalone));
   assert.ok(warning.diagnostics.some(item => item.severity === 'warning'));
   assert.equal(warning.diagnostics.filter(item => item.severity === 'error').length, 0);
+  // Exercise Issue #86 through the installed tarball and its generated checker.
+  const adoption = parse(original);
+  adoption.checks.source_roots = ['src/app.ts'];
+  await writeFile(resolve(consumer, 'src/child.ts'), `import {Component} from '@angular/core';
+@Component({selector:'app-check-child',template:'Child'}) export class CheckChild {}`);
+  await writeFile(resolve(consumer, 'src/app.ts'), `import {Component} from '@angular/core';
+import {CheckChild} from './child';
+@Component({selector:'app-check-screen',imports:[CheckChild],template:'<app-check-child />'}) export class CheckScreen {}`);
+  for (const [mode, status] of [['warning', 0], ['error', 1]]) {
+    adoption.checks.unchecked_local_components = mode;
+    await writeFile(resolve(consumer, 'ui.config.yaml'), stringify(adoption));
+    cli('sync');
+    const compare = args => spawnSync(process.execPath, args, { cwd: consumer, encoding: 'utf8', timeout: 60_000 });
+    const full = compare([resolve(installed, 'dist/cli.js'), 'check', '--format', 'json']);
+    const standalone = compare([resolve(generated, 'check-ui.cjs'), '--format', 'json']);
+    assert.equal(full.status, status, full.stdout + full.stderr);
+    assert.equal(standalone.status, status, standalone.stdout + standalone.stderr);
+    const source = JSON.parse(full.stdout).source;
+    assert.deepEqual(source, JSON.parse(standalone.stdout));
+    assert.deepEqual(source.diagnostics.map(item => [item.rule, item.severity, item.component.declaration]),
+      [['unchecked-local-component', mode, 'src/child.ts']]);
+  }
   // Only the three files a team checks in reach the second checkout.
   const project = resolve(root, 'team-project');
   const checkout = resolve(root, 'new-checkout');

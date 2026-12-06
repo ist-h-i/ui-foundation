@@ -19,7 +19,14 @@ const extensions = new Set(['.ts', '.html', '.css', '.scss']);
 const unknown = Symbol('unknown');
 type Value = string | number | boolean | null | undefined | typeof unknown | Value[] | { [key: string]: Value };
 interface Evaluated { values: Value[]; dynamic: boolean; fragments?: boolean; completeValues?: Value[]; classDomain?: ts.ConciseBody }
-interface Declaration extends AngularDeclaration { node?: ts.ClassDeclaration; external?: { module: string; export: string }; approved: boolean }
+interface ExternalIdentity { module: string; export: string }
+interface Declaration extends AngularDeclaration {
+  node?: ts.ClassDeclaration;
+  external?: ExternalIdentity;
+  ownership: 'generated' | 'angular' | 'application' | 'external' | 'unknown';
+  inspection: 'inside' | 'outside' | 'not-applicable';
+  usage: 'allow' | 'warning' | 'error';
+}
 const within = (root: string, candidate: string) => candidate === root || (!path.relative(root, candidate).startsWith('..' + path.sep) && path.relative(root, candidate) !== '..' && !path.isAbsolute(path.relative(root, candidate)));
 const relative = (root: string, file: string) => path.relative(root, file).split(path.sep).join('/');
 function diagnostic(loc: SourceLocation, rule: string, severity: 'error' | 'warning', message: string, suggestion: string, source?: string): SourceDiagnostic {
@@ -1125,6 +1132,22 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     }
     return false;
   }
+  const localComponentRoots = checks.local_component_roots === undefined ? [root] : [];
+  for (const configured of checks.local_component_roots ?? []) {
+    const directory = path.resolve(root, configured);
+    if (!within(root, directory) || within(output, directory) || symlinkInProject(directory)
+        || path.relative(root, directory).split(path.sep).some(part => forbidden.has(part.toLowerCase()))) {
+      problem(directory, 'source-error', 'Local component root must be a project source directory without symlinks.');
+      continue;
+    }
+    try {
+      if (fsSync.statSync(directory).isDirectory()) {
+        localComponentRoots.push(directory);
+        continue;
+      }
+    } catch { /* Report unavailable roots below. */ }
+    problem(directory, 'source-error', 'Local component root is not an accessible source directory.');
+  }
   function declarationPath(file: string): boolean { return /\.d\.(?:ts|mts|cts)$/.test(file) || path.basename(file) === 'package.json'; }
   function ioAllowed(candidate: string, configOnly = false): boolean {
     const file = path.resolve(candidate);
@@ -1241,8 +1264,11 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     return resolveSpecifier(module.text, source, module);
   }
   function resolveSpecifier(specifier: string, source: ts.SourceFile, original: ts.StringLiteralLike) {
+    return resolveModule(specifier, source, original)?.resolvedFileName;
+  }
+  function resolveModule(specifier: string, source: ts.SourceFile, original: ts.StringLiteralLike) {
     return ts.resolveModuleName(specifier, source.fileName, compilerOptions, compilerHost, resolutionCache, undefined,
-      ts.getModeForUsageLocation(source, original, compilerOptions)).resolvedModule?.resolvedFileName;
+      ts.getModeForUsageLocation(source, original, compilerOptions)).resolvedModule;
   }
   // Read only the entry points required to recommend a replacement. Adding the
   // entire barrel to the compiler program would also resolve specialist engines.
@@ -1340,28 +1366,39 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   }
   for (const error of program.getSyntacticDiagnostics()) if (error.file && all.has(error.file.fileName)) problem(error.file.fileName, 'parse-error', ts.flattenDiagnosticMessageText(error.messageText, '\n'), error.file.text, error.start ?? 0);
   const declarationList: Declaration[] = [];
-  // Import identity is taken from the exported name, never the consumer's local alias.
-  const imported = new Map<ts.Symbol, { module: string; export: string }[]>();
+  // A local barrel can point to a package symbol but cannot name a package
+  // approval. Only a resolved installed package entry supplies public names.
+  const imported = new Map<ts.Symbol, ExternalIdentity[]>();
+  const standardModules = new Set(['@angular/core', '@angular/common', '@angular/forms', '@angular/router']);
+  const inDependency = (file: string) => dependencyRoots.some(directory => within(directory, file));
+  const packageOptions = { ...compilerOptions, paths: undefined, baseUrl: undefined };
+  const packageCache = ts.createModuleResolutionCache(root, compilerHost.getCanonicalFileName, packageOptions);
   for (const sf of program.getSourceFiles()) {
     for (const statement of sf.statements) {
-      if ((!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement)) || !statement.moduleSpecifier || !ts.isStringLiteral(statement.moduleSpecifier)) continue;
-      const moduleSymbol = checker.getSymbolAtLocation(statement.moduleSpecifier);
-      if (moduleSymbol) for (let exported of checker.getExportsOfModule(moduleSymbol)) {
-        const exportedName = exported.name;
-        if (exported.flags & ts.SymbolFlags.Alias) exported = checker.getAliasedSymbol(exported);
-        const identities = imported.get(exported) ?? [];
-        identities.push({ module: statement.moduleSpecifier.text, export: exportedName }); imported.set(exported, identities);
-      }
-      if (!ts.isImportDeclaration(statement)) continue;
-      const bindings = statement.importClause?.namedBindings;
-      if (bindings && ts.isNamedImports(bindings)) for (const entry of bindings.elements) {
-        const alias = checker.getSymbolAtLocation(entry.name); if (!alias) continue;
-        const symbol = alias.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(alias) : alias;
-        const identities = imported.get(symbol) ?? []; identities.push({ module: statement.moduleSpecifier.text, export: entry.propertyName?.text ?? entry.name.text }); imported.set(symbol, identities);
+      if ((!ts.isImportDeclaration(statement) && !ts.isExportDeclaration(statement))
+          || !statement.moduleSpecifier || !ts.isStringLiteralLike(statement.moduleSpecifier)) continue;
+      const specifier = statement.moduleSpecifier;
+      if (specifier.text.startsWith('.') || path.isAbsolute(specifier.text)) continue;
+      const moduleSymbol = checker.getSymbolAtLocation(specifier);
+      if (!moduleSymbol?.declarations?.some(declaration => ts.isSourceFile(declaration) && inDependency(declaration.fileName))) continue;
+      const resolved = resolveModule(specifier.text, sf, specifier);
+      if (!resolved || !inDependency(resolved.resolvedFileName)) continue;
+      const entry = compilerOptions.paths || compilerOptions.baseUrl
+        ? ts.resolveModuleName(specifier.text, sf.fileName, packageOptions, compilerHost, packageCache, undefined,
+          program.getModeForUsageLocation(sf, specifier)).resolvedModule
+        : resolved;
+      if (!entry?.isExternalLibraryImport || entry.resolvedFileName !== resolved.resolvedFileName) continue;
+      for (const exported of checker.getExportsOfModule(moduleSymbol)) {
+        const symbol = exported.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(exported) : exported;
+        const declaration = symbol.valueDeclaration ?? symbol.declarations?.[0];
+        if (!declaration || !inDependency(declaration.getSourceFile().fileName)) continue;
+        const identities = imported.get(symbol) ?? [];
+        identities.push({ module: specifier.text, export: exported.name });
+        imported.set(symbol, identities);
       }
     }
   }
-  const approvedIdentity = (identity: { module: string; export: string }) => ['@angular/core', '@angular/common', '@angular/forms', '@angular/router'].includes(identity.module) || checks.approved_components.some(a => a.module === identity.module && a.export === identity.export);
+  const approvedIdentity = (identity: ExternalIdentity) => checks.approved_components.some(a => a.module === identity.module && a.export === identity.export);
   for (const sf of program.getSourceFiles()) {
     for (const node of classDeclarations(sf)) {
       const m = metadata(node, checker); let selector: string | undefined, kind = m?.kind;
@@ -1377,12 +1414,26 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       const symbol = node.name ? checker.getSymbolAtLocation(node.name) : undefined;
       const identities = symbol ? imported.get(symbol) ?? [] : [];
       const generated = within(output, sf.fileName) || options.policy.generated_components.some(d => d.name === node.name?.text && d.selector === selector && relative(root, sf.fileName) === d.file);
-      const standardAngular = /\/node_modules\/@angular\/(?:core|common|forms|router)\//.test(sf.fileName.replaceAll('\\', '/'));
-      const approved = all.has(sf.fileName) || generated || standardAngular || identities.some(approvedIdentity);
-      declarationList.push({ file: sf.fileName, name: node.name?.text ?? '(anonymous)', selector, kind, node, external: identities[0], approved });
+      const standardAngular = identities.some(identity => standardModules.has(identity.module))
+        || inDependency(sf.fileName) && /\/node_modules\/@angular\/(?:core|common|forms|router)\//.test(sf.fileName.replaceAll('\\', '/'));
+      const application = !!m && !sf.isDeclarationFile && !inDependency(sf.fileName) && ioAllowed(sf.fileName)
+        && !path.relative(root, sf.fileName).split(path.sep).some(part => forbidden.has(part.toLowerCase()))
+        && localComponentRoots.some(directory => within(directory, sf.fileName));
+      const ownership = generated ? 'generated' : standardAngular ? 'angular' : application ? 'application'
+        : inDependency(sf.fileName) ? 'external' : 'unknown';
+      const inspection = all.has(sf.fileName) ? 'inside' : application ? 'outside' : 'not-applicable';
+      const usage = ownership === 'application' && inspection === 'outside' ? checks.unchecked_local_components ?? 'error'
+        : ownership === 'generated' || ownership === 'angular' || ownership === 'application'
+          || ownership === 'external' && identities.some(approvedIdentity) ? 'allow' : 'error';
+      declarationList.push({ file: sf.fileName, name: node.name?.text ?? '(anonymous)', selector, kind, node, external: identities[0], ownership, inspection, usage });
     }
   }
-  for (const declaration of options.policy.generated_components) if (!declarationList.some(d => d.selector === declaration.selector && d.name === declaration.name)) declarationList.push({ ...declaration, approved: true });
+  for (const declaration of options.policy.generated_components) {
+    if (!declarationList.some(d => d.ownership === 'generated' && d.file === path.resolve(root, declaration.file)
+        && d.selector === declaration.selector && d.name === declaration.name)) {
+      declarationList.push({ ...declaration, ownership: 'generated', inspection: 'not-applicable', usage: 'allow' });
+    }
+  }
   function confirmedPipe(declaration: ts.ClassDeclaration): boolean {
     if (decorators(declaration).some(decorator => ts.isCallExpression(decorator.expression) && coreExport(decorator.expression.expression, declaration.getSourceFile(), checker) === 'Pipe')) return true;
     return declaration.members.some(member => {
@@ -1396,9 +1447,17 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     });
   }
   const byClass = new Map(declarationList.filter(d => d.node).map(d => [d.node!, d]));
+  function ngModuleDecorator(node: ts.ClassDeclaration): ts.CallExpression | undefined {
+    for (const decorator of decorators(node)) {
+      const expression = decorator.expression;
+      if (ts.isCallExpression(expression) && coreExport(expression.expression, node.getSourceFile(), checker) === 'NgModule') return expression;
+    }
+  }
   function angularScope(expression: ts.Expression | ts.TypeNode, result = new Set<Declaration>(), seen = new Set<ts.Node>()): Set<Declaration> {
     if (seen.has(expression)) return result; seen.add(expression);
     if (ts.isArrayLiteralExpression(expression)) { for (const e of expression.elements) angularScope(ts.isSpreadElement(e) ? e.expression : e as ts.Expression, result, seen); return result; }
+    if (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression) || ts.isSatisfiesExpression(expression)
+        || ts.isNonNullExpression(expression)) return angularScope(expression.expression, result, seen);
     if (ts.isTupleTypeNode(expression)) { for (const type of expression.elements) angularScope(type, result, seen); return result; }
     const symbolNode = ts.isTypeQueryNode(expression) ? expression.exprName : ts.isTypeReferenceNode(expression) ? expression.typeName : ts.isPropertyAccessExpression(expression) ? expression.name : expression;
     let symbol = checker.getSymbolAtLocation(symbolNode);
@@ -1410,16 +1469,53 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       for (const member of declaration.members) if (ts.isPropertyDeclaration(member) && propertyName(member.name) === 'ɵmod' && member.type && ts.isTypeReferenceNode(member.type)) {
         const exports = member.type.typeArguments?.[3]; if (exports) angularScope(exports, result, seen);
       }
-      for (const decorator of decorators(declaration)) if (ts.isCallExpression(decorator.expression) && importedIdentity(decorator.expression.expression, declaration.getSourceFile())?.export === 'NgModule') {
-        const meta = decorator.expression.arguments[0]; const exports = meta ? objectMetadata(meta, evaluator)?.get('exports') : undefined; if (exports) angularScope(exports, result, seen);
-      }
+      const meta = ngModuleDecorator(declaration)?.arguments[0];
+      const exports = meta && objectMetadata(meta, evaluator)?.get('exports');
+      if (exports) angularScope(exports, result, seen);
     }
     return result;
+  }
+  const moduleScopes = new Map<ts.ClassDeclaration, Set<Declaration>>();
+  for (const source of program.getSourceFiles()) {
+    if (source.isDeclarationFile || inDependency(source.fileName)) continue;
+    for (const node of classDeclarations(source)) {
+      const meta = ngModuleDecorator(node)?.arguments[0];
+      const properties = meta && objectMetadata(meta, evaluator);
+      const declarations = properties?.get('declarations');
+      if (!declarations) continue;
+      const members = angularScope(declarations);
+      const scope = new Set(members);
+      const imports = properties?.get('imports');
+      if (imports) angularScope(imports, scope);
+      for (const member of members) if (member.node) moduleScopes.set(member.node, scope);
+    }
+  }
+  function componentScope(owner: ts.ClassDeclaration, imports: ts.Expression | undefined) {
+    return imports ? angularScope(imports) : moduleScopes.get(owner) ?? new Set<Declaration>();
   }
   const matcher = new SelectorMatcher<Declaration>();
   const declaredSelectors = new Map<ts.ClassDeclaration, CssSelector[]>();
   const dom = new DomElementSchemaRegistry();
   for (const declaration of declarationList) { try { const selectors=CssSelector.parse(declaration.selector); matcher.addSelectables(selectors, declaration); if(declaration.node)declaredSelectors.set(declaration.node,selectors); } catch { if (all.has(declaration.file)) problem(declaration.file, 'parse-error', `Invalid Angular selector ${declaration.selector}.`); } }
+  function templateDeclarations(node: any, scope: Set<Declaration> | undefined, detached = false): Set<Declaration> {
+    const selector = new CssSelector();
+    selector.setElement(node.name ?? 'ng-template');
+    const rendered = node.name || node.tagName === 'ng-template';
+    for (const attribute of rendered ? node.attributes : []) {
+      selector.addAttribute(attribute.name, attribute.value ?? '');
+      if (attribute.name === 'class') for (const name of attribute.value.split(/\s+/).filter(Boolean)) selector.addClassName(name);
+    }
+    for (const input of rendered ? node.inputs : []) if (input.type === 0 || input.type === 5) selector.addAttribute(input.name, '');
+    for (const output of node.outputs ?? []) selector.addAttribute(output.name, '');
+    for (const input of node.templateAttrs ?? []) selector.addAttribute(input.name, '');
+    const matches = new Set<Declaration>();
+    matcher.match(selector, (_selector, declaration) => {
+      if (scope?.has(declaration) || !declaration.node || detached && (
+        declaration.inspection === 'inside' || declaration.ownership !== 'application'
+      )) matches.add(declaration);
+    });
+    return matches;
+  }
   const consumed = new Set<string>(), stylesScanned = new Set<string>(), globalClasses = new Set<string>();
   const componentClasses = new Map<ts.ClassDeclaration, Set<string>>();
   const componentStyleUnits = new Map<ts.ClassDeclaration, { css: string; scss: boolean }[]>();
@@ -1578,10 +1674,13 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     }
     return false;
   }
-  function inspectTemplate(file: string, text: string, template: string, offset: number, members = new Map<string, ts.Expression>(), scope?: Set<Declaration>, position?: (offset: number) => number, classes = globalClasses) {
+  const uncheckedUses = new Map<ts.ClassDeclaration, Set<Declaration>>();
+  function inspectTemplate(file: string, text: string, template: string, offset: number, members = new Map<string, ts.Expression>(), scope?: Set<Declaration>, position?: (offset: number) => number, classes = globalClasses, owner?: ts.ClassDeclaration, host = false) {
     const parsed = parseTemplate(template, relative(root, file), { preserveWhitespaces: false }); checked++;
     if (parsed.errors?.length) { for (const error of parsed.errors) problem(file, 'parse-error', error.msg, text, position ? position(error.span.start.offset) : offset + error.span.start.offset); return; }
     messages?.template(parsed.nodes, emitMessage(file, text, template, position ?? (at => offset + at), ['Angular message']), members, (start, end) => templateOpeningContext(template.slice(start, end)), checker, generatedAngularImport);
+    const reportedUnchecked = owner ? uncheckedUses.get(owner) ?? new Set<Declaration>() : new Set<Declaration>();
+    if (owner) uncheckedUses.set(owner, reportedUnchecked);
     const visited = new Set<object>();
     function visit(node: any, ancestors: string[]) {
       if (!node || typeof node !== 'object' || visited.has(node)) return; visited.add(node);
@@ -1598,28 +1697,46 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         const at = (item: any) => { const sourceOffset = item.sourceSpan?.start?.offset ?? node.sourceSpan?.start?.offset ?? 0; return loc(file, text, position ? position(sourceOffset) : offset + sourceOffset); };
         const startTag = template.slice(node.startSourceSpan?.start?.offset ?? node.sourceSpan.start.offset, node.startSourceSpan?.end?.offset ?? node.sourceSpan.end.offset);
         const bindingContext: StyleContext = { ...ctx, emit: item => emitAtNode({ ...item, source: `${startTag} :: ${item.source}` }) };
-        const selector = new CssSelector(); selector.setElement(elementName);
         for (const attribute of renderedAttributes) {
-          selector.addAttribute(attribute.name, attribute.value ?? '');
-          if (attribute.name === 'class') { for (const name of attribute.value.split(/\s+/)) if (name) selector.addClassName(name); checkClasses(attribute.value, at(attribute), bindingContext, classes); }
+          if (attribute.name === 'class') checkClasses(attribute.value, at(attribute), bindingContext, classes);
           if (attribute.name === 'style') checkCSS(attribute.value, at(attribute), bindingContext);
           if (['fill', 'stroke', 'stroke-width', 'opacity', 'font-size', 'font-family', 'font-weight'].includes(attribute.name) || ['width', 'height'].includes(attribute.name) && dom.hasElement(elementName, [])) checkStyle(attribute.name, attribute.value, at(attribute), bindingContext);
         }
-        for (const input of renderedInputs) if (input.type === 0 || input.type === 5) selector.addAttribute(input.name, '');
-        for (const output of node.outputs ?? []) selector.addAttribute(output.name, '');
-        for (const input of node.templateAttrs ?? []) selector.addAttribute(input.name, '');
-        const matching: Declaration[] = []; matcher.match(selector, (_s, declaration) => { if (!scope || all.has(declaration.file) || within(output, declaration.file) || !declaration.node || scope.has(declaration)) matching.push(declaration); });
-        for (const declaration of matching) {
-          checked++;
-          if (!declaration.approved) emitAtNode(diagnostic(at(node), 'unapproved-component', 'error', `Unapproved Angular ${declaration.kind} ${declaration.name} (${declaration.external?.module ?? 'unknown module'}:${declaration.external?.export ?? declaration.name}) matches ${declaration.selector}.`, 'Approve the exported identity and module with a reason, or use a generated/local component.', template.slice(node.sourceSpan.start.offset, node.sourceSpan.end.offset)));
+        const matching = host ? new Set<Declaration>() : templateDeclarations(node, scope, !owner);
+        if (!host) {
+          for (const declaration of matching) {
+            checked++;
+            const source = startTag;
+            if (declaration.ownership === 'application' && declaration.inspection === 'outside') {
+              if (reportedUnchecked.has(declaration)) continue;
+              reportedUnchecked.add(declaration);
+              const declarationFile = relative(root, declaration.file);
+              const severity = declaration.usage === 'warning' ? 'warning' : 'error';
+              emitAtNode({
+                ...diagnostic(at(node), 'unchecked-local-component', severity,
+                  `Angular ${declaration.kind} ${declaration.name} in ${declarationFile} matches ${declaration.selector}. Its declaration is outside checks.source_roots, so its body was not inspected.`,
+                  `Add ${JSON.stringify(declarationFile)} or its directory to checks.source_roots to inspect the component body.`, source),
+                component: { name: declaration.name, declaration: declarationFile, selector: declaration.selector, ownership: 'application', inspection: 'outside', usage: severity },
+              });
+            } else if (declaration.usage === 'error') {
+              emitAtNode(diagnostic(at(node), 'unapproved-component', 'error',
+                `Unapproved Angular ${declaration.kind} ${declaration.name} (${declaration.external?.module ?? 'unknown module'}:${declaration.external?.export ?? declaration.name}) matches ${declaration.selector}.`,
+                'Approve the exported identity and module with a reason, or use a generated/local component.',
+                template.slice(node.sourceSpan.start.offset, node.sourceSpan.end.offset)));
+            }
+          }
+          if (!dom.hasElement(elementName, []) && !['ng-template', 'ng-content'].includes(elementName) && ![...matching].some(d => d.kind === 'component')) {
+            emitAtNode(diagnostic(at(node), 'unapproved-component', 'error', `Unknown custom element ${elementName}; its Angular identity cannot be approved.`,
+              'Make the Angular declaration available in the template scope with resolvable component metadata.',
+              template.slice(node.sourceSpan.start.offset, node.sourceSpan.end.offset)));
+          }
         }
-        if (!dom.hasElement(elementName, []) && !['ng-template', 'ng-content'].includes(elementName) && !matching.some(d => d.kind === 'component')) emitAtNode(diagnostic(at(node), 'unapproved-component', 'error', `Unknown custom element ${elementName}; its Angular identity cannot be approved.`, 'Include the declaration in inspected sources or provide resolvable imported component metadata.', template.slice(node.sourceSpan.start.offset, node.sourceSpan.end.offset)));
         for (const input of renderedInputs) {
           if (input.type === 3) inspectValue(angularValue(input.value, members), 'style', input.name, at(input), input.unit ?? '', bindingContext, classes);
           else if (input.type === 2) { const value = angularValue(input.value, members); if (value.dynamic || value.values.some(possiblyTruthy)) inspectValue({ values: [input.name], dynamic: false }, 'class', '', at(input), '', bindingContext, classes); }
           else if (input.name === 'class' || input.name === 'ngClass') inspectValue(angularValue(input.value, members), 'class', '', at(input), '', bindingContext, classes);
           else if (input.name === 'style' || input.name === 'ngStyle') inspectValue(angularValue(input.value, members), input.name === 'ngStyle' ? 'style' : 'css', '', at(input), '', bindingContext, classes);
-          else if (['width', 'height'].includes(input.name) && dom.hasElement(elementName, []) && (input.type === 1 || input.type === 0 && !matching.some(declaration => declaration.kind === 'component' || angularInput(declaration, input.name)))) inspectValue(angularValue(input.value, members), 'style', input.name, at(input), '', bindingContext, classes);
+          else if (['width', 'height'].includes(input.name) && dom.hasElement(elementName, []) && (input.type === 1 || input.type === 0 && ![...matching].some(declaration => declaration.kind === 'component' || angularInput(declaration, input.name)))) inspectValue(angularValue(input.value, members), 'style', input.name, at(input), '', bindingContext, classes);
           else if (input.type === 1 && ['fill', 'stroke', 'opacity', 'font-size', 'stroke-width'].includes(input.name)) inspectValue(angularValue(input.value, members), 'style', input.name, at(input), '', bindingContext, classes);
         }
       }
@@ -1969,7 +2086,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     const visited = new Set<object>();
     const ownerMetadata = owner && metadata(owner, checker);
     const imports = ownerMetadata && objectMetadata(ownerMetadata.expression, evaluator)?.get('imports');
-    const scope = imports ? angularScope(imports) : new Set<Declaration>();
+    const scope = owner ? componentScope(owner, imports) : undefined;
     function visit(node: any, ancestors: readonly NativeSubject[] = [], hostDetached = false) {
       if (!node || typeof node !== 'object' || visited.has(node)) return; visited.add(node);
       const bindings = selectorState();
@@ -2021,18 +2138,18 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           const producers = nativeProducers.get(owner) ?? []; producers.push(subject); nativeProducers.set(owner, producers);
         }
       }
-      if (!host && owner && rendersElement && node.attributes && node.inputs) {
-        const selector = new CssSelector(); selector.setElement(node.name);
-        for (const attribute of node.attributes) {
-          selector.addAttribute(attribute.name, attribute.value ?? '');
-          if (attribute.name === 'class') for (const name of attribute.value.split(/\s+/).filter(Boolean)) selector.addClassName(name);
+      if (!host && owner && node.attributes && node.inputs) {
+        const matches = [...templateDeclarations(node, scope)];
+        if (matches.some(declaration => declaration.ownership === 'application' && declaration.inspection === 'outside')) {
+          // The uninspected body may write host or document state. Retain
+          // checked candidates but do not certify a complete writer set.
+          runtimeScopeUnsafe = true;
+          ctx.customPropertyWrites = 'unknown';
+          subject.uncertainStyles = subject.uncertainClasses = subject.unknownClassNames = subject.unknownId = true;
         }
-        for (const input of node.inputs) if (input.type === 0 || input.type === 5) selector.addAttribute(input.name, '');
-        for (const output of node.outputs ?? []) selector.addAttribute(output.name, '');
-        for (const input of node.templateAttrs ?? []) selector.addAttribute(input.name, '');
-        const matches: Declaration[] = [];
-        matcher.match(selector, (_selector, declaration) => { if (scope.has(declaration) && declaration.node) matches.push(declaration); });
-        if (matches.length) templateApplications.push({ owner, subject, matches, values, selectors, state: bindings });
+        const modeled = matches.filter(declaration => declaration.node && scope?.has(declaration)
+          && !(declaration.ownership === 'application' && declaration.inspection === 'outside'));
+        if (rendersElement && modeled.length) templateApplications.push({ owner, subject, matches: modeled, values, selectors, state: bindings });
       }
       // An explicit template can be instantiated at a different outlet. Its
       // lexical parent is not a proven DOM ancestor. ng-container is transparent.
@@ -2524,11 +2641,15 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
         const declaration = symbol?.valueDeclaration ?? symbol?.declarations?.[0];
         if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer) { inspectImports(declaration.initializer, seen); return; }
-        if (declaration && ts.isClassDeclaration(declaration) && (metadata(declaration, checker) || confirmedPipe(declaration) || declaration.members.some(member => ['ɵcmp', 'ɵdir', 'ɵmod'].includes(propertyName(member.name) ?? '')))) return;
+        if (declaration && ts.isClassDeclaration(declaration) && (metadata(declaration, checker) || ngModuleDecorator(declaration) || confirmedPipe(declaration) || declaration.members.some(member => ['ɵcmp', 'ɵdir', 'ɵmod'].includes(propertyName(member.name) ?? '')))) return;
         unresolved(file, text, expression.getStart(), 'Imported Angular declaration/module metadata is unavailable; attribute directive coverage is incomplete.');
       };
       const imports = properties.get('imports'); if (imports) inspectImports(imports);
-      const scope = imports ? angularScope(imports) : new Set<Declaration>();
+      const standalone = properties.get('standalone');
+      if (standalone?.kind === ts.SyntaxKind.FalseKeyword && !moduleScopes.has(node)) {
+        unresolved(file, text, standalone.getStart(), 'Angular NgModule scope is unavailable; include the declaring module to establish directive coverage.');
+      }
+      const scope = componentScope(node, imports);
       const selectorExpr = properties.get('selector'); if (selectorExpr && evaluator.evaluate(selectorExpr).dynamic) unresolved(file, text, selectorExpr.getStart(), 'Angular selector cannot be fully resolved.');
       for (const key of ['template', 'styles', 'templateUrl', 'styleUrl', 'styleUrls']) {
         const expression = properties.get(key); if (!expression) continue;
@@ -2537,11 +2658,11 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           if (key === 'template') {
             const origin = literalOrigin(expression, value); const sourceFile = origin?.getSourceFile();
             if (sourceFile && (within(output, sourceFile.fileName) || !(await verifyOrigin(sourceFile.fileName)))) continue;
-            inspectTemplate(sourceFile?.fileName ?? file, sourceFile?.text ?? text, value, expression.getStart(), members, scope, origin ? literalPosition(origin) : undefined, classes);
+            inspectTemplate(sourceFile?.fileName ?? file, sourceFile?.text ?? text, value, expression.getStart(), members, scope, origin ? literalPosition(origin) : undefined, classes, node);
           } else if (key === 'styles') {
             // Process once outside the value loop below, retaining literal source coordinates.
           }
-          else { const external = await externalFile(file, value); if (external) { if (key === 'templateUrl') inspectTemplate(external.file, external.text, external.text, 0, members, scope, undefined, classes); else { const identity = `${external.file}:${file}:${node.getStart()}`; if (!stylesScanned.has(identity)) { stylesScanned.add(identity); checkCSS(external.text, loc(external.file, external.text), stylesheetContext(external.text, node, scopedStylesOwners.has(node)), external.file.endsWith('.scss')); } } } }
+          else { const external = await externalFile(file, value); if (external) { if (key === 'templateUrl') inspectTemplate(external.file, external.text, external.text, 0, members, scope, undefined, classes, node); else { const identity = `${external.file}:${file}:${node.getStart()}`; if (!stylesScanned.has(identity)) { stylesScanned.add(identity); checkCSS(external.text, loc(external.file, external.text), stylesheetContext(external.text, node, scopedStylesOwners.has(node)), external.file.endsWith('.scss')); } } } }
         }
         if (key === 'styles') for (const unit of styleUnits(expression)) {
           const sourceFile = unit.expression.getSourceFile(); if (within(output, sourceFile.fileName) || !(await verifyOrigin(sourceFile.fileName))) continue; const origin = literalOrigin(unit.expression, unit.value);
@@ -2564,7 +2685,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           if (key === 'class') inspectValue({ values: [content], dynamic: content === unknown }, 'class', '', location, '', ctx, classes);
           else if (key === 'style') inspectValue({ values: [content], dynamic: content === unknown }, 'css', '', location, '', ctx, classes);
           else if (/^\[(?:attr\.)?(?:style|class|ngStyle|ngClass)(?:\.|\])/.test(key)) {
-            if (typeof content === 'string') inspectTemplate(file, text, `<div ${key}="${content.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"></div>`, host.getStart(), members, scope, undefined, classes);
+            if (typeof content === 'string') inspectTemplate(file, text, `<div ${key}="${content.replaceAll('&', '&amp;').replaceAll('"', '&quot;')}"></div>`, host.getStart(), members, scope, undefined, classes, node, true);
             else unresolved(file, text, host.getStart(), `Cannot resolve host binding ${key}.`);
           }
         }

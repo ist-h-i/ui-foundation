@@ -25,7 +25,7 @@ async function fixture(t: TestContext, files: Record<string, string>, settings =
     await mkdir(dirname(resolve(root, file)), { recursive: true });
     await writeFile(resolve(root, file), content);
   }
-  const scan = () => checkSources({ root, config, policy: createSourcePolicy(config) });
+  const scan = (baselinePath?: string) => checkSources({ root, config, policy: createSourcePolicy(config), baselinePath });
   return { root, config, scan };
 }
 
@@ -466,7 +466,7 @@ test('native HTML, local Angular declarations and generated component declaratio
     'app/app.ts': `import {Component,Directive} from '@angular/core';
 @Directive({selector:'[localMark]'}) export class LocalMark {}
 @Component({selector:'local-card',template:''}) export class LocalCard {}
-@Component({selector:'app-test',template:'<main><local-card localMark></local-card><ui-approved></ui-approved><button>Save</button></main>'}) export class App {}`,
+@Component({selector:'app-test',imports:[LocalCard,LocalMark],template:'<main><local-card localMark></local-card><ui-approved></ui-approved><button>Save</button></main>'}) export class App {}`,
   });
   const policy = createSourcePolicy(config, new Map([[`${config.output}/angular/approved.ts`, generated]]));
   assert.equal((await checkSources({ root, config, policy })).valid, true);
@@ -1190,4 +1190,161 @@ test('baseline distinguishes callbacks in separate array slots and custom proper
     assert.deepEqual(checked.existing_diagnostics, [], after);
     assert.equal(errors(checked).length, 1, after);
   }
+});
+
+test('Issue #86 reports a used app component outside the inspection roots once', async t => {
+  const settings: ChecksConfig = {
+    ...checks(), source_roots: ['app/screen.ts'], unchecked_local_components: 'warning',
+  };
+  const { root, scan, config } = await fixture(t, {
+    'app/child.ts': component('<p style="color:red"></p>').replace('app-test', 'app-check-child').replace('class App', 'class CheckChild'),
+    'app/screen.ts': `import {Component} from '@angular/core';
+import {CheckChild} from './child';
+@Component({selector:'app-screen', imports:[CheckChild], template:'<app-check-child /><app-check-child />'})
+export class Screen {}`,
+  }, settings);
+  const report = await scan();
+  assert.equal(report.valid, true, JSON.stringify(report));
+  assert.equal(report.files, 1);
+  assert.deepEqual(report.diagnostics.map(item => [item.rule, item.severity, item.file]), [
+    ['unchecked-local-component', 'warning', 'app/screen.ts'],
+  ]);
+  assert.match(report.diagnostics[0].message, /CheckChild.*app\/child\.ts.*app-check-child/);
+  delete config.checks!.unchecked_local_components;
+  const strict = await scan();
+  assert.equal(strict.valid, false);
+  assert.deepEqual(strict.diagnostics.map(item => [item.rule, item.severity]), [['unchecked-local-component', 'error']]);
+  await writeFile(resolve(root, 'baseline.json'), JSON.stringify(strict));
+  assert.deepEqual((await scan('baseline.json')).diagnostics, strict.diagnostics);
+  config.checks!.source_roots.push('app/child.ts');
+  const migrated = await scan();
+  assert.deepEqual(migrated.diagnostics.map(item => [item.rule, item.file]), [['literal-token', 'app/child.ts']]);
+});
+
+test('Issue #86 resolves a workspace directive through an alias, namespace, two barrels and NgModule exports', async t => {
+  const { scan, config } = await fixture(t, {
+    'tsconfig.json': JSON.stringify({ compilerOptions: { module: 'ESNext', moduleResolution: 'bundler', paths: { '@shared': ['./packages/shared/index.ts'] } } }),
+    'packages/shared/index.ts': "export * from './public';",
+    'packages/shared/public.ts': "export {Module as PublicModule} from './mark';",
+    'packages/shared/mark.ts': `import {Directive, NgModule} from '@angular/core';
+@Directive({selector:'[sharedMark]', standalone:false}) export class Mark {}
+@NgModule({declarations:[Mark], exports:[Mark]}) export class Module {}`,
+    'app/other.ts': `import {Directive} from '@angular/core';
+@Directive({selector:'[sharedMark]'}) export class Other {}`,
+    'app/screen.html': '<p sharedMark></p><p sharedMark></p>',
+    'app/screen.ts': `import {Component} from '@angular/core'; import * as Shared from '@shared';
+import './other';
+@Component({selector:'app-screen', imports:[Shared.PublicModule], templateUrl:'./screen.html'}) export class Screen {}`,
+  }, { ...checks(), tsconfig: 'tsconfig.json', local_component_roots: ['app', 'packages/shared'], unchecked_local_components: 'warning' });
+  const report = await scan();
+  assert.equal(report.status, 'warnings', JSON.stringify(report));
+  assert.deepEqual(report.diagnostics.map(item => [item.rule, item.file, item.component?.name]), [
+    ['unchecked-local-component', 'app/screen.html', 'Mark'],
+  ]);
+  config.checks!.local_component_roots = ['app'];
+  const excluded = await scan();
+  assert.deepEqual(excluded.diagnostics.map(item => item.rule), ['unapproved-component', 'unapproved-component']);
+});
+
+test('Issue #86 checks the declaring NgModule scope of a non-standalone screen', async t => {
+  const { scan } = await fixture(t, {
+    'legacy/mark.ts': `import {Directive} from '@angular/core';
+@Directive({selector:'[legacyMark]', standalone:false}) export class LegacyMark {}`,
+    'app/screen.ts': `import {Component,NgModule as Module} from '@angular/core';
+import {LegacyMark} from '../legacy/mark';
+@Component({selector:'app-screen', standalone:false, template:'<p legacyMark></p>'}) export class Screen {}
+@Module({declarations:[Screen,LegacyMark]}) export class ScreenModule {}`,
+  }, { ...checks(), unchecked_local_components: 'warning' });
+  const report = await scan();
+  assert.deepEqual(report.diagnostics.map(item => item.component?.name), ['LegacyMark']);
+});
+
+test('Issue #86 keeps outside declarations out of inspected usage, including unused imports and selector collisions', async t => {
+  const { scan, root } = await fixture(t, {
+    'app/screen.ts': `import {Component} from '@angular/core';
+import {ForeignCard} from 'foreign-ui';
+import {LocalCard} from './local';
+import {Unused} from '../legacy/unused';
+@Component({selector:'app-screen', imports:[ForeignCard,Unused], template:'<foreign-card />'}) export class Screen {}`,
+    'app/local.ts': component('').replace('app-test', 'foreign-card').replace('class App', 'class LocalCard'),
+    'legacy/unused.ts': component('').replace('class App', 'class Unused'),
+    'node_modules/foreign-ui/package.json': '{"name":"foreign-ui","types":"index.d.ts"}',
+    'node_modules/foreign-ui/index.d.ts': foreign,
+  }, { ...checks(), unchecked_local_components: 'warning' });
+  const report = await scan();
+  assert.deepEqual(report.diagnostics.map(item => item.rule), ['unapproved-component']);
+  const screen = await readFile(resolve(root, 'app/screen.ts'), 'utf8');
+  await writeFile(resolve(root, 'app/screen.ts'), screen.replace('imports:[ForeignCard,Unused], ', ''));
+  const unavailable = await scan();
+  assert.deepEqual(unavailable.diagnostics.map(item => item.rule), ['unapproved-component']);
+  assert.match(unavailable.diagnostics[0].message, /Unknown custom element/);
+});
+
+test('Issue #86 requires a real installed public package identity through barrels and tsconfig paths', async t => {
+  const { scan, config } = await fixture(t, {
+    'tsconfig.json': JSON.stringify({ compilerOptions: { module: 'ESNext', moduleResolution: 'bundler', paths: { '@app/barrel': ['./legacy/barrel.ts'], '@app/fake': ['./node_modules/foreign-ui/index.d.ts'] } } }),
+    'legacy/barrel.ts': "export {ForeignCard as LocalName} from '@app/fake';",
+    'legacy/public.ts': "export * from '@app/barrel';",
+    'node_modules/foreign-ui/package.json': '{"name":"foreign-ui","version":"1.0.0","types":"index.d.ts"}',
+    'node_modules/foreign-ui/index.d.ts': foreign,
+    'node_modules/facade/package.json': '{"name":"facade","version":"1.0.0","types":"index.d.ts"}',
+    'node_modules/facade/index.d.ts': "export {ForeignCard as PublishedCard} from 'foreign-ui';",
+    'app/screen.ts': `import {Component} from '@angular/core'; import {LocalName} from '../legacy/public';
+import type {} from 'facade';
+@Component({selector:'app-screen', imports:[LocalName], template:'<foreign-card />'}) export class Screen {}`,
+  }, { ...checks(), tsconfig: 'tsconfig.json', unchecked_local_components: 'warning' });
+  config.checks!.approved_components = [
+    { module: '@app/barrel', export: 'LocalName', reason: 'Local re-export' },
+    { module: '@app/fake', export: 'ForeignCard', reason: 'Path mapping' },
+  ];
+  const denied = await scan();
+  assert.deepEqual(denied.diagnostics.map(item => item.rule), ['unapproved-component']);
+  config.checks!.approved_components = [{ module: 'facade', export: 'PublishedCard', reason: 'Reviewed public re-export' }];
+  assert.deepEqual((await scan()).diagnostics, []);
+});
+
+test('Issue #86 refuses declaration-only and unresolved sources in warning mode', async t => {
+  const { scan } = await fixture(t, {
+    'legacy/types.d.ts': foreign,
+    'app/screen.ts': `import {Component} from '@angular/core'; import {ForeignCard} from '../legacy/types'; import {Missing} from '../legacy/missing';
+@Component({selector:'app-screen', imports:[ForeignCard,Missing], template:'<foreign-card /><missing-child />'}) export class Screen {}`,
+  }, { ...checks(), unchecked_local_components: 'warning' });
+  const report = await scan();
+  assert.deepEqual(errors(report).map(item => item.rule), ['unapproved-component', 'unapproved-component']);
+  assert.ok(warnings(report).some(item => item.rule === 'unresolved'));
+  assert.ok(!report.diagnostics.some(item => item.component));
+});
+
+test('Issue #86 rejects symlinked component roots and dependencies even in warning mode', async t => {
+  const { scan, root, config } = await fixture(t, {
+    'legacy/shared/child.ts': component('').replace('app-test', 'app-child'),
+    'app/screen.ts': `import {Component} from '@angular/core'; import {App as Child} from '../linked/child';
+@Component({selector:'app-screen', imports:[Child], template:'<app-child />'}) export class Screen {}`,
+  }, { ...checks(), local_component_roots: ['linked'], unchecked_local_components: 'warning' });
+  await symlink(resolve(root, 'legacy'), resolve(root, 'linked'));
+  const report = await scan();
+  assert.ok(errors(report).some(item => item.file === 'linked' && item.rule === 'source-error'));
+  assert.ok(errors(report).some(item => item.rule === 'unapproved-component'));
+  assert.ok(!report.diagnostics.some(item => item.component));
+  delete config.checks!.local_component_roots;
+  assert.ok(errors(await scan()).some(item => item.rule === 'source-error'));
+});
+
+test('Issue #86 does not use unchecked host writers as CSS suppliers or skip calling-side style, Tailwind or i18n', async t => {
+  const { scan } = await fixture(t, {
+    'legacy/mark.ts': `import {Directive,HostBinding} from '@angular/core';
+@Directive({selector:'[legacyMark]'}) export class Mark { @HostBinding('style.--local-ink') readonly ink = 'var(--ui-color-text)'; }`,
+    'legacy/constants.ts': "export const shade = 'red';",
+    'app/screen.ts': `import {Component, HostBinding} from '@angular/core'; import {Mark} from '../legacy/mark'; import {shade} from '../legacy/constants';
+@Component({selector:'app-screen', imports:[Mark], template:'<p legacyMark class="p-4">Raw title</p>', styles:['p{color:var(--local-ink)}']})
+export class Screen { @HostBinding('style.color') readonly color = shade; }`,
+  }, { ...checks(), unchecked_local_components: 'warning', i18n: { functions: [], pipes: [], dictionaries: [], display_bindings: [] } });
+  const report = await scan();
+  assert.equal(report.valid, false);
+  assert.ok(report.diagnostics.some(item => item.rule === 'unchecked-local-component' && item.severity === 'warning'));
+  assert.ok(report.diagnostics.some(item => item.rule === 'unresolved' && item.source.includes('--local-ink')), JSON.stringify(report));
+  assert.ok(errors(report).some(item => item.source.includes('p-4')));
+  assert.ok(errors(report).some(item => item.source.includes('red')));
+  assert.ok(warnings(report).some(item => item.rule === 'i18n-raw-text'));
+  assert.equal(report.files, 1);
 });
