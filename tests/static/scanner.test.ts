@@ -1288,7 +1288,9 @@ test('Issue #86 requires a real installed public package identity through barrel
     'node_modules/foreign-ui/package.json': '{"name":"foreign-ui","version":"1.0.0","types":"index.d.ts"}',
     'node_modules/foreign-ui/index.d.ts': foreign,
     'node_modules/facade/package.json': '{"name":"facade","version":"1.0.0","types":"index.d.ts"}',
-    'node_modules/facade/index.d.ts': "export {ForeignCard as PublishedCard} from 'foreign-ui';",
+    'node_modules/facade/index.d.ts': "export {ForeignCard as PublishedCard, ForeignCard as LocalName} from 'foreign-ui';",
+    'node_modules/other-facade/package.json': '{"name":"other-facade","version":"1.0.0","types":"index.d.ts"}',
+    'node_modules/other-facade/index.d.ts': "export {ForeignCard as LocalName} from 'foreign-ui';",
     'app/screen.ts': `import {Component} from '@angular/core'; import {LocalName} from '../legacy/public';
 import type {} from 'facade';
 @Component({selector:'app-screen', imports:[LocalName], template:'<foreign-card />'}) export class Screen {}`,
@@ -1303,6 +1305,11 @@ import type {} from 'facade';
   assert.deepEqual((await scan()).diagnostics.map(item => item.rule), ['unapproved-component']);
   await writeFile(resolve(root, 'legacy/barrel.ts'), "export {PublishedCard as LocalName} from 'facade';");
   assert.deepEqual((await scan()).diagnostics, []);
+  config.checks!.approved_components = [{ module: 'facade', export: 'LocalName', reason: 'Reviewed public re-export' }];
+  await writeFile(resolve(root, 'legacy/barrel.ts'), "export * from 'facade'; export {LocalName} from 'other-facade';");
+  const shadowed = await scan();
+  assert.deepEqual(shadowed.diagnostics.map(item => item.rule), ['unapproved-component']);
+  assert.match(shadowed.diagnostics[0].message, /other-facade:LocalName/);
 });
 
 test('Issue #86 refuses declaration-only and unresolved sources in warning mode', async t => {
@@ -1365,7 +1372,8 @@ test('Issue #86 requires package provenance for an external declaration-only fal
 test('Issue #86 reports a declaring NgModule excluded from the resolved program', async t => {
   const { scan, config } = await fixture(t, {
     'app/screen.ts': `import {Component} from '@angular/core';
-@Component({selector:'app-screen', standalone:false, template:'<p legacyMark></p>'}) export class Screen {}`,
+const standalone = false;
+@Component({selector:'app-screen', standalone, template:'<p legacyMark></p>'}) export class Screen {}`,
     'app/module.ts': `import {NgModule} from '@angular/core'; import {Screen} from './screen'; import {LegacyMark} from '../legacy/mark';
 @NgModule({declarations:[Screen, LegacyMark]}) export class ScreenModule {}`,
     'legacy/mark.ts': `import {Directive} from '@angular/core';
@@ -1375,5 +1383,24 @@ test('Issue #86 reports a declaring NgModule excluded from the resolved program'
   assert.equal(report.valid, false);
   assert.deepEqual(report.diagnostics.map(item => item.rule), ['source-error']);
   config.checks!.source_roots.push('app/module.ts');
+  assert.deepEqual((await scan()).diagnostics.map(item => item.rule), ['unchecked-local-component']);
+});
+
+
+test('Issue #86 reports an unresolved local NgModule scope branch with a native attribute selector', async t => {
+  const { scan, root } = await fixture(t, {
+    'app/screen.ts': `import {Component,NgModule} from '@angular/core'; import {LegacyModule} from '../legacy/module';
+@Component({selector:'app-screen', standalone:false, template:'<p legacyMark></p>'}) export class Screen {}
+@NgModule({declarations:[Screen], imports:[LegacyModule.opaque()]}) export class ScreenModule {}`,
+    'legacy/module.ts': `import {Directive,NgModule} from '@angular/core';
+@Directive({selector:'[legacyMark]', standalone:false}) export class LegacyMark {}
+@NgModule({declarations:[LegacyMark],exports:[LegacyMark]}) export class LegacyModule {
+  static forRoot() { return { ngModule: LegacyModule, providers: [] }; }
+  static opaque(): any { return this.forRoot(); }
+}`,
+  }, { ...checks(), unchecked_local_components: 'warning' });
+  assert.deepEqual((await scan()).diagnostics.map(item => item.rule), ['source-error']);
+  const screen = await readFile(resolve(root, 'app/screen.ts'), 'utf8');
+  await writeFile(resolve(root, 'app/screen.ts'), screen.replace('LegacyModule.opaque()', 'LegacyModule.forRoot()'));
   assert.deepEqual((await scan()).diagnostics.map(item => item.rule), ['unchecked-local-component']);
 });
