@@ -37,10 +37,12 @@ export async function readSkillInstructions(directory: string, generated = false
   return files;
 }
 
-export function renderSkillInstruction(path: string, content: string): string {
+export function renderSkillInstruction(path: string, content: string, repository = false): string {
   if (!path.endsWith('.md')) return content;
   const before = posix.relative(posix.dirname('skills/ui-development/' + path), 'docs') + '/';
-  const after = posix.relative(posix.dirname(path), 'references/docs') + '/';
+  const after = (repository
+    ? posix.relative(posix.dirname('.agents/skills/project-ui/' + path), 'docs')
+    : posix.relative(posix.dirname(path), 'references/docs')) + '/';
   return content.replaceAll('](' + before, '](' + after)
     .replace(/^( {0,3}\[[^\]\n]+\]:[ \t]+<?)(\S+)/gm, (definition, prefix: string, target: string) =>
       target.startsWith(before) ? prefix + after + target.slice(before.length) : definition);

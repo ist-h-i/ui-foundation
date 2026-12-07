@@ -207,7 +207,7 @@ async function verifyInstalledGeneration(app, installedRoot, metadata, currentCo
   // Verify the current version against its actual package allowlist. Do not apply
   // a newer package's expected document layout to an older normal-install version.
   if (currentContract) {
-    const allowed = metadata.files.filter(path => path.startsWith('docs/')).sort();
+    const allowed = metadata.files.filter(path => path.startsWith('docs/') && !path.startsWith('docs/npm-beta-release-notes.')).sort();
     assert.deepEqual(await regularFilePaths(resolve(generatedSkillRoot, 'references/docs'), 'docs'), allowed,
       'Generated Skill documentation differs from the installed allowlist');
     result.documentation = await verifyEnglishDocumentation(installedRoot, generatedSkillRoot);

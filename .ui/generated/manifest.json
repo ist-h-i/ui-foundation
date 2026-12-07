@@ -8,103 +8,7 @@
       "sha256": "dd9403251edcde85ed92643ab73ece4acc0269400c5b5a3d77699b4e736fa583"
     },
     ".agents/skills/project-ui/references/component-checks.md": {
-      "sha256": "d7e20c5241d89144e218a2e104e6d3dd8123661a3b50042185ca8478c34aa429"
-    },
-    ".agents/skills/project-ui/references/docs/commands.en.md": {
-      "sha256": "e54dfc4e20527e183d15cc900363c87f024dfe75a4372450d8848cecab381662"
-    },
-    ".agents/skills/project-ui/references/docs/commands.ja.md": {
-      "sha256": "7b35599e4b6735b0f4c4a7b298b8b0375529fe95cfc7462aa0cfde3e19105272"
-    },
-    ".agents/skills/project-ui/references/docs/components.en.md": {
-      "sha256": "de472861b3f78290f2e2f4df85363825d210b91453db172cb0527c9fce5ec834"
-    },
-    ".agents/skills/project-ui/references/docs/components.ja.md": {
-      "sha256": "0ec945a863e209d958ef9608127ccdb4db4f73724350743be414f5ab085adacf"
-    },
-    ".agents/skills/project-ui/references/docs/design.en.md": {
-      "sha256": "b3674e26324a745685e91899d414c7ee4727f4c85a10e4f3d7cfe92e3eed5056"
-    },
-    ".agents/skills/project-ui/references/docs/design.md": {
-      "sha256": "3586f4d9a01329c86c606f2900f3a92876c5d3e4c58a27c059f77519cb3da0a9"
-    },
-    ".agents/skills/project-ui/references/docs/npm-beta-readiness.en.md": {
-      "sha256": "47908f754bf8afc08ddba978606dd6e4d22bf5acde275bb131724c0c818dbf8a"
-    },
-    ".agents/skills/project-ui/references/docs/npm-beta-readiness.ja.md": {
-      "sha256": "a1220151410e00cc911417662ab959d190daaee07124f124f57d7809f1fcff70"
-    },
-    ".agents/skills/project-ui/references/docs/npm-beta-release-notes.en.md": {
-      "sha256": "b888e59df79765e2eef0affddfd4b444843afa700ecad44e5b241fbb242b0787"
-    },
-    ".agents/skills/project-ui/references/docs/npm-beta-release-notes.ja.md": {
-      "sha256": "9d8856231cce1533a78e4c08d5419071467e8a29d1d43ab16a2b4661c7e00901"
-    },
-    ".agents/skills/project-ui/references/docs/static-checks.en.md": {
-      "sha256": "bbe78e5113cb4b47512412d26415eda3d5a014db725d9c35d68e23da13c05e2c"
-    },
-    ".agents/skills/project-ui/references/docs/static-checks.ja.md": {
-      "sha256": "5368d939a9996a226aabc0b491bb7bc656796bc03c95cbf48f334b174d3f5e5d"
-    },
-    ".agents/skills/project-ui/references/docs/ui-components.en.md": {
-      "sha256": "a561fcc55fc9d393c672c8582623f19173007e9184f2afefa9ea74d7fce9930f"
-    },
-    ".agents/skills/project-ui/references/docs/ui-components.md": {
-      "sha256": "fe27acc9091152221755f6a2db6b1c016f097be14e5bfd7f5d8ca74380dc35dc"
-    },
-    ".agents/skills/project-ui/references/docs/ui-library-api.json": {
-      "sha256": "0ed7d3338004c51b423cb69f0ab73e35e5f28a5cfc1ab964a85b2066f3b14776"
-    },
-    ".agents/skills/project-ui/references/docs/ui-library-consumer-guide.en.md": {
-      "sha256": "f5ff0fbc114fbbc7c2d577dfa012756a00a1fac577637c2c6cf56328a9c05e6f"
-    },
-    ".agents/skills/project-ui/references/docs/ui-library-consumer-guide.ja.md": {
-      "sha256": "f3b170cd55a448cd2117f12f21869487cbabb0360cf44617a10039e34f8e5d9a"
-    },
-    ".agents/skills/project-ui/references/docs/ui-library-media-expansion-spec.en.md": {
-      "sha256": "e8523016d5c2a1da0b101b4d5ed267641ebef1284d982bfdc705f8a113a8d6ce"
-    },
-    ".agents/skills/project-ui/references/docs/ui-library-media-expansion-spec.ja.md": {
-      "sha256": "7abafd14dcc759282c435eb2893ad2378f1ea9d1703a139ebc4d4bf81ee00ea3"
-    },
-    ".agents/skills/project-ui/references/docs/ui-library-runtime-foundation-spec.en.md": {
-      "sha256": "98d7ddeb4c816b76b1d70049b134fe218eeee604b17878ee919d8192cd9e2294"
-    },
-    ".agents/skills/project-ui/references/docs/ui-library-runtime-foundation-spec.ja.md": {
-      "sha256": "05aaef1400015c2c438986be53734d61b0363aaa2de8f06e4e5ca1ac2b68ac5e"
-    },
-    ".agents/skills/project-ui/references/docs/ui-library-scheduler-expansion-spec.en.md": {
-      "sha256": "ca9b6e1a8a56d2bfd77b3e2cef8e65ea83c42bfc3ef12caf3ce586b9c809c301"
-    },
-    ".agents/skills/project-ui/references/docs/ui-library-scheduler-expansion-spec.ja.md": {
-      "sha256": "a4fe713937b5f81d3caa8b1df396d7142c1b2ca4f927e0e357f57e3b62b69f70"
-    },
-    ".agents/skills/project-ui/references/docs/ui-library-specialist-expansion-spec.en.md": {
-      "sha256": "e44ee91ef55d17b3bddba386cad9ea4b0b4857075a93b3cff5692c52b91aecd0"
-    },
-    ".agents/skills/project-ui/references/docs/ui-library-specialist-expansion-spec.ja.md": {
-      "sha256": "8ea7f41962805c204d2c76ce25c9aecc6b616c5bb109c296d24136b7edbc83e9"
-    },
-    ".agents/skills/project-ui/references/docs/ui-library-table-expansion-spec.en.md": {
-      "sha256": "f839d9b86778c8389cff22ea953dda702f4b47b05d2699440390de8aa8c9ee5f"
-    },
-    ".agents/skills/project-ui/references/docs/ui-library-table-expansion-spec.ja.md": {
-      "sha256": "cc7c252115710b6c1467628a433a1fbd6446a60f3d64437c33c483028219b1aa"
-    },
-    ".agents/skills/project-ui/references/docs/ui-library-tree-expansion-spec.en.md": {
-      "sha256": "984f87410fb151dfb8770cee6e9be2c1b66e376b9b5656236fdbc91b20b3e524"
-    },
-    ".agents/skills/project-ui/references/docs/ui-library-tree-expansion-spec.ja.md": {
-      "sha256": "3ad1175d1f23bf2fa1576c1e0148e015187ba38f8d6a9be20380564640f582e2"
-    },
-    ".agents/skills/project-ui/references/docs/ui-message-arguments.json": {
-      "sha256": "78643b7158331324331921d0594386675bf38223ae674666b0b0b9f6ed08cebd"
-    },
-    ".agents/skills/project-ui/references/docs/ui-message-migration.en.md": {
-      "sha256": "6cec1185029512fbe8ae2627e0b7e69d795c03d1a6cb944e64b980915dcacc97"
-    },
-    ".agents/skills/project-ui/references/docs/ui-message-migration.ja.md": {
-      "sha256": "c76c4a520c100a272de1570c4c9e69160d7cfd42f578087a61f7e9c29688175b"
+      "sha256": "45693c97a8a0a5cd9c92e193c3206209607ca42a538f78fa9b3757d9ac848290"
     },
     ".agents/skills/project-ui/references/examples/dialog-retry.ts": {
       "sha256": "8d09a8a1d92106bdb0ca8d31a25045828085a38f9e20113bbbe9313f7d021be9"
@@ -112,26 +16,20 @@
     ".agents/skills/project-ui/references/examples/locale-adapter.ts": {
       "sha256": "efe3874f1682c7920725504ebc0c4fee4ccd4c8ea51f4ba15af94dc46ae6d7b0"
     },
-    ".agents/skills/project-ui/references/examples/ui.config.example.en.yaml": {
-      "sha256": "735b239dd360342c8210a7512449212cfd82186ef1ffa8964621eaf5b7195754"
-    },
-    ".agents/skills/project-ui/references/examples/ui.config.example.yaml": {
-      "sha256": "f8fd54fb29b395e72eac469c607ce1c772699552ab9d5639d129aa1c067446df"
-    },
     ".agents/skills/project-ui/references/i18n-check.md": {
-      "sha256": "aa44cafe9975ff62be5f4039b7fcf77ecffc16ab2bcea1bad3f9543430180476"
+      "sha256": "3fb70f7fbf990904ad752a99275d97a1ea0fb1e497a04c019d21b7f886664e36"
     },
     ".agents/skills/project-ui/references/screen-design.md": {
-      "sha256": "119a5069ccc78b3cba86589f24601805b28da5de0e554ed1240c44469bf919d4"
+      "sha256": "fb1b5dabac981b48effa774f988499f4e865a01eb2196ded4138925b5275b30f"
     },
     ".agents/skills/project-ui/references/token-design.md": {
-      "sha256": "639c6879d9827b90248530d0345aca78ce1ddd3f5b8da5e5a036dde0248e534f"
+      "sha256": "c7c44b538c64126a09bffdd3a588927d484b658c6b42baa535c26fcdf0f0038d"
     },
     ".agents/skills/project-ui/references/ui-library-runtime.md": {
-      "sha256": "6feffce9bb0d155a014ede98d17eecf734d6b3d5bc07ef230953476c00bbd253"
+      "sha256": "d21420da6b4c7dc59c9d2214dfaa6cc1c277436eb5f94f425fc7e4ea3c7aec4e"
     },
     ".agents/skills/project-ui/SKILL.md": {
-      "sha256": "2a259a4856e7503025eac7b82d117055d293e323977906b0c9afc34e89560b2b"
+      "sha256": "9974f8b0e46ee1eb1e78534e321842d14f60c24a472d6a345a3e85b4dbe9a750"
     },
     ".agents/skills/project-ui/UI-FOUNDATION-LICENSE.txt": {
       "sha256": "8a37eec5a3c72f402f170a31547a367d5d3f8d252538dbc72dfe44d9a088f5cd"
@@ -755,6 +653,6 @@
       "sha256": "8a37eec5a3c72f402f170a31547a367d5d3f8d252538dbc72dfe44d9a088f5cd"
     }
   },
-  "tool_version": "0.5.0",
+  "tool_version": "0.5.1",
   "version": 1
 }

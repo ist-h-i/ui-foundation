@@ -2,7 +2,11 @@
 
 [Japanese](npm-beta-release-notes.ja.md)
 
-Consumer changes through `@hiroshi.inoue/ui-foundation@0.5.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+Consumer changes through `@hiroshi.inoue/ui-foundation@0.5.1`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+
+## 0.5.1
+
+- The generated Skill keeps implementation references. Read release notes in the installed package’s `docs/` directory. After updating, `sync` removes unmodified copies of the release notes and legacy message map. If you use source keys, follow the [migration guide](ui-message-migration.en.md).
 
 ## 0.5.0
 

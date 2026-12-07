@@ -33,7 +33,7 @@ function assertSnapshot(actual, expected, message) {
 
 async function verifySkillReferences(consumer, allowedDocs) {
   const skill = resolve(consumer, '.agents/skills/project-ui');
-  for (const path of ['references/docs/ui-components.md', 'references/docs/ui-library-api.json', 'references/docs/components.ja.md', 'references/docs/ui-library-consumer-guide.ja.md', 'references/docs/npm-beta-readiness.ja.md', 'references/docs/npm-beta-release-notes.ja.md', 'references/docs/commands.ja.md', 'references/examples/ui.config.example.yaml']) await readFile(resolve(skill, path));
+  for (const path of ['references/docs/ui-components.md', 'references/docs/ui-library-api.json', 'references/docs/components.ja.md', 'references/docs/ui-library-consumer-guide.ja.md', 'references/docs/npm-beta-readiness.ja.md', 'references/docs/commands.ja.md', 'references/examples/ui.config.example.yaml']) await readFile(resolve(skill, path));
   let checked = 0;
   const generatedDocs = [];
   async function visit(directory) {

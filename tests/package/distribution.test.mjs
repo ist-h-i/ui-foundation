@@ -129,7 +129,7 @@ test('packed CLI works offline without checkout dependencies and preserves gener
     }
   }
   await visitSkillDocs(skillDocs);
-  assert.deepEqual(generatedDocs.sort(), allowedDocs, 'generated Skill docs must match the tarball allowlist');
+  assert.deepEqual(generatedDocs.sort(), allowedDocs.filter(path => !path.startsWith('docs/npm-beta-release-notes.')), 'generated Skill omits release history');
   // Generation works before installing compilers. Both check commands use the
   // app's hoisted dependencies, even when the CLI is installed in a child.
   await assert.rejects(readdir(resolve(consumer, '.ui/generated/checker-lib')), { code: 'ENOENT' });

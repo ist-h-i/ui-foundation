@@ -45,7 +45,7 @@ test('own MIT license is byte-identical, owned and protected in generated output
   }
 });
 
-const consumerDocuments = ['docs/components.ja.md', 'docs/ui-library-consumer-guide.ja.md', 'docs/ui-library-consumer-guide.en.md', 'docs/npm-beta-readiness.ja.md', 'docs/npm-beta-release-notes.ja.md', 'docs/commands.ja.md'];
+const consumerDocuments = ['docs/components.ja.md', 'docs/ui-library-consumer-guide.ja.md', 'docs/ui-library-consumer-guide.en.md', 'docs/npm-beta-readiness.ja.md', 'docs/commands.ja.md'];
 
 async function documentationFixture(t: TestContext) {
   const fixture = await mkdtemp(resolve(tmpdir(), 'ui-foundation-skill-docs-'));
@@ -95,7 +95,7 @@ test('generated Skill fails closed for missing allowlisted documents, glob entri
 test('generated Skill consumer documents and links resolve without checkout or node_modules', async () => {
   const docs = await renderSkillDocumentation();
   const metadata = JSON.parse(await readFile(resolve(root, 'package.json'), 'utf8'));
-  const allowed = metadata.files.filter((path: string) => path.startsWith('docs/'));
+  const allowed = metadata.files.filter((path: string) => path.startsWith('docs/') && !path.startsWith('docs/npm-beta-release-notes.'));
   assert.ok(allowed.every((path: string) => /^docs\/[a-z0-9-]+(?:\.(?:ja|en))?\.(?:md|json)$/.test(path)), 'documentation paths must be explicit files');
   assert.deepEqual([...docs.keys()].sort(), [...allowed, 'examples/ui.config.example.yaml', 'examples/ui.config.example.en.yaml'].sort());
   for (const path of [...consumerDocuments, 'docs/ui-components.md', 'docs/design.md', 'docs/ui-library-api.json']) assert.ok(docs.has(path), `missing ${path}`);
@@ -176,4 +176,20 @@ test('screen design guidance is available after sync and protected by generated 
   await assert.rejects(syncProject({ root: project }), /Generated file was edited/);
   await writeFile(resolve(project, relative), generated);
   assert.deepEqual(await syncProject({ root: project }), { changes: [], written: false });
+});
+
+test('the repository Skill links to source docs at both instruction depths without managed copies', async () => {
+  const skill = '.agents/skills/project-ui';
+  const manifest = JSON.parse(await readFile(resolve(root, '.ui/generated/manifest.json'), 'utf8'));
+  assert.ok(!Object.keys(manifest.files).some(path => path.startsWith(skill + '/references/docs/')));
+  for (const path of ['SKILL.md', 'references/screen-design.md']) {
+    const file = resolve(root, skill, path);
+    const links = [...(await readFile(file, 'utf8')).matchAll(/\]\(([^)#]*docs\/[^)#]+)/g)];
+    assert.ok(links.length > 0, path);
+    for (const [, target] of links) {
+      const destination = resolve(file, '..', target);
+      assert.equal(destination, resolve(root, 'docs', posix.basename(target)));
+      await readFile(destination);
+    }
+  }
 });
