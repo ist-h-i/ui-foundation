@@ -2,7 +2,11 @@
 
 [Japanese](npm-beta-release-notes.ja.md)
 
-Consumer changes through `@hiroshi.inoue/ui-foundation@0.4.2`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+Consumer changes through `@hiroshi.inoue/ui-foundation@0.4.3`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+
+## 0.4.3
+
+- Fixed false internal import warnings for public APIs on Windows. Suggested imports and source roots use `/`. The CLI and checker also accept projects at drive and UNC share roots. Run `sync` after upgrading to refresh `check-ui.cjs`.
 
 ## 0.4.2
 

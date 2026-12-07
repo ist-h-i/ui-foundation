@@ -153,6 +153,6 @@ export function workspaceSourceRoots(file: string, text: string): { name: string
     if (typeof root !== 'string' || path.isAbsolute(root) || /[\\\u0000-\u001f<>:"|?*]/.test(root) || root.split('/').includes('..')) {
       throw new Error(`Expected a project-relative sourceRoot or root for Angular project ${name}.`);
     }
-    return { name, sourceRoot: path.normalize(root) };
+    return { name, sourceRoot: path.posix.normalize(root) };
   });
 }

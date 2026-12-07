@@ -2,7 +2,11 @@
 
 [English](npm-beta-release-notes.en.md)
 
-`@hiroshi.inoue/ui-foundation@0.4.2` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+`@hiroshi.inoue/ui-foundation@0.4.3` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+
+## 0.4.3
+
+- Windows で公開 API を内部ファイルと誤判定する問題を修正しました。検査対象の追加案と import の修正案には `/` を使います。ドライブや UNC 共有の直下でも設定ファイルを読み込めます。更新後に `sync` を実行して `check-ui.cjs` を更新してください。
 
 ## 0.4.2
 

@@ -1267,6 +1267,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   const program = ts.createProgram([...all.keys()].filter(f => f.endsWith('.ts')), compilerOptions, compilerHost), checker = program.getTypeChecker(), evaluator = new Evaluator(checker, libraryRoots, undefined, undefined, program.getSourceFiles().filter(source => !source.isDeclarationFile && !within(targetDependencies, source.fileName)));
   const angularOutput = path.join(output, 'angular');
   const entryFiles = publicAngularEntries(options.config).map(name => path.join(angularOutput, name));
+  const entryKeys = new Set(entryFiles.map(fileKey));
   const generatedAngularImport = (specifier: ts.StringLiteralLike): boolean =>
     (specifier.text.startsWith('.') && within(angularOutput, path.resolve(path.dirname(specifier.getSourceFile().fileName), specifier.text)))
     || (checker.getSymbolAtLocation(specifier)?.declarations?.some(declaration =>
@@ -1303,8 +1304,9 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           || !statement.exportClause || !ts.isNamedExports(statement.exportClause)) continue;
         const target = resolveImport(statement.moduleSpecifier, source);
         if (!target) continue;
-        let names = exportsForFile.get(target);
-        if (!names) { names = new Set(); exportsForFile.set(target, names); }
+        const targetKey = fileKey(target);
+        let names = exportsForFile.get(targetKey);
+        if (!names) { names = new Set(); exportsForFile.set(targetKey, names); }
         for (const element of statement.exportClause.elements) {
           if (!element.propertyName || element.propertyName.text === element.name.text) names.add(element.name.text);
         }
@@ -1316,14 +1318,20 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   function inspectGeneratedReferences(source: ts.SourceFile) {
     function inspectReference(module: ts.StringLiteralLike, names: readonly string[] = []) {
       const resolved = resolveImport(module, source);
-      if (!resolved || !within(angularOutput, resolved) || entryFiles.includes(resolved)) return;
-      const preferred = names.length ? [...exportsByEntry()].find(([, files]) => names.every(name => files.get(resolved)?.has(name))) : undefined;
+      if (!resolved || !within(angularOutput, resolved)) return;
+      const resolvedKey = fileKey(resolved);
+      if (entryKeys.has(resolvedKey)) return;
+      const preferred = names.length ? [...exportsByEntry()].find(([, files]) => names.every(name => files.get(resolvedKey)?.has(name))) : undefined;
       let suggestion = 'Use a public API where available, or request a public export for this dependency.';
       if (preferred) {
         const candidate = relative(path.dirname(source.fileName), preferred[0]).replace(/\.ts$/, '');
         const relativeEntry = candidate.startsWith('.') ? candidate : './' + candidate;
         const specifiers = module.text.endsWith('.js') ? [relativeEntry + '.js', relativeEntry] : [relativeEntry, relativeEntry + '.js'];
-        const specifier = specifiers.find(value => resolveSpecifier(value, source, module) === preferred[0]);
+        const entryKey = fileKey(preferred[0]);
+        const specifier = specifiers.find(value => {
+          const target = resolveSpecifier(value, source, module);
+          return target !== undefined && fileKey(target) === entryKey;
+        });
         if (specifier) suggestion = `Import the same names from '${specifier}' instead.`;
       }
       emit(diagnostic(loc(source.fileName, source.text, module.getStart(source)), 'generated-internal-import', 'warning',

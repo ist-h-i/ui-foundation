@@ -1,5 +1,6 @@
 import { lstat, readFile } from 'node:fs/promises';
-import { isAbsolute, resolve, sep } from 'node:path';
+import { isAbsolute, resolve } from 'node:path';
+import { isProjectChild } from '../project-path.ts';
 import { parseConfig, resolveConfig } from '../config.ts';
 import { stableJSON, configurationHash } from './canonical.ts';
 import { createSourcePolicy } from './policy.ts';
@@ -14,7 +15,7 @@ async function safePath(root: string, name: string): Promise<string> {
     path = resolve(path, part);
     if ((await lstat(path)).isSymbolicLink()) throw new Error(`Symlink is not a check input: ${name}`);
   }
-  if (!path.startsWith(root + sep)) throw new Error(`Path is outside the project: ${name}`);
+  if (!isProjectChild(root, path)) throw new Error(`Path is outside the project: ${name}`);
   return path;
 }
 

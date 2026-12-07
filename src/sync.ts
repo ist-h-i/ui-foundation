@@ -3,6 +3,7 @@ import { lstat, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stringify } from 'yaml';
+import { isProjectChild } from './project-path.ts';
 import { parseConfig, resolveConfig, type ResolvedConfig } from './config.ts';
 import { lucideInteropEntry } from './icon-catalog.ts';
 import { renderTailwind, renderTokens } from './tokens.ts';
@@ -70,7 +71,7 @@ function containedPath(root: string, name: string): string {
     throw new SyncConflictError([`Unsafe project-relative path: ${name}`]);
   }
   const path = resolve(root, name);
-  if (!path.startsWith(root + sep)) throw new SyncConflictError([`Path is outside the project: ${name}`]);
+  if (!isProjectChild(root, path)) throw new SyncConflictError([`Path is outside the project: ${name}`]);
   return path;
 }
 
