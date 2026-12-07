@@ -2,7 +2,11 @@
 
 [English](npm-beta-release-notes.en.md)
 
-`@hiroshi.inoue/ui-foundation@0.4.0` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+`@hiroshi.inoue/ui-foundation@0.4.1` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+
+## 0.4.1
+
+- CLI と生成した `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。更新後は `sync` で生成物とガイドを更新してください。
 
 ## 0.4.0
 

@@ -2,14 +2,14 @@
 
 [Japanese](npm-beta-readiness.ja.md)
 
-This is the installation, upgrade and recovery contract for `@hiroshi.inoue/ui-foundation@0.4.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms are retained.
+This is the installation, upgrade and recovery contract for `@hiroshi.inoue/ui-foundation@0.4.1`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms are retained.
 
 ## Tested environment and public contract
 
 | Boundary | Contract |
 | --- | --- |
 | Distribution | The npm package provides a CLI that generates Angular source, CSS, Skill, and a source checker. The app compiles the generated source. |
-| Node and OS | Node.js **26.14.0** on macOS arm64. |
+| Node and OS | The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. Development baseline is Node.js 26.14.0 on macOS arm64. |
 | Consumer | Angular/CDK 22.3.2 and TypeScript 6.0.3. Follow the [dependency guide](ui-library-consumer-guide.en.md#application-dependencies) for foundation and specialist dependencies. |
 | Browser | Focused interactions were verified in Playwright Chromium. Verify other browsers and assistive technology in your app. |
 | API | YAML `schema_version=1`, documented CLI commands and flags, explicit exports from the public Angular entries, semantic tokens, and stable message IDs and their named arguments. The CLI manages the manifest, policy, ownership data, and sync lock. |

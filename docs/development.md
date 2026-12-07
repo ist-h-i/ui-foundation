@@ -63,6 +63,13 @@ Angularの読取状態、フォーム、仮想化とnpm導入の変更順は[Ang
 
 Node.js 26.14.0（`.node-version`）で検証します。依存関係はロックファイルで固定します。
 
+配布する CLI と生成済みの `check-ui.cjs` は、同じ入力に対する終了コードと診断を各対応版で比較します。開発用 Node.js に加えて、各系列の下限の実行ファイルを `UI_FOUNDATION_TEST_NODES` に指定してください。区切りは macOS・Linux では `:`、Windows では `;` です。
+
+```sh
+UI_FOUNDATION_TEST_NODES=/path/to/22.22.3/bin/node:/path/to/24.15.0/bin/node:/path/to/26.0.0/bin/node node --test tests/package/i18n-check.test.mjs
+```
+
+
 ```sh
 npm ci
 npm exec playwright -- install chromium --no-shell
