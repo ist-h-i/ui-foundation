@@ -61,7 +61,7 @@ Angularの読取状態、フォーム、仮想化とnpm導入の変更順は[Ang
 <details>
 <summary>開発元の検証アプリとnpmスクリプト</summary>
 
-Node.js 24.19.0で検証します。依存関係はロックファイルで固定します。
+Node.js 26.14.0（`.node-version`）で検証します。依存関係はロックファイルで固定します。
 
 ```sh
 npm ci
@@ -131,7 +131,7 @@ npm run test:static
 
 ## 依存と成熟候補の判断
 
-設定・templateを直し `npm run ui:sync` → `npm run ui:check` を行い、生成先のAngular public barrelとtokens.cssを利用する。現行のAngular/CDKは `22.3.0`、RxJSは `7.8.2`。生成ソースはpackage manager設定を自動配布するものではない。利用アプリは **runtime依存 `temporal-polyfill: "1.0.5"`** を自身のpackage/lockへ宣言する。root検証用devDependenciesが利用アプリへ自動的に導入されるとは扱わない。consumerの正規install・strict AOT・browser buildでも依存を解決する。
+設定・templateを直し `npm run ui:sync` → `npm run ui:check` を行い、生成先のAngular public barrelとtokens.cssを利用する。現行のAngular/CDKは `22.3.2`、RxJSは `7.8.2`。生成ソースはpackage manager設定を自動配布するものではない。利用アプリは **runtime依存 `temporal-polyfill: "1.0.5"`** を自身のpackage/lockへ宣言する。root検証用devDependenciesが利用アプリへ自動的に導入されるとは扱わない。consumerの正規install・strict AOT・browser buildでも依存を解決する。
 
 | 対象 | 判断と根拠 |
 | --- | --- |

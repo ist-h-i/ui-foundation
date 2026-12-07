@@ -26,6 +26,20 @@ function lineEndingsDiffer(actual: string, expected: string): boolean {
   return actual !== expected && actual.replace(/\r\n/g, '\n') === expected.replace(/\r\n/g, '\n');
 }
 
+// Across upgrades the notice can change version strings as well as line endings.
+// Only suggest recovery if restoring the separator pattern reproduces the old digest.
+function noticeLineEndingsChanged(path: string, actual: string, expected: string, manifestText?: string): boolean {
+  if (!manifestText || actual === expected) return false;
+  let manifest: Manifest;
+  try { manifest = JSON.parse(manifestText) as Manifest; }
+  catch { return false; }
+  const separators = expected.match(/\r?\n/g) ?? [];
+  let index = 0;
+  const restored = actual.replace(/\r?\n/g, separator => separators[index++] ?? separator);
+  return index === separators.length && restored !== actual
+    && digest(restored) === manifest?.files?.[path]?.sha256;
+}
+
 export class SyncConflictError extends Error {
   constructor(public readonly issues: string[]) {
     super(issues.join('\n'));
@@ -331,15 +345,21 @@ async function syncWithLock(options: SyncOptions, lock: Awaited<ReturnType<typeo
 }
 
 export async function checkProject(options: ProjectOptions & SourceCheckMode): Promise<{ valid: boolean; differences: string[]; source: SourceReport }> {
-  const { root, config, files } = await loadProject(options);
+  const { root, config, files, manifestPath } = await loadProject(options);
   const present = [...await managedFiles(root, config.output), ...await managedFiles(root, skillDirectory)];
   const differences: string[] = [];
   for (const [path, expected] of files) {
     await rejectSymlinks(root, containedPath(root, path));
     const actual = await optionalText(containedPath(root, path));
     if (actual !== expected) differences.push(`${actual === undefined ? 'Missing' : 'Changed'}: ${path}`);
-    if (actual !== undefined && lineEndingsDiffer(actual, expected)
-      && !differences.includes(gitRecoveryHint)) differences.push(gitRecoveryHint);
+    if (actual !== undefined && !differences.includes(gitRecoveryHint)) {
+      if (lineEndingsDiffer(actual, expected)) differences.push(gitRecoveryHint);
+      else if (path === `${config.output}/CHECKER-NOTICE.txt` && actual !== expected) {
+        await rejectSymlinks(root, containedPath(root, manifestPath));
+        const previous = await optionalText(containedPath(root, manifestPath));
+        if (noticeLineEndingsChanged(path, actual, expected, previous)) differences.push(gitRecoveryHint);
+      }
+    }
   }
   for (const path of present) if (!files.has(path)) differences.push(`Unowned: ${path}`);
   const source = await checkSources({ root, config, policy: createSourcePolicy(config, files),

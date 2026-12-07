@@ -14,6 +14,8 @@ npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.3.0
 ./node_modules/.bin/ui-foundation init
 ```
 
+The development branch uses Node.js 26.14.0, Angular/CDK 22.3.2 and TypeScript 6.0.3. The following information applies to the published `0.3.0` release.
+
 The tested baseline for `0.3.0` is Node.js 24.19.0, Angular and CDK 22.3.0, and TypeScript 6.0.3. Install the required dependencies before compiling the generated Angular code. [Application dependencies](#application-dependencies) · [Compatibility and recovery](npm-beta-readiness.en.md)
 
 `init` creates `ui.config.yaml` and refuses to overwrite an existing configuration. Edit the YAML before generating. English is the default configuration language. Use `init --language ja` for Japanese. `init` stores `default_language: en` (or `ja` with `--language ja`), selecting both starter prose and the generated built-in language/Intl defaults. New English apps need no locale provider for English built-in text. Existing YAML remains unchanged by sync; if it omits this setting, generated defaults stay Japanese. Use the bundled examples as schema references. [English example](../examples/ui.config.example.en.yaml) · [日本語の例](../examples/ui.config.example.yaml)

@@ -6,6 +6,8 @@ This is the installation, upgrade and recovery contract for `@hiroshi.inoue/ui-f
 
 ## Tested environment and public contract
 
+The development branch uses Node.js 26.14.0, Angular/CDK 22.3.2 and TypeScript 6.0.3. The following information applies to the published `0.3.0` release.
+
 | Boundary | Contract |
 | --- | --- |
 | Distribution | The npm package provides a CLI that generates Angular source, CSS, Skill, and a source checker. The app compiles the generated source. |

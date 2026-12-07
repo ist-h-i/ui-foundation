@@ -26,6 +26,8 @@ npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.3.0
 ./node_modules/.bin/ui-foundation init --language ja
 ```
 
+このリポジトリの開発版では Node.js 26.14.0、Angular/CDK 22.3.2、TypeScript 6.0.3 を使います。以下は公開版 `0.3.0` の情報です。
+
 `0.3.0` の検証環境は Node.js 24.19.0、macOS arm64、Angular/CDK 22.3.0、TypeScript 6.0.3 です。**生成 UI に必要な依存関係は、アプリ側で導入します。** 全件入口を使う場合は、画面で使う部品の数にかかわらず、専門部品のエンジンまで型解決できる必要があります。 [依存関係](#依存関係) · [利用契約](npm-beta-readiness.ja.md)
 
 npm install後は`node_modules/@hiroshi.inoue/ui-foundation/docs/`で、導入した版の利用者文書を読めます。`sync`すると同じ文書が`.agents/skills/project-ui/references/docs/`へコピーされ、アプリ用のSkillと`project-context.md`も生成されます。開発元の計画・ADR・要求マトリクス・監査・検証履歴は配布せず、導入時の必須入力にはしません。

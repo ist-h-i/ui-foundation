@@ -21,6 +21,8 @@ npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.3.0
 
 Follow the [English installation and integration guide](docs/ui-library-consumer-guide.en.md) for Angular dependencies, styles, workers, assets, updates and recovery. [日本語の導入ガイド](docs/ui-library-consumer-guide.ja.md)
 
+The development branch uses Node.js 26.14.0, Angular/CDK 22.3.2 and TypeScript 6.0.3. The following information applies to the published `0.3.0` release.
+
 The tested baseline for `0.3.0` is Node.js 24.19.0, Angular/CDK 22.3.0, and TypeScript 6.0.3 on macOS arm64. The package distributes a CLI and source templates. Your app compiles the generated Angular code and installs its dependencies.
 
 ## Build with components

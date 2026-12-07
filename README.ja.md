@@ -70,6 +70,8 @@ Angular アプリのルートで `0.3.0` を導入します。設定の初期化
 npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.3.0
 ```
 
+このリポジトリの開発版では Node.js 26.14.0、Angular/CDK 22.3.2、TypeScript 6.0.3 を使います。以下は公開版 `0.3.0` の情報です。
+
 `0.3.0` の検証環境は Node.js 24.19.0、macOS arm64、Angular/CDK 22.3.0、TypeScript 6.0.3 です。対応範囲と更新・復旧の手順は利用契約を参照してください。 [利用契約](docs/npm-beta-readiness.ja.md)
 
 | 知りたいこと | ドキュメント |
