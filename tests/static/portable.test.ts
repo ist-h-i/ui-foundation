@@ -31,6 +31,36 @@ async function consumer(t: TestContext, source: string) {
   return { root, config, run };
 }
 
+test('distributed checker distinguishes inspected and external local declarations on native paths', async t => {
+  const { root, run } = await consumer(t, '');
+  const app = resolve(root, 'app');
+  await mkdir(resolve(app, 'shared'));
+  const child = `import {Component} from '@angular/core';
+@Component({selector:'app-child',template:'<p>Child</p>'}) export class Child {}`;
+  await writeFile(resolve(root, 'app/shared/child.ts'), child);
+  await writeFile(resolve(root, 'outside.ts'), child);
+  const screen = async (target: string) => {
+    await writeFile(resolve(app, 'app.ts'), `import {Component} from '@angular/core';
+import {Child} from '${target}';
+@Component({selector:'app-screen',imports:[Child],template:'<app-child />'}) export class Screen {}`);
+  };
+  function check(status: number) {
+    const result = run();
+    assert.equal(result.status, status, result.stdout + result.stderr);
+    return JSON.parse(result.stdout);
+  }
+  await screen('./shared/child');
+  const inside = check(0);
+  assert.equal(inside.files, 2);
+  assert.deepEqual(inside.diagnostics, []);
+  await screen('../outside');
+  const outside = check(1);
+  assert.deepEqual(outside.diagnostics.map((item: { rule: string }) => item.rule), ['unchecked-local-component']);
+  assert.equal(outside.diagnostics[0].component.declaration, 'outside.ts');
+  await writeFile(resolve(app, 'app.ts'), 'const broken = ;');
+  assert.equal(check(1).diagnostics[0].rule, 'parse-error');
+});
+
 test('bundled checker is deterministic', async () => {
   const first = await renderCheckerBundle();
   assert.equal(await renderCheckerBundle(), first);

@@ -1,0 +1,24 @@
+name: Windows UI checker
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/windows-checker.yml'
+      - '.ui/generated/**'
+      - 'src/check/**'
+      - 'tests/static/portable.test.ts'
+      - 'examples/ui.config.example.yaml'
+permissions:
+  contents: read
+jobs:
+  checker:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node --import tsx --test --test-name-pattern="distributed checker distinguishes" tests/static/portable.test.ts
