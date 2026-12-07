@@ -2204,7 +2204,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     const ownerMetadata = owner && metadata(owner, checker);
     const properties = ownerMetadata && objectMetadata(ownerMetadata.expression, evaluator);
     const scope = owner ? componentScope(owner, properties) : undefined;
-    if (scope?.incompleteModule) {
+    if (!host && scope?.incompleteModule) {
       runtimeScopeUnsafe = true;
       ctx.customPropertyWrites = 'unknown';
     }
@@ -2565,7 +2565,10 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     });
     // An actual application already includes this owner's bindings exactly once.
     let parentBudget = 128;
-    const contexts = (applications?.length ? applications : fallbacks).flatMap(application => {
+    // Recursive uses do not replace the potential outer host of the component.
+    const contextsToInspect = !applications?.length ? fallbacks
+      : applications.every(application => application.parent === owner) ? [...fallbacks, ...applications] : applications;
+    const contexts = contextsToInspect.flatMap(application => {
       const variants = selectorVariants([...base, ...application.selectors], application.state, owner);
       // Reused child templates must remain tied to each real parent instance.
       // Recursive components and large graphs retain local candidates only;

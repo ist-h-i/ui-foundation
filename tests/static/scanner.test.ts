@@ -1416,3 +1416,29 @@ test('Issue #86 inspects definite CSS values written onto a recursive standalone
   const report = await scan();
   assert.ok(errors(report).some(item => item.rule === 'literal-token' && item.source.includes('--local-ink=red')), JSON.stringify(report));
 });
+
+test('Issue #86 retains outer CSS candidates when a standalone component also renders itself', async t => {
+  const { scan } = await fixture(t, {
+    'app/screen.ts': `import {Component} from '@angular/core';
+@Component({selector:'app-screen',
+  host:{style:'--local-host:var(--local-other);--local-other:0'},
+  styles:[':host{padding:var(--local-host)}'],
+  template:'@if (recurse) { <app-screen /> }'
+}) export class Screen { recurse = false; }`,
+    'app/global.css': 'app-screen{--local-other:23px!important}',
+  });
+  const report = await scan();
+  assert.ok(errors(report).some(item => item.rule === 'literal-token' && item.message.includes('23px')), JSON.stringify(report));
+});
+
+test('Issue #86 does not apply an unused legacy directive scope to unrelated CSS', async t => {
+  const { scan } = await fixture(t, {
+    'app/screen.ts': `import {Component,Directive} from '@angular/core';
+@Directive({selector:'[legacyMark]', standalone:false, host:{style:'--local-legacy:0'}}) export class LegacyMark {}
+@Component({selector:'app-screen', template:'',
+  host:{style:'--local-host:var(--local-other);--local-other:0'},
+  styles:[':host{padding:var(--local-host)}']
+}) export class Screen {}`,
+  });
+  assert.deepEqual((await scan()).diagnostics, []);
+});
