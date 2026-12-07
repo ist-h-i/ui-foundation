@@ -4,10 +4,12 @@
 
 Stable message IDs were introduced in `0.1.0-beta.5` and are used by `0.1.0`. If your app still relies on Japanese source keys, keep `@hiroshi.inoue/ui-foundation@0.1.0-beta.4` and its matching lockfile, YAML, generated UI, and generated Skill until you can migrate. The installed beta.4 package contains the matching usage guide.
 
+Pin `@hiroshi.inoue/ui-foundation@0.5.0` to keep the last bundled copy of the map. Before upgrading beyond 0.5.0, migrate any custom dictionaries that still use source keys as described below. Dictionaries using stable IDs need no changes. After upgrading, `sync` removes the unmodified `references/docs/ui-message-map.json` from the generated Skill. If local edits block sync, save them separately and restore the generated copy before retrying.
+
 ## Choose the new version
 
 1. Save an app checkpoint with its package manifest, lockfile, source code, YAML, generated UI, and `.agents/skills/project-ui/`. Keep a copy of any local edits in generator-owned files.
-2. Install the release with `npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.1.0`. Confirm the installed version and lockfile before running its CLI.
+2. Install the release with `npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.5.0`. Confirm the installed version and lockfile before running its CLI.
 3. Run `./node_modules/.bin/ui-foundation sync --dry-run` and inspect the planned removals. The old `angular/locale-en.ts`, `angular/locale-ja.ts`, `SKILL.en.md`, and `SKILL.ja.md` leave the generated directories. If sync reports an edited or unowned file, save the edits separately and resolve ownership before syncing. Use `.agents/skills/project-ui/SKILL.md` in prompts or automation that referenced an old Skill path.
 4. Run `./node_modules/.bin/ui-foundation sync`, update app imports and translations, then run `./node_modules/.bin/ui-foundation check`, the app's strict AOT build, and focused browser tests. Verify settings and documented dependency compatibility before adopting the update.
 
@@ -15,7 +17,7 @@ Stable message IDs were introduced in `0.1.0-beta.5` and are used by `0.1.0`. If
 
 Remove `messages` in `provideUiLocale` or `[uiLocale]` and imports of `uiEnglishMessages` and `uiJapaneseMessages`. The runtime locale selects Japanese or English built-ins. For custom library text, move the desired translations to the app's dictionary and configure `translate`. Replace app-owned uses of `UiMessagePipe` or `uiMessage(source, ...)` with the app's own translation API. Use `UiStableMessagePipe` for library IDs in a template, or `injectUiMessage()` with `UiMessageRequest` from TypeScript. For parameterized IDs, pass the named arguments as an object.
 
-Search your old keys in the [legacy key and ID map](ui-message-map.json), then match each usage by component and purpose. Test the visible text and the accessible name separately where both exist.
+Search your old keys in the [legacy key and ID map](https://github.com/ist-h-i/ui-foundation/blob/18c42975c62aba712d0816733ba5f8862d5fe8f7/docs/ui-message-map.json), then match each usage by component and purpose. Test the visible text and the accessible name separately where both exist.
 
 | Old dictionary key | New ID or migration |
 | --- | --- |
