@@ -2,15 +2,15 @@
 
 [English](npm-beta-readiness.en.md)
 
-`@hiroshi.inoue/ui-foundation@0.3.0` の導入・更新・復旧の契約です。自作CLI・テンプレート・Skill・生成コードはMIT License（2026 Hiroshi Inoue）で提供し、第三者資産の既存条件を保持します。
+`@hiroshi.inoue/ui-foundation@0.4.0` の導入・更新・復旧の契約です。自作CLI・テンプレート・Skill・生成コードはMIT License（2026 Hiroshi Inoue）で提供し、第三者資産の既存条件を保持します。
 
 ## 検証環境と公開契約
 
 | 対象 | 契約 |
 | --- | --- |
 | 配布 | npm パッケージの CLI が Angular ソース、CSS、Skill、検査器を生成する。生成されたソースはアプリがコンパイルする。 |
-| Node と OS | Node.js **24.19.0**、macOS arm64。 |
-| 利用アプリ | Angular/CDK 22.3.0、TypeScript 6.0.3。基本・専門部品の依存関係は利用ガイドに従う。 [依存関係](ui-library-consumer-guide.ja.md#依存関係) |
+| Node と OS | Node.js **26.14.0**、macOS arm64。 |
+| 利用アプリ | Angular/CDK 22.3.2、TypeScript 6.0.3。基本・専門部品の依存関係は利用ガイドに従う。 [依存関係](ui-library-consumer-guide.ja.md#依存関係) |
 | ブラウザー | 主な操作は Playwright Chromium で確認済み。その他のブラウザーや支援技術は利用アプリで確認する。 |
 | API | YAML の `schema_version=1`、文書化した CLI のコマンドと引数、Angular の公開入口が明示する export、セマンティックトークン、安定メッセージ ID と名前付き引数。manifest、policy、所有権情報、同期ロックは CLI が管理する。 |
 | 検査結果 | CLI の `check` は生成一致とソースを検査し、生成した `check-ui.cjs` は policy とソースを検査する。文書化したフィールドと状態の意味を公開契約に含める。 |

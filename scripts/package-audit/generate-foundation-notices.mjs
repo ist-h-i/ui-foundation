@@ -5,7 +5,9 @@ import { dependencyClosure, foundation, sha256 } from '../audit-package.mjs';
 
 const root = dirname(dirname(dirname(fileURLToPath(import.meta.url))));
 const lock = JSON.parse(await readFile(join(root, 'package-lock.json'), 'utf8'));
-const closure = dependencyClosure(lock.packages, foundation);
+// Generated icon data is distributed even though apps do not import the icon package.
+const sources = [...foundation, '@lucide/icons'];
+const closure = dependencyClosure(lock.packages, sources);
 if (closure.missing.length) throw new Error(`Missing foundation dependencies: ${JSON.stringify(closure.missing)}`);
 const sections = [];
 for (const path of closure.paths) {
@@ -19,5 +21,5 @@ for (const path of closure.paths) {
   }
 }
 const output = resolve(process.argv[2] ?? join(root, 'assets/third-party/FOUNDATION-NOTICES.txt'));
-await writeFile(output, Buffer.concat([Buffer.from(`UI foundation: Angular/CDK/Lucide/RxJS foundation original notices\n\nScope: installed declared dependency and required-peer closure of ${foundation.join(', ')} (${closure.paths.length} instances). Optional peers are excluded. Original files are preserved byte-for-byte; dependency versions are locked. This supplements THIRD-PARTY-NOTICES.txt for the additional runtime engines and does not select ui-foundation's own license or establish legal compliance.\n`), ...sections]));
+await writeFile(output, Buffer.concat([Buffer.from(`UI foundation: Angular/CDK/Lucide/RxJS foundation original notices\n\nScope: installed declared dependency and required-peer closure of ${sources.join(', ')} (${closure.paths.length} instances). Optional peers are excluded. Original files are preserved byte-for-byte; dependency versions are locked. This supplements THIRD-PARTY-NOTICES.txt for the additional runtime engines and does not select ui-foundation's own license or establish legal compliance.\n`), ...sections]));
 console.log(`Wrote ${closure.paths.length} foundation dependency instances to ${output}`);
