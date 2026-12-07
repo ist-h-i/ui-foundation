@@ -2,7 +2,11 @@
 
 [Japanese](npm-beta-release-notes.ja.md)
 
-Consumer changes through `@hiroshi.inoue/ui-foundation@0.4.1`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+Consumer changes through `@hiroshi.inoue/ui-foundation@0.4.2`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+
+## 0.4.2
+
+- Fixed false `unchecked-local-component` errors and duplicate file counts for inspected sources on Windows. Run `sync` after upgrading to refresh the generated `check-ui.cjs`.
 
 ## 0.4.1
 

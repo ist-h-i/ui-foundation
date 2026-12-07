@@ -2,7 +2,11 @@
 
 [English](npm-beta-release-notes.en.md)
 
-`@hiroshi.inoue/ui-foundation@0.4.1` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+`@hiroshi.inoue/ui-foundation@0.4.2` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+
+## 0.4.2
+
+- Windows で検査範囲内の自作部品に `unchecked-local-component` が出る問題と、ファイル数の重複集計を修正しました。更新後に `sync` を実行し、生成済みの `check-ui.cjs` を更新してください。
 
 ## 0.4.1
 
