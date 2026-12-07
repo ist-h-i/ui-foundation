@@ -153,10 +153,10 @@ test('global component sheets inspect actual host tag, class and compound CSS de
 });
 
 test('global host CSS alias chains keep all host facts and exclude same-selector native writers', async t => {
-  const template = '<app-owner class="host" style="--local-end:17px"></app-owner>';
+  const template = '<div class="host" style="--local-end:17px"></div>';
   for (const value of ['0', '19px']) for (const registered of [false, true]) for (const own of [false, true]) {
     const metadata = JSON.stringify({ class: 'host', style: `--local-host:var(--local-other)${own ? ';--local-end:' + value : ''}` });
-    const css = (registered ? '@property --local-end{syntax:"*";inherits:false;initial-value:0}' : '') + `app-owner{--local-other:var(--local-end);padding:var(--local-host)}` + (own ? '' : `.host{--local-end:${value}}`);
+    const css = (registered ? '@property --local-end{syntax:"*";inherits:false;initial-value:0}' : '') + `app-owner,.host{--local-other:var(--local-end);padding:var(--local-host)}` + (own ? '' : `.host{--local-end:${value}}`);
     const report = await scan(t, metadata, template, css, '', {}, true);
     assert.equal(errors(report).some(d => d.rule === 'literal-token' && d.message.includes('19px')), value === '19px', JSON.stringify(report.diagnostics));
     assert.ok(!errors(report).some(d => d.message.includes('Concrete value 17px')));
@@ -166,8 +166,8 @@ test('global host CSS alias chains keep all host facts and exclude same-selector
 
 test('external global host sheets retain known CSS dependency candidates across alias recursion', async t => {
   const report = await scan(t, '{}', '', '', '', {
-    'external.ts': `import{Component,ViewEncapsulation}from'@angular/core';@Component({selector:'app-external',encapsulation:ViewEncapsulation.None,host:{class:'host',style:'--local-host:var(--local-other)'},template:'<app-external class="host" style="--local-end:17px"></app-external>',styleUrl:'./external.css'})class External{}`,
-    'external.css': 'app-external{--local-other:var(--local-end);padding:var(--local-host)}.host{--local-end:19px}',
+    'external.ts': `import{Component,ViewEncapsulation}from'@angular/core';@Component({selector:'app-external',encapsulation:ViewEncapsulation.None,host:{class:'host',style:'--local-host:var(--local-other)'},template:'<div class="host" style="--local-end:17px"></div>',styleUrl:'./external.css'})class External{}`,
+    'external.css': 'app-external,.host{--local-other:var(--local-end);padding:var(--local-host)}.host{--local-end:19px}',
   });
   assert.ok(errors(report).some(d => d.file === 'app/external.css' && d.rule === 'literal-token' && d.message.includes('19px')), JSON.stringify(report.diagnostics));
   assert.ok(!errors(report).some(d => d.message.includes('Concrete value 17px')));
