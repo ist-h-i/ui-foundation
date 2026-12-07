@@ -1587,3 +1587,19 @@ import Card from '../local';
   config.checks!.approved_components = [];
   assert.deepEqual((await scan()).diagnostics.map(item => item.rule), ['unapproved-component']);
 });
+
+test('Issue #86 uses Angular selector semantics for SVG and property bindings', async t => {
+  const { scan } = await fixture(t, {
+    'app/screen.ts': `import {Component} from '@angular/core';
+import {SvgMark, LegacyValue} from '../legacy/marks';
+@Component({selector:'app-screen', imports:[SvgMark, LegacyValue],
+  template:'<svg legacyFlag></svg><input value="legacy" [value]="current">'})
+export class Screen { current = 'current'; }`,
+    'legacy/marks.ts': `import {Directive} from '@angular/core';
+@Directive({selector:'svg[legacyFlag]'}) export class SvgMark {}
+@Directive({selector:'input[value=legacy]'}) export class LegacyValue {}`,
+  });
+  assert.deepEqual((await scan()).diagnostics.map(item => [item.rule, item.component?.name]), [
+    ['unchecked-local-component', 'SvgMark'],
+  ]);
+});

@@ -4,7 +4,7 @@ import path from 'node:path';
 import ts from 'typescript';
 import postcss from 'postcss';
 import scssParser from 'postcss-scss';
-import { ASTWithSource, Binary, Call, Conditional, CssSelector, DomElementSchemaRegistry, ImplicitReceiver, Interpolation, LiteralArray, LiteralMap, LiteralPrimitive, PrefixNot, PropertyRead, SelectorMatcher, ThisReceiver, parseTemplate } from '@angular/compiler';
+import { ASTWithSource, Binary, Call, Conditional, CssSelector, DomElementSchemaRegistry, ImplicitReceiver, Interpolation, LiteralArray, LiteralMap, LiteralPrimitive, PrefixNot, PropertyRead, SelectorMatcher, ThisReceiver, TmplAstElement, TmplAstTemplate, createCssSelectorFromNode, parseTemplate } from '@angular/compiler';
 import { checkCSS, checkClasses, checkStyle, collectLocalClasses, customPropertyResolver } from './styles.ts';
 import { createUtilityResolver } from './tailwind.ts';
 import { proveClassDomain } from './class-domain.ts';
@@ -1651,17 +1651,8 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   const matcher = new SelectorMatcher<Declaration>();
   const declaredSelectors = new Map<ts.ClassDeclaration, CssSelector[]>();
   for (const declaration of declarationList) { try { const selectors=CssSelector.parse(declaration.selector); matcher.addSelectables(selectors, declaration); if(declaration.node)declaredSelectors.set(declaration.node,selectors); } catch { if (all.has(declaration.file)) problem(declaration.file, 'parse-error', `Invalid Angular selector ${declaration.selector}.`); } }
-  function templateDeclarations(node: any, scope: AngularScope | undefined, detached = false): Set<Declaration> {
-    const selector = new CssSelector();
-    selector.setElement(node.name ?? 'ng-template');
-    const rendered = node.name || node.tagName === 'ng-template';
-    for (const attribute of rendered ? node.attributes : []) {
-      selector.addAttribute(attribute.name, attribute.value ?? '');
-      if (attribute.name === 'class') for (const name of attribute.value.split(/\s+/).filter(Boolean)) selector.addClassName(name);
-    }
-    for (const input of rendered ? node.inputs : []) if (input.type === 0 || input.type === 5) selector.addAttribute(input.name, '');
-    for (const output of node.outputs ?? []) selector.addAttribute(output.name, '');
-    for (const input of node.templateAttrs ?? []) selector.addAttribute(input.name, '');
+  function templateDeclarations(node: TmplAstElement | TmplAstTemplate, scope: AngularScope | undefined, detached = false): Set<Declaration> {
+    const selector = createCssSelectorFromNode(node);
     const matches = new Set<Declaration>();
     matcher.match(selector, (_selector, declaration) => {
       if (scope?.declarations.has(declaration) || !declaration.node || detached && (

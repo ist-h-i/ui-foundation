@@ -701,7 +701,7 @@
       "sha256": "5e5221a9e66ffc7d6f4e1027ed026c8eb8eeedbe73b8dc4380c6fde19ab803af"
     },
     ".ui/generated/check-ui.cjs": {
-      "sha256": "12e5573467d69d4c91d7936ad1139ad7fd94de771c6c26ea00d0c5b654638e98"
+      "sha256": "f3959b239310b89b676da068c5c6c30e3708aec42a1503a6970547d3f2cf0309"
     },
     ".ui/generated/checker-lib/lib.d.ts": {
       "sha256": "0e6477e5049e579cc5de741a70ac91235252edc0468b2e569f22de9db3357786"
