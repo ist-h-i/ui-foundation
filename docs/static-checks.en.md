@@ -115,6 +115,24 @@ An existing app can capture a reviewed baseline with a full `check --format json
 
 The `generated-internal-import` warning checks where a TypeScript import or re-export resolves, including aliases in the configured tsconfig. Use the documented public entry point when it exposes the requested names. App-owned imports and wrappers using a public entry point remain valid. If a dependency must remain internal, add a narrow exception with a reason and when to review it again.
 
+## Adopt checks screen by screen
+
+```yaml
+checks:
+  source_roots: [apps/portal/src/screen.ts]
+  local_component_roots: [apps/portal/src, packages/shared/src]
+  tsconfig: apps/portal/tsconfig.app.json
+  unchecked_local_components: warning
+```
+
+`source_roots` selects files for quality checks. `local_component_roots` establishes app ownership from resolved TypeScript source declarations within the project. When omitted, the checker uses the project root. In a monorepo, use the workspace as the checker project root and list app and shared source directories that TypeScript can resolve directly. Listed roots must be existing project-relative directories. Globs, traversal, generated/build/dependency directories and source symlinks are rejected. Workspace package links that the existing TypeScript IO boundary cannot read require a direct in-project source mapping or separate support.
+
+When a template uses an app-owned component or directive outside `source_roots`, the report shows `unchecked-local-component` once per screen and declaration. It identifies the use, declaration file and selector. With `warning`, this finding alone leaves the exit code at 0. The default `error` makes it exit 1. Caller checks still run. The checker counts the child body only when it is selected for inspection. An uninspected body cannot certify CSS custom-property supply or the possible values of host state. Unused imports do not produce this diagnostic.
+
+For gradual adoption, add the child file or directory to `source_roots` as you migrate it. For an app-wide check with known quality violations, select the entire app and use a reviewed baseline to track those violations. The unchecked component diagnostic stays active with a baseline and is ineligible for reasoned exceptions. Remove legacy `unapproved-component` exceptions for app-owned children as you enable warning mode or add those children to the inspection roots. Keep external approvals and review any remaining exceptions separately.
+
+External approval requires the actual installed package module and its public export name in `approved_components`. The checker follows aliases, namespace references, re-exports and resolvable Angular scopes. A local barrel or tsconfig alias does not supply a package identity. A genuine package re-export used by the template scope can supply an identity. For an explicitly non-standalone screen, include its declaring NgModule in `source_roots` if the current TypeScript program cannot reach that module. If an NgModule has imports or exports that cannot be resolved statically, the checker reports incomplete scope coverage. Unresolved declarations and project-local declaration-only files cannot establish app ownership.
+
 ## Inputs and results
 
 The checker parses TypeScript/Angular syntax: inline/external templates and styles, host metadata, `HostBinding`, class/style/ngClass/ngStyle and statically identifiable DOM style writes. It does not search comments or ordinary business strings as CSS, or execute app code.
@@ -131,7 +149,7 @@ CSS uses PostCSS; SCSS follows [postcss-scss parsing](https://github.com/postcss
 | CSS values | Shorthands, logical properties, functions and fallbacks, including the literal in `calc(var(--ui-space-page) + 12px)`. Zero, inheritance/reset, suitable structural keywords and dimensionless calculation coefficients are allowed. |
 | Tailwind | Protected utilities and state/responsive variants: declarations from the pinned built-in parser undergo the same CSS value checks. |
 | Native dimensions | HTML/SVG `width`/`height`, distinguished from same-named business inputs on Angular components. Review data dimensions by purpose; display dimensions use semantic roles. |
-| Angular components/directives | Native HTML, generated components, locally declared components and standard Angular core/common/forms/router are allowed. Approve others by source module and public export. |
+| Angular components/directives | Native HTML, generated components, inspected app-owned declarations and standard Angular core/common/forms/router are allowed. Used app-owned declarations outside the inspection roots produce a coverage diagnostic. Approve external components by installed package module and public export. |
 
 Generated Tailwind utilities connect to policy semantics. Local classes are checked through their CSS declarations; Emulated/ShadowDom component classes are not allowed in unrelated components. Global CSS and explicit `ViewEncapsulation.None` classes can be shared. App Tailwind configuration, plugins and imports are not executed. Numeric utilities and concrete arbitrary values violate the contract. Arbitrary-value purposes follow Tailwind type hints/default behavior: for example `text-(length:--ui-text-body)` and `border-(length:--ui-border-control)`. Unresolved slash-modifier variables warn. Named breakpoints are framework structure; explicit dimensions such as `min-[900px]` or `@min-[40rem]/sidebar`, including compound variants, need individual exceptions.
 

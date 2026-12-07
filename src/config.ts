@@ -194,7 +194,7 @@ function validateConfig(input: unknown, source: SourceLocations): FoundationConf
 }
 
 function validateChecks(input: unknown, validator: Validator): ChecksConfig {
-  const checks = validator.object(input, 'checks', ['source_roots', 'tsconfig', 'approved_components', 'exceptions', 'excluded_projects', 'i18n'], ['tsconfig', 'approved_components', 'exceptions', 'excluded_projects', 'i18n']);
+  const checks = validator.object(input, 'checks', ['source_roots', 'tsconfig', 'approved_components', 'exceptions', 'excluded_projects', 'i18n', 'unchecked_local_components', 'local_component_roots'], ['tsconfig', 'approved_components', 'exceptions', 'excluded_projects', 'i18n', 'unchecked_local_components', 'local_component_roots']);
   const path = (value: unknown, at: string): string => {
     const text = validator.text(value, at);
     if (text !== text.trim() || /[\\\u0000-\u001f<>:"|?*]/.test(text) || text.startsWith('/')
@@ -206,6 +206,24 @@ function validateChecks(input: unknown, validator: Validator): ChecksConfig {
   const source_roots = validator.list(checks.source_roots, 'checks.source_roots', true)
     .map((value, index) => path(value, `checks.source_roots.${index}`));
   if (new Set(source_roots).size !== source_roots.length) validator.issue('checks.source_roots', 'Duplicate source roots');
+  const unchecked = checks.unchecked_local_components;
+  if (own(checks, 'unchecked_local_components') && unchecked !== 'warning' && unchecked !== 'error') {
+    validator.issue('checks.unchecked_local_components', 'Expected warning or error');
+  }
+  const local_component_roots = own(checks, 'local_component_roots')
+    ? validator.list(checks.local_component_roots, 'checks.local_component_roots', true).map((value, index) => {
+      const at = `checks.local_component_roots.${index}`;
+      const normalized = path(value, at);
+      if (/[\[\]{}]/.test(normalized) || normalized.startsWith('!')) validator.issue(at, 'Glob patterns are not permitted');
+      if (normalized.split('/').some(part => ['.agents', 'dist', 'build', 'coverage', 'artifacts'].includes(part.toLowerCase()))) {
+        validator.issue(at, 'Generated and build directories cannot establish application component ownership');
+      }
+      return normalized;
+    })
+    : undefined;
+  if (local_component_roots && new Set(local_component_roots).size !== local_component_roots.length) {
+    validator.issue('checks.local_component_roots', 'Duplicate local component roots');
+  }
   const array = (key: string): unknown[] => {
     if (!own(checks, key)) return [];
     if (!Array.isArray(checks[key])) { validator.issue(`checks.${key}`, 'Expected a list'); return []; }
@@ -277,7 +295,10 @@ function validateChecks(input: unknown, validator: Validator): ChecksConfig {
       dictionaries,
     };
   }
-  return { source_roots, ...(own(checks, 'excluded_projects') ? { excluded_projects } : {}), ...(own(checks, 'tsconfig') ? { tsconfig: path(checks.tsconfig, 'checks.tsconfig') } : {}), approved_components, exceptions, ...(i18n ? { i18n } : {}) };
+  return { source_roots,
+    ...(unchecked === 'warning' || unchecked === 'error' ? { unchecked_local_components: unchecked } : {}),
+    ...(local_component_roots ? { local_component_roots } : {}),
+    ...(own(checks, 'excluded_projects') ? { excluded_projects } : {}), ...(own(checks, 'tsconfig') ? { tsconfig: path(checks.tsconfig, 'checks.tsconfig') } : {}), approved_components, exceptions, ...(i18n ? { i18n } : {}) };
 }
 
 /** Parse only literal YAML values; diagnostics retain the original key/value locations. */

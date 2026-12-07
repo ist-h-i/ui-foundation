@@ -31,7 +31,9 @@ When planning a screen, changing a workflow or selecting components, read the [s
 
 ## Implement the interaction
 
-Before adding a screen or shared component, compare its path with `checks.source_roots` in the app YAML. Use the generated public entry points and app-owned components or wrappers. [Source coverage and import diagnostics](references/docs/static-checks.en.md)
+Before adding a screen or shared component, compare its path with `checks.source_roots` in the app YAML. Use the generated public entry points and app-owned components or wrappers.
+
+For staged adoption, `checks.local_component_roots` identifies app-owned source and `checks.source_roots` selects files for quality inspection. A used component outside the inspection roots produces `unchecked-local-component`. Use the default error for full coverage of local components used by inspected screens, or set `checks.unchecked_local_components: warning` during migration and add the child sources as they are ready. Approval of an external component requires its installed package module and public export. For app-wide inspection with known quality violations, use a reviewed baseline. [Source coverage and staged adoption](references/docs/static-checks.en.md#adopt-checks-screen-by-screen)
 
 Check the standard component’s public API for variants, state, and appearance. Use the [component-specific verification guide](references/component-checks.md) for specialized interactions. Set page layout and custom component styles in app-owned files using semantic tokens. [Consumer styling example](references/docs/ui-library-consumer-guide.en.md#css-and-distribution-assets)
 

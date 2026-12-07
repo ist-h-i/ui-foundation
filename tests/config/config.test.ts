@@ -397,6 +397,7 @@ test('source checks are optional and retain explicit settings through resolution
   delete config.checks;
   assert.equal(resolveConfig(config).checks, undefined);
   config.checks = { source_roots: ['src'], tsconfig: 'tsconfig.app.json',
+    local_component_roots: ['src', 'packages/shared/src'], unchecked_local_components: 'warning',
     approved_components: [{ module: '@vendor/ui', export: 'ForeignButton', reason: 'Adopted control' }],
     exceptions: [{ file: 'src/app.css', rule: 'literal-token', source: 'width:400px', reason: 'Fixed scrolling specimen' }] };
   assert.deepEqual(resolveConfig(config).checks, config.checks);
@@ -409,6 +410,10 @@ test('source check config rejects invalid roots, approvals, and exceptions', () 
     { source_roots: ['src'], approved_components: [{ module: '@vendor/ui', export: 'Button', reason: '' }] },
     { source_roots: ['src'], exceptions: [{ file: 'src/app.css', rule: 'parse-error', source: 'invalid', reason: 'Cannot suppress unreadable sources' }] },
     { source_roots: ['src'], unknown: true },
+    ...[[], ['../shared'], ['/shared'], ['packages/*'], ['packages/[a-z]'], ['packages/{a,b}'], ['node_modules/shared'], ['.git'], ['.agents'], ['src/dist'], ['src', 'src']]
+      .map(local_component_roots => ({ source_roots: ['src'], local_component_roots })),
+    ...['off', true, null].map(unchecked_local_components => ({ source_roots: ['src'], unchecked_local_components })),
+    { source_roots: ['src'], exceptions: [{ file: 'src/app.ts', rule: 'unchecked-local-component', source: '<app-child />', reason: 'Migration' }] },
   ]) {
     const config = parseConfig(example);
     assert.throws(() => resolveConfig({ ...config, checks } as never), ConfigValidationError);

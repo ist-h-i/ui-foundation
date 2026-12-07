@@ -25,7 +25,7 @@ const exposures=[
  "@Component({selector:'app-parent',template:''})class Parent{readonly child=inject(App);ngAfterViewInit(){(this.child as any).fitValue=()=> 'red';}}",
  "@Component({selector:'app-parent',imports:[App],template:'<app-test />'})class Parent{readonly child=viewChild(App);ngAfterViewInit(){const child=this.child();if(child)(child as any).fitValue=()=> 'red';}}",
  "type Instance=App;function replace(instance:Instance){(instance as any).fitValue=()=> 'red';}",
- "@Component({selector:'app-parent',template:'<app-test />'})class Parent{child!:App;ngAfterViewInit(){Object.assign(this.child,{fitValue:()=> 'red'});}}",
+ "@Component({selector:'app-parent',imports:[App],template:'<app-test />'})class Parent{child!:App;ngAfterViewInit(){Object.assign(this.child,{fitValue:()=> 'red'});}}",
 ];
 test('Image final binding closes its CSS domain while exposed owner sibling stays unresolved',async t=>{
  const source=await readFile(resolve(repository,'templates/angular/image-media.ts'),'utf8');
