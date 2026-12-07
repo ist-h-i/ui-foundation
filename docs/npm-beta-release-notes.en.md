@@ -2,7 +2,11 @@
 
 [Japanese](npm-beta-release-notes.ja.md)
 
-Consumer changes through `@hiroshi.inoue/ui-foundation@0.4.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+Consumer changes through `@hiroshi.inoue/ui-foundation@0.4.1`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+
+## 0.4.1
+
+- The CLI and generated `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. Run `sync` after upgrading to refresh generated files and guides.
 
 ## 0.4.0
 

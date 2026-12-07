@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { resolve } from 'node:path';
+import { delimiter, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { parse, stringify } from 'yaml';
@@ -33,6 +33,8 @@ test('packed CLI and generated checker agree on the synced translation guide exa
     finally { await rm(root, { recursive: true, force: true }); }
   });
   candidate = await prepareCandidate({ repository, root, execute });
+  assert.equal(candidate.manifest.engines.node, '^22.22.3 || ^24.15.0 || ^26.0.0');
+  const runtimes = [process.execPath, ...(process.env.UI_FOUNDATION_TEST_NODES?.split(delimiter) ?? [])];
   const app = resolve(root, 'consumer');
   await mkdir(resolve(app, 'src'), { recursive: true });
   const save = (path, text) => writeFile(resolve(app, path), text);
@@ -63,14 +65,18 @@ test('packed CLI and generated checker agree on the synced translation guide exa
 
   const args = ['--format', 'json'];
   function check(status) {
-    const cli = spawnSync(bin, ['check', ...args], { ...options, cwd: app });
-    const standalone = spawnSync(process.execPath, [configuration.output + '/check-ui.cjs', ...args], { ...options, cwd: app });
-    for (const result of [cli, standalone]) {
-      assert.ifError(result.error);
-      assert.equal(result.status, status, result.stdout + result.stderr);
+    let report;
+    for (const node of runtimes) {
+      for (const command of [[bin, 'check'], [configuration.output + '/check-ui.cjs']]) {
+        const result = spawnSync(node, [...command, ...args], { ...options, cwd: app });
+        assert.ifError(result.error);
+        assert.equal(result.status, status, node + ' ' + result.stdout + result.stderr);
+        const json = JSON.parse(result.stdout);
+        const source = command.length === 2 ? json.source : json;
+        report ??= source;
+        assert.deepEqual(source, report, node);
+      }
     }
-    const report = JSON.parse(cli.stdout).source;
-    assert.deepEqual(report, JSON.parse(standalone.stdout));
     return report;
   }
 
