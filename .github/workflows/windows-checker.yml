@@ -36,7 +36,7 @@ jobs:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node --import tsx --test --test-name-pattern="distributed checker distinguishes" tests/static/portable.test.ts
-      - run: node --import tsx --test --test-name-pattern="inline/external templates|Angular workspace reports|icon entries are public|step navigation is a public|generated internal imports|Issue #86 reports a used" tests/static/scanner.test.ts
+      - run: node --import tsx --test --test-name-pattern="inline/external templates|Angular workspace reports|icon entries are public|step navigation is a public|generated internal imports|reports a used app component" tests/static/scanner.test.ts
       - run: node --import tsx --test --test-name-pattern="same-root CLI sync|ordinary success" tests/generation/sync-lock.test.ts
       - run: node --import tsx --test tests/generation/project-path.test.ts
       - run: node --test tests/package-audit/package-paths.test.mjs
