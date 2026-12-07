@@ -1501,3 +1501,27 @@ import {ForeignCard} from 'foreign-ui';
   config.checks!.approved_components = [];
   assert.deepEqual((await scan()).diagnostics.map(item => item.rule), ['unapproved-component']);
 });
+
+test('Issue #86 unwraps parentheses and type casts around forwardRef callbacks', async t => {
+  const screen = `import {Component, forwardRef} from '@angular/core';
+import {Child} from '../legacy/child';
+@Component({selector:'app-screen', imports:[forwardRef((() => Child) as () => typeof Child)], template:'<app-child />'})
+export class Screen {}`;
+  const { scan } = await fixture(t, {
+    'app/screen.ts': screen,
+    'legacy/child.ts': component('').replace('app-test', 'app-child').replace('class App', 'class Child'),
+  }, { ...checks(), unchecked_local_components: 'warning' });
+  assert.deepEqual((await scan()).diagnostics.map(item => [item.rule, item.component?.name]), [
+    ['unchecked-local-component', 'Child'],
+  ]);
+});
+
+test('Issue #86 treats NgModule without arguments as a known empty scope', async t => {
+  const { scan } = await fixture(t, {
+    'app/screen.ts': `import {Component, NgModule} from '@angular/core';
+@NgModule() class EmptyModule {}
+@Component({selector:'app-screen', standalone:false, template:'<p>Screen</p>'}) class Screen {}
+@NgModule({declarations:[Screen], imports:[EmptyModule]}) export class ScreenModule {}`,
+  });
+  assert.deepEqual((await scan()).diagnostics, []);
+});

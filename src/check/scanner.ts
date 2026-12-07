@@ -1523,7 +1523,8 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         || ts.isNonNullExpression(expression)) return expression.expression;
     if (!ts.isCallExpression(expression) || expression.arguments.length !== 1
         || coreExport(expression.expression, expression.getSourceFile(), checker) !== 'forwardRef') return;
-    const callback = expression.arguments[0];
+    let callback = expression.arguments[0];
+    while (ts.isParenthesizedExpression(callback) || ts.isAsExpression(callback)) callback = callback.expression;
     if (!ts.isArrowFunction(callback) && !ts.isFunctionExpression(callback)) return;
     if (!ts.isBlock(callback.body)) return callback.body;
     const [statement] = callback.body.statements;
@@ -1591,7 +1592,8 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     const module = ngModuleDecorator(declaration);
     if (module) {
       const meta = module.arguments[0];
-      const properties = meta && objectMetadata(meta, evaluator);
+      if (!meta) return;
+      const properties = objectMetadata(meta, evaluator);
       const exports = properties?.get('exports');
       if (exports) angularScope(exports, scope, next, surfaces, true);
       else if (!properties) scope.incompleteModule = true;
