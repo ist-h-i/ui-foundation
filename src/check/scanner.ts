@@ -1372,7 +1372,8 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   // Track public package identities along the reference used by an Angular
   // scope. An unrelated import of a package exporting the same symbol cannot
   // authorize this reference.
-  const inDependency = (file: string) => dependencyRoots.some(directory => within(directory, file));
+  const inDependency = (file: string) => dependencyRoots.some(directory => within(directory, file))
+    || (within(root, file) && path.relative(root, file).split(path.sep).includes('node_modules'));
   const packageOptions = { ...compilerOptions, paths: undefined, baseUrl: undefined };
   const packageCache = ts.createModuleResolutionCache(root, compilerHost.getCanonicalFileName, packageOptions);
   const publicModules = new Map<ts.StringLiteralLike, boolean>();
@@ -1437,7 +1438,10 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   }
   function packageBindings(reference: ts.Node, target: ts.Symbol): PackageBinding[] {
     const receiver = ts.isPropertyAccessExpression(reference) ? reference.expression : ts.isQualifiedName(reference) ? reference.left : undefined;
-    if (!receiver) return aliasBindings(checker.getSymbolAtLocation(reference), target, new Set());
+    if (!receiver) {
+      const alias = ts.isIdentifier(reference) ? evaluator.symbol(reference) : checker.getSymbolAtLocation(reference);
+      return aliasBindings(alias, target, new Set());
+    }
     const name = ts.isPropertyAccessExpression(reference) ? reference.name.text : (reference as ts.QualifiedName).right.text;
     let alias = checker.getSymbolAtLocation(receiver);
     const seen = new Set<ts.Symbol>();
@@ -1456,10 +1460,18 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     return [];
   }
   const approvedIdentity = (identity: ExternalIdentity) => checks.approved_components.some(a => a.module === identity.module && a.export === identity.export);
+  const dom = new DomElementSchemaRegistry();
   for (const sf of program.getSourceFiles()) {
     for (const node of classDeclarations(sf)) {
       const m = metadata(node, checker); let selector: string | undefined, kind = m?.kind;
-      if (m) selector = strings(evaluator.evaluate(objectMetadata(m.expression, evaluator)?.get('selector')))[0];
+      if (m) {
+        const properties = objectMetadata(m.expression, evaluator);
+        const expression = properties?.get('selector');
+        selector = strings(evaluator.evaluate(expression))[0];
+        if (m.kind === 'component' && properties && (!expression || selector === '')) {
+          selector = dom.getDefaultComponentElementName();
+        }
+      }
       if (!selector) for (const member of node.members) {
         if (!ts.isPropertyDeclaration(member) || !member.type || !ts.isTypeReferenceNode(member.type)) continue;
         const name = propertyName(member.name);
@@ -1506,6 +1518,17 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       if (ts.isCallExpression(expression) && coreExport(expression.expression, node.getSourceFile(), checker) === 'NgModule') return expression;
     }
   }
+  function unwrapScopeReference(expression: ts.Node): ts.Expression | undefined {
+    if (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression) || ts.isSatisfiesExpression(expression)
+        || ts.isNonNullExpression(expression)) return expression.expression;
+    if (!ts.isCallExpression(expression) || expression.arguments.length !== 1
+        || coreExport(expression.expression, expression.getSourceFile(), checker) !== 'forwardRef') return;
+    const callback = expression.arguments[0];
+    if (!ts.isArrowFunction(callback) && !ts.isFunctionExpression(callback)) return;
+    if (!ts.isBlock(callback.body)) return callback.body;
+    const [statement] = callback.body.statements;
+    if (callback.body.statements.length === 1 && ts.isReturnStatement(statement)) return statement.expression;
+  }
   function angularScope(expression: ts.Expression | ts.TypeNode, scope: AngularScope,
       seen = new Set<ts.Node>(), inherited: PackageSurface[] = [], withinLocalModule = false): void {
     if (seen.has(expression)) {
@@ -1517,9 +1540,9 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       for (const item of expression.elements) angularScope(ts.isSpreadElement(item) ? item.expression : item, scope, next, inherited, withinLocalModule);
       return;
     }
-    if (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression) || ts.isSatisfiesExpression(expression)
-        || ts.isNonNullExpression(expression)) {
-      angularScope(expression.expression, scope, next, inherited, withinLocalModule);
+    const unwrapped = unwrapScopeReference(expression);
+    if (unwrapped) {
+      angularScope(unwrapped, scope, next, inherited, withinLocalModule);
       return;
     }
     if (withinLocalModule && ts.isCallExpression(expression) && ts.isPropertyAccessExpression(expression.expression)) {
@@ -1536,7 +1559,8 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     }
     if (expression.kind === ts.SyntaxKind.NeverKeyword) return;
     const reference = ts.isTypeQueryNode(expression) ? expression.exprName : ts.isTypeReferenceNode(expression) ? expression.typeName : expression;
-    const symbol = unalias(checker.getSymbolAtLocation(ts.isPropertyAccessExpression(reference) ? reference.name : reference));
+    const symbol = unalias(ts.isIdentifier(reference) || ts.isPropertyAccessExpression(reference)
+      ? evaluator.symbol(reference) : checker.getSymbolAtLocation(reference));
     const declaration = symbol?.valueDeclaration ?? symbol?.declarations?.[0];
     if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer) {
       angularScope(declaration.initializer, scope, next, inherited, withinLocalModule);
@@ -1609,7 +1633,6 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   }
   const matcher = new SelectorMatcher<Declaration>();
   const declaredSelectors = new Map<ts.ClassDeclaration, CssSelector[]>();
-  const dom = new DomElementSchemaRegistry();
   for (const declaration of declarationList) { try { const selectors=CssSelector.parse(declaration.selector); matcher.addSelectables(selectors, declaration); if(declaration.node)declaredSelectors.set(declaration.node,selectors); } catch { if (all.has(declaration.file)) problem(declaration.file, 'parse-error', `Invalid Angular selector ${declaration.selector}.`); } }
   function templateDeclarations(node: any, scope: AngularScope | undefined, detached = false): Set<Declaration> {
     const selector = new CssSelector();
@@ -2761,8 +2784,9 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         if (seen.has(expression)) { unresolved(file, text, expression.getStart(), 'Cyclic Angular import metadata cannot be resolved.'); return; }
         seen = new Set(seen).add(expression);
         if (ts.isArrayLiteralExpression(expression)) { for (const entry of expression.elements) inspectImports(ts.isSpreadElement(entry) ? entry.expression : entry as ts.Expression, seen); return; }
-        let symbol = checker.getSymbolAtLocation(ts.isPropertyAccessExpression(expression) ? expression.name : expression);
-        if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+        const unwrapped = unwrapScopeReference(expression);
+        if (unwrapped) { inspectImports(unwrapped, seen); return; }
+        const symbol = unalias(evaluator.symbol(expression));
         const declaration = symbol?.valueDeclaration ?? symbol?.declarations?.[0];
         if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer) { inspectImports(declaration.initializer, seen); return; }
         if (declaration && ts.isClassDeclaration(declaration) && (metadata(declaration, checker) || ngModuleDecorator(declaration) || confirmedPipe(declaration) || declaration.members.some(member => ['ɵcmp', 'ɵdir', 'ɵmod'].includes(propertyName(member.name) ?? '')))) return;

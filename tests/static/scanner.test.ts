@@ -1442,3 +1442,62 @@ test('Issue #86 does not apply an unused legacy directive scope to unrelated CSS
   });
   assert.deepEqual((await scan()).diagnostics, []);
 });
+
+test('Issue #86 follows Angular forwardRef closures in standalone imports', async t => {
+  const { scan, config } = await fixture(t, {
+    'app/screen.ts': `import {Component, forwardRef as defer} from '@angular/core';
+import {Child} from './child';
+@Component({selector:'app-screen', imports:[defer(() => Child)], template:'<app-child />'})
+export class Screen {}`,
+    'app/child.ts': `import {Component} from '@angular/core';
+@Component({selector:'app-child', template:''}) export class Child {}`,
+  }, { ...checks(), source_roots: ['app/screen.ts'], unchecked_local_components: 'warning' });
+  assert.deepEqual((await scan()).diagnostics.map(item => [item.rule, item.component?.name]), [
+    ['unchecked-local-component', 'Child'],
+  ]);
+  config.checks!.source_roots.push('app/child.ts');
+  assert.deepEqual((await scan()).diagnostics, []);
+});
+
+test('Issue #86 resolves the NgModule of a screen with the default component selector', async t => {
+  const { scan, config } = await fixture(t, {
+    'app/screen.ts': `import {Component, NgModule} from '@angular/core';
+import {LegacyMark} from './mark';
+@Component({standalone:false, template:'<p legacyMark>Screen</p>'}) export class Screen {}
+@NgModule({declarations:[Screen, LegacyMark]}) export class ScreenModule {}`,
+    'app/mark.ts': `import {Directive} from '@angular/core';
+@Directive({selector:'[legacyMark]', standalone:false}) export class LegacyMark {}`,
+  }, { ...checks(), source_roots: ['app/screen.ts'], unchecked_local_components: 'warning' });
+  assert.deepEqual((await scan()).diagnostics.map(item => [item.rule, item.component?.name]), [
+    ['unchecked-local-component', 'LegacyMark'],
+  ]);
+  config.checks!.source_roots.push('app/mark.ts');
+  assert.deepEqual((await scan()).diagnostics, []);
+});
+
+test('Issue #86 resolves the value symbol of shorthand Angular imports', async t => {
+  const { scan } = await fixture(t, {
+    'app/screen.ts': `import {Component} from '@angular/core';
+import {Child} from '../legacy/child';
+const imports = [Child];
+@Component({selector:'app-screen', imports, template:'<app-child />'}) export class Screen {}`,
+    'legacy/child.ts': `import {Component} from '@angular/core';
+@Component({selector:'app-child', template:''}) export class Child {}`,
+  }, { ...checks(), unchecked_local_components: 'warning' });
+  assert.deepEqual((await scan()).diagnostics.map(item => [item.rule, item.component?.name]), [
+    ['unchecked-local-component', 'Child'],
+  ]);
+});
+
+test('Issue #86 preserves public package approvals with app-local node_modules', async t => {
+  const { scan, config } = await fixture(t, {
+    'apps/web/src/screen.ts': `import {Component} from '@angular/core';
+import {ForeignCard} from 'foreign-ui';
+@Component({selector:'app-screen', imports:[ForeignCard], template:'<foreign-card />'}) export class Screen {}`,
+    'apps/web/node_modules/foreign-ui/package.json': '{"name":"foreign-ui","version":"1.0.0","types":"index.d.ts"}',
+    'apps/web/node_modules/foreign-ui/index.d.ts': foreign,
+  }, { ...checks(), source_roots: ['apps/web/src'], approved_components: [{ module: 'foreign-ui', export: 'ForeignCard', reason: 'Workspace dependency' }] });
+  assert.deepEqual((await scan()).diagnostics, []);
+  config.checks!.approved_components = [];
+  assert.deepEqual((await scan()).diagnostics.map(item => item.rule), ['unapproved-component']);
+});
