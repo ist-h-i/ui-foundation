@@ -8,11 +8,30 @@ import { ASTWithSource, Binary, Call, Conditional, CssSelector, DomElementSchema
 import { checkCSS, checkClasses, checkStyle, collectLocalClasses, customPropertyResolver } from './styles.ts';
 import { createUtilityResolver } from './tailwind.ts';
 import { proveClassDomain } from './class-domain.ts';
+import { documentProperties, type DocumentStyles } from './document-root.ts';
+import { propertyWarnings } from './report.ts';
 import { boundedSearch } from './bounded-search.ts';
 import { fingerprint, isExceptableRule, publicAngularEntries, readBaseline, templateOpeningContext, typescriptBaselineContext, withBaselineContext, withBaselineSubject, workspaceSourceRoots } from './application.ts';
 import libraryMessageArguments from '../../docs/ui-message-arguments.json' with { type: 'json' };
 import { createMessageChecks, readMessageDictionary, type I18nFinding, type MessageDictionary } from './i18n.ts';
 import type { AngularDeclaration, CheckSourcesOptions, SourceDiagnostic, SourceLocation, SourceReport, StyleContext, ScopedCustomProperty, CustomPropertyOrigin, CustomPropertyResolver } from './types.ts';
+
+// The select chevron's stroke is part of its 24-unit path geometry. A class,
+// viewBox or stroke width alone does not establish that a drawing is this glyph.
+function isSelectChevron(node: unknown): boolean {
+  function staticElement(element: unknown, name: string, attributes: Record<string, string>): element is TmplAstElement {
+    return element instanceof TmplAstElement && element.name === name &&
+      !element.inputs.length && !element.outputs.length && !element.references.length &&
+      element.attributes.length === Object.keys(attributes).length &&
+      Object.entries(attributes).every(([key, value]) => element.attributes.some(a => a.name === key && a.value === value));
+  }
+  if (!staticElement(node, ':svg:svg', {
+    class: 'ui-select-control__chevron', viewBox: '0 0 24 24', fill: 'none',
+    stroke: 'currentColor', 'stroke-width': '2', 'aria-hidden': 'true', focusable: 'false',
+  }) || node.children.length !== 1) return false;
+  const path = node.children[0];
+  return staticElement(path, ':svg:path', { d: 'm6 9 6 6 6-6' }) && !path.children.length;
+}
 
 const forbidden = new Set(['node_modules', '.git', '.agents', 'dist', 'build', 'coverage', 'artifacts']);
 const extensions = new Set(['.ts', '.html', '.css', '.scss']);
@@ -1055,7 +1074,13 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     const identity = JSON.stringify([item.file, item.line, item.column, item.rule, item.source, item.message, item.severity]);
     if (!diagnosticIdentities.has(identity)) { diagnosticIdentities.add(identity); diagnostics.push(item); }
   };
-  const ctx: StyleContext = { policy: options.policy, emit, checked: () => { checked++; }, utilities: await createUtilityResolver() };
+  const declarationsByProperty = new Map<string, Set<string>>();
+  const ctx: StyleContext = { policy: options.policy, emit,
+    recordProperty(name, file) {
+      const files = declarationsByProperty.get(name) ?? new Set<string>();
+      files.add(file);
+      declarationsByProperty.set(name, files);
+    }, checked: () => { checked++; }, utilities: await createUtilityResolver() };
   const loc = (file: string, text: string, offset = 0): SourceLocation => ({ file: relative(root, file), text, offset });
   const problem = (file: string, rule: string, message: string, text = '', offset = 0, severity: 'error' | 'warning' = 'error', source?: string) => emit(diagnostic(loc(file, text, offset), rule, severity, message, severity === 'warning' ? 'Use a finite literal or review this unresolved source manually.' : 'Correct the source or inspection configuration.', source));
   async function safeFile(file: string): Promise<string | undefined> {
@@ -1089,6 +1114,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     };
   const excludedProjects: NonNullable<SourceReport['excluded_projects']> = [];
   const workspace = path.join(root, 'angular.json');
+  let applicationStyles: DocumentStyles | undefined;
   let hasWorkspace = false;
   try { await fs.lstat(workspace); hasWorkspace = true; }
   catch (error) {
@@ -1098,7 +1124,9 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     const text = await safeFile(workspace);
     if (text !== undefined) {
       try {
-        for (const { name, sourceRoot } of workspaceSourceRoots(workspace, text)) {
+        const projects = workspaceSourceRoots(workspace, text);
+        if (projects.length === 1) applicationStyles = projects[0].styles;
+        for (const { name, sourceRoot } of projects) {
           const target = path.resolve(root, sourceRoot);
           const canInspect = !within(output, target) && !path.relative(root, target).split(path.sep).some(part => forbidden.has(part));
           if (canInspect && checks.source_roots.some(configured => within(path.resolve(root, configured), target))) continue;
@@ -1664,15 +1692,24 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   const matcher = new SelectorMatcher<Declaration>();
   const declaredSelectors = new Map<ts.ClassDeclaration, CssSelector[]>();
   for (const declaration of declarationList) { try { const selectors=CssSelector.parse(declaration.selector); matcher.addSelectables(selectors, declaration); if(declaration.node)declaredSelectors.set(declaration.node,selectors); } catch { if (isInspected(declaration.file)) problem(declaration.file, 'parse-error', `Invalid Angular selector ${declaration.selector}.`); } }
-  function templateDeclarations(node: TmplAstElement | TmplAstTemplate, scope: AngularScope | undefined, detached = false): Set<Declaration> {
+  const angularScopeHint = 'Check the template imports and set checks.tsconfig to the application tsconfig that resolves its paths aliases.';
+  function templateDeclarations(node: TmplAstElement | TmplAstTemplate, scope: AngularScope | undefined, detached = false) {
     const selector = createCssSelectorFromNode(node);
     const matches = new Set<Declaration>();
-    matcher.match(selector, (_selector, declaration) => {
+    let angularElement = false;
+    matcher.match(selector, (matched, declaration) => {
+      // RouterOutlet is a directive. Only the matched element selector can
+      // establish a framework tag, never a coincident attribute directive.
+      if (declaration.kind === 'directive' && declaration.ownership === 'angular'
+          && matched.element && matched.element === selector.element
+          && scope?.declarations.get(declaration)?.some(identity => /^@angular\/(core|common|forms|router)$/.test(identity.module))) {
+        angularElement = true;
+      }
       if (scope?.declarations.has(declaration) || !declaration.node || detached && (
         declaration.inspection === 'inside' || declaration.ownership !== 'application'
       )) matches.add(declaration);
     });
-    return matches;
+    return { matches, angularElement };
   }
   const consumed = new Set<string>(), stylesScanned = new Set<string>(), globalClasses = new Set<string>();
   const componentClasses = new Map<ts.ClassDeclaration, Set<string>>();
@@ -1856,11 +1893,14 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         const startTag = template.slice(node.startSourceSpan?.start?.offset ?? node.sourceSpan.start.offset, node.startSourceSpan?.end?.offset ?? node.sourceSpan.end.offset);
         const bindingContext: StyleContext = { ...ctx, emit: item => emitAtNode({ ...item, source: `${startTag} :: ${item.source}` }) };
         for (const attribute of renderedAttributes) {
+          if (attribute.name === 'stroke-width' && isSelectChevron(node)) continue;
           if (attribute.name === 'class') checkClasses(attribute.value, at(attribute), bindingContext, classes);
           if (attribute.name === 'style') checkCSS(attribute.value, at(attribute), bindingContext);
           if (['fill', 'stroke', 'stroke-width', 'opacity', 'font-size', 'font-family', 'font-weight'].includes(attribute.name) || ['width', 'height'].includes(attribute.name) && dom.hasElement(elementName, [])) checkStyle(attribute.name, attribute.value, at(attribute), bindingContext);
         }
-        const matching = host ? new Set<Declaration>() : templateDeclarations(node, scope, !owner);
+        const { matches: matching, angularElement } = host
+          ? { matches: new Set<Declaration>(), angularElement: false }
+          : templateDeclarations(node, scope, !owner);
         if (!host) {
           for (const declaration of matching) {
             checked++;
@@ -1882,13 +1922,15 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
               const identity = identities[0];
               emitAtNode(diagnostic(at(node), 'unapproved-component', 'error',
                 `Unapproved Angular ${declaration.kind} ${declaration.name} (${identity?.module ?? 'unknown module'}:${identity?.export ?? declaration.name}) matches ${declaration.selector}.`,
-                'Approve the exported identity and module with a reason, or use a generated/local component.',
+                declaration.ownership === 'external' && identity
+                  ? 'Approve the exported identity and module with a reason, or use a generated/local component.'
+                  : angularScopeHint,
                 template.slice(node.sourceSpan.start.offset, node.sourceSpan.end.offset)));
             }
           }
-          if (!dom.hasElement(elementName, []) && !['ng-template', 'ng-content'].includes(elementName) && ![...matching].some(d => d.kind === 'component')) {
+          if (!dom.hasElement(elementName, []) && !['ng-template', 'ng-content'].includes(elementName) && !angularElement && ![...matching].some(d => d.kind === 'component')) {
             emitAtNode(diagnostic(at(node), 'unapproved-component', 'error', `Unknown custom element ${elementName}; its Angular identity cannot be approved.`,
-              'Make the Angular declaration available in the template scope with resolvable component metadata.',
+              angularScopeHint,
               template.slice(node.sourceSpan.start.offset, node.sourceSpan.end.offset)));
           }
         }
@@ -2241,8 +2283,12 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     }
     visit(source);
   }
+  const templateStyles = new Set<string>();
+  let incompleteStyleSources = false;
   function collectTemplateWrites(template: string, members = new Map<string, ts.Expression>(), owner?: ts.ClassDeclaration, host = false) {
     const parsed = parseTemplate(template, 'custom-property-write-coverage');
+    for (const css of parsed.styles) templateStyles.add(css);
+    if (parsed.styleUrls.length || /<link\b[^>]*\bstylesheet\b/i.test(template)) incompleteStyleSources = true;
     if (parsed.errors?.length) { ctx.customPropertyWrites = 'unknown'; return; }
     const visited = new Set<object>();
     const ownerMetadata = owner && metadata(owner, checker);
@@ -2304,7 +2350,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         }
       }
       if (!host && owner && node.attributes && node.inputs) {
-        const matches = [...templateDeclarations(node, scope)];
+        const matches = [...templateDeclarations(node, scope).matches];
         if (matches.some(declaration => declaration.ownership === 'application' && declaration.inspection === 'outside')) {
           // The uninspected body may write host or document state. Retain
           // checked candidates but do not certify a complete writer set.
@@ -2510,11 +2556,14 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       const units: { css: string; scss: boolean }[] = []; componentStyleUnits.set(declaration, units);
       const addClasses = (css: string, scss = false) => { units.push({ css, scss }); collectRegistrations(css, scss); if (mode === 'global') collectGlobalStyleWrites(css, scss, true); for (const name of collectLocalClasses(css, scss)) { ownClasses.add(name); if (mode === 'global') globalClasses.add(name); } };
       const styles = props?.get('styles');
+      if (applicationStyles && styles && evaluator.evaluate(styles).dynamic) incompleteStyleSources = true;
       if (styles) for (const unit of styleUnits(styles)) if (!within(output, unit.expression.getSourceFile().fileName) && await verifyOrigin(unit.expression.getSourceFile().fileName)) addClasses(unit.value);
       for (const key of ['styleUrl', 'styleUrls']) {
         const expression = props?.get(key); if (!expression) continue;
+        if (applicationStyles && evaluator.evaluate(expression).dynamic) incompleteStyleSources = true;
         for (const reference of strings(evaluator.evaluate(expression))) {
-          const external = await externalFile(file, reference); if (!external) continue;
+          const external = await externalFile(file, reference);
+          if (!external) { incompleteStyleSources = true; continue; }
           externalStyleContent.set(external.file, external.text);
           (mode === 'global' ? globalExternalStyles : scopedExternalStyles).add(external.file);
           addClasses(external.text, external.file.endsWith('.scss'));
@@ -2527,6 +2576,11 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   for (const [file, text] of all) if (/\.(css|scss)$/.test(file) && (!scopedExternalStyles.has(file) || globalExternalStyles.has(file))) { collectGlobalStyleWrites(text, file.endsWith('.scss')); for (const name of collectLocalClasses(text, file.endsWith('.scss'))) globalClasses.add(name); }
   for (const file of globalExternalStyles) for (const name of collectLocalClasses(externalStyleContent.get(file)!, file.endsWith('.scss'))) globalClasses.add(name);
   for (const classes of componentClasses.values()) for (const name of globalClasses) classes.add(name);
+  const appRoot = applicationStyles && path.resolve(root, applicationStyles.sourceRoot);
+  const rootProperties = applicationStyles && appRoot !== undefined ? documentProperties(applicationStyles,
+    new Map([...all].filter(([file]) => /\.(css|scss)$/.test(file)).map(([file,text]) => [relative(root,file), text])),
+    [...templateStyles, ...[...componentStyleUnits.values()].flatMap(units => units.map(unit => unit.css))],
+    ctx.customPropertyWrites, registeredCustomProperties, !incompleteStyleSources && checks.source_roots.some(dir => within(path.resolve(root,dir), appRoot))) : undefined;
   // Stylesheet reachability depends only on containment, not on the bounded
   // supply/selector expansion below. Solve finite metadata links separately;
   // cycles, mixed locations and detached views remain unknown. Never promote a
@@ -2787,7 +2841,9 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     // Unattached global CSS still has its own selector-scoped candidates. These
     // carry no application values and never establish complete writer coverage.
     if (!owner) for (const record of foreign) if (record.selector && record.value !== undefined) records.push({ name: record.name, selector: record.selector, values: [record.value], complete: false });
-    return { ...ctx, customPropertyWrites: writes, customPropertyValues: owner ? externalPropertyValues : ctx.customPropertyValues,
+    const inApplication = appRoot && owner && within(appRoot, owner.getSourceFile().fileName) && knownStylesOwners.has(owner)
+      && !shadowStylesOwners.has(owner);
+    return { ...ctx, documentProperties: inApplication ? rootProperties?.lookup : undefined, customPropertyWrites: writes, customPropertyValues: owner ? externalPropertyValues : ctx.customPropertyValues,
       registeredCustomProperties, scopedCustomProperties: records, componentStyles, hostSubjects, hostConsumers, nativeSubjects, hostInheritance,
       siblingStyles: owner ? componentStyleUnits.get(owner)?.filter(unit => unit.css !== css) : undefined };
   }
@@ -2813,7 +2869,8 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         const initializer = scopeInitializer(declaration);
         if (initializer) { inspectImports(initializer, seen); return; }
         if (declaration && ts.isClassDeclaration(declaration) && (metadata(declaration, checker) || ngModuleDecorator(declaration) || confirmedPipe(declaration) || declaration.members.some(member => ['ɵcmp', 'ɵdir', 'ɵmod'].includes(propertyName(member.name) ?? '')))) return;
-        unresolved(file, text, expression.getStart(), 'Imported Angular declaration/module metadata is unavailable; attribute directive coverage is incomplete.');
+        emit(diagnostic(loc(file, text, expression.getStart()), 'unresolved', 'warning',
+          'Imported Angular declaration/module metadata is unavailable; attribute directive coverage is incomplete.', angularScopeHint));
       };
       const imports = properties.get('imports'); if (imports) inspectImports(imports);
       const scope = componentScope(node, properties);
@@ -2937,7 +2994,13 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   for (const [file, text] of all) {
     if (consumed.has(file)) continue;
     if (file.endsWith('.html')) inspectTemplate(file, text, text, 0);
-    if (/\.(css|scss)$/.test(file)) checkCSS(text, loc(file, text), stylesheetContext(text), file.endsWith('.scss'));
+    if (/\.(css|scss)$/.test(file)) {
+      const context = stylesheetContext(text);
+      if (rootProperties?.partials.has(relative(root, file)) && !scopedExternalStyles.has(file)) {
+        context.documentProperties = rootProperties.lookup;
+      }
+      checkCSS(text, loc(file, text), context, file.endsWith('.scss'));
+    }
   }
   if (messages) {
     for (const [file, text] of all) {
@@ -2994,6 +3057,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   active.sort(sort); exceptions.sort(sort); existing.sort(sort);
   const valid = !active.some(d => d.severity === 'error');
   return { status: valid ? active.length ? 'warnings' : 'passed' : 'failed', valid, files: all.size + [...consumed].filter(f => !isInspected(f)).length, checked, diagnostics: active, exceptions, source_roots: checks.source_roots,
+    ...propertyWarnings(active, declarationsByProperty),
     ...(baseline ? { existing_diagnostics: existing } : {}),
     ...(excludedProjects.length ? { excluded_projects: excludedProjects } : {}) };
 }

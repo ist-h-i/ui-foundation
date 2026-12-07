@@ -1,4 +1,5 @@
 import path from 'node:path';
+import { documentStyles, type DocumentStyles } from './document-root.ts';
 import ts from 'typescript';
 import type { FoundationConfig } from '../config.ts';
 import { iconDataNames, lucideInteropEntry } from '../icon-catalog.ts';
@@ -141,7 +142,7 @@ export function readBaseline(text: string): Map<string, number> {
   return counts;
 }
 
-export function workspaceSourceRoots(file: string, text: string): { name: string; sourceRoot: string }[] {
+export function workspaceSourceRoots(file: string, text: string): { name: string; sourceRoot: string; styles?: DocumentStyles }[] {
   const parsed = ts.parseConfigFileTextToJson(file, text);
   if (parsed.error) throw new Error(ts.flattenDiagnosticMessageText(parsed.error.messageText, '\n'));
   const projects: unknown = parsed.config?.projects;
@@ -153,6 +154,8 @@ export function workspaceSourceRoots(file: string, text: string): { name: string
     if (typeof root !== 'string' || path.isAbsolute(root) || /[\\\u0000-\u001f<>:"|?*]/.test(root) || root.split('/').includes('..')) {
       throw new Error(`Expected a project-relative sourceRoot or root for Angular project ${name}.`);
     }
-    return { name, sourceRoot: path.posix.normalize(root) };
+    const sourceRoot = path.posix.normalize(root);
+    const styles = documentStyles(project, sourceRoot);
+    return { name, sourceRoot, ...(styles ? { styles } : {}) };
   });
 }

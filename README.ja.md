@@ -64,13 +64,13 @@ README、利用ガイド、設計・API資料は日英で用意します。AI向
 
 ## 使い始める
 
-Angular アプリのルートで `0.4.3` を導入します。設定の初期化、部品の生成、依存関係の設定は導入ガイドに従ってください。 [導入ガイド](docs/ui-library-consumer-guide.ja.md)
+Angular アプリのルートで `0.4.4` を導入します。設定の初期化、部品の生成、依存関係の設定は導入ガイドに従ってください。 [導入ガイド](docs/ui-library-consumer-guide.ja.md)
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.4.3
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.4.4
 ```
 
-CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.4.3` の検証環境は Node.js 26.14.0、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。対応範囲と更新・復旧の手順は利用契約を参照してください。 [利用契約](docs/npm-beta-readiness.ja.md)
+CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.4.4` の検証環境は Node.js 26.14.0、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。対応範囲と更新・復旧の手順は利用契約を参照してください。 [利用契約](docs/npm-beta-readiness.ja.md)
 
 | 知りたいこと | ドキュメント |
 | --- | --- |

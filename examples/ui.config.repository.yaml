@@ -302,14 +302,6 @@ checks:
       rule: token-category
       source: inline-size:var(--ui-radius-control)
       reason: 描画エンジンへ渡す角丸を隠したDOM probeでpxへ変換する測定用途。画面上の配置寸法としてradiusトークンを使うものではない。
-    - file: templates/angular/actions.ts
-      rule: literal-token
-      source: :host{max-inline-size:calc(100vw - 2*var(--ui-space-page))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/anchor-navigation.ts
-      rule: literal-token
-      source: nav{max-block-size:calc(100dvh - var(--ui-anchor-offset))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
     - file: templates/angular/calendar.ts
       rule: literal-token
       source: table{min-inline-size:calc(7 * max(var(--ui-size-control), 2em +
@@ -323,22 +315,6 @@ checks:
       rule: literal-token
       source: .ui-knob:focus-within{border-radius:50%}
       reason: 円形部品は親の実寸に対する半径50%で形状を維持する。固定pixelの角丸やprofileのsurface半径とは用途が異なる。
-    - file: templates/angular/collection-views.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 58
-      column: 1204
-    - file: templates/angular/collection-views.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 59
-      column: 1986
-    - file: templates/angular/collection-views.ts
-      rule: literal-token
-      source: ul[data-layout="grid"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-grid-item)),1fr))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
     - file: templates/angular/command-palette.ts
       rule: literal-token
       source: .ui-palette-results{max-block-size:calc(100dvh / 2)}
@@ -352,16 +328,6 @@ checks:
       source: td.ui-data-grid__selected{outline:var(--ui-border-control) solid
         Highlight}
       reason: forced-colorsの支援環境では利用者のOSシステム色を優先する。通常状態のテーマ色を上書きするものではない。
-    - file: templates/angular/data-table-view.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-    - file: templates/angular/data-table-view.ts
-      rule: literal-token
-      source: ".ui-data-table__filter-fields{grid-template-columns:
-        repeat(auto-fit,minmax(min(100%,calc(var(--ui-size-table-column-min) *
-        2)),1fr))}"
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
     - file: templates/angular/data-table-view.ts
       rule: token-category
       source: .ui-data-table__header-cell{padding-inline-end:var(--ui-size-control)}
@@ -377,60 +343,6 @@ checks:
     - file: templates/angular/date-input.ts
       rule: literal-token
       source: .ui-date-controls input{min-inline-size:min(100%,12ch)}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/date-range-picker.ts
-      rule: literal-token
-      source: .ui-range-inputs,.ui-range-calendars{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-dialog)),1fr))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/diagram.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 22
-      column: 607
-    - file: templates/angular/diagram.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 22
-      column: 1266
-    - file: templates/angular/dialog.ts
-      rule: literal-token
-      source: :host{inline-size:min(var(--ui-size-dialog),calc(100vw - 2 *
-        var(--ui-space-section)))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/dialog.ts
-      rule: literal-token
-      source: :host{min-inline-size:min(var(--ui-size-dialog-min),calc(100vw - 2 *
-        var(--ui-space-section)))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/dialog.ts
-      rule: literal-token
-      source: :host{max-inline-size:calc(100vw - 2 * var(--ui-space-section))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/dialog.ts
-      rule: literal-token
-      source: :host{max-block-size:calc(100dvh - 2 * var(--ui-space-section))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/dialog.ts
-      rule: literal-token
-      source: :host([data-size="small"]){inline-size:min(calc(var(--ui-size-dialog) *
-        .75),calc(100vw - 2 * var(--ui-space-section)))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/dialog.ts
-      rule: literal-token
-      source: :host([data-size="large"]){inline-size:min(calc(var(--ui-size-dialog) *
-        1.5),calc(100vw - 2 * var(--ui-space-section)))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/dialog.ts
-      rule: literal-token
-      source: :host([data-size="full"]),:host([data-maximized="true"]){inline-size:calc(100vw
-        - 2 * var(--ui-space-section))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/dialog.ts
-      rule: literal-token
-      source: :host([data-size="full"]),:host([data-maximized="true"]){block-size:calc(100dvh
-        - 2 * var(--ui-space-section))}
       reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
     - file: templates/angular/display-content.ts
       rule: literal-token
@@ -459,52 +371,12 @@ checks:
       reason: レスポンシブ配置の切替境界。CSSのmedia queryでは意味CSS変数を参照できないため、この境界を個別に固定する。
     - file: templates/angular/drawer.ts
       rule: literal-token
-      source: :host{min-inline-size:min(var(--ui-size-dialog-min),100vw)}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/drawer.ts
-      rule: literal-token
-      source: :host{max-inline-size:100vw}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/drawer.ts
-      rule: literal-token
-      source: :host{max-block-size:100dvh}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/drawer.ts
-      rule: literal-token
-      source: :host([data-edge="left"]),:host([data-edge="right"]){width:min(var(--ui-panel-width,var(--ui-size-drawer-inline)),100vw)}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/drawer.ts
-      rule: literal-token
       source: :host([data-edge="left"]),:host([data-edge="right"]){height:min(var(--ui-panel-height,100dvh),100dvh)}
       reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
     - file: templates/angular/drawer.ts
       rule: literal-token
       source: :host([data-edge="top"]),:host([data-edge="bottom"]){width:min(var(--ui-panel-width,100vw),100vw)}
       reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/drawer.ts
-      rule: literal-token
-      source: :host([data-edge="top"]),:host([data-edge="bottom"]){height:min(var(--ui-panel-height,var(--ui-size-drawer-block)),100dvh)}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/drawer.ts
-      rule: literal-token
-      source: :host([data-maximized="true"]){width:100vw}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/drawer.ts
-      rule: literal-token
-      source: :host([data-maximized="true"]){height:100dvh}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-      line: 19
-      column: 77
-    - file: templates/angular/drawer.ts
-      rule: literal-token
-      source: :host([data-edge="bottom"]){height:min(var(--ui-sheet-height),100dvh)}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/drawer.ts
-      rule: literal-token
-      source: :host([data-maximized="true"]){height:100dvh}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-      line: 72
-      column: 38
     - file: templates/angular/feedback.ts
       rule: literal-token
       source: svg{stroke-width:3}
@@ -522,60 +394,6 @@ checks:
       rule: literal-token
       source: 50%{opacity:.5}
       reason: Skeleton pulseの補間点だけの一時透明度。処理中の形状を示すために固定し、durationとeasingは意味トークンに追随する。
-    - file: templates/angular/file-explorer.ts
-      rule: literal-token
-      source: .ui-explorer-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-grid-item)),1fr))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/file-explorer.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-    - file: templates/angular/filter-builder.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 23
-      column: 889
-    - file: templates/angular/filter-builder.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 23
-      column: 1927
-    - file: templates/angular/filter-builder.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 23
-      column: 2809
-    - file: templates/angular/filter-builder.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 23
-      column: 3903
-    - file: templates/angular/filter-builder.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 23
-      column: 4728
-    - file: templates/angular/floating-panel.ts
-      rule: literal-token
-      source: :host{max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/floating-panel.ts
-      rule: literal-token
-      source: :host{max-block-size:calc(100dvh - 2 * var(--ui-space-control-gap))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/gantt.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-    - file: templates/angular/image-cropper.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
     - file: templates/angular/image-cropper.ts
       rule: literal-token
       source: .ui-crop-frame{inline-size:min(100%,calc(var(--ui-size-media-viewport) *
@@ -585,137 +403,24 @@ checks:
       rule: literal-token
       source: .cdk-drag-placeholder{opacity:.25}
       reason: 移動中の元位置を示すCDK placeholderだけの一時透明度。通常のsurfaceや業務状態色には適用しない。
-    - file: templates/angular/kanban.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-    - file: templates/angular/listbox.ts
-      rule: literal-token
-      source: .ui-listbox-group-meta{inline-size:1px}
-      reason: 読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。
-    - file: templates/angular/listbox.ts
-      rule: literal-token
-      source: .ui-listbox-group-meta{block-size:1px}
-      reason: 読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。
-    - file: templates/angular/listbox.ts
-      rule: literal-token
-      source: .ui-listbox-group-meta{margin:-1px}
-      reason: 読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。
-    - file: templates/angular/listbox.ts
-      rule: literal-token
-      source: .ui-listbox-group-meta{clip-path:inset(50%)}
-      reason: 読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。
     - file: templates/angular/markdown-editor.ts
       rule: literal-token
       source: "@media (max-width:40rem)"
       reason: レスポンシブ配置の切替境界。CSSのmedia queryでは意味CSS変数を参照できないため、この境界を個別に固定する。
     - file: templates/angular/media-player.ts
       rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 10
-      column: 2203
-    - file: templates/angular/media-player.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 10
-      column: 2816
-    - file: templates/angular/media-player.ts
-      rule: literal-token
       source: "@media (max-width:40rem)"
       reason: レスポンシブ配置の切替境界。CSSのmedia queryでは意味CSS変数を参照できないため、この境界を個別に固定する。
-    - file: templates/angular/image-cropper.ts
-      rule: literal-token
-      source: .ui-media-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-grid-item)),1fr))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/mega-menu.ts
-      rule: literal-token
-      source: :host{max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/mega-menu.ts
-      rule: literal-token
-      source: :host{max-block-size:calc(100dvh - 2 * var(--ui-space-control-gap))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
     - file: templates/angular/mega-menu.ts
       rule: literal-token
       source: .ui-mega-columns{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(var(--ui-size-navigation-column),calc((100%
         - (var(--ui-mega-columns) - 1) * var(--ui-space-field)) /
         var(--ui-mega-columns)))),1fr))}
       reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/menu.ts
-      rule: literal-token
-      source: .ui-menu__popup,.ui-menu__submenu{min-inline-size:min(var(--ui-size-overlay-min),calc(100vw
-        - 2 * var(--ui-space-control-gap)))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/menu.ts
-      rule: literal-token
-      source: .ui-menu__popup,.ui-menu__submenu{max-inline-size:calc(100vw - 2 *
-        var(--ui-space-control-gap))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/menu.ts
-      rule: literal-token
-      source: .ui-menu__popup>ul,.ui-menu__submenu{max-block-size:calc(100dvh - 2 *
-        var(--ui-space-section))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/menu.ts
-      rule: literal-token
-      source: .ui-menu__popup>ul{max-block-size:calc(100dvh - 2 *
-        var(--ui-space-section) - 2 * var(--ui-space-control-y))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/navigation-tree.ts
-      rule: literal-token
-      source: nav[data-collapsed='true'] .ui-side-label{inline-size:1px}
-      reason: 読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。
-    - file: templates/angular/navigation-tree.ts
-      rule: literal-token
-      source: nav[data-collapsed='true'] .ui-side-label{block-size:1px}
-      reason: 読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。
-    - file: templates/angular/navigation-tree.ts
-      rule: literal-token
-      source: nav[data-collapsed='true'] .ui-side-label{margin:-1px}
-      reason: 読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。
-    - file: templates/angular/navigation-tree.ts
-      rule: literal-token
-      source: nav[data-collapsed='true'] .ui-side-label{clip-path:inset(50%)}
-      reason: 読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。
-    - file: templates/angular/navigation-tree.ts
-      rule: literal-token
-      source: ul{max-block-size:calc(100dvh - 2 * var(--ui-space-control-y) - 2 *
-        var(--ui-border-control))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/navigation-tree.ts
-      rule: literal-token
-      source: .ui-nav-label-hidden{inline-size:1px}
-      reason: 読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。
-    - file: templates/angular/navigation-tree.ts
-      rule: literal-token
-      source: .ui-nav-label-hidden{block-size:1px}
-      reason: 読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。
-    - file: templates/angular/navigation-tree.ts
-      rule: literal-token
-      source: .ui-nav-label-hidden{clip-path:inset(50%)}
-      reason: 読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。
-    - file: templates/angular/navigation-tree.ts
-      rule: literal-token
-      source: nav[data-fixed='true']{max-block-size:100dvh}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
     - file: templates/angular/navigation.ts
       rule: literal-token
       source: ".ui-navigation-item:focus-visible{outline-color: Highlight}"
       reason: forced-colorsの支援環境では利用者のOSシステム色を優先する。通常状態のテーマ色を上書きするものではない。
-    - file: templates/angular/notification-center.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 21
-      column: 789
-    - file: templates/angular/notification-center.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 21
-      column: 1526
     - file: templates/angular/notifications.ts
       rule: literal-token
       source: '[data-position$="center"]{left:50%}'
@@ -724,30 +429,6 @@ checks:
       rule: literal-token
       source: '[data-position$="center"]{transform:translateX(-50%)}'
       reason: 対象領域の中心へ合わせる相対配置座標。要素の可変寸法に追随させ、固定UI余白としては使わない。
-    - file: templates/angular/notifications.ts
-      rule: literal-token
-      source: .ui-snackbar{max-inline-size:calc(100vw - 2 * var(--ui-space-section))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/notifications.ts
-      rule: literal-token
-      source: .ui-snackbar:not([data-position="inline"]){max-block-size:calc(100dvh -
-        2 * var(--ui-space-section))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/notifications.ts
-      rule: literal-token
-      source: .ui-snackbar:not([data-position="inline"]){inline-size:min(var(--ui-size-dialog),calc(100vw
-        - 2 * var(--ui-space-section)))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/notifications.ts
-      rule: literal-token
-      source: .ui-notification-stack{inline-size:min(var(--ui-size-dialog),calc(100vw
-        - 2 * var(--ui-space-section)))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/notifications.ts
-      rule: literal-token
-      source: .ui-notification-stack{max-block-size:calc(100dvh - 2 *
-        var(--ui-space-section))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
     - file: templates/angular/organization-chart.ts
       rule: literal-token
       source: .ui-org-children::before{inset-inline-start:50%}
@@ -825,50 +506,10 @@ checks:
       rule: literal-token
       source: "@media (max-width:40rem)"
       reason: レスポンシブ配置の切替境界。CSSのmedia queryでは意味CSS変数を参照できないため、この境界を個別に固定する。
-    - file: templates/angular/pagination.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-    - file: templates/angular/pdf-viewer.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-    - file: templates/angular/scheduler-view.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 3
-      column: 716
-    - file: templates/angular/scheduler-view.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 22
-      column: 820
-    - file: templates/angular/scheduler-view.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 23
-      column: 810
     - file: templates/angular/selection-input.ts
       rule: literal-token
       source: "@media (max-width:40rem)"
       reason: レスポンシブ配置の切替境界。CSSのmedia queryでは意味CSS変数を参照できないため、この境界を個別に固定する。
-    - file: templates/angular/selection-input.ts
-      rule: literal-token
-      source: .ui-combobox__popup{max-inline-size:calc(100vw - 2 *
-        var(--ui-space-control-gap))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/selection-input.ts
-      rule: literal-token
-      source: .ui-combobox__popup{max-block-size:min(var(--ui-size-input-max-height),calc(100dvh
-        - 2 * var(--ui-space-control-gap)))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/selection-input.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
     - file: templates/angular/specialist-style.ts
       rule: literal-token
       source: .ui-specialist-data-table{min-inline-size:calc(var(--ui-specialist-columns)
@@ -883,22 +524,6 @@ checks:
       rule: literal-token
       source: "@media (max-width: 40rem)"
       reason: レスポンシブ配置の切替境界。CSSのmedia queryでは意味CSS変数を参照できないため、この境界を個別に固定する。
-    - file: templates/angular/styles.css
-      rule: literal-token
-      source: ".ui-sr-only{inline-size: 1px}"
-      reason: 読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。
-    - file: templates/angular/styles.css
-      rule: literal-token
-      source: ".ui-sr-only{block-size: 1px}"
-      reason: 読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。
-    - file: templates/angular/styles.css
-      rule: literal-token
-      source: ".ui-sr-only{margin: -1px}"
-      reason: 読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。
-    - file: templates/angular/styles.css
-      rule: literal-token
-      source: ".ui-sr-only{clip-path: inset(50%)}"
-      reason: 読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。
     - file: templates/angular/page-frame.css
       rule: literal-token
       source: ".ui-page-frame__heading{flex: 1 1 16rem}"
@@ -941,121 +566,10 @@ checks:
       reason: 円形部品は親の実寸に対する半径50%で形状を維持する。固定pixelの角丸やprofileのsurface半径とは用途が異なる。
     - file: templates/angular/table-controls.ts
       rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 30
-      column: 718
-    - file: templates/angular/table-controls.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 31
-      column: 593
-    - file: templates/angular/table-controls.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 33
-      column: 558
-    - file: templates/angular/table-controls.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 34
-      column: 629
-    - file: templates/angular/table-controls.ts
-      rule: literal-token
       source: .ui-table-controls__row>label{flex:1 1
         max(var(--ui-size-table-column-min),calc(10em + 2 *
         var(--ui-space-control-x)))}
       reason: 表操作のラベル文字列を文字拡大後も読める文字幅の下限。列と操作余白の基準は意味トークンへ接続する。
-    - file: templates/angular/table-controls.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 175
-      column: 1798
-    - file: templates/angular/table-controls.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 292
-      column: 1829
-    - file: templates/angular/table-controls.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 340
-      column: 2095
-    - file: templates/angular/table-editors.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-    - file: templates/angular/tabs.ts
-      rule: literal-token
-      source: "[role='tablist'][data-scroll='true']{max-block-size:calc(100dvh - 2 *
-        var(--ui-space-section))}"
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/tour.ts
-      rule: literal-token
-      source: .ui-tour-popup{max-inline-size:calc(100vw - 2 *
-        var(--ui-space-control-gap))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/tour.ts
-      rule: literal-token
-      source: .ui-tour-popup{max-block-size:calc(100dvh - 2 * var(--ui-space-field))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/tree-popup-control.ts
-      rule: literal-token
-      source: .ui-tree-popup{inline-size:min(var(--ui-size-dialog),calc(100vw - 2 *
-        var(--ui-space-control-gap)))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/tree-popup-control.ts
-      rule: literal-token
-      source: .ui-tree-popup{max-inline-size:calc(100vw - 2 *
-        var(--ui-space-control-gap))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: templates/angular/tree-popup-control.ts
-      rule: literal-token
-      source: .ui-tree-popup{max-block-size:calc(100dvh - 2 *
-        var(--ui-space-control-gap))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: tests/fixture-app/actions-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 15
-      column: 439
-    - file: tests/fixture-app/actions-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 16
-      column: 489
-    - file: tests/fixture-app/actions-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 32
-      column: 474
-    - file: tests/fixture-app/actions-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 33
-      column: 624
-    - file: tests/fixture-app/actions-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 34
-      column: 631
-    - file: tests/fixture-app/actions-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 34
-      column: 1169
     - file: tests/fixture-app/app.css
       rule: literal-token
       source: "html{font-size: 100%}"
@@ -1076,264 +590,6 @@ checks:
       rule: literal-token
       source: "@media (max-width: 760px)"
       reason: レスポンシブ配置の切替境界。CSSのmedia queryでは意味CSS変数を参照できないため、この境界を個別に固定する。
-    - file: tests/fixture-app/app.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 65
-      column: 116
-    - file: tests/fixture-app/app.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 83
-      column: 120
-    - file: tests/fixture-app/app.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 182
-      column: 118
-    - file: tests/fixture-app/app.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 188
-      column: 118
-    - file: tests/fixture-app/basic-parts.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-    - file: tests/fixture-app/catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 17
-      column: 469
-    - file: tests/fixture-app/catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 27
-      column: 403
-    - file: tests/fixture-app/catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 28
-      column: 469
-    - file: tests/fixture-app/catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 29
-      column: 452
-    - file: tests/fixture-app/catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 30
-      column: 513
-    - file: tests/fixture-app/choice-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 9
-      column: 444
-    - file: tests/fixture-app/choice-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 20
-      column: 929
-    - file: tests/fixture-app/collection-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-    - file: tests/fixture-app/date-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-    - file: tests/fixture-app/display-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 10
-      column: 425
-    - file: tests/fixture-app/display-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 23
-      column: 311
-    - file: tests/fixture-app/display-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 24
-      column: 390
-    - file: tests/fixture-app/display-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 25
-      column: 351
-    - file: tests/fixture-app/display-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 26
-      column: 361
-    - file: tests/fixture-app/display-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 31
-      column: 337
-    - file: tests/fixture-app/display-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 38
-      column: 468
-    - file: tests/fixture-app/display-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 39
-      column: 367
-    - file: tests/fixture-app/display-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 44
-      column: 318
-    - file: tests/fixture-app/display-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 47
-      column: 516
-    - file: tests/fixture-app/display-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 47
-      column: 973
-    - file: tests/fixture-app/display-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 58
-      column: 552
-    - file: tests/fixture-app/feedback-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 5
-      column: 668
-    - file: tests/fixture-app/feedback-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 6
-      column: 525
-    - file: tests/fixture-app/feedback-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 7
-      column: 592
-    - file: tests/fixture-app/feedback-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 9
-      column: 1075
-    - file: tests/fixture-app/feedback-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 11
-      column: 772
-    - file: tests/fixture-app/feedback-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 11
-      column: 1565
-    - file: tests/fixture-app/floating-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 6
-      column: 448
-    - file: tests/fixture-app/floating-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 8
-      column: 431
-    - file: tests/fixture-app/floating-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 8
-      column: 1053
-    - file: tests/fixture-app/floating-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 19
-      column: 423
-    - file: tests/fixture-app/grid-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 7
-      column: 420
-    - file: tests/fixture-app/grid-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 8
-      column: 415
-    - file: tests/fixture-app/layout-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 6
-      column: 437
-    - file: tests/fixture-app/layout-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 10
-      column: 484
-    - file: tests/fixture-app/layout-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 10
-      column: 1016
-    - file: tests/fixture-app/layout-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 12
-      column: 408
-    - file: tests/fixture-app/layout-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 17
-      column: 730
-    - file: tests/fixture-app/layout-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 17
-      column: 1230
     - file: tests/fixture-app/layout-catalog.ts
       rule: literal-token
       source: .shell-viewport--short{block-size:80px}
@@ -1350,146 +606,14 @@ checks:
       rule: literal-token
       source: .scroll-content{min-inline-size:360px}
       reason: 短い表示領域と長い内容によるスクロール／sticky／復帰を再現する回帰fixtureの固定寸法。製品の部品寸法には使わない。
-    - file: tests/fixture-app/menu-closed-roving-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-    - file: tests/fixture-app/navigation-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 5
-      column: 466
-    - file: tests/fixture-app/navigation-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 7
-      column: 368
-    - file: tests/fixture-app/navigation-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 7
-      column: 782
-    - file: tests/fixture-app/navigation-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 9
-      column: 642
-    - file: tests/fixture-app/navigation-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 11
-      column: 581
-    - file: tests/fixture-app/navigation-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 15
-      column: 527
     - file: tests/fixture-app/navigation-catalog.ts
       rule: literal-token
       source: scroll-margin-block-start:7px
       reason: AnchorNavigationが既存のアプリ指定scroll余白を保存・復元することを確認するfixtureの初期値。
-    - file: tests/fixture-app/overlay-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 26
-      column: 955
-    - file: tests/fixture-app/overlay-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 35
-      column: 578
-    - file: tests/fixture-app/overlay-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 38
-      column: 415
-    - file: tests/fixture-app/overlay-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 38
-      column: 930
-    - file: tests/fixture-app/scheduler-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 30
-      column: 534
-    - file: tests/fixture-app/scheduler-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 31
-      column: 667
-    - file: tests/fixture-app/scheduler-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 31
-      column: 1449
-    - file: tests/fixture-app/scheduler-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 31
-      column: 2121
-    - file: tests/fixture-app/sheet-locale-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 10
-      column: 325
-    - file: tests/fixture-app/sheet-locale-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 11
-      column: 445
-    - file: tests/fixture-app/specialist-catalog.css
-      rule: literal-token
-      source: .specialist-fixture main{min-block-size:100vh}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: tests/fixture-app/specialist-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 6
-      column: 398
-    - file: tests/fixture-app/specialist-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 13
-      column: 546
-    - file: tests/fixture-app/structured-form-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
     - file: tests/fixture-app/structured-form-catalog.ts
       rule: literal-token
       source: inline-size:50%
       reason: Textareaの親領域の幅変更に対するautoResizeを再現するfixtureのコンテナ比率。
-    - file: tests/fixture-app/table-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 17
-      column: 681
-    - file: tests/fixture-app/table-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 17
-      column: 1336
     - file: tests/fixture-app/table-catalog.ts
       rule: literal-token
       source: --ui-size-table-column-min:256px
@@ -1502,36 +626,6 @@ checks:
       reason: 列選択UIの幅変更・hidden復帰への追随を確認するfixtureの局所token上書き。製品設定はYAMLに置く。
       line: 23
       column: 20
-    - file: tests/fixture-app/table-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 25
-      column: 598
-    - file: tests/fixture-app/table-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 29
-      column: 923
-    - file: tests/fixture-app/transfer-timeline-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 16
-      column: 384
-    - file: tests/fixture-app/transfer-timeline-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 16
-      column: 829
-    - file: tests/fixture-app/transfer-timeline-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 16
-      column: 1280
     - file: tests/fixture-app/transfer-timeline-catalog.ts
       rule: literal-token
       source: font-size:200%
@@ -1539,26 +633,6 @@ checks:
     - file: tests/fixture-app/transfer-timeline-catalog.ts
       rule: literal-token
       source: dialog{max-inline-size:calc(100% - var(--ui-space-page))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: tests/fixture-app/tree-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 21
-      column: 499
-    - file: tests/fixture-app/tree-catalog.ts
-      rule: literal-token
-      source: stroke-width:2
-      reason: 24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。
-      line: 32
-      column: 521
-    - file: tests/fixture-app/tree-catalog.ts
-      rule: literal-token
-      source: dialog{max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap))}
-      reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
-    - file: tests/fixture-app/tree-catalog.ts
-      rule: literal-token
-      source: dialog{max-block-size:calc(100dvh - 2 * var(--ui-space-control-gap))}
       reason: 実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。
     - file: templates/angular/tree-popup-control.ts
       rule: literal-token
