@@ -39,8 +39,8 @@ test('one fixed cap shared by a whole return and partial branch retains one narr
  const changed=await scan(t,source.replace('min(100%, var(--ui-size-content))','min(100%,17px)'),{},[exception]);assert.equal(changed.valid,false);assert.ok(changed.diagnostics.some(d=>d.rule==='literal-token'&&d.message.includes('17px')),JSON.stringify(changed));assert.equal(changed.exceptions.length,1,'only the fixed 100% remains excepted');
 });
 test('dynamic unit suffix fragments are not independent alias violations but a complete bad unit remains one',async t=>{
- const source=(binding:string)=>`@Component({selector:'app-offset',template:'',host:{'[style.--local-offset]':${JSON.stringify(binding)}},styles:[':host{max-block-size:calc(100dvh - var(--local-offset))}']})class Offset{top!:number;}`;
- const before=await scan(t,source("top+'px'"));const literals=before.diagnostics.filter(d=>d.rule==='literal-token');assert.equal(literals.length,1,JSON.stringify(before.diagnostics));assert.ok(literals[0]!.message.includes('100dvh'));assert.ok(before.diagnostics.some(d=>d.rule==='unresolved'));
+ const source=(binding:string)=>`@Component({selector:'app-offset',template:'',host:{'[style.--local-offset]':${JSON.stringify(binding)}},styles:[':host{max-block-size:calc(90dvh - var(--local-offset))}']})class Offset{top!:number;}`;
+ const before=await scan(t,source("top+'px'"));const literals=before.diagnostics.filter(d=>d.rule==='literal-token');assert.equal(literals.length,1,JSON.stringify(before.diagnostics));assert.ok(literals[0]!.message.includes('90dvh'));assert.ok(before.diagnostics.some(d=>d.rule==='unresolved'));
  const literal=literals[0]!;const exception={file:literal.file,rule:literal.rule,source:literal.source,line:literal.line,column:literal.column,reason:'Viewport limit after measured offset'};
  assert.equal((await scan(t,source("top+'px'"),{},[exception])).valid,true);
  const complete=await scan(t,source("'px'"));assert.ok(complete.diagnostics.some(d=>d.rule==='literal-token'&&d.message.includes('--local-offset=px')));
@@ -160,4 +160,15 @@ test('scoped foreign styles and Sass control scopes never lend unrelated literal
  const registered=await scan(t,divider,{'global.css':'@property --local-line{syntax:"*";inherits:false;initial-value:solid}'});
  assert.ok(registered.diagnostics.some(d=>d.rule==='unresolved'&&d.source.includes('border-block-start')));
  const expansion=await scan(t,divider,{'global.scss':'@include externalFactory();'});assert.ok(expansion.diagnostics.some(d=>d.rule==='unresolved'&&d.source.includes('border-block-start')));
+});
+
+test('unresolved properties retain all locations and list same-name declaration files without assuming coverage', async t => {
+ const report = await scan(t, '', {
+   'a.css': '.unrelated{--app-gap:0}.x{gap:var(--app-gap);width:var(--other)}',
+   'b.css': '.other{--app-gap:0}.y{padding:var(--app-gap)}'
+ });
+ const groups = report.unresolved_properties!;
+ assert.deepEqual(groups.map(g => [g.name, g.declaration_files]), [['--app-gap',['app/a.css','app/b.css']],['--other',[]]]);
+ assert.deepEqual(groups[0]!.diagnostic_indexes.map(i => report.diagnostics[i]!.file), ['app/a.css','app/b.css']);
+ assert.equal(groups[1]!.diagnostic_indexes.length,1);
 });

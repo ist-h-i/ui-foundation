@@ -1,7 +1,26 @@
 import type { SourceReport } from './types.ts';
 
+export function propertyWarnings(diagnostics: SourceReport['diagnostics'], declarations: Map<string, Set<string>>): Pick<SourceReport, 'unresolved_properties'> {
+  const groups = new Map<string, number[]>();
+  diagnostics.forEach((item, index) => {
+    if (item.severity !== 'warning' || item.rule !== 'unresolved') return;
+    const name = /^(?:Custom property|Local UI custom property) (--\S+) cannot be resolved to a semantic token\.$/.exec(item.message)?.[1];
+    if (!name) return;
+    const indexes = groups.get(name) ?? [];
+    indexes.push(index);
+    groups.set(name, indexes);
+  });
+  if (!groups.size) return {};
+  return { unresolved_properties: [...groups].map(([name, diagnostic_indexes]) => ({
+    name, diagnostic_indexes, declaration_files: [...(declarations.get(name) ?? [])].sort()
+  })).sort((a, b) => b.diagnostic_indexes.length - a.diagnostic_indexes.length || a.name.localeCompare(b.name)) };
+}
+
 export function formatSourceReport(report: SourceReport): string[] {
   const lines = report.diagnostics.map(item => `${item.file}:${item.line}:${item.column} ${item.severity} [${item.rule}] ${item.message}\n  ${item.suggestion}`);
+  for (const group of report.unresolved_properties ?? []) {
+    lines.push(`Unresolved ${group.name}: ${group.diagnostic_indexes.length} warnings. Same-name CSS declarations (scope unverified): ${group.declaration_files.join(', ') || 'none found'}.`);
+  }
   if (report.source_roots) lines.push(`Configured source roots: ${report.source_roots.join(', ')}`);
   for (const item of report.existing_diagnostics ?? []) {
     lines.push(`${item.file}:${item.line}:${item.column} existing violation [${item.rule}] ${item.message}\n  ${item.suggestion}`);

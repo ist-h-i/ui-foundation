@@ -522,3 +522,31 @@ test('a functional universal branch cannot discard a required outer subject anch
   const applicable = run('p{--gap:var(--ui-space-test);padding:var(--gap)}p:is(.nested,*){--gap:12px!important}', false, { customPropertyWrites: new Set() });
   assert.ok(applicable.diagnostics.some(d => d.rule === 'literal-token'));
 });
+
+test('full viewport limits allow offsets without excusing other dimensions or alias writers', () => {
+  const good = run('a{height:100dvh;min-height:100vh;max-inline-size:100vw;max-block-size:calc(100dvh - 2 * var(--ui-space-test) - var(--ui-border-test));inline-size:min(var(--ui-size-test),calc(100vw - 2*var(--ui-space-test)))}');
+  assert.deepEqual(good.diagnostics, []);
+  const measured = run('a{max-block-size:calc(100dvh - var(--measured-offset))}');
+  assert.deepEqual(measured.diagnostics.map(d => d.rule), ['unresolved']);
+  for (const declaration of ['padding:100vw', 'font-size:5vw', 'max-height:100vw', 'height:80dvh', 'height:calc(100dvh * .5)', 'width:calc(100vw - 12px)', 'width:calc(100vw - var(--ui-space-test, 8px))', 'max-width:min(100vw, 2rem)', '--offset:9px;max-height:calc(100dvh - var(--offset))']) {
+    assert.ok(run('a{' + declaration + '}').diagnostics.some(d => d.rule === 'literal-token'), declaration);
+  }
+});
+
+test('grid track min() accepts a parent-width cap and still checks the other operands', () => {
+  assert.deepEqual(run('a{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-test)),1fr))}').diagnostics, []);
+  for (const value of ['min(75%,var(--ui-size-test))', 'min(100%,12rem)', 'min(100%,var(--ui-color-test))', 'max(100%,var(--ui-size-test))', 'min(calc(100% * 2),var(--ui-size-test))']) {
+    assert.ok(run('a{grid-template-columns:minmax(' + value + ',1fr)}').diagnostics.some(d => d.severity === 'error'), value);
+  }
+});
+
+test('only one complete visually-hidden rule admits its exact geometry', () => {
+  const rule = 'position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:-1px';
+  assert.deepEqual(run('a{' + rule + '}').diagnostics, []);
+  assert.deepEqual(run('a{' + rule.replace('inline-size','width').replace('block-size','height') + '}').diagnostics, []);
+  for (const partial of [rule.replace('position:absolute;', ''), rule.replace('hidden','visible'), rule.replace('block-size:1px','block-size:2px'), rule.replace('50%', '49%'), rule + ';overflow:visible', rule + ';all:unset', rule.replace('overflow:hidden;', '}b{overflow:hidden;')]) {
+    assert.ok(run('.sr-only{' + partial + '}').diagnostics.some(d => d.rule === 'literal-token'), partial);
+  }
+  const extra = run('a{' + rule + ';padding:1px;color:red}');
+  assert.deepEqual(extra.diagnostics.map(d => d.source), ['a{padding:1px}', 'a{color:red}']);
+});

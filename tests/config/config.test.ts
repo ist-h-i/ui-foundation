@@ -474,3 +474,17 @@ test('optional hierarchy roles follow the effective profile and reject invalid e
     config.semantic['text.page-title'] = 'ink';
   })), /text.page-title/);
 });
+
+test('application column and content widths use typed semantic roles in every profile', () => {
+ const input = edited(config => {
+   config.primitives['action-column'] = {type:'length', value:'96px'};
+   config.semantic['size.app-action-column'] = 'action-column';
+   config.semantic['size.app-reading-width'] = config.semantic['size.content'];
+ });
+ const config = resolve(input);
+ assert.ok(renderTokens(config).includes("--ui-size-app-action-column: var(--ui-p-action-column)"));
+ for (const profile of Object.values(config.profiles)) {
+   assert.equal(profile.semantic['size.app-reading-width'].value, profile.semantic['size.content'].value);
+ }
+ rejects(edited(config => { config.semantic['size.app-action-column'] = 'ink'; }), /size.app-action-column/);
+});

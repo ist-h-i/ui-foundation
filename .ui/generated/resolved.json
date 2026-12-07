@@ -66,18 +66,6 @@
         "source": "inline-size:var(--ui-radius-control)"
       },
       {
-        "file": "templates/angular/actions.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host{max-inline-size:calc(100vw - 2*var(--ui-space-page))}"
-      },
-      {
-        "file": "templates/angular/anchor-navigation.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": "nav{max-block-size:calc(100dvh - var(--ui-anchor-offset))}"
-      },
-      {
         "file": "templates/angular/calendar.ts",
         "reason": "Calendarの二桁の日付を文字拡大後も切らずに表示する文字幅の下限。操作領域の下限はsize.controlへ接続する。",
         "rule": "literal-token",
@@ -96,28 +84,6 @@
         "source": ".ui-knob:focus-within{border-radius:50%}"
       },
       {
-        "column": 1204,
-        "file": "templates/angular/collection-views.ts",
-        "line": 58,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 1986,
-        "file": "templates/angular/collection-views.ts",
-        "line": 59,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "file": "templates/angular/collection-views.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": "ul[data-layout=\"grid\"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-grid-item)),1fr))}"
-      },
-      {
         "file": "templates/angular/command-palette.ts",
         "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
         "rule": "literal-token",
@@ -134,18 +100,6 @@
         "reason": "forced-colorsの支援環境では利用者のOSシステム色を優先する。通常状態のテーマ色を上書きするものではない。",
         "rule": "literal-token",
         "source": "td.ui-data-grid__selected{outline:var(--ui-border-control) solid Highlight}"
-      },
-      {
-        "file": "templates/angular/data-table-view.ts",
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "file": "templates/angular/data-table-view.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-data-table__filter-fields{grid-template-columns: repeat(auto-fit,minmax(min(100%,calc(var(--ui-size-table-column-min) * 2)),1fr))}"
       },
       {
         "file": "templates/angular/data-table-view.ts",
@@ -170,76 +124,6 @@
         "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
         "rule": "literal-token",
         "source": ".ui-date-controls input{min-inline-size:min(100%,12ch)}"
-      },
-      {
-        "file": "templates/angular/date-range-picker.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-range-inputs,.ui-range-calendars{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-dialog)),1fr))}"
-      },
-      {
-        "column": 607,
-        "file": "templates/angular/diagram.ts",
-        "line": 22,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 1266,
-        "file": "templates/angular/diagram.ts",
-        "line": 22,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "file": "templates/angular/dialog.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host{inline-size:min(var(--ui-size-dialog),calc(100vw - 2 * var(--ui-space-section)))}"
-      },
-      {
-        "file": "templates/angular/dialog.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host{min-inline-size:min(var(--ui-size-dialog-min),calc(100vw - 2 * var(--ui-space-section)))}"
-      },
-      {
-        "file": "templates/angular/dialog.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host{max-inline-size:calc(100vw - 2 * var(--ui-space-section))}"
-      },
-      {
-        "file": "templates/angular/dialog.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host{max-block-size:calc(100dvh - 2 * var(--ui-space-section))}"
-      },
-      {
-        "file": "templates/angular/dialog.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host([data-size=\"small\"]){inline-size:min(calc(var(--ui-size-dialog) * .75),calc(100vw - 2 * var(--ui-space-section)))}"
-      },
-      {
-        "file": "templates/angular/dialog.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host([data-size=\"large\"]){inline-size:min(calc(var(--ui-size-dialog) * 1.5),calc(100vw - 2 * var(--ui-space-section)))}"
-      },
-      {
-        "file": "templates/angular/dialog.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host([data-size=\"full\"]),:host([data-maximized=\"true\"]){inline-size:calc(100vw - 2 * var(--ui-space-section))}"
-      },
-      {
-        "file": "templates/angular/dialog.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host([data-size=\"full\"]),:host([data-maximized=\"true\"]){block-size:calc(100dvh - 2 * var(--ui-space-section))}"
       },
       {
         "file": "templates/angular/display-content.ts",
@@ -281,30 +165,6 @@
         "file": "templates/angular/drawer.ts",
         "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
         "rule": "literal-token",
-        "source": ":host{min-inline-size:min(var(--ui-size-dialog-min),100vw)}"
-      },
-      {
-        "file": "templates/angular/drawer.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host{max-inline-size:100vw}"
-      },
-      {
-        "file": "templates/angular/drawer.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host{max-block-size:100dvh}"
-      },
-      {
-        "file": "templates/angular/drawer.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host([data-edge=\"left\"]),:host([data-edge=\"right\"]){width:min(var(--ui-panel-width,var(--ui-size-drawer-inline)),100vw)}"
-      },
-      {
-        "file": "templates/angular/drawer.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
         "source": ":host([data-edge=\"left\"]),:host([data-edge=\"right\"]){height:min(var(--ui-panel-height,100dvh),100dvh)}"
       },
       {
@@ -312,40 +172,6 @@
         "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
         "rule": "literal-token",
         "source": ":host([data-edge=\"top\"]),:host([data-edge=\"bottom\"]){width:min(var(--ui-panel-width,100vw),100vw)}"
-      },
-      {
-        "file": "templates/angular/drawer.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host([data-edge=\"top\"]),:host([data-edge=\"bottom\"]){height:min(var(--ui-panel-height,var(--ui-size-drawer-block)),100dvh)}"
-      },
-      {
-        "file": "templates/angular/drawer.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host([data-maximized=\"true\"]){width:100vw}"
-      },
-      {
-        "column": 77,
-        "file": "templates/angular/drawer.ts",
-        "line": 19,
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host([data-maximized=\"true\"]){height:100dvh}"
-      },
-      {
-        "file": "templates/angular/drawer.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host([data-edge=\"bottom\"]){height:min(var(--ui-sheet-height),100dvh)}"
-      },
-      {
-        "column": 38,
-        "file": "templates/angular/drawer.ts",
-        "line": 72,
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host([data-maximized=\"true\"]){height:100dvh}"
       },
       {
         "file": "templates/angular/feedback.ts",
@@ -372,82 +198,6 @@
         "source": "50%{opacity:.5}"
       },
       {
-        "file": "templates/angular/file-explorer.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-explorer-grid{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-grid-item)),1fr))}"
-      },
-      {
-        "file": "templates/angular/file-explorer.ts",
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 889,
-        "file": "templates/angular/filter-builder.ts",
-        "line": 23,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 1927,
-        "file": "templates/angular/filter-builder.ts",
-        "line": 23,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 2809,
-        "file": "templates/angular/filter-builder.ts",
-        "line": 23,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 3903,
-        "file": "templates/angular/filter-builder.ts",
-        "line": 23,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 4728,
-        "file": "templates/angular/filter-builder.ts",
-        "line": 23,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "file": "templates/angular/floating-panel.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host{max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap))}"
-      },
-      {
-        "file": "templates/angular/floating-panel.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host{max-block-size:calc(100dvh - 2 * var(--ui-space-control-gap))}"
-      },
-      {
-        "file": "templates/angular/gantt.ts",
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "file": "templates/angular/image-cropper.ts",
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
         "file": "templates/angular/image-cropper.ts",
         "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
         "rule": "literal-token",
@@ -460,80 +210,16 @@
         "source": ".cdk-drag-placeholder{opacity:.25}"
       },
       {
-        "file": "templates/angular/kanban.ts",
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "file": "templates/angular/listbox.ts",
-        "reason": "読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。",
-        "rule": "literal-token",
-        "source": ".ui-listbox-group-meta{inline-size:1px}"
-      },
-      {
-        "file": "templates/angular/listbox.ts",
-        "reason": "読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。",
-        "rule": "literal-token",
-        "source": ".ui-listbox-group-meta{block-size:1px}"
-      },
-      {
-        "file": "templates/angular/listbox.ts",
-        "reason": "読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。",
-        "rule": "literal-token",
-        "source": ".ui-listbox-group-meta{margin:-1px}"
-      },
-      {
-        "file": "templates/angular/listbox.ts",
-        "reason": "読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。",
-        "rule": "literal-token",
-        "source": ".ui-listbox-group-meta{clip-path:inset(50%)}"
-      },
-      {
         "file": "templates/angular/markdown-editor.ts",
         "reason": "レスポンシブ配置の切替境界。CSSのmedia queryでは意味CSS変数を参照できないため、この境界を個別に固定する。",
         "rule": "literal-token",
         "source": "@media (max-width:40rem)"
       },
       {
-        "column": 2203,
-        "file": "templates/angular/media-player.ts",
-        "line": 10,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 2816,
-        "file": "templates/angular/media-player.ts",
-        "line": 10,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
         "file": "templates/angular/media-player.ts",
         "reason": "レスポンシブ配置の切替境界。CSSのmedia queryでは意味CSS変数を参照できないため、この境界を個別に固定する。",
         "rule": "literal-token",
         "source": "@media (max-width:40rem)"
-      },
-      {
-        "file": "templates/angular/image-cropper.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-media-fields{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-grid-item)),1fr))}"
-      },
-      {
-        "file": "templates/angular/mega-menu.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host{max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap))}"
-      },
-      {
-        "file": "templates/angular/mega-menu.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ":host{max-block-size:calc(100dvh - 2 * var(--ui-space-control-gap))}"
       },
       {
         "file": "templates/angular/mega-menu.ts",
@@ -542,104 +228,10 @@
         "source": ".ui-mega-columns{grid-template-columns:repeat(auto-fit,minmax(min(100%,max(var(--ui-size-navigation-column),calc((100% - (var(--ui-mega-columns) - 1) * var(--ui-space-field)) / var(--ui-mega-columns)))),1fr))}"
       },
       {
-        "file": "templates/angular/menu.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-menu__popup,.ui-menu__submenu{min-inline-size:min(var(--ui-size-overlay-min),calc(100vw - 2 * var(--ui-space-control-gap)))}"
-      },
-      {
-        "file": "templates/angular/menu.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-menu__popup,.ui-menu__submenu{max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap))}"
-      },
-      {
-        "file": "templates/angular/menu.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-menu__popup>ul,.ui-menu__submenu{max-block-size:calc(100dvh - 2 * var(--ui-space-section))}"
-      },
-      {
-        "file": "templates/angular/menu.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-menu__popup>ul{max-block-size:calc(100dvh - 2 * var(--ui-space-section) - 2 * var(--ui-space-control-y))}"
-      },
-      {
-        "file": "templates/angular/navigation-tree.ts",
-        "reason": "読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。",
-        "rule": "literal-token",
-        "source": "nav[data-collapsed='true'] .ui-side-label{inline-size:1px}"
-      },
-      {
-        "file": "templates/angular/navigation-tree.ts",
-        "reason": "読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。",
-        "rule": "literal-token",
-        "source": "nav[data-collapsed='true'] .ui-side-label{block-size:1px}"
-      },
-      {
-        "file": "templates/angular/navigation-tree.ts",
-        "reason": "読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。",
-        "rule": "literal-token",
-        "source": "nav[data-collapsed='true'] .ui-side-label{margin:-1px}"
-      },
-      {
-        "file": "templates/angular/navigation-tree.ts",
-        "reason": "読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。",
-        "rule": "literal-token",
-        "source": "nav[data-collapsed='true'] .ui-side-label{clip-path:inset(50%)}"
-      },
-      {
-        "file": "templates/angular/navigation-tree.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": "ul{max-block-size:calc(100dvh - 2 * var(--ui-space-control-y) - 2 * var(--ui-border-control))}"
-      },
-      {
-        "file": "templates/angular/navigation-tree.ts",
-        "reason": "読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。",
-        "rule": "literal-token",
-        "source": ".ui-nav-label-hidden{inline-size:1px}"
-      },
-      {
-        "file": "templates/angular/navigation-tree.ts",
-        "reason": "読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。",
-        "rule": "literal-token",
-        "source": ".ui-nav-label-hidden{block-size:1px}"
-      },
-      {
-        "file": "templates/angular/navigation-tree.ts",
-        "reason": "読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。",
-        "rule": "literal-token",
-        "source": ".ui-nav-label-hidden{clip-path:inset(50%)}"
-      },
-      {
-        "file": "templates/angular/navigation-tree.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": "nav[data-fixed='true']{max-block-size:100dvh}"
-      },
-      {
         "file": "templates/angular/navigation.ts",
         "reason": "forced-colorsの支援環境では利用者のOSシステム色を優先する。通常状態のテーマ色を上書きするものではない。",
         "rule": "literal-token",
         "source": ".ui-navigation-item:focus-visible{outline-color: Highlight}"
-      },
-      {
-        "column": 789,
-        "file": "templates/angular/notification-center.ts",
-        "line": 21,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 1526,
-        "file": "templates/angular/notification-center.ts",
-        "line": 21,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
       },
       {
         "file": "templates/angular/notifications.ts",
@@ -652,36 +244,6 @@
         "reason": "対象領域の中心へ合わせる相対配置座標。要素の可変寸法に追随させ、固定UI余白としては使わない。",
         "rule": "literal-token",
         "source": "[data-position$=\"center\"]{transform:translateX(-50%)}"
-      },
-      {
-        "file": "templates/angular/notifications.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-snackbar{max-inline-size:calc(100vw - 2 * var(--ui-space-section))}"
-      },
-      {
-        "file": "templates/angular/notifications.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-snackbar:not([data-position=\"inline\"]){max-block-size:calc(100dvh - 2 * var(--ui-space-section))}"
-      },
-      {
-        "file": "templates/angular/notifications.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-snackbar:not([data-position=\"inline\"]){inline-size:min(var(--ui-size-dialog),calc(100vw - 2 * var(--ui-space-section)))}"
-      },
-      {
-        "file": "templates/angular/notifications.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-notification-stack{inline-size:min(var(--ui-size-dialog),calc(100vw - 2 * var(--ui-space-section)))}"
-      },
-      {
-        "file": "templates/angular/notifications.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-notification-stack{max-block-size:calc(100dvh - 2 * var(--ui-space-section))}"
       },
       {
         "file": "templates/angular/organization-chart.ts",
@@ -768,64 +330,10 @@
         "source": "@media (max-width:40rem)"
       },
       {
-        "file": "templates/angular/pagination.ts",
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "file": "templates/angular/pdf-viewer.ts",
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 716,
-        "file": "templates/angular/scheduler-view.ts",
-        "line": 3,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 820,
-        "file": "templates/angular/scheduler-view.ts",
-        "line": 22,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 810,
-        "file": "templates/angular/scheduler-view.ts",
-        "line": 23,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
         "file": "templates/angular/selection-input.ts",
         "reason": "レスポンシブ配置の切替境界。CSSのmedia queryでは意味CSS変数を参照できないため、この境界を個別に固定する。",
         "rule": "literal-token",
         "source": "@media (max-width:40rem)"
-      },
-      {
-        "file": "templates/angular/selection-input.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-combobox__popup{max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap))}"
-      },
-      {
-        "file": "templates/angular/selection-input.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-combobox__popup{max-block-size:min(var(--ui-size-input-max-height),calc(100dvh - 2 * var(--ui-space-control-gap)))}"
-      },
-      {
-        "file": "templates/angular/selection-input.ts",
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
       },
       {
         "file": "templates/angular/specialist-style.ts",
@@ -844,30 +352,6 @@
         "reason": "レスポンシブ配置の切替境界。CSSのmedia queryでは意味CSS変数を参照できないため、この境界を個別に固定する。",
         "rule": "literal-token",
         "source": "@media (max-width: 40rem)"
-      },
-      {
-        "file": "templates/angular/styles.css",
-        "reason": "読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。",
-        "rule": "literal-token",
-        "source": ".ui-sr-only{inline-size: 1px}"
-      },
-      {
-        "file": "templates/angular/styles.css",
-        "reason": "読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。",
-        "rule": "literal-token",
-        "source": ".ui-sr-only{block-size: 1px}"
-      },
-      {
-        "file": "templates/angular/styles.css",
-        "reason": "読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。",
-        "rule": "literal-token",
-        "source": ".ui-sr-only{margin: -1px}"
-      },
-      {
-        "file": "templates/angular/styles.css",
-        "reason": "読み上げ用ラベルをDOMへ残して視覚上だけクリップするための1px／負のmargin／50%形状。通常の部品余白・寸法ではない。",
-        "rule": "literal-token",
-        "source": ".ui-sr-only{clip-path: inset(50%)}"
       },
       {
         "file": "templates/angular/page-frame.css",
@@ -924,156 +408,10 @@
         "source": ":host([data-shape=\"round\"]){border-radius:50%}"
       },
       {
-        "column": 718,
-        "file": "templates/angular/table-controls.ts",
-        "line": 30,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 593,
-        "file": "templates/angular/table-controls.ts",
-        "line": 31,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 558,
-        "file": "templates/angular/table-controls.ts",
-        "line": 33,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 629,
-        "file": "templates/angular/table-controls.ts",
-        "line": 34,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
         "file": "templates/angular/table-controls.ts",
         "reason": "表操作のラベル文字列を文字拡大後も読める文字幅の下限。列と操作余白の基準は意味トークンへ接続する。",
         "rule": "literal-token",
         "source": ".ui-table-controls__row>label{flex:1 1 max(var(--ui-size-table-column-min),calc(10em + 2 * var(--ui-space-control-x)))}"
-      },
-      {
-        "column": 1798,
-        "file": "templates/angular/table-controls.ts",
-        "line": 175,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 1829,
-        "file": "templates/angular/table-controls.ts",
-        "line": 292,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 2095,
-        "file": "templates/angular/table-controls.ts",
-        "line": 340,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "file": "templates/angular/table-editors.ts",
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "file": "templates/angular/tabs.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": "[role='tablist'][data-scroll='true']{max-block-size:calc(100dvh - 2 * var(--ui-space-section))}"
-      },
-      {
-        "file": "templates/angular/tour.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-tour-popup{max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap))}"
-      },
-      {
-        "file": "templates/angular/tour.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-tour-popup{max-block-size:calc(100dvh - 2 * var(--ui-space-field))}"
-      },
-      {
-        "file": "templates/angular/tree-popup-control.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-tree-popup{inline-size:min(var(--ui-size-dialog),calc(100vw - 2 * var(--ui-space-control-gap)))}"
-      },
-      {
-        "file": "templates/angular/tree-popup-control.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-tree-popup{max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap))}"
-      },
-      {
-        "file": "templates/angular/tree-popup-control.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".ui-tree-popup{max-block-size:calc(100dvh - 2 * var(--ui-space-control-gap))}"
-      },
-      {
-        "column": 439,
-        "file": "tests/fixture-app/actions-catalog.ts",
-        "line": 15,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 489,
-        "file": "tests/fixture-app/actions-catalog.ts",
-        "line": 16,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 474,
-        "file": "tests/fixture-app/actions-catalog.ts",
-        "line": 32,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 624,
-        "file": "tests/fixture-app/actions-catalog.ts",
-        "line": 33,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 631,
-        "file": "tests/fixture-app/actions-catalog.ts",
-        "line": 34,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 1169,
-        "file": "tests/fixture-app/actions-catalog.ts",
-        "line": 34,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
       },
       {
         "file": "tests/fixture-app/app.css",
@@ -1106,352 +444,6 @@
         "source": "@media (max-width: 760px)"
       },
       {
-        "column": 116,
-        "file": "tests/fixture-app/app.ts",
-        "line": 65,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 120,
-        "file": "tests/fixture-app/app.ts",
-        "line": 83,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 118,
-        "file": "tests/fixture-app/app.ts",
-        "line": 182,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 118,
-        "file": "tests/fixture-app/app.ts",
-        "line": 188,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "file": "tests/fixture-app/basic-parts.ts",
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 469,
-        "file": "tests/fixture-app/catalog.ts",
-        "line": 17,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 403,
-        "file": "tests/fixture-app/catalog.ts",
-        "line": 27,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 469,
-        "file": "tests/fixture-app/catalog.ts",
-        "line": 28,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 452,
-        "file": "tests/fixture-app/catalog.ts",
-        "line": 29,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 513,
-        "file": "tests/fixture-app/catalog.ts",
-        "line": 30,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 444,
-        "file": "tests/fixture-app/choice-catalog.ts",
-        "line": 9,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 929,
-        "file": "tests/fixture-app/choice-catalog.ts",
-        "line": 20,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "file": "tests/fixture-app/collection-catalog.ts",
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "file": "tests/fixture-app/date-catalog.ts",
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 425,
-        "file": "tests/fixture-app/display-catalog.ts",
-        "line": 10,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 311,
-        "file": "tests/fixture-app/display-catalog.ts",
-        "line": 23,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 390,
-        "file": "tests/fixture-app/display-catalog.ts",
-        "line": 24,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 351,
-        "file": "tests/fixture-app/display-catalog.ts",
-        "line": 25,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 361,
-        "file": "tests/fixture-app/display-catalog.ts",
-        "line": 26,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 337,
-        "file": "tests/fixture-app/display-catalog.ts",
-        "line": 31,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 468,
-        "file": "tests/fixture-app/display-catalog.ts",
-        "line": 38,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 367,
-        "file": "tests/fixture-app/display-catalog.ts",
-        "line": 39,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 318,
-        "file": "tests/fixture-app/display-catalog.ts",
-        "line": 44,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 516,
-        "file": "tests/fixture-app/display-catalog.ts",
-        "line": 47,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 973,
-        "file": "tests/fixture-app/display-catalog.ts",
-        "line": 47,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 552,
-        "file": "tests/fixture-app/display-catalog.ts",
-        "line": 58,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 668,
-        "file": "tests/fixture-app/feedback-catalog.ts",
-        "line": 5,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 525,
-        "file": "tests/fixture-app/feedback-catalog.ts",
-        "line": 6,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 592,
-        "file": "tests/fixture-app/feedback-catalog.ts",
-        "line": 7,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 1075,
-        "file": "tests/fixture-app/feedback-catalog.ts",
-        "line": 9,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 772,
-        "file": "tests/fixture-app/feedback-catalog.ts",
-        "line": 11,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 1565,
-        "file": "tests/fixture-app/feedback-catalog.ts",
-        "line": 11,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 448,
-        "file": "tests/fixture-app/floating-catalog.ts",
-        "line": 6,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 431,
-        "file": "tests/fixture-app/floating-catalog.ts",
-        "line": 8,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 1053,
-        "file": "tests/fixture-app/floating-catalog.ts",
-        "line": 8,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 423,
-        "file": "tests/fixture-app/floating-catalog.ts",
-        "line": 19,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 420,
-        "file": "tests/fixture-app/grid-catalog.ts",
-        "line": 7,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 415,
-        "file": "tests/fixture-app/grid-catalog.ts",
-        "line": 8,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 437,
-        "file": "tests/fixture-app/layout-catalog.ts",
-        "line": 6,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 484,
-        "file": "tests/fixture-app/layout-catalog.ts",
-        "line": 10,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 1016,
-        "file": "tests/fixture-app/layout-catalog.ts",
-        "line": 10,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 408,
-        "file": "tests/fixture-app/layout-catalog.ts",
-        "line": 12,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 730,
-        "file": "tests/fixture-app/layout-catalog.ts",
-        "line": 17,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 1230,
-        "file": "tests/fixture-app/layout-catalog.ts",
-        "line": 17,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
         "file": "tests/fixture-app/layout-catalog.ts",
         "reason": "短い表示領域と長い内容によるスクロール／sticky／復帰を再現する回帰fixtureの固定寸法。製品の部品寸法には使わない。",
         "rule": "literal-token",
@@ -1476,194 +468,16 @@
         "source": ".scroll-content{min-inline-size:360px}"
       },
       {
-        "file": "tests/fixture-app/menu-closed-roving-catalog.ts",
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 466,
-        "file": "tests/fixture-app/navigation-catalog.ts",
-        "line": 5,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 368,
-        "file": "tests/fixture-app/navigation-catalog.ts",
-        "line": 7,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 782,
-        "file": "tests/fixture-app/navigation-catalog.ts",
-        "line": 7,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 642,
-        "file": "tests/fixture-app/navigation-catalog.ts",
-        "line": 9,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 581,
-        "file": "tests/fixture-app/navigation-catalog.ts",
-        "line": 11,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 527,
-        "file": "tests/fixture-app/navigation-catalog.ts",
-        "line": 15,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
         "file": "tests/fixture-app/navigation-catalog.ts",
         "reason": "AnchorNavigationが既存のアプリ指定scroll余白を保存・復元することを確認するfixtureの初期値。",
         "rule": "literal-token",
         "source": "scroll-margin-block-start:7px"
       },
       {
-        "column": 955,
-        "file": "tests/fixture-app/overlay-catalog.ts",
-        "line": 26,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 578,
-        "file": "tests/fixture-app/overlay-catalog.ts",
-        "line": 35,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 415,
-        "file": "tests/fixture-app/overlay-catalog.ts",
-        "line": 38,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 930,
-        "file": "tests/fixture-app/overlay-catalog.ts",
-        "line": 38,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 534,
-        "file": "tests/fixture-app/scheduler-catalog.ts",
-        "line": 30,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 667,
-        "file": "tests/fixture-app/scheduler-catalog.ts",
-        "line": 31,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 1449,
-        "file": "tests/fixture-app/scheduler-catalog.ts",
-        "line": 31,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 2121,
-        "file": "tests/fixture-app/scheduler-catalog.ts",
-        "line": 31,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 325,
-        "file": "tests/fixture-app/sheet-locale-catalog.ts",
-        "line": 10,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 445,
-        "file": "tests/fixture-app/sheet-locale-catalog.ts",
-        "line": 11,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "file": "tests/fixture-app/specialist-catalog.css",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": ".specialist-fixture main{min-block-size:100vh}"
-      },
-      {
-        "column": 398,
-        "file": "tests/fixture-app/specialist-catalog.ts",
-        "line": 6,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 546,
-        "file": "tests/fixture-app/specialist-catalog.ts",
-        "line": 13,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "file": "tests/fixture-app/structured-form-catalog.ts",
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
         "file": "tests/fixture-app/structured-form-catalog.ts",
         "reason": "Textareaの親領域の幅変更に対するautoResizeを再現するfixtureのコンテナ比率。",
         "rule": "literal-token",
         "source": "inline-size:50%"
-      },
-      {
-        "column": 681,
-        "file": "tests/fixture-app/table-catalog.ts",
-        "line": 17,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 1336,
-        "file": "tests/fixture-app/table-catalog.ts",
-        "line": 17,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
       },
       {
         "column": 614,
@@ -1682,46 +496,6 @@
         "source": "--ui-size-table-column-min:256px"
       },
       {
-        "column": 598,
-        "file": "tests/fixture-app/table-catalog.ts",
-        "line": 25,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 923,
-        "file": "tests/fixture-app/table-catalog.ts",
-        "line": 29,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 384,
-        "file": "tests/fixture-app/transfer-timeline-catalog.ts",
-        "line": 16,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 829,
-        "file": "tests/fixture-app/transfer-timeline-catalog.ts",
-        "line": 16,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 1280,
-        "file": "tests/fixture-app/transfer-timeline-catalog.ts",
-        "line": 16,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
         "file": "tests/fixture-app/transfer-timeline-catalog.ts",
         "reason": "文字拡大200%で情報・focus・scrollを維持する回帰fixtureの拡大指定。通常の文字サイズは意味トークンへ接続する。",
         "rule": "literal-token",
@@ -1732,34 +506,6 @@
         "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
         "rule": "literal-token",
         "source": "dialog{max-inline-size:calc(100% - var(--ui-space-page))}"
-      },
-      {
-        "column": 499,
-        "file": "tests/fixture-app/tree-catalog.ts",
-        "line": 21,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "column": 521,
-        "file": "tests/fixture-app/tree-catalog.ts",
-        "line": 32,
-        "reason": "24単位のSVG矢印の線幅2はglyph座標の描画データ。表示寸法と色はsize.icon／color.mutedに追随する。",
-        "rule": "literal-token",
-        "source": "stroke-width:2"
-      },
-      {
-        "file": "tests/fixture-app/tree-catalog.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": "dialog{max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap))}"
-      },
-      {
-        "file": "tests/fixture-app/tree-catalog.ts",
-        "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-        "rule": "literal-token",
-        "source": "dialog{max-block-size:calc(100dvh - 2 * var(--ui-space-control-gap))}"
       },
       {
         "file": "templates/angular/tree-popup-control.ts",

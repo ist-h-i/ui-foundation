@@ -62,6 +62,47 @@ export function diagnostic(location: SourceLocation, rule: string, severity: 'er
   return { file: location.file, line: prefix.split('\n').length, column: prefix.length - lastBreak, rule, severity, message, suggestion, source };
 }
 
+type ValueNode = ReturnType<typeof valueParser>['nodes'][number];
+const termsOf = (nodes: ValueNode[]) => nodes.filter(node => node.type !== 'space' && node.type !== 'comment');
+
+// Mark only the bound itself. The normal visitor must still check every other
+// operand, alias writer and fallback, even when the expression is unresolved.
+function layoutBounds(property: string, nodes: ValueNode[]): Set<ValueNode> {
+  const bounds = new Set<ValueNode>();
+  const dimension = /^(?:min-|max-)?(width|height|inline-size|block-size)$/.exec(property)?.[1];
+  const grid = /^grid-(?:template|auto)-(?:columns|rows)$/.test(property);
+  if (!dimension && !grid) return bounds;
+  const viewport = dimension === 'width' || dimension === 'inline-size' ? /^100[lsd]?vw$/i : /^100[lsd]?vh$/i;
+  function inspect(node: ValueNode) {
+    if (node.type === 'word' && !grid && viewport.test(node.value)) bounds.add(node);
+    if (node.type !== 'function' || node.unclosed) return;
+    const fn = node.value.toLowerCase();
+    const terms = termsOf(node.nodes);
+    if (grid && (fn === 'repeat' || fn === 'minmax')) {
+      terms.forEach(inspect);
+    } else if (fn === 'min' && terms.some(term => term.type === 'div' && term.value === ',')) {
+      terms.forEach((term, i) => {
+        if (i && terms[i - 1].value !== ',' || i + 1 < terms.length && terms[i + 1].value !== ',') return;
+        if (grid) {
+          if (term.type === 'word' && term.value === '100%') bounds.add(term);
+        } else inspect(term);
+      });
+    } else if (!grid && fn === 'calc' && terms[0]?.type === 'word' && viewport.test(terms[0].value) && terms.length > 1) {
+      // Full viewport minus one or more offsets, optionally scaled by a count.
+      for (let i = 1; i < terms.length;) {
+        if (terms[i++].value !== '-') return;
+        if (terms[i]?.type === 'word' && /^\d+$/.test(terms[i].value) && terms[i + 1]?.value === '*') i += 2;
+        if (terms[i]?.type !== 'function' || terms[i++].value !== 'var') return;
+      }
+      bounds.add(terms[0]);
+    }
+  }
+  const terms = termsOf(nodes);
+  if (grid) terms.forEach(inspect);
+  else if (terms.length === 1) inspect(terms[0]);
+  return bounds;
+}
+
 /** Values are parsed; application expressions and Sass are never executed. */
 export function checkStyle(property: string, value: string, location: SourceLocation, context: StyleContext, resolveAlias?: LocalAliasResolver): void {
   const normalizedProperty = property.startsWith('--') ? property : property.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`).toLowerCase().replace(/^-(?:webkit|moz|ms|o)-/, '');
@@ -104,7 +145,7 @@ export function checkStyle(property: string, value: string, location: SourceLoca
       } else if (normalizedProperty.endsWith('-timing-function') && role.type !== 'easing') add('token-category', 'error', `${name} is not an easing token.`);
     } else add('unresolved', 'warning', `Custom property ${name} cannot be resolved to a semantic token.`);
   };
-  type ValueNode = ReturnType<typeof valueParser>['nodes'][number];
+  const bounds = layoutBounds(normalizedProperty, parsed.nodes);
   let aliasBudget = 512;
   type AliasStep = { resolve: LocalAliasResolver; name: string };
   const visit = (nodes: ValueNode[], parent = '', categories = spec.categories, coefficients = false, aliases = resolveAlias, seen: readonly AliasStep[] = []): void => {
@@ -232,6 +273,7 @@ export function checkStyle(property: string, value: string, location: SourceLoca
       if (/^(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)$/.test(parent) && /^(from|r|g|b|h|s|l|w|a|c|x|y|z|none|srgb|srgb-linear|display-p3|a98-rgb|prophoto-rgb|rec2020|xyz|xyz-d50|xyz-d65)$/.test(word)) continue;
       if (categories.length === 1 && categories[0] === 'opacity' && /^(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)$/.test(parent) && /^(1|100%)$/.test(word)) continue;
       if (keywords.has(word) || /^(?:[+-]?0(?:\.0+)?)(?:[a-z%]+)?$/.test(word)) continue;
+      if (bounds.has(node)) continue;
       if (spec.full && word === '100%' && !parent) continue;
       if (spec.identity && /^(?:[+]?1(?:\.0+)?|100%)$/.test(word) && (!parent || /^(scale|brightness|contrast|saturate|opacity)/.test(parent))) continue;
       if (/^[+*/-]$/.test(word)) continue;
@@ -632,6 +674,27 @@ function stylesheetBaselineContext(node: postcss.Node): string[] {
   return ['Stylesheet', ...context.reverse()];
 }
 
+// A single declaration or a selector name cannot establish clipping. Never
+// borrow a sibling rule's declarations or assume a winner for duplicate values.
+function visuallyHiddenGeometry(node: postcss.Declaration): boolean {
+  if (node.parent?.type !== 'rule' || !/^(?:1px|-1px|inset\(50%\))$/.test(node.value)) return false;
+  const declarations = new Map<string, string>();
+  for (const sibling of node.parent.nodes) {
+    if (sibling.type === 'comment') continue;
+    if (sibling.type !== 'decl') return false;
+    const prop = sibling.prop.toLowerCase();
+    if (declarations.has(prop) || /^(?:all|overflow-.+|white-space-.+|text-wrap.*)$/.test(prop)) return false;
+    declarations.set(prop, sibling.value);
+  }
+  const has = (prop: string, value: string) => declarations.get(prop) === value;
+  const physical = has('width', '1px') && has('height', '1px');
+  const logical = has('inline-size', '1px') && has('block-size', '1px');
+  if (!(physical || logical) || !has('position', 'absolute') || !has('overflow', 'hidden') ||
+      !has('clip-path', 'inset(50%)') || !has('white-space', 'nowrap')) return false;
+  return physical && /^(width|height)$/.test(node.prop) || logical && /^(inline-size|block-size)$/.test(node.prop) ||
+    node.prop === 'clip-path' || node.prop === 'margin' && node.value === '-1px';
+}
+
 export function checkCSS(css: string, location: SourceLocation, context: StyleContext, scss = false): void {
   try {
     const root = scss ? scssParser.parse(css) : postcss.parse(css);
@@ -658,7 +721,9 @@ export function checkCSS(css: string, location: SourceLocation, context: StyleCo
         return;
       }
       const offset = node.source?.start?.offset ?? 0;
+      if (node.prop.startsWith('--')) context.recordProperty?.(node.prop, location.file);
       const selector = node.parent?.type === 'rule' ? (node.parent as postcss.Rule).selector : undefined;
+      if (visuallyHiddenGeometry(node)) { context.checked(); return; }
       const original = selector ? `${selector}{${node.toString()}}` : node.toString();
       const prefix = `${node.prop}:${node.value} :: `;
       const innerContext: StyleContext = { ...context, emit: issue => {

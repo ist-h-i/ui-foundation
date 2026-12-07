@@ -185,7 +185,7 @@ Cycles use the pair of resolver environment and referenced name, not alias name 
 
 ## Reasoned exceptions
 
-Placement dimensions, data colors, circles and assistive-technology clipping need individual exceptions after checking purpose and generation path. Ordinary UI values return to semantics. A use exception is a limited token-requirement permission, not approval of actual dimensions, interactions or arbitrary-input safety.
+For placement dimensions, data colors, circles and assistive-technology clipping outside the recognized patterns, review the purpose and generation path before deciding whether an exception is needed. Ordinary UI values return to semantics. A use exception is a limited token-requirement permission, not approval of actual dimensions, interactions or arbitrary-input safety.
 
 Match exactly one diagnostic using file, rule and the complete JSON `source` snippet. Repeated snippets can be narrowed by `line`/`column`. Moved positions, no match, multiple matches or duplicate exceptions are configuration errors. Explain the use and why it is not tokenized. Exceptions remain separately listed and do not alter input source. Whole-file exclusions, automatic approvals from detections and exceptions hiding read/parse failures are unsupported.
 
@@ -194,3 +194,13 @@ Alias violations include the consumer declaration and ` :: name=candidate-value`
 ## Verification scope and completion
 
 Completion means these rules run on selected source and retained warnings have traceable reasons/recheck conditions. Arbitrary runtime data flow, unknown CSS supply, the full cascade, external engine internals, real user understanding and overall visual/accessibility quality need separate verification. Passing finite browser tests of DOM measurements, image decoding, async updates or interaction sequences does not by itself resolve static Unknowns.
+
+## Before adding an exception
+
+Check template imports and set `checks.tsconfig` to the application configuration that resolves path aliases. A scoped Angular framework directive must match the element selector itself (e.g. RouterOutlet). An attribute alone cannot establish a tag. Inspected local roots use ordinary declaration matching. The checker does not prove bootstrap calls. Review CDK behavior directives by public export even when they only control structure. Review visual components for token and state compatibility too.
+
+Full viewport dimensions on the corresponding axis, subtraction of variable offsets and grid bounds such as `min(100%, var(--ui-size-grid-item))` may be structural. Fixed spacing, fallbacks and alias writers remain checked. Review circle geometry, safe-area expressions, explicit query thresholds and data drawings by purpose. A visually hidden rule needs absolute positioning, both dimensions at 1px, hidden overflow, nowrap and inset(50%) clipping together to admit that geometry and optional -1px margin. Only the static standard select chevron with matching path and attributes admits its two-unit stroke. Verify actual accessibility separately.
+
+Map a length primitive to `size.app-action-column` in semantic and use `var(--ui-size-app-action-column)` if existing roles do not fit. CSS declarations cannot register reserved semantic names.
+
+In JSON, `unresolved_properties` groups warnings by name. Follow zero-based `diagnostic_indexes` into diagnostics. The source report lives under source in CLI output and at the top level in the generated checker. Files in `declaration_files` contain same-name CSS declarations, not proof of coverage or cascade precedence. Check scope, Sass expansion and dynamic producers. Groups index emitted warnings only. A declaration with several unresolved variables may emit a single warning.
