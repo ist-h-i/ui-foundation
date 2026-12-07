@@ -5,6 +5,7 @@ import { needsLinking } from '@angular/compiler-cli/linker';
 import { copyFile, cp, mkdir, readFile, rm } from 'node:fs/promises';
 
 await rm('dist/fixture-app', { recursive: true, force: true });
+await cp('.ui/generated/angular/engines', 'build/compiled/.ui/generated/angular/engines', { recursive: true });
 await mkdir('dist/fixture-app', { recursive: true });
 await build({
   entryPoints: {main:'build/compiled/tests/fixture-app/main.js', 'assets/sheet-formula.worker':'build/compiled/.ui/generated/angular/sheet-formula.worker.js'},

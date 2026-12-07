@@ -1,3 +1,4 @@
+import { browserEngines } from './browser-engines.ts';
 import { createHash, randomUUID } from 'node:crypto';
 import { lstat, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
@@ -103,7 +104,7 @@ async function sourceFiles(directory: string): Promise<Map<string, string>> {
       const child = resolve(path, entry.name);
       if (entry.isSymbolicLink()) throw new SyncConflictError([`Template symlink is unsupported: ${child}`]);
       if (entry.isDirectory()) await visit(child);
-      else if (entry.isFile() && /\.(ts|css|md)$/.test(entry.name) && !/^README(?:\.[a-z]+)?\.md$/.test(entry.name)) {
+      else if (entry.isFile() && /\.(ts|d\.mts|css|md)$/.test(entry.name) && !/^README(?:\.[a-z]+)?\.md$/.test(entry.name)) {
         files.set(relative(directory, child).split(sep).join('/'), await readFile(child, 'utf8'));
       }
     }
@@ -122,6 +123,7 @@ export async function generatedFiles(config: ResolvedConfig): Promise<Map<string
   const license = await readFile(resolve(toolRoot, 'LICENSE'), 'utf8');
   const files = new Map<string, string>([
     [`${config.output}/UI-FOUNDATION-LICENSE.txt`, license],
+    [`${config.output}/THIRD-PARTY-NOTICES.txt`, await readFile(resolve(toolRoot, 'assets/third-party/THIRD-PARTY-NOTICES.txt'), 'utf8')],
     [`${config.output}/LUCIDE-LICENSE.txt`, await readFile(resolve(toolRoot, 'assets/third-party/LUCIDE-LICENSE.txt'), 'utf8')],
     [`${skillDirectory}/UI-FOUNDATION-LICENSE.txt`, license],
     [`${config.output}/tokens.css`, renderTokens(config)],
@@ -137,6 +139,7 @@ export async function generatedFiles(config: ResolvedConfig): Promise<Map<string
     if (path === lucideInteropEntry && !config.icons?.lucide_interop) continue;
     files.set(`${config.output}/angular/${path}`, content);
   }
+  for (const [path, content] of Object.entries(await browserEngines())) files.set(`${config.output}/angular/${path}`, content);
   files.set(`${config.output}/angular/locale-defaults.ts`, '/** Generated from default_language; omitted settings retain Japanese for existing apps. */\nexport const uiDefaultLanguage: \'en\' | \'ja\' = ' + JSON.stringify(config.default_language ?? 'ja') + ';\n');
   files.set(`${config.output}/check-ui.cjs`, await renderCheckerBundle());
   files.set(`${config.output}/CHECKER-NOTICE.txt`, await renderCheckerNotice());

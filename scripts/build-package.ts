@@ -1,3 +1,4 @@
+import { browserEngines } from '../src/browser-engines.ts';
 import { build } from 'esbuild';
 import { chmod, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
@@ -24,6 +25,9 @@ const result = await build({
   legalComments: 'none', metafile: true, logLevel: 'silent',
   banner: { js: '#!/usr/bin/env node\nimport {createRequire as packageRequire} from "node:module";\nimport {fileURLToPath as packageFilePath} from "node:url";\nimport {dirname as packageDirname} from "node:path";\nconst require=packageRequire(import.meta.url); const __filename=packageFilePath(import.meta.url); const __dirname=packageDirname(__filename);' },
   plugins: [{ name: 'packaged-checker-assets', setup(builder) {
+    builder.onLoad({ filter: /[/\\]src[/\\]browser-engines\.ts$/ }, async () => ({
+      loader: 'js', contents: `export const browserEngines = async () => (${JSON.stringify(await browserEngines())});`,
+    }));
     builder.onLoad({ filter: /[/\\]src[/\\]check[/\\]bundle\.ts$/ }, () => ({ loader: 'js', contents: `
       import {readFile,readdir} from 'node:fs/promises';
       const resource = name => new URL(name, import.meta.url);

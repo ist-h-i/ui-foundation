@@ -2,3 +2,6 @@
 .ui/generated/CHECKER-NOTICE.txt -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
 # The deterministic bundle renderer appends an empty separator line.
 .ui/generated/check-ui.cjs whitespace=-blank-at-eof
+# Preserve upstream license bytes and spaces inside bundled template literals.
+.ui/generated/THIRD-PARTY-NOTICES.txt -text whitespace=-blank-at-eol,-blank-at-eof,cr-at-eol
+.ui/generated/angular/engines/fast-formula-parser.mjs -text whitespace=-blank-at-eol
