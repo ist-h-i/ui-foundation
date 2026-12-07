@@ -1535,3 +1535,30 @@ test('Issue #86 resolves wrapped declaring and imported NgModule metadata object
   });
   assert.deepEqual((await scan()).diagnostics, []);
 });
+
+test('Issue #86 traces a local default-export barrel to the actual package export', async t => {
+  const { scan, config } = await fixture(t, {
+    'app/screen.ts': `import {Component} from '@angular/core';
+import Card from '../local';
+@Component({selector:'app-screen', imports:[Card], template:'<foreign-card />'}) export class Screen {}`,
+    'local.ts': "import {ForeignCard} from 'foreign-ui'; export default ForeignCard;",
+    'node_modules/foreign-ui/package.json': '{"name":"foreign-ui","version":"1.0.0","types":"index.d.ts"}',
+    'node_modules/foreign-ui/index.d.ts': foreign,
+  }, { ...checks(), approved_components: [{ module: 'foreign-ui', export: 'ForeignCard', reason: 'Public card component' }] });
+  assert.deepEqual((await scan()).diagnostics, []);
+  config.checks!.approved_components = [];
+  assert.deepEqual((await scan()).diagnostics.map(item => item.rule), ['unapproved-component']);
+});
+
+test('Issue #86 identifies app components with wrapped decorator metadata', async t => {
+  const { scan } = await fixture(t, {
+    'app/screen.ts': `import {Component} from '@angular/core';
+import {Child} from '../legacy/child';
+@Component(({selector:'app-screen', imports:[Child], template:'<app-child />'})) export class Screen {}`,
+    'legacy/child.ts': `import {Component} from '@angular/core';
+@Component(({selector:'app-child', template:''})) export class Child {}`,
+  }, { ...checks(), unchecked_local_components: 'warning' });
+  assert.deepEqual((await scan()).diagnostics.map(item => [item.rule, item.component?.name]), [
+    ['unchecked-local-component', 'Child'],
+  ]);
+});

@@ -1008,7 +1008,12 @@ class Evaluator {
     return { values: [], dynamic: true };
   }
 }
+function unwrapAngularExpression(expression: ts.Expression): ts.Expression {
+  while (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression)) expression = expression.expression;
+  return expression;
+}
 function objectMetadata(expression: ts.Expression, evaluator: Evaluator, seen = new Set<ts.Node>()): Map<string, ts.Expression> | undefined {
+  expression = unwrapAngularExpression(expression);
   if (seen.has(expression) || seen.size > 40) return; seen = new Set(seen).add(expression);
   if (!ts.isObjectLiteralExpression(expression)) {
     let symbol = evaluator.checker?.getSymbolAtLocation(expression);
@@ -1411,6 +1416,11 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     for (const source of module.declarations ?? []) {
       if (!ts.isSourceFile(source)) continue;
       for (const statement of source.statements) {
+        if (name === 'default' && ts.isExportAssignment(statement) && !statement.isExportEquals) {
+          explicitlyExported = true;
+          explicit.push(...packageBindings(unwrapAngularExpression(statement.expression), target, next));
+          continue;
+        }
         if (!ts.isExportDeclaration(statement) || statement.isTypeOnly) continue;
         if (!statement.exportClause && statement.moduleSpecifier && name !== 'default') stars.push(statement.moduleSpecifier);
         if (!statement.exportClause || !ts.isNamedExports(statement.exportClause)) continue;
@@ -1436,11 +1446,11 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     }
     return bindings;
   }
-  function packageBindings(reference: ts.Node, target: ts.Symbol): PackageBinding[] {
+  function packageBindings(reference: ts.Node, target: ts.Symbol, seenReferences = new Set<ts.Node>()): PackageBinding[] {
     const receiver = ts.isPropertyAccessExpression(reference) ? reference.expression : ts.isQualifiedName(reference) ? reference.left : undefined;
     if (!receiver) {
       const alias = ts.isIdentifier(reference) ? evaluator.symbol(reference) : checker.getSymbolAtLocation(reference);
-      return aliasBindings(alias, target, new Set());
+      return aliasBindings(alias, target, seenReferences);
     }
     const name = ts.isPropertyAccessExpression(reference) ? reference.name.text : (reference as ts.QualifiedName).right.text;
     let alias = checker.getSymbolAtLocation(receiver);
@@ -1449,10 +1459,10 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       seen.add(alias);
       for (const declaration of alias.declarations ?? []) {
         if (ts.isNamespaceImport(declaration) && !declaration.parent.isTypeOnly) {
-          return exportBindings(declaration.parent.parent.moduleSpecifier, name, target, new Set());
+          return exportBindings(declaration.parent.parent.moduleSpecifier, name, target, seenReferences);
         }
         if (ts.isNamespaceExport(declaration) && declaration.parent.moduleSpecifier && !declaration.parent.isTypeOnly) {
-          return exportBindings(declaration.parent.moduleSpecifier, name, target, new Set());
+          return exportBindings(declaration.parent.moduleSpecifier, name, target, seenReferences);
         }
       }
       alias = alias.flags & ts.SymbolFlags.Alias ? checker.getImmediateAliasedSymbol(alias) : undefined;
@@ -1517,10 +1527,6 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       const expression = decorator.expression;
       if (ts.isCallExpression(expression) && coreExport(expression.expression, node.getSourceFile(), checker) === 'NgModule') return expression;
     }
-  }
-  function unwrapAngularExpression(expression: ts.Expression): ts.Expression {
-    while (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression)) expression = expression.expression;
-    return expression;
   }
   function unwrapScopeReference(expression: ts.Node): ts.Expression | undefined {
     if (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression) || ts.isSatisfiesExpression(expression)
@@ -1596,7 +1602,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     if (module) {
       const meta = module.arguments[0];
       if (!meta) return;
-      const properties = objectMetadata(unwrapAngularExpression(meta), evaluator);
+      const properties = objectMetadata(meta, evaluator);
       const exports = properties?.get('exports');
       if (exports) angularScope(exports, scope, next, surfaces, true);
       else if (!properties) scope.incompleteModule = true;
@@ -1610,7 +1616,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     if (source.isDeclarationFile || inDependency(source.fileName)) continue;
     for (const node of classDeclarations(source)) {
       const meta = ngModuleDecorator(node)?.arguments[0];
-      const properties = meta && objectMetadata(unwrapAngularExpression(meta), evaluator);
+      const properties = meta && objectMetadata(meta, evaluator);
       const declarations = properties?.get('declarations');
       if (!declarations) continue;
       const scope = newScope();
