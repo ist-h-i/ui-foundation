@@ -52,7 +52,7 @@ async function verifySkillReferences(consumer, allowedDocs) {
     }
   }
   await visit(skill);
-  assert.deepEqual(generatedDocs.sort(), allowedDocs, 'isolated generated Skill documentation must match the tarball allowlist');
+  assert.deepEqual(generatedDocs.sort(), allowedDocs.filter(path => !path.startsWith('docs/npm-beta-release-notes.')), 'isolated Skill omits release history');
   assert.ok(checked > 0, 'the generated Skill must retain its operational documentation links');
   return checked;
 }
