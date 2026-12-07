@@ -100,14 +100,11 @@
     ".agents/skills/project-ui/references/docs/ui-message-arguments.json": {
       "sha256": "78643b7158331324331921d0594386675bf38223ae674666b0b0b9f6ed08cebd"
     },
-    ".agents/skills/project-ui/references/docs/ui-message-map.json": {
-      "sha256": "b8777201bc59638651899832ee5b01473d3d3d6f22e6ac7ff22483d90ea22a78"
-    },
     ".agents/skills/project-ui/references/docs/ui-message-migration.en.md": {
-      "sha256": "f245d4aefea79e70d37a40df5c3a58ae77f62a8f251dd9604bcfc54d3977e7a8"
+      "sha256": "6cec1185029512fbe8ae2627e0b7e69d795c03d1a6cb944e64b980915dcacc97"
     },
     ".agents/skills/project-ui/references/docs/ui-message-migration.ja.md": {
-      "sha256": "01d96109d72f5e06821d71e4041f1bb16abb74335fab4adba5e549a918d7d61b"
+      "sha256": "c76c4a520c100a272de1570c4c9e69160d7cfd42f578087a61f7e9c29688175b"
     },
     ".agents/skills/project-ui/references/examples/dialog-retry.ts": {
       "sha256": "8d09a8a1d92106bdb0ca8d31a25045828085a38f9e20113bbbe9313f7d021be9"
