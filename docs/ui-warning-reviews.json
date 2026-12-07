@@ -27,7 +27,7 @@
     "tests/static/write-sinks.test.ts": "8ec17aad28c151b6e22522fad1aabfc2a551ef7000a93df4e548af57c4bfd610",
     "tests/static/write-sinks-portable.test.ts": "6c05914858e1775974f35b17502d32b27dfb84f4c1beb4011637bfae03375105",
     "src/sync-lock.ts": "6145864d21dc441d7477284c46d69b944679382fe04e1fec10d65882a885b3f0",
-    "src/skill-docs.ts": "15ccdc9ba5ddc5126eb6e4c8b10cee4132a53475e72850008e6eed6aae378c7f",
+    "src/skill-docs.ts": "53eb743dcad10e719de1ebbe9f4763d3401e8c48bd64a53ce45fa2a86301f099",
     "scripts/build-package.ts": "a7e998e11f0902402c8a728ef283298d9f532d28c32932160d75525d6a4aaf39",
     "src/check/i18n.ts": "da8f7f189f719fb1933c8bc13ac71ba5afe791de60dc9b1851d981f8c0e6010a",
     "src/icon-catalog.ts": "3277ca01966a896f728023565aeeaf09e74a981ff2d38e06ec0d9156bcb38fd7",
