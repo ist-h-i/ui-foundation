@@ -228,7 +228,9 @@ async function verifyInstalledGeneration(app, installedRoot, metadata, currentCo
 async function probe(root, name, specification, label, expectedVersion, document, target) {
   const app = resolve(root, label, 'app');
   await mkdir(app, { recursive: true });
-  await writeFile(resolve(app, 'package.json'), '{"private":true,"type":"module"}\n');
+  const { devDependencies } = JSON.parse(await readFile(resolve(repository, 'package.json'), 'utf8'));
+  const compilers = Object.fromEntries(['typescript', '@angular/compiler'].map(name => [name, devDependencies[name]]));
+  await writeFile(resolve(app, 'package.json'), JSON.stringify({ private: true, type: 'module', devDependencies: compilers }));
   const userConfig = resolve(root, label, 'user.npmrc');
   const globalConfig = resolve(root, label, 'global.npmrc');
   await writeFile(userConfig, '');

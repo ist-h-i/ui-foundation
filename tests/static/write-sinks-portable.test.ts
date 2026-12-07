@@ -1,3 +1,4 @@
+import { compilerWorkspace } from './compiler-workspace.ts';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { access, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -9,9 +10,8 @@ import { parseConfig } from '../../src/config.ts';
 import { syncProject } from '../../src/sync.ts';
 
 test('copied CLI checks reexported HostBinding and compound writes without application dependencies', async t => {
-  const root = await mkdtemp(resolve(tmpdir(), 'ui-portable-writes-'));
+  const root = await compilerWorkspace(t);
   const producer = await mkdtemp(resolve(tmpdir(), 'ui-producer-writes-'));
-  t.after(() => rm(root, { recursive: true, force: true }));
   t.after(() => rm(producer, { recursive: true, force: true }));
   const config = parseConfig(await readFile(new URL('../../examples/ui.config.example.yaml', import.meta.url), 'utf8'));
   config.output = 'foundation';

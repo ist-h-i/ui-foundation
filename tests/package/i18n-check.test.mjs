@@ -1,3 +1,4 @@
+import { copyCheckerDependencies } from './checker-dependencies.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
@@ -34,6 +35,7 @@ test('packed CLI and generated checker agree on the synced translation guide exa
   });
   candidate = await prepareCandidate({ repository, root, execute });
   assert.equal(candidate.manifest.engines.node, '^22.22.3 || ^24.15.0 || ^26.0.0');
+  await copyCheckerDependencies(repository, root);
   const runtimes = [process.execPath, ...(process.env.UI_FOUNDATION_TEST_NODES?.split(delimiter) ?? [])];
   const app = resolve(root, 'consumer');
   await mkdir(resolve(app, 'src'), { recursive: true });

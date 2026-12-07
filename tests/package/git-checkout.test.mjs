@@ -1,3 +1,4 @@
+import { copyCheckerDependencies } from './checker-dependencies.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -30,6 +31,7 @@ const publishedSha256 = '46bd919994ce2a21e23829aed3cc9542344f23f27e28a04fb502b70
 async function rootFixture(t) {
   const root = await mkdtemp(resolve(tmpdir(), 'ui-foundation-packed-git-'));
   t.after(() => rm(root, { recursive: true, force: true }));
+  await copyCheckerDependencies(repository, root);
   return root;
 }
 

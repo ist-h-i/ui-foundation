@@ -1265,11 +1265,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   const defaultLib = ts.getDefaultLibFilePath(compilerOptions); let libraryRoot: string | undefined;
   const targetDependencies = path.join(root, 'node_modules');
   try { if (fsSync.statSync(targetDependencies).isDirectory()) { dependencyRoots.push(targetDependencies, fsSync.realpathSync(targetDependencies)); } } catch { /* No target dependencies. */ }
-  const targetLibraries = path.join(targetDependencies, 'typescript', 'lib');
-  if (fileAllowed(path.join(targetLibraries, path.basename(defaultLib)))) libraryRoot = targetLibraries;
-  if (!libraryRoot && fsSync.existsSync(defaultLib)) libraryRoot = path.dirname(defaultLib);
-  const packagedLibraries = path.join(path.dirname(ts.sys.getExecutingFilePath()), 'checker-lib');
-  if (!libraryRoot && fsSync.existsSync(path.join(packagedLibraries, path.basename(defaultLib)))) libraryRoot = packagedLibraries;
+  if (fsSync.existsSync(defaultLib)) libraryRoot = path.dirname(defaultLib);
   if (libraryRoot && within(root, libraryRoot) && !within(targetDependencies, libraryRoot) && symlinkInProject(libraryRoot)) { problem(libraryRoot, 'source-error', 'Packaged TypeScript library roots cannot traverse a source symlink.'); libraryRoot = undefined; }
   if (libraryRoot) {
     try { libraryRoots.push(libraryRoot, fsSync.realpathSync(libraryRoot)); } catch { /* Missing roots produce the library coverage diagnostic below. */ }

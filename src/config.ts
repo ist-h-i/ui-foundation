@@ -1,7 +1,7 @@
 import { isAlias, isMap, isScalar, isSeq, LineCounter, parseDocument } from 'yaml';
 import { CATEGORY_TYPES, CONTRAST_PAIRS, CORE_ROLES, OPTIONAL_ROLE_FALLBACKS, withOptionalRoleFallbacks, semanticVariable, tailwindVariable } from './roles.ts';
 import type { PrimitiveType } from './roles.ts';
-import { isExceptableRule } from './check/application.ts';
+import { isExceptableRule } from './check/rules.ts';
 import type { ChecksConfig } from './check/types.ts';
 
 export type { PrimitiveType } from './roles.ts';

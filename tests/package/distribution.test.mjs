@@ -1,3 +1,4 @@
+import { copyCheckerDependencies } from './checker-dependencies.mjs';
 import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, readdir, writeFile, rm, cp } from 'node:fs/promises';
@@ -28,7 +29,7 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   assert.ok(manifest.publishConfig.tag && manifest.publishConfig.tag !== 'latest', 'A separate candidate tag is required');
   assert.equal(manifest.bin['ui-foundation'], 'dist/cli.js');
   for (const name of ['README.md', 'README.ja.md', 'LICENSE', 'dist/cli.js', 'dist/check-ui.cjs', 'dist/CLI-NOTICE.txt', 'dist/CHECKER-NOTICE.txt', 'dist/CLI-DEPENDENCIES.json',
-    'dist/checker-lib/lib.es2022.d.ts', 'templates/angular/index.ts', 'templates/angular/stable-messages.ts', 'skills/ui-development/SKILL.md', 'skills/ui-development/references/examples/locale-adapter.ts', 'docs/commands.en.md', 'docs/components.en.md', 'docs/ui-library-consumer-guide.en.md',
+    'templates/angular/index.ts', 'templates/angular/stable-messages.ts', 'skills/ui-development/SKILL.md', 'skills/ui-development/references/examples/locale-adapter.ts', 'docs/commands.en.md', 'docs/components.en.md', 'docs/ui-library-consumer-guide.en.md',
     'examples/ui.config.example.yaml', 'examples/ui.config.example.en.yaml', 'assets/pdf-source/FONT-MAPPING.json', 'assets/third-party/THIRD-PARTY-NOTICES.txt',
     'assets/third-party/FOUNDATION-NOTICES.txt', 'docs/ui-library-api.json', 'docs/components.ja.md', 'docs/ui-library-consumer-guide.ja.md', 'docs/npm-beta-readiness.ja.md', 'docs/npm-beta-release-notes.ja.md', 'docs/commands.ja.md']) {
     assert.ok(paths.includes(name), `missing package resource: ${name}`);
@@ -38,7 +39,7 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   assert.ok(allowedDocs.every(path => /^docs\/[a-z0-9-]+(?:\.(?:ja|en))?\.(?:md|json)$/.test(path)), 'package documentation must use explicit filenames');
   assert.deepEqual(paths.filter(path => path.startsWith('docs/')).sort(), allowedDocs, 'the tarball documentation must exactly match the explicit allowlist');
   assert.ok(!paths.some(path => /(?:^docs\/adr\/|^docs\/verification\/|^docs\/(?:development|implementation-plan|npm-release-plan|ui-library-matrix)\.)/.test(path)), 'developer records and validation evidence must not be published');
-  for (const path of paths) assert.ok(allowedDocs.includes(path) || /^(?:package\.json|README(?:\.ja)?\.md|LICENSE|dist\/(?:cli\.js|check-ui\.cjs|CLI-NOTICE\.txt|CHECKER-NOTICE\.txt|CLI-DEPENDENCIES\.json|checker-lib\/[^/]+\.d\.ts)|templates\/angular\/.*|skills\/ui-development\/.*|examples\/ui\.config\.example(?:\.en)?\.yaml|assets\/(?:pdf-source|third-party)\/.*)$/.test(path), `unexpected packed file: ${path}`);
+  for (const path of paths) assert.ok(allowedDocs.includes(path) || /^(?:package\.json|README(?:\.ja)?\.md|LICENSE|dist\/(?:cli\.js|check-ui\.cjs|CLI-NOTICE\.txt|CHECKER-NOTICE\.txt|CLI-DEPENDENCIES\.json)|templates\/angular\/.*|skills\/ui-development\/.*|examples\/ui\.config\.example(?:\.en)?\.yaml|assets\/(?:pdf-source|third-party)\/.*)$/.test(path), `unexpected packed file: ${path}`);
   const consumer = resolve(root, 'consumer'); await mkdir(consumer);
   await writeFile(resolve(consumer, 'package.json'), '{"private":true,"type":"module"}');
   run('npm', ['install', '--offline', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund', '--package-lock=false', candidate.tarball], consumer);
@@ -53,10 +54,10 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   const ownLicense = await readFile(resolve(repository, 'LICENSE'));
   assert.deepEqual(await readFile(resolve(installed, 'LICENSE')), ownLicense);
   assert.ok(!installedMetadata.dependencies || Object.keys(installedMetadata.dependencies).length === 0);
-  const upstreamNotice = await readFile(resolve(repository, 'node_modules/typescript/ThirdPartyNoticeText.txt'), 'utf8');
   for (const name of ['CLI-NOTICE.txt', 'CHECKER-NOTICE.txt']) {
-    assert.ok((await readFile(resolve(installed, 'dist', name), 'utf8')).includes(upstreamNotice), `TypeScript third-party notice missing from ${name}`);
+    assert.doesNotMatch(await readFile(resolve(installed, 'dist', name), 'utf8'), /^(?:typescript|@angular\/compiler)@/m);
   }
+  assert.ok((await readFile(resolve(installed, 'dist/check-ui.cjs'))).length <= 1_380_000);
   const bin = resolve(consumer, 'node_modules/.bin/ui-foundation');
   const cli = (...args) => run(bin, args, consumer);
   assert.match(cli('--help'), /Usage: ui-foundation/);
@@ -129,6 +130,30 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   }
   await visitSkillDocs(skillDocs);
   assert.deepEqual(generatedDocs.sort(), allowedDocs, 'generated Skill docs must match the tarball allowlist');
+  // Generation works before installing compilers. Both check commands use the
+  // app's hoisted dependencies, even when the CLI is installed in a child.
+  await assert.rejects(readdir(resolve(consumer, '.ui/generated/checker-lib')), { code: 'ENOENT' });
+  const expectDependencyError = pattern => {
+    for (const args of [[bin, 'check'], ['.ui/generated/check-ui.cjs']]) {
+      const result = spawnSync(process.execPath, [...args, '--format', 'json'], {
+        cwd: consumer, encoding: 'utf8', timeout: 60_000,
+        env: { ...process.env, NODE_OPTIONS: '', NODE_PATH: resolve(repository, 'node_modules') },
+      });
+      assert.equal(result.status, 1, result.stderr);
+      const report = JSON.parse(result.stdout);
+      assert.equal(report.valid, false);
+      assert.match(report.error, pattern);
+    }
+  };
+  expectDependencyError(/typescript|@angular\/compiler/i);
+  await copyCheckerDependencies(repository, root);
+  // A nearer incompatible version must not silently fall back to the workspace.
+  const local = resolve(consumer, 'node_modules/typescript');
+  await mkdir(local);
+  await writeFile(resolve(local, 'package.json'), JSON.stringify({ name: 'typescript', version: '5.9.3', main: 'index.js' }));
+  await writeFile(resolve(local, 'index.js'), 'module.exports = { version: "5.9.3" };');
+  expectDependencyError(/5\.9\.3/);
+  await rm(local, { recursive: true });
   const valid = JSON.parse(cli('check', '--format', 'json'));
   assert.equal(valid.valid, true);
   assert.ok(!valid.source.diagnostics.some(item => /standard libraries are unavailable/.test(item.message)));
@@ -146,7 +171,7 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   for (const path of ['.ui/generated/UI-FOUNDATION-LICENSE.txt', '.agents/skills/project-ui/UI-FOUNDATION-LICENSE.txt']) {
     assert.deepEqual(await readFile(resolve(consumer, path)), ownLicense, path);
   }
-  assert.ok((await readFile(resolve(generated, 'CHECKER-NOTICE.txt'), 'utf8')).includes(upstreamNotice));
+  assert.equal(await readFile(resolve(generated, 'CHECKER-NOTICE.txt'), 'utf8'), await readFile(resolve(installed, 'dist/CHECKER-NOTICE.txt'), 'utf8'));
   const sourceConsumer = resolve(root, 'source-consumer'); await mkdir(sourceConsumer);
   await cp(resolve(consumer, 'ui.config.yaml'), resolve(sourceConsumer, 'ui.config.yaml'));
   run(process.execPath, ['--import', resolve(repository, 'node_modules/tsx/dist/loader.mjs'), resolve(repository, 'src/cli.ts'), 'sync'], sourceConsumer);
@@ -164,7 +189,7 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   assert.throws(() => cli('check'));
   assert.throws(() => cli('sync'));
   await writeFile(resolve(generated, 'tokens.css'), tokens);
-  // Copy only generated output to an app with no package or node_modules.
+  // Copy only generated output to a sibling that shares compilers but has no UI Foundation installation.
   const standalone = resolve(root, 'standalone'); await mkdir(standalone);
   await cp(generated, resolve(standalone, '.ui/generated'), { recursive: true });
   await cp(resolve(consumer, 'ui.config.yaml'), resolve(standalone, 'ui.config.yaml'));

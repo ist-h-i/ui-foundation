@@ -4,7 +4,7 @@ import { isProjectChild } from '../project-path.ts';
 import { parseConfig, resolveConfig } from '../config.ts';
 import { stableJSON, configurationHash } from './canonical.ts';
 import { createSourcePolicy } from './policy.ts';
-import { checkSources } from './scanner.ts';
+import { checkSources } from './runtime.ts';
 import { formatSourceReport } from './report.ts';
 import type { SourceCheckMode, SourcePolicy } from './types.ts';
 
@@ -53,7 +53,8 @@ async function main(args: string[]): Promise<void> {
   if (!report.valid) process.exitCode = 1;
 }
 
-void main(process.argv.slice(2)).catch((error: unknown) => {
+export { checkSources };
+if (require.main === module) void main(process.argv.slice(2)).catch((error: unknown) => {
   const message = error instanceof Error ? error.message : String(error);
   if (process.argv.some((arg, index, args) => arg === '--format' && args[index + 1] === 'json')) console.log(JSON.stringify({ valid: false, status: 'failed', error: message }));
   else console.error(message);

@@ -1,3 +1,4 @@
+import { compilerWorkspace } from './compiler-workspace.ts';
 import assert from 'node:assert/strict';
 import { readFile, mkdir, mkdtemp, cp, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
@@ -369,12 +370,10 @@ test('splitter flex coefficients remain finite within the structural interval', 
 });
 
 test('copied CLI suppresses only its exact reviewed warning and still rejects literal violations and stale exceptions', async t => {
-  const consumer = await mkdtemp(resolve(tmpdir(), 'ui-reasoned-exception-'));
-  t.after(() => rm(consumer, { recursive: true, force: true }));
+  const consumer = await compilerWorkspace(t);
   await mkdir(resolve(consumer, 'app'));
   await mkdir(resolve(consumer, 'foundation'));
   await cp(resolve(root, '.ui/generated/check-ui.cjs'), resolve(consumer, 'foundation/check-ui.cjs'));
-  await cp(resolve(root, '.ui/generated/checker-lib'), resolve(consumer, 'foundation/checker-lib'), { recursive: true });
   const input = parseConfig(example); input.output = 'foundation';
   input.checks = { source_roots: ['app'], approved_components: [], exceptions: [] };
   const save = async () => {

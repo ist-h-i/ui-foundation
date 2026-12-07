@@ -9,12 +9,12 @@ UI Foundation generates Angular components, design tokens, a Tailwind theme, a p
 From the app root, install the exact package version and initialize the configuration. Commit `package.json` and `package-lock.json` together so teammates and CI can install the same version with `npm ci`.
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.4.4
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.5.0
 ./node_modules/.bin/ui-foundation --help
 ./node_modules/.bin/ui-foundation init
 ```
 
-The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.4.4` is Node.js 26.14.0, Angular and CDK 22.3.2, and TypeScript 6.0.3. Install the required dependencies before compiling the generated Angular code. [Application dependencies](#application-dependencies) · [Compatibility and recovery](npm-beta-readiness.en.md)
+The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.5.0` is Node.js 26.14.0, Angular and CDK 22.3.2, and TypeScript 6.0.3. Install the required dependencies before compiling the generated Angular code. [Application dependencies](#application-dependencies) · [Compatibility and recovery](npm-beta-readiness.en.md)
 
 `init` creates `ui.config.yaml` and refuses to overwrite an existing configuration. Edit the YAML before generating. English is the default configuration language. Use `init --language ja` for Japanese. `init` stores `default_language: en` (or `ja` with `--language ja`), selecting both starter prose and the generated built-in language/Intl defaults. New English apps need no locale provider for English built-in text. Existing YAML remains unchanged by sync; if it omits this setting, generated defaults stay Japanese. Use the bundled examples as schema references. [English example](../examples/ui.config.example.en.yaml) · [日本語の例](../examples/ui.config.example.yaml)
 
@@ -234,7 +234,7 @@ At the application root, combining plain `selected(...)` with an empty `provideL
 
 ## Application dependencies
 
-The npm package installs the CLI. Install the dependencies for the generated code in the consuming app and record the exact versions in its lockfile. The `0.4.4` verification setup uses Angular and CDK `22.3.2`, RxJS `7.8.2`, `@lucide/angular@1.52.0`, TypeScript `6.0.3`, and, when Tailwind is used, `tailwindcss@4.3.0`. Use your Angular compiler and builder to compile the app.
+The npm package installs the CLI. Install the dependencies for the generated code in the consuming app and record the exact versions in its lockfile. The `0.5.0` verification setup uses Angular and CDK `22.3.2`, RxJS `7.8.2`, `@lucide/angular@1.52.0`, TypeScript `6.0.3`, and, when Tailwind is used, `tailwindcss@4.3.0`. Use your Angular compiler and builder to compile the app.
 
 ### Specialist dependencies by entry point
 
@@ -343,7 +343,9 @@ The CLI's `check` validates settings, compares generated files, and scans applic
 node .ui/generated/check-ui.cjs --config ui.config.yaml --format json
 ```
 
-The generated checker runs with Node and checks the generated policy against the configuration and selected app sources. Keep it with its sibling `checker-lib/`, `policy.json`, and `CHECKER-NOTICE.txt` files. Use the full CLI for generated-file consistency and ownership checks. Keep the checker out of the browser bundle.
+The generated checker runs with Node and checks the generated policy against the configuration and selected app sources. Keep it with its sibling `policy.json` and `CHECKER-NOTICE.txt` files. Use the full CLI for generated-file consistency and ownership checks. Keep the checker out of the browser bundle.
+
+When source checks are enabled, the CLI and generated checker load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Install the app’s development dependencies in CI before checking sources.
 
 In an npm script, use `"ui:check": "ui-foundation check --config ui.config.yaml --require-source-checks"`. For CI that requires source coverage, run `ui-foundation check --require-source-checks` for generated consistency and source checks, or `node .ui/generated/check-ui.cjs --require-source-checks` for the standalone source check. If `angular.json` lists a project outside `checks.source_roots`, review the reported source root and add coverage or document the deliberate exclusion. To adopt checks in stages, pass a reviewed full JSON report with `--baseline ui-check-baseline.json`. See the linked check contract for output fields and scoped exceptions.
 

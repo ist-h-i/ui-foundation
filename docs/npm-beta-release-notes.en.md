@@ -2,7 +2,13 @@
 
 [Japanese](npm-beta-release-notes.ja.md)
 
-Consumer changes through `@hiroshi.inoue/ui-foundation@0.4.4`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+Consumer changes through `@hiroshi.inoue/ui-foundation@0.5.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+
+## 0.5.0
+
+- When source checks are configured, the CLI and generated checker require local or workspace `@angular/compiler` and `typescript` packages. Pair Angular 21 with TypeScript 5.9.x or Angular 22 with 6.0.x. Install development dependencies before checking in CI. Initialization and generation do not require these packages.
+- `sync` removes unchanged legacy `checker-lib/` files. Save the configuration, lockfile, output and Skill before upgrading. To roll back, restore those files together with 0.4.4.
+- Feature-specific Angular entry points and separate ESM engines isolate QR, barcode and formula dependencies.
 
 ## 0.4.4
 

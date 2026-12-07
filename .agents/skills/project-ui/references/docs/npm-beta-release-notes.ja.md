@@ -2,7 +2,13 @@
 
 [English](npm-beta-release-notes.en.md)
 
-`@hiroshi.inoue/ui-foundation@0.4.4` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+`@hiroshi.inoue/ui-foundation@0.5.0` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+
+## 0.5.0
+
+- ソース検査を有効にした場合、CLI と生成された検査ツールはプロジェクトまたは上位ワークスペースの `@angular/compiler` と `typescript` を使います。Angular 21 系には TypeScript 5.9 系、22 系には 6.0 系が必要です。CI では検査前に開発用依存をインストールしてください。初期設定と生成だけなら不要です。
+- `sync` で旧版の未編集の `checker-lib/` を削除します。更新前に設定、ロックファイル、生成物と Skill を保存し、復旧時は 0.4.4 と保存したファイルを一緒に戻してください。
+- Angular の用途別の公開入口を追加し、QR コード、バーコード、数式処理のエンジンを個別の ESM に分けました。
 
 ## 0.4.4
 
