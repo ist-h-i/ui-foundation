@@ -1600,6 +1600,8 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     const module = moduleScopes.get(owner);
     const scope = module ?? newScope();
     if (imports && !module) angularScope(imports, scope);
+    const self = byClass.get(owner);
+    if (!module && self?.kind === 'component') scope.declarations.set(self, []);
     const standalone = properties?.get('standalone');
     if (!module && standalone && evaluator.evaluate(standalone).values.includes(false)) scope.incompleteModule = true;
     componentScopes.set(owner, scope);
@@ -1609,7 +1611,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   const declaredSelectors = new Map<ts.ClassDeclaration, CssSelector[]>();
   const dom = new DomElementSchemaRegistry();
   for (const declaration of declarationList) { try { const selectors=CssSelector.parse(declaration.selector); matcher.addSelectables(selectors, declaration); if(declaration.node)declaredSelectors.set(declaration.node,selectors); } catch { if (all.has(declaration.file)) problem(declaration.file, 'parse-error', `Invalid Angular selector ${declaration.selector}.`); } }
-  function templateDeclarations(node: any, scope: AngularScope | undefined, owner?: ts.ClassDeclaration, detached = false): Set<Declaration> {
+  function templateDeclarations(node: any, scope: AngularScope | undefined, detached = false): Set<Declaration> {
     const selector = new CssSelector();
     selector.setElement(node.name ?? 'ng-template');
     const rendered = node.name || node.tagName === 'ng-template';
@@ -1622,7 +1624,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     for (const input of node.templateAttrs ?? []) selector.addAttribute(input.name, '');
     const matches = new Set<Declaration>();
     matcher.match(selector, (_selector, declaration) => {
-      if (scope?.declarations.has(declaration) || !declaration.node || declaration.node === owner || detached && (
+      if (scope?.declarations.has(declaration) || !declaration.node || detached && (
         declaration.inspection === 'inside' || declaration.ownership !== 'application'
       )) matches.add(declaration);
     });
@@ -1814,7 +1816,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           if (attribute.name === 'style') checkCSS(attribute.value, at(attribute), bindingContext);
           if (['fill', 'stroke', 'stroke-width', 'opacity', 'font-size', 'font-family', 'font-weight'].includes(attribute.name) || ['width', 'height'].includes(attribute.name) && dom.hasElement(elementName, [])) checkStyle(attribute.name, attribute.value, at(attribute), bindingContext);
         }
-        const matching = host ? new Set<Declaration>() : templateDeclarations(node, scope, owner, !owner);
+        const matching = host ? new Set<Declaration>() : templateDeclarations(node, scope, !owner);
         if (!host) {
           for (const declaration of matching) {
             checked++;
@@ -2765,7 +2767,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       };
       const imports = properties.get('imports'); if (imports) inspectImports(imports);
       const scope = componentScope(node, properties);
-      if (scope.incompleteModule) {
+      if (m.kind === 'component' && scope.incompleteModule) {
         emit(diagnostic(loc(file, text, (imports ?? properties.get('standalone') ?? m.expression).getStart()),
           'source-error', 'error', 'Angular NgModule scope is incomplete, so directive coverage cannot be established.',
           'Include the declaring module in checks.source_roots and use statically resolvable NgModule imports and exports.'));

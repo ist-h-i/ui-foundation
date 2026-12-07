@@ -1404,3 +1404,15 @@ test('Issue #86 reports an unresolved local NgModule scope branch with a native 
   await writeFile(resolve(root, 'app/screen.ts'), screen.replace('LegacyModule.opaque()', 'LegacyModule.forRoot()'));
   assert.deepEqual((await scan()).diagnostics.map(item => item.rule), ['unchecked-local-component']);
 });
+
+test('Issue #86 inspects definite CSS values written onto a recursive standalone component', async t => {
+  const { scan } = await fixture(t, {
+    'app/screen.ts': `import {Component} from '@angular/core';
+@Component({
+  selector:'app-screen', template:'<app-screen style="--local-ink:red" />',
+  styles:[':host{color:var(--local-ink,var(--ui-color-text))}'],
+}) export class Screen {}`,
+  });
+  const report = await scan();
+  assert.ok(errors(report).some(item => item.rule === 'literal-token' && item.source.includes('--local-ink=red')), JSON.stringify(report));
+});
