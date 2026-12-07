@@ -93,7 +93,7 @@ Diagnostics include location, rule, severity, message, suggestion and source. Ar
 
 ## Standalone generated checker
 
-Keep the full generated directory, including `checker-lib/`, policy and notices. Node can execute its source checker without the package checkout or extra checker dependencies:
+When source checks are enabled, the CLI and generated checker load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Install the app’s development dependencies in CI before checking sources. Keep the entire generated directory, including the policy and notices.
 
 ```sh
 node .ui/generated/check-ui.cjs --config ui.config.yaml --format json

@@ -8,10 +8,10 @@ Define colors, typography, spacing, dimensions and shapes once. Generate Angular
 
 ## Get started
 
-From the root of your Angular app, install `0.4.4`, initialize the configuration, and generate the files. [Installation guide](docs/ui-library-consumer-guide.en.md#install-and-generate)
+From the root of your Angular app, install `0.5.0`, initialize the configuration, and generate the files. [Installation guide](docs/ui-library-consumer-guide.en.md#install-and-generate)
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.4.4
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.5.0
 ./node_modules/.bin/ui-foundation init
 ./node_modules/.bin/ui-foundation sync --dry-run
 ./node_modules/.bin/ui-foundation sync
@@ -21,7 +21,9 @@ npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.4.4
 
 Follow the [English installation and integration guide](docs/ui-library-consumer-guide.en.md) for Angular dependencies, styles, workers, assets, updates and recovery. [日本語の導入ガイド](docs/ui-library-consumer-guide.ja.md)
 
-The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.4.4` is Node.js 26.14.0, Angular/CDK 22.3.2, and TypeScript 6.0.3 on macOS arm64. The package distributes a CLI and source templates. Your app compiles the generated Angular code and installs its dependencies.
+The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.5.0` is Node.js 26.14.0, Angular/CDK 22.3.2, and TypeScript 6.0.3 on macOS arm64. The package distributes a CLI and source templates. Your app compiles the generated Angular code and installs its dependencies.
+
+When source checks are enabled, the CLI and generated checker load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Install the app’s development dependencies in CI before checking sources.
 
 ## Build with components
 

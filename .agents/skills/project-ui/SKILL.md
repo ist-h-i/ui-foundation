@@ -66,6 +66,8 @@ When changing save, retry, or dialog focus, adapt the [optional registration ret
 
 Run the installed CLI's `check`, app type checks and build, and focused browser tests of the changed tasks. Where configured, the source checker scans the selected Angular, CSS, and SCSS files. Record warnings and skipped checks with the scope they leave open. Fix generation mismatches by updating the source configuration and rerunning sync.
 
+When source checks are enabled, the CLI and generated checker load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Install the app’s development dependencies in CI before checking sources.
+
 Read `NOT_CONFIGURED` as an unperformed source check. Review uncovered Angular projects and expand the configured roots when those projects belong in scope. Correct definite violations, and review warnings individually before changing the app. When a reviewed baseline is enabled, fix new violations and track existing findings. Keep baseline changes explicit, and record a reason and review trigger for each intentional exception. [Check results and scoped exceptions](references/docs/static-checks.en.md)
 
 For each relevant profile and language, inspect the layout at narrow widths and enlarged text. Verify keyboard focus, reduced motion, visible and accessible labels, and what happens when the user changes settings during editing or a request. Check success, pending, failure, missing data, and recovery with the app's actual inputs. Distinguish build and static-check results, observed interactions, automated accessibility results, and visual or user review.

@@ -71,7 +71,7 @@ QRコード、バーコード、表計算の数式処理に使う ESM ファイ�
 
 | 出力先 | 内容 |
 | --- | --- |
-| `<output>/` | `tokens.css`、`tailwind.css`、`profiles.ts`、`resolved.json`、`angular/`、`policy.json`、`check-ui.cjs`、`checker-lib/`、通知・ライセンス、`manifest.json` |
+| `<output>/` | `tokens.css`、`tailwind.css`、`profiles.ts`、`resolved.json`、`angular/`、`policy.json`、`check-ui.cjs`、通知・ライセンス、`manifest.json` |
 | `.agents/skills/project-ui/` | UI開発Skill、`project-context.md`、利用者文書の`references/docs/`、ライセンス、`ownership.json` |
 
 **副作用**として、同期対象に`create`・`update`・`delete`を適用します。前回manifestが所有する不要なファイルは削除対象になります。生成先とSkillに業務コードや独自ファイルを置かないでください。手編集、未所有ファイル、所有情報の破損や不一致を検出すると書込み前に停止します。同じ内容のファイルでも、未所有なら自動採用しません。強制上書きのオプションはありません。
@@ -144,7 +144,7 @@ lockは予定パスと前後hashを持ち、ファイルのバックアップは
 
 ## 生成済み`check-ui.cjs`を実行する
 
-生成ディレクトリ全体を保持すれば、アプリのNode.jsでソース検査を実行できます。パッケージ本体のcheckoutや検査専用の追加npm依存は不要です。`checker-lib/`、`policy.json`、通知等を含めて管理し、検査器をブラウザーバンドルに含めないでください。
+ソース検査を有効にすると、CLI と生成した検査ツールはアプリまたは上位ワークスペースの `@angular/compiler` 22 系と `typescript` 6.0 系（または 21 系と 5.9 系）を読み込みます。CI でも検査前にアプリの開発用依存関係をインストールしてください。 `policy.json` と通知を含む生成ディレクトリ全体を管理し、検査ツールはブラウザーバンドルから除外してください。
 
 ```sh
 node .ui/generated/check-ui.cjs --config ui.config.yaml

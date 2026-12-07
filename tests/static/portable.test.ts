@@ -1,6 +1,7 @@
+import { compilerWorkspace } from './compiler-workspace.ts';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { access, cp, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, cp, mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -14,9 +15,8 @@ const repository = fileURLToPath(new URL('../../', import.meta.url));
 const example = await readFile(resolve(repository, 'examples/ui.config.example.yaml'), 'utf8');
 
 async function consumer(t: TestContext, source: string) {
-  const root = await mkdtemp(resolve(tmpdir(), 'ui-static-portable-'));
+  const root = await compilerWorkspace(t);
   const producer = await mkdtemp(resolve(tmpdir(), 'ui-static-producer-'));
-  t.after(() => rm(root, { recursive: true, force: true }));
   t.after(() => rm(producer, { recursive: true, force: true }));
   const config = parseConfig(example);
   config.output = 'foundation';
@@ -30,6 +30,43 @@ async function consumer(t: TestContext, source: string) {
   const run = (...args: string[]) => spawnSync(process.execPath, ['foundation/check-ui.cjs', '--config', 'ui.config.yaml', '--format', 'json', ...args], { cwd: root, encoding: 'utf8', timeout: 60_000, env: { ...process.env, NODE_PATH: '' } });
   return { root, config, run };
 }
+
+test('copied checker rejects missing, incompatible and broken compilers instead of falling back', async t => {
+  const { root, run } = await consumer(t, 'export {};');
+  await assert.rejects(access(resolve(root, 'foundation/checker-lib')));
+  const checkFailure = (expected: RegExp) => {
+    const result = run();
+    assert.equal(result.status, 1, result.stderr + result.stdout);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.valid, false);
+    assert.equal(report.status, 'failed');
+    assert.match(report.error, expected);
+  };
+  for (const [name, version] of [['typescript', '5.9.3'], ['@angular/compiler', '21.1.4'], ['@angular/compiler', '20.0.0']] as const) {
+    const local = resolve(root, 'node_modules', name);
+    await mkdir(local, { recursive: true });
+    await writeFile(resolve(local, 'package.json'), JSON.stringify({ name, version, main: 'index.js' }));
+    await writeFile(resolve(local, 'index.js'), `exports.version = '${version}'; exports.VERSION = {full: '${version}'};`);
+    checkFailure(new RegExp(version.replaceAll('.', '[.]')));
+    const installed = JSON.parse(await readFile(resolve(repository, 'node_modules', name, 'package.json'), 'utf8'));
+    await writeFile(resolve(local, 'package.json'), JSON.stringify({ name, version: installed.version, main: 'index.js' }));
+    await writeFile(resolve(local, 'index.js'), "throw new Error('broken fixture');");
+    checkFailure(new RegExp(name, 'i'));
+    await rm(resolve(local, 'index.js'));
+    await writeFile(resolve(local, 'package.json'), JSON.stringify({ name, version: installed.version }));
+    checkFailure(/outside selected package|Cannot find module/);
+    await rm(local, { recursive: true });
+    await symlink(resolve(root, 'missing-compiler'), local, 'junction');
+    checkFailure(new RegExp(name, 'i'));
+    await rm(local);
+  }
+  const angular = resolve(root, '../node_modules/@angular/compiler');
+  await rename(angular, angular + '.missing');
+  checkFailure(/@angular\/compiler/i);
+  await rename(angular + '.missing', angular);
+  await rm(resolve(root, '../node_modules/typescript'));
+  checkFailure(/typescript/i);
+});
 
 test('distributed checker distinguishes inspected and external local declarations on native paths', async t => {
   const { root, run } = await consumer(t, '');
@@ -88,6 +125,7 @@ test('bundled checker is deterministic', async () => {
   const first = await renderCheckerBundle();
   assert.equal(await renderCheckerBundle(), first);
   assert.ok(first.length > 1000);
+  assert.ok(Buffer.byteLength(first) <= 1_380_000);
 });
 
 test('copied CLI resolves finite computed/shorthand/local aliases and keeps mutable values unconfirmed', async t => {
@@ -141,7 +179,7 @@ test('copied CLI preserves runtime barriers and inspects hidden alias overrides'
   }
 });
 
-test('copied consumer runs without checkout dependencies and accepts semantic usage', async t => {
+test('copied consumer runs with hoisted compilers and accepts semantic usage', async t => {
   const { root, run } = await consumer(t, `import {Component} from '@angular/core';
 @Component({selector:'app-test',template:'<ui-card><p style="color: var(--ui-color-text)">Content</p></ui-card>'}) export class App {}`);
   await assert.rejects(access(resolve(root, 'node_modules')));
@@ -225,7 +263,7 @@ test('minified copied CLI resolves Angular binding ASTs and checks DOM cssText a
   const report = JSON.parse(dom.stdout); assert.ok(report.diagnostics.some((item: { source: string }) => item.source === 'color:red')); assert.ok(report.diagnostics.some((item: { source: string }) => item.source.includes('padding:12px')));
 });
 
-test('portable checker resolves DOM standard-library types without installed TypeScript or Angular dependencies', async t => {
+test('portable checker resolves DOM standard-library types from hoisted TypeScript', async t => {
   const { root, run } = await consumer(t, `declare const el: HTMLElement; el.style.padding = '12px';`);
   const denied = run();
   assert.equal(denied.status, 1, denied.stderr + denied.stdout);
@@ -299,7 +337,7 @@ test('copied CLI preserves unknown modifiers and distinguishes function argument
   const allowed=run();assert.equal(allowed.status,0,allowed.stdout+allowed.stderr);assert.deepEqual(JSON.parse(allowed.stdout).diagnostics,[]);
 });
 
-test('copied CLI inspects named container thresholds without consumer dependencies', async t => {
+test('copied CLI inspects named container thresholds with hoisted compilers', async t => {
   const app = (classes: string) => `import {Component} from '@angular/core';@Component({selector:'app-test',template:${JSON.stringify(`<p class="${classes}"></p>`)}})class App{}`;
   const { root, run } = await consumer(t, app('@min-[40rem]/sidebar:p-[var(--ui-space-page)]'));
   await assert.rejects(access(resolve(root, 'node_modules')));

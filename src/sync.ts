@@ -9,7 +9,7 @@ import { parseConfig, resolveConfig, type ResolvedConfig } from './config.ts';
 import { lucideInteropEntry } from './icon-catalog.ts';
 import { renderTailwind, renderTokens } from './tokens.ts';
 import { stableJSON } from './check/canonical.ts';
-import { renderCheckerBundle, renderCheckerNotice, renderCheckerLibraries } from './check/bundle.ts';
+import { renderCheckerBundle, renderCheckerNotice } from './check/bundle.ts';
 import { createSourcePolicy } from './check/policy.ts';
 import { checkSources } from './check/scanner.ts';
 import { acquireSyncLock, syncLockName } from './sync-lock.ts';
@@ -35,11 +35,18 @@ function noticeLineEndingsChanged(path: string, actual: string, expected: string
   let manifest: Manifest;
   try { manifest = JSON.parse(manifestText) as Manifest; }
   catch { return false; }
-  const separators = expected.match(/\r?\n/g) ?? [];
-  let index = 0;
-  const restored = actual.replace(/\r?\n/g, separator => separators[index++] ?? separator);
-  return index === separators.length && restored !== actual
-    && digest(restored) === manifest?.files?.[path]?.sha256;
+  const previousHash = manifest?.files?.[path]?.sha256;
+  if (!previousHash || digest(actual) === previousHash) return false;
+  // npm 0.2.0 included compiler notices. Keep only its line-ending runs
+  // for diagnosis, never use reconstructed text for writes or ownership.
+  const legacy = ['\n'.repeat(285), '\r\n'.repeat(55), '\n', '\r\n'.repeat(193), '\n'.repeat(52)].join('');
+  for (const pattern of [expected, legacy]) {
+    const separators = pattern.match(/\r?\n/g) ?? [];
+    let index = 0;
+    const restored = actual.replace(/\r?\n/g, separator => separators[index++] ?? separator);
+    if (index === separators.length && digest(restored) === previousHash) return true;
+  }
+  return false;
 }
 
 export class SyncConflictError extends Error {
@@ -97,7 +104,7 @@ async function rejectSymlinks(root: string, path: string): Promise<void> {
   }
 }
 
-async function sourceFiles(directory: string): Promise<Map<string, string>> {
+export async function sourceFiles(directory: string): Promise<Map<string, string>> {
   const files = new Map<string, string>();
   async function visit(path: string): Promise<void> {
     for (const entry of (await readdir(path, { withFileTypes: true })).sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
@@ -143,7 +150,6 @@ export async function generatedFiles(config: ResolvedConfig): Promise<Map<string
   files.set(`${config.output}/angular/locale-defaults.ts`, '/** Generated from default_language; omitted settings retain Japanese for existing apps. */\nexport const uiDefaultLanguage: \'en\' | \'ja\' = ' + JSON.stringify(config.default_language ?? 'ja') + ';\n');
   files.set(`${config.output}/check-ui.cjs`, await renderCheckerBundle());
   files.set(`${config.output}/CHECKER-NOTICE.txt`, await renderCheckerNotice());
-  for (const [name, text] of await renderCheckerLibraries()) files.set(`${config.output}/checker-lib/${name}`, text);
   files.set(`${config.output}/policy.json`, stableJSON({ schema_version: 1, default_profile: config.default_profile,
     profiles: config.profiles, styling: 'semantic-tokens', checks: ['configuration', 'defined-color-pairs', 'generated-consistency', ...(config.checks ? ['application-source-deviations'] : [])],
     source_policy: createSourcePolicy(config, files),

@@ -1,7 +1,7 @@
 import type { ResolvedConfig } from '../config.ts';
 import { semanticVariable } from '../roles.ts';
 import { configurationHash } from './canonical.ts';
-import { angularDeclarations } from './scanner.ts';
+import { angularDeclarations } from './declarations.ts';
 import type { SourcePolicy } from './types.ts';
 
 export function createSourcePolicy(config: ResolvedConfig, files: Map<string, string> = new Map()): SourcePolicy {

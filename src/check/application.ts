@@ -19,16 +19,8 @@ export function publicAngularEntries(config: Pick<FoundationConfig, 'icons'>): s
   ];
 }
 
-// Share the rule list between the YAML parser, scanner and baseline comparison.
-export const exceptableRules = [
-  'literal-token', 'primitive-reference', 'unknown-token', 'token-category',
-  'unapproved-component', 'unresolved', 'generated-internal-import',
-  'i18n-raw-text', 'i18n-message-reference', 'i18n-message-arguments', 'i18n-fragment', 'i18n-unconfirmed', 'i18n-legacy-key',
-] as const;
-
-export function isExceptableRule(rule: string): boolean {
-  return exceptableRules.some(candidate => candidate === rule);
-}
+import { isExceptableRule } from './rules.ts';
+export { isExceptableRule, exceptableRules } from './rules.ts';
 
 export function withBaselineContext(diagnostic: SourceDiagnostic, ...context: string[]): SourceDiagnostic {
   if (diagnostic.severity !== 'error' || !isExceptableRule(diagnostic.rule)) return diagnostic;

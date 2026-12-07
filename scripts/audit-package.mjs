@@ -239,7 +239,8 @@ export async function auditPackage({ root, packageRoot, delivery, tarball, skipN
   // the packed bytes and captures the actual esbuild dependency inputs without
   // running the Angular/fixture build or changing any generated file.
   const { build } = await import('esbuild');
-  const checkerBuild = await build({ absWorkingDir: root, entryPoints: ['src/check/entry.ts'], bundle: true, platform: 'node', target: 'node22', format: 'cjs', minify: true, write: false, metafile: true, legalComments: 'none', logLevel: 'silent' });
+  const { compilerPlugin } = await import('./compiler-plugin.mjs');
+  const checkerBuild = await build({ plugins: [compilerPlugin], absWorkingDir: root, entryPoints: ['src/check/entry.ts'], bundle: true, platform: 'node', target: 'node22', format: 'cjs', minify: true, write: false, metafile: true, legalComments: 'none', logLevel: 'silent' });
   if (checkerBuild.warnings.length) throw new Error('Checker bundle emitted warnings');
   const checkerNames = [...new Set(Object.keys(checkerBuild.metafile.inputs).filter(path => path.startsWith('node_modules/')).map(path => path.startsWith('node_modules/@') ? path.split('/').slice(1, 3).join('/') : path.split('/')[1]))].sort();
   const checkerDependencies = await Promise.all(checkerNames.map(async name => ({ name, version: (await json(join(root, 'node_modules', name, 'package.json'))).version })));

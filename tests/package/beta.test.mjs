@@ -1,3 +1,4 @@
+import { copyCheckerDependencies } from './checker-dependencies.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { chmod, cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
@@ -119,6 +120,7 @@ test('release tarball is isolated from checkout, upgrades safely, and builds/ope
   assert.ok(!allowedDocs.some(path => /(?:adr|verification|development|implementation-plan|release-plan|matrix)/.test(path)), 'developer documentation must not be distributed');
   await writeFile(resolve(consumer, 'package.json'), '{"private":true,"type":"module"}');
   const install = tarball => isolated('npm', ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', '--no-save', tarball]);
+  await copyCheckerDependencies(repository, root);
   await install(candidate);
   const installed = resolve(consumer, 'node_modules', manifest.name);
   assert.equal((await lstat(installed)).isSymbolicLink(), false);
@@ -259,6 +261,7 @@ test('release tarball is isolated from checkout, upgrades safely, and builds/ope
   assertSnapshot(await snapshot(consumer), candidateState, 'the actual candidate must recover its own versioned manifest and output');
   t.diagnostic(`private synthetic ${versionA} → ${versionB} → ${versionA}: edited/unowned protection, ordinary I/O rollback and recovery passed`);
 
+  await rm(resolve(root, 'node_modules'), { recursive: true });
   // Resolve the consumer runtime from the root lock, then install the tarball
   // into that independent tree. No dependency is linked to the source checkout.
   const lock = JSON.parse(await readFile(resolve(repository, 'package-lock.json'), 'utf8'));
