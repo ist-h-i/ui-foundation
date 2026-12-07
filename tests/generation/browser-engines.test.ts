@@ -1,3 +1,4 @@
+import { readdir } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { build } from 'esbuild';
@@ -17,4 +18,19 @@ test('generated canvas and worker graphs use separate self-contained ESM engines
     assert.equal(entries.includes(path), name !== 'fast-formula-parser');
   }
   for (const [path, input] of Object.entries(metafile.inputs)) assert.notEqual(input.format, 'cjs', path);
+});
+
+test('all generated Angular entry points and their browser dependencies stay free of CommonJS inputs', async () => {
+  const root = '.ui/generated/angular';
+  const entryPoints = (await readdir(root, { recursive: true }))
+    .filter(path => path.endsWith('.ts') && !path.endsWith('.d.ts'))
+    .map(path => `${root}/${path}`);
+  assert.ok(entryPoints.includes(`${root}/index.ts`));
+  const { metafile, warnings } = await build({
+    entryPoints, platform: 'browser', target: 'es2022', format: 'esm',
+    splitting: true, bundle: true, metafile: true, outdir: 'out', write: false,
+  });
+  assert.deepEqual(warnings, []);
+  assert.deepEqual(Object.entries(metafile.inputs)
+    .filter(([, input]) => input.format === 'cjs').map(([path]) => path), []);
 });
