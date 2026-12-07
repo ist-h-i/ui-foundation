@@ -1,4 +1,4 @@
-import { readdir } from 'node:fs/promises';
+import { readdir, readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { build } from 'esbuild';
@@ -33,4 +33,9 @@ test('all generated Angular entry points and their browser dependencies stay fre
   assert.deepEqual(warnings, []);
   assert.deepEqual(Object.entries(metafile.inputs)
     .filter(([, input]) => input.format === 'cjs').map(([path]) => path), []);
+});
+
+test('the distributed formula engine identifies the Chevrotain modification', async () => {
+  const source = await readFile('.ui/generated/angular/engines/fast-formula-parser.mjs', 'utf8');
+  assert.match(source, /^\/\*! UI Foundation modified Chevrotain .*removing the unreachable eval/);
 });

@@ -24,5 +24,11 @@ export async function browserEngines(): Promise<Record<string, string>> {
     } }],
     outExtension: { '.js': '.mjs' },
   });
-  return Object.fromEntries(result.outputFiles.map(file => [`engines/${basename(file.path)}`, file.text]));
+  return Object.fromEntries(result.outputFiles.map(file => {
+    const name = basename(file.path);
+    const notice = name === 'fast-formula-parser.mjs'
+      ? '/*! UI Foundation modified Chevrotain (Apache-2.0) by removing the unreachable eval after return in toFastProperties. See THIRD-PARTY-NOTICES.txt. */\n'
+      : '';
+    return [`engines/${name}`, notice + file.text];
+  }));
 }
