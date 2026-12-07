@@ -1539,6 +1539,11 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     const [statement] = callback.body.statements;
     if (callback.body.statements.length === 1 && ts.isReturnStatement(statement)) return statement.expression;
   }
+  function scopeInitializer(declaration: ts.Declaration | undefined): ts.Expression | undefined {
+    if (!declaration) return;
+    if (ts.isVariableDeclaration(declaration)) return declaration.initializer;
+    if (ts.isExportAssignment(declaration) && !declaration.isExportEquals) return declaration.expression;
+  }
   function angularScope(expression: ts.Expression | ts.TypeNode, scope: AngularScope,
       seen = new Set<ts.Node>(), inherited: PackageSurface[] = [], withinLocalModule = false): void {
     if (seen.has(expression)) {
@@ -1572,8 +1577,9 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     const symbol = unalias(ts.isIdentifier(reference) || ts.isPropertyAccessExpression(reference)
       ? evaluator.symbol(reference) : checker.getSymbolAtLocation(reference));
     const declaration = symbol?.valueDeclaration ?? symbol?.declarations?.[0];
-    if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer) {
-      angularScope(declaration.initializer, scope, next, inherited, withinLocalModule);
+    const initializer = scopeInitializer(declaration);
+    if (initializer) {
+      angularScope(initializer, scope, next, inherited, withinLocalModule);
       return;
     }
     if (!symbol || !declaration || !ts.isClassDeclaration(declaration)) {
@@ -2787,9 +2793,10 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     for (const node of classDeclarations(sf)) {
       const m = metadata(node, checker); if (!m) continue;
       const classes = componentClasses.get(node) ?? globalClasses;
-      const properties = objectMetadata(m.expression, evaluator);
+      const expression = unwrapAngularExpression(m.expression);
+      const properties = objectMetadata(expression, evaluator);
       if (!properties) { unresolved(file, text, m.expression.getStart(), 'Angular decorator metadata cannot be resolved statically.'); continue; }
-      if (ts.isObjectLiteralExpression(m.expression) && m.expression.properties.some(p => !ts.isShorthandPropertyAssignment(p) && (!ts.isPropertyAssignment(p) || !propertyName(p.name)))) unresolved(file, text, m.expression.getStart(), 'Angular metadata includes unsupported spread or computed fields.');
+      if (ts.isObjectLiteralExpression(expression) && expression.properties.some(p => !ts.isShorthandPropertyAssignment(p) && (!ts.isPropertyAssignment(p) || !propertyName(p.name)))) unresolved(file, text, m.expression.getStart(), 'Angular metadata includes unsupported spread or computed fields.');
       const members = new Map<string, ts.Expression>(); for (const member of node.members) { const name = propertyName(member.name); if (name && ts.isPropertyDeclaration(member) && member.initializer) members.set(name, member.initializer); else if (name && ts.isMethodDeclaration(member) && ts.isIdentifier(member.name)) members.set(name, member.name); }
       const inspectImports = (expression: ts.Expression, seen = new Set<ts.Node>()) => {
         if (seen.has(expression)) { unresolved(file, text, expression.getStart(), 'Cyclic Angular import metadata cannot be resolved.'); return; }
@@ -2799,7 +2806,8 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         if (unwrapped) { inspectImports(unwrapped, seen); return; }
         const symbol = unalias(evaluator.symbol(expression));
         const declaration = symbol?.valueDeclaration ?? symbol?.declarations?.[0];
-        if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer) { inspectImports(declaration.initializer, seen); return; }
+        const initializer = scopeInitializer(declaration);
+        if (initializer) { inspectImports(initializer, seen); return; }
         if (declaration && ts.isClassDeclaration(declaration) && (metadata(declaration, checker) || ngModuleDecorator(declaration) || confirmedPipe(declaration) || declaration.members.some(member => ['ɵcmp', 'ɵdir', 'ɵmod'].includes(propertyName(member.name) ?? '')))) return;
         unresolved(file, text, expression.getStart(), 'Imported Angular declaration/module metadata is unavailable; attribute directive coverage is incomplete.');
       };

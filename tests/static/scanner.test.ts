@@ -1562,3 +1562,28 @@ import {Child} from '../legacy/child';
     ['unchecked-local-component', 'Child'],
   ]);
 });
+
+test('Issue #86 retains an unresolved warning for spread fields in wrapped Angular metadata', async t => {
+  const { scan } = await fixture(t, {
+    'app/screen.ts': `import {Component} from '@angular/core';
+const details = {template: '<p style="color:red">Screen</p>'};
+@Component(({selector:'app-screen', ...details})) export class Screen {}`,
+  });
+  assert.deepEqual((await scan()).diagnostics.map(item => [item.rule, item.severity]), [
+    ['unresolved', 'warning'],
+  ]);
+});
+
+test('Issue #86 traces a wrapped default export without treating its barrel as an approved package', async t => {
+  const { scan, config } = await fixture(t, {
+    'app/screen.ts': `import {Component} from '@angular/core';
+import Card from '../local';
+@Component({selector:'app-screen', imports:[Card], template:'<foreign-card />'}) export class Screen {}`,
+    'local.ts': "import * as Controls from 'foreign-ui'; export default (Controls.ForeignCard as typeof Controls.ForeignCard);",
+    'node_modules/foreign-ui/package.json': '{"name":"foreign-ui","version":"1.0.0","types":"index.d.ts"}',
+    'node_modules/foreign-ui/index.d.ts': foreign,
+  }, { ...checks(), approved_components: [{ module: 'foreign-ui', export: 'ForeignCard', reason: 'Public card component' }] });
+  assert.deepEqual((await scan()).diagnostics, []);
+  config.checks!.approved_components = [];
+  assert.deepEqual((await scan()).diagnostics.map(item => item.rule), ['unapproved-component']);
+});
