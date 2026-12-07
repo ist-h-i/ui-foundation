@@ -8,6 +8,7 @@ import { ASTWithSource, Binary, Call, Conditional, CssSelector, DomElementSchema
 import { checkCSS, checkClasses, checkStyle, collectLocalClasses, customPropertyResolver } from './styles.ts';
 import { createUtilityResolver } from './tailwind.ts';
 import { proveClassDomain } from './class-domain.ts';
+import { documentProperties, type DocumentStyles } from './document-root.ts';
 import { propertyWarnings } from './report.ts';
 import { boundedSearch } from './bounded-search.ts';
 import { fingerprint, isExceptableRule, publicAngularEntries, readBaseline, templateOpeningContext, typescriptBaselineContext, withBaselineContext, withBaselineSubject, workspaceSourceRoots } from './application.ts';
@@ -1113,6 +1114,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     };
   const excludedProjects: NonNullable<SourceReport['excluded_projects']> = [];
   const workspace = path.join(root, 'angular.json');
+  let applicationStyles: DocumentStyles | undefined;
   let hasWorkspace = false;
   try { await fs.lstat(workspace); hasWorkspace = true; }
   catch (error) {
@@ -1122,7 +1124,9 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     const text = await safeFile(workspace);
     if (text !== undefined) {
       try {
-        for (const { name, sourceRoot } of workspaceSourceRoots(workspace, text)) {
+        const projects = workspaceSourceRoots(workspace, text);
+        if (projects.length === 1) applicationStyles = projects[0].styles;
+        for (const { name, sourceRoot } of projects) {
           const target = path.resolve(root, sourceRoot);
           const canInspect = !within(output, target) && !path.relative(root, target).split(path.sep).some(part => forbidden.has(part));
           if (canInspect && checks.source_roots.some(configured => within(path.resolve(root, configured), target))) continue;
@@ -2279,8 +2283,12 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     }
     visit(source);
   }
+  const templateStyles = new Set<string>();
+  let incompleteStyleSources = false;
   function collectTemplateWrites(template: string, members = new Map<string, ts.Expression>(), owner?: ts.ClassDeclaration, host = false) {
     const parsed = parseTemplate(template, 'custom-property-write-coverage');
+    for (const css of parsed.styles) templateStyles.add(css);
+    if (parsed.styleUrls.length || /<link\b[^>]*\bstylesheet\b/i.test(template)) incompleteStyleSources = true;
     if (parsed.errors?.length) { ctx.customPropertyWrites = 'unknown'; return; }
     const visited = new Set<object>();
     const ownerMetadata = owner && metadata(owner, checker);
@@ -2548,11 +2556,14 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       const units: { css: string; scss: boolean }[] = []; componentStyleUnits.set(declaration, units);
       const addClasses = (css: string, scss = false) => { units.push({ css, scss }); collectRegistrations(css, scss); if (mode === 'global') collectGlobalStyleWrites(css, scss, true); for (const name of collectLocalClasses(css, scss)) { ownClasses.add(name); if (mode === 'global') globalClasses.add(name); } };
       const styles = props?.get('styles');
+      if (applicationStyles && styles && evaluator.evaluate(styles).dynamic) incompleteStyleSources = true;
       if (styles) for (const unit of styleUnits(styles)) if (!within(output, unit.expression.getSourceFile().fileName) && await verifyOrigin(unit.expression.getSourceFile().fileName)) addClasses(unit.value);
       for (const key of ['styleUrl', 'styleUrls']) {
         const expression = props?.get(key); if (!expression) continue;
+        if (applicationStyles && evaluator.evaluate(expression).dynamic) incompleteStyleSources = true;
         for (const reference of strings(evaluator.evaluate(expression))) {
-          const external = await externalFile(file, reference); if (!external) continue;
+          const external = await externalFile(file, reference);
+          if (!external) { incompleteStyleSources = true; continue; }
           externalStyleContent.set(external.file, external.text);
           (mode === 'global' ? globalExternalStyles : scopedExternalStyles).add(external.file);
           addClasses(external.text, external.file.endsWith('.scss'));
@@ -2565,6 +2576,11 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   for (const [file, text] of all) if (/\.(css|scss)$/.test(file) && (!scopedExternalStyles.has(file) || globalExternalStyles.has(file))) { collectGlobalStyleWrites(text, file.endsWith('.scss')); for (const name of collectLocalClasses(text, file.endsWith('.scss'))) globalClasses.add(name); }
   for (const file of globalExternalStyles) for (const name of collectLocalClasses(externalStyleContent.get(file)!, file.endsWith('.scss'))) globalClasses.add(name);
   for (const classes of componentClasses.values()) for (const name of globalClasses) classes.add(name);
+  const appRoot = applicationStyles && path.resolve(root, applicationStyles.sourceRoot);
+  const rootProperties = applicationStyles && appRoot !== undefined ? documentProperties(applicationStyles,
+    new Map([...all].filter(([file]) => /\.(css|scss)$/.test(file)).map(([file,text]) => [relative(root,file), text])),
+    [...templateStyles, ...[...componentStyleUnits.values()].flatMap(units => units.map(unit => unit.css))],
+    ctx.customPropertyWrites, registeredCustomProperties, !incompleteStyleSources && checks.source_roots.some(dir => within(path.resolve(root,dir), appRoot))) : undefined;
   // Stylesheet reachability depends only on containment, not on the bounded
   // supply/selector expansion below. Solve finite metadata links separately;
   // cycles, mixed locations and detached views remain unknown. Never promote a
@@ -2825,7 +2841,9 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     // Unattached global CSS still has its own selector-scoped candidates. These
     // carry no application values and never establish complete writer coverage.
     if (!owner) for (const record of foreign) if (record.selector && record.value !== undefined) records.push({ name: record.name, selector: record.selector, values: [record.value], complete: false });
-    return { ...ctx, customPropertyWrites: writes, customPropertyValues: owner ? externalPropertyValues : ctx.customPropertyValues,
+    const inApplication = appRoot && owner && within(appRoot, owner.getSourceFile().fileName) && knownStylesOwners.has(owner)
+      && !shadowStylesOwners.has(owner);
+    return { ...ctx, documentProperties: inApplication ? rootProperties?.lookup : undefined, customPropertyWrites: writes, customPropertyValues: owner ? externalPropertyValues : ctx.customPropertyValues,
       registeredCustomProperties, scopedCustomProperties: records, componentStyles, hostSubjects, hostConsumers, nativeSubjects, hostInheritance,
       siblingStyles: owner ? componentStyleUnits.get(owner)?.filter(unit => unit.css !== css) : undefined };
   }
@@ -2976,7 +2994,13 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   for (const [file, text] of all) {
     if (consumed.has(file)) continue;
     if (file.endsWith('.html')) inspectTemplate(file, text, text, 0);
-    if (/\.(css|scss)$/.test(file)) checkCSS(text, loc(file, text), stylesheetContext(text), file.endsWith('.scss'));
+    if (/\.(css|scss)$/.test(file)) {
+      const context = stylesheetContext(text);
+      if (rootProperties?.partials.has(relative(root, file)) && !scopedExternalStyles.has(file)) {
+        context.documentProperties = rootProperties.lookup;
+      }
+      checkCSS(text, loc(file, text), context, file.endsWith('.scss'));
+    }
   }
   if (messages) {
     for (const [file, text] of all) {

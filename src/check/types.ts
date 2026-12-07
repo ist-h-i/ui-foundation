@@ -18,7 +18,9 @@ export interface ChecksConfig {
   exceptions: CheckException[];
   i18n?: I18nChecks;
 }
+export interface RootDeclaration { name: string; file: string; line: number; column: number }
 export interface SourceDiagnostic {
+  document_root?: RootDeclaration;
   file: string;
   line: number;
   column: number;
@@ -46,6 +48,7 @@ export interface SourceReport {
   checked: number;
   diagnostics: SourceDiagnostic[];
   /** Zero-based indexes into diagnostics. Same-name declarations do not establish scope. */
+  document_root_properties?: (RootDeclaration & { diagnostic_indexes: number[] })[];
   unresolved_properties?: { name: string; declaration_files: string[]; diagnostic_indexes: number[] }[];
   source_roots?: string[];
   existing_diagnostics?: SourceDiagnostic[];
@@ -111,7 +114,7 @@ export interface ScopedCustomProperty {
  * and computed element; inherited expressions must not borrow the receiver. */
 export type CustomPropertyResolver = (name: string) => {
   complete: boolean;
-  candidates: { value: string; resolve: CustomPropertyResolver; fragments?: boolean }[];
+  candidates: { value: string; resolve: CustomPropertyResolver; fragments?: boolean; root?: RootDeclaration }[];
 };
 export interface CustomPropertyOrigin {
   subjectId?: object;
@@ -153,6 +156,7 @@ export interface StyleContext {
   separateLiteralValues?: boolean;
   utilities?: UtilityResolver;
   componentStyles?: boolean;
+  documentProperties?: CustomPropertyResolver;
   customPropertyWrites?: ReadonlySet<string> | 'unknown';
   customPropertyValues?: ReadonlyMap<string, readonly string[]>;
   registeredCustomProperties?: ReadonlySet<string>;

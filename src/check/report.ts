@@ -1,8 +1,15 @@
 import type { SourceReport } from './types.ts';
 
-export function propertyWarnings(diagnostics: SourceReport['diagnostics'], declarations: Map<string, Set<string>>): Pick<SourceReport, 'unresolved_properties'> {
+export function propertyWarnings(diagnostics: SourceReport['diagnostics'], declarations: Map<string, Set<string>>): Pick<SourceReport, 'unresolved_properties' | 'document_root_properties'> {
+  const roots = new Map<string, NonNullable<SourceReport['document_root_properties']>[number]>();
   const groups = new Map<string, number[]>();
   diagnostics.forEach((item, index) => {
+    if (item.document_root) {
+      const origin = item.document_root;
+      const group = roots.get(origin.name) ?? { ...origin, diagnostic_indexes: [] };
+      group.diagnostic_indexes.push(index);
+      roots.set(origin.name, group);
+    }
     if (item.severity !== 'warning' || item.rule !== 'unresolved') return;
     const name = /^(?:Custom property|Local UI custom property) (--\S+) cannot be resolved to a semantic token\.$/.exec(item.message)?.[1];
     if (!name) return;
@@ -10,14 +17,19 @@ export function propertyWarnings(diagnostics: SourceReport['diagnostics'], decla
     indexes.push(index);
     groups.set(name, indexes);
   });
-  if (!groups.size) return {};
-  return { unresolved_properties: [...groups].map(([name, diagnostic_indexes]) => ({
+  const summary = roots.size ? { document_root_properties: [...roots.values()].sort((a,b) =>
+    b.diagnostic_indexes.length - a.diagnostic_indexes.length || a.name.localeCompare(b.name)) } : {};
+  if (!groups.size) return summary;
+  return { ...summary, unresolved_properties: [...groups].map(([name, diagnostic_indexes]) => ({
     name, diagnostic_indexes, declaration_files: [...(declarations.get(name) ?? [])].sort()
   })).sort((a, b) => b.diagnostic_indexes.length - a.diagnostic_indexes.length || a.name.localeCompare(b.name)) };
 }
 
 export function formatSourceReport(report: SourceReport): string[] {
   const lines = report.diagnostics.map(item => `${item.file}:${item.line}:${item.column} ${item.severity} [${item.rule}] ${item.message}\n  ${item.suggestion}`);
+  for (const group of report.document_root_properties ?? []) {
+    lines.push(`${group.file}:${group.line}:${group.column} :root ${group.name} supplied a candidate for ${group.diagnostic_indexes.length} errors.`);
+  }
   for (const group of report.unresolved_properties ?? []) {
     lines.push(`Unresolved ${group.name}: ${group.diagnostic_indexes.length} warnings. Same-name CSS declarations (scope unverified): ${group.declaration_files.join(', ') || 'none found'}.`);
   }

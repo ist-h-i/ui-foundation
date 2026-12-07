@@ -113,7 +113,8 @@ export function checkStyle(property: string, value: string, location: SourceLoca
   if (!spec) return;
   context.checked();
   const source = `${property}:${value}`;
-  const found = new Map<string, { rule: string; severity: 'error' | 'warning'; message: string; alias?: string }>();
+  const found = new Map<string, { rule: string; severity: 'error' | 'warning'; message: string; alias?: string; root?: SourceDiagnostic['document_root'] }>();
+  let rootDeclaration: SourceDiagnostic['document_root'];
   let aliasPath = '';
   let aliasFragments = false;
   const add = (rule: string, severity: 'error' | 'warning', message: string) => {
@@ -126,7 +127,7 @@ export function checkStyle(property: string, value: string, location: SourceLoca
     // discovered violation supplied by another alias writer.
     const detail = severity === 'error' && aliasPath ? `${message} Via ${aliasPath}.` : message;
     const key = severity === 'error' && (aliasPath || context.separateLiteralValues && rule === 'literal-token') ? `${rule}:${detail}` : rule;
-    if (!found.has(key)) found.set(key, { rule, severity, message: detail, alias: severity === 'error' && aliasPath ? aliasPath : undefined });
+    if (!found.has(key)) found.set(key, { rule, severity, message: detail, root: rootDeclaration, alias: severity === 'error' && aliasPath ? aliasPath : undefined });
   };
   const parsed = valueParser(value);
   const keywords = new Set([...(spec.keywords ?? []), ...resets]);
@@ -181,18 +182,24 @@ export function checkStyle(property: string, value: string, location: SourceLoca
             // if source CSS defines a custom property with the same name.
             if (context.policy.semantic[name] || /^--ui-(p|color|font|text|leading|weight|space|radius|size|border|motion|opacity)-/.test(name) || !aliases || seen.length >= 32 || aliasBudget <= 0) checkToken(name, categories);
             else {
-              const resolved = aliases(name);
+              let resolved = aliases(name);
+              if (!seen.length && !resolved.complete && !resolved.candidates.length && context.documentProperties) {
+                resolved = context.documentProperties(name);
+              }
               if (!resolved.complete) checkToken(name, categories);
               for (const candidate of resolved.candidates) {
                 // The input resolver can aggregate several origins. A variable
                 // repeats only on the candidate's stable compute environment.
                 if (seen.some(step => step.resolve === candidate.resolve && step.name === name)) { checkToken(name, categories); continue; }
                 if (aliasBudget-- <= 0) { checkToken(name, categories); break; }
+                const previousRoot = rootDeclaration;
+                rootDeclaration = candidate.root;
                 const previous = aliasPath;
                 const previousFragments = aliasFragments;
                 aliasPath = `${previous ? previous + ' -> ' : ''}${name}=${candidate.value}`;
                 aliasFragments ||= !!candidate.fragments;
                 visit(valueParser(candidate.value).nodes, parent, categories, coefficients, candidate.resolve, [...seen, { resolve: candidate.resolve, name }]);
+                rootDeclaration = previousRoot;
                 aliasPath = previous;
                 aliasFragments = previousFragments;
               }
@@ -297,6 +304,7 @@ export function checkStyle(property: string, value: string, location: SourceLoca
     const finding = diagnostic(location, issue.rule, issue.severity, issue.message,
       issue.rule === 'unresolved' ? 'Review this unresolved value; use an explicit semantic token where possible.' : 'Use a semantic token of the matching category, or record a narrow reasoned exception.',
       source + (issue.alias ? ' :: ' + issue.alias : ''));
+    if (issue.root && issue.severity === 'error') finding.document_root = issue.root;
     if (issue.severity !== 'error') {
       context.emit(finding);
       continue;

@@ -204,3 +204,9 @@ Full viewport dimensions on the corresponding axis, subtraction of variable offs
 Map a length primitive to `size.app-action-column` in semantic and use `var(--ui-size-app-action-column)` if existing roles do not fit. CSS declarations cannot register reserved semantic names.
 
 In JSON, `unresolved_properties` groups warnings by name. Follow zero-based `diagnostic_indexes` into diagnostics. The source report lives under source in CLI output and at the top level in the generated checker. Files in `declaration_files` contain same-name CSS declarations, not proof of coverage or cascade precedence. Check scope, Sass expansion and dynamic producers. Groups index emitted warnings only. A declaration with several unresolved variables may emit a single warning.
+
+### Variables inherited from Angular global styles
+
+For a single Angular application, check the injected build styles listed in angular.json that are already in the inspected files. Component styles without local candidates can use a top-level `:root` declaration. Dependencies compute at the root and are checked against the consuming property. A descendant cannot supply a missing dependency. Multiple projects, configuration-specific styles overrides, non-injected sheets and Shadow DOM are outside this inference.
+
+Retain warnings for uncertain coverage such as imports, dynamic writers, conflicting definitions, registrations, conditional supply and cycles. A direct relative `@use './layout'` from the global SCSS entry can supply candidates to an inspected `_layout.scss` without executing Sass. Known invalid values may produce errors alongside uncertainty warnings. JSON `document_root_properties` groups these errors by declaration. Follow zero-based `diagnostic_indexes` into diagnostics for individual uses. A declaration may supply many values and uses. The checker does not determine the runtime cascade winner.
