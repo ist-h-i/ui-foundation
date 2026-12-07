@@ -1518,13 +1518,16 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       if (ts.isCallExpression(expression) && coreExport(expression.expression, node.getSourceFile(), checker) === 'NgModule') return expression;
     }
   }
+  function unwrapAngularExpression(expression: ts.Expression): ts.Expression {
+    while (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression)) expression = expression.expression;
+    return expression;
+  }
   function unwrapScopeReference(expression: ts.Node): ts.Expression | undefined {
     if (ts.isParenthesizedExpression(expression) || ts.isAsExpression(expression) || ts.isSatisfiesExpression(expression)
         || ts.isNonNullExpression(expression)) return expression.expression;
     if (!ts.isCallExpression(expression) || expression.arguments.length !== 1
         || coreExport(expression.expression, expression.getSourceFile(), checker) !== 'forwardRef') return;
-    let callback = expression.arguments[0];
-    while (ts.isParenthesizedExpression(callback) || ts.isAsExpression(callback)) callback = callback.expression;
+    const callback = unwrapAngularExpression(expression.arguments[0]);
     if (!ts.isArrowFunction(callback) && !ts.isFunctionExpression(callback)) return;
     if (!ts.isBlock(callback.body)) return callback.body;
     const [statement] = callback.body.statements;
@@ -1593,7 +1596,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     if (module) {
       const meta = module.arguments[0];
       if (!meta) return;
-      const properties = objectMetadata(meta, evaluator);
+      const properties = objectMetadata(unwrapAngularExpression(meta), evaluator);
       const exports = properties?.get('exports');
       if (exports) angularScope(exports, scope, next, surfaces, true);
       else if (!properties) scope.incompleteModule = true;
@@ -1607,7 +1610,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     if (source.isDeclarationFile || inDependency(source.fileName)) continue;
     for (const node of classDeclarations(source)) {
       const meta = ngModuleDecorator(node)?.arguments[0];
-      const properties = meta && objectMetadata(meta, evaluator);
+      const properties = meta && objectMetadata(unwrapAngularExpression(meta), evaluator);
       const declarations = properties?.get('declarations');
       if (!declarations) continue;
       const scope = newScope();

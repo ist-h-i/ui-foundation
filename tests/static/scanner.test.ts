@@ -1525,3 +1525,13 @@ test('Issue #86 treats NgModule without arguments as a known empty scope', async
   });
   assert.deepEqual((await scan()).diagnostics, []);
 });
+
+test('Issue #86 resolves wrapped declaring and imported NgModule metadata objects', async t => {
+  const { scan } = await fixture(t, {
+    'app/screen.ts': `import {Component, NgModule} from '@angular/core';
+@NgModule(({})) class EmptyModule {}
+@Component({selector:'app-screen', standalone:false, template:'<p>Screen</p>'}) class Screen {}
+@NgModule(({declarations:[Screen], imports:[EmptyModule]})) export class ScreenModule {}`,
+  });
+  assert.deepEqual((await scan()).diagnostics, []);
+});
