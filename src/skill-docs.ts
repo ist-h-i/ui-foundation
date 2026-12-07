@@ -31,7 +31,9 @@ export async function renderSkillDocumentation(resourceRoot: string = root): Pro
     throw new Error('Documentation allowlist must name explicit files without globs or traversal.');
   }
   if (!files.includes(example)) throw new Error(`Package files must include the Skill example: ${example}`);
-  const sources = new Map([...documents, example, ...(files.includes(englishExample) ? [englishExample] : [])].sort().map(path => [resolve(base, path), path]));
+  // Release history stays in the installed package, outside the operational Skill.
+  const skillDocuments = documents.filter(path => !/^docs\/npm-beta-release-notes\.(ja|en)\.md$/.test(path));
+  const sources = new Map([...skillDocuments, example, ...(files.includes(englishExample) ? [englishExample] : [])].sort().map(path => [resolve(base, path), path]));
   const bundlesLocaleAdapter = files.includes('skills/ui-development/');
   if (bundlesLocaleAdapter) await readResource(localeAdapter);
   const result = new Map<string, string>();
@@ -45,6 +47,9 @@ export async function renderSkillDocumentation(resourceRoot: string = root): Pro
         const path = target.split('#')[0];
         const resolved = resolve(dirname(source), path);
         if (sources.has(resolved)) return link;
+        if (/^npm-beta-release-notes\.(ja|en)\.md$/.test(path)) {
+          return `${label} (npm: \`@hiroshi.inoue/ui-foundation/docs/${target}\`)`;
+        }
         if (bundlesLocaleAdapter && resolved === resolve(base, localeAdapter)) {
           const relative = posix.relative(posix.dirname(destination), 'examples/locale-adapter.ts');
           return `[${label}](${relative}${target.slice(path.length)})`;

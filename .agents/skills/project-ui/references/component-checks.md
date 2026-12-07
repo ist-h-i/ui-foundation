@@ -1,6 +1,6 @@
 # Component-specific verification
 
-Read this only for the controls used by the app. Confirm exact inputs and outputs in the [component contracts](docs/ui-components.en.md) and [runtime guide](ui-library-runtime.md).
+Read this only for the controls used by the app. Confirm exact inputs and outputs in the [component contracts](../../../../docs/ui-components.en.md) and [runtime guide](ui-library-runtime.md).
 
 ## Layout, actions and feedback
 

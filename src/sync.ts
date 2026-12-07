@@ -125,7 +125,7 @@ function projectContext(config: ResolvedConfig): string {
     + '```json\n' + stableJSON({ context: config.context, default_profile: config.default_profile, default_language: config.default_language ?? 'ja', output: config.output, profiles: config.profiles }) + '```\n';
 }
 
-export async function generatedFiles(config: ResolvedConfig): Promise<Map<string, string>> {
+export async function generatedFiles(config: ResolvedConfig, repository = false): Promise<Map<string, string>> {
   const version = JSON.parse(await readFile(resolve(toolRoot, 'package.json'), 'utf8')).version as string;
   const license = await readFile(resolve(toolRoot, 'LICENSE'), 'utf8');
   const files = new Map<string, string>([
@@ -155,9 +155,11 @@ export async function generatedFiles(config: ResolvedConfig): Promise<Map<string
     source_policy: createSourcePolicy(config, files),
     not_checked: [...(!config.checks ? ['application-source-deviations'] : []), 'runtime-data-flow', 'business-correctness', 'user-understanding', 'overall-visual-quality'] }));
   for (const [path, content] of await readSkillInstructions(resolve(toolRoot, 'skills/ui-development'))) {
-    files.set(`${skillDirectory}/${path}`, renderSkillInstruction(path, content));
+    files.set(`${skillDirectory}/${path}`, renderSkillInstruction(path, content, repository));
   }
-  for (const [path, content] of await renderSkillDocumentation()) files.set(`${skillDirectory}/references/${path}`, content);
+  if (!repository) {
+    for (const [path, content] of await renderSkillDocumentation()) files.set(`${skillDirectory}/references/${path}`, content);
+  }
   const manifest: Manifest = { version: 1, tool_version: version, configuration_hash: digest(stableJSON(config)),
     files: Object.fromEntries([...files].map(([path, content]) => [path, { sha256: digest(content) }])) };
   files.set(`${config.output}/manifest.json`, stableJSON(manifest));
@@ -170,7 +172,7 @@ async function loadProject(options: ProjectOptions): Promise<{ root: string; con
   await rejectSymlinks(root, configPath);
   const config = resolveConfig(parseConfig(await readFile(configPath, 'utf8')));
   await validateOutput(root, config.output);
-  return { root, config, files: await generatedFiles(config), manifestPath: `${config.output}/manifest.json` };
+  return { root, config, files: await generatedFiles(config, root === resolve(toolRoot)), manifestPath: `${config.output}/manifest.json` };
 }
 
 async function validateOutput(root: string, name: string): Promise<void> {

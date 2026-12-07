@@ -9,4 +9,4 @@ Read `checks.source_roots` and `checks.i18n` in the app YAML. Find the app's reg
 
 Run the installed CLI's `check`. Fix unresolved literal IDs in the dictionary or at the call site. Verify the actual dictionary, key, and arguments for dynamic or lazy-loaded messages. Review each warning and record a narrow exception only for deliberately retained copy with a reason and review trigger.
 
-[Configuration, diagnostics, and before-and-after examples](docs/static-checks.en.md#translation-checks)
+[Configuration, diagnostics, and before-and-after examples](../../../../docs/static-checks.en.md#translation-checks)

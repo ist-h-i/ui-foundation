@@ -2,7 +2,11 @@
 
 [English](npm-beta-release-notes.en.md)
 
-`@hiroshi.inoue/ui-foundation@0.5.0` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+`@hiroshi.inoue/ui-foundation@0.5.1` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+
+## 0.5.1
+
+- 利用先の Skill には実装用の資料をコピーします。リリースノートは npm パッケージの `docs/` で参照してください。更新後の `sync` は未編集の旧リリースノートと旧キー対応表を生成先から削除します。旧辞書を使っている場合は[移行手順](ui-message-migration.ja.md)を確認してください。
 
 ## 0.5.0
 
