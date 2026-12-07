@@ -21,14 +21,12 @@
 アプリのルートでパッケージの版を指定してインストールし、設定を初期化します。`package.json` と `package-lock.json` を一緒に Git へ登録すると、開発環境や CI で `npm ci` を使って同じ版を導入できます。
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.3.0
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.4.0
 ./node_modules/.bin/ui-foundation --help
 ./node_modules/.bin/ui-foundation init --language ja
 ```
 
-このリポジトリの開発版では Node.js 26.14.0、Angular/CDK 22.3.2、TypeScript 6.0.3 を使います。以下は公開版 `0.3.0` の情報です。
-
-`0.3.0` の検証環境は Node.js 24.19.0、macOS arm64、Angular/CDK 22.3.0、TypeScript 6.0.3 です。**生成 UI に必要な依存関係は、アプリ側で導入します。** 全件入口を使う場合は、画面で使う部品の数にかかわらず、専門部品のエンジンまで型解決できる必要があります。 [依存関係](#依存関係) · [利用契約](npm-beta-readiness.ja.md)
+`0.4.0` の検証環境は Node.js 26.14.0、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。**生成 UI に必要な依存関係は、アプリ側で導入します。** 全件入口を使う場合は、画面で使う部品の数にかかわらず、専門部品のエンジンまで型解決できる必要があります。 [依存関係](#依存関係) · [利用契約](npm-beta-readiness.ja.md)
 
 npm install後は`node_modules/@hiroshi.inoue/ui-foundation/docs/`で、導入した版の利用者文書を読めます。`sync`すると同じ文書が`.agents/skills/project-ui/references/docs/`へコピーされ、アプリ用のSkillと`project-context.md`も生成されます。開発元の計画・ADR・要求マトリクス・監査・検証履歴は配布せず、導入時の必須入力にはしません。
 
@@ -264,10 +262,10 @@ import { ActionControl, Card, FormField, FieldControl } from '../.ui/generated/a
 
 `core` は Angular core・common・CDK と CDK の peer である Angular Forms、RxJS を参照します。アプリのビルドと起動に必要な Angular パッケージも用意してください。TypeScript の検査対象にはアプリのソースを指定し、生成コードは import を通じて取り込みます。全生成ソースを glob で指定すると、専門部品の依存関係まで型検査対象になります。共通のトークンと部品用 CSS を読み込んでください。`core` を使うための `sideEffects` 指定や専門部品の CSS・worker は不要です。既存の全件入口も引き続き利用できます。
 
-Angular CLI 22.3.0で作り、Angular FormsとRxJSを含むアプリなら、基本部品とフォームには CDK を追加します。
+Angular CLI 22.3.2で作り、Angular FormsとRxJSを含むアプリなら、基本部品とフォームには CDK を追加します。
 
 ```sh
-npm install --save-exact @angular/cdk@22.3.0
+npm install --save-exact @angular/cdk@22.3.2
 ```
 
 フォーム用の入口は `core` と同じ依存構成で使えます。
@@ -379,7 +377,7 @@ import { shape as search } from '../.ui/generated/angular/icons/search';
 
 ## 依存関係
 
-`0.3.0` の検証構成は Angular/CDK `22.3.0`、RxJS `7.8.2`、TypeScript `6.0.3` を使用します。Node の要求版は `package.json` の `engines` に従います。Tailwindを使う場合の検証版は`tailwindcss@4.3.0`です。リポジトリ上の `devDependencies` 分類だけを見て生成部品の runtime engine を省かないでください。利用する生成ソースをアプリで解決できる依存と、再現可能な lockfile が必要です。
+`0.4.0` の検証構成は Angular/CDK `22.3.2`、RxJS `7.8.2`、TypeScript `6.0.3` を使用します。Node の要求版は `package.json` の `engines` に従います。Tailwindを使う場合の検証版は`tailwindcss@4.3.0`です。リポジトリ上の `devDependencies` 分類だけを見て生成部品の runtime engine を省かないでください。利用する生成ソースをアプリで解決できる依存と、再現可能な lockfile が必要です。
 
 全件入口 `angular/index.ts` から参照される追加 runtime engine は次の 25 件です。この入口を使うときは、画面で使う部品が少なくても strict compile で解決できるようにします。実際のブラウザー bundle では複数の engine が動的 import により分割されます。
 

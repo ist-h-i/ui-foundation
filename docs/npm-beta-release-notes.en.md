@@ -2,7 +2,13 @@
 
 [Japanese](npm-beta-release-notes.ja.md)
 
-Consumer changes through `@hiroshi.inoue/ui-foundation@0.3.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+Consumer changes through `@hiroshi.inoue/ui-foundation@0.4.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+
+## 0.4.0
+
+- Node.js 26.14.0 is required. We tested Angular/CDK 22.3.2 with TypeScript 6.0.3. Pin `0.3.0` if you need Node.js 24.19.0.
+- The checker distinguishes Angular component ownership from template scope. Run `check` after upgrading to review diagnostics.
+- If Git converted line endings in a previous checker notice, the CLI can suggest recovery when it verifies the original hash. Save the package, lockfile, YAML, generated output and Skill before upgrading. Restore these together with your previous Node.js version to roll back.
 
 ## 0.3.0
 

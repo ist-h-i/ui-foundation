@@ -2,17 +2,15 @@
 
 [Japanese](npm-beta-readiness.ja.md)
 
-This is the installation, upgrade and recovery contract for `@hiroshi.inoue/ui-foundation@0.3.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms are retained.
+This is the installation, upgrade and recovery contract for `@hiroshi.inoue/ui-foundation@0.4.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms are retained.
 
 ## Tested environment and public contract
-
-The development branch uses Node.js 26.14.0, Angular/CDK 22.3.2 and TypeScript 6.0.3. The following information applies to the published `0.3.0` release.
 
 | Boundary | Contract |
 | --- | --- |
 | Distribution | The npm package provides a CLI that generates Angular source, CSS, Skill, and a source checker. The app compiles the generated source. |
-| Node and OS | Node.js **24.19.0** on macOS arm64. |
-| Consumer | Angular/CDK 22.3.0 and TypeScript 6.0.3. Follow the [dependency guide](ui-library-consumer-guide.en.md#application-dependencies) for foundation and specialist dependencies. |
+| Node and OS | Node.js **26.14.0** on macOS arm64. |
+| Consumer | Angular/CDK 22.3.2 and TypeScript 6.0.3. Follow the [dependency guide](ui-library-consumer-guide.en.md#application-dependencies) for foundation and specialist dependencies. |
 | Browser | Focused interactions were verified in Playwright Chromium. Verify other browsers and assistive technology in your app. |
 | API | YAML `schema_version=1`, documented CLI commands and flags, explicit exports from the public Angular entries, semantic tokens, and stable message IDs and their named arguments. The CLI manages the manifest, policy, ownership data, and sync lock. |
 | Check results | CLI `check` combines generation consistency and source checks. Generated `check-ui.cjs` checks policy and source. Documented fields and status meanings are part of the public contract. |

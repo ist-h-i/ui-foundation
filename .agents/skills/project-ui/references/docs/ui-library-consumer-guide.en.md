@@ -9,14 +9,12 @@ UI Foundation generates Angular components, design tokens, a Tailwind theme, a p
 From the app root, install the exact package version and initialize the configuration. Commit `package.json` and `package-lock.json` together so teammates and CI can install the same version with `npm ci`.
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.3.0
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.4.0
 ./node_modules/.bin/ui-foundation --help
 ./node_modules/.bin/ui-foundation init
 ```
 
-The development branch uses Node.js 26.14.0, Angular/CDK 22.3.2 and TypeScript 6.0.3. The following information applies to the published `0.3.0` release.
-
-The tested baseline for `0.3.0` is Node.js 24.19.0, Angular and CDK 22.3.0, and TypeScript 6.0.3. Install the required dependencies before compiling the generated Angular code. [Application dependencies](#application-dependencies) · [Compatibility and recovery](npm-beta-readiness.en.md)
+The tested baseline for `0.4.0` is Node.js 26.14.0, Angular and CDK 22.3.2, and TypeScript 6.0.3. Install the required dependencies before compiling the generated Angular code. [Application dependencies](#application-dependencies) · [Compatibility and recovery](npm-beta-readiness.en.md)
 
 `init` creates `ui.config.yaml` and refuses to overwrite an existing configuration. Edit the YAML before generating. English is the default configuration language. Use `init --language ja` for Japanese. `init` stores `default_language: en` (or `ja` with `--language ja`), selecting both starter prose and the generated built-in language/Intl defaults. New English apps need no locale provider for English built-in text. Existing YAML remains unchanged by sync; if it omits this setting, generated defaults stay Japanese. Use the bundled examples as schema references. [English example](../examples/ui.config.example.en.yaml) · [日本語の例](../examples/ui.config.example.yaml)
 
@@ -156,10 +154,10 @@ import { ActionControl, Card, FormField, FieldControl } from '../.ui/generated/a
 
 The core entry resolves Angular core, common, CDK and its Angular Forms peer, and RxJS. The app still supplies its normal Angular build and bootstrap packages. Use app-owned source files as TypeScript roots and let imports select the generated code. A glob that adds every generated TypeScript file makes the compiler resolve specialist sources too. Load the shared tokens and component styles described above. The core entry requires no app-side `sideEffects` override or specialist CSS and worker assets. The full entry remains available to existing users.
 
-In an Angular CLI 22.3.0 app that already includes Angular Forms and RxJS, add CDK for the core and forms entries.
+In an Angular CLI 22.3.2 app that already includes Angular Forms and RxJS, add CDK for the core and forms entries.
 
 ```sh
-npm install --save-exact @angular/cdk@22.3.0
+npm install --save-exact @angular/cdk@22.3.2
 ```
 
 The following standalone component uses the forms entry with the same dependency set as core and belongs in `src/app.ts` when the app uses the default output path.
@@ -221,7 +219,7 @@ At the application root, combining plain `selected(...)` with an empty `provideL
 
 ## Application dependencies
 
-The npm package installs the CLI. Install the dependencies for the generated code in the consuming app and record the exact versions in its lockfile. The `0.3.0` verification setup uses Angular and CDK `22.3.0`, RxJS `7.8.2`, `@lucide/angular@1.52.0`, TypeScript `6.0.3`, and, when Tailwind is used, `tailwindcss@4.3.0`. Use your Angular compiler and builder to compile the app.
+The npm package installs the CLI. Install the dependencies for the generated code in the consuming app and record the exact versions in its lockfile. The `0.4.0` verification setup uses Angular and CDK `22.3.2`, RxJS `7.8.2`, `@lucide/angular@1.52.0`, TypeScript `6.0.3`, and, when Tailwind is used, `tailwindcss@4.3.0`. Use your Angular compiler and builder to compile the app.
 
 For a core-only app, use the [core entry and its dependency set](#import-generated-components). The full `angular/index.ts` entry point references components in all categories, so the application compiler must resolve these packages even for a screen that imports a single component from it. Several engines load on demand at runtime.
 

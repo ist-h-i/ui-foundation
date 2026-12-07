@@ -2,7 +2,13 @@
 
 [English](npm-beta-release-notes.en.md)
 
-`@hiroshi.inoue/ui-foundation@0.3.0` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+`@hiroshi.inoue/ui-foundation@0.4.0` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+
+## 0.4.0
+
+- Node.js 26.14.0 が必要です。Angular/CDK 22.3.2 と TypeScript 6.0.3 で検証しました。Node.js 24.19.0 を使い続ける場合は `0.3.0` に固定してください。
+- 静的検査では Angular のコンポーネントの所属とテンプレートの参照範囲を区別します。更新後は `check` で診断を確認してください。
+- Git が旧版の通知ファイルの改行を変換した場合、元のハッシュと照合できれば復旧方法を案内します。更新前にパッケージ、lockfile、YAML、生成物、Skill を保存し、復旧時は Node.js も含めて元の構成に戻してください。
 
 ## 0.3.0
 
