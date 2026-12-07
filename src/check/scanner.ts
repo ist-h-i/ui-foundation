@@ -1229,6 +1229,11 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     }
   }
   const compilerHost = ts.createCompilerHost(compilerOptions);
+  // TypeScript uses forward slashes even when enumeration returns native Windows paths.
+  // Keep original paths for IO and reporting, and follow the compiler host's case rules.
+  const fileKey = (file: string) => compilerHost.getCanonicalFileName(path.normalize(file));
+  const inspectedFiles = new Set([...all.keys()].map(fileKey));
+  const isInspected = (file: string) => inspectedFiles.has(fileKey(file));
   const defaultLib = ts.getDefaultLibFilePath(compilerOptions); let libraryRoot: string | undefined;
   const targetDependencies = path.join(root, 'node_modules');
   try { if (fsSync.statSync(targetDependencies).isDirectory()) { dependencyRoots.push(targetDependencies, fsSync.realpathSync(targetDependencies)); } } catch { /* No target dependencies. */ }
@@ -1351,7 +1356,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     visit(source);
   }
   for (const source of program.getSourceFiles()) {
-    if (all.has(source.fileName)) inspectGeneratedReferences(source);
+    if (isInspected(source.fileName)) inspectGeneratedReferences(source);
   }
   function assignedValue(node: ts.BinaryExpression): Evaluated {
     const right = evaluator.evaluate(node.right);
@@ -1372,7 +1377,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     const values = expanded(result.values);
     return { values: values.filter((value): value is string => typeof value === 'string').map(value => /^attr\.(style|class|id)$/.exec(value)?.[1] ?? value), dynamic: result.dynamic || values.some(value => typeof value !== 'string') };
   }
-  for (const error of program.getSyntacticDiagnostics()) if (error.file && all.has(error.file.fileName)) problem(error.file.fileName, 'parse-error', ts.flattenDiagnosticMessageText(error.messageText, '\n'), error.file.text, error.start ?? 0);
+  for (const error of program.getSyntacticDiagnostics()) if (error.file && isInspected(error.file.fileName)) problem(error.file.fileName, 'parse-error', ts.flattenDiagnosticMessageText(error.messageText, '\n'), error.file.text, error.start ?? 0);
   const declarationList: Declaration[] = [];
   // Track public package identities along the reference used by an Angular
   // scope. An unrelated import of a package exporting the same symbol cannot
@@ -1490,21 +1495,21 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         const arg = member.type.typeArguments?.[1]; if (arg && ts.isLiteralTypeNode(arg) && ts.isStringLiteral(arg.literal)) selector = arg.literal.text;
       }
       if (!selector || !kind) continue;
-      const generated = within(output, sf.fileName) || options.policy.generated_components.some(d => d.name === node.name?.text && d.selector === selector && relative(root, sf.fileName) === d.file);
+      const generated = within(output, sf.fileName) || options.policy.generated_components.some(d => d.name === node.name?.text && d.selector === selector && fileKey(sf.fileName) === fileKey(path.resolve(root, d.file)));
       const standardAngular = inDependency(sf.fileName) && /\/node_modules\/@angular\/(?:core|common|forms|router)\//.test(sf.fileName.replaceAll('\\', '/'));
       const application = !!m && !sf.isDeclarationFile && !inDependency(sf.fileName) && ioAllowed(sf.fileName)
         && !path.relative(root, sf.fileName).split(path.sep).some(part => forbidden.has(part.toLowerCase()))
         && localComponentRoots.some(directory => within(directory, sf.fileName));
       const ownership = generated ? 'generated' : standardAngular ? 'angular' : application ? 'application'
         : inDependency(sf.fileName) ? 'external' : 'unknown';
-      const inspection = all.has(sf.fileName) ? 'inside' : application ? 'outside' : 'not-applicable';
+      const inspection = isInspected(sf.fileName) ? 'inside' : application ? 'outside' : 'not-applicable';
       const usage = ownership === 'application' && inspection === 'outside' ? checks.unchecked_local_components ?? 'error'
         : ownership === 'generated' || ownership === 'angular' || ownership === 'application' ? 'allow' : 'error';
       declarationList.push({ file: sf.fileName, name: node.name?.text ?? '(anonymous)', selector, kind, node, ownership, inspection, usage });
     }
   }
   for (const declaration of options.policy.generated_components) {
-    if (!declarationList.some(d => d.ownership === 'generated' && d.file === path.resolve(root, declaration.file)
+    if (!declarationList.some(d => d.ownership === 'generated' && fileKey(d.file) === fileKey(path.resolve(root, declaration.file))
         && d.selector === declaration.selector && d.name === declaration.name)) {
       declarationList.push({ ...declaration, ownership: 'generated', inspection: 'not-applicable', usage: 'allow' });
     }
@@ -1650,7 +1655,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   }
   const matcher = new SelectorMatcher<Declaration>();
   const declaredSelectors = new Map<ts.ClassDeclaration, CssSelector[]>();
-  for (const declaration of declarationList) { try { const selectors=CssSelector.parse(declaration.selector); matcher.addSelectables(selectors, declaration); if(declaration.node)declaredSelectors.set(declaration.node,selectors); } catch { if (all.has(declaration.file)) problem(declaration.file, 'parse-error', `Invalid Angular selector ${declaration.selector}.`); } }
+  for (const declaration of declarationList) { try { const selectors=CssSelector.parse(declaration.selector); matcher.addSelectables(selectors, declaration); if(declaration.node)declaredSelectors.set(declaration.node,selectors); } catch { if (isInspected(declaration.file)) problem(declaration.file, 'parse-error', `Invalid Angular selector ${declaration.selector}.`); } }
   function templateDeclarations(node: TmplAstElement | TmplAstTemplate, scope: AngularScope | undefined, detached = false): Set<Declaration> {
     const selector = createCssSelectorFromNode(node);
     const matches = new Set<Declaration>();
@@ -1788,7 +1793,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   const inlineStylesScanned = new Set<string>();
   const verifiedOrigins = new Map<string, boolean>();
   async function verifyOrigin(file: string): Promise<boolean> {
-    if (all.has(file)) return true;
+    if (isInspected(file)) return true;
     if (verifiedOrigins.has(file)) return verifiedOrigins.get(file)!;
     const text = await safeFile(file); const valid = text !== undefined; verifiedOrigins.set(file, valid); if (valid) consumed.add(file); return valid;
   }
@@ -2980,7 +2985,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   const sort = (a: SourceDiagnostic, b: SourceDiagnostic) => a.file.localeCompare(b.file) || a.line - b.line || a.column - b.column || a.rule.localeCompare(b.rule) || a.message.localeCompare(b.message);
   active.sort(sort); exceptions.sort(sort); existing.sort(sort);
   const valid = !active.some(d => d.severity === 'error');
-  return { status: valid ? active.length ? 'warnings' : 'passed' : 'failed', valid, files: all.size + [...consumed].filter(f => !all.has(f)).length, checked, diagnostics: active, exceptions, source_roots: checks.source_roots,
+  return { status: valid ? active.length ? 'warnings' : 'passed' : 'failed', valid, files: all.size + [...consumed].filter(f => !isInspected(f)).length, checked, diagnostics: active, exceptions, source_roots: checks.source_roots,
     ...(baseline ? { existing_diagnostics: existing } : {}),
     ...(excludedProjects.length ? { excluded_projects: excludedProjects } : {}) };
 }
