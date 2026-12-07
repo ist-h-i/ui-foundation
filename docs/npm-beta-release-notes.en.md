@@ -2,7 +2,12 @@
 
 [Japanese](npm-beta-release-notes.ja.md)
 
-Consumer changes through `@hiroshi.inoue/ui-foundation@0.4.3`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+Consumer changes through `@hiroshi.inoue/ui-foundation@0.4.4`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+
+## 0.4.4
+
+- The checker recognizes scoped Angular element directives and specific structural patterns for viewport sizes, grid bounds, visually hidden content and the standard select chevron. Run `sync` after upgrading and review exceptions that no longer match.
+- CSS variable checks trace global `:root` declarations. Verified supply clears unresolved warnings. Uncertain overrides retain warnings and known invalid candidates can now fail checks. Review [declarations and uses](static-checks.en.md) when upgrading.
 
 ## 0.4.3
 
