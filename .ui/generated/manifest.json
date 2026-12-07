@@ -29,16 +29,16 @@
       "sha256": "82abad736f139a3ea8e34670cfb99465b7b14f096a68cb64e62f614a15759184"
     },
     ".agents/skills/project-ui/references/docs/npm-beta-readiness.en.md": {
-      "sha256": "e2844810f7017fe3fd92ab86f9f85cc9270275f085f322a5d6b41a36335cae82"
+      "sha256": "ba9029ae9f113d56ba7cbf6392ac5b7e5eac3dd77046c5b1be8bf2cfbcc531a0"
     },
     ".agents/skills/project-ui/references/docs/npm-beta-readiness.ja.md": {
-      "sha256": "3fc8df2a48e439b4627c2ca7329b2c8f59be6716e70cc7afedc8d7acb13ede62"
+      "sha256": "5a7b72966aa4f975c75c6222d626bc2228de95da42c2dd45f53e32c429e1f473"
     },
     ".agents/skills/project-ui/references/docs/npm-beta-release-notes.en.md": {
-      "sha256": "96fa748ef8deadd0a98f6ee079a8ce88f2c3c921609d782a7ff86b2d687e9408"
+      "sha256": "95fb16a41c057ab160db2d7b9b60bebea882fdfbe490a809f607442b6d755497"
     },
     ".agents/skills/project-ui/references/docs/npm-beta-release-notes.ja.md": {
-      "sha256": "2b0cb60ca105ebec5541a54ca549f6266963d3b6e0440f5963c7cf2f3f5c9c8c"
+      "sha256": "2c8a54cde931e41ba976bf39f0c4b732cf55b0403d4dd691e6c7d9bc81b2c9de"
     },
     ".agents/skills/project-ui/references/docs/static-checks.en.md": {
       "sha256": "c340beaef50e1d7fcc5f687cf724888813c82c30e115592fda4dee2e05b12c87"
@@ -56,10 +56,10 @@
       "sha256": "66b853417ee3a223c95178ece6dcac363c27515fb7e988342e246c53f30960e5"
     },
     ".agents/skills/project-ui/references/docs/ui-library-consumer-guide.en.md": {
-      "sha256": "34b950ee7566d306a8d7768870ef68566e7fda4ab05d9021b4e6b93e588c0f7e"
+      "sha256": "0c0d8f6eb9f0fa7240ba70ab8356b91a76995a24d588bab818b638e85d9da5b4"
     },
     ".agents/skills/project-ui/references/docs/ui-library-consumer-guide.ja.md": {
-      "sha256": "305dcd2171ea9eb72004801ea4fac833260062d4ee5d6b00ecba003ba8f0cc84"
+      "sha256": "505787eeb5838a014184d593c9baf3fed953ebe3fb6a5215a9fc89f75b5f9865"
     },
     ".agents/skills/project-ui/references/docs/ui-library-media-expansion-spec.en.md": {
       "sha256": "e8523016d5c2a1da0b101b4d5ed267641ebef1284d982bfdc705f8a113a8d6ce"
@@ -701,7 +701,7 @@
       "sha256": "5e5221a9e66ffc7d6f4e1027ed026c8eb8eeedbe73b8dc4380c6fde19ab803af"
     },
     ".ui/generated/check-ui.cjs": {
-      "sha256": "7c4d0ec23fbf1f4b0afdcc570d6e3268873234a209759fa7b745ef4dba5f9786"
+      "sha256": "a237c571f30b45e33d9afd4f99e68ba2ba3af4ee146abb74d46d5f41740514d4"
     },
     ".ui/generated/checker-lib/lib.d.ts": {
       "sha256": "0e6477e5049e579cc5de741a70ac91235252edc0468b2e569f22de9db3357786"
@@ -1052,6 +1052,6 @@
       "sha256": "8a37eec5a3c72f402f170a31547a367d5d3f8d252538dbc72dfe44d9a088f5cd"
     }
   },
-  "tool_version": "0.4.2",
+  "tool_version": "0.4.3",
   "version": 1
 }

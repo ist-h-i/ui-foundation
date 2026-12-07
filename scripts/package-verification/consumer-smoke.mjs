@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { cp, mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
-import { extname, isAbsolute, relative, resolve } from 'node:path';
+import { extname, resolve } from 'node:path';
+import { childPath } from './package-paths.mjs';
 import { build } from 'esbuild';
 import { transformAsync } from '@babel/core';
 import linkerPlugin from '@angular/compiler-cli/linker/babel';
@@ -41,8 +42,8 @@ assert.deepEqual(canvasInputs, [], 'optional native canvas must not enter this b
 assert.deepEqual(nativeInputs, [], 'native addons must not enter this browser bundle');
 const outputs = [];
 for (const path of Object.keys(bundle.metafile.outputs).sort()) {
-  const deliveryPath = relative(output, resolve(path));
-  assert.ok(deliveryPath && !isAbsolute(deliveryPath) && deliveryPath !== '..' && !deliveryPath.startsWith('../'), `bundle output leaves the delivery root: ${path}`);
+  const deliveryPath = childPath(output, resolve(path));
+  assert.ok(deliveryPath, `bundle output leaves the delivery root: ${path}`);
   const bytes = await readFile(resolve(path));
   assert.equal(bytes.length, bundle.metafile.outputs[path].bytes, path);
   outputs.push({ path, delivery_path: deliveryPath, bytes: bytes.length, sha256: sha(bytes) });
@@ -101,7 +102,7 @@ const mime = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/jav
 const server = createServer(async (request, response) => {
   const pathname = new URL(request.url, 'http://localhost').pathname;
   const path = resolve(output, `.${pathname === '/' ? '/index.html' : pathname}`);
-  if (!path.startsWith(`${output}/`)) { response.writeHead(403).end(); return; }
+  if (!childPath(output, path)) { response.writeHead(403).end(); return; }
   try { const body = await readFile(path); response.writeHead(200, { 'Content-Type': mime[extname(path)] ?? 'application/octet-stream' }).end(body); }
   catch { response.writeHead(404).end(); }
 });

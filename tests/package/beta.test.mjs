@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { chmod, cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { dirname, isAbsolute, relative, resolve } from 'node:path';
+import { dirname, relative, resolve } from 'node:path';
+import { childPath } from '../../scripts/package-verification/package-paths.mjs';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { prepareCandidate, assertFrozenCandidate } from '../../scripts/package-verification/candidate.mjs';
@@ -38,12 +39,13 @@ async function verifySkillReferences(consumer, allowedDocs) {
     for (const entry of await readdir(directory, { withFileTypes: true })) {
       const path = resolve(directory, entry.name);
       if (entry.isDirectory()) { await visit(path); continue; }
-      if (path.startsWith(`${skill}/references/docs/`)) generatedDocs.push(relative(resolve(skill, 'references'), path));
+      const doc = childPath(resolve(skill, 'references'), path);
+      if (doc?.startsWith('docs/')) generatedDocs.push(doc);
       if (!entry.name.endsWith('.md')) continue;
       for (const [, target] of (await readFile(path, 'utf8')).matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) {
         if (/^(?:[a-z][a-z0-9+.-]*:|#)/i.test(target)) continue;
         const reference = resolve(dirname(path), target.split('#')[0]);
-        assert.ok(reference.startsWith(`${skill}/`), `Skill reference leaves its package: ${path}: ${target}`);
+        assert.ok(childPath(skill, reference), `Skill reference leaves its package: ${path}: ${target}`);
         await readFile(reference); checked++;
       }
     }
@@ -276,10 +278,12 @@ test('release tarball is isolated from checkout, upgrades safely, and builds/ope
   }
   const typescript = resolve(consumer, 'node_modules/typescript');
   assert.equal((await lstat(typescript)).isSymbolicLink(), false);
-  assert.ok(!(await realpath(typescript)).startsWith(repository));
+  const typescriptRoot = await realpath(typescript);
+  assert.notEqual(relative(repository, typescriptRoot), '');
+  assert.equal(childPath(repository, typescriptRoot), null);
   await cli('check');
-  for (const [source, target] of [['consumer.ts', 'consumer.ts'], ['consumer-smoke.mjs', 'consumer-smoke.mjs']]) {
-    await cp(resolve(repository, 'scripts/package-verification', source), resolve(consumer, target));
+  for (const source of ['consumer.ts', 'consumer-smoke.mjs', 'package-paths.mjs']) {
+    await cp(resolve(repository, 'scripts/package-verification', source), resolve(consumer, source));
   }
   await cp(resolve(installed, 'skills/ui-development/references/examples/locale-adapter.ts'), resolve(consumer, 'locale-adapter.ts'));
   await writeFile(resolve(consumer, 'tsconfig.json'), JSON.stringify({
@@ -316,8 +320,8 @@ test('release tarball is isolated from checkout, upgrades safely, and builds/ope
   const delivery = resolve(consumer, 'public');
   for (const path of Object.keys(metafile.outputs).sort()) {
     const destination = resolve(consumer, path);
-    const deliveryPath = relative(delivery, destination);
-    assert.ok(deliveryPath && !isAbsolute(deliveryPath) && deliveryPath !== '..' && !deliveryPath.startsWith('../'), `metafile output must be inside the delivered app: ${path}`);
+    const deliveryPath = childPath(delivery, destination);
+    assert.ok(deliveryPath, `metafile output must be inside the delivered app: ${path}`);
     const bytes = await readFile(destination);
     assert.equal(bytes.length, metafile.outputs[path].bytes, path);
     outputs.push({ path, delivery_path: deliveryPath, bytes: bytes.length, sha256: sha(bytes) });

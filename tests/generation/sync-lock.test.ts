@@ -29,12 +29,13 @@ function pausedSync(t: TestContext, root: string, phase: 'preflight' | 'writing'
   const script = `
     import fs from 'node:fs';
     import { syncBuiltinESMExports } from 'node:module';
+    import { basename } from 'node:path';
     const method = ${JSON.stringify(phase)} === 'preflight' ? 'readFile' : 'rename';
     const original = fs.promises[method];
     let paused = false;
     fs.promises[method] = async function (...args) {
       const result = await original.apply(this, args);
-      if (!paused && (method === 'rename' || String(args[0]).endsWith('/ui.config.yaml'))) {
+      if (!paused && (method === 'rename' || basename(String(args[0])) === 'ui.config.yaml')) {
         paused = true;
         await new Promise(resolve => { process.once('message', resolve); process.send({ phase: ${JSON.stringify(phase)} }); });
       }
