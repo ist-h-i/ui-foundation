@@ -57,6 +57,8 @@ ui-foundation -h
 
 ## `sync`：設定と生成物を同期する
 
+QRコード、バーコード、表計算の数式処理に使う ESM ファイルは、生成先の `angular/engines/` に出力されます。Angular CLI で生成ソースを直接ビルドする場合は追加設定不要です。`ngc` の出力を別途バンドルする場合は、バンドル前にこのディレクトリをコンパイル先の同じ相対位置にコピーしてください。配布時には生成先の `THIRD-PARTY-NOTICES.txt` を同梱してください。
+
 ```sh
 ./node_modules/.bin/ui-foundation sync --dry-run
 ./node_modules/.bin/ui-foundation sync

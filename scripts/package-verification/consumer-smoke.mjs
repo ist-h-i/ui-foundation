@@ -14,6 +14,7 @@ import { chromium, expect } from '@playwright/test';
 
 const packageName = process.argv[2];
 const output = resolve('public');
+await cp('.ui/generated/angular/engines', 'compiled/.ui/generated/angular/engines', { recursive: true });
 await mkdir(output, { recursive: true });
 const bundle = await build({
   entryPoints: { main: 'compiled/consumer.js', 'assets/sheet-formula.worker': 'compiled/.ui/generated/angular/sheet-formula.worker.js' },
