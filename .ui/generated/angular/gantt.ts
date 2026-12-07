@@ -86,3 +86,5 @@ export class Gantt {
  setScale(event:Event):void{const value=(event.target as HTMLSelectElement).value;if(['day','week','month'].includes(value))this.scaleChange.emit(value as GanttScale);}
  edit(task:GanttTask,field:'start'|'end'|'progress',event:Event):void{if(this.unavailable()||this.readonly())return;const raw=(event.target as HTMLInputElement).value;const value=field==='progress'?(raw===''?null:Number(raw)):raw,candidate=this.tasks().map(current=>current.id===task.id?{...current,[field]:value}:current),problem=ganttProblem(candidate,this.uiRuntimeText_Gantt);if(problem){this.editError.setMessage([() => this.uiRuntimeText_Gantt("uiFoundation.gantt.checkTheDateRangeAndEnterProgressFrom0To100YourInputIsStillAvailable")]);return;}this.editError.set(null);this.taskChange.emit({taskId:task.id,previous:task,[field]:value});}
 }
+
+export { ganttProblem, civilEpoch, type GanttTask, type GanttScale } from './specialist-model';

@@ -163,3 +163,5 @@ export class Breadcrumb {
     protected isCurrent(item: BreadcrumbItem): boolean { const items = this.items() ?? []; return items.some(node => node.current) ? !!item.current : items.at(-1)?.id === item.id; }
     protected toggle(event: Event): void { event.preventDefault(); this.opened.update(value => !value); this.expandedChange.emit(this.opened()); }
 }
+
+export type { BreadcrumbItem } from './navigation-model';

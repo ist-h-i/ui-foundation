@@ -1,0 +1,30 @@
+{
+  "site": {
+    "file": "templates/angular/json-viewer.ts",
+    "line": 9,
+    "column": 1236
+  },
+  "dependency": {
+    "prior_file": "templates/angular/diff-json.ts",
+    "prior_sha256": "618f36e81e38c9aad6642b0a4df43110c5c6829a211f06702d3b70df6fbce53e",
+    "current_sha256": "0819ffe8f57098359fc47c016316bd257a4dc7cfa221f64d968fe6e49bc44f3f",
+    "judgment": "R048. The JsonViewer template and class are unchanged after moving out of the CodeMirror module. The indent binding still uses the bounded JSON row depth and the same spacing tokens. No new purpose or style producer is admitted."
+  },
+  "dependencies": {
+    "templates/angular/chart.ts": {
+      "prior_sha256": "08e1442628e40698d03f48b8f1635c841a368cc03a1aeccec0856b53b2994148",
+      "current_sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24",
+      "judgment": "R009. The chart entry adds only public model exports. Its tree-row indentation still uses the same depth and spacing calculation."
+    },
+    "templates/angular/diagram.ts": {
+      "prior_sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+      "current_sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
+      "judgment": "R043, R044, R047. Only model and layout exports were appended. Node coordinates and zoom bindings retain their original checks, limits and purposes."
+    },
+    "templates/angular/display.ts": {
+      "prior_sha256": "2b648569e92d5cf4a66000ee43a610a11c3f03161dc9d7bfc3c54cd47b2d44f3",
+      "current_sha256": "06c3f1c0b337e261f91b306e7850ac3897c56d5b32ab5e103bb8770de5e0c070",
+      "judgment": "The added DisplayTone and MeterSegment type exports have no runtime effect. Typography, avatar and meter bindings and their value checks are unchanged."
+    }
+  }
+}

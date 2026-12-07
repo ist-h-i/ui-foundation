@@ -123,3 +123,5 @@ export class TableContainer {
 export class DataTable {
     readonly caption = input.required<string>();
 }
+
+export { createTableState, type TableColumn, type TableState, type TableKey, type TableSort, type TableFilter, type TableConstraint, type TableOperator } from './table-model';

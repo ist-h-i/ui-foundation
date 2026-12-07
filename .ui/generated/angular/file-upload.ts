@@ -58,3 +58,10 @@ export class FileUpload implements ControlValueAccessor,Validator {
  private receive(files:readonly File[]):void {if(this.blocked())return;const result=selectFiles(files,this.conditions(),this.existingCount()??this.items().length);this.rejections.set(result.rejected.map(item=>({...item})));const counts={accepted:result.files.length,rejected:result.rejected.length};this.selectionStatus.setMessage([() => this.uiRuntimeText_FileUpload("uiFoundation.fileUpload.filesAcceptedAcceptedFilesRejectedRejected", counts)]);if(!result.rejected.length){const draft=nextFileDraft(this.rawDraft(),result) as readonly File[];this.rawDraft.set(draft);this.onChange(draft);this.valueChange.emit(draft);}this.validatorChanged();this.changeDetector.markForCheck();this.selection.emit(result);const used=new Set(this.items().map(item=>item.id));for(const file of result.files){let id:string;do{id=this.controlId()+'-'+ ++this.fileSequence;}while(used.has(id));used.add(id);this.uploadRequested.emit({id,requestId:this.nextAttempt(),file});}}
  protected retry(intent:UploadIntent):void {if(this.disabledState()||this.readonly())return;const item=this.items().find(value=>value.id===intent.id&&value.requestId===intent.requestId);if(!item?.file||!['failed','cancelled','unknown'].includes(item.status))return;this.uploadRequested.emit({id:item.id,requestId:this.nextAttempt(),file:item.file});}
 }
+
+export { FileUpload as Dropzone, UploadList as AttachmentList };
+export {
+  selectFiles, matchesFile, uploadConditions, uploadProgress, uploadStatusLabel, formatFileBytes,
+  type UploadConditions, type UploadSelection, type UploadEntry, type UploadRequest,
+  type UploadIntent, type UploadRejection, type UploadRejectReason, type UploadStatus,
+} from './media-model';

@@ -5,7 +5,7 @@ import { build } from 'esbuild';
 
 test('generated canvas and worker graphs use separate self-contained ESM engines', async () => {
   const { metafile, warnings } = await build({
-    entryPoints: ['.ui/generated/angular/barcode.ts', '.ui/generated/angular/sheet-formula.worker.ts'],
+    entryPoints: ['.ui/generated/angular/qr-code.ts', '.ui/generated/angular/barcode.ts', '.ui/generated/angular/sheet-formula.worker.ts'],
     platform: 'browser', format: 'esm', splitting: true, bundle: true, metafile: true,
     external: ['@angular/*', 'rxjs'], outdir: 'out', write: false,
   });
@@ -38,4 +38,16 @@ test('all generated Angular entry points and their browser dependencies stay fre
 test('the distributed formula engine identifies the Chevrotain modification', async () => {
   const source = await readFile('.ui/generated/angular/engines/fast-formula-parser.mjs', 'utf8');
   assert.match(source, /^\/\*! UI Foundation modified Chevrotain .*removing the unreachable eval/);
+});
+
+test('each canvas entry reaches only its own engine, including lazy chunks', async () => {
+  for (const [entry, engine] of [['qr-code', 'qrcode'], ['barcode', 'jsbarcode']]) {
+    const { metafile } = await build({
+      entryPoints: [`.ui/generated/angular/${entry}.ts`],
+      platform: 'browser', format: 'esm', splitting: true, bundle: true, metafile: true,
+      external: ['@angular/*', 'rxjs'], outdir: 'out', write: false,
+    });
+    assert.deepEqual(Object.keys(metafile.inputs).filter(path => path.includes('/engines/')),
+      [`.ui/generated/angular/engines/${engine}.mjs`]);
+  }
 });

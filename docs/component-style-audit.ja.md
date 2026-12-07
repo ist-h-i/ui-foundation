@@ -22,8 +22,8 @@
 | `AnchorNavigation` | 全 | [anchor-navigation.ts](../templates/angular/anchor-navigation.ts)の`styles`と対象要素への動的指定。目次の階層は論理方向の余白・境界線を使用する。 |
 | `StepNavigation` | 全、単独 | [step-navigation.ts](../templates/angular/step-navigation.ts)の`styles`。段階と状態をセマンティックトークンで表示し、追加のCSS読み込みを必要としない。 |
 | `AsyncRegion` | 全 | [`async-region.ts:12`](../templates/angular/async-region.ts#L12)。`styles`。移設済み (#47)。領域の固有余白。通知面・色と非表示は `styles.css`。 |
-| `QRCode` | 全 | [`barcode.ts:8`](../templates/angular/barcode.ts#L8)。`media-style.ts#mediaStyles`、部品の `styles` 経由。現配置を維持。部品群で共有する定義を参照する。 |
-| `Barcode` | 全 | [`barcode.ts:17`](../templates/angular/barcode.ts#L17)。`media-style.ts#mediaStyles`、部品の `styles` 経由。現配置を維持。部品群で共有する定義を参照する。 |
+| `QRCode` | 全 | [`qr-code.ts:6`](../templates/angular/qr-code.ts#L6)。`media-style.ts#mediaStyles`、部品の `styles` 経由。現配置を維持。部品群で共有する定義を参照する。 |
+| `Barcode` | 全 | [`barcode.ts:8`](../templates/angular/barcode.ts#L8)。`media-style.ts#mediaStyles`、部品の `styles` 経由。現配置を維持。部品群で共有する定義を参照する。 |
 | `CalendarDay` | 全 | [`calendar.ts:9`](../templates/angular/calendar.ts#L9)。固有CSSなし。投影用のテンプレートと描画コンテキストを受け渡す。 |
 | `Calendar` | 全 | [`calendar.ts:11`](../templates/angular/calendar.ts#L11)。`styles`。現配置を維持。部品自身の表示を定義する。 |
 | `CardTemplate` | 全・コア | [`card.ts:13`](../templates/angular/card.ts#L13)。固有CSSなし。投影用のテンプレートと描画コンテキストを受け渡す。 |
@@ -72,8 +72,8 @@
 | `DynamicDialogHost` | 全 | [`dialog-variants.ts:177`](../templates/angular/dialog-variants.ts#L177)。固有CSSなし。Dialog と動的テンプレートを組み合わせる。 |
 | `DialogTemplate` | 全 | [`dialog.ts:27`](../templates/angular/dialog.ts#L27)。固有CSSなし。投影用のテンプレートと描画コンテキストを受け渡す。 |
 | `Dialog` | 全 | [`dialog.ts:93`](../templates/angular/dialog.ts#L93)。`dialog.ts#DIALOG_STYLES`、部品の `styles` 経由、ホストまたは要素への動的指定。現配置を維持。部品群で共有する定義を参照する。 |
-| `DiffViewer` | 全 | [`diff-json.ts:11`](../templates/angular/diff-json.ts#L11)。`specialist-style.ts#specialistStyles`、部品の `styles` 経由。現配置を維持。枠は部品側、CodeMirror の分割ビューと動きの軽減は `specialist.css`。 |
-| `JsonViewer` | 全 | [`diff-json.ts:27`](../templates/angular/diff-json.ts#L27)。`specialist-style.ts#specialistStyles`、部品の `styles` 経由、テンプレートのスタイル指定。現配置を維持。部品群で共有する定義を参照する。 |
+| `DiffViewer` | 全 | [`diff-viewer.ts:9`](../templates/angular/diff-viewer.ts#L9)。`specialist-style.ts#specialistStyles`、部品の `styles` 経由。現配置を維持。枠は部品側、CodeMirror の分割ビューと動きの軽減は `specialist.css`。 |
+| `JsonViewer` | 全 | [`json-viewer.ts:9`](../templates/angular/json-viewer.ts#L9)。`specialist-style.ts#specialistStyles`、部品の `styles` 経由、テンプレートのスタイル指定。現配置を維持。部品群で共有する定義を参照する。 |
 | `Disclosure` | 全 | [`disclosure.ts:10`](../templates/angular/disclosure.ts#L10)。`styles`。現配置を維持。部品自身の表示を定義する。 |
 | `ReadMore` | 全 | [`display-content.ts:10`](../templates/angular/display-content.ts#L10)。`display-style.ts#displayStyles`、部品の `styles` 経由、テンプレートのスタイル指定。現配置を維持。部品群で共有する定義を参照する。 |
 | `CodeBlock` | 全 | [`display-content.ts:30`](../templates/angular/display-content.ts#L30)。`display-style.ts#displayStyles`、部品の `styles` 経由、テンプレートのスタイル指定。現配置を維持。部品群で共有する定義を参照する。 |

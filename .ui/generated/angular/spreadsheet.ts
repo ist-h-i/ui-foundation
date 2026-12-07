@@ -56,3 +56,7 @@ export class Spreadsheet {
  importCsv():void{if(this.blocked()||this.readonly())return;const diagnostics=captureUiMessage(this.uiText_Spreadsheet);try{const sheet=importSheetCsv(this.importDraft(),diagnostics.capture);this.transferError.set(null);this.importRequested.emit(sheet);}catch{const render=diagnostics.render();this.transferError.setMessage(render ? [render] : [() => this.uiRuntimeText_Spreadsheet("uiFoundation.spreadsheet.unableToImportTheCSVFile")]);}}
  export(format:'csv'|'json'):void{if(this.blocked())return;this.exportRequested.emit({format,text:format==='csv'?exportSheetCsv(this.sheet()):JSON.stringify(this.sheet())});}
 }
+
+export type { SheetResult } from './sheet-formula';
+
+export { columnName, sheetProblem, editSheet, importSheetCsv, exportSheetCsv, type SheetCell, type SheetModel, type SheetAddress, type SheetSelection, type SheetEdit } from './specialist-model';

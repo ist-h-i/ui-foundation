@@ -1,18 +1,9 @@
 import {uiMessageState} from './locale';
 import {injectUiMessageText as injectUiRuntimeText} from './locale';
-import {afterRenderEffect,ChangeDetectionStrategy,Component,computed,DestroyRef,ElementRef,inject,input,signal,untracked,viewChild} from '@angular/core';
+import {afterRenderEffect,ChangeDetectionStrategy,Component,DestroyRef,ElementRef,inject,input,untracked,viewChild} from '@angular/core';
 import {mediaStyles} from './media-style';
 export type BarcodeFormat='CODE128'|'CODE39'|'EAN13'|'EAN8'|'UPC'|'ITF'|'ITF14'|'MSI'|'pharmacode'|'codabar';
 const formats:readonly string[]=['CODE128','CODE39','EAN13','EAN8','UPC','ITF','ITF14','MSI','pharmacode','codabar'];
-const codeTemplate=`<figure><canvas #canvas role="img" [attr.aria-label]="description()" [hidden]="!!error()"></canvas><figcaption>{{description()}}</figcaption><p class="ui-media-code-value"><bdi>{{value()}}</bdi></p></figure>@if(error()){<p class="ui-media-error" role="status">{{error()}}</p>}`;
-@Component({selector:'ui-qr-code,ui-qrcode',standalone:true,changeDetection:ChangeDetectionStrategy.OnPush,template:codeTemplate,styles:mediaStyles+`.ui-media-code-value{overflow-wrap:anywhere;}canvas{inline-size:auto;image-rendering:pixelated;}`})
-export class QRCode {
- private readonly uiRuntimeText_QRCode=injectUiRuntimeText();
-
- readonly value=input.required<string>();readonly description=input.required<string>();readonly size=input(256);readonly format=input<'qr'>('qr');readonly errorCorrection=input<'L'|'M'|'Q'|'H'>('M');protected readonly error=uiMessageState('');private readonly canvas=viewChild<ElementRef<HTMLCanvasElement>>('canvas');private revision=0;private destroyed=false;
- constructor(){afterRenderEffect(()=>{const value=this.value(),description=this.description(),size=this.size(),correction=this.errorCorrection(),format=this.format(),canvas=this.canvas()?.nativeElement;if(format!=='qr'||!description.trim()||!Number.isSafeInteger(size)||size<32||size>4096)throw new Error('QR requires a description, qr format, and 32–4096 px size.');if(canvas)untracked(()=>{void this.draw(canvas,value,size,correction);});});inject(DestroyRef).onDestroy(()=>{this.destroyed=true;this.revision++;});}
- private async draw(canvas:HTMLCanvasElement,value:string,size:number,correction:'L'|'M'|'Q'|'H'):Promise<void>{const revision=++this.revision;this.error.set('');try{const engine=await import('./engines/qrcode.mjs');if(this.destroyed||revision!==this.revision)return;const generated=canvas.ownerDocument.createElement('canvas');await engine.default.toCanvas(generated,value,{width:size,margin:4,errorCorrectionLevel:correction});if(this.destroyed||revision!==this.revision)return;if(generated.width!==size)throw new Error('QR requested size cannot preserve the module grid');canvas.width=generated.width;canvas.height=generated.height;canvas.getContext('2d')!.drawImage(generated,0,0);}catch{if(!this.destroyed&&revision===this.revision)this.error.setMessage([() => this.uiRuntimeText_QRCode("uiFoundation.qRCode.unableToCreateAQRCodeWithThisContentAndSizeCheckTheContentOrSize")]);}}
-}
 const barcodeTemplate=`<figure><div class="ui-media-code-viewport" role="region" tabindex="0" [attr.aria-label]="description()"><canvas #canvas role="img" [attr.aria-label]="description()" [hidden]="!!error()"></canvas></div><figcaption>{{description()}}</figcaption><p class="ui-media-code-value"><bdi>{{value()}}</bdi></p></figure>@if(error()){<p class="ui-media-error" role="status">{{error()}}</p>}`;
 @Component({selector:'ui-barcode',standalone:true,changeDetection:ChangeDetectionStrategy.OnPush,template:barcodeTemplate,styles:mediaStyles+`.ui-media-code-value{overflow-wrap:anywhere;}.ui-media-code-viewport{max-inline-size:100%;overflow:auto;direction:ltr;overscroll-behavior-inline:contain;}canvas{inline-size:auto;max-inline-size:none;image-rendering:pixelated;}`})
 export class Barcode {

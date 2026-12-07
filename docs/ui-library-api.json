@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source": "templates/angular",
   "purpose": "Exact source API inventory; compiler inference, inherited inputs and application correctness require consumer validation.",
-  "source_count": 185,
+  "source_count": 188,
   "files": [
     {
       "path": "templates/angular/action-appearance.ts",
@@ -989,7 +989,7 @@
     },
     {
       "path": "templates/angular/barcode.ts",
-      "sha256": "92207283917c2aab4f933523150bfed55f62655785e09d1c1946e6db58b46e67",
+      "sha256": "4b0e5b9eefab6be55c7cf9d63bce7d309877804ede1affaee611127482081f26",
       "declarations": [
         {
           "names": [
@@ -997,49 +997,6 @@
           ],
           "kind": "type",
           "declaration": "export type BarcodeFormat='CODE128'|'CODE39'|'EAN13'|'EAN8'|'UPC'|'ITF'|'ITF14'|'MSI'|'pharmacode'|'codabar';"
-        },
-        {
-          "name": "QRCode",
-          "kind": "class",
-          "decorators": [
-            {
-              "name": "Component",
-              "selector": "'ui-qr-code,ui-qrcode'"
-            }
-          ],
-          "extends": [],
-          "members": [
-            {
-              "name": "value",
-              "kind": "input",
-              "declaration": "readonly value=input.required<string>();",
-              "initializer": "input.required<string>()"
-            },
-            {
-              "name": "description",
-              "kind": "input",
-              "declaration": "readonly description=input.required<string>();",
-              "initializer": "input.required<string>()"
-            },
-            {
-              "name": "size",
-              "kind": "input",
-              "declaration": "readonly size=input(256);",
-              "initializer": "input(256)"
-            },
-            {
-              "name": "format",
-              "kind": "input",
-              "declaration": "readonly format=input<'qr'>('qr');",
-              "initializer": "input<'qr'>('qr')"
-            },
-            {
-              "name": "errorCorrection",
-              "kind": "input",
-              "declaration": "readonly errorCorrection=input<'L'|'M'|'Q'|'H'>('M');",
-              "initializer": "input<'L'|'M'|'Q'|'H'>('M')"
-            }
-          ]
         },
         {
           "name": "Barcode",
@@ -1624,7 +1581,7 @@
     },
     {
       "path": "templates/angular/chart.ts",
-      "sha256": "08e1442628e40698d03f48b8f1635c841a368cc03a1aeccec0856b53b2994148",
+      "sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24",
       "declarations": [
         {
           "name": "Chart",
@@ -1855,6 +1812,10 @@
               "declaration": "summary(item:ChartSeries)"
             }
           ]
+        },
+        {
+          "kind": "export",
+          "declaration": "export { chartKinds, chartPointRows, chartAxisProblem, chartProblem, chartLocaleProblem, sparklineSummary, type ChartKind, type ChartPoint, type ChartSeries, type ChartAxis, type ChartSelection, type ChartPointRow, type SparklineSummary } from './specialist-model';"
         }
       ]
     },
@@ -2739,7 +2700,7 @@
     },
     {
       "path": "templates/angular/code-editor.ts",
-      "sha256": "aa1d0ff4a7ab9ad73bfac2c72cfe2cfbf2431b31ad892dfa4e887609bade1b29",
+      "sha256": "1574af599d88943a2a73c78a5f16022d0c4160d262cf45a217a241cec9b0ad3d",
       "declarations": [
         {
           "name": "CodeEditor",
@@ -2785,6 +2746,10 @@
               "initializer": "uiMessageState<string | null>(null)"
             }
           ]
+        },
+        {
+          "kind": "export",
+          "declaration": "export type { CodeLanguage, CodeCompletion } from './editor-model';"
         }
       ]
     },
@@ -4292,7 +4257,7 @@
     },
     {
       "path": "templates/angular/data-table.ts",
-      "sha256": "ed66fa64c32e71b2dc3d979df3a0832395822fa1820a9baee4f2fa6d8888f055",
+      "sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
       "declarations": [
         {
           "name": "TableContainer",
@@ -4379,6 +4344,10 @@
               "initializer": "input.required<string>()"
             }
           ]
+        },
+        {
+          "kind": "export",
+          "declaration": "export { createTableState, type TableColumn, type TableState, type TableKey, type TableSort, type TableFilter, type TableConstraint, type TableOperator } from './table-model';"
         }
       ]
     },
@@ -4821,7 +4790,7 @@
     },
     {
       "path": "templates/angular/diagram.ts",
-      "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+      "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
       "declarations": [
         {
           "name": "FlowEditor",
@@ -5060,6 +5029,14 @@
               "declaration": "add():void"
             }
           ]
+        },
+        {
+          "kind": "export",
+          "declaration": "export { layoutDiagram } from './diagram-layout';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { diagramProblem, changeDiagram, type DiagramNode, type DiagramEdge, type DiagramModel, type DiagramChange } from './specialist-model';"
         }
       ]
     },
@@ -5685,7 +5662,21 @@
     },
     {
       "path": "templates/angular/diff-json.ts",
-      "sha256": "618f36e81e38c9aad6642b0a4df43110c5c6829a211f06702d3b70df6fbce53e",
+      "sha256": "1c955550fdba47cc3857cacd0e9814ceb8ae67c71129389807d9edf707bee9f3",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export { DiffViewer } from './diff-viewer';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { JsonViewer } from './json-viewer';"
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/diff-viewer.ts",
+      "sha256": "3c5928b632cc700bf45cbdc5818d0ca1a69c2052a5cecf48162f2500293231f9",
       "declarations": [
         {
           "name": "DiffViewer",
@@ -5795,122 +5786,6 @@
               "name": "copy",
               "kind": "method",
               "declaration": "async copy(side:'before'|'after'):Promise<void>"
-            }
-          ]
-        },
-        {
-          "name": "JsonViewer",
-          "kind": "class",
-          "decorators": [
-            {
-              "name": "Component",
-              "selector": "'ui-json-viewer'"
-            }
-          ],
-          "extends": [],
-          "members": [
-            {
-              "name": "locale",
-              "kind": "input",
-              "declaration": "readonly locale=input<string>();",
-              "initializer": "input<string>()"
-            },
-            {
-              "name": "label",
-              "kind": "input",
-              "declaration": "readonly label=input('JSON');",
-              "initializer": "input('JSON')"
-            },
-            {
-              "name": "disabled",
-              "kind": "input",
-              "declaration": "readonly disabled=input(false);",
-              "initializer": "input(false)"
-            },
-            {
-              "name": "busy",
-              "kind": "input",
-              "declaration": "readonly busy=input(false);",
-              "initializer": "input(false)"
-            },
-            {
-              "name": "blocked",
-              "kind": "property",
-              "declaration": "readonly blocked=computed(()=>this.disabled()||this.busy());",
-              "initializer": "computed(()=>this.disabled()||this.busy())"
-            },
-            {
-              "name": "source",
-              "kind": "input",
-              "declaration": "readonly source=input('');",
-              "initializer": "input('')"
-            },
-            {
-              "name": "writer",
-              "kind": "input",
-              "declaration": "readonly writer=input<SpecialistClipboardWriter>(writeSpecialistClipboard);",
-              "initializer": "input<SpecialistClipboardWriter>(writeSpecialistClipboard)"
-            },
-            {
-              "name": "query",
-              "kind": "property",
-              "declaration": "readonly query=signal('');",
-              "initializer": "signal('')"
-            },
-            {
-              "name": "expanded",
-              "kind": "property",
-              "declaration": "readonly expanded=signal<ReadonlySet<string>>(new Set(['0']));",
-              "initializer": "signal<ReadonlySet<string>>(new Set(['0']))"
-            },
-            {
-              "name": "model",
-              "kind": "property",
-              "declaration": "readonly model=computed(()=>jsonRows(this.source()));",
-              "initializer": "computed(()=>jsonRows(this.source()))"
-            },
-            {
-              "name": "rows",
-              "kind": "property",
-              "declaration": "readonly rows=computed(()=>visibleJsonRows(this.model(),this.expanded(),this.query(),this.effectiveLocale(),row=>this.rowLabel(row)));",
-              "initializer": "computed(()=>visibleJsonRows(this.model(),this.expanded(),this.query(),this.effectiveLocale(),row=>this.rowLabel(row)))"
-            },
-            {
-              "name": "copying",
-              "kind": "property",
-              "declaration": "readonly copying=signal(false);",
-              "initializer": "signal(false)"
-            },
-            {
-              "name": "copyStatus",
-              "kind": "property",
-              "declaration": "readonly copyStatus=uiMessageState('');",
-              "initializer": "uiMessageState('')"
-            },
-            {
-              "name": "search",
-              "kind": "method",
-              "declaration": "search(event:Event):void"
-            },
-            {
-              "name": "rowLabel",
-              "kind": "method",
-              "declaration": "rowLabel(row:JsonRow):string"
-            },
-            {
-              "name": "indent",
-              "kind": "method",
-              "declaration": "indent(row:JsonRow):string"
-            },
-            {
-              "name": "toggle",
-              "kind": "method",
-              "declaration": "toggle(id:string):void"
-            },
-            {
-              "name": "copy",
-              "kind": "method",
-              "declaration": "async copy():Promise<void>"
             }
           ]
         }
@@ -6297,7 +6172,7 @@
     },
     {
       "path": "templates/angular/display.ts",
-      "sha256": "2b648569e92d5cf4a66000ee43a610a11c3f03161dc9d7bfc3c54cd47b2d44f3",
+      "sha256": "06c3f1c0b337e261f91b306e7850ac3897c56d5b32ab5e103bb8770de5e0c070",
       "declarations": [
         {
           "name": "Typography",
@@ -6954,6 +6829,10 @@
               "initializer": "input<'inline'|'below'>('inline')"
             }
           ]
+        },
+        {
+          "kind": "export",
+          "declaration": "export type { DisplayTone, MeterSegment } from './display-model';"
         }
       ]
     },
@@ -7907,7 +7786,7 @@
     },
     {
       "path": "templates/angular/file-upload.ts",
-      "sha256": "7eec0506a83f39bd2837e848bf8b277e18417d94107b170d2da35cc84353448e",
+      "sha256": "b1d72b01cc2a36d87b51ce19ffeac828d920a175f0ae6bd4b4576b00bfb8871d",
       "declarations": [
         {
           "name": "UploadList",
@@ -8152,6 +8031,14 @@
               "declaration": "validate(control:AbstractControl):ValidationErrors|null"
             }
           ]
+        },
+        {
+          "kind": "export",
+          "declaration": "export { FileUpload as Dropzone, UploadList as AttachmentList };"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  selectFiles, matchesFile, uploadConditions, uploadProgress, uploadStatusLabel, formatFileBytes,\n  type UploadConditions, type UploadSelection, type UploadEntry, type UploadRequest,\n  type UploadIntent, type UploadRejection, type UploadRejectReason, type UploadStatus,\n} from './media-model';"
         }
       ]
     },
@@ -9368,11 +9255,6 @@
       ]
     },
     {
-      "path": "templates/angular/formula-parser.d.ts",
-      "sha256": "539ad1a1306bc9c7ed7f31a2a505635fb1ae2e543ee748a967b9248d52a0f8a7",
-      "declarations": []
-    },
-    {
       "path": "templates/angular/gantt-engine.ts",
       "sha256": "11b9d57d59c3ffbcca8c956b27d1f55f217e89e2ce56799436d4b23be69562a6",
       "declarations": [
@@ -9384,7 +9266,7 @@
     },
     {
       "path": "templates/angular/gantt.ts",
-      "sha256": "18e11411448db9540c1b5618c040ad1f2cd2aa99025d616301b00c96d9420282",
+      "sha256": "9a755d05a085aeaebaf18b60b8785974d745dd37e23cdaf402bca76b947b4121",
       "declarations": [
         {
           "names": [
@@ -9504,6 +9386,10 @@
               "declaration": "edit(task:GanttTask,field:'start'|'end'|'progress',event:Event):void"
             }
           ]
+        },
+        {
+          "kind": "export",
+          "declaration": "export { ganttProblem, civilEpoch, type GanttTask, type GanttScale } from './specialist-model';"
         }
       ]
     },
@@ -10445,7 +10331,7 @@
     },
     {
       "path": "templates/angular/index.ts",
-      "sha256": "c1235aa202180f911d4315c1ec6c88f13becca5d8a4999c891de92a2d0e6d270",
+      "sha256": "8d41c2c98c7ef7f54c603def50cf1c1624cbb0dbadb4caae3a437988f2cd3f5c",
       "declarations": [
         {
           "kind": "export",
@@ -10797,7 +10683,11 @@
         },
         {
           "kind": "export",
-          "declaration": "export { QRCode, Barcode, type BarcodeFormat } from './barcode';"
+          "declaration": "export { QRCode } from './qr-code';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { Barcode, type BarcodeFormat } from './barcode';"
         },
         {
           "kind": "export",
@@ -10837,7 +10727,11 @@
         },
         {
           "kind": "export",
-          "declaration": "export {DiffViewer,JsonViewer} from './diff-json';"
+          "declaration": "export { DiffViewer } from './diff-viewer';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { JsonViewer } from './json-viewer';"
         },
         {
           "kind": "export",
@@ -11196,6 +11090,132 @@
           ],
           "kind": "function",
           "declaration": "export function visibleJsonRows(model:JsonModel,expanded:ReadonlySet<string>,query:string,locale='ja-JP',label: (row: JsonRow) => string = row => row.label):readonly JsonRow[]"
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/json-viewer.ts",
+      "sha256": "0819ffe8f57098359fc47c016316bd257a4dc7cfa221f64d968fe6e49bc44f3f",
+      "declarations": [
+        {
+          "name": "JsonViewer",
+          "kind": "class",
+          "decorators": [
+            {
+              "name": "Component",
+              "selector": "'ui-json-viewer'"
+            }
+          ],
+          "extends": [],
+          "members": [
+            {
+              "name": "locale",
+              "kind": "input",
+              "declaration": "readonly locale=input<string>();",
+              "initializer": "input<string>()"
+            },
+            {
+              "name": "label",
+              "kind": "input",
+              "declaration": "readonly label=input('JSON');",
+              "initializer": "input('JSON')"
+            },
+            {
+              "name": "disabled",
+              "kind": "input",
+              "declaration": "readonly disabled=input(false);",
+              "initializer": "input(false)"
+            },
+            {
+              "name": "busy",
+              "kind": "input",
+              "declaration": "readonly busy=input(false);",
+              "initializer": "input(false)"
+            },
+            {
+              "name": "blocked",
+              "kind": "property",
+              "declaration": "readonly blocked=computed(()=>this.disabled()||this.busy());",
+              "initializer": "computed(()=>this.disabled()||this.busy())"
+            },
+            {
+              "name": "source",
+              "kind": "input",
+              "declaration": "readonly source=input('');",
+              "initializer": "input('')"
+            },
+            {
+              "name": "writer",
+              "kind": "input",
+              "declaration": "readonly writer=input<SpecialistClipboardWriter>(writeSpecialistClipboard);",
+              "initializer": "input<SpecialistClipboardWriter>(writeSpecialistClipboard)"
+            },
+            {
+              "name": "query",
+              "kind": "property",
+              "declaration": "readonly query=signal('');",
+              "initializer": "signal('')"
+            },
+            {
+              "name": "expanded",
+              "kind": "property",
+              "declaration": "readonly expanded=signal<ReadonlySet<string>>(new Set(['0']));",
+              "initializer": "signal<ReadonlySet<string>>(new Set(['0']))"
+            },
+            {
+              "name": "model",
+              "kind": "property",
+              "declaration": "readonly model=computed(()=>jsonRows(this.source()));",
+              "initializer": "computed(()=>jsonRows(this.source()))"
+            },
+            {
+              "name": "rows",
+              "kind": "property",
+              "declaration": "readonly rows=computed(()=>visibleJsonRows(this.model(),this.expanded(),this.query(),this.effectiveLocale(),row=>this.rowLabel(row)));",
+              "initializer": "computed(()=>visibleJsonRows(this.model(),this.expanded(),this.query(),this.effectiveLocale(),row=>this.rowLabel(row)))"
+            },
+            {
+              "name": "copying",
+              "kind": "property",
+              "declaration": "readonly copying=signal(false);",
+              "initializer": "signal(false)"
+            },
+            {
+              "name": "copyStatus",
+              "kind": "property",
+              "declaration": "readonly copyStatus=uiMessageState('');",
+              "initializer": "uiMessageState('')"
+            },
+            {
+              "name": "search",
+              "kind": "method",
+              "declaration": "search(event:Event):void"
+            },
+            {
+              "name": "rowLabel",
+              "kind": "method",
+              "declaration": "rowLabel(row:JsonRow):string"
+            },
+            {
+              "name": "indent",
+              "kind": "method",
+              "declaration": "indent(row:JsonRow):string"
+            },
+            {
+              "name": "toggle",
+              "kind": "method",
+              "declaration": "toggle(id:string):void"
+            },
+            {
+              "name": "copy",
+              "kind": "method",
+              "declaration": "async copy():Promise<void>"
+            }
+          ]
+        },
+        {
+          "kind": "export",
+          "declaration": "export { jsonRows, visibleJsonRows, type JsonRow, type JsonModel } from './json-model';"
         }
       ]
     },
@@ -12071,7 +12091,7 @@
     },
     {
       "path": "templates/angular/map.ts",
-      "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+      "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
       "declarations": [
         {
           "name": "MapView",
@@ -12191,6 +12211,10 @@
               "declaration": "zoom(delta:number):void"
             }
           ]
+        },
+        {
+          "kind": "export",
+          "declaration": "export { mapProblem, type LngLat, type MapMarker, type MapRegion, type MapCamera } from './specialist-model';"
         }
       ]
     },
@@ -13205,7 +13229,7 @@
     },
     {
       "path": "templates/angular/navigation.ts",
-      "sha256": "056b2d51a15ef87ab030bd0b7d0b3eda3d8e1b70b4f8a6976397dd7bdef8c6ed",
+      "sha256": "1b3d1891c1545b79c0739c032294ebf5af1bfb4481eccac99dbd3fb2d27f2e09",
       "declarations": [
         {
           "name": "NavigationItem",
@@ -13305,6 +13329,10 @@
               "initializer": "output<boolean>()"
             }
           ]
+        },
+        {
+          "kind": "export",
+          "declaration": "export type { BreadcrumbItem } from './navigation-model';"
         }
       ]
     },
@@ -14429,7 +14457,7 @@
     },
     {
       "path": "templates/angular/pdf-viewer.ts",
-      "sha256": "0098df8d0685bdb5f2e49558ec509c65fdc52bb825be6978f90fafcef463c842",
+      "sha256": "c62ace702ed24eca5e1690c53a9a223bb24a7237dedf706e3f83df83bdc920b6",
       "declarations": [
         {
           "name": "PDFViewer",
@@ -14524,6 +14552,63 @@
               "name": "download",
               "kind": "method",
               "declaration": "async download(): Promise<void>"
+            }
+          ]
+        },
+        {
+          "kind": "export",
+          "declaration": "export { PDFViewer as FilePreview };"
+        },
+        {
+          "kind": "export",
+          "declaration": "export type { PdfSource, PdfAssetOptions } from './pdf-adapter';"
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/qr-code.ts",
+      "sha256": "2c59f4547fad8d6292afeccc0b450b34fe84bedd11926292bd2853a4368b7556",
+      "declarations": [
+        {
+          "name": "QRCode",
+          "kind": "class",
+          "decorators": [
+            {
+              "name": "Component",
+              "selector": "'ui-qr-code,ui-qrcode'"
+            }
+          ],
+          "extends": [],
+          "members": [
+            {
+              "name": "value",
+              "kind": "input",
+              "declaration": "readonly value=input.required<string>();",
+              "initializer": "input.required<string>()"
+            },
+            {
+              "name": "description",
+              "kind": "input",
+              "declaration": "readonly description=input.required<string>();",
+              "initializer": "input.required<string>()"
+            },
+            {
+              "name": "size",
+              "kind": "input",
+              "declaration": "readonly size=input(256);",
+              "initializer": "input(256)"
+            },
+            {
+              "name": "format",
+              "kind": "input",
+              "declaration": "readonly format=input<'qr'>('qr');",
+              "initializer": "input<'qr'>('qr')"
+            },
+            {
+              "name": "errorCorrection",
+              "kind": "input",
+              "declaration": "readonly errorCorrection=input<'L'|'M'|'Q'|'H'>('M');",
+              "initializer": "input<'L'|'M'|'Q'|'H'>('M')"
             }
           ]
         }
@@ -14685,7 +14770,7 @@
     },
     {
       "path": "templates/angular/rich-text-editor.ts",
-      "sha256": "6d88b3057f62f16cb61f3a2c9032570805fb5673d656abb389265ec7d309fc62",
+      "sha256": "c0a15346f270773a416a3e8311c52b929dffcbb910665ef3209ba6e99619737d",
       "declarations": [
         {
           "name": "RichTextEditor",
@@ -14757,6 +14842,10 @@
               "declaration": "command(action:RichToolbarAction):void"
             }
           ]
+        },
+        {
+          "kind": "export",
+          "declaration": "export { checkedRichDocument, defaultRichDocument, type RichToolbarAction } from './editor-model';"
         }
       ]
     },
@@ -15179,7 +15268,7 @@
     },
     {
       "path": "templates/angular/scheduler.ts",
-      "sha256": "524db69f07253afb66870fef3670569975b052edb3246c5c87ca72e0fae78b3d",
+      "sha256": "70b2429423a9f8a54a3bc294edb570d5bb63056b7c071283be5035871ca37675",
       "declarations": [
         {
           "name": "Scheduler",
@@ -15201,6 +15290,14 @@
               "initializer": "input<SchedulerView>('week')"
             }
           ]
+        },
+        {
+          "kind": "export",
+          "declaration": "export { SchedulerEventTemplate, type SchedulerEventContext } from './scheduler-template';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  type SchedulerView, type SchedulerResource, type SchedulerEvent,\n  type SchedulerDisambiguation, type SchedulerMoveDraft,\n  type SchedulerMoveRequest, type SchedulerMoveCancellation,\n  type SchedulerConfiguration, type SchedulerLocal,\n  type SchedulerEntry, type SchedulerDay,\n  schedulerInstant, schedulerLocal, schedulerDays, schedulerNavigate,\n  schedulerConfigurationProblem, schedulerEventProblem,\n  schedulerMoveProblem, schedulerLayout,\n} from './scheduler-model';"
         }
       ]
     },
@@ -15459,8 +15556,26 @@
       ]
     },
     {
+      "path": "templates/angular/selection.ts",
+      "sha256": "88d4fdca99197ad4dc0f4fabc1d8b9d813da51732016db425ffaf420745dda4f",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export {\n  Checkbox, Switch, Select, MultiSelect, Combobox, ComboboxOption,\n  type ComboboxOptionContext, type SelectOption,\n} from './selection-input';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { Listbox, ListChoiceTemplate, type ListChoiceContext } from './listbox';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  changeListSelection, selectListScope, listSelectionProblem,\n  type CollectionKey, type ListChoice, type ListboxValue,\n} from './collection-model';"
+        }
+      ]
+    },
+    {
       "path": "templates/angular/sheet-formula.ts",
-      "sha256": "c527253df942b5de7a1d627d0882548ce2bd72946e7b8a801103d1d0cf2ead7e",
+      "sha256": "078c5ef3cc7251a7bfeba775b2f77170ec0e1d0117afbdea4df526b54ae1b1ee",
       "declarations": [
         {
           "names": [
@@ -16241,7 +16356,7 @@
     },
     {
       "path": "templates/angular/spreadsheet.ts",
-      "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+      "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
       "declarations": [
         {
           "names": [
@@ -16489,6 +16604,14 @@
               "declaration": "export(format:'csv'|'json'):void"
             }
           ]
+        },
+        {
+          "kind": "export",
+          "declaration": "export type { SheetResult } from './sheet-formula';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { columnName, sheetProblem, editSheet, importSheetCsv, exportSheetCsv, type SheetCell, type SheetModel, type SheetAddress, type SheetSelection, type SheetEdit } from './specialist-model';"
         }
       ]
     },

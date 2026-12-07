@@ -242,7 +242,22 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 | `angular/layout.ts` | `Stack` などの配置部品とレイアウト用の型を使う。 |
 | `angular/disclosure.ts` | `Disclosure` で内容を開閉する。 |
 | `angular/step-navigation.ts` | 導入した版にこの入口がある場合、個別に読み込んで手続きの進行状況を表示できる。 |
-| `angular/index.ts` | ほかの部品を使う場合や、全件の Angular API が必要な場合に使う。 |
+| `angular/page-frame.ts` | PageFrame |
+| `angular/navigation.ts` | Navigation, NavigationItem, Breadcrumb |
+| `angular/feedback.ts` | Alert, EmptyState, ResultState, ProgressBar, Spinner, Skeleton, LoadingOverlay |
+| `angular/data-table.ts` | DataTable, TableContainer, TableColumn, createTableState |
+| `angular/selection.ts` | Select, MultiSelect, Listbox, ListChoiceTemplate, Combobox, Checkbox, Switch |
+| `angular/display.ts` | Descriptions, DescriptionTemplate, Typography, Badge, Tag, Avatar, Statistic, Meter |
+| `angular/file-upload.ts` | FileUpload, UploadList, selectFiles, uploadProgress |
+| `angular/index.ts` | すべての専門機能の依存を解決できるアプリ向けの全件入口。 |
+
+`sync` は引き続き全ソースを生成します。上記の個別入口は Angular、CDK、RxJS の基本構成で利用できます。生成ディレクトリ全体を `tsconfig` の `include` に追加すると、未使用のエンジンも型検査の対象になります。アプリのソースを起点にし、型も含めて使う入口から読み込んでください。次の例では、表計算や PDF プレビュー用の依存・ワーカーは不要です。
+
+```ts
+import { DataTable, TableContainer, type TableColumn } from '../.ui/generated/angular/data-table';
+import { FileUpload } from '../.ui/generated/angular/file-upload';
+import { Select, MultiSelect, Listbox } from '../.ui/generated/angular/selection';
+```
 
 `action-control`、`layout`、`disclosure` が実行時に参照する Angular パッケージは `@angular/core` です。共通の生成トークンと部品用 CSS を読み込んでください。
 
@@ -379,7 +394,29 @@ import { shape as search } from '../.ui/generated/angular/icons/search';
 
 `0.4.4` の検証構成は Angular/CDK `22.3.2`、RxJS `7.8.2`、TypeScript `6.0.3` を使用します。Node の要求版は `package.json` の `engines` に従います。Tailwindを使う場合の検証版は`tailwindcss@4.3.0`です。リポジトリ上の `devDependencies` 分類だけを見て生成部品の runtime engine を省かないでください。利用する生成ソースをアプリで解決できる依存と、再現可能な lockfile が必要です。
 
-全件入口 `angular/index.ts` から参照される追加 runtime engine は次の 25 件です。この入口を使うときは、画面で使う部品が少なくても strict compile で解決できるようにします。実際のブラウザー bundle では複数の engine が動的 import により分割されます。
+### 専門機能ごとの追加依存
+
+使う入口の行だけを確認し、下のバージョン表から該当パッケージを導入します。`angular/index.ts` を使う場合は全行の依存が必要です。実行時に遅延読み込みする部品もビルド時には依存を解決します。地図、PDF、表計算のワーカーと配布ファイルは[配布資産の表](#css-と配布資産)を参照してください。
+
+| 生成先の入口 | アプリに追加するパッケージ・資産 |
+| --- | --- |
+| `angular/map` | `maplibre-gl`, `@types/geojson`, MapLibre の CSS・ワーカー・共有モジュール |
+| `angular/chart`, `angular/gantt` | `echarts` |
+| `angular/pdf-viewer` | `pdfjs-dist`, PDF ワーカー・補助資産・対応ソース |
+| `angular/code-editor` | `@codemirror/{autocomplete,commands,lang-javascript,lang-json,lang-markdown,state,view}` |
+| `angular/markdown-editor` | `angular/code-editor` の依存一式と `marked` |
+| `angular/rich-text-editor` | `prosemirror-{commands,history,keymap,model,schema-basic,state,view}` |
+| `angular/diff-viewer` | `@codemirror/{merge,state,view}` |
+| `angular/json-viewer` | `jsonc-parser` |
+| `angular/diagram` | `@dagrejs/dagre` |
+| `angular/scheduler`, `angular/agenda` | `temporal-polyfill` |
+| `angular/spreadsheet` | `fast-formula-parser` は同梱。数式ワーカーを別途ビルドして配布 |
+| `angular/qr-code` | `qrcode` は同梱 |
+| `angular/barcode` | `jsbarcode` は同梱 |
+
+同梱の3エンジンは生成コードに型定義も含むため、アプリ側での追加インストールは不要です。従来 `angular/barcode` から `QRCode` を直接読み込んでいた場合は `angular/qr-code` に変更します。全件入口の `QRCode` と `Barcode` はそのまま使えます。
+
+### 追加パッケージのバージョン
 
 | パッケージ | 検証版 | 用途 |
 | --- | --- | --- |
@@ -392,8 +429,7 @@ import { shape as search } from '../.ui/generated/angular/icons/search';
 | `@codemirror/state` | `6.7.6` | エディター状態 |
 | `@codemirror/view` | `6.43.13` | エディター描画 |
 | `@dagrejs/dagre` | `3.1.1` | フロー配置 |
-| `echarts` | `6.1.0` | Chart / Sparkline |
-| `fast-formula-parser` | `1.0.19` | Spreadsheet 数式 |
+| `echarts` | `6.1.0` | Chart / Sparkline / Gantt |
 | `jsonc-parser` | `3.3.1` | JSON 構造 |
 | `maplibre-gl` | `6.12.0` | 地図描画 |
 | `marked` | `18.1.0` | Markdown |
@@ -405,13 +441,9 @@ import { shape as search } from '../.ui/generated/angular/icons/search';
 | `prosemirror-state` | `1.4.4` | RichText 状態 |
 | `prosemirror-view` | `1.42.6` | RichText 描画 |
 | `pdfjs-dist` | `6.4.299` | PDF |
-| `qrcode` | `1.5.4` | QRCode |
-| `jsbarcode` | `3.12.3` | Barcode |
 | `temporal-polyfill` | `1.0.5` | Scheduler の時刻・time zone |
 
-全件入口を使うアプリの型検査用に `npm install --save-dev @types/qrcode@1.5.6 @types/geojson@7946.0.16` を実行します。公開入口の `angular/index.ts` は地図部品も参照するため、基本部品だけを使う場合も GeoJSON の型が必要です。ビルド用の Angular compiler/CLI、TypeScript、使用する bundler/linker もアプリの toolchain に用意します。
-
-`fast-formula-parser` の型は生成した `formula-parser.d.ts` にあります。公開 barrel の `SheetResult` export から `sheet-formula.ts` の triple-slash reference を経由して読み込まれます。この経路で最小 consumer の型付き parser 利用は検査できます。生成 barrel を読まずに parser だけを import した別の root file では型宣言が自動で現れるとは限りません。必要ならアプリの当該 worker/入口から生成型宣言を明示的に参照します。型宣言を `any` の module stub へ置き換えません。
+地図または全件入口を使うアプリの型検査用に `npm install --save-dev @types/geojson@7946.0.16` を実行します。公開入口の `angular/index.ts` は地図部品も参照するため、基本部品だけを使う場合も GeoJSON の型が必要です。ビルド用の Angular compiler/CLI、TypeScript、使用する bundler/linker もアプリの toolchain に用意します。
 
 ## CSS と配布資産
 

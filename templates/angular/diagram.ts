@@ -125,3 +125,7 @@ export class FlowEditor {
  connect():void{if(!this.blocked()&&this.from()&&this.to())this.changeRequested.emit({type:'connect',edge:{id:crypto.randomUUID(),from:this.from(),to:this.to()}});}
  add():void{if(!this.blocked())this.changeRequested.emit({type:'add',node:{id:crypto.randomUUID(),label:this.uiRuntimeText_FlowEditor("uiFoundation.flowEditor.newNode"),x:this.gap(),y:this.gap()}});}
 }
+
+export { layoutDiagram } from './diagram-layout';
+
+export { diagramProblem, changeDiagram, type DiagramNode, type DiagramEdge, type DiagramModel, type DiagramChange } from './specialist-model';

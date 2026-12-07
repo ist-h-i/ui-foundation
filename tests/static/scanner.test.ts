@@ -968,6 +968,33 @@ test('icon entries are public individually and the optional Lucide entry follows
   assert.deepEqual(internal(await checkSources({ root, config: enabled, policy: createSourcePolicy(enabled) })), [5, 7]);
 });
 
+test('feature entries are public while their implementation modules remain internal', async t => {
+  const entries = [
+    'page-frame', 'navigation', 'feedback', 'data-table', 'selection', 'display', 'file-upload',
+    'map', 'chart', 'gantt', 'pdf-viewer', 'spreadsheet', 'diagram', 'scheduler', 'agenda',
+    'code-editor', 'rich-text-editor', 'markdown-editor', 'diff-viewer', 'json-viewer', 'qr-code', 'barcode',
+  ];
+  const names = [...entries, 'selection-input', 'pdf-adapter'];
+  const { scan } = await fixture(t, {
+    'app/use.ts': names.map(name => `import '../.ui/generated/angular/${name}';`).join('\n'),
+    ...Object.fromEntries(names.map(name => [`.ui/generated/angular/${name}.ts`, 'export {};'])),
+  });
+  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.deepEqual(findings.map(item => item.line), [entries.length + 1, entries.length + 2]);
+});
+
+test('internal imports recommend the feature before the full catalog', async t => {
+  const { scan } = await fixture(t, {
+    'app/use.ts': "import { Select } from '../.ui/generated/angular/selection-input';",
+    '.ui/generated/angular/selection-input.ts': 'export class Select {}',
+    '.ui/generated/angular/selection.ts': "export { Select } from './selection-input';",
+    '.ui/generated/angular/index.ts': "export { Select } from './selection-input';",
+  });
+  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].suggestion, /angular\/selection'/);
+});
+
 test('step navigation is a public lightweight entry but its model is internal', async t => {
   const { scan } = await fixture(t, {
     'app/use.ts': [
