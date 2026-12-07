@@ -1,5 +1,5 @@
 /// <reference path="./formula-parser.d.ts" />
-import FormulaParser from 'fast-formula-parser';
+import FormulaParser from './engines/fast-formula-parser.mjs';
 import {columnName,sheetProblem,type SheetCell,type SheetModel} from './specialist-model';
 export interface SheetResult {value:SheetCell;error:string|null;}
 /** Evaluate the original workbook snapshot; re-evaluate after controlled edits. Never eval() or fetch(). */

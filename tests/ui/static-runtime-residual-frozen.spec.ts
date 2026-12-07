@@ -1,36 +1,6 @@
-import {createHash} from 'node:crypto';
-import {readFile} from 'node:fs/promises';
-import {type ConsoleMessage,type Locator,type Page} from '@playwright/test';
+import {type Locator,type Page} from '@playwright/test';
 import {test,expect,contexts,ready,environment,settle,create,host,update,destroy,record} from './css-override-test';
 
-// Firefox diagnoses Chevrotain's intentionally unreachable eval after return.
-// This override applies only to the Spreadsheet cases below; table cases retain
-// the shared fail-on-every-warning fixture. No pageerror is admitted.
-const spreadsheetTest=test.extend({runtimeErrors:async({page,browser,browserName,baseURL},use,testInfo)=>{
- const pins=[
-  {path:'dist/fixture-app/assets/sheet-formula.worker.js',sha256:'a2be580aad371f5fe20abde91bcb44e68bb989bb7fc75aefbb0e9a839a0c34b5'},
-  {path:'dist/fixture-app/assets/sheet-formula.worker.js.map',sha256:'f6431718e46b352083b6b0e18656ecab3d45d1dfa48402630651202de1242dc0'},
-  {path:'node_modules/chevrotain/src/utils/utils.ts',sha256:'044d850e8605c28f46dbab03a94b7e907e5de04a60a914a818c33a7bd1dac9fc'},
- ];
- const hashes=await Promise.all(pins.map(async pin=>({...pin,actualSha256:createHash('sha256').update(await readFile(new URL('../../'+pin.path,import.meta.url))).digest('hex')})));
- for(const hash of hashes)expect(hash.actualSha256,`audited Firefox worker diagnostic source ${hash.path}`).toBe(hash.sha256);
- const workerURL=new URL('/assets/sheet-formula.worker.js',baseURL).href;
- const expectedText=`[JavaScript Warning: "unreachable code after return statement" {file: "${workerURL}" line: 2}]`;
- const errors:string[]=[],admitted:{type:string;text:string;location:ReturnType<ConsoleMessage['location']>}[]=[];
- const onPageError=(error:Error)=>errors.push('pageerror: '+error.message);
- const onConsole=(message:ConsoleMessage)=>{
-  const type=message.type();if(type!=='error'&&type!=='warning')return;
-  const location=message.location(),text=message.text();
-  if(browserName==='firefox'&&type==='warning'&&text===expectedText&&location.url===workerURL&&location.lineNumber===2&&location.columnNumber===117081){admitted.push({type,text,location});return;}
-  errors.push(type+': '+text);
- };
- page.on('pageerror',onPageError);page.on('console',onConsole);
- try{await use(errors);expect(errors,'Spreadsheet browser errors other than the audited upstream Firefox parser diagnostic').toEqual([]);}
- finally{
-  page.off('pageerror',onPageError);page.off('console',onConsole);
-  await testInfo.attach('audited-firefox-sheet-worker-diagnostic',{body:JSON.stringify({scope:'Only this Spreadsheet case; every pageerror and other console warning/error fails.',browserName,browserVersion:browser.version(),expected:{type:'warning',text:expectedText,location:{url:workerURL,lineNumber:2,columnNumber:117081}},hashes,upstream:{package:'chevrotain',version:'7.1.2',via:'fast-formula-parser@1.0.19',source:'src/utils/utils.ts',returnLine:473,commentLine:474,unreachableEvalLine:477,mapping:'Firefox reports line 2, column 117081. The source map uses zero-based columns and maps line 2, column 117080 to upstream line 477, column 2.'},admitted},null,2),contentType:'application/json'});
- }
-}});
 const state={sort:[],filters:[],search:'',page:1,pageSize:30,columnOrder:[],hiddenColumns:[],columnWidths:{},pinnedColumns:{}};
 async function scrollBoth(viewport:Locator){await viewport.evaluate(node=>{const e=node as HTMLElement;e.scrollTop=e.scrollHeight;e.scrollLeft=getComputedStyle(e).direction==='rtl'?-e.scrollWidth:e.scrollWidth;});}
 async function sheetMetric(node:Locator){return node.evaluate(n=>{
@@ -61,7 +31,7 @@ async function verifyTable(page:Page,node:Locator,pins:Record<string,string>,lab
  const vp=node.locator('.ui-data-table__viewport');await scrollBoth(vp);await settle(page);const m=await tableMetric(node,pins);expect(m.maxX).toBeGreaterThan(0);expect(m.maxY).toBeGreaterThan(0);expect(Math.abs(m.scrollLeft)).toBeGreaterThan(0);expect(m.scrollTop).toBeGreaterThan(0);await nativeTable(page,node,pins);const native=await tableMetric(node,pins,true);expect(native.columns.map(c=>c.id)).toEqual(m.columns.map(c=>c.id));let pinnedColumns=0,pinnedRows=0;for(let i=0;i<m.columns.length;i++){const c=m.columns[i]!;if(c.side==='none')continue;for(let j=0;j<c.cells.length;j++){const cell=c.cells[j]!,reference=native.columns[i]!.cells[j]!;expect(Math.abs(cell.actual-reference.actual),`${label} ${c.id} ${c.side} native containment`).toBeLessThanOrEqual(1);if(Math.abs(cell.actual-c.expected)<=1)pinnedColumns++;}}for(let i=0;i<m.rows.length;i++){const r=m.rows[i]!;expect(Math.round(Math.abs(r.actual-native.rows[i]!.actual)*1000)/1000,`${label} fixed ${r.side} native containment (CSS px rounded to 0.001)`).toBeLessThanOrEqual(1);if(Math.abs(r.actual-r.expected)<=1)pinnedRows++;}expect(pinnedColumns,'at least one real pinned column reaches its configured edge').toBeGreaterThan(0);expect(pinnedRows,'at least one real fixed row reaches its configured edge').toBeGreaterThan(0);await record(label,{component:m,native,pinnedColumns,pinnedRows});await node.evaluate(n=>n.querySelector('[data-frozen-native]')!.remove());
 }
 for(const context of contexts){
- spreadsheetTest(`residual-frozen spreadsheet ${context.name}: same instance resize/profile/font/direction/input offsets and scroll rectangles`,async({page})=>{
+ test(`residual-frozen spreadsheet ${context.name}: same instance resize/profile/font/direction/input offsets and scroll rectangles`,async({page})=>{
   await ready(page,context);const sheet={rows:Array.from({length:16},(_,r)=>Array.from({length:10},(_,c)=>r===0&&c===1?'=2+3':`保持 ${r},${c}`))};const id=await create(page,'Spreadsheet',{sheet,label:'再測定する固定セル',workerUrl:'/assets/sheet-formula.worker.js',frozenRows:2,frozenColumns:2}),node=host(page,id),vp=node.locator('.ui-specialist-scroll');await vp.evaluate(n=>{(n as HTMLElement).style.maxBlockSize='340px';});await expect(node.locator('[data-sheet-cell="0,0"]')).toBeVisible();await expect(node.locator('[data-sheet-cell="0,1"]')).toHaveValue('5');await expect(node.locator('[data-calculation-status]')).toHaveText('計算済み');await record('sheet-worker-completed-'+context.name,{workerUrl:'/assets/sheet-formula.worker.js',formula:'=2+3',computedValue:await node.locator('[data-sheet-cell="0,1"]').inputValue(),status:await node.locator('[data-calculation-status]').textContent()});const editor=node.locator('[data-sheet-cell="0,0"]');await editor.focus();await editor.press('F2');await editor.fill('同じセルの編集を保持');await editor.evaluate(el=>(window as any).__residualFrozenEditor=el);
   await verifySheet(page,node,2,2,'sheet-initial-'+context.name);
   const next={...context,profile:context.profile==='guided'?'dense':'guided',font:context.font==='100%'?'200%':'100%',dir:context.dir==='ltr'?'rtl':'ltr'} as typeof context;await environment(page,next);await node.evaluate(el=>(el as HTMLElement).style.inlineSize='75%');await settle(page);expect(await editor.evaluate(el=>el===(window as any).__residualFrozenEditor)).toBe(true);await expect(editor).toHaveValue('同じセルの編集を保持');await expect(editor).toBeFocused();await verifySheet(page,node,2,2,'sheet-environment-'+context.name);

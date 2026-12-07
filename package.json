@@ -15,6 +15,7 @@
     "dist/CLI-DEPENDENCIES.json",
     "templates/angular/**/*.ts",
     "templates/angular/**/*.css",
+    "templates/angular/engines/*.d.mts",
     "skills/ui-development/",
     "examples/ui.config.example.yaml",
     "assets/pdf-source/",
