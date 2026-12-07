@@ -60,3 +60,5 @@ export class CodeEditor extends SpecialistEditorControl {
  private updateDocument(value:string):void{if(!this.editor||this.destroyed)return;this.suppressed=true;try{if(this.editor.state.doc.toString()!==value)this.editor.dispatch({changes:{from:0,to:this.editor.state.doc.length,insert:value}});}finally{this.suppressed=false;}}
  private configure():void{if(!this.editor||!this.extensions||this.destroyed)return;this.suppressed=true;try{this.updateConfiguration?.(this.extensions());}finally{this.suppressed=false;}}
 }
+
+export type { CodeLanguage, CodeCompletion } from './editor-model';

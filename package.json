@@ -80,6 +80,7 @@
   "scripts": {
     "package:build": "node scripts/render-icon-data.mjs --check && npm run config:examples -- --check && npm run docs:tokens -- --check && node scripts/catalog-message-arguments.mjs --check && tsx scripts/build-package.ts",
     "prepack": "npm run package:build",
+    "test:entries": "node scripts/package-verification/entry-matrix.mjs",
     "test:package": "node --test --test-concurrency=1 tests/package/*.test.mjs",
     "ui:sync": "tsx src/cli.ts sync --config examples/ui.config.repository.yaml",
     "ui:check": "tsx src/cli.ts check --config examples/ui.config.repository.yaml",

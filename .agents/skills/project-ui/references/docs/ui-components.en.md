@@ -6,6 +6,8 @@ Inputs/events/operations of generated Angular source and the state/work owned by
 
 Choose the [generated entry point](ui-library-consumer-guide.en.md#import-generated-components) covering the standalone components your app uses. Load tokens.css, angular/styles.css and, with Tailwind, tailwind.css. The app owns HTTP, restoration, business decisions, persistence, sending and undo. Distinguish typecheck/build/interactions/automated accessibility/visual-semantic review; automated checks alone do not establish understanding or business effectiveness. Built-in default labels follow generated language/runtime dictionaries; Japanese message keys in examples are not an unconditional Japanese display default.
 
+Import basic tables and column types from `angular/data-table`, selection controls from `angular/selection`, and file selection from `angular/file-upload`. Add `angular/spreadsheet` for formulas or `PDFViewer` from `angular/pdf-viewer` for PDF previews. Use `angular/diff-viewer` and `angular/json-viewer` independently. Import `QRCode` from `angular/qr-code` and `Barcode` from `angular/barcode`.
+
 ## Tokens and profiles
 
 Concrete values belong in YAML primitives, role mappings in semantic, and overrides in profiles.<id>.semantic; see [required roles/types](design.en.md). Component CSS uses semantics such as `--ui-color-action`, `--ui-text-body`, `--ui-space-control-x`, not concrete color/typography/spacing/dimension/radius/border/weight/line-height/motion values. Font family is `--ui-font-body`; size is `--ui-text-body`. There is no old-theme/density compatibility layer.

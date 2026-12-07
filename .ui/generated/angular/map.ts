@@ -44,3 +44,5 @@ export class MapView {
  select(id:string):void{if(!this.unavailable())this.selectionChange.emit(id);}
  zoom(delta:number):void{if(!this.unavailable())this.cameraChange.emit({...this.camera(),zoom:Math.max(0,Math.min(22,this.camera().zoom+delta))});}
 }
+
+export { mapProblem, type LngLat, type MapMarker, type MapRegion, type MapCamera } from './specialist-model';

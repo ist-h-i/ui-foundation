@@ -555,8 +555,8 @@
       },
       {
         "column": 1236,
-        "file": "templates/angular/diff-json.ts",
-        "line": 27,
+        "file": "templates/angular/json-viewer.ts",
+        "line": 9,
         "reason": "[R048] JSON階層の字下げはjsonRowsが0から生成するdepth（最大64）の係数をcontrol-x/control-gapに掛ける。任意外部CSSやDOM計測ではなく、検証された構文木の階層表現に限定される。 用途のみの例外であり、実寸法・描画・操作全体の合格を示さない。",
         "rule": "unresolved",
         "source": "[style.padding-inline-start]=\"indent(row)\""
@@ -1298,38 +1298,6 @@
         "source": "'../../.ui/generated/angular/chat'"
       },
       {
-        "column": 26,
-        "file": "tests/fixture-app/foundation-new-forms.ts",
-        "line": 5,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/file-upload'"
-      },
-      {
-        "column": 26,
-        "file": "tests/fixture-app/foundation-new-forms.ts",
-        "line": 6,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/code-editor'"
-      },
-      {
-        "column": 30,
-        "file": "tests/fixture-app/foundation-new-forms.ts",
-        "line": 7,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/rich-text-editor'"
-      },
-      {
-        "column": 30,
-        "file": "tests/fixture-app/foundation-new-forms.ts",
-        "line": 8,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/markdown-editor'"
-      },
-      {
         "column": 36,
         "file": "tests/fixture-app/foundation-new-forms.ts",
         "line": 9,
@@ -1346,14 +1314,6 @@
         "source": "'../../.ui/generated/angular/media-model'"
       },
       {
-        "column": 27,
-        "file": "tests/fixture-app/foundation-profile-specimens.ts",
-        "line": 3,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/page-frame'"
-      },
-      {
         "column": 22,
         "file": "tests/fixture-app/foundation-profile-specimens.ts",
         "line": 4,
@@ -1368,30 +1328,6 @@
         "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
         "rule": "generated-internal-import",
         "source": "'../../.ui/generated/angular/tabs'"
-      },
-      {
-        "column": 28,
-        "file": "tests/fixture-app/foundation-profile-specimens.ts",
-        "line": 6,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/navigation'"
-      },
-      {
-        "column": 23,
-        "file": "tests/fixture-app/foundation-profile-specimens.ts",
-        "line": 7,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/feedback'"
-      },
-      {
-        "column": 34,
-        "file": "tests/fixture-app/foundation-profile-specimens.ts",
-        "line": 8,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/display'"
       },
       {
         "column": 32,
@@ -1418,36 +1354,12 @@
         "source": "'../../.ui/generated/angular/timeline'"
       },
       {
-        "column": 27,
-        "file": "tests/fixture-app/foundation-profile-specimens.ts",
-        "line": 12,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/scheduler'"
-      },
-      {
-        "column": 21,
-        "file": "tests/fixture-app/foundation-profile-specimens.ts",
-        "line": 13,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/gantt'"
-      },
-      {
         "column": 40,
         "file": "tests/fixture-app/foundation-profile-specimens.ts",
         "line": 14,
         "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
         "rule": "generated-internal-import",
         "source": "'../../.ui/generated/angular/specialist-model'"
-      },
-      {
-        "column": 23,
-        "file": "tests/fixture-app/foundation-profile-specimens.ts",
-        "line": 15,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/chart'"
       },
       {
         "column": 31,
@@ -1458,44 +1370,12 @@
         "source": "'../../.ui/generated/angular/chat'"
       },
       {
-        "column": 26,
-        "file": "tests/fixture-app/foundation-raw-forms.ts",
-        "line": 4,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/code-editor'"
-      },
-      {
-        "column": 30,
-        "file": "tests/fixture-app/foundation-raw-forms.ts",
-        "line": 5,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/rich-text-editor'"
-      },
-      {
-        "column": 26,
-        "file": "tests/fixture-app/foundation-raw-forms.ts",
-        "line": 6,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/file-upload'"
-      },
-      {
         "column": 36,
         "file": "tests/fixture-app/foundation-raw-forms.ts",
         "line": 7,
         "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
         "rule": "generated-internal-import",
         "source": "'../../.ui/generated/angular/specialist-model'"
-      },
-      {
-        "column": 185,
-        "file": "tests/fixture-app/media-catalog.ts",
-        "line": 1,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/file-upload'"
       },
       {
         "column": 280,
@@ -1514,23 +1394,7 @@
         "source": "'../../.ui/generated/angular/image-cropper'"
       },
       {
-        "column": 438,
-        "file": "tests/fixture-app/media-catalog.ts",
-        "line": 1,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/pdf-viewer'"
-      },
-      {
-        "column": 508,
-        "file": "tests/fixture-app/media-catalog.ts",
-        "line": 1,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/barcode'"
-      },
-      {
-        "column": 590,
+        "column": 642,
         "file": "tests/fixture-app/media-catalog.ts",
         "line": 1,
         "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
@@ -1538,20 +1402,12 @@
         "source": "'../../.ui/generated/angular/media-player'"
       },
       {
-        "column": 717,
+        "column": 769,
         "file": "tests/fixture-app/media-catalog.ts",
         "line": 1,
         "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
         "rule": "generated-internal-import",
         "source": "'../../.ui/generated/angular/media-model'"
-      },
-      {
-        "column": 21,
-        "file": "tests/fixture-app/runtime-residual-engines.ts",
-        "line": 2,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/chart'"
       },
       {
         "column": 57,
@@ -1560,22 +1416,6 @@
         "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
         "rule": "generated-internal-import",
         "source": "'../../.ui/generated/angular/specialist-model'"
-      },
-      {
-        "column": 25,
-        "file": "tests/fixture-app/scheduler-catalog.ts",
-        "line": 4,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/scheduler'"
-      },
-      {
-        "column": 22,
-        "file": "tests/fixture-app/scheduler-catalog.ts",
-        "line": 5,
-        "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。",
-        "rule": "generated-internal-import",
-        "source": "'../../.ui/generated/angular/agenda'"
       },
       {
         "column": 38,

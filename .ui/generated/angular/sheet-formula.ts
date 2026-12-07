@@ -1,4 +1,3 @@
-/// <reference path="./formula-parser.d.ts" />
 import FormulaParser from './engines/fast-formula-parser.mjs';
 import {columnName,sheetProblem,type SheetCell,type SheetModel} from './specialist-model';
 export interface SheetResult {value:SheetCell;error:string|null;}

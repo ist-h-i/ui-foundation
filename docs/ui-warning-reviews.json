@@ -1,14 +1,14 @@
 {
   "schema_version": 1,
   "inputs": {
-    "examples/ui.config.repository.yaml": "02bcaf9c4b7b015e20f2523eae28fc210b2fc224c49b904291afad405aa2292b",
-    "package.json": "9d5b9c7e477e31f4d041382a0afc67a046eab42a3538e1ffea4e9c12641f566c",
+    "examples/ui.config.repository.yaml": "5858fba96acc77bf911decd2e92da3ee213a91a33bbc87a2fd26aa9eb6ffd310",
+    "package.json": "c662ad6983cb03bf3d6c28ef0f7410e77c60c25f342fb711c1370bbe499716d7",
     "package-lock.json": "684e552c5fe5e9d10585cc999b6e0f1e6ca7809c72a7f1a7bf08a2e272e7d6b4",
     "src/config.ts": "63dddec75c5c42569f85b815e7b23263a6a7ed8cbdb45e11cc3b8020c025b297",
     "src/roles.ts": "5b7b40c20680a28e238481d8228904f92dcbec497f1ff6a1f89a8854a023e5b4",
-    "src/sync.ts": "216405271fc3bed5ae6badd8f318e539bdbf53a3133b70597249dc5bf52cf275",
+    "src/sync.ts": "0436bd7e32cc50a3882c510e42a1ff7e9a8b8953fa490256ea10b3deb388d4f5",
     "src/project-path.ts": "fd0049baa418d8c793746c36d597052d3083e84507bd8df22e6797b8768c98bc",
-    "src/check/application.ts": "4659988dd2db0d19cd53f4c8f07612e066a0ab273dd682859bb802d0e6119bf7",
+    "src/check/application.ts": "61716832ec6809515b8f7fb45ce3b4f1aec705fbd2ce6cdd830d6466febe30b1",
     "src/check/bounded-search.ts": "007557dd0be3e13506c23b0eca87909a396d571c260df609b90a895af0b90f8f",
     "src/check/bundle.ts": "bcff52e444c63faeb7a2c875a9a3e94211b5603b37b77b6ac539b5e14b0c00b6",
     "src/check/canonical.ts": "6645f7e87893e28c67433615add9c841922fce1fd81ae40cb161ba670c417dd7",
@@ -28,7 +28,7 @@
     "tests/static/write-sinks-portable.test.ts": "bb61341b61775c05d834fe318ef66f162cca3b759c0e91f7c6cf1855b2dcfb57",
     "src/sync-lock.ts": "6145864d21dc441d7477284c46d69b944679382fe04e1fec10d65882a885b3f0",
     "src/skill-docs.ts": "15ccdc9ba5ddc5126eb6e4c8b10cee4132a53475e72850008e6eed6aae378c7f",
-    "scripts/build-package.ts": "f6cb5ee465e4b797c40dbb4b4078bc5b66b773c14ae61a153d39dd150ab3a13a",
+    "scripts/build-package.ts": "f017ea7eec048d87b83c901bae837a007e69e69284322f4e60637082bae9079d",
     "src/check/i18n.ts": "da8f7f189f719fb1933c8bc13ac71ba5afe791de60dc9b1851d981f8c0e6010a",
     "src/icon-catalog.ts": "3277ca01966a896f728023565aeeaf09e74a981ff2d38e06ec0d9156bcb38fd7"
   },
@@ -360,21 +360,21 @@
           "scope": "Read source at audited snapshot."
         },
         {
-          "file": "templates/angular/diff-json.ts",
+          "file": "templates/angular/json-viewer.ts",
           "anchor": "style=\"--ui-specialist-columns:3\"",
-          "sha256": "618f36e81e38c9aad6642b0a4df43110c5c6829a211f06702d3b70df6fbce53e",
+          "sha256": "0819ffe8f57098359fc47c016316bd257a4dc7cfa221f64d968fe6e49bc44f3f",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "templates/angular/chart.ts",
           "anchor": "style=\"--ui-specialist-columns:5\"",
-          "sha256": "08e1442628e40698d03f48b8f1635c841a368cc03a1aeccec0856b53b2994148",
+          "sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "style=\"--ui-specialist-columns:4\"",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -586,7 +586,7 @@
       "category": "external-renderer",
       "detail": "external-engine-or-measurement",
       "disposition": "retained-warning",
-      "source_sha256": "08e1442628e40698d03f48b8f1635c841a368cc03a1aeccec0856b53b2994148",
+      "source_sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24",
       "producer": "plot.width > available.width ? plot.width+px : 空文字列。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。",
       "reason": "スクロール可能なplotの最小幅はラベル計測と親幅から作る構造寸法。固定design寸法へ置換できず、測定条件のUnknownが残る。",
       "remaining_scope": "CSS測定、フォント、データ件数・文字長とECharts内部は静的ASTだけで網羅できない。finite test data以外の全series、全engine version、任意CSS供給と全module順序は保証しない。",
@@ -600,13 +600,13 @@
         {
           "file": "templates/angular/chart.ts",
           "anchor": "surface.style.minInlineSize=plot.width>available.width?",
-          "sha256": "08e1442628e40698d03f48b8f1635c841a368cc03a1aeccec0856b53b2994148",
+          "sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart.ts",
           "anchor": "private paint()",
-          "sha256": "08e1442628e40698d03f48b8f1635c841a368cc03a1aeccec0856b53b2994148",
+          "sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -664,7 +664,7 @@
       "category": "external-renderer",
       "detail": "external-engine-or-measurement",
       "disposition": "retained-warning",
-      "source_sha256": "08e1442628e40698d03f48b8f1635c841a368cc03a1aeccec0856b53b2994148",
+      "source_sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24",
       "producer": "gaugeならgaugeLayout.height、それ以外はchartPlotLayout.heightをpxへ変換。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。",
       "reason": "gauge数・行高・値の長さ・ラベルによる最小高さ。semantic geometry由来でも未知の文字と実測を全列挙できない。",
       "remaining_scope": "CSS測定、フォント、データ件数・文字長とECharts内部は静的ASTだけで網羅できない。finite test data以外の全series、全engine version、任意CSS供給と全module順序は保証しない。",
@@ -678,13 +678,13 @@
         {
           "file": "templates/angular/chart.ts",
           "anchor": "surface.style.minBlockSize=height?",
-          "sha256": "08e1442628e40698d03f48b8f1635c841a368cc03a1aeccec0856b53b2994148",
+          "sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart.ts",
           "anchor": "private paint()",
-          "sha256": "08e1442628e40698d03f48b8f1635c841a368cc03a1aeccec0856b53b2994148",
+          "sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -742,7 +742,7 @@
       "category": "external-renderer",
       "detail": "external-engine-or-measurement",
       "disposition": "retained-warning",
-      "source_sha256": "08e1442628e40698d03f48b8f1635c841a368cc03a1aeccec0856b53b2994148",
+      "source_sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24",
       "producer": "chartOptions(...theme,...geometry) を ECharts.setOption に渡す。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。",
       "reason": "semantic色・書体・線幅とデータ構造を生成するが、実renderer内部の描画は静的検査の対象境界外であり継続警告が妥当。",
       "remaining_scope": "CSS測定、フォント、データ件数・文字長とECharts内部は静的ASTだけで網羅できない。finite test data以外の全series、全engine version、任意CSS供給と全module順序は保証しない。",
@@ -756,13 +756,13 @@
         {
           "file": "templates/angular/chart.ts",
           "anchor": "this.chart.setOption(chartOptions(",
-          "sha256": "08e1442628e40698d03f48b8f1635c841a368cc03a1aeccec0856b53b2994148",
+          "sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart.ts",
           "anchor": "private paint()",
-          "sha256": "08e1442628e40698d03f48b8f1635c841a368cc03a1aeccec0856b53b2994148",
+          "sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -2007,7 +2007,7 @@
       "category": "runtime-input",
       "detail": "table-container-public-size",
       "disposition": "retained-warning",
-      "source_sha256": "ed66fa64c32e71b2dc3d979df3a0832395822fa1820a9baee4f2fa6d8888f055",
+      "source_sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
       "producer": "public height/maxHeight input → problem() の finite/positive 検査 → host block-size.px/max-block-size。maxHeight null の場合だけ displaySize に応じ semantic viewport または null。",
       "reason": "有限正数/null であっても通常 UI 領域の任意 px サイズを semantic token とみなせない。height と maxHeight は別 sink、semantic viewport 分岐があることは数値分岐の適合を証明しない。",
       "remaining_scope": "任意の正数寸法での可読性、外部 CSS・入れ子 scroll container の全組合せ、全入力が theme 準拠であることは未確認。",
@@ -2021,19 +2021,19 @@
         {
           "file": "templates/angular/data-table.ts",
           "anchor": "'[style.block-size.px]': 'problem() ? null : height()'",
-          "sha256": "ed66fa64c32e71b2dc3d979df3a0832395822fa1820a9baee4f2fa6d8888f055",
+          "sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table.ts",
           "anchor": "'[style.block-size.px]'",
-          "sha256": "ed66fa64c32e71b2dc3d979df3a0832395822fa1820a9baee4f2fa6d8888f055",
+          "sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table.ts",
           "anchor": "protected readonly problem",
-          "sha256": "ed66fa64c32e71b2dc3d979df3a0832395822fa1820a9baee4f2fa6d8888f055",
+          "sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -2067,7 +2067,7 @@
       "category": "runtime-input",
       "detail": "table-container-public-size",
       "disposition": "retained-warning",
-      "source_sha256": "ed66fa64c32e71b2dc3d979df3a0832395822fa1820a9baee4f2fa6d8888f055",
+      "source_sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
       "producer": "public height/maxHeight input → problem() の finite/positive 検査 → host block-size.px/max-block-size。maxHeight null の場合だけ displaySize に応じ semantic viewport または null。",
       "reason": "有限正数/null であっても通常 UI 領域の任意 px サイズを semantic token とみなせない。height と maxHeight は別 sink、semantic viewport 分岐があることは数値分岐の適合を証明しない。",
       "remaining_scope": "任意の正数寸法での可読性、外部 CSS・入れ子 scroll container の全組合せ、全入力が theme 準拠であることは未確認。",
@@ -2081,19 +2081,19 @@
         {
           "file": "templates/angular/data-table.ts",
           "anchor": "'[style.max-block-size]'",
-          "sha256": "ed66fa64c32e71b2dc3d979df3a0832395822fa1820a9baee4f2fa6d8888f055",
+          "sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table.ts",
           "anchor": "'[style.block-size.px]'",
-          "sha256": "ed66fa64c32e71b2dc3d979df3a0832395822fa1820a9baee4f2fa6d8888f055",
+          "sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table.ts",
           "anchor": "protected readonly problem",
-          "sha256": "ed66fa64c32e71b2dc3d979df3a0832395822fa1820a9baee4f2fa6d8888f055",
+          "sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -2127,7 +2127,7 @@
       "category": "runtime-input",
       "detail": "runtime-data-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+      "source_sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
       "producer": "width()*zoom() をcanvas inline-size.pxへ設定。FlowEditor.diagramProblemはnode座標を有限0..1e6、ID/接続先/labelを検証し、zoomは有限.25..4。実node矩形とSVG getBBox、semantic controlSize/gapからcanvas bounds/caption box/座標を作る。invalid modelはdisplayModelを空にし描画分岐を閉じる。ResizeObserver/scope/focus listenerはdestroyで解除する。",
       "reason": "canvas幅はnode・edge・captionの外接矩形から作る実データ寸法で、任意の図と測定条件を全列挙できない。",
       "remaining_scope": "任意graph規模/label/font/geometry、Dagre internals、全observer配送順序とCSS上書きは未網羅。図上の座標/実測boxはdesign spacing tokenに置換する値ではない。",
@@ -2141,25 +2141,25 @@
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "[style.inline-size.px]=\"width()*zoom()\"",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "readonly problem=computed(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "private measureLabels(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "private measureNodes(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -2211,7 +2211,7 @@
       "category": "runtime-input",
       "detail": "runtime-data-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+      "source_sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
       "producer": "height()*zoom() をcanvas block-size.pxへ設定。FlowEditor.diagramProblemはnode座標を有限0..1e6、ID/接続先/labelを検証し、zoomは有限.25..4。実node矩形とSVG getBBox、semantic controlSize/gapからcanvas bounds/caption box/座標を作る。invalid modelはdisplayModelを空にし描画分岐を閉じる。ResizeObserver/scope/focus listenerはdestroyで解除する。",
       "reason": "canvas高さは実node高と接続/caption boundsを含む内容寸法。正当な構造値だが静的完全性はない。",
       "remaining_scope": "任意graph規模/label/font/geometry、Dagre internals、全observer配送順序とCSS上書きは未網羅。図上の座標/実測boxはdesign spacing tokenに置換する値ではない。",
@@ -2225,25 +2225,25 @@
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "[style.block-size.px]=\"height()*zoom()\"",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "readonly problem=computed(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "private measureLabels(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "private measureNodes(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -2295,7 +2295,7 @@
       "category": "runtime-input",
       "detail": "runtime-data-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+      "source_sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
       "producer": "caption.box.width + gapSize() をSVG rect widthへ設定。FlowEditor.diagramProblemはnode座標を有限0..1e6、ID/接続先/labelを検証し、zoomは有限.25..4。実node矩形とSVG getBBox、semantic controlSize/gapからcanvas bounds/caption box/座標を作る。invalid modelはdisplayModelを空にし描画分岐を閉じる。ResizeObserver/scope/focus listenerはdestroyで解除する。",
       "reason": "caption文字の実getBBoxにsemantic gapを足す。未知のフォント/文字列/renderer計測を静的には決定できない。",
       "remaining_scope": "任意graph規模/label/font/geometry、Dagre internals、全observer配送順序とCSS上書きは未網羅。図上の座標/実測boxはdesign spacing tokenに置換する値ではない。",
@@ -2309,25 +2309,25 @@
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "[attr.width]=\"caption.box.width+gapSize()\"",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "readonly problem=computed(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "private measureLabels(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "private measureNodes(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -2379,7 +2379,7 @@
       "category": "runtime-input",
       "detail": "runtime-data-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+      "source_sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
       "producer": "caption.box.height + gapSize() をSVG rect heightへ設定。FlowEditor.diagramProblemはnode座標を有限0..1e6、ID/接続先/labelを検証し、zoomは有限.25..4。実node矩形とSVG getBBox、semantic controlSize/gapからcanvas bounds/caption box/座標を作る。invalid modelはdisplayModelを空にし描画分岐を閉じる。ResizeObserver/scope/focus listenerはdestroyで解除する。",
       "reason": "caption背景高は実SVG文字のbboxとsemantic gapによる。外部CSSや文字の全条件は未保証。",
       "remaining_scope": "任意graph規模/label/font/geometry、Dagre internals、全observer配送順序とCSS上書きは未網羅。図上の座標/実測boxはdesign spacing tokenに置換する値ではない。",
@@ -2393,25 +2393,25 @@
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "[attr.height]=\"caption.box.height+gapSize()\"",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "readonly problem=computed(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "private measureLabels(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "private measureNodes(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -2463,7 +2463,7 @@
       "category": "runtime-input",
       "detail": "runtime-data-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+      "source_sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
       "producer": "観測したスコープの controlSize * 4 + gap * 2 を nodeWidth に保持し、button の inline-size.px へ設定する。FlowEditor.diagramProblemはnode座標を有限0..1e6、ID/接続先/labelを検証し、zoomは有限.25..4。実node矩形とSVG getBBox、semantic controlSize/gapからcanvas bounds/caption box/座標を作る。invalid modelはdisplayModelを空にし描画分岐を閉じる。ResizeObserver/scope/focus listenerはdestroyで解除する。",
       "reason": "スコープの意味トークンを実行時に読み取る。外部CSS、観測順序と描画後の文字寸法を静的には確定できない。",
       "remaining_scope": "任意graph規模/label/font/geometry、Dagre internals、全observer配送順序とCSS上書きは未網羅。図上の座標/実測boxはdesign spacing tokenに置換する値ではない。",
@@ -2477,31 +2477,31 @@
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "[style.inline-size.px]=\"nodeWidth()\"",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "this.nodeWidth.set(theme.controlSize*4+theme.gap*2);this.nodeHeight.set(theme.controlSize)",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "readonly problem=computed(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "private measureLabels(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "private measureNodes(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -2553,7 +2553,7 @@
       "category": "runtime-input",
       "detail": "runtime-data-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+      "source_sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
       "producer": "観測したスコープの controlSize を nodeHeight に保持し、button の min-block-size.px へ設定する。FlowEditor.diagramProblemはnode座標を有限0..1e6、ID/接続先/labelを検証し、zoomは有限.25..4。実node矩形とSVG getBBox、semantic controlSize/gapからcanvas bounds/caption box/座標を作る。invalid modelはdisplayModelを空にし描画分岐を閉じる。ResizeObserver/scope/focus listenerはdestroyで解除する。",
       "reason": "スコープの意味トークンを実行時に読み取る。外部CSS、観測順序と描画後の文字寸法を静的には確定できない。",
       "remaining_scope": "任意graph規模/label/font/geometry、Dagre internals、全observer配送順序とCSS上書きは未網羅。図上の座標/実測boxはdesign spacing tokenに置換する値ではない。",
@@ -2567,31 +2567,31 @@
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "[style.min-block-size.px]=\"nodeHeight()\"",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "this.nodeWidth.set(theme.controlSize*4+theme.gap*2);this.nodeHeight.set(theme.controlSize)",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "readonly problem=computed(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "private measureLabels(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/diagram.ts",
           "anchor": "private measureNodes(",
-          "sha256": "54fffaeb558a559280437d51fe40efc3fa4fc3d0fcfa288ce897334d68f4db33",
+          "sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -3715,7 +3715,7 @@
       "category": "external-renderer",
       "detail": "external-engine-or-measurement",
       "disposition": "retained-warning",
-      "source_sha256": "18e11411448db9540c1b5618c040ad1f2cd2aa99025d616301b00c96d9420282",
+      "source_sha256": "9a755d05a085aeaebaf18b60b8785974d745dd37e23cdaf402bca76b947b4121",
       "producer": "ceil(left + max(parentWidth-left-right,tickSpace*3) + right) をminInlineSizeへ設定。GanttはganttProblemでcivil日付、進捗nullまたは0..100、ID/依存存在/循環を検証する。paintはsemantic theme、実lineHeight/measureText、タスク/日付ラベル幅からplot幅・行高を作り、custom ECharts bars/edges/axesへ渡す。async mount/destroy guardsとscope cleanupがある。",
       "reason": "タスク名・日付labelを読める局所scroll幅は実測/内容から作る構造寸法。任意ラベル/実測をtokenだけへ置換できない。",
       "remaining_scope": "任意task数/label/date optionsとfont測定、全ECharts custom renderer/engine更新は未網羅。consumer CSSの無効値もnative cascadeの契約として残る。",
@@ -3729,19 +3729,19 @@
         {
           "file": "templates/angular/gantt.ts",
           "anchor": "surface.style.minInlineSize=width>surface.parentElement!.clientWidth?",
-          "sha256": "18e11411448db9540c1b5618c040ad1f2cd2aa99025d616301b00c96d9420282",
+          "sha256": "9a755d05a085aeaebaf18b60b8785974d745dd37e23cdaf402bca76b947b4121",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/gantt.ts",
           "anchor": "private paint()",
-          "sha256": "18e11411448db9540c1b5618c040ad1f2cd2aa99025d616301b00c96d9420282",
+          "sha256": "9a755d05a085aeaebaf18b60b8785974d745dd37e23cdaf402bca76b947b4121",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/gantt.ts",
           "anchor": "surface.style.minInlineSize",
-          "sha256": "18e11411448db9540c1b5618c040ad1f2cd2aa99025d616301b00c96d9420282",
+          "sha256": "9a755d05a085aeaebaf18b60b8785974d745dd37e23cdaf402bca76b947b4121",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -3771,7 +3771,7 @@
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "Gantt keeps civil dates",
-          "sha256": "ae7f0b2de2214dcc06399cdd05f8fe80b076ec57b155a9b79379389ef84b3d26",
+          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -3793,7 +3793,7 @@
       "category": "external-renderer",
       "detail": "external-engine-or-measurement",
       "disposition": "retained-warning",
-      "source_sha256": "18e11411448db9540c1b5618c040ad1f2cd2aa99025d616301b00c96d9420282",
+      "source_sha256": "9a755d05a085aeaebaf18b60b8785974d745dd37e23cdaf402bca76b947b4121",
       "producer": "ceil(max(controlSize*5,max(1,tasks.length)*rowHeight+top+bottom)) をminBlockSizeへ設定。GanttはganttProblemでcivil日付、進捗nullまたは0..100、ID/依存存在/循環を検証する。paintはsemantic theme、実lineHeight/measureText、タスク/日付ラベル幅からplot幅・行高を作り、custom ECharts bars/edges/axesへ渡す。async mount/destroy guardsとscope cleanupがある。",
       "reason": "semantic control/lineHeightと可変task件数による内容高。固定値の違反でなく、engine前の測定完全性が未確認。",
       "remaining_scope": "任意task数/label/date optionsとfont測定、全ECharts custom renderer/engine更新は未網羅。consumer CSSの無効値もnative cascadeの契約として残る。",
@@ -3807,19 +3807,19 @@
         {
           "file": "templates/angular/gantt.ts",
           "anchor": "surface.style.minBlockSize=`${Math.ceil(Math.max(theme.controlSize*5,",
-          "sha256": "18e11411448db9540c1b5618c040ad1f2cd2aa99025d616301b00c96d9420282",
+          "sha256": "9a755d05a085aeaebaf18b60b8785974d745dd37e23cdaf402bca76b947b4121",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/gantt.ts",
           "anchor": "private paint()",
-          "sha256": "18e11411448db9540c1b5618c040ad1f2cd2aa99025d616301b00c96d9420282",
+          "sha256": "9a755d05a085aeaebaf18b60b8785974d745dd37e23cdaf402bca76b947b4121",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/gantt.ts",
           "anchor": "surface.style.minInlineSize",
-          "sha256": "18e11411448db9540c1b5618c040ad1f2cd2aa99025d616301b00c96d9420282",
+          "sha256": "9a755d05a085aeaebaf18b60b8785974d745dd37e23cdaf402bca76b947b4121",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -3849,7 +3849,7 @@
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "Gantt keeps civil dates",
-          "sha256": "ae7f0b2de2214dcc06399cdd05f8fe80b076ec57b155a9b79379389ef84b3d26",
+          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -3871,7 +3871,7 @@
       "category": "external-renderer",
       "detail": "external-engine-or-measurement",
       "disposition": "retained-warning",
-      "source_sha256": "18e11411448db9540c1b5618c040ad1f2cd2aa99025d616301b00c96d9420282",
+      "source_sha256": "9a755d05a085aeaebaf18b60b8785974d745dd37e23cdaf402bca76b947b4121",
       "producer": "custom renderItem/axis optionをECharts.setOptionへ渡す。GanttはganttProblemでcivil日付、進捗nullまたは0..100、ID/依存存在/循環を検証する。paintはsemantic theme、実lineHeight/measureText、タスク/日付ラベル幅からplot幅・行高を作り、custom ECharts bars/edges/axesへ渡す。async mount/destroy guardsとscope cleanupがある。",
       "reason": "生成色/線幅/書体はsemantic theme由来でもECharts内部での最終renderは静的検査できず、engine境界の警告を維持する。",
       "remaining_scope": "任意task数/label/date optionsとfont測定、全ECharts custom renderer/engine更新は未網羅。consumer CSSの無効値もnative cascadeの契約として残る。",
@@ -3885,19 +3885,19 @@
         {
           "file": "templates/angular/gantt.ts",
           "anchor": "this.chart.setOption(option,{notMerge:true})",
-          "sha256": "18e11411448db9540c1b5618c040ad1f2cd2aa99025d616301b00c96d9420282",
+          "sha256": "9a755d05a085aeaebaf18b60b8785974d745dd37e23cdaf402bca76b947b4121",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/gantt.ts",
           "anchor": "private paint()",
-          "sha256": "18e11411448db9540c1b5618c040ad1f2cd2aa99025d616301b00c96d9420282",
+          "sha256": "9a755d05a085aeaebaf18b60b8785974d745dd37e23cdaf402bca76b947b4121",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/gantt.ts",
           "anchor": "surface.style.minInlineSize",
-          "sha256": "18e11411448db9540c1b5618c040ad1f2cd2aa99025d616301b00c96d9420282",
+          "sha256": "9a755d05a085aeaebaf18b60b8785974d745dd37e23cdaf402bca76b947b4121",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -3927,7 +3927,7 @@
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "Gantt keeps civil dates",
-          "sha256": "ae7f0b2de2214dcc06399cdd05f8fe80b076ec57b155a9b79379389ef84b3d26",
+          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -4984,7 +4984,7 @@
       "category": "external-renderer",
       "detail": "external-map-rendering-engine",
       "disposition": "retained-warning",
-      "source_sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+      "source_sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
       "producer": "['case',['==',['get','uiId'],selected??''],theme.success,theme.action] をfill-colorへ設定。MapView.mapProblemはmarker/region座標とcamera有限zoom0..22を検証する。paintはCSS semantic themeのaction/success/background/borderWidth/opacityを読み、MapLibre layerへ設定する。baseStyle入替えはstyle.load/idle前にreconcileを登録し、style identity/instance/destroy/isStyleLoadedで古い応答を捨てる。marker・observer・listener・mapはdestroyで解放する。",
       "reason": "selected data IDによるsemantic色のengine式。known色の由来は確認できるがMapLibre式の評価と全外部styleは未保証。",
       "remaining_scope": "任意consumer baseStyle、外部tile/network/GPU/engine内部、CSS semanticの無効値や全source completion順序は未網羅。HTML/CSS parserだけでMapLibre expressionの実描画を認定しない。",
@@ -4998,25 +4998,25 @@
         {
           "file": "templates/angular/map.ts",
           "anchor": "map.setPaintProperty('ui-regions','fill-color'",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/map.ts",
           "anchor": "private paint()",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/map.ts",
           "anchor": "const reconcile=",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/map.ts",
           "anchor": "map.setPaintProperty('ui-regions','fill-color'",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5046,7 +5046,7 @@
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "map validates camera",
-          "sha256": "ae7f0b2de2214dcc06399cdd05f8fe80b076ec57b155a9b79379389ef84b3d26",
+          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -5068,7 +5068,7 @@
       "category": "external-renderer",
       "detail": "external-map-rendering-engine",
       "disposition": "retained-warning",
-      "source_sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+      "source_sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
       "producer": "theme.mapRegionOpacity = parseFloat(--ui-opacity-map-region) をfill-opacityへ設定。MapView.mapProblemはmarker/region座標とcamera有限zoom0..22を検証する。paintはCSS semantic themeのaction/success/background/borderWidth/opacityを読み、MapLibre layerへ設定する。baseStyle入替えはstyle.load/idle前にreconcileを登録し、style identity/instance/destroy/isStyleLoadedで古い応答を捨てる。marker・observer・listener・mapはdestroyで解放する。",
       "reason": "semantic opacityをengineへ移す経路。consumer CSSを任意に上書きでき、parseFloatの結果とengine側の受理を全域に保証していない。",
       "remaining_scope": "任意consumer baseStyle、外部tile/network/GPU/engine内部、CSS semanticの無効値や全source completion順序は未網羅。HTML/CSS parserだけでMapLibre expressionの実描画を認定しない。",
@@ -5082,25 +5082,25 @@
         {
           "file": "templates/angular/map.ts",
           "anchor": "map.setPaintProperty('ui-regions','fill-opacity',theme.mapRegionOpacity)",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/map.ts",
           "anchor": "private paint()",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/map.ts",
           "anchor": "const reconcile=",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/map.ts",
           "anchor": "map.setPaintProperty('ui-regions','fill-color'",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5130,7 +5130,7 @@
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "map validates camera",
-          "sha256": "ae7f0b2de2214dcc06399cdd05f8fe80b076ec57b155a9b79379389ef84b3d26",
+          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -5152,7 +5152,7 @@
       "category": "external-renderer",
       "detail": "external-map-rendering-engine",
       "disposition": "retained-warning",
-      "source_sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+      "source_sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
       "producer": "theme.action = --ui-color-action をline-colorへ設定。MapView.mapProblemはmarker/region座標とcamera有限zoom0..22を検証する。paintはCSS semantic themeのaction/success/background/borderWidth/opacityを読み、MapLibre layerへ設定する。baseStyle入替えはstyle.load/idle前にreconcileを登録し、style identity/instance/destroy/isStyleLoadedで古い応答を捨てる。marker・observer・listener・mapはdestroyで解放する。",
       "reason": "輪郭色はsemantic action由来だがCSS計算値をMapLibreが描く境界は静的検査外で警告が妥当。",
       "remaining_scope": "任意consumer baseStyle、外部tile/network/GPU/engine内部、CSS semanticの無効値や全source completion順序は未網羅。HTML/CSS parserだけでMapLibre expressionの実描画を認定しない。",
@@ -5166,25 +5166,25 @@
         {
           "file": "templates/angular/map.ts",
           "anchor": "map.setPaintProperty('ui-region-outline','line-color',theme.action)",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/map.ts",
           "anchor": "private paint()",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/map.ts",
           "anchor": "const reconcile=",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/map.ts",
           "anchor": "map.setPaintProperty('ui-regions','fill-color'",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5214,7 +5214,7 @@
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "map validates camera",
-          "sha256": "ae7f0b2de2214dcc06399cdd05f8fe80b076ec57b155a9b79379389ef84b3d26",
+          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -5236,7 +5236,7 @@
       "category": "external-renderer",
       "detail": "external-map-rendering-engine",
       "disposition": "retained-warning",
-      "source_sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+      "source_sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
       "producer": "2 * theme.borderWidth（semantic --ui-border-controlを実DOM幅で測定）をline-widthへ設定。MapView.mapProblemはmarker/region座標とcamera有限zoom0..22を検証する。paintはCSS semantic themeのaction/success/background/borderWidth/opacityを読み、MapLibre layerへ設定する。baseStyle入替えはstyle.load/idle前にreconcileを登録し、style identity/instance/destroy/isStyleLoadedで古い応答を捨てる。marker・observer・listener・mapはdestroyで解放する。",
       "reason": "data領域の輪郭をsemantic境界幅の2倍で描く構造式。実測長とengine描画の全条件は未確認。",
       "remaining_scope": "任意consumer baseStyle、外部tile/network/GPU/engine内部、CSS semanticの無効値や全source completion順序は未網羅。HTML/CSS parserだけでMapLibre expressionの実描画を認定しない。",
@@ -5250,25 +5250,25 @@
         {
           "file": "templates/angular/map.ts",
           "anchor": "map.setPaintProperty('ui-region-outline','line-width',2*theme.borderWidth)",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/map.ts",
           "anchor": "private paint()",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/map.ts",
           "anchor": "const reconcile=",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/map.ts",
           "anchor": "map.setPaintProperty('ui-regions','fill-color'",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5298,7 +5298,7 @@
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "map validates camera",
-          "sha256": "ae7f0b2de2214dcc06399cdd05f8fe80b076ec57b155a9b79379389ef84b3d26",
+          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -5320,7 +5320,7 @@
       "category": "external-renderer",
       "detail": "external-map-rendering-engine",
       "disposition": "retained-warning",
-      "source_sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+      "source_sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
       "producer": "background layerがありbaseStyle=nullの場合だけtheme.backgroundをbackground-colorへ設定。MapView.mapProblemはmarker/region座標とcamera有限zoom0..22を検証する。paintはCSS semantic themeのaction/success/background/borderWidth/opacityを読み、MapLibre layerへ設定する。baseStyle入替えはstyle.load/idle前にreconcileを登録し、style identity/instance/destroy/isStyleLoadedで古い応答を捨てる。marker・observer・listener・mapはdestroyで解放する。",
       "reason": "default背景のsemantic供給とconsumer指定baseStyleの所有権を分ける。任意baseStyle/engine内部の全配色は未確認。",
       "remaining_scope": "任意consumer baseStyle、外部tile/network/GPU/engine内部、CSS semanticの無効値や全source completion順序は未網羅。HTML/CSS parserだけでMapLibre expressionの実描画を認定しない。",
@@ -5334,25 +5334,25 @@
         {
           "file": "templates/angular/map.ts",
           "anchor": "map.setPaintProperty('background','background-color',theme.background)",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/map.ts",
           "anchor": "private paint()",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/map.ts",
           "anchor": "const reconcile=",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/map.ts",
           "anchor": "map.setPaintProperty('ui-regions','fill-color'",
-          "sha256": "77e4ab3cd30eeed4e0f23bb5fe9b4fefd3202f7a0c900a123c39af21ed10243d",
+          "sha256": "8b07a3ae29a431d1ecbafaf02946376f2b3547f399caa5e669ffd3422cefcf1f",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5382,7 +5382,7 @@
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "map validates camera",
-          "sha256": "ae7f0b2de2214dcc06399cdd05f8fe80b076ec57b155a9b79379389ef84b3d26",
+          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -5858,7 +5858,7 @@
       "category": "layout-measurement",
       "detail": "runtime-measured-frozen-offset",
       "disposition": "retained-warning",
-      "source_sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+      "source_sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
       "producer": "col<fixedColumns() ? columnOffset(col) : null をcolumnheader inset-inline-startへ設定。Spreadsheet.geometryはviewport幅高、thead高、row header幅、実各列幅/各行高をDOMから読む。frozenRows/Columnsは非負整数で、fitFrozenが次セル分の余地を残す数まで固定を制限する。offsetは実leading+先行size累積のpx、未測定時のみsemantic calc fallback。observer/workerをdestroyで解放する。",
       "reason": "固定header列の開始offsetは先行実列幅とrow header幅の累積。任意render寸法/列数は未確認。",
       "remaining_scope": "任意sheet件数/内容、CSSによる列/行サイズやborder/transform、全ResizeObserver/worker順序は未網羅。sticky offsetは実サイズの和で固定tokenへ置換できない。",
@@ -5871,31 +5871,31 @@
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "[style.inset-inline-start]=\"col<fixedColumns()?columnOffset(col):null\"",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "rowOffset(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "columnOffset(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private fitFrozen(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private measureGeometry(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5907,13 +5907,13 @@
         {
           "file": "tests/ui/static-runtime-residual-frozen.spec.ts",
           "anchor": "residual-frozen spreadsheet",
-          "sha256": "604eaa20a4c08949d812f9b72d95842a95175a82a9b49380410945452454f525",
+          "sha256": "67ab3effaf84ad35f4585a1b5b6decbbb4cc0d374e96fdf4638b7d8dccb465fd",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-residual-frozen.spec.ts",
           "anchor": "async function verifySheet",
-          "sha256": "604eaa20a4c08949d812f9b72d95842a95175a82a9b49380410945452454f525",
+          "sha256": "67ab3effaf84ad35f4585a1b5b6decbbb4cc0d374e96fdf4638b7d8dccb465fd",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -5935,7 +5935,7 @@
       "category": "layout-measurement",
       "detail": "runtime-measured-frozen-offset",
       "disposition": "retained-warning",
-      "source_sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+      "source_sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
       "producer": "r<fixedRows() ? rowOffset(r) : null をrowheader inset-block-startへ設定。Spreadsheet.geometryはviewport幅高、thead高、row header幅、実各列幅/各行高をDOMから読む。frozenRows/Columnsは非負整数で、fitFrozenが次セル分の余地を残す数まで固定を制限する。offsetは実leading+先行size累積のpx、未測定時のみsemantic calc fallback。observer/workerをdestroyで解放する。",
       "reason": "固定row headerのoffsetは実thead高と先行行高の和。実測値でありstatic token値とは断定できない。",
       "remaining_scope": "任意sheet件数/内容、CSSによる列/行サイズやborder/transform、全ResizeObserver/worker順序は未網羅。sticky offsetは実サイズの和で固定tokenへ置換できない。",
@@ -5948,31 +5948,31 @@
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "[class.ui-sheet-freeze-column]=\"fixedRowHeader()\" [style.inset-block-start]=\"r<fixedRows()?rowOffset(r):null\"",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "rowOffset(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "columnOffset(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private fitFrozen(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private measureGeometry(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5984,13 +5984,13 @@
         {
           "file": "tests/ui/static-runtime-residual-frozen.spec.ts",
           "anchor": "residual-frozen spreadsheet",
-          "sha256": "604eaa20a4c08949d812f9b72d95842a95175a82a9b49380410945452454f525",
+          "sha256": "67ab3effaf84ad35f4585a1b5b6decbbb4cc0d374e96fdf4638b7d8dccb465fd",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-residual-frozen.spec.ts",
           "anchor": "async function verifySheet",
-          "sha256": "604eaa20a4c08949d812f9b72d95842a95175a82a9b49380410945452454f525",
+          "sha256": "67ab3effaf84ad35f4585a1b5b6decbbb4cc0d374e96fdf4638b7d8dccb465fd",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -6012,7 +6012,7 @@
       "category": "layout-measurement",
       "detail": "runtime-measured-frozen-offset",
       "disposition": "retained-warning",
-      "source_sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+      "source_sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
       "producer": "r<fixedRows() ? rowOffset(r) : null をdata cell inset-block-startへ設定。Spreadsheet.geometryはviewport幅高、thead高、row header幅、実各列幅/各行高をDOMから読む。frozenRows/Columnsは非負整数で、fitFrozenが次セル分の余地を残す数まで固定を制限する。offsetは実leading+先行size累積のpx、未測定時のみsemantic calc fallback。observer/workerをdestroyで解放する。",
       "reason": "固定data行のoffsetは同じ測定geometryに依存する。全sheet・native layout条件を網羅せず警告を保持する。",
       "remaining_scope": "任意sheet件数/内容、CSSによる列/行サイズやborder/transform、全ResizeObserver/worker順序は未網羅。sticky offsetは実サイズの和で固定tokenへ置換できない。",
@@ -6025,31 +6025,31 @@
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "[style.inset-block-start]=\"r<fixedRows()?rowOffset(r):null\" [style.inset-inline-start]=\"c<fixedColumns()?columnOffset(c):null\"",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "rowOffset(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "columnOffset(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private fitFrozen(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private measureGeometry(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6061,13 +6061,13 @@
         {
           "file": "tests/ui/static-runtime-residual-frozen.spec.ts",
           "anchor": "residual-frozen spreadsheet",
-          "sha256": "604eaa20a4c08949d812f9b72d95842a95175a82a9b49380410945452454f525",
+          "sha256": "67ab3effaf84ad35f4585a1b5b6decbbb4cc0d374e96fdf4638b7d8dccb465fd",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-residual-frozen.spec.ts",
           "anchor": "async function verifySheet",
-          "sha256": "604eaa20a4c08949d812f9b72d95842a95175a82a9b49380410945452454f525",
+          "sha256": "67ab3effaf84ad35f4585a1b5b6decbbb4cc0d374e96fdf4638b7d8dccb465fd",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -6089,7 +6089,7 @@
       "category": "layout-measurement",
       "detail": "runtime-measured-frozen-offset",
       "disposition": "retained-warning",
-      "source_sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+      "source_sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
       "producer": "c<fixedColumns() ? columnOffset(c) : null をdata cell inset-inline-startへ設定。Spreadsheet.geometryはviewport幅高、thead高、row header幅、実各列幅/各行高をDOMから読む。frozenRows/Columnsは非負整数で、fitFrozenが次セル分の余地を残す数まで固定を制限する。offsetは実leading+先行size累積のpx、未測定時のみsemantic calc fallback。observer/workerをdestroyで解放する。",
       "reason": "固定data列のoffsetは実列幅の累積。RTL logical insetと有限再測定試験はあっても任意CSS上書きまで静的証明しない。",
       "remaining_scope": "任意sheet件数/内容、CSSによる列/行サイズやborder/transform、全ResizeObserver/worker順序は未網羅。sticky offsetは実サイズの和で固定tokenへ置換できない。",
@@ -6102,31 +6102,31 @@
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "[style.inset-inline-start]=\"c<fixedColumns()?columnOffset(c):null\"",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "rowOffset(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "columnOffset(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private fitFrozen(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private measureGeometry(",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6138,13 +6138,13 @@
         {
           "file": "tests/ui/static-runtime-residual-frozen.spec.ts",
           "anchor": "residual-frozen spreadsheet",
-          "sha256": "604eaa20a4c08949d812f9b72d95842a95175a82a9b49380410945452454f525",
+          "sha256": "67ab3effaf84ad35f4585a1b5b6decbbb4cc0d374e96fdf4638b7d8dccb465fd",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-residual-frozen.spec.ts",
           "anchor": "async function verifySheet",
-          "sha256": "604eaa20a4c08949d812f9b72d95842a95175a82a9b49380410945452454f525",
+          "sha256": "67ab3effaf84ad35f4585a1b5b6decbbb4cc0d374e96fdf4638b7d8dccb465fd",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -8452,7 +8452,7 @@
       "category": "public-css-override",
       "detail": "open-avatar-dimension-alias",
       "disposition": "retained-warning",
-      "source_sha256": "2b648569e92d5cf4a66000ee43a610a11c3f03161dc9d7bfc3c54cd47b2d44f3",
+      "source_sha256": "06c3f1c0b337e261f91b306e7850ac3897c56d5b32ab5e103bb8770de5e0c070",
       "producer": "Avatar own host styles set --ui-avatar-scale to 1/.75/1.25 from data-size and --ui-avatar-size to semantic --ui-size-avatar multiplied by that scale; consumer is --ui-avatar-size:calc(var(--ui-size-avatar)*var(--ui-avatar-scale)).",
       "reason": "既定のscale1/.75/1.25は意味寸法へ掛ける無次元係数として許可され、avatar-sizeはその算術alias。この警告はscaleの供給域に対するもの。CSS/styleによるscale自体・size自体の上書きはinput.sizeの有限3値とは別の経路であり、inputの型または既定値から閉じたと認定できない。既知候補を検査し、未知writer/cascadeが残るため警告を維持する。円形50%等の既存用途例外はこのaliasを承認しない。",
       "remaining_scope": "scale/sizeへの任意CSS token列・型不適合・reset/important・全cascade、未知producerと供給先、任意name/font/locale/画像decode/環境での使用寸法とglyph fit。",
@@ -8466,7 +8466,7 @@
         {
           "file": "templates/angular/display.ts",
           "anchor": "--ui-avatar-scale:1;--ui-avatar-size:calc",
-          "sha256": "2b648569e92d5cf4a66000ee43a610a11c3f03161dc9d7bfc3c54cd47b2d44f3",
+          "sha256": "06c3f1c0b337e261f91b306e7850ac3897c56d5b32ab5e103bb8770de5e0c070",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8566,7 +8566,7 @@
       "category": "public-css-override",
       "detail": "open-avatar-dimension-alias",
       "disposition": "retained-warning",
-      "source_sha256": "2b648569e92d5cf4a66000ee43a610a11c3f03161dc9d7bfc3c54cd47b2d44f3",
+      "source_sha256": "06c3f1c0b337e261f91b306e7850ac3897c56d5b32ab5e103bb8770de5e0c070",
       "producer": "Avatar own host styles set --ui-avatar-scale to 1/.75/1.25 from data-size and --ui-avatar-size to semantic --ui-size-avatar multiplied by that scale; consumer is inline-size:var(--ui-avatar-size).",
       "reason": "既定のscale1/.75/1.25は意味寸法へ掛ける無次元係数として許可され、avatar-sizeはその算術alias。この警告はサイズaliasからscale依存までの供給域に対するもの。CSS/styleによるscale自体・size自体の上書きはinput.sizeの有限3値とは別の経路であり、inputの型または既定値から閉じたと認定できない。既知候補を検査し、未知writer/cascadeが残るため警告を維持する。円形50%等の既存用途例外はこのaliasを承認しない。",
       "remaining_scope": "scale/sizeへの任意CSS token列・型不適合・reset/important・全cascade、未知producerと供給先、任意name/font/locale/画像decode/環境での使用寸法とglyph fit。",
@@ -8580,7 +8580,7 @@
         {
           "file": "templates/angular/display.ts",
           "anchor": "--ui-avatar-scale:1;--ui-avatar-size:calc",
-          "sha256": "2b648569e92d5cf4a66000ee43a610a11c3f03161dc9d7bfc3c54cd47b2d44f3",
+          "sha256": "06c3f1c0b337e261f91b306e7850ac3897c56d5b32ab5e103bb8770de5e0c070",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8680,7 +8680,7 @@
       "category": "public-css-override",
       "detail": "open-spreadsheet-row-size-alias",
       "disposition": "retained-warning",
-      "source_sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+      "source_sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
       "producer": "Spreadsheet .ui-sheet defines --ui-sheet-row-height as calc(var(--ui-size-control) + var(--ui-space-table-y)*2 + var(--ui-border-control)); td/th inherit it for block-size.",
       "reason": "block-sizeは既知のcontrol寸法・table上下padding・border幅の合成で、初期式自体は許可される長さ算術。aliasはtableからtd/thへ継承し、table/セルのCSS上書き・resetと実表layoutを経る。既定式が安全でも、検査対象の未知style writerを各table/td/thから排除した証明はなく、任意上書き後の全セル寸法を閉じない。rowOffsetの実測値に対する別の構造例外をこの通常の寸法aliasへ広げずwarningを残す。",
       "remaining_scope": "table/セル別の未知alias上書き、reset/conditional cascade、font/content/intrinsic row layoutとmeasureGeometryの実測値、全frozen組合せと任意非同期更新順序。",
@@ -8694,7 +8694,7 @@
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "--ui-sheet-row-height:calc(var(--ui-size-control) + var(--ui-space-table-y)*2 + var(--ui-border-control))",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8764,7 +8764,7 @@
       "category": "public-css-override",
       "detail": "open-spreadsheet-row-size-alias",
       "disposition": "retained-warning",
-      "source_sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+      "source_sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
       "producer": "Spreadsheet .ui-sheet defines --ui-sheet-row-height as calc(var(--ui-size-control) + var(--ui-space-table-y)*2 + var(--ui-border-control)); td/th inherit it for height.",
       "reason": "heightは既知のcontrol寸法・table上下padding・border幅の合成で、初期式自体は許可される長さ算術。aliasはtableからtd/thへ継承し、table/セルのCSS上書き・resetと実表layoutを経る。既定式が安全でも、検査対象の未知style writerを各table/td/thから排除した証明はなく、任意上書き後の全セル寸法を閉じない。rowOffsetの実測値に対する別の構造例外をこの通常の寸法aliasへ広げずwarningを残す。",
       "remaining_scope": "table/セル別の未知alias上書き、reset/conditional cascade、font/content/intrinsic row layoutとmeasureGeometryの実測値、全frozen組合せと任意非同期更新順序。",
@@ -8778,7 +8778,7 @@
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "--ui-sheet-row-height:calc(var(--ui-size-control) + var(--ui-space-table-y)*2 + var(--ui-border-control))",
-          "sha256": "075e0cc7e3aad64041e99825d24f054945e1b9da170cd40b90ee984d8efa7ba5",
+          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
           "scope": "Read source at audited snapshot."
         },
         {

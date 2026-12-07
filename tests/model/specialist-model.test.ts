@@ -1,4 +1,3 @@
-/// <reference path="../../.ui/generated/angular/formula-parser.d.ts" />
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {chartKinds,chartProblem,chartPointRows,chartAxisProblem,sparklineSummary,mapProblem,ganttProblem,moveBoardCard,importSheetCsv,exportSheetCsv,editSheet,explorerRows,changeDiagram,chatCanSend,safeEditorUrl} from '../../.ui/generated/angular/specialist-model.ts';

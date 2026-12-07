@@ -134,7 +134,22 @@ Choose the generated public entry point for your app.
 | `angular/layout.ts` | Layout components such as `Stack` and their layout types. |
 | `angular/disclosure.ts` | Expand and collapse content with `Disclosure`. |
 | `angular/step-navigation.ts` | Controlled procedure progress through an individual entry when the installed version generates it. |
-| `angular/index.ts` | Any other components or the complete Angular API. |
+| `angular/page-frame.ts` | PageFrame |
+| `angular/navigation.ts` | Navigation, NavigationItem, Breadcrumb |
+| `angular/feedback.ts` | Alert, EmptyState, ResultState, ProgressBar, Spinner, Skeleton, LoadingOverlay |
+| `angular/data-table.ts` | DataTable, TableContainer, TableColumn, createTableState |
+| `angular/selection.ts` | Select, MultiSelect, Listbox, ListChoiceTemplate, Combobox, Checkbox, Switch |
+| `angular/display.ts` | Descriptions, DescriptionTemplate, Typography, Badge, Tag, Avatar, Statistic, Meter |
+| `angular/file-upload.ts` | FileUpload, UploadList, selectFiles, uploadProgress |
+| `angular/index.ts` | Full catalog for apps that can resolve all specialist dependencies. |
+
+`sync` generates every source file. The individual entries above work with the Angular, CDK and RxJS baseline. Set your TypeScript project roots to application sources. A glob covering the generated directory forces TypeScript to resolve even unused engines. Import types and components from the same feature entry. This example needs no spreadsheet or PDF dependencies or workers.
+
+```ts
+import { DataTable, TableContainer, type TableColumn } from '../.ui/generated/angular/data-table';
+import { FileUpload } from '../.ui/generated/angular/file-upload';
+import { Select, MultiSelect, Listbox } from '../.ui/generated/angular/selection';
+```
 
 `action-control`, `layout`, and `disclosure` use `@angular/core` at runtime. Load the shared generated tokens and component styles.
 
@@ -221,7 +236,29 @@ At the application root, combining plain `selected(...)` with an empty `provideL
 
 The npm package installs the CLI. Install the dependencies for the generated code in the consuming app and record the exact versions in its lockfile. The `0.4.4` verification setup uses Angular and CDK `22.3.2`, RxJS `7.8.2`, `@lucide/angular@1.52.0`, TypeScript `6.0.3`, and, when Tailwind is used, `tailwindcss@4.3.0`. Use your Angular compiler and builder to compile the app.
 
-For a core-only app, use the [core entry and its dependency set](#import-generated-components). The full `angular/index.ts` entry point references components in all categories, so the application compiler must resolve these packages even for a screen that imports a single component from it. Several engines load on demand at runtime.
+### Specialist dependencies by entry point
+
+Install only the packages for the entries you use. The version table below lists exact package names. The full `angular/index.ts` entry requires all rows, including engines loaded lazily at runtime. See [distribution assets](#css-and-distribution-assets) for worker paths and files for maps, PDF and spreadsheets.
+
+| Generated entry | Additional packages and assets |
+| --- | --- |
+| `angular/map` | `maplibre-gl`, `@types/geojson`, MapLibre CSS + worker + shared module |
+| `angular/chart`, `angular/gantt` | `echarts` |
+| `angular/pdf-viewer` | `pdfjs-dist`, PDF worker + assets + source kit |
+| `angular/code-editor` | `@codemirror/{autocomplete,commands,lang-javascript,lang-json,lang-markdown,state,view}` |
+| `angular/markdown-editor` | `angular/code-editor` dependencies + `marked` |
+| `angular/rich-text-editor` | `prosemirror-{commands,history,keymap,model,schema-basic,state,view}` |
+| `angular/diff-viewer` | `@codemirror/{merge,state,view}` |
+| `angular/json-viewer` | `jsonc-parser` |
+| `angular/diagram` | `@dagrejs/dagre` |
+| `angular/scheduler`, `angular/agenda` | `temporal-polyfill` |
+| `angular/spreadsheet` | Bundled `fast-formula-parser`. Build and serve the formula worker separately. |
+| `angular/qr-code` | Bundled `qrcode` |
+| `angular/barcode` | Bundled `jsbarcode` |
+
+The three bundled engines include generated type declarations and require no additional npm install. Move any direct `QRCode` imports from `angular/barcode` to `angular/qr-code`. Both `QRCode` and `Barcode` remain available through the full entry.
+
+### Additional package versions
 
 | Package | Tested version | Used for |
 | --- | --- | --- |
@@ -234,8 +271,7 @@ For a core-only app, use the [core entry and its dependency set](#import-generat
 | `@codemirror/state` | `6.7.6` | Editor state |
 | `@codemirror/view` | `6.43.13` | Editor rendering |
 | `@dagrejs/dagre` | `3.1.1` | Flow layout |
-| `echarts` | `6.1.0` | Charts and sparklines |
-| `fast-formula-parser` | `1.0.19` | Spreadsheet formulas |
+| `echarts` | `6.1.0` | Charts, sparklines and Gantt |
 | `jsonc-parser` | `3.3.1` | JSON structure |
 | `maplibre-gl` | `6.12.0` | Map rendering |
 | `marked` | `18.1.0` | Markdown |
@@ -247,11 +283,9 @@ For a core-only app, use the [core entry and its dependency set](#import-generat
 | `prosemirror-state` | `1.4.4` | Rich-text state |
 | `prosemirror-view` | `1.42.6` | Rich-text rendering |
 | `pdfjs-dist` | `6.4.299` | PDF |
-| `qrcode` | `1.5.4` | QR codes |
-| `jsbarcode` | `3.12.3` | Barcodes |
 | `temporal-polyfill` | `1.0.5` | Scheduler time and time zones |
 
-For the full entry, install the type dependencies in the app with `npm install --save-dev @types/qrcode@1.5.6 @types/geojson@7946.0.16`. The public `angular/index.ts` entry point references the map component and its GeoJSON types, even when the app uses only basic components. The generated `formula-parser.d.ts` supplies types for `fast-formula-parser`. If an independent app worker or entry point imports the parser directly, make sure its TypeScript project can see that generated declaration.
+For the map or full entry, install the GeoJSON types in the app with `npm install --save-dev @types/geojson@7946.0.16`. The public `angular/index.ts` entry point references the map component and its GeoJSON types, even when the app uses only basic components.
 
 ## CSS and distribution assets
 

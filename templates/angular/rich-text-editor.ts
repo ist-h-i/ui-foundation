@@ -44,3 +44,5 @@ export class RichTextEditor extends SpecialistEditorControl {
   this.renderError.set(null);editor.focus();
  }
 }
+
+export { checkedRichDocument, defaultRichDocument, type RichToolbarAction } from './editor-model';

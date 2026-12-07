@@ -65,12 +65,17 @@ const anchorAudit: Pick<CurrentAudit, 'dependencies'> & {
   prior_reasoned_audit_sha256: string;
   reasoned_positions: Record<string, Pick<Diagnostic, 'line' | 'column'>>;
 } = JSON.parse(await readFile(resolve(root, 'tests/fixtures/static-checks/warning-followup/anchor-navigation-reaudit.json'), 'utf8'));
+const entryAudit: Pick<typeof formAudit, 'site' | 'dependency'> & Pick<CurrentAudit, 'dependencies'> =
+  JSON.parse(await readFile(resolve(currentEvidence, 'public-entries-reaudit.json'), 'utf8'));
+const relocations = new Map<string, Pick<typeof formAudit, 'site' | 'dependency'>>([
+  ['D146', formAudit], ['R048', entryAudit],
+]);
 const currentSites = {...messageAudit.sites, ...angularAudit.sites, ...iconAudit.sites};
 for (const [id, {line, column}] of Object.entries({...layoutAudit.positions, ...typographyAudit.positions, ...anchorAudit.reasoned_positions})) {
   assert.ok(currentSites[id], `${id}: missing previously reviewed site`);
   currentSites[id] = {...currentSites[id], line, column};
 }
-currentSites.D146 = {...currentSites.D146, ...formAudit.site};
+for (const [id, audit] of relocations) currentSites[id] = {...currentSites[id], ...audit.site};
 Object.assign(currentSites, actionAppearanceAudit.sites);
 for (const [id, site] of Object.entries(formAppearanceAudit.sites)) {
   const priorSite = currentSites[id];
@@ -80,12 +85,13 @@ for (const [id, site] of Object.entries(formAppearanceAudit.sites)) {
 }
 const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
 function currentProofFile(item: Pick<Approval, 'id'>, path: string): string {
-  return item.id === 'D146' && path === formAudit.dependency.prior_file ? formAudit.site.file : path;
+  const audit = relocations.get(item.id);
+  return audit && path === audit.dependency.prior_file ? audit.site.file : path;
 }
 async function validateProofDependencies(item: Pick<Approval, 'id' | 'proof_sha256'>, directory = root): Promise<void> {
   for (const [file, hash] of Object.entries(item.proof_sha256)) {
     let reviewedHash = hash;
-    for (const audit of [messageAudit, angularAudit, iconAudit, layoutAudit, typographyAudit, actionAppearanceAudit, anchorAudit]) {
+    for (const audit of [messageAudit, angularAudit, iconAudit, layoutAudit, typographyAudit, actionAppearanceAudit, anchorAudit, entryAudit]) {
       const update = audit.dependencies[file];
       if (!update) continue;
       assert.equal(update.prior_sha256, reviewedHash, `${item.id}: re-audit must match the prior proof dependency`);
@@ -94,9 +100,10 @@ async function validateProofDependencies(item: Pick<Approval, 'id' | 'proof_sha2
     }
     const currentFile = currentProofFile(item, file);
     if (currentFile !== file) {
-      assert.equal(formAudit.dependency.prior_sha256, reviewedHash, 'D146: relocation must start from the previous proof');
-      assert.ok(formAudit.dependency.judgment.trim(), 'D146: relocation requires a purpose judgment');
-      reviewedHash = formAudit.dependency.current_sha256;
+      const {dependency} = relocations.get(item.id)!;
+      assert.equal(dependency.prior_sha256, reviewedHash, `${item.id}: relocation must start from the previous proof`);
+      assert.ok(dependency.judgment.trim(), `${item.id}: relocation requires a purpose judgment`);
+      reviewedHash = dependency.current_sha256;
     }
     const appearanceUpdate = formAppearanceAudit.dependencies[currentFile];
     if (appearanceUpdate) {

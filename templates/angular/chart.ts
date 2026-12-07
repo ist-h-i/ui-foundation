@@ -49,3 +49,5 @@ export class Sparkline {
  protected readonly uiLocaleDefaults=injectUiLocale();readonly locale=input<string>();protected readonly effectiveLocale=localeComputed(()=>this.locale()??this.uiLocaleDefaults().locale);
 readonly label=input<string>();
  protected readonly uiEffective_label=uiLocaleComputed(()=>this.label()??this.uiText_Sparkline("uiFoundation.sparkline.compactTrendChart"));readonly series=input<readonly ChartSeries[]>([]);readonly disabled=input(false);readonly busy=input(false);summary(item:ChartSeries){return sparklineSummary(item.points);}}
+
+export { chartKinds, chartPointRows, chartAxisProblem, chartProblem, chartLocaleProblem, sparklineSummary, type ChartKind, type ChartPoint, type ChartSeries, type ChartAxis, type ChartSelection, type ChartPointRow, type SparklineSummary } from './specialist-model';

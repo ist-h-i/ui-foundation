@@ -1,4 +1,3 @@
-/// <reference path="../../templates/angular/formula-parser.d.ts" />
 /// <reference lib="dom" />
 import {test} from 'node:test';
 import assert from 'node:assert/strict';

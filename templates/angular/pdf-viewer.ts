@@ -176,3 +176,6 @@ export class PDFViewer {
     }
   }
 }
+
+export { PDFViewer as FilePreview };
+export type { PdfSource, PdfAssetOptions } from './pdf-adapter';
