@@ -483,6 +483,7 @@ for(const kind of ['list','table'] as const)for(const context of [contexts[0],co
   await expect.poll(async()=>(await read()).itemHeight).toBe(initial.itemHeight);
 
   if(kind==='list'){
+   await viewport.press('End');
    await expect.poll(async()=>Math.abs(endDistance(await read()))).toBeLessThanOrEqual(1);
    // Seeking to the temporary old-spacer limit is a deliberate move up from the end.
    const requested=await viewport.evaluate((element,id)=>{
