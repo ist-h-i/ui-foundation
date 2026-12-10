@@ -20199,7 +20199,7 @@
     },
     {
       "path": "templates/angular/virtual-data-table.ts",
-      "sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
+      "sha256": "9185e9b18f591560b5f21319cda1128fb2ad5e19c6dbfe35c07e2613f0a27c0b",
       "declarations": [
         {
           "kind": "export",
@@ -20400,7 +20400,7 @@
     },
     {
       "path": "templates/angular/virtual-list.ts",
-      "sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+      "sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
       "declarations": [
         {
           "kind": "export",
@@ -20650,7 +20650,7 @@
     },
     {
       "path": "templates/angular/virtual-rows.ts",
-      "sha256": "572e4876547b7bca64dc121844c51d2ad138eb3229bcf2c2c4ec7088016c00a6",
+      "sha256": "c39ea76bb7f439436223f22b272f2457a977a3055a13866f5ded7d193b7230bc",
       "declarations": [
         {
           "name": "VirtualRows",
@@ -20709,7 +20709,7 @@
     },
     {
       "path": "templates/angular/virtual-scroll.ts",
-      "sha256": "5a21b190f458a7f0180f2eb1e3b165a14b608d2aec3c9747ce4933d7741ec436",
+      "sha256": "de6c1ca71b6ae978fd8f233123096d6e6badcf1e6aca16f338fdf53d842b1773",
       "declarations": [
         {
           "name": "VirtualScrollPosition",
@@ -20749,6 +20749,13 @@
           "declaration": "export interface FocusedVirtualRow { previous: number; next: number; active: Element; }"
         },
         {
+          "names": [
+            "measureVirtualRow"
+          ],
+          "kind": "function",
+          "declaration": "export function measureVirtualRow(probe:HTMLElement):number"
+        },
+        {
           "name": "VirtualScroll",
           "kind": "class",
           "decorators": [
@@ -20766,6 +20773,12 @@
               "kind": "input",
               "declaration": "readonly itemSize=input.required<number>({alias:'uiVirtualScroll'});",
               "initializer": "input.required<number>({alias:'uiVirtualScroll'})"
+            },
+            {
+              "name": "rowProbe",
+              "kind": "input",
+              "declaration": "readonly rowProbe=input<HTMLElement|null>(null,{alias:'uiVirtualRowProbe'});",
+              "initializer": "input<HTMLElement|null>(null,{alias:'uiVirtualRowProbe'})"
             },
             {
               "name": "overscan",
@@ -20866,7 +20879,7 @@
             {
               "name": "reconcilePosition",
               "kind": "method",
-              "declaration": "reconcilePosition(focus:FocusedVirtualRow|null):void"
+              "declaration": "reconcilePosition(focus:FocusedVirtualRow|null):boolean"
             },
             {
               "name": "point",

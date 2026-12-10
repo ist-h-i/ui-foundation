@@ -83,7 +83,7 @@ export class VirtualRows<T> implements CdkVirtualScrollRepeater<T> {
     if (this.scroll.radioGroups().length) {
       this.scroll.setRowKeys(items.map((item, index) => trackBy(index, item) as CollectionKey));
     }
-    this.scroll.reconcilePosition(this.focusedRow(items, trackBy));
+    if (!this.scroll.reconcilePosition(this.focusedRow(items, trackBy))) return;
     this.renderRows(rowsInWindow(items, this.scroll.indices(), this.scroll.itemSize(), trackBy));
   }
 
