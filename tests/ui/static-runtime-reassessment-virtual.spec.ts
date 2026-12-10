@@ -1,5 +1,5 @@
 import {type Locator,type Page} from '@playwright/test';
-import {test,expect,contexts,ready as runtimeReady,environment,settle,create,host,update,destroy,record,type Context} from './css-override-test';
+import {test,expect,contexts,ready as runtimeReady,environment,settle,create,host,update,set,destroy,record,type Context} from './css-override-test';
 const rows=Array.from({length:1000},(_,id)=>({id,name:`申請 ${id} `+'長い内容と保持する名前 '.repeat(8),amount:id}));
 const state={page:1,pageSize:1000,search:'',sort:[],filters:[],columnOrder:[],hiddenColumns:[],columnWidths:{name:1,amount:9999},pinnedColumns:{}};
 
@@ -420,6 +420,61 @@ async function verifyGeometry(page:Page,id:number,kind:'list'|'table'|'listbox',
  await record(label,m);
 }
 async function atEnd(page:Page,viewport:Locator){await nativeFocus(page,viewport);await viewport.press('End');await settle(page);}
+for(const kind of ['list','table'] as const)for(const context of [contexts[0],contexts[3]]){
+ test(`virtual ${kind} keeps its geometry through text scaling in the ${context.profile} profile`,async({page})=>{
+  await runtimeReady(page,context);
+  const id=await create(page,'RuntimeReassessmentVirtual',{kind,rows,state,height:null,itemHeight:null,overscan:2});
+  const node=host(page,id),viewport=node.locator('cdk-virtual-scroll-viewport');
+  if(kind==='table'){
+   // Scale both table dimensions with text in this fixture.
+   await set(node,'--ui-size-table-viewport','12rem');
+   await set(node,'--ui-size-control','3rem');
+   await set(node,'--ui-space-table-y','0rem');
+  }
+  await viewport.press('End');
+  await page.locator('#runtime-anchor').focus();
+  const read=()=>metric(page,id,kind,rows.length);
+  const endDistance=(m:Awaited<ReturnType<typeof read>>)=>m.scrollHeight-m.height-m.scrollTop;
+  await expect.poll(async()=>Math.abs(endDistance(await read()))).toBeLessThanOrEqual(1);
+  await verifyGeometry(page,id,kind,rows.length,'initial end geometry');
+  const initial=await read();
+  const front=Math.floor(initial.scrollTop/initial.itemHeight);
+  for(const scale of [2,1]){
+   await page.evaluate(({id,scale})=>{
+    document.documentElement.style.fontSize=scale*100+'%';
+    // On growth, force an Angular check before ResizeObserver publishes the new row size.
+    if(scale===2)(window as any).__runtime.update(id,{overscan:3});
+   },{id,scale});
+   await expect.poll(async()=>{
+    const m=await read();
+    return {rowHeight:m.itemHeight,front:Math.floor(m.scrollTop/m.itemHeight),atEnd:Math.abs(endDistance(m))<=1};
+   }).toEqual({rowHeight:initial.itemHeight*scale,front,atEnd:true});
+   await verifyGeometry(page,id,kind,rows.length,`${scale*100}% end geometry`);
+   await expect(page.locator('#runtime-anchor')).toBeFocused();
+  }
+
+  // A fractional offset away from either end should stay on the same part of the row.
+  await viewport.evaluate((element,offset)=>element.scrollTop=offset,initial.itemHeight*50.25);
+  await expect.poll(async()=>Math.abs((await read()).scrollTop-initial.itemHeight*50.25)).toBeLessThanOrEqual(1);
+  const middle=await read();
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await expect.poll(async()=>{
+   const m=await read();
+   return m.itemHeight===2*middle.itemHeight&&Math.abs(m.scrollTop-2*middle.scrollTop)<=1;
+  }).toBe(true);
+
+  // When both heights are explicit the CSS probe must not gate reconciliation.
+  await update(page,id,{itemHeight:48,height:192});
+  await viewport.press('End');
+  await expect.poll(async()=>Math.abs(endDistance(await read()))).toBeLessThanOrEqual(1);
+  const fixed=await read();
+  await page.evaluate(()=>document.documentElement.style.fontSize='100%');
+  await verifyGeometry(page,id,kind,rows.length,'explicit dimensions');
+  const resized=await read();
+  expect([resized.itemHeight,resized.height,resized.scrollTop]).toEqual([fixed.itemHeight,fixed.height,fixed.scrollTop]);
+  await destroy(page,id);
+ });
+}
 async function verifyColumns(node:Locator,expected:number[],label:string){
  const measure=()=>node.evaluate(n=>{const headers=[...n.querySelectorAll<HTMLElement>('[role=columnheader]')],rows=[...n.querySelectorAll<HTMLElement>('[data-virtual-row-key]')];return {headers:headers.map(h=>{const r=h.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width};}),rows:rows.map(row=>[...row.querySelectorAll<HTMLElement>('[role=cell]')].map(c=>{const r=c.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width,height:r.height,contentHeight:c.scrollHeight,clientHeight:c.clientHeight};}))};});
  await expect.poll(async()=>{const m=await measure();return m.headers.length===expected.length&&m.headers.every((h,i)=>Math.abs(h.width-expected[i]!)<=1)&&m.rows.every(row=>row.every((c,i)=>Math.abs(c.left-m.headers[i]!.left)<=1&&Math.abs(c.right-m.headers[i]!.right)<=1));},{message:label+': min/max clamped header widths and every rendered body column edge'}).toBe(true);await record(label,await measure());

@@ -18,6 +18,7 @@ export interface FocusedVirtualRow { previous: number; next: number; active: Ele
 @Directive({selector:'cdk-virtual-scroll-viewport[uiVirtualScroll]',standalone:true,providers:[{provide:VIRTUAL_SCROLL_STRATEGY,useExisting:forwardRef(()=>VirtualScroll)}],host:{'(pointerdown)':'point($event)','(focusin)':'focused($event)','(wheel)':'releaseKeyboard()','(focusout)':'leave($event)'}})
 export class VirtualScroll implements VirtualScrollStrategy {
  readonly itemSize=input.required<number>({alias:'uiVirtualScroll'});
+ readonly rowProbe=input<HTMLElement|null>(null,{alias:'uiVirtualRowProbe'});
  private readonly position=inject(VirtualScrollPosition,{optional:true,host:true})??new VirtualScrollPosition();
  readonly overscan=input(3,{alias:'uiVirtualOverscan'});
  readonly radioGroups=input<readonly VirtualRadioGroup[]>([],{alias:'uiVirtualRadioGroups'});
@@ -92,18 +93,26 @@ export class VirtualScroll implements VirtualScrollStrategy {
    position.offset=viewport.measureScrollOffset();
   }
  }
- reconcilePosition(focus:FocusedVirtualRow|null):void {
+ /** False while the row-size binding is still catching up to a viewport resize. */
+ reconcilePosition(focus:FocusedVirtualRow|null):boolean {
   const viewport=this.viewport, size=this.itemSize(), height=this.element.clientHeight;
-  if(!viewport || !(size>0))return;
+  if(!viewport || !(size>0))return true;
+  const position=this.position;
+  if(height && position.height!==height){
+   // Angular can check the viewport before the probe's ResizeObserver publishes
+   // its new size. Keep the previous position and row views until sizes agree.
+   const measuredRow=this.rowProbe()?.getBoundingClientRect().height;
+   if(measuredRow && measuredRow!==size)return false;
+  }
   const inputsChanged=this.inputsChanged;
   this.inputsChanged=false;
   if(!height){
    if(inputsChanged)this.clearSeek();
    if(viewport.getViewportSize()!==height)viewport.checkViewportSize();
    else if(inputsChanged)this.update();
-   return;
+   return true;
   }
-  const position=this.position, measured=viewport.measureScrollOffset();
+  const measured=viewport.measureScrollOffset();
   const changed=!this.positionInitialized || position.itemSize!==size || position.height!==height;
   if(this.pendingPosition && Math.abs(measured-this.pendingPosition.measured)>1)this.pendingPosition=null;
   const current=this.pendingPosition?.offset??measured;
@@ -143,7 +152,7 @@ export class VirtualScroll implements VirtualScrollStrategy {
   position.offset=target;
   if(!changed && !follow && !revealEditor){
    if(inputsChanged)this.update();
-   return;
+   return true;
   }
   this.releaseKeyboard();
   if(Math.abs(measured-target)>0.5)viewport.scrollToOffset(target,'instant');
@@ -152,6 +161,7 @@ export class VirtualScroll implements VirtualScrollStrategy {
   if(Math.abs(target-applied)>1 || revealEditor)this.pendingPosition={offset:target,measured:applied,active:focus && (follow||revealEditor)?focus.active:null,revealEditor};
   if(viewport.getViewportSize()!==height)viewport.checkViewportSize();
   else this.update();
+  return true;
  }
  private editorWasVisible(focus:FocusedVirtualRow,size:number,offset:number,height:number):boolean {
   const top=focus.previous*size;
