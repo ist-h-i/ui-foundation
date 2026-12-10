@@ -45,8 +45,8 @@ export class VirtualScroll implements VirtualScrollStrategy {
   if(at<0||!next||next.closest('cdk-virtual-scroll-viewport')!==this.element||!event.shiftKey)return;
   const base={...viewport.getRenderedRange()},count=viewport.getDataLength(),batch=Math.max(1,Math.ceil(viewport.getViewportSize()/this.itemSize())+2*(this.overscan()+1));
   this.keyboard=true;this.prepared=null;let end=count;
-  while(end>0){const start=Math.max(0,end-batch);this.window({start,end},null);refresh();this.syncRadios(true);if(this.viewport!==viewport||!target.isConnected||target.ownerDocument.activeElement!==target)return;if(this.hasStop(count,true))return;end=start;}
-  this.window(base,null);refresh();this.syncRadios(true);
+  while(end>0){const start=Math.max(0,end-batch);this.window({start,end},null);this.refreshKeyboardWindow(refresh);this.syncRadios(true);if(this.viewport!==viewport||!target.isConnected||target.ownerDocument.activeElement!==target)return;if(this.hasStop(count,true))return;end=start;}
+  this.window(base,null);this.refreshKeyboardWindow(refresh);this.syncRadios(true);
  }
  setRowKeys(keys:readonly CollectionKey[]):void{this.radios.setKeys(keys);}
  private syncRadios(backwards=false,arrows=false):void{const element=this.viewport?.elementRef.nativeElement;if(element){this.radios.setGroups(this.radioGroups());this.radios.sync(element,backwards,arrows);}}
@@ -54,6 +54,7 @@ export class VirtualScroll implements VirtualScrollStrategy {
  readonly indices=signal<readonly number[]>([]);
  private prepared:{origin:number;backwards:boolean}|null=null;
  private preparing=false;
+ private renderingKeyboardWindow=false;
  private viewport:CdkVirtualScrollViewport|null=null;
  private readonly changeDetector=inject(ChangeDetectorRef);
  private positionInitialized=false;
@@ -93,16 +94,17 @@ export class VirtualScroll implements VirtualScrollStrategy {
    position.offset=viewport.measureScrollOffset();
   }
  }
- /** False while the row-size binding is still catching up to a viewport resize. */
+ /** Keep the stable row views through a mixed resize, except for native key navigation. */
  reconcilePosition(focus:FocusedVirtualRow|null):boolean {
   const viewport=this.viewport, size=this.itemSize(), height=this.element.clientHeight;
   if(!viewport || !(size>0))return true;
   const position=this.position;
   if(height && position.height!==height){
-   // Angular can check the viewport before the probe's ResizeObserver publishes
-   // its new size. Keep the previous position and row views until sizes agree.
+   // Angular can check the viewport before its probe publishes the new row size.
+   // Leave the position alone, but render an explicitly prepared keyboard window
+   // with the bound row size so the native key can still reach the next control.
    const measuredRow=this.rowProbe()?.getBoundingClientRect().height;
-   if(measuredRow && measuredRow!==size)return false;
+   if(measuredRow && measuredRow!==size)return this.renderingKeyboardWindow;
   }
   const inputsChanged=this.inputsChanged;
   this.inputsChanged=false;
@@ -201,7 +203,7 @@ export class VirtualScroll implements VirtualScrollStrategy {
  }
  /** Runs in the component's bubbling key handler, after consumer handlers. Never cancels Tab. */
  prepareTab(event:KeyboardEvent,refresh:()=>void):boolean{
-  const render=()=>{refresh();this.syncRadios(event.shiftKey);};
+  const render=()=>{this.refreshKeyboardWindow(refresh);this.syncRadios(event.shiftKey);};
   const viewport=this.viewport,target=event.target;
   if(this.preparing||!viewport||!(target instanceof Element)||target.closest('cdk-virtual-scroll-viewport')!==viewport.elementRef.nativeElement)return false;
   const element=viewport.elementRef.nativeElement,pointer=target===element&&this.pointerRadio?.isConnected?this.pointerRadio:null;
@@ -237,7 +239,12 @@ export class VirtualScroll implements VirtualScrollStrategy {
   if(!viewport||!(target instanceof HTMLInputElement)||target.type!=='radio'||target.closest('cdk-virtual-scroll-viewport')!==viewport.elementRef.nativeElement||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return false;
   refresh();this.syncRadios();const neighbours=this.radios.neighbours(target);if(neighbours===null)return false;
   const index=Number(target.closest<HTMLElement>('[data-ui-virtual-index]')?.dataset['uiVirtualIndex']);
-  this.keyboard=true;this.prepared=null;this.window({start:index,end:index+1},index,neighbours);refresh();this.syncRadios(false,true);return true;
+  this.keyboard=true;this.prepared=null;this.window({start:index,end:index+1},index,neighbours);this.refreshKeyboardWindow(refresh);this.syncRadios(false,true);return true;
+ }
+ private refreshKeyboardWindow(refresh:()=>void):void{
+  const previous=this.renderingKeyboardWindow;
+  this.renderingKeyboardWindow=true;
+  try{refresh();}finally{this.renderingKeyboardWindow=previous;}
  }
  private hasStop(origin:number,backwards:boolean):boolean{
   const element=this.viewport?.elementRef.nativeElement;if(!element)return false;

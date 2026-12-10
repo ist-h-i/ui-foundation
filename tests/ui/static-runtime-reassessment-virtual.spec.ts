@@ -1,5 +1,5 @@
 import {type Locator,type Page} from '@playwright/test';
-import {test,expect,contexts,ready as runtimeReady,environment,settle,create,host,update,set,destroy,record,type Context} from './css-override-test';
+import {test,expect,contexts,ready as runtimeReady,environment,settle,create,host,update,set,clear,destroy,record,type Context} from './css-override-test';
 const rows=Array.from({length:1000},(_,id)=>({id,name:`申請 ${id} `+'長い内容と保持する名前 '.repeat(8),amount:id}));
 const state={page:1,pageSize:1000,search:'',sort:[],filters:[],columnOrder:[],hiddenColumns:[],columnWidths:{name:1,amount:9999},pinnedColumns:{}};
 
@@ -457,13 +457,67 @@ for(const kind of ['list','table'] as const)for(const context of [contexts[0],co
   await viewport.evaluate((element,offset)=>element.scrollTop=offset,initial.itemHeight*50.25);
   await expect.poll(async()=>Math.abs((await read()).scrollTop-initial.itemHeight*50.25)).toBeLessThanOrEqual(1);
   const middle=await read();
-  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  for(const scale of [2,1]){
+   await page.evaluate(scale=>document.documentElement.style.fontSize=scale*100+'%',scale);
+   await expect.poll(async()=>{
+    const m=await read();
+    return m.itemHeight===scale*middle.itemHeight&&Math.abs(m.scrollTop-scale*middle.scrollTop)<=1;
+   }).toBe(true);
+  }
+
+  // Start a resize, shorten the data and seek before the measured row size is bound.
+  const shortened=rows.slice(0,80);
+  await page.evaluate(({id,kind,shortened})=>{
+   const runtime=(window as any).__runtime;
+   document.documentElement.style.fontSize='200%';
+   runtime.update(id,{rows:shortened});
+   const fixture=runtime.instance(id);
+   (kind==='list'?fixture.list():fixture.table()).scrollToIndex(32);
+  },{id,kind,shortened});
   await expect.poll(async()=>{
-   const m=await read();
-   return m.itemHeight===2*middle.itemHeight&&Math.abs(m.scrollTop-2*middle.scrollTop)<=1;
+   const m=await metric(page,id,kind,shortened.length);
+   return {scaled:m.itemHeight===initial.itemHeight*2,
+    atRequestedRow:Math.abs(m.scrollTop-32*m.itemHeight)<=1,
+    newLength:Math.abs(m.spacer-shortened.length*m.itemHeight)<=1};
+  }).toEqual({scaled:true,atRequestedRow:true,newLength:true});
+
+  // Apply the reverse resize during a trusted wheel event. Its movement still wins.
+  await viewport.hover();
+  await viewport.evaluate(element=>element.addEventListener('wheel',()=>{
+   document.documentElement.style.fontSize='100%';
+  },{once:true}));
+  await page.mouse.wheel(0,200);
+  await expect.poll(async()=>{
+   const m=await metric(page,id,kind,shortened.length);
+   return m.itemHeight===initial.itemHeight&&m.scrollTop>32*m.itemHeight+1;
   }).toBe(true);
 
+  await update(page,id,{rows});
+  if(kind==='table'){
+   // Stock table geometry uses a fixed viewport. Keep the logical front
+   // when only rows grow, and allow End to reach the terminal row afterwards.
+   await clear(node,'--ui-size-table-viewport');
+   await clear(node,'--ui-size-control');
+   await clear(node,'--ui-space-table-y');
+   await expect.poll(async()=>{
+    const m=await read();
+    return Math.abs(m.spacer-rows.length*m.itemHeight)<=1&&m.rendered.every(row=>Math.abs(row.height-m.itemHeight)<=1);
+   }).toBe(true);
+   await viewport.press('End');
+   await verifyGeometry(page,id,kind,rows.length,'stock table initial end');
+   const stock=await read();
+   await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+   await expect.poll(async()=>{
+    const m=await read();
+    const target=Math.min(stock.scrollTop*m.itemHeight/stock.itemHeight,m.scrollHeight-m.height);
+    return m.height===stock.height&&m.itemHeight>stock.itemHeight&&Math.abs(m.scrollTop-target)<=1;
+   }).toBe(true);
+   await viewport.press('End');
+   await verifyGeometry(page,id,kind,rows.length,'stock table End at 200%');
+  }
+
   // When both heights are explicit the CSS probe must not gate reconciliation.
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
   await update(page,id,{itemHeight:48,height:192});
   await viewport.press('End');
   await expect.poll(async()=>Math.abs(endDistance(await read()))).toBeLessThanOrEqual(1);

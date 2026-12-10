@@ -220,3 +220,30 @@ test('sparse native Tab radio group: reverse cross-row movement preserves the ca
  },async()=>{try{await record('controlled-reverse-cross-row-radio',log);}finally{await dispose(page);}});
  await destroy(page,id);
 });
+
+for(const keyName of ['Tab','ArrowRight'] as const)test(`native ${keyName} reaches an offscreen row when the key handler also scales text`,async({page})=>{
+ await ready(page,contexts[0]);
+ const arrow=keyName==='ArrowRight', last=39;
+ const items=rows(last+1,[0,last]).map(row=>arrow&&row.id===0?{...row,mode:'checkedradio' as const}:arrow&&row.id===last?{...row,mode:'radio' as const}:row);
+ const id=await create(page,'RuntimeSparseTab',{rows:items,overscan:0});
+ const node=host(page,id);
+ const control=arrow?'radio':'main';
+ const input=node.locator(`[data-ui-virtual-index="0"] [data-sparse-control="${control}"]`);
+ const next=node.locator(`[data-ui-virtual-index="${last}"] [data-sparse-control="${control}"]`);
+ await input.focus();
+ await expect(next).toHaveCount(0);
+ await input.evaluate((input,key)=>{
+  const viewport=input.closest<HTMLElement>('cdk-virtual-scroll-viewport')!;
+  const height=viewport.clientHeight;
+  const control=input as HTMLInputElement;
+  control.addEventListener('keydown',event=>{
+   if(event.key!==key)return;
+   document.documentElement.style.fontSize='200%';
+   viewport.style.setProperty('block-size',height*2+'px','important');
+  },{once:true});
+ },keyName);
+ await page.keyboard.press(keyName);
+ await expect(next).toBeFocused();
+ if(arrow)await expect(next).toBeChecked();
+ await destroy(page,id);
+});

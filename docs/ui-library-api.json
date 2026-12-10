@@ -20199,7 +20199,7 @@
     },
     {
       "path": "templates/angular/virtual-data-table.ts",
-      "sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
+      "sha256": "abe1f92c5a2dbd590022cfe54eca5bc5f60b8c4e639a9780145315e9854a6cac",
       "declarations": [
         {
           "kind": "export",
@@ -20400,7 +20400,7 @@
     },
     {
       "path": "templates/angular/virtual-list.ts",
-      "sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+      "sha256": "06b5815e6b3e8e3f1927f8423082d2c1563ffe2668af57814091c1ca60c73d43",
       "declarations": [
         {
           "kind": "export",
@@ -20650,7 +20650,7 @@
     },
     {
       "path": "templates/angular/virtual-rows.ts",
-      "sha256": "572e4876547b7bca64dc121844c51d2ad138eb3229bcf2c2c4ec7088016c00a6",
+      "sha256": "c39ea76bb7f439436223f22b272f2457a977a3055a13866f5ded7d193b7230bc",
       "declarations": [
         {
           "name": "VirtualRows",
@@ -20709,7 +20709,7 @@
     },
     {
       "path": "templates/angular/virtual-scroll.ts",
-      "sha256": "5a21b190f458a7f0180f2eb1e3b165a14b608d2aec3c9747ce4933d7741ec436",
+      "sha256": "e8496a0b9b0b050ff10b7e99c8b6e6ffac11682453ebeb087309b7efc0b21856",
       "declarations": [
         {
           "name": "VirtualScrollPosition",
@@ -20766,6 +20766,12 @@
               "kind": "input",
               "declaration": "readonly itemSize=input.required<number>({alias:'uiVirtualScroll'});",
               "initializer": "input.required<number>({alias:'uiVirtualScroll'})"
+            },
+            {
+              "name": "rowProbe",
+              "kind": "input",
+              "declaration": "readonly rowProbe=input<HTMLElement|null>(null,{alias:'uiVirtualRowProbe'});",
+              "initializer": "input<HTMLElement|null>(null,{alias:'uiVirtualRowProbe'})"
             },
             {
               "name": "overscan",
@@ -20866,7 +20872,7 @@
             {
               "name": "reconcilePosition",
               "kind": "method",
-              "declaration": "reconcilePosition(focus:FocusedVirtualRow|null):void"
+              "declaration": "reconcilePosition(focus:FocusedVirtualRow|null):boolean"
             },
             {
               "name": "point",
