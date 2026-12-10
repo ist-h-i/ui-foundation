@@ -67,7 +67,7 @@ export class VirtualScroll implements VirtualScrollStrategy {
  private positionInitialized=false;
  private inputsChanged=false;
  private seekFrame:number|null=null;
- private resizeSeek:{offset:number;applied:number;size:number}|null=null;
+ private resizeSeek:{offset:number;applied:number;size:number;height:number}|null=null;
  private pendingPosition:{offset:number;measured:number;active:Element|null;revealEditor:boolean}|null=null;
  private keyboard=false;
  private pointerRadio:HTMLInputElement|null=null;
@@ -92,11 +92,12 @@ export class VirtualScroll implements VirtualScrollStrategy {
   if(viewport && behavior==='instant'){
    const applied=viewport.measureScrollOffset(), size=this.itemSize();
    const position=this.position;
-   const resizing=position.height!==this.element.clientHeight || position.itemSize!==size;
+   const height=this.element.clientHeight;
+   const resizing=position.height!==height || position.itemSize!==size;
    // Preserve the explicit request before reconciliation can mistake it for an
    // automatic clamp at the old spacer's limit.
    if(position.itemSize>0 && (resizing || offset-applied>1 && this.rowSizePending(size))){
-    this.resizeSeek={offset,applied,size};
+    this.resizeSeek={offset,applied,size,height};
    }
   }
   this.rememberPosition();
@@ -118,6 +119,9 @@ export class VirtualScroll implements VirtualScrollStrategy {
   const measured=probe ? measureVirtualRow(probe) : 0;
   return measured>0 && measured!==size;
  }
+ private clampedByViewport(previous:number,measured:number,height:number):boolean {
+  return measured<previous && Math.abs(measured-(this.element.scrollHeight-height))<=1;
+ }
  /** Keep the stable row views through a mixed resize, except for native key navigation. */
  reconcilePosition(focus:FocusedVirtualRow|null):boolean {
   const viewport=this.viewport, size=this.itemSize(), height=this.element.clientHeight;
@@ -138,8 +142,10 @@ export class VirtualScroll implements VirtualScrollStrategy {
    return true;
   }
   const measured=viewport.measureScrollOffset();
-  const requested=this.resizeSeek && Math.abs(measured-this.resizeSeek.applied)<=1 ? this.resizeSeek : null;
+  const seek=this.resizeSeek;
   this.resizeSeek=null;
+  const requested=seek && (Math.abs(measured-seek.applied)<=1 ||
+   height>seek.height && this.clampedByViewport(seek.applied,measured,height)) ? seek : null;
   const keepResizeFocus=this.keepResizeFocus;
   this.keepResizeFocus=false;
   const changed=!this.positionInitialized || position.itemSize!==size || position.height!==height;
@@ -149,7 +155,7 @@ export class VirtualScroll implements VirtualScrollStrategy {
   // A native seek can precede CDK's scroll event. Use its actual position unless
   // remounting or the growing viewport has already clamped the old end offset.
   const restored=!this.positionInitialized && position.itemSize>0;
-  const clamped=changed && measured<position.offset && Math.abs(measured-(this.element.scrollHeight-height))<=1;
+  const clamped=changed && this.clampedByViewport(position.offset,measured,height);
   const oldOffset=restored||clamped ? position.offset : current;
   const limit=Math.max(0,viewport.getDataLength()*size-height);
   const bounded=(offset:number)=>Math.min(limit,Math.max(0,offset));

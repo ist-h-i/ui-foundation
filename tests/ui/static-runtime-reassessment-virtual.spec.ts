@@ -465,17 +465,18 @@ for(const kind of ['list','table'] as const)for(const context of [contexts[0],co
    }).toBe(true);
   }
 
-  // A terminal seek from mid-list must survive the old spacer's smaller limit.
+  // A terminal seek from mid-list survives successive clamps against the old spacer.
   await page.evaluate(({id,kind,last})=>{
    const runtime=(window as any).__runtime;
    document.documentElement.style.fontSize='200%';
    const fixture=runtime.instance(id);
    (kind==='list'?fixture.list():fixture.table()).scrollToIndex(last);
+   document.documentElement.style.fontSize='300%';
    runtime.render(id);
   },{id,kind,last:rows.length-1});
   await expect.poll(async()=>{
    const m=await read();
-   return m.itemHeight===2*initial.itemHeight&&Math.abs(endDistance(m))<=1;
+   return m.itemHeight===3*initial.itemHeight&&Math.abs(endDistance(m))<=1;
   }).toBe(true);
   await verifyGeometry(page,id,kind,rows.length,'explicit terminal seek during growth');
   await page.evaluate(()=>document.documentElement.style.fontSize='100%');
