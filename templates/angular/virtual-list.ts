@@ -7,7 +7,7 @@ import {afterEveryRender,afterRenderEffect,ChangeDetectorRef,ChangeDetectionStra
 import {CdkVirtualScrollViewport} from '@angular/cdk/scrolling';
 import {collectionProblem,type CollectionKey} from './collection-model';
 import {installCollectionFocus} from './collection-runtime';
-import {canFocus} from './focus';import {VirtualScroll,VirtualScrollPosition} from './virtual-scroll';import {VirtualRows} from './virtual-rows';import {virtualRadioProblem,type VirtualRadioGroup} from './virtual-radio';export type {VirtualRadioGroup,VirtualRadioMember} from './virtual-radio';
+import {canFocus} from './focus';import {VirtualScroll,VirtualScrollPosition,measureVirtualRow} from './virtual-scroll';import {VirtualRows} from './virtual-rows';import {virtualRadioProblem,type VirtualRadioGroup} from './virtual-radio';export type {VirtualRadioGroup,VirtualRadioMember} from './virtual-radio';
 export interface VirtualItemContext<T>{$implicit:T;index:number;count:number;}
 @Directive({selector:'ng-template[uiVirtualItem]',standalone:true})
 export class VirtualItem<T extends object>{readonly of=input.required<readonly T[]>({alias:'uiVirtualItemOf'});readonly template=inject<TemplateRef<VirtualItemContext<T>>>(TemplateRef);static ngTemplateContextGuard<T extends object>(_directive:VirtualItem<T>,_context:unknown):_context is VirtualItemContext<T>{return true;}}
@@ -47,7 +47,7 @@ export class VirtualList<T extends object>{
   this.focusedRowBeforeRender=null;
  }
  constructor(){installCollectionFocus();
-  afterRenderEffect(onCleanup=>{const measure=this.measure()?.nativeElement;if(!measure)return;const update=()=>{const size=measure.getBoundingClientRect().height;if(size>0)this.measuredRow.set(size);};update();const observer=new ResizeObserver(update);observer.observe(measure);onCleanup(()=>observer.disconnect());});
+  afterRenderEffect(onCleanup=>{const measure=this.measure()?.nativeElement;if(!measure)return;const update=()=>{const size=measureVirtualRow(measure);if(size>0)this.measuredRow.set(size);};update();const observer=new ResizeObserver(update);observer.observe(measure);onCleanup(()=>observer.disconnect());});
   afterRenderEffect(onCleanup=>{const viewport=this.viewport();if(!viewport)return;const ranges=viewport.renderedRangeStream.subscribe(range=>this.rangeChange.emit(range));const scrolled=viewport.elementScrolled().subscribe(()=>{this.positionChange.emit({offset:viewport.measureScrollOffset(),index:Math.floor(viewport.measureScrollOffset()/this.rowSize())});});const update=()=>{const width=viewport.elementRef.nativeElement.clientWidth;if(width>0)this.viewportInline.set(width);viewport.checkViewportSize();};update();const observer=new ResizeObserver(update);observer.observe(viewport.elementRef.nativeElement);onCleanup(()=>{ranges.unsubscribe();scrolled.unsubscribe();observer.disconnect();});});
   afterEveryRender(()=>{
    const row=this.focusedRowBeforeRender;

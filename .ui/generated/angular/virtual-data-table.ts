@@ -5,7 +5,7 @@ import { NgTemplateOutlet } from '@angular/common';
 import { afterEveryRender, afterRenderEffect, booleanAttribute, ChangeDetectorRef, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, output, signal, viewChild, isSignal, type Signal, type TemplateRef } from '@angular/core';
 import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 import { ActionControl } from './action-control';
-import { canFocus } from './focus';import {VirtualScroll} from './virtual-scroll';import {VirtualRows} from './virtual-rows';import {virtualRadioProblem,type VirtualRadioGroup} from './virtual-radio';export type {VirtualRadioGroup,VirtualRadioMember} from './virtual-radio';
+import { canFocus } from './focus';import {VirtualScroll,measureVirtualRow} from './virtual-scroll';import {VirtualRows} from './virtual-rows';import {virtualRadioProblem,type VirtualRadioGroup} from './virtual-radio';export type {VirtualRadioGroup,VirtualRadioMember} from './virtual-radio';
 import { createTableState, tableConfigurationError, tableOwnValue, tableText, tableValue, type TableColumn, type TableKey, type TableState } from './table-model';
 import { type TableTemplateContext } from './data-table-view';
 import { tableDomIdToken } from './table-advanced-model';
@@ -150,7 +150,7 @@ export class VirtualDataTable<T extends object> {
             if (!probe)
                 return;
             const measure = () => {
-                const value = probe.getBoundingClientRect().height;
+                const value = measureVirtualRow(probe);
                 if (value > 0)
                     this.measuredRow.set(value);
             };

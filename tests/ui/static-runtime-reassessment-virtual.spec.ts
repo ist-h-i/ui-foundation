@@ -465,6 +465,22 @@ for(const kind of ['list','table'] as const)for(const context of [contexts[0],co
    }).toBe(true);
   }
 
+  // A terminal seek from mid-list must survive the old spacer's smaller limit.
+  await page.evaluate(({id,kind,last})=>{
+   const runtime=(window as any).__runtime;
+   document.documentElement.style.fontSize='200%';
+   const fixture=runtime.instance(id);
+   (kind==='list'?fixture.list():fixture.table()).scrollToIndex(last);
+   runtime.render(id);
+  },{id,kind,last:rows.length-1});
+  await expect.poll(async()=>{
+   const m=await read();
+   return m.itemHeight===2*initial.itemHeight&&Math.abs(endDistance(m))<=1;
+  }).toBe(true);
+  await verifyGeometry(page,id,kind,rows.length,'explicit terminal seek during growth');
+  await page.evaluate(()=>document.documentElement.style.fontSize='100%');
+  await expect.poll(async()=>(await read()).itemHeight).toBe(initial.itemHeight);
+
   // Start a resize, shorten the data and seek before the measured row size is bound.
   const shortened=rows.slice(0,80);
   await page.evaluate(({id,kind,shortened})=>{
@@ -515,6 +531,18 @@ for(const kind of ['list','table'] as const)for(const context of [contexts[0],co
    await viewport.press('End');
    await verifyGeometry(page,id,kind,rows.length,'stock table End at 200%');
   }
+
+  // Ancestor transforms change visual rectangles, not the layout row size.
+  const layoutRow=(await read()).itemHeight;
+  await set(node,'transform','scale(.8)');
+  await update(page,id,{height:420});
+  await viewport.press('Home');
+  await expect.poll(async()=>{
+   const m=await read();
+   return m.height>=418&&m.scrollTop<=1&&m.rendered[0]?.index===0
+    &&Math.abs(m.spacer-rows.length*layoutRow)<=1;
+  }).toBe(true);
+  await clear(node,'transform');
 
   // When both heights are explicit the CSS probe must not gate reconciliation.
   await page.evaluate(()=>document.documentElement.style.fontSize='200%');

@@ -14,6 +14,12 @@ export class VirtualScrollPosition {
 }
 export interface FocusedVirtualRow { previous: number; next: number; active: Element; }
 
+/** Viewport offsets use layout pixels, which do not include CSS transforms. */
+export function measureVirtualRow(probe:HTMLElement):number {
+ const view=probe.ownerDocument.defaultView;
+ return view&&probe.getClientRects().length ? Number.parseFloat(view.getComputedStyle(probe).height) : 0;
+}
+
 /** Fixed rows with an application-owned window. CDK's wrapper remains at offset zero. */
 @Directive({selector:'cdk-virtual-scroll-viewport[uiVirtualScroll]',standalone:true,providers:[{provide:VIRTUAL_SCROLL_STRATEGY,useExisting:forwardRef(()=>VirtualScroll)}],host:{'(pointerdown)':'point($event)','(focusin)':'focused($event)','(wheel)':'releaseKeyboard()','(focusout)':'leave($event)'}})
 export class VirtualScroll implements VirtualScrollStrategy {
@@ -60,6 +66,7 @@ export class VirtualScroll implements VirtualScrollStrategy {
  private positionInitialized=false;
  private inputsChanged=false;
  private seekFrame:number|null=null;
+ private resizeSeek:{offset:number;applied:number;size:number}|null=null;
  private pendingPosition:{offset:number;measured:number;active:Element|null;revealEditor:boolean}|null=null;
  private keyboard=false;
  private pointerRadio:HTMLInputElement|null=null;
@@ -79,7 +86,17 @@ export class VirtualScroll implements VirtualScrollStrategy {
   this.clearSeek();
   const view=this.element.ownerDocument.defaultView;
   if(view)this.seekFrame=view.requestAnimationFrame(()=>{this.seekFrame=null;});
-  this.viewport?.scrollToOffset(offset,behavior);
+  const viewport=this.viewport;
+  viewport?.scrollToOffset(offset,behavior);
+  if(viewport && behavior==='instant'){
+   const applied=viewport.measureScrollOffset(), size=this.itemSize();
+   const position=this.position;
+   // The old spacer can clamp End or a terminal seek before the new dimensions bind.
+   if(offset-applied>1 && position.itemSize>0 &&
+      (position.height!==this.element.clientHeight || position.itemSize!==size || this.rowSizePending(size))){
+    this.resizeSeek={offset,applied,size};
+   }
+  }
   this.rememberPosition();
  }
  private clearSeek():void {
@@ -87,25 +104,26 @@ export class VirtualScroll implements VirtualScrollStrategy {
   this.seekFrame=null;
  }
  private endKeyboardNavigation():void{this.keyboard=false;this.prepared=null;this.pointerRadio=null;}
- releaseKeyboard():void{this.endKeyboardNavigation();this.pendingPosition=null;}
+ releaseKeyboard():void{this.endKeyboardNavigation();this.pendingPosition=null;this.resizeSeek=null;}
  private rememberPosition():void {
   const viewport=this.viewport, position=this.position;
-  if(viewport && !this.pendingPosition && position.itemSize===this.itemSize() && position.height===this.element.clientHeight) {
+  if(viewport && !this.pendingPosition && !this.resizeSeek && position.itemSize===this.itemSize() && position.height===this.element.clientHeight) {
    position.offset=viewport.measureScrollOffset();
   }
+ }
+ private rowSizePending(size:number):boolean {
+  const probe=this.rowProbe();
+  const measured=probe ? measureVirtualRow(probe) : 0;
+  return measured>0 && measured!==size;
  }
  /** Keep the stable row views through a mixed resize, except for native key navigation. */
  reconcilePosition(focus:FocusedVirtualRow|null):boolean {
   const viewport=this.viewport, size=this.itemSize(), height=this.element.clientHeight;
   if(!viewport || !(size>0))return true;
   const position=this.position;
-  if(height && position.height!==height){
-   // Angular can check the viewport before its probe publishes the new row size.
-   // Leave the position alone, but render an explicitly prepared keyboard window
-   // with the bound row size so the native key can still reach the next control.
-   const measuredRow=this.rowProbe()?.getBoundingClientRect().height;
-   if(measuredRow && measuredRow!==size)return this.renderingKeyboardWindow;
-  }
+  // Angular can check the viewport before its probe publishes the new row size.
+  // Keep the position, but still render an explicitly prepared keyboard window.
+  if(height && (position.height!==height || this.resizeSeek) && this.rowSizePending(size))return this.renderingKeyboardWindow;
   const inputsChanged=this.inputsChanged;
   this.inputsChanged=false;
   if(!height){
@@ -115,6 +133,8 @@ export class VirtualScroll implements VirtualScrollStrategy {
    return true;
   }
   const measured=viewport.measureScrollOffset();
+  const requested=this.resizeSeek && Math.abs(measured-this.resizeSeek.applied)<=1 ? this.resizeSeek : null;
+  this.resizeSeek=null;
   const changed=!this.positionInitialized || position.itemSize!==size || position.height!==height;
   if(this.pendingPosition && Math.abs(measured-this.pendingPosition.measured)>1)this.pendingPosition=null;
   const current=this.pendingPosition?.offset??measured;
@@ -127,11 +147,12 @@ export class VirtualScroll implements VirtualScrollStrategy {
   const limit=Math.max(0,viewport.getDataLength()*size-height);
   const bounded=(offset:number)=>Math.min(limit,Math.max(0,offset));
   let target=bounded(changed ? oldOffset/oldSize*size : current);
+  if(requested)target=bounded(requested.offset/requested.size*size);
   // An API seek, or a native position CDK has not yet observed, owns this update
   // even if the old editor still intersects the viewport.
   const moved=focus!==null && focus.previous!==focus.next;
   const nativeSeek=this.positionInitialized && !this.pendingPosition && !clamped && Math.abs(measured-position.offset)>0.5;
-  const seeking=this.seekFrame!==null || nativeSeek;
+  const seeking=requested!==null || this.seekFrame!==null || nativeSeek;
   if(inputsChanged || changed || moved)this.clearSeek();
   const editing=!seeking && focus!==null && (changed || moved)
    && this.editorWasVisible(focus,oldSize,oldOffset,oldHeight);
@@ -152,7 +173,7 @@ export class VirtualScroll implements VirtualScrollStrategy {
   position.itemSize=size;
   position.height=height;
   position.offset=target;
-  if(!changed && !follow && !revealEditor){
+  if(!changed && !requested && !follow && !revealEditor){
    if(inputsChanged)this.update();
    return true;
   }
