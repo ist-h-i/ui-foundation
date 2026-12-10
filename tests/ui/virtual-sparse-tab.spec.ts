@@ -226,7 +226,7 @@ for(const {keyName,moveOnFocus} of [
  {keyName:'ArrowRight',moveOnFocus:false},
  {keyName:'Tab',moveOnFocus:true},
 ])test(moveOnFocus?'a later scroll wins when the Tab key handler also scales text':
- `native ${keyName} reaches an offscreen row when the key handler also scales text`,async({page})=>{
+ `native ${keyName} reaches an offscreen row when the key handler also scales text`,async({page,browserName})=>{
  await ready(page,contexts[0]);
  // Keep the sparse fixture's projected inputs as its native Tab stops while
  // the enlarged labels and existing row heights temporarily differ.
@@ -250,7 +250,8 @@ for(const {keyName,moveOnFocus} of [
    viewport.style.setProperty('block-size',height*2+'px','important');
   },{once:true});
  },keyName);
- if(moveOnFocus)await node.evaluate((root,last)=>{
+ const waitForNativeReveal=moveOnFocus&&browserName!=='chromium';
+ if(moveOnFocus&&!waitForNativeReveal)await node.evaluate((root,last)=>{
   const viewport=root.querySelector<HTMLElement>('cdk-virtual-scroll-viewport')!;
   root.addEventListener('focusin',event=>{
    const target=event.target as HTMLElement;
@@ -261,6 +262,13 @@ for(const {keyName,moveOnFocus} of [
  await page.keyboard.press(keyName);
  if(moveOnFocus){
   const viewport=node.locator('cdk-virtual-scroll-viewport');
+  if(waitForNativeReveal){
+   // Firefox and WebKit can scroll for the native focus action after focusin.
+   // Apply the next scroll after that action and the resize have settled.
+   await expect(next).toBeFocused();
+   await expect.poll(()=>viewport.locator('.ui-virtual-row').first().evaluate(row=>row.getBoundingClientRect().height)).toBe(160);
+   await viewport.evaluate(element=>element.scrollTop=2400);
+  }
   await expect.poll(()=>viewport.evaluate(element=>({
    offset:element.scrollTop,
    rowHeight:element.querySelector('[data-ui-virtual-index]')?.getBoundingClientRect().height,
