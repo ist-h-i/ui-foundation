@@ -497,8 +497,8 @@ for(const kind of ['list','table'] as const)for(const context of [contexts[0],co
     newLength:Math.abs(m.spacer-shortened.length*m.itemHeight)<=1};
   }).toEqual({scaled:true,atRequestedRow:true,newLength:true});
 
-  // Apply the reverse resize during a trusted wheel event. Its movement still wins.
-  await viewport.hover();
+  // Keep the pointer inside the shrinking viewport while applying the reverse resize.
+  await viewport.hover({position:{x:12,y:12}});
   await viewport.evaluate(element=>element.addEventListener('wheel',()=>{
    document.documentElement.style.fontSize='100%';
   },{once:true}));
@@ -540,7 +540,7 @@ for(const kind of ['list','table'] as const)for(const context of [contexts[0],co
   await expect.poll(async()=>{
    const m=await read();
    return m.height>=418&&m.scrollTop<=1&&m.rendered[0]?.index===0
-    &&Math.abs(m.spacer-rows.length*layoutRow)<=1;
+    &&Math.abs(m.scrollHeight-rows.length*layoutRow)<=1;
   }).toBe(true);
   await clear(node,'transform');
 

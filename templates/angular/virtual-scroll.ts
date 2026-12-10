@@ -61,6 +61,7 @@ export class VirtualScroll implements VirtualScrollStrategy {
  private prepared:{origin:number;backwards:boolean}|null=null;
  private preparing=false;
  private renderingKeyboardWindow=false;
+ private keepResizeFocus=false;
  private viewport:CdkVirtualScrollViewport|null=null;
  private readonly changeDetector=inject(ChangeDetectorRef);
  private positionInitialized=false;
@@ -103,7 +104,7 @@ export class VirtualScroll implements VirtualScrollStrategy {
   if(this.seekFrame!==null)this.element.ownerDocument.defaultView?.cancelAnimationFrame(this.seekFrame);
   this.seekFrame=null;
  }
- private endKeyboardNavigation():void{this.keyboard=false;this.prepared=null;this.pointerRadio=null;}
+ private endKeyboardNavigation():void{this.keyboard=false;this.prepared=null;this.pointerRadio=null;this.keepResizeFocus=false;}
  releaseKeyboard():void{this.endKeyboardNavigation();this.pendingPosition=null;this.resizeSeek=null;}
  private rememberPosition():void {
   const viewport=this.viewport, position=this.position;
@@ -123,7 +124,10 @@ export class VirtualScroll implements VirtualScrollStrategy {
   const position=this.position;
   // Angular can check the viewport before its probe publishes the new row size.
   // Keep the position, but still render an explicitly prepared keyboard window.
-  if(height && (position.height!==height || this.resizeSeek) && this.rowSizePending(size))return this.renderingKeyboardWindow;
+  if(height && (position.height!==height || this.resizeSeek) && this.rowSizePending(size)){
+   this.keepResizeFocus ||= this.renderingKeyboardWindow;
+   return this.renderingKeyboardWindow;
+  }
   const inputsChanged=this.inputsChanged;
   this.inputsChanged=false;
   if(!height){
@@ -135,6 +139,8 @@ export class VirtualScroll implements VirtualScrollStrategy {
   const measured=viewport.measureScrollOffset();
   const requested=this.resizeSeek && Math.abs(measured-this.resizeSeek.applied)<=1 ? this.resizeSeek : null;
   this.resizeSeek=null;
+  const keepResizeFocus=this.keepResizeFocus;
+  this.keepResizeFocus=false;
   const changed=!this.positionInitialized || position.itemSize!==size || position.height!==height;
   if(this.pendingPosition && Math.abs(measured-this.pendingPosition.measured)>1)this.pendingPosition=null;
   const current=this.pendingPosition?.offset??measured;
@@ -154,8 +160,9 @@ export class VirtualScroll implements VirtualScrollStrategy {
   const nativeSeek=this.positionInitialized && !this.pendingPosition && !clamped && Math.abs(measured-position.offset)>0.5;
   const seeking=requested!==null || this.seekFrame!==null || nativeSeek;
   if(inputsChanged || changed || moved)this.clearSeek();
-  const editing=!seeking && focus!==null && (changed || moved)
-   && this.editorWasVisible(focus,oldSize,oldOffset,oldHeight);
+  // Native Tab or Arrow can reveal a new editor using the old row positions.
+  const editing=focus!==null && (changed || moved)
+   && (keepResizeFocus || !seeking && this.editorWasVisible(focus,oldSize,oldOffset,oldHeight));
   const revealEditor=editing && size>height;
   let follow=false;
   if(editing){
