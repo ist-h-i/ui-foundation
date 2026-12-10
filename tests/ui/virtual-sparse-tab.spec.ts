@@ -225,7 +225,7 @@ for(const keyName of ['Tab','ArrowRight'] as const)test(`native ${keyName} reach
  await ready(page,contexts[0]);
  // Keep the sparse fixture's projected inputs as its native Tab stops while
  // the enlarged labels and existing row heights temporarily differ.
- await page.addStyleTag({content:'runtime-sparse-tab .ui-virtual-row { overflow: hidden; }'});
+ await page.addStyleTag({content:'runtime-sparse-tab .ui-virtual-row { overflow: hidden !important; }'});
  const arrow=keyName==='ArrowRight', last=39;
  const items=rows(last+1,[0,last]).map(row=>arrow&&row.id===0?{...row,mode:'checkedradio' as const}:arrow&&row.id===last?{...row,mode:'radio' as const}:row);
  const id=await create(page,'RuntimeSparseTab',{rows:items,overscan:0});

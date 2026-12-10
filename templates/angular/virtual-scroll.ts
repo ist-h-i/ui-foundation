@@ -92,9 +92,10 @@ export class VirtualScroll implements VirtualScrollStrategy {
   if(viewport && behavior==='instant'){
    const applied=viewport.measureScrollOffset(), size=this.itemSize();
    const position=this.position;
-   // The old spacer can clamp End or a terminal seek before the new dimensions bind.
-   if(offset-applied>1 && position.itemSize>0 &&
-      (position.height!==this.element.clientHeight || position.itemSize!==size || this.rowSizePending(size))){
+   const resizing=position.height!==this.element.clientHeight || position.itemSize!==size;
+   // Preserve the explicit request before reconciliation can mistake it for an
+   // automatic clamp at the old spacer's limit.
+   if(position.itemSize>0 && (resizing || offset-applied>1 && this.rowSizePending(size))){
     this.resizeSeek={offset,applied,size};
    }
   }

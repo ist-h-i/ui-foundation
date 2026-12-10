@@ -421,7 +421,7 @@ async function verifyGeometry(page:Page,id:number,kind:'list'|'table'|'listbox',
 }
 async function atEnd(page:Page,viewport:Locator){await nativeFocus(page,viewport);await viewport.press('End');await settle(page);}
 for(const kind of ['list','table'] as const)for(const context of [contexts[0],contexts[3]]){
- test(`virtual ${kind} keeps its geometry through text scaling in the ${context.profile} profile`,async({page})=>{
+ test(`virtual ${kind} keeps its geometry through text scaling in the ${context.profile} profile`,async({page,browserName})=>{
   await runtimeReady(page,context);
   const id=await create(page,'RuntimeReassessmentVirtual',{kind,rows,state,height:null,itemHeight:null,overscan:2});
   const node=host(page,id),viewport=node.locator('cdk-virtual-scroll-viewport');
@@ -481,6 +481,23 @@ for(const kind of ['list','table'] as const)for(const context of [contexts[0],co
   await page.evaluate(()=>document.documentElement.style.fontSize='100%');
   await expect.poll(async()=>(await read()).itemHeight).toBe(initial.itemHeight);
 
+  if(kind==='list'){
+   await expect.poll(async()=>Math.abs(endDistance(await read()))).toBeLessThanOrEqual(1);
+   // Seeking to the temporary old-spacer limit is a deliberate move up from the end.
+   const requested=await viewport.evaluate((element,id)=>{
+    document.documentElement.style.fontSize='200%';
+    const offset=element.scrollHeight-element.clientHeight;
+    (window as any).__runtime.instance(id).list().scrollToOffset(offset);
+    return offset;
+   },id);
+   await expect.poll(async()=>{
+    const m=await read();
+    return m.itemHeight===2*initial.itemHeight&&Math.abs(m.scrollTop-2*requested)<=1&&endDistance(m)>1;
+   }).toBe(true);
+   await page.evaluate(()=>document.documentElement.style.fontSize='100%');
+   await expect.poll(async()=>(await read()).itemHeight).toBe(initial.itemHeight);
+  }
+
   // Start a resize, shorten the data and seek before the measured row size is bound.
   const shortened=rows.slice(0,80);
   await page.evaluate(({id,kind,shortened})=>{
@@ -497,11 +514,17 @@ for(const kind of ['list','table'] as const)for(const context of [contexts[0],co
     newLength:Math.abs(m.spacer-shortened.length*m.itemHeight)<=1};
   }).toEqual({scaled:true,atRequestedRow:true,newLength:true});
 
-  // Keep the pointer inside the shrinking viewport while applying the reverse resize.
-  await viewport.hover({position:{x:12,y:12}});
-  await viewport.evaluate(element=>element.addEventListener('wheel',()=>{
-   document.documentElement.style.fontSize='100%';
-  },{once:true}));
+  // Firefox can drop a wheel's default scroll when its own handler changes layout.
+  if(browserName==='firefox'){
+   await page.evaluate(()=>document.documentElement.style.fontSize='100%');
+   await expect.poll(async()=>(await metric(page,id,kind,shortened.length)).itemHeight).toBe(initial.itemHeight);
+   await viewport.hover({position:{x:12,y:12}});
+  }else{
+   await viewport.hover({position:{x:12,y:12}});
+   await viewport.evaluate(element=>element.addEventListener('wheel',()=>{
+    document.documentElement.style.fontSize='100%';
+   },{once:true}));
+  }
   await page.mouse.wheel(0,200);
   await expect.poll(async()=>{
    const m=await metric(page,id,kind,shortened.length);
