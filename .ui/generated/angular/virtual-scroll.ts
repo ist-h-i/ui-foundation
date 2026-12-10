@@ -31,7 +31,18 @@ export class VirtualScroll implements VirtualScrollStrategy {
  private readonly radios=new VirtualRadios();
  readonly renderRows=input<(()=>void)|null>(null,{alias:'uiVirtualRender'});
  private readonly element=inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
- constructor(){afterEveryRender(()=>{this.finishPosition();this.syncRadios();});const document=this.element.ownerDocument;const key=(event:KeyboardEvent)=>this.enter(event);document.addEventListener('keydown',key);inject(DestroyRef).onDestroy(()=>document.removeEventListener('keydown',key));}
+ constructor(){
+  afterEveryRender(()=>{this.finishPosition();this.syncRadios();});
+  const document=this.element.ownerDocument;
+  const key=(event:KeyboardEvent)=>this.enter(event);
+  const focus=(event:FocusEvent)=>this.rememberResizeFocus(event);
+  document.addEventListener('keydown',key);
+  this.element.addEventListener('focusin',focus,true);
+  inject(DestroyRef).onDestroy(()=>{
+   document.removeEventListener('keydown',key);
+   this.element.removeEventListener('focusin',focus,true);
+  });
+ }
  private enter(event:KeyboardEvent):void{
   const viewport=this.viewport,target=event.target,refresh=this.renderRows();
   if(!viewport||!refresh||!this.radioGroups().length||event.defaultPrevented||event.isComposing||event.keyCode===229||event.key!=='Tab'||event.altKey||event.ctrlKey||event.metaKey||!(target instanceof HTMLElement)||this.element.contains(target)||target.ownerDocument.activeElement!==target)return;
@@ -62,6 +73,7 @@ export class VirtualScroll implements VirtualScrollStrategy {
  private preparing=false;
  private renderingKeyboardWindow=false;
  private keepResizeFocus=false;
+ private resizeFocus:{active:Element;offset:number;height:number}|null=null;
  private viewport:CdkVirtualScrollViewport|null=null;
  private readonly changeDetector=inject(ChangeDetectorRef);
  private positionInitialized=false;
@@ -106,7 +118,7 @@ export class VirtualScroll implements VirtualScrollStrategy {
   if(this.seekFrame!==null)this.element.ownerDocument.defaultView?.cancelAnimationFrame(this.seekFrame);
   this.seekFrame=null;
  }
- private endKeyboardNavigation():void{this.keyboard=false;this.prepared=null;this.pointerRadio=null;this.keepResizeFocus=false;}
+ private endKeyboardNavigation():void{this.keyboard=false;this.prepared=null;this.pointerRadio=null;this.keepResizeFocus=false;this.resizeFocus=null;}
  releaseKeyboard():void{this.endKeyboardNavigation();this.pendingPosition=null;this.resizeSeek=null;}
  private rememberPosition():void {
   const viewport=this.viewport, position=this.position;
@@ -146,7 +158,8 @@ export class VirtualScroll implements VirtualScrollStrategy {
   this.resizeSeek=null;
   const requested=seek && (Math.abs(measured-seek.applied)<=1 ||
    height>seek.height && this.clampedByViewport(seek.applied,measured,height)) ? seek : null;
-  const keepResizeFocus=this.keepResizeFocus;
+  const resizeFocus=this.resizeFocus;
+  this.resizeFocus=null;
   this.keepResizeFocus=false;
   const changed=!this.positionInitialized || position.itemSize!==size || position.height!==height;
   if(this.pendingPosition && Math.abs(measured-this.pendingPosition.measured)>1)this.pendingPosition=null;
@@ -167,7 +180,13 @@ export class VirtualScroll implements VirtualScrollStrategy {
   const nativeSeek=this.positionInitialized && !this.pendingPosition && !clamped && Math.abs(measured-position.offset)>0.5;
   const seeking=requested!==null || this.seekFrame!==null || nativeSeek;
   if(inputsChanged || changed || moved)this.clearSeek();
-  // Native Tab or Arrow can reveal a new editor using the old row positions.
+  // Some browsers reveal the native key target after focusin. Preserve a reveal
+  // of that target, while letting a later scroll away from it take over.
+  const keepResizeFocus=focus && resizeFocus?.active===focus.active &&
+   (Math.abs(measured-resizeFocus.offset)<=1 ||
+    height>resizeFocus.height && this.clampedByViewport(resizeFocus.offset,measured,height) ||
+    !this.editorWasVisible(focus,oldSize,resizeFocus.offset,resizeFocus.height) &&
+    this.editorWasVisible(focus,oldSize,measured,height));
   const editing=focus!==null && (changed || moved)
    && (keepResizeFocus || !seeking && this.editorWasVisible(focus,oldSize,oldOffset,oldHeight));
   const revealEditor=editing && size>height;
@@ -228,6 +247,13 @@ export class VirtualScroll implements VirtualScrollStrategy {
  }
  point(event:PointerEvent):void{this.releaseKeyboard();const target=event.target,control=target instanceof HTMLInputElement?target:target instanceof Element?target.closest('label')?.control:null;if(control instanceof HTMLInputElement&&control.type==='radio'&&this.radios.isManaged(control))this.pointerRadio=control;}
  focused(event:FocusEvent):void{if(event.target!==this.element&&event.target!==this.pointerRadio)this.pointerRadio=null;}
+ private rememberResizeFocus(event:FocusEvent):void{
+  const active=event.target, viewport=this.viewport;
+  if(this.keepResizeFocus&&viewport&&active instanceof Element&&active!==this.element){
+   this.keepResizeFocus=false;
+   this.resizeFocus={active,offset:viewport.measureScrollOffset(),height:this.element.clientHeight};
+  }
+ }
  // Reconcile the new inputs with the current editor before CDK publishes a range.
  dataChanged():void{this.prepared=null;this.inputsChanged=true;}
  leave(event:FocusEvent):void{

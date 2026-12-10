@@ -20709,7 +20709,7 @@
     },
     {
       "path": "templates/angular/virtual-scroll.ts",
-      "sha256": "343f02171ae1fba86c76905146039177f81c804d526cd16d480af32cbaf83968",
+      "sha256": "de6c1ca71b6ae978fd8f233123096d6e6badcf1e6aca16f338fdf53d842b1773",
       "declarations": [
         {
           "name": "VirtualScrollPosition",

@@ -221,7 +221,12 @@ test('sparse native Tab radio group: reverse cross-row movement preserves the ca
  await destroy(page,id);
 });
 
-for(const keyName of ['Tab','ArrowRight'] as const)test(`native ${keyName} reaches an offscreen row when the key handler also scales text`,async({page})=>{
+for(const {keyName,moveOnFocus} of [
+ {keyName:'Tab',moveOnFocus:false},
+ {keyName:'ArrowRight',moveOnFocus:false},
+ {keyName:'Tab',moveOnFocus:true},
+])test(moveOnFocus?'a later scroll wins when the Tab key handler also scales text':
+ `native ${keyName} reaches an offscreen row when the key handler also scales text`,async({page})=>{
  await ready(page,contexts[0]);
  // Keep the sparse fixture's projected inputs as its native Tab stops while
  // the enlarged labels and existing row heights temporarily differ.
@@ -245,8 +250,24 @@ for(const keyName of ['Tab','ArrowRight'] as const)test(`native ${keyName} reach
    viewport.style.setProperty('block-size',height*2+'px','important');
   },{once:true});
  },keyName);
+ if(moveOnFocus)await node.evaluate((root,last)=>{
+  const viewport=root.querySelector<HTMLElement>('cdk-virtual-scroll-viewport')!;
+  root.addEventListener('focusin',event=>{
+   const target=event.target as HTMLElement;
+   if(target.closest('[data-ui-virtual-index]')?.getAttribute('data-ui-virtual-index')!==String(last))return;
+   viewport.scrollTop=1200;
+  });
+ },last);
  await page.keyboard.press(keyName);
- await expect(next).toBeFocused();
- if(arrow)await expect(next).toBeChecked();
+ if(moveOnFocus){
+  const viewport=node.locator('cdk-virtual-scroll-viewport');
+  await expect.poll(()=>viewport.evaluate(element=>({
+   offset:element.scrollTop,
+   rowHeight:element.querySelector('[data-ui-virtual-index]')?.getBoundingClientRect().height,
+  }))).toEqual({offset:2400,rowHeight:160});
+ }else{
+  await expect(next).toBeFocused();
+  if(arrow)await expect(next).toBeChecked();
+ }
  await destroy(page,id);
 });
