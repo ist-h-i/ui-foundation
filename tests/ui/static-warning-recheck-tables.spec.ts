@@ -7,16 +7,21 @@ const near=(actual:number,expected:number,label:string)=>expect(Math.abs(actual-
 async function utilityMetric(node:Locator){return node.evaluate(root=>{
  const table=root.querySelector('table')!,cols=[...table.querySelectorAll<HTMLTableColElement>('colgroup col')],headers=[...table.querySelectorAll<HTMLElement>('thead tr:first-child>th')],body=[...table.querySelectorAll<HTMLElement>('tbody tr[data-row-key]:not([hidden])')][0]!,footer=table.querySelector('tfoot tr:last-child')!;
  const probe=document.createElement('span');probe.style.cssText='display:block;position:absolute;visibility:hidden;inline-size:var(--ui-size-table-column-min)';root.append(probe);const minimum=probe.getBoundingClientRect().width;probe.remove();
+ const actionContent=root.querySelector('.ui-data-table__actions-probe')?.getBoundingClientRect().width??0;
  const edge=(el:Element)=>{const r=el.getBoundingClientRect();return {left:r.left,right:r.right,width:r.width};};
- return {minimum,table:edge(table),inlineWidth:parseFloat((table as HTMLElement).style.inlineSize),cols:cols.map(col=>({inline:parseFloat(col.style.width),actual:col.getBoundingClientRect().width})),headers:headers.map(el=>({text:el.textContent?.trim(),id:el.dataset['columnId']??null,...edge(el)})),body:[...body.children].map(edge),footer:[...footer.children].map(edge)};
+ return {minimum,actionWidth:Math.ceil(Math.max(minimum,actionContent)),table:edge(table),inlineWidth:parseFloat((table as HTMLElement).style.inlineSize),cols:cols.map(col=>({inline:parseFloat(col.style.width),actual:col.getBoundingClientRect().width})),headers:headers.map(el=>({text:el.textContent?.trim(),id:el.dataset['columnId']??null,...edge(el)})),body:[...body.children].map(edge),footer:[...footer.children].map(edge)};
  });}
 async function utilityCheck(node:Locator,enabled:boolean,label:string){
  const count=enabled?6:2;
- await expect.poll(async()=>{const m=await utilityMetric(node);return m.cols.length===count&&m.cols.every((col,i)=>Math.abs(col.inline-(enabled&&[0,1,4,5].includes(i)?m.minimum:i===(enabled?2:0)?160:100))<=1);},{message:label+': each actual utility binding takes the independently measured semantic width'}).toBe(true);
+ await expect.poll(async()=>{
+  const m=await utilityMetric(node);
+  const expected=enabled?[m.minimum,m.minimum,160,100,m.actionWidth,m.minimum]:[160,100];
+  return m.cols.length===count&&m.cols.every((col,i)=>Math.abs(col.inline-expected[i]!)<=1);
+ },{message:label+': auxiliary columns honor the semantic minimum and the action column fits its contents'}).toBe(true);
  const m=await utilityMetric(node);expect(m.headers).toHaveLength(count);expect(m.body).toHaveLength(count);expect(m.footer).toHaveLength(count);
  expect(m.headers.map(h=>h.id)).toEqual(enabled?[null,null,'name','amount',null,null]:['name','amount']);
  if(enabled){expect(m.headers[1]!.text).toBe('詳細');expect(m.headers[4]!.text).toBe('操作');expect(m.headers[5]!.text).toBe('行編集');}
- near(m.inlineWidth,260+(enabled?4*m.minimum:0),label+' table inline width');
+ near(m.inlineWidth,260+(enabled?3*m.minimum+m.actionWidth:0),label+' table inline width');
  // A col has no CSSOM rectangle in WebKit. The rendered header cell is the actual column box;
  // retain col rectangles as diagnostics while asserting every visible column and both downstream edges.
  for(let i=0;i<count;i++){near(m.headers[i]!.width,m.cols[i]!.inline,label+' rendered column width '+i);for(const row of [m.body,m.footer]){near(row[i]!.left,m.headers[i]!.left,label+' left edge '+i);near(row[i]!.right,m.headers[i]!.right,label+' right edge '+i);}}
@@ -47,7 +52,7 @@ async function retainedFocusMetric(editor:Locator){return editor.evaluate(async 
 async function checkRetainedFocus(editor:Locator,label:string){try{await expect.poll(async()=>(await retainedFocusMetric(editor)).pass,{message:label+': retained input keeps its complete outline and nine unobscured hit points after asynchronous growth'}).toBe(true);}finally{await record(label,await retainedFocusMetric(editor));}}
 
 for(const context of boundedContexts){
- test(`warning utility widths ${context.name}: selection detail action and row-edit branches each use the semantic width`,async({page})=>{
+ test(`warning utility widths ${context.name}: utility columns honor the semantic minimum and actions fit their contents`,async({page})=>{
   await ready(page,context);const id=await create(page,'RuntimeWarningUtilityTable',{}),node=host(page,id);await expect(node.getByRole('alert')).toHaveCount(0);await utilityCheck(node,true,'utility-initial-'+context.name);
   await environment(page,context.name==='A'?contexts[1]:contexts[0]);await utilityCheck(node,true,'utility-environment-'+context.name);
   await update(page,id,{enabled:false});await utilityCheck(node,false,'utility-disabled-'+context.name);await update(page,id,{enabled:true});await utilityCheck(node,true,'utility-restored-'+context.name);await destroy(page,id);

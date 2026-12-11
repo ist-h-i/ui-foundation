@@ -36,6 +36,8 @@ import {ActionControl,Card,CardTemplate,CardHeader,CardBody,CardFooter,CardMedia
   <ui-snackbar [open]="noticeOpen()" (openChange)="noticeOpen.set($event)" [message]="standaloneMessage()" [position]="noticePosition()" severity="success" [autoDismiss]="auto()" [durationSeconds]="seconds()" actionLabel="内容を確認" (action)="noticeActions.update(increment)" (dismissed)="lastDismiss.set($event)" />
   <p data-testid="notice-dismiss">単独通知: {{lastDismiss()}} / 操作: {{noticeActions()}}</p>
   <div class="options catalog-settings"><div class="catalog-setting"><label for="max-notices">同時表示数</label><span class="ui-select-control fixture-select"><select class="ui-field-control" id="max-notices" [value]="max()" (change)="max.set(number($event))"><option value="1">1</option><option value="2">2</option></select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></div><div class="catalog-setting"><label for="notice-dedup">重複処理</label><span class="ui-select-control fixture-select"><select class="ui-field-control" id="notice-dedup" [value]="dedup()" (change)="setDedup($event)"><option value="ignore">無視</option><option value="replace">置換</option><option value="allow">すべて</option></select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></div><div class="catalog-actions"><button uiAction (click)="notify()">キューに通知を追加</button><button uiAction (click)="duplicate()">同じ通知を追加</button><button uiAction (click)="replace()">内容を更新して置換</button><button uiAction (click)="notifications.clear()">通知をすべて閉じる</button></div></div>
+  <button uiAction (click)="notifyBothEdges()">左右に通知を表示</button>
+  <button uiAction (click)="notifyBothEdges('bottom-center')">開始側と中央に通知を表示</button>
   <ui-notification-host [maxConcurrency]="max()" [dedup]="dedup()" (action)="replaceFromAction($event.id)" (dismissed)="hostDismiss.set($event.reason)" />
   <p data-testid="notice-queue">通知総数: {{notifications.notifications().length}}</p><p data-testid="host-dismiss">ホスト終了: {{hostDismiss()}}</p>
  <dialog-variants-catalog />
@@ -56,6 +58,10 @@ export class OverlayCatalog {
  setPosition(event:Event):void{const value=(event.target as HTMLSelectElement).value;if(value==='center'||value==='top'||value==='bottom'||value==='start'||value==='end')this.position.set(value);}
  requested(event:DialogCloseRequest):void{if(this.guard()){event.preventDefault();this.held.update(this.increment);}}
  setDedup(event:Event):void{const value=(event.target as HTMLSelectElement).value;if(value==='allow'||value==='ignore'||value==='replace')this.dedup.set(value);}
+ notifyBothEdges(secondPosition:NotificationPosition='bottom-end'):void{
+  this.notifications.notify({message:'申請の通知',position:'bottom-start',actionLabel:'申請を確認',autoDismiss:false});
+  this.notifications.notify({message:'添付の通知',position:secondPosition,actionLabel:'添付を確認',autoDismiss:false});
+ }
  notify():void{this.notifications.notify({message:'キュー通知 '+(++this.sequence),durationSeconds:5,pauseOnHover:false,pauseOnFocus:false});}
  duplicate():void{this.notifications.notify({message:'重複通知',dedupKey:'same',actionLabel:'置換して保持',durationSeconds:5,pauseOnHover:false,pauseOnFocus:false});}
  replace():void{this.notifications.notify({message:'置換した通知',dedupKey:'same',autoDismiss:false,durationSeconds:0});}

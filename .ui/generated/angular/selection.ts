@@ -8,3 +8,5 @@ export {
   changeListSelection, selectListScope, listSelectionProblem,
   type CollectionKey, type ListChoice, type ListboxValue,
 } from './collection-model';
+
+export type { FieldPresentation, FieldRequirementDisplay } from './form-field';

@@ -476,6 +476,11 @@
   "uiFoundation.dataTableView.receivedRowSummary": {},
   "uiFoundation.dataTableView.reloadList": {},
   "uiFoundation.dataTableView.resetColumnSettings": {},
+  "uiFoundation.dataTableView.rowActionsForLabel": {
+    "label": [
+      "string"
+    ]
+  },
   "uiFoundation.dataTableView.rowDetailsLabel": {
     "row": [
       "string"
@@ -1245,6 +1250,7 @@
   "uiFoundation.mediaPlayer.pause": {},
   "uiFoundation.mediaPlayer.pausedOrStopped": {},
   "uiFoundation.mediaPlayer.play": {},
+  "uiFoundation.mediaPlayer.playbackPosition": {},
   "uiFoundation.mediaPlayer.playbackSpeed": {},
   "uiFoundation.mediaPlayer.playing": {},
   "uiFoundation.mediaPlayer.reloadMedia": {},

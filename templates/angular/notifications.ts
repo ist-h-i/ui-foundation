@@ -19,7 +19,7 @@ const positionStyles = `[data-position^="top"]{inset-block-start:var(--ui-space-
    @if(actionLabel()){<button uiAction (click)="action.emit();dismiss('action')">{{actionLabel()}}</button>}
    @if(showCloseButton()){<button uiAction [attr.aria-label]="uiText_Snackbar({id:'uiFoundation.snackbar.dismissLabel',parameters:{message:message()}})" (click)="dismiss('close')">{{'uiFoundation.snackbar.dismiss' | uiStableMessage}}</button>}
   </div></div>`,
-    styles: `:host{display:block;max-inline-size:100%;min-inline-size:0;}:host([hidden]){display:none;}.ui-snackbar{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ui-space-control-gap);padding:var(--ui-space-control-y) var(--ui-space-control-x);border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-surface);color:var(--ui-color-text);background:var(--ui-color-surface);box-shadow:0 0 var(--ui-size-elevation-blur) var(--ui-color-shadow);font:inherit;overflow-wrap:anywhere;max-inline-size:calc(100vw - 2 * var(--ui-space-section));}.ui-snackbar[hidden]{display:none;}.ui-snackbar:not([data-position="inline"]){position:fixed;z-index:1;max-block-size:calc(100dvh - 2 * var(--ui-space-section));overflow:auto;overscroll-behavior:contain;inline-size:min(var(--ui-size-dialog),calc(100vw - 2 * var(--ui-space-section)));}.ui-snackbar[data-severity="success"]{color:var(--ui-color-success);background:var(--ui-color-success-surface);}.ui-snackbar[data-severity="warning"]{color:var(--ui-color-warning);background:var(--ui-color-warning-surface);}.ui-snackbar[data-severity="error"]{color:var(--ui-color-danger);background:var(--ui-color-error-surface);}p{flex:1 1 var(--ui-size-overlay-min);min-inline-size:0;margin:0;}.ui-snackbar__actions{display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);}` + positionStyles,
+    styles: `:host{display:block;max-inline-size:100%;min-inline-size:0;}:host([hidden]){display:none;}.ui-snackbar{box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:var(--ui-space-control-gap);padding:var(--ui-space-control-y) var(--ui-space-control-x);border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-surface);color:var(--ui-color-text);background:var(--ui-color-popup-surface,var(--ui-color-surface));box-shadow:0 0 var(--ui-size-elevation-blur) var(--ui-color-shadow);font:inherit;overflow-wrap:anywhere;max-inline-size:calc(100vw - 2 * var(--ui-space-section));}.ui-snackbar[hidden]{display:none;}.ui-snackbar:not([data-position="inline"]){position:fixed;z-index:1;max-block-size:calc(100dvh - 2 * var(--ui-space-section));overflow:auto;overscroll-behavior:contain;inline-size:min(var(--ui-size-dialog),calc(100vw - 2 * var(--ui-space-section)));}.ui-snackbar[data-severity="success"]{color:var(--ui-color-success);background:var(--ui-color-success-surface);}.ui-snackbar[data-severity="warning"]{color:var(--ui-color-warning);background:var(--ui-color-warning-surface);}.ui-snackbar[data-severity="error"]{color:var(--ui-color-danger);background:var(--ui-color-error-surface);}p{flex:1 1 var(--ui-size-overlay-min);min-inline-size:0;margin:0;}.ui-snackbar__actions{display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);}` + positionStyles,
 })
 export class Snackbar {
     protected readonly uiText_Snackbar = injectUiMessage();
@@ -113,8 +113,54 @@ export class NotificationService {
         this.restore(item); this.focusedId = null; this.records.set([]); }
 }
 @Component({ selector: 'ui-notification-host', standalone: true, imports: [Snackbar], changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `@for(position of positions;track position){<div class="ui-notification-stack" [attr.data-position]="position">@for(item of at(position);track item.id){<ui-snackbar [attr.data-ui-notification-id]="item.id" (focusChange)="focused(item.id,$event)" [open]="true" [focusReturn]="item.focusReturn??null" [lifetimeKey]="item.revision" [message]="item.message" [severity]="item.severity??'info'" [autoDismiss]="item.autoDismiss??true" [durationSeconds]="item.durationSeconds??5" position="inline" [showCloseButton]="item.showCloseButton??true" [actionLabel]="item.actionLabel??null" [pauseOnHover]="item.pauseOnHover??true" [pauseOnFocus]="item.pauseOnFocus??true" (action)="action.emit(item)" (dismissed)="closed(item,$event)" />}</div>}`,
-    styles: `:host{display:contents;}:host([hidden]){display:none;}.ui-notification-stack{position:fixed;z-index:1;display:grid;gap:var(--ui-space-control-gap);inline-size:min(var(--ui-size-dialog),calc(100vw - 2 * var(--ui-space-section)));max-block-size:calc(100dvh - 2 * var(--ui-space-section));overflow:auto;overflow-wrap:anywhere;pointer-events:none;}.ui-notification-stack>ui-snackbar{pointer-events:auto;}` + positionStyles,
+    host: { '[attr.data-two-edges]': 'hasTop() && hasBottom()' },
+    template: `@for(edge of edges;track edge){
+      <div class="ui-notification-rail" [attr.data-edge]="edge" [hidden]="edge==='top'?!hasTop():!hasBottom()">
+        @for(position of positions;track position){
+          @if(position.startsWith(edge) && at(position).length){
+            <div class="ui-notification-stack" [attr.data-position]="position">@for(item of at(position);track item.id){<ui-snackbar [attr.data-ui-notification-id]="item.id" (focusChange)="focused(item.id,$event)" [open]="true" [focusReturn]="item.focusReturn??null" [lifetimeKey]="item.revision" [message]="item.message" [severity]="item.severity??'info'" [autoDismiss]="item.autoDismiss??true" [durationSeconds]="item.durationSeconds??5" position="inline" [showCloseButton]="item.showCloseButton??true" [actionLabel]="item.actionLabel??null" [pauseOnHover]="item.pauseOnHover??true" [pauseOnFocus]="item.pauseOnFocus??true" (action)="action.emit(item)" (dismissed)="closed(item,$event)" />}</div>
+          }
+        }
+      </div>
+    }`,
+    styles: `
+      :host { display: contents; }
+      :host([hidden]), [hidden] { display: none; }
+      .ui-notification-rail {
+        position: fixed;
+        z-index: 3;
+        inset-inline: var(--ui-space-section);
+        display: flex;
+        flex-wrap: wrap;
+        align-items: start;
+        justify-content: space-between;
+        gap: var(--ui-space-control-gap);
+        max-block-size: calc(100dvh - 2 * var(--ui-space-section) - var(--ui-frame-header-height,0px) - var(--ui-frame-footer-height,0px));
+        overflow: auto;
+        overscroll-behavior: contain;
+        pointer-events: none;
+      }
+      :host([data-two-edges="true"]) .ui-notification-rail {
+        max-block-size: calc((100dvh - 2 * var(--ui-space-section) - var(--ui-frame-header-height,0px) - var(--ui-frame-footer-height,0px) - var(--ui-space-control-gap)) / 2);
+      }
+      .ui-notification-rail[data-edge="top"] { inset-block-start: calc(var(--ui-space-section) + var(--ui-frame-header-height,0px)); }
+      .ui-notification-rail[data-edge="bottom"] { inset-block-end: calc(var(--ui-space-section) + var(--ui-frame-footer-height,0px)); align-items: end; }
+      .ui-notification-stack {
+        display: grid;
+        gap: var(--ui-space-control-gap);
+        inline-size: var(--ui-size-dialog);
+        max-inline-size: 100%;
+        pointer-events: auto;
+      }
+      .ui-notification-stack[data-position$="center"] { margin-inline: auto; }
+      .ui-notification-rail:has(> .ui-notification-stack[data-position$="start"]) .ui-notification-stack[data-position$="center"] {
+        margin-inline-start: max(0px, calc((100% - 3 * var(--ui-size-dialog)) / 2 - var(--ui-space-control-gap)));
+      }
+      .ui-notification-rail:has(> .ui-notification-stack[data-position$="end"]):not(:has(> .ui-notification-stack[data-position$="start"])) .ui-notification-stack[data-position$="center"] {
+        margin-inline-start: max(0px, calc((100% - var(--ui-size-dialog)) / 2));
+      }
+      .ui-notification-stack[data-position$="end"] { margin-inline-start: auto; }
+    `,
 })
 export class NotificationHost {
     readonly maxConcurrency = input(1);
@@ -126,8 +172,11 @@ export class NotificationHost {
         reason: NotificationDismissReason;
     }>();
     protected readonly positions = positions;
+    protected readonly edges = ['top', 'bottom'] as const;
     private readonly service = inject(NotificationService);
     protected readonly visible = computed(() => this.service.notifications().slice(0, this.maxConcurrency()));
+    protected readonly hasTop = computed(() => this.visible().some(item => (item.position ?? this.position()).startsWith('top')));
+    protected readonly hasBottom = computed(() => this.visible().some(item => (item.position ?? this.position()).startsWith('bottom')));
     constructor() { const detach = this.service.attachHost(); inject(DestroyRef).onDestroy(detach); effect(() => { if (!Number.isSafeInteger(this.maxConcurrency()) || this.maxConcurrency() <= 0)
         throw new Error('NotificationHost maxConcurrency must be a positive integer.'); this.service.configure(this.dedup()); }); }
     protected at(position: NotificationPosition): readonly ScopedNotificationRecord[] { return this.visible().filter(item => (item.position ?? this.position()) === position); }

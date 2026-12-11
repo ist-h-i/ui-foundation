@@ -1,4 +1,5 @@
 import {UiStableMessagePipe} from './locale';
+import {showsFieldRequirement,type FieldRequirementDisplay} from './field-appearance';
 import { booleanAttribute, ChangeDetectionStrategy, Component, computed, Directive, forwardRef, inject, input, output, signal } from '@angular/core';
 import { NG_VALUE_ACCESSOR, type ControlValueAccessor } from '@angular/forms';
 
@@ -34,7 +35,7 @@ export class RadioOption {
   host: { class: 'ui-radio-group' },
   template: `
     <fieldset class="ui-radio-group__fieldset" [disabled]="blocked()" [attr.aria-describedby]="descriptionIds()" (focusout)="left($event)">
-      <legend class="ui-radio-group__legend">{{ label() }} <span>{{ required() ? ('uiFoundation.radioGroup.required' | uiStableMessage) : ('uiFoundation.radioGroup.optional' | uiStableMessage) }}</span></legend>
+      <legend class="ui-radio-group__legend">{{ label() }} @if(showRequirement()){<span>{{ required() ? ('uiFoundation.radioGroup.required' | uiStableMessage) : ('uiFoundation.radioGroup.optional' | uiStableMessage) }}</span>}</legend>
       <div class="ui-radio-group__options" [attr.data-direction]="direction()"><ng-content /></div>
       @if (hint()) { <p class="ui-form-field-hint" [id]="name() + '-hint'">{{ hint() }}</p> }
       @if (hasError()) { <p class="ui-form-field-error" [id]="name() + '-error'" role="alert">{{ error() }}</p> }
@@ -56,6 +57,8 @@ export class RadioGroup implements ControlValueAccessor {
   readonly label = input.required<string>();
   readonly value = input<string | null>();
   readonly required = input(false, { transform: booleanAttribute });
+  readonly requirementDisplay=input<FieldRequirementDisplay>('all');
+  protected readonly showRequirement=computed(()=>showsFieldRequirement(this.requirementDisplay(),this.required()));
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly hint = input('');
   readonly error = input<string | null>(null);

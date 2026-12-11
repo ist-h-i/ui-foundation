@@ -18,6 +18,28 @@ Root uses the default profile. data-ui-profile=guided/dense redefines all semant
 
 Sample guided uses blue actions, initial18px body, broad spacing and12px control radius; dense uses green,16px, narrow spacing and4px. Rem sizes follow root size. Nested scopes apply all their own semantics. Context/guidance informs AI composition; runtime components infer neither audiences nor screen layouts.
 
+## Combining components in a screen
+
+| Use case | Component contract |
+| --- | --- |
+| List controls | Project inputs into `Toolbar` with `uiToolbarControls`. Those inputs use normal Tab navigation. Toolbar actions use roving focus. Set `ToolbarItem.keepVisible` for actions that must remain visible at small widths. Use `appearance="plain"` inside an existing surface. |
+| Input outside a form | Use `presentation="standalone"` on `Select`, `SearchInput`, `Combobox`, the date and time pickers, `TreeSelect`, and `Cascader` to omit form-specific labels and spacing. Use `labelledBy` to reference visible text. With `Select`, this permits omitting `label`. In forms, `requirementDisplay` accepts `all`, `required-only` and `none`. `required` controls validation. |
+| Switching between table and cards | Share the query and page state in the app, and pass the resulting rows and total to `DataTableView` and `DataView` in server mode. Use `DataView.dataState` for initial loading, failure and refresh, and `uiDataViewToolbar` for app-projected controls. |
+| List and detail | `PageFrame` stacks the sidebar based on its container width. `ResponsiveVisibility.widthContainer` uses a caller-selected element for width changes. Project an app-owned heading with `uiPageTitle`. |
+| Context actions and tabs | `Menu.anchor` accepts a named, app-owned trigger. `TabPanel.status` displays text such as “Unsaved” and makes it available as the tab’s accessible description. Use `Tabs.actionsPosition="before-panel"` to keep closing and reordering controls beside the tab list. |
+| Supporting text and state | `Badge.text` renders short visible text. Use `Card.surface="transparent"` and `Statistic.presentation="inline"` on an existing background. `Alert`, `EmptyState`, `ResultState` and `ProgressBar` support `presentation="inline"` in smaller areas. |
+| Surface colors | Set `color.card-surface`, `color.field-surface`, `color.secondary-action-surface`, `color.popup-surface` and `color.indicator-surface` per profile. Neutral, muted and info `Typography` and inline `HelpText` use their surroundings as the background. Typography keeps its local scroller by default with `wrap="nowrap"`. Use `overflow="visible"` when the caller handles the space available to a single-line label. |
+
+`NotificationHost` stacks notices on the same edge vertically when they cannot fit side by side. A host inside a `PageFrame` leaves space for its measured sticky header and footer. With `movable` disabled, a schedule omits move guidance and move actions.
+
+Use `ng-template uiFilterValue` and `uiFilterActions` to compose the editor and actions in `FilterBuilder`. Override the `header`, `navigation`, and `actions` in `Wizard` with `uiWizardTemplate`. Use `FormErrorSummary.focusOnNavigate="after-render"` when opening the pane that contains the invalid field before moving focus.
+
+Use `TableRowAction.visible`, `placement`, `emphasis` and `tone` for contextual row actions. The virtual table uses one menu per row to retain fixed row height. `TreeSelect` accepts `TreeNodeTemplate`, and `Kanban` and `FileExplorer` accept typed item templates.
+
+Use `FileUpload presentation="trigger"` for a file picker button. `MessageComposer` and `Chat` accept `allowAttachments`. `MediaPlayer.controls` accepts `both`, `native` and `custom`. `PDFViewer.controls` accepts `full`, `minimal` and `external`. Connect projected `uiPdfToolbar` controls to the page and zoom APIs for an external toolbar.
+
+The fixture at `/catalog/composition` retains filters and selection across table and card views. It places the list beside the detail when there is room, shows the detail alone in a narrow area, and restores focus to the corresponding row on close. The detail draft survives a failed save and retry.
+
 ## Public API
 
 ### PageFrame
@@ -402,7 +424,7 @@ Generated consumers install compatible @angular/cdk; see [verified versions/depe
 
 List/ui-list, Masonry/ui-masonry and DataView/ui-data-view have items/keyField/labelField/label and optional descriptionField/iconField/emptyMessage. Keys are unique nonempty strings/finite numbers; contents app-owned immutable snapshots. Typed ng-template uiCollectionItem [uiCollectionItemOf]=items exposes $implicit/index/pageIndex/count/key/label, replacing primary/secondary/row action content. List supports separators/spacing; Masonry columns/maxColumns/minimumItemWidth/breakpoints/gap lays variable-height items in CSS columns.
 
-DataView state/stateChange:CollectionViewState holds query/sort/page/pageSize/layout. Configure locale/searchable/sortable/paginated/pageSizes/disabled/busy. Disabled features stop processing those conditions while preserving app state; unused pager configuration is not validated. Active out-of-range pages emit nearest valid page. Context index is absolute filtered/sorted index; pageIndex is page-local. Layout-only changes retain stable-key input DOM.
+DataView state/stateChange:CollectionViewState holds query/sort/page/pageSize/layout. Configure locale/searchable/sortable/paginated/pageSizes/disabled/busy. Disabled features stop processing those conditions while preserving app state; unused pager configuration is not validated. In client mode, active out-of-range pages emit the nearest valid page. Context index is absolute filtered/sorted index; pageIndex is page-local. Layout-only changes retain stable-key input DOM.
 
 Listbox/ui-listbox and SelectionList/ui-selection-list are one CVA. ListChoice has value/label/disabled?/group?; single value string|null, multiple readonly string[]|null. Inputs multiple/searchable/showSelectAll/maxSelected/clearable/locale/virtual/itemHeight/height/overscan/shared ValueControl. uiListChoice exposes $implicit/selected/active/index for display-only projection. Selection/focus differ: arrows/Home/End/typeahead focus; Space/Enter select; Ctrl/Meta+A selects visible enabled candidates. Retain hidden/disabled selections; removing entries repairs over-limit restored values. Invalid shape/duplicates/unknown values remain validation errors until explicit form.reset repair, not automatic normalization. Virtual group metadata owns rendered options and exposes no unrendered active IDs. Virtual rows match public viewport clientWidth; long default labels truncate within row width. Ordinary width follows parent. Null itemHeight measures default group/option lines/padding with size.collection-item minimum and one shared row height, remeasuring profile/text/group changes. Explicit heights/projected fixed-row content are app contracts; oversized content scrolls inside rows.
 

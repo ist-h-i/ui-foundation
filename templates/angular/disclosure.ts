@@ -13,7 +13,7 @@ import {
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <details [open]="open()" (toggle)="onToggle($event)">
-      <summary>{{ title() }}</summary>
+      <summary><ng-content select="[uiDisclosureSummary]">{{ title() }}</ng-content></summary>
       <div class="ui-disclosure-content"><ng-content /></div>
     </details>
   `,

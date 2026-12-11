@@ -1,0 +1,268 @@
+{
+  "geometry": {
+    "prior_audit_sha256": "6ea2c9d09f07336455f53c4b160f2ecdb7f3927f797675203246e476c0504073",
+    "positions": {
+      "D132": {
+        "line": 160,
+        "column": 50
+      }
+    },
+    "dependencies": {
+      "templates/angular/command-palette.ts": {
+        "prior_sha256": "8cd56180efaf238a8fac5b731a6eff4a0cf80019d7847aaec71523a214ddbaae",
+        "current_sha256": "946512a2b7c54832e3cd12bd974ff0b89d42dcdfaf112bf52ad2a0afddfa5e47",
+        "judgment": "The list background follows the semantic popup surface. The three measured recovery and result bounds still come from observed viewport and layout rectangles."
+      },
+      "templates/angular/dialog.ts": {
+        "prior_sha256": "ebec72ac255697b44acc711bc89419990b86ba40f314275066b33df45cd4a5d2",
+        "current_sha256": "dad354d4caf59a5d4ff8399800d11f5cd313e19dc0dce16e7b71c162aa4b2a0d",
+        "judgment": "The dialog fill follows the semantic popup surface. Its sizing constraints still feed the same measurements and fullscreen restoration still writes the saved rectangle."
+      },
+      "templates/angular/focus.ts": {
+        "prior_sha256": "2342a605e91334d8d807002c92bf5d2a59a179d58ba7846998891e98f616e57d",
+        "current_sha256": "52904134fd57cd4658609aa74a75f49a6f26c8c23431b6cc2a23f9f80f791cc8",
+        "judgment": "Native menu Tab handoff adds event-origin bookkeeping. Existing focus and restoration predicates remain separate from the reviewed geometry writes."
+      },
+      "templates/angular/menu.ts": {
+        "prior_sha256": "e5a4073132a75557c7d5aea503e9f11197ca2076a533f98d93e697c7d3891402",
+        "current_sha256": "456b2f2e5ad101cc95f83c6d566c428567654ee70822029c2f4b6007547cfca3",
+        "judgment": "An external anchor can be replaced and closed. Active anchors and context points still reach the shared overlay clamp, with measured geometry written by overlay.ts."
+      },
+      "templates/angular/selection-input.ts": {
+        "prior_sha256": "0135db8886d718261762f13633c3487ae12ecd7083aa9074b6c3c2db1b5830fa",
+        "current_sha256": "e162642d21977738a7cb727f9acf51d2e8f006c351ea24862567753eeb29adc0",
+        "judgment": "The ComboBox field and help options shift the overlay declaration. The observer still reads the active anchor rectangle width and positions the popup through the same helper."
+      },
+      "templates/angular/tree-popup-control.ts": {
+        "prior_sha256": "392c4ae2c31aacb1fbd8db9ef161ba4f2934b730f5364ec94c2f8dc5a876d181",
+        "current_sha256": "142ce0356a92afe19cb1ba3228683acfc47b5e93741a5143fc939df9671e3703",
+        "judgment": "A standalone presentation base and semantic surface are supported. Popup width still comes from the editor rectangle clamped by viewport and resolved CSS limits."
+      }
+    }
+  },
+  "reasoned": {
+    "prior_audit_sha256": "3125ccb8430f605da112076797708eb9d538bffdf62fc16c80e161da8482c6ba",
+    "sites": {
+      "R064": {
+        "line": 122,
+        "column": 12
+      },
+      "R068": {
+        "line": 187,
+        "column": 491
+      },
+      "R083": {
+        "line": 29,
+        "column": 992,
+        "source": "<button data-collection-control type=\"button\" class=\"ui-explorer-row\" [attr.role]=\"view()==='tree'?'treeitem':null\" [attr.data-explorer-id]=\"row.node.id\" [attr.aria-label]=\"itemTemplate()?row.node.label:null\" [attr.aria-level]=\"view()==='tree'?row.depth+1:null\" [attr.aria-expanded]=\"view()==='tree'&&row.node.kind==='folder'?expanded().has(row.node.id):null\" [attr.aria-selected]=\"view()==='tree'?selected().includes(row.node.id):null\" [attr.aria-pressed]=\"view()==='tree'?null:selected().includes(row.node.id)\" [tabIndex]=\"view()==='tree'?(focusTarget()===row.node.id?0:-1):0\" [disabled]=\"blocked()||row.node.disabled\" [style.padding-inline-start]=\"indent(row)\" (focus)=\"focused.set(row.node.id)\" (click)=\"select(row.node)\" (dblclick)=\"open(row.node)\" (keydown)=\"key($event,row)\"> :: [style.padding-inline-start]=\"indent(row)\" (focus)=\"focused.set(row.node.id)\" (click)=\"select(row.node)\" (dblclick)=\"open(row.node)\" (keydown)=\"key($event,row)\">{{row.node.kind==='folder'?(expanded().has(row.node.id)?'▾ ':'▸ '):' '}}@if(itemTemplate();as custom){<ng-container [ngTemplateOutlet]=\"custom.template\" [ngTemplateOutletContext]=\"{$implicit:row.node,row,selected:selected().includes(row.node.id)}\" />}@else{{{row.node.size===undefined?row.node.label:row.node.size===null?('uiFoundation.fileExplorer.itemWithoutSize' | uiStableMessage:{label:row.node.label}):('uiFoundation.fileExplorer.itemAndSize' | uiStableMessage:{label:row.node.label,count:row.node.size})}}}</button>@if(view()!=='tree'&&row.node.kind==='folder'){<button data-collection-control type=\"button\" [disabled]=\"blocked()||row.node.disabled\" (click)=\"toggle(row.node.id)\">{{expanded().has(row.node.id)?('uiFoundation.fileExplorer.collapse' | uiStableMessage):('uiFoundation.fileExplorer.expand' | uiStableMessage)}}</button>}</li>}</ul>"
+      },
+      "R085": {
+        "line": 7,
+        "column": 65
+      },
+      "R159": {
+        "line": 99,
+        "column": 231
+      },
+      "R186": {
+        "line": 17,
+        "column": 258,
+        "source": "<cdk-virtual-scroll-viewport #viewport role=\"rowgroup\" tabindex=\"0\" class=\"ui-virtual-table__viewport\" [attr.aria-label]=\"uiRuntimeText_VirtualDataTable('uiFoundation.virtualDataTable.viewportLabel', {caption: caption()})\" [style.block-size.px]=\"height()\" [style.min-inline-size]=\"minimumInline()\" [uiVirtualScroll]=\"rowSize()\" [uiVirtualRowProbe]=\"itemHeight()===null?rowProbe:null\" [uiVirtualOverscan]=\"overscan()\" [uiVirtualRadioGroups]=\"effectiveRadioGroups()\" [uiVirtualRender]=\"refreshWindow\" (keydown)=\"key($event)\"> :: [style.min-inline-size]=\"minimumInline()\" [uiVirtualScroll]=\"rowSize()\" [uiVirtualRowProbe]=\"itemHeight()===null?rowProbe:null\" [uiVirtualOverscan]=\"overscan()\" [uiVirtualRadioGroups]=\"effectiveRadioGroups()\" [uiVirtualRender]=\"refreshWindow\" (keydown)=\"key($event)\"><div class=\"ui-virtual-window\" [style.padding-block-start.px]=\"scroller()?.offset()??0\">"
+      },
+      "D012": {
+        "line": 173,
+        "column": 1833
+      },
+      "D056": {
+        "line": 124,
+        "column": 670
+      },
+      "D057": {
+        "line": 147,
+        "column": 80
+      },
+      "D058": {
+        "line": 148,
+        "column": 62
+      },
+      "D083": {
+        "line": 10,
+        "column": 580,
+        "source": "<div class=\"ui-crop-selection\" aria-hidden=\"true\" [style.left.%]=\"100*range.x1/dimensions().width\" [style.top.%]=\"100*range.y1/dimensions().height\" [style.width.%]=\"100*(range.x2-range.x1)/dimensions().width\" [style.height.%]=\"100*(range.y2-range.y1)/dimensions().height\"> :: [style.left.%]=\"100*range.x1/dimensions().width\" [style.top.%]=\"100*range.y1/dimensions().height\" [style.width.%]=\"100*(range.x2-range.x1)/dimensions().width\" [style.height.%]=\"100*(range.y2-range.y1)/dimensions().height\"></div>}</div><div class=\"ui-media-fields\"><label>{{'uiFoundation.imageCropper.aspectRatio' | uiStableMessage}}<span class=\"ui-select-control\"><select class=\"ui-field-control\" [value]=\"ratioValue()??'free'\" [disabled]=\"blocked()\" (change)=\"changeRatio($event)\">@if(customRatio()){<option [value]=\"ratioValue()\">{{'uiFoundation.imageCropper.customRatio' | uiStableMessage}} {{ratioValue()}}</option>}<option value=\"free\">{{'uiFoundation.imageCropper.freeform' | uiStableMessage}}</option><option value=\"1\">1:1</option><option value=\"1.3333333333333333\">4:3</option><option value=\"1.7777777777777777\">16:9</option></select></span></label><label>X<input type=\"number\" min=\"0\" step=\"1\" [max]=\"dimensions().width\" [value]=\"bounds()?.x1??0\" [disabled]=\"blocked()\" (change)=\"edit('x',$event)\"></label><label>Y<input type=\"number\" min=\"0\" step=\"1\" [max]=\"dimensions().height\" [value]=\"bounds()?.y1??0\" [disabled]=\"blocked()\" (change)=\"edit('y',$event)\"></label><label>{{'uiFoundation.imageCropper.width' | uiStableMessage}}<input type=\"number\" min=\"1\" step=\"1\" [max]=\"dimensions().width\" [value]=\"cropWidth()\" [disabled]=\"blocked()\" (change)=\"edit('width',$event)\"></label><label>{{'uiFoundation.imageCropper.height' | uiStableMessage}}<input type=\"number\" min=\"1\" step=\"1\" [max]=\"dimensions().height\" [value]=\"cropHeight()\" [disabled]=\"blocked()||ratioValue()!==null\" (change)=\"edit('height',$event)\"></label></div><div class=\"ui-media-actions\"><button uiAction [disabled]=\"blocked()\" (click)=\"rotate()\">{{'uiFoundation.imageCropper.rotateRight90' | uiStableMessage}}</button><button uiAction [disabled]=\"blocked()\" (click)=\"reset()\">{{'uiFoundation.imageCropper.resetCropArea' | uiStableMessage}}</button><button uiAction [busy]=\"working()\" [disabled]=\"disabled()||!visible()||!session()||!!validation()\" (click)=\"confirm()\">{{'uiFoundation.imageCropper.applyCrop' | uiStableMessage}}</button></div><p tabindex=\"-1\" class=\"ui-crop-status\" role=\"status\" aria-atomic=\"true\">{{status()}} {{'uiFoundation.imageCropper.rotationDegrees' | uiStableMessage:{angle:turns()*90} }}</p>@if(validation()||cropError()){<p class=\"ui-media-error\" role=\"status\">{{validation()||cropError()}}</p>}`,"
+      },
+      "D084": {
+        "line": 10,
+        "column": 629,
+        "source": "<div class=\"ui-crop-selection\" aria-hidden=\"true\" [style.left.%]=\"100*range.x1/dimensions().width\" [style.top.%]=\"100*range.y1/dimensions().height\" [style.width.%]=\"100*(range.x2-range.x1)/dimensions().width\" [style.height.%]=\"100*(range.y2-range.y1)/dimensions().height\"> :: [style.top.%]=\"100*range.y1/dimensions().height\" [style.width.%]=\"100*(range.x2-range.x1)/dimensions().width\" [style.height.%]=\"100*(range.y2-range.y1)/dimensions().height\"></div>}</div><div class=\"ui-media-fields\"><label>{{'uiFoundation.imageCropper.aspectRatio' | uiStableMessage}}<span class=\"ui-select-control\"><select class=\"ui-field-control\" [value]=\"ratioValue()??'free'\" [disabled]=\"blocked()\" (change)=\"changeRatio($event)\">@if(customRatio()){<option [value]=\"ratioValue()\">{{'uiFoundation.imageCropper.customRatio' | uiStableMessage}} {{ratioValue()}}</option>}<option value=\"free\">{{'uiFoundation.imageCropper.freeform' | uiStableMessage}}</option><option value=\"1\">1:1</option><option value=\"1.3333333333333333\">4:3</option><option value=\"1.7777777777777777\">16:9</option></select></span></label><label>X<input type=\"number\" min=\"0\" step=\"1\" [max]=\"dimensions().width\" [value]=\"bounds()?.x1??0\" [disabled]=\"blocked()\" (change)=\"edit('x',$event)\"></label><label>Y<input type=\"number\" min=\"0\" step=\"1\" [max]=\"dimensions().height\" [value]=\"bounds()?.y1??0\" [disabled]=\"blocked()\" (change)=\"edit('y',$event)\"></label><label>{{'uiFoundation.imageCropper.width' | uiStableMessage}}<input type=\"number\" min=\"1\" step=\"1\" [max]=\"dimensions().width\" [value]=\"cropWidth()\" [disabled]=\"blocked()\" (change)=\"edit('width',$event)\"></label><label>{{'uiFoundation.imageCropper.height' | uiStableMessage}}<input type=\"number\" min=\"1\" step=\"1\" [max]=\"dimensions().height\" [value]=\"cropHeight()\" [disabled]=\"blocked()||ratioValue()!==null\" (change)=\"edit('height',$event)\"></label></div><div class=\"ui-media-actions\"><button uiAction [disabled]=\"blocked()\" (click)=\"rotate()\">{{'uiFoundation.imageCropper.rotateRight90' | uiStableMessage}}</button><button uiAction [disabled]=\"blocked()\" (click)=\"reset()\">{{'uiFoundation.imageCropper.resetCropArea' | uiStableMessage}}</button><button uiAction [busy]=\"working()\" [disabled]=\"disabled()||!visible()||!session()||!!validation()\" (click)=\"confirm()\">{{'uiFoundation.imageCropper.applyCrop' | uiStableMessage}}</button></div><p tabindex=\"-1\" class=\"ui-crop-status\" role=\"status\" aria-atomic=\"true\">{{status()}} {{'uiFoundation.imageCropper.rotationDegrees' | uiStableMessage:{angle:turns()*90} }}</p>@if(validation()||cropError()){<p class=\"ui-media-error\" role=\"status\">{{validation()||cropError()}}</p>}`,"
+      },
+      "D085": {
+        "line": 10,
+        "column": 678,
+        "source": "<div class=\"ui-crop-selection\" aria-hidden=\"true\" [style.left.%]=\"100*range.x1/dimensions().width\" [style.top.%]=\"100*range.y1/dimensions().height\" [style.width.%]=\"100*(range.x2-range.x1)/dimensions().width\" [style.height.%]=\"100*(range.y2-range.y1)/dimensions().height\"> :: [style.width.%]=\"100*(range.x2-range.x1)/dimensions().width\" [style.height.%]=\"100*(range.y2-range.y1)/dimensions().height\"></div>}</div><div class=\"ui-media-fields\"><label>{{'uiFoundation.imageCropper.aspectRatio' | uiStableMessage}}<span class=\"ui-select-control\"><select class=\"ui-field-control\" [value]=\"ratioValue()??'free'\" [disabled]=\"blocked()\" (change)=\"changeRatio($event)\">@if(customRatio()){<option [value]=\"ratioValue()\">{{'uiFoundation.imageCropper.customRatio' | uiStableMessage}} {{ratioValue()}}</option>}<option value=\"free\">{{'uiFoundation.imageCropper.freeform' | uiStableMessage}}</option><option value=\"1\">1:1</option><option value=\"1.3333333333333333\">4:3</option><option value=\"1.7777777777777777\">16:9</option></select></span></label><label>X<input type=\"number\" min=\"0\" step=\"1\" [max]=\"dimensions().width\" [value]=\"bounds()?.x1??0\" [disabled]=\"blocked()\" (change)=\"edit('x',$event)\"></label><label>Y<input type=\"number\" min=\"0\" step=\"1\" [max]=\"dimensions().height\" [value]=\"bounds()?.y1??0\" [disabled]=\"blocked()\" (change)=\"edit('y',$event)\"></label><label>{{'uiFoundation.imageCropper.width' | uiStableMessage}}<input type=\"number\" min=\"1\" step=\"1\" [max]=\"dimensions().width\" [value]=\"cropWidth()\" [disabled]=\"blocked()\" (change)=\"edit('width',$event)\"></label><label>{{'uiFoundation.imageCropper.height' | uiStableMessage}}<input type=\"number\" min=\"1\" step=\"1\" [max]=\"dimensions().height\" [value]=\"cropHeight()\" [disabled]=\"blocked()||ratioValue()!==null\" (change)=\"edit('height',$event)\"></label></div><div class=\"ui-media-actions\"><button uiAction [disabled]=\"blocked()\" (click)=\"rotate()\">{{'uiFoundation.imageCropper.rotateRight90' | uiStableMessage}}</button><button uiAction [disabled]=\"blocked()\" (click)=\"reset()\">{{'uiFoundation.imageCropper.resetCropArea' | uiStableMessage}}</button><button uiAction [busy]=\"working()\" [disabled]=\"disabled()||!visible()||!session()||!!validation()\" (click)=\"confirm()\">{{'uiFoundation.imageCropper.applyCrop' | uiStableMessage}}</button></div><p tabindex=\"-1\" class=\"ui-crop-status\" role=\"status\" aria-atomic=\"true\">{{status()}} {{'uiFoundation.imageCropper.rotationDegrees' | uiStableMessage:{angle:turns()*90} }}</p>@if(validation()||cropError()){<p class=\"ui-media-error\" role=\"status\">{{validation()||cropError()}}</p>}`,"
+      },
+      "D086": {
+        "line": 10,
+        "column": 739,
+        "source": "<div class=\"ui-crop-selection\" aria-hidden=\"true\" [style.left.%]=\"100*range.x1/dimensions().width\" [style.top.%]=\"100*range.y1/dimensions().height\" [style.width.%]=\"100*(range.x2-range.x1)/dimensions().width\" [style.height.%]=\"100*(range.y2-range.y1)/dimensions().height\"> :: [style.height.%]=\"100*(range.y2-range.y1)/dimensions().height\"></div>}</div><div class=\"ui-media-fields\"><label>{{'uiFoundation.imageCropper.aspectRatio' | uiStableMessage}}<span class=\"ui-select-control\"><select class=\"ui-field-control\" [value]=\"ratioValue()??'free'\" [disabled]=\"blocked()\" (change)=\"changeRatio($event)\">@if(customRatio()){<option [value]=\"ratioValue()\">{{'uiFoundation.imageCropper.customRatio' | uiStableMessage}} {{ratioValue()}}</option>}<option value=\"free\">{{'uiFoundation.imageCropper.freeform' | uiStableMessage}}</option><option value=\"1\">1:1</option><option value=\"1.3333333333333333\">4:3</option><option value=\"1.7777777777777777\">16:9</option></select></span></label><label>X<input type=\"number\" min=\"0\" step=\"1\" [max]=\"dimensions().width\" [value]=\"bounds()?.x1??0\" [disabled]=\"blocked()\" (change)=\"edit('x',$event)\"></label><label>Y<input type=\"number\" min=\"0\" step=\"1\" [max]=\"dimensions().height\" [value]=\"bounds()?.y1??0\" [disabled]=\"blocked()\" (change)=\"edit('y',$event)\"></label><label>{{'uiFoundation.imageCropper.width' | uiStableMessage}}<input type=\"number\" min=\"1\" step=\"1\" [max]=\"dimensions().width\" [value]=\"cropWidth()\" [disabled]=\"blocked()\" (change)=\"edit('width',$event)\"></label><label>{{'uiFoundation.imageCropper.height' | uiStableMessage}}<input type=\"number\" min=\"1\" step=\"1\" [max]=\"dimensions().height\" [value]=\"cropHeight()\" [disabled]=\"blocked()||ratioValue()!==null\" (change)=\"edit('height',$event)\"></label></div><div class=\"ui-media-actions\"><button uiAction [disabled]=\"blocked()\" (click)=\"rotate()\">{{'uiFoundation.imageCropper.rotateRight90' | uiStableMessage}}</button><button uiAction [disabled]=\"blocked()\" (click)=\"reset()\">{{'uiFoundation.imageCropper.resetCropArea' | uiStableMessage}}</button><button uiAction [busy]=\"working()\" [disabled]=\"disabled()||!visible()||!session()||!!validation()\" (click)=\"confirm()\">{{'uiFoundation.imageCropper.applyCrop' | uiStableMessage}}</button></div><p tabindex=\"-1\" class=\"ui-crop-status\" role=\"status\" aria-atomic=\"true\">{{status()}} {{'uiFoundation.imageCropper.rotationDegrees' | uiStableMessage:{angle:turns()*90} }}</p>@if(validation()||cropError()){<p class=\"ui-media-error\" role=\"status\">{{validation()||cropError()}}</p>}`,"
+      },
+      "D131": {
+        "line": 27,
+        "column": 28
+      }
+    },
+    "dependencies": {
+      "templates/angular/choice-controls.ts": {
+        "prior_sha256": "c41eb39e6148d38d8f81589c0f18b2008dfb2511d12cf3c528b6ea34d282c829",
+        "current_sha256": "d95cf2f66510af92b6b5e953d1bd051a02163e717f28048f3f82feea8f72e1a8",
+        "judgment": "Requirement labels can be hidden independently. The swatch still binds ColorPicker choices after parseColor validation."
+      },
+      "templates/angular/diagram.ts": {
+        "prior_sha256": "d9efed08adbb90b71f0aacc9c355722faf49ab92e888135afd8211fe8e2873d5",
+        "current_sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
+        "judgment": "Native selector markup changed. Diagram coordinates still come from the validated model and the zoom guard still limits scale to the supported range."
+      },
+      "templates/angular/display.ts": {
+        "prior_sha256": "06c3f1c0b337e261f91b306e7850ac3897c56d5b32ab5e103bb8770de5e0c070",
+        "current_sha256": "c718a9a675024b4c9071ae30ff14dd70a73070c1cc24e96dcdbed1704b3fabba",
+        "judgment": "Display variants add styling and projected description values. Avatar fallback still uses a grapheme count with a minimum of two, Descriptions columns still accept integers 1 through 12, and MeterGroup widths still divide validated segment values by the validated maximum."
+      },
+      "templates/angular/file-explorer.ts": {
+        "prior_sha256": "35dbb12368fe1d536001225788cf0e69fb63db8e2d905c49f26e4ce994dd31f2",
+        "current_sha256": "5a6e534fe2749b5dff73f5ed686c93afa5b4d0c02ac03f95f15ba19ba5a9f4fe",
+        "judgment": "Item content and operation availability can be customized. Tree indentation still uses the collection-computed row depth with semantic space tokens and the grid view uses the base token."
+      },
+      "templates/angular/form-layout.ts": {
+        "prior_sha256": "e90f68ee5efddee97ab80df23bca87e0fe8f30d29c21e706ed331e807bf07f5e",
+        "current_sha256": "e83933c6aefa38cd20890bdbc8a052e4b38eca6b3eca29a7798fc88ebfcc97ae",
+        "judgment": "Focus recovery for deferred errors changed below the layout directive. Grid columns still come from checkedColumns and require a positive integer."
+      },
+      "templates/angular/image-cropper.ts": {
+        "prior_sha256": "c6e02a61b4b6b7af48ab150eaa2be6e357385cb630aefc8e38ba2bbaffe6a72a",
+        "current_sha256": "3cd101caa43f1f339ca3894478facb235917959e638aec6582a3e5dcf1a0f749",
+        "judgment": "Selector markup changed. The crop overlay still derives four percentages from the validated bounds and positive measured image dimensions."
+      },
+      "templates/angular/layout.ts": {
+        "prior_sha256": "227f4b318d626cbb478f43caa20ec664c62063dbbf0c5e4ceca0ec8d4f60dff6",
+        "current_sha256": "be5abc2c20a6a1fdd9b9b65fcd06ca20a7e44b8afe86962f7d9ba1070e60741a",
+        "judgment": "ResponsiveVisibility can measure a container. Row, column and ratio helpers, the Container width cap, and Spacer and Sticky geometry retain their previous input guards."
+      },
+      "templates/angular/mega-menu.ts": {
+        "prior_sha256": "5ce7a578dd1d69ae380274fa1141005dd6b63e6631adbbced8f352b8dffc0e9d",
+        "current_sha256": "46b448b7b856e396ecc21b24c47f4ec977f0c622c86936458837de243301f762",
+        "judgment": "The popup background uses its semantic surface. Column counts remain positive integers before reaching the grid track expression."
+      },
+      "templates/angular/scheduler-controller.ts": {
+        "prior_sha256": "f11a11a3e9ea22efc3d2fdbead5a87fe3133a3b5e3f10614da7fd370374c97df",
+        "current_sha256": "a1cd55414614a58d83c7890b1c0820255d05140baf48be7e7c49a191fe6f7de9",
+        "judgment": "Move controls can be hidden and recover focus. Grid dimensions and row and column positions are still computed by schedulerLayout from the validated event and resource data."
+      },
+      "templates/angular/scheduler-view.ts": {
+        "prior_sha256": "e90bdb6dbe12d4f1f70103cccb8040d04631e5e3cc11f763fb746cc42c6ac69e",
+        "current_sha256": "5c699c3ee1c5fcf7cd575e59fbe0594268556e9a3048ee8ea50a5d138f34e074",
+        "judgment": "Movement UI and instructions are conditional. Grid dimensions still use the semantic track size and day and event positions still come from layout entries, including the fixed full-row error placement."
+      },
+      "templates/angular/selection-input.ts": {
+        "prior_sha256": "0135db8886d718261762f13633c3487ae12ecd7083aa9074b6c3c2db1b5830fa",
+        "current_sha256": "e162642d21977738a7cb727f9acf51d2e8f006c351ea24862567753eeb29adc0",
+        "judgment": "Standalone field presentation and ComboBox help controls do not change the CheckboxGroup positive safe-integer column guard or its repeat rule."
+      },
+      "templates/angular/text-controls.ts": {
+        "prior_sha256": "93ac9ec38d71fb320dc6cd1fca4d82e9f3de3b3dccea0b1154a077849a2888f1",
+        "current_sha256": "e5443b2de09fe0b1636a2c6fa30c68e1c6b530f951b77fed3c04adee264ccf62",
+        "judgment": "Field requirement visibility changed. Textarea maximum height still binds checkedMaxHeight, accepting null or a finite positive pixel length."
+      },
+      "templates/angular/virtual-data-table.ts": {
+        "prior_sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
+        "current_sha256": "720b49871cdda5fbe08d41f888f197042a329af97f9f09b68b3fca3c526b84a7",
+        "judgment": "The intermediate measured row height change altered viewport metadata. The current empty label and automatic row-height floor also leave the reviewed column paths intact. Header and row tracks still share gridColumns, and the minimum width still multiplies the semantic column minimum by the column and utility count."
+      }
+    }
+  },
+  "label_cap": {
+    "prior_audit_sha256": "33a0b5059b35dbf7cd4ce72cf2712d53dbe17b253992efa4bf9a38ba184647e8",
+    "positions": {
+      "field_alias": {
+        "line": 116,
+        "column": 124
+      },
+      "checkbox": {
+        "line": 187,
+        "column": 93
+      }
+    },
+    "dependencies": {
+      "templates/angular/form-field.ts": {
+        "prior_sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
+        "current_sha256": "577d94487abb577e5a6814361f2feb562f0797bdee4018ac9c46dd6107010d8f",
+        "judgment": "Standalone presentation clears the label columns. The inline presentation still caps the active label width at the smaller of the configured width and 40%."
+      },
+      "templates/angular/form-layout.ts": {
+        "prior_sha256": "e90f68ee5efddee97ab80df23bca87e0fe8f30d29c21e706ed331e807bf07f5e",
+        "current_sha256": "e83933c6aefa38cd20890bdbc8a052e4b38eca6b3eca29a7798fc88ebfcc97ae",
+        "judgment": "FormErrorSummary can defer and recover focus. FormLayout still emits the same inline label columns with the 40% cap and emits none for above-label layout."
+      },
+      "templates/angular/styles.css": {
+        "prior_sha256": "5533d5806a7f846cf55e335e54d95d7bbfbfcaf056a4171a3788c366bdf8f7f7",
+        "current_sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+        "judgment": "Shared chevron rules moved the checkbox declaration. The non-checkbox alias and the separate checkbox 40% cap retain their selector boundaries and semantic width operand."
+      }
+    }
+  },
+  "layout_literals": {
+    "sites": {
+      "rail_double_edge": {
+        "diagnostic": {
+          "file": "templates/angular/notifications.ts",
+          "rule": "literal-token",
+          "severity": "error",
+          "source": ":host([data-two-edges=\"true\"]) .ui-notification-rail{max-block-size: calc((100dvh - 2 * var(--ui-space-section) - var(--ui-frame-header-height,0px) - var(--ui-frame-footer-height,0px) - var(--ui-space-control-gap)) / 2)}",
+          "line": 144,
+          "column": 9,
+          "exception": "上端と下端の通知レールが同時に表示される場合は、sticky領域と通知間隔を除いた実viewportの高さを両端で分ける。操作ボタンが重ならないようにする構造上限であり、通知自体の余白や寸法には既存トークンを使う。"
+        },
+        "judgment": "Split the available viewport block size between occupied edges after subtracting the sticky regions and semantic gaps."
+      },
+      "rail_center_after_start": {
+        "diagnostic": {
+          "file": "templates/angular/notifications.ts",
+          "rule": "literal-token",
+          "severity": "error",
+          "source": ".ui-notification-rail:has(> .ui-notification-stack[data-position$=\"start\"]) .ui-notification-stack[data-position$=\"center\"]{margin-inline-start: max(0px, calc((100% - 3 * var(--ui-size-dialog)) / 2 - var(--ui-space-control-gap)))}",
+          "line": 157,
+          "column": 9,
+          "exception": "開始側のスタックがある通知レールで、中央スタックを中央へ置く相対配置。レール実幅から通知の設計幅と間隔を差し引き、折返し時に負の余白が生じないようにする。通知の寸法と間隔は既存トークンへ接続する。"
+        },
+        "judgment": "When start and center are present, compute center alignment from the rail width with semantic stack widths and gap and clamp the margin at zero."
+      },
+      "rail_center_before_end": {
+        "diagnostic": {
+          "file": "templates/angular/notifications.ts",
+          "rule": "literal-token",
+          "severity": "error",
+          "source": ".ui-notification-rail:has(> .ui-notification-stack[data-position$=\"end\"]):not(:has(> .ui-notification-stack[data-position$=\"start\"])) .ui-notification-stack[data-position$=\"center\"]{margin-inline-start: max(0px, calc((100% - var(--ui-size-dialog)) / 2))}",
+          "line": 160,
+          "column": 9,
+          "exception": "終了側のスタックだけが中央スタックの隣に出る場合、中央スタックをレール幅の中心から始める相対配置。レール実幅から通知の設計幅を差し引き、折返し時に負の余白が生じないようにする。通知の寸法は既存トークンへ接続する。"
+        },
+        "judgment": "When center and end are present without start, compute center alignment from the rail width and stack width and clamp the margin at zero."
+      },
+      "catalog_split": {
+        "diagnostic": {
+          "file": "tests/fixture-app/composition-catalog.ts",
+          "rule": "literal-token",
+          "severity": "error",
+          "source": "@container (min-width: 56rem)",
+          "line": 121,
+          "column": 5,
+          "exception": "検証用カタログで、一覧と詳細を横並びにできるコンテナ幅を切り替える境界。対象をこのfixtureのcontainer queryに限定し、表示部品の余白や寸法は既存トークンに接続する。"
+        },
+        "judgment": "The catalog switches the request detail between one column and a two-column split at this container threshold. This threshold is local to the fixture."
+      }
+    },
+    "retired": {
+      "file": "templates/angular/page-frame.css",
+      "rule": "literal-token",
+      "source": "@media (max-width:40rem)"
+    }
+  }
+}

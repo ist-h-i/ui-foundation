@@ -4,7 +4,9 @@ import {injectUiLocale,injectUiMessageText,UiStableMessagePipe} from './locale';
 import { NgTemplateOutlet } from '@angular/common';
 import { afterRenderEffect, booleanAttribute, ChangeDetectionStrategy, Component, computed, contentChildren, DestroyRef, Directive, ElementRef, inject, input, isSignal, output, signal, type Signal, TemplateRef, viewChild, viewChildren, untracked, } from '@angular/core';
 import { canFocus } from './focus';
-import { ActionControl } from './action-control';
+import { ActionControl, type ActionEmphasis, type ActionTone } from './action-control';
+import { Menu } from './menu';
+import type { MenuItem } from './menu-model';
 import { Pagination } from './pagination';
 import { DataTable } from './data-table';
 import { VirtualDataTable } from './virtual-data-table';import type {VirtualRadioGroup} from './virtual-radio';
@@ -24,6 +26,10 @@ export interface TableRowAction<T> {
     id: string;
     label: string;
     disabled?: (row: T) => boolean;
+    visible?: (row: T) => boolean;
+    placement?: 'inline' | 'overflow';
+    emphasis?: ActionEmphasis;
+    tone?: ActionTone;
 }
 export interface TableTemplateContext<T extends object> {
     $implicit: T;
@@ -41,7 +47,7 @@ export class TableTemplate<T extends object> {
 /** Controlled query, selection and column state. The application owns requests and persistence. */
 @Component({
     selector: 'ui-data-table', standalone: true,
-    imports: [NgTemplateOutlet, ActionControl, Pagination, DataTable, VirtualDataTable, ColumnFilter, TableToolbar, TableColumnResize, CellEditor, RowEditor, InfiniteScroll,UiStableMessagePipe], changeDetection: ChangeDetectionStrategy.OnPush,
+    imports: [NgTemplateOutlet, ActionControl, Menu, Pagination, DataTable, VirtualDataTable, ColumnFilter, TableToolbar, TableColumnResize, CellEditor, RowEditor, InfiniteScroll,UiStableMessagePipe], changeDetection: ChangeDetectionStrategy.OnPush,
     host: { class: 'ui-data-table', 'data-table-owner': '', tabindex: '-1', '[attr.aria-label]': 'caption()', '(focusin)': 'ownFocus($event)', '(focusout)': 'leaveFocus($event)', '[attr.aria-busy]': 'busy() ? "true" : null' },
     template: `
     <div class="ui-data-table__toolbar">
@@ -61,7 +67,7 @@ export class TableTemplate<T extends object> {
               <div><label [for]="tableId() + '-pin-' + column.id">{{uiRuntimeText_DataTableView('uiFoundation.dataTableView.pinColumnLabel', {column: column.header})}}</label>
                 <div class="ui-select-control"><select data-table-owned-control [id]="tableId() + '-pin-' + column.id" class="ui-field-control" [value]="pin(column) || 'none'" [disabled]="blocked()" (change)="setPin(column.id, value($event))">
                   <option value="none">{{'uiFoundation.dataTableView.unpinned' | uiStableMessage}}</option><option value="start">{{'uiFoundation.dataTableView.leadingSide' | uiStableMessage}}</option><option value="end">{{'uiFoundation.dataTableView.trailingSide' | uiStableMessage}}</option>
-                </select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></div>
+                </select></div>
               </div>
               @if (resizableColumns()) {
                 <label>{{uiRuntimeText_DataTableView('uiFoundation.dataTableView.columnWidthLabel', {column: column.header, width: width(column) || measuredWidth(column) || minimumColumnWidth()})}}
@@ -89,6 +95,18 @@ export class TableTemplate<T extends object> {
       </details>
     }
     <span #minimumProbe class="ui-data-table__minimum-probe" aria-hidden="true"></span>
+    @if(rowActions().length){
+      <div #rowActionsProbe class="ui-data-table__actions-probe" [class.ui-data-table__actions-probe--virtual]="virtualize()" aria-hidden="true" inert>
+        @if(virtualize()){
+          <button type="button" class="ui-action">{{'uiFoundation.dataTableView.actions' | uiStableMessage}}</button>
+        } @else {
+          @for(action of rowActions();track action.id){
+            @if(action.placement!=='overflow'){<button uiAction type="button">{{action.label}}</button>}
+          }
+          @if(hasOverflowActions()){<button uiAction type="button">{{'uiFoundation.toolbar.moreActions' | uiStableMessage}}</button>}
+        }
+      </div>
+    }
     <div class="ui-sr-only" role="status" aria-atomic="true">{{ statusMessage() }}</div>
     @if(displayStateDeferred()){<p role="status" class="ui-data-table__view-status">{{'uiFoundation.dataTableView.someRowsOrColumnsAreBeingEditedOrAreWaitingToSaveSaveOrCancelTheEditsToChangeTheSear' | uiStableMessage}}</p>}
     @if (configurationError()) { <p role="alert">{{uiRuntimeText_DataTableView('uiFoundation.dataTableView.configurationErrorDetails', {message: configurationError() ?? ''})}}</p>@if(virtualUnsupported()&&nativeViewAvailable()){<button uiAction data-table-owned-control type="button" [disabled]="disabled()||busy()" (click)="requestNativeView()">{{'uiFoundation.dataTableView.switchToStandardTable' | uiStableMessage}}</button>} }
@@ -108,7 +126,7 @@ export class TableTemplate<T extends object> {
           @for (column of visibleColumns(); track column.id) {
             <col [style.width.px]="resolvedWidths()[column.id]">
           }
-          @if (rowActions().length) { <col [style.width.px]="minimumColumnWidth()"> }@if(editMode()==='row'){<col [style.width.px]="minimumColumnWidth()">}
+          @if (rowActions().length) { <col [style.width.px]="rowActionWidth()"> }@if(editMode()==='row'){<col [style.width.px]="minimumColumnWidth()">}
         </colgroup>
         <thead [class.ui-data-table__head--sticky]="stickyHeader()">
           @for(headerRow of headerRows();track $index;let hi=$index){<tr>
@@ -151,7 +169,7 @@ export class TableTemplate<T extends object> {
               }
               @if (rowActions().length) {
                 <td><div class="ui-data-table__actions">
-                  @for (action of rowActions(); track action.id) { <button uiAction data-table-owned-control [disabled]="blocked() || !!action.disabled?.(row)" (click)="activate(action.id, row)">{{ action.label }}</button> }
+                  <ng-container [ngTemplateOutlet]="rowActionsContent" [ngTemplateOutletContext]="{$implicit:row,value:null,column:null}" />
                 </div></td>
               }
               @if(editMode()==='row'){<td><button uiAction class="ui-data-table__edit-start" data-table-control data-table-owned-control type="button" [disabled]="blocked()" [attr.aria-label]="uiRuntimeText_DataTableView('uiFoundation.dataTableView.editRowLabel', {row: rowLabel(row)})" data-table-row-edit-start (click)="beginRow(row)">{{'uiFoundation.dataTableView.editRow' | uiStableMessage}}</button></td>}
@@ -170,7 +188,7 @@ export class TableTemplate<T extends object> {
       @if(moreAvailable()){<ui-infinite-scroll #more [label]="uiRuntimeText_DataTableView('uiFoundation.dataTableView.loadMoreLabel', {caption: caption()})" [loading]="loadingMore()" [finished]="moreFinished()" [error]="moreError()" [disabled]="blocked()" [autoLoad]="autoLoadMore()" [observerRoot]="stickyHeader()?viewport:null" [resetKey]="moreResetKey()" [contentVersion]="rows().length" (loadRequested)="loadMoreRequested.emit($event)"/>}
     </div>
     }@else{
-      @if(!configurationError()){<ui-virtual-data-table [caption]="caption()" [tableId]="tableId()" [rows]="pageRows()" [columns]="visibleColumns()" [keyField]="keyField()" [state]="state()" [busy]="busy()" [disabled]="disabled()" [height]="virtualHeight()" [itemHeight]="virtualRowHeight()" [overscan]="virtualOverscan()" [sortable]="sortable()" [selectionMode]="selectionMode()" [selectedKeys]="selectedKeys" [radioGroups]="virtualRadioGroups" [rowSelectable]="rowSelectable()" [cellTemplates]="virtualTemplates()" [locale]="effectiveLocale()" [missingLabel]="uiEffective_missingLabel()" (columnWidthsChange)="virtualWidths($event)" (sortRequested)="sort($event)" (selectedKeysChange)="selectedKeysChange.emit($event)" (rangeChange)="virtualRangeChange.emit($event)" (positionChange)="virtualPositionChange.emit($event)"/>}
+      @if(!configurationError()){<ui-virtual-data-table [caption]="caption()" [tableId]="tableId()" [rows]="pageRows()" [columns]="virtualColumns()" [keyField]="keyField()" [state]="state()" [busy]="busy()" [disabled]="disabled()" [height]="virtualHeight()" [itemHeight]="virtualRowHeight()" [automaticRowHeightFloor]="virtualActionHeight()" [overscan]="virtualOverscan()" [sortable]="sortable()" [selectionMode]="selectionMode()" [selectedKeys]="selectedKeys" [radioGroups]="virtualRadioGroups" [rowSelectable]="rowSelectable()" [cellTemplates]="virtualTemplates()" [emptyMessage]="emptyMessage()" [locale]="effectiveLocale()" [missingLabel]="uiEffective_missingLabel()" (columnWidthsChange)="virtualWidths($event)" (sortRequested)="sort($event)" (selectedKeysChange)="selectedKeysChange.emit($event)" (rangeChange)="virtualRangeChange.emit($event)" (positionChange)="virtualPositionChange.emit($event)"/>}
       @if(moreAvailable()){<ui-infinite-scroll [label]="uiRuntimeText_DataTableView('uiFoundation.dataTableView.loadMoreLabel', {caption: caption()})" [loading]="loadingMore()" [finished]="moreFinished()" [error]="moreError()" [disabled]="blocked()" [autoLoad]="false" [resetKey]="moreResetKey()" [contentVersion]="rows().length" (loadRequested)="loadMoreRequested.emit($event)"/>}
     }
     @if(showOutput()||bulkActions().length){<ui-table-toolbar [label]="uiRuntimeText_DataTableView('uiFoundation.dataTableView.exportAndBulkActionsLabel', {caption: caption()})" [columns]="columns()" [state]="state()" [searchable]="false" [chooseColumns]="false" [outputs]="showOutput()" [busy]="busy()" [disabled]="disabled()||!!configurationError()" [selectedKeys]="selectedKeys()" [bulkActions]="bulkActions()" (bulkRequested)="bulkRequested.emit($event)" (outputRequested)="export($event)"/>}
@@ -178,11 +196,27 @@ export class TableTemplate<T extends object> {
       <ui-pagination [page]="displayPage()" [totalItems]="total()" [pageSize]="displayTableState().pageSize" [pageSizeOptions]="pageSizeOptions()"
         [busy]="busy()" [disabled]="disabled()" [label]="uiRuntimeText_DataTableView('uiFoundation.dataTableView.paginationLabel', {caption: caption()})" (pageChange)="update({page: $event})" (pageSizeChange)="update({pageSize: $event, page: 1})" />
     }
+    <ng-template #rowActionsContent let-row>
+      @let actions = rowActionsFor(row);
+      @for (action of actions.inline; track action.id) {
+        <button uiAction data-table-owned-control data-table-row-action-anchor [disabled]="blocked() || !!action.disabled?.(row)"
+          [emphasis]="action.emphasis ?? null" [tone]="action.tone ?? null" (focus)="watchActionRow(row)" (click)="activate(action.id, row)">{{action.label}}</button>
+      }
+      @if (actions.overflow.length) {
+        <button #actionsTrigger type="button" class="ui-action" data-table-owned-control data-table-row-action-anchor
+          [attr.data-table-virtual-control]="virtualize()?'':null" [disabled]="blocked()" (focus)="watchActionRow(row)"
+          [attr.aria-label]="'uiFoundation.dataTableView.rowActionsForLabel' | uiStableMessage:{label:rowLabel(row)}">{{(virtualize()?'uiFoundation.dataTableView.actions':'uiFoundation.toolbar.moreActions') | uiStableMessage}}</button>
+        <ui-menu data-table-row-action-menu [menuId]="tableId()+'-row-actions-'+encodedKey(row)" [anchor]="actionsTrigger" [tabExit]="virtualize()?'native':'managed'"
+          [label]="'uiFoundation.dataTableView.rowActionsForLabel' | uiStableMessage:{label:rowLabel(row)}" [items]="actions.overflow" [disabled]="blocked()" (focusin)="watchActionRow(row)" (selected)="activate($event.item.id,row)" />
+      }
+    </ng-template>
   `,
     styles: `
     :host { display: block; min-inline-size: 0; max-inline-size: 100%; color: var(--ui-color-text); font: inherit; overflow-wrap: anywhere; }
     :host([hidden]), [hidden] { display: none !important; }
     .ui-data-table__toolbar, .ui-data-table__actions, .ui-data-table__column-setting { display: flex; flex-wrap: wrap; gap: var(--ui-space-control-gap); align-items: center; }
+    .ui-data-table__actions-probe { position:fixed; inset-block-start:0; inset-inline-start:0; visibility:hidden; pointer-events:none; display:grid; justify-items:start; box-sizing:border-box; inline-size:max-content; max-inline-size:var(--ui-size-grid-item); padding-inline:var(--ui-space-table-x); }
+    .ui-data-table__actions-probe--virtual { padding-block:var(--ui-space-table-y); border-block-end:var(--ui-border-control) solid transparent; border-inline-end:var(--ui-border-control) solid transparent; }
     .ui-data-table__toolbar { margin-block-end: var(--ui-space-field); }
     .ui-data-table__toolbar label, .ui-data-table__column-setting label { display: grid; grid-template-columns:minmax(0,1fr); gap: var(--ui-space-control-gap); min-inline-size: 0; max-inline-size: 100%; }
     .ui-data-table__columns { max-inline-size: 100%; }
@@ -359,22 +393,32 @@ export class DataTableView<T extends object> {
     readonly displayStateDeferred = computed(() => this.displayTableState() !== this.state());
     private readonly more = viewChild(InfiniteScroll);
     private readonly virtual = viewChild(VirtualDataTable<T>);
+    private readonly virtualActionTemplate = viewChild<TemplateRef<TableTemplateContext<T>>>('rowActionsContent');
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private owned: HTMLElement | null = null;
+    private readonly focusedActionRow = signal<T | null>(null);
     private readonly headHeight = signal(0);
     private readonly footHeight = signal(0);
     private readonly fixedHeights = signal<Readonly<Record<string, number>>>({});
     private readonly viewport = viewChild<ElementRef<HTMLElement>>('viewport');
+    protected readonly hasOverflowActions = computed(() => this.rowActions().some(action => action.placement === 'overflow'));
+    private readonly rowActionsProbe = viewChild<ElementRef<HTMLElement>>('rowActionsProbe');
+    private readonly measuredActionWidth = signal(0);
+    private readonly measuredActionHeight = signal(0);
+    protected readonly virtualActionHeight = computed(() => this.virtualize() && this.rowActions().length ? this.measuredActionHeight() : 0);
+    protected readonly rowActionWidth = computed(() => Math.ceil(Math.max(this.minimumColumnWidth(),this.measuredActionWidth())));
     private readonly minimumProbe = viewChild<ElementRef<HTMLElement>>('minimumProbe');
     protected readonly minimumColumnWidth = signal(1);
     protected readonly measuredWidths = signal<Record<string, number>>({});
     private readonly naturalWidths = signal<Record<string, number>>({});
     private readonly availableWidth = signal(0);
-    protected readonly resolvedWidths = computed(() => fitTableColumns(this.visibleColumns(), this.availableWidth() - this.utilityCount() * this.minimumColumnWidth(), this.minimumColumnWidth(), this.displayTableState().columnWidths, this.naturalWidths(), this.autoFit(), this.autoWidth()));
+    protected readonly resolvedWidths = computed(() => fitTableColumns(this.visibleColumns(), this.availableWidth() - this.utilityWidth(), this.minimumColumnWidth(), this.displayTableState().columnWidths, this.naturalWidths(), this.autoFit(), this.autoWidth()));
     protected readonly utilityCount = computed(() => Number(this.selectionMode() !== 'none') + Number(!!this.detailTemplate()) + Number(this.rowActions().length > 0) + Number(this.editMode() === 'row'));
-    protected readonly tableWidth = computed(() => Object.values(this.resolvedWidths()).reduce((a, b) => a + b, 0) + this.utilityCount() * this.minimumColumnWidth());
+    protected readonly utilityWidth = computed(() => this.utilityCount() * this.minimumColumnWidth()
+        + (this.rowActions().length ? this.rowActionWidth() - this.minimumColumnWidth() : 0));
+    protected readonly tableWidth = computed(() => Object.values(this.resolvedWidths()).reduce((a, b) => a + b, 0) + this.utilityWidth());
     protected readonly busy = computed(() => ['loading', 'updating'].includes(this.dataState().kind));
-    protected readonly virtualUnsupported = computed(() => this.virtualize() && (this.editMode() !== 'none' || this.groupBy().length > 0 || this.columnGroups().length > 0 || this.fixedStartKeys().length > 0 || this.fixedEndKeys().length > 0 || this.aggregates().length > 0 || !!this.detailTemplate() || this.rowActions().length > 0 || Object.values(this.state().pinnedColumns).some(value => value !== 'none') || this.columns().some(column => !!column.pinned)));
+    protected readonly virtualUnsupported = computed(() => this.virtualize() && (this.editMode() !== 'none' || this.groupBy().length > 0 || this.columnGroups().length > 0 || this.fixedStartKeys().length > 0 || this.fixedEndKeys().length > 0 || this.aggregates().length > 0 || !!this.detailTemplate() || Object.values(this.state().pinnedColumns).some(value => value !== 'none') || this.columns().some(column => !!column.pinned)));
     protected readonly configurationError = computed(() => tableConfigurationError(this.rows(), this.columns(), this.keyField(), this.state(), this.uiRuntimeText_DataTableView) || tableHeaderProblem(this.columns(), this.columnGroups(), this.uiRuntimeText_DataTableView) || (this.virtualUnsupported() ? this.uiRuntimeText_DataTableView("uiFoundation.dataTableView.useTheStandardTableForPinnedRowsOrColumnsSummariesNestedHeadersDetailsEditingOrRowAc") : null) || (new Set(this.groupBy()).size !== this.groupBy().length || this.groupBy().some(id => !this.columns().some(column => column.id === id)) ? this.uiRuntimeText_DataTableView("uiFoundation.dataTableView.checkTheGroupingColumns") : null) || (this.fixedStartKeys().some(key => this.fixedEndKeys().includes(key)) ? this.uiRuntimeText_DataTableView("uiFoundation.dataTableView.theSameRowCannotBePinnedAtBothTheTopAndBottom") : null) || (this.aggregates().some(definition => !this.columns().some(column => column.id === definition.column) || !['sum', 'average', 'min', 'max', 'count'].includes(definition.kind)) ? this.uiRuntimeText_DataTableView("uiFoundation.dataTableView.checkTheSummaryColumnsAndCalculationMethods") : null) || (!this.tableId().trim() || !this.caption().trim() ? this.uiRuntimeText_DataTableView("uiFoundation.dataTableView.aTableIDAndCaptionAreRequired") : null));
     protected readonly blocked = computed(() => this.disabled() || this.busy() || !!this.configurationError());
     protected readonly orderedColumns = computed(() => {
@@ -390,7 +434,58 @@ export class DataTableView<T extends object> {
         ? Math.min(this.displayTableState().page, Math.max(1, Math.ceil(this.filteredRows().length / this.displayTableState().pageSize))) : this.displayTableState().page);
     protected readonly pageRows = computed(() => !this.pagination() || this.mode() === 'server' ? this.filteredRows()
         : this.filteredRows().slice((this.displayPage() - 1) * this.displayTableState().pageSize, this.displayPage() * this.displayTableState().pageSize));
-    protected readonly virtualTemplates = computed(() => Object.fromEntries(this.templates().filter(template => !template.detail()).map(template => [template.column(), template.template])));
+    private readonly orderedRowActions = computed(() => [...this.rowActions()].sort(
+        (first, second) => Number(second.emphasis === 'primary') - Number(first.emphasis === 'primary'),
+    ));
+    private readonly actionGroupsByRow = new WeakMap<T, Signal<{
+        inline: readonly TableRowAction<T>[];
+        overflow: readonly MenuItem[];
+    }>>();
+    protected rowActionsFor(row: T): {inline: readonly TableRowAction<T>[]; overflow: readonly MenuItem[]} {
+        let group = this.actionGroupsByRow.get(row);
+        if (!group) {
+            group = computed(() => {
+                // A newly published collection can reuse a row whose fields changed.
+                this.rows();
+                const virtual = this.virtualize();
+                const inline: TableRowAction<T>[] = [], overflow: MenuItem[] = [];
+                for (const action of this.orderedRowActions()) {
+                    if (action.visible && !action.visible(row)) continue;
+                    if (virtual || action.placement === 'overflow') {
+                        overflow.push({id: action.id, label: action.label, disabled: action.disabled?.(row), tone: action.tone});
+                    } else {
+                        inline.push(action);
+                    }
+                }
+                return {inline, overflow};
+            });
+            this.actionGroupsByRow.set(row, group);
+        }
+        return group();
+    }
+    private readonly virtualActionsColumnId = computed(() => {
+        if (!this.rowActions().length) return null;
+        const state = this.state();
+        const taken = new Set([...this.columns().map(column => column.id), ...Object.keys(state.columnWidths),
+            ...state.hiddenColumns, ...state.sort.map(sort => sort.column)]);
+        let id = 'ui-row-actions';
+        while (taken.has(id)) id += '-';
+        return id;
+    });
+    protected readonly virtualColumns = computed(() => {
+        const columns = this.visibleColumns(), actionId = this.virtualActionsColumnId();
+        if (actionId === null) return columns;
+        return [...columns, {
+            id: actionId, field: this.keyField(), header: this.uiRuntimeText_DataTableView('uiFoundation.dataTableView.actions'),
+            width: this.rowActionWidth(), sortable: false, filterable: false,
+        }];
+    });
+    protected readonly virtualTemplates = computed(() => {
+        const templates = this.templates().filter(template => !template.detail()).map(template => [template.column(), template.template] as const);
+        const actionId = this.virtualActionsColumnId(), actionTemplate = this.virtualActionTemplate();
+        if (actionId !== null && actionTemplate) templates.push([actionId, actionTemplate]);
+        return Object.fromEntries(templates);
+    });
     protected readonly headerRows = computed(() => this.configurationError() ? [] : tableHeaderRows(this.visibleColumns(), this.columnGroups(), this.columns(), this.tableId()));
     protected readonly bodyEntries = computed<readonly TableGroupEntry<T>[]>(() => {
         if (this.configurationError())
@@ -408,8 +503,16 @@ export class DataTableView<T extends object> {
     protected readonly columnCount = computed(() => this.visibleColumns().length + Number(this.selectionMode() !== 'none') + Number(!!this.detailTemplate()) + Number(this.rowActions().length > 0) + Number(this.editMode() === 'row'));
     protected readonly activeFilterCount = computed(() => this.state().filters.filter(filter => this.columns().some(column => column.id === filter.column && column.filterable !== false) && filter.constraints.some(rule => rule.operator === 'missing' || rule.value !== undefined)).length);
     protected readonly statusMessage = computed(() => { const state = this.dataState(); return state.kind === 'ready' ? '' : state.message; });
-    protected readonly emptyMessage = computed(() => this.busy() ? this.uiRuntimeText_DataTableView("uiFoundation.dataTableView.loadingTheList") : this.dataState().kind === 'error' ? this.uiRuntimeText_DataTableView("uiFoundation.dataTableView.couldNotLoadTheList")
-        : this.globalSearch() && this.state().search.trim() || this.columnFilters() && this.state().filters.some(filter => filter.constraints.some(rule => rule.operator === 'missing' || rule.value !== undefined)) ? this.uiRuntimeText_DataTableView("uiFoundation.dataTableView.noMatchingResults") : this.uiRuntimeText_DataTableView("uiFoundation.dataTableView.noData"));
+    protected readonly emptyMessage = computed(() => {
+        const dataState = this.dataState(), state = this.state(), server = this.mode() === 'server';
+        if (this.busy()) return this.uiRuntimeText_DataTableView('uiFoundation.dataTableView.loadingTheList');
+        if (dataState.kind === 'error' || dataState.kind === 'partial') return this.uiRuntimeText_DataTableView('uiFoundation.dataTableView.couldNotLoadTheList');
+        const search = (server || this.globalSearch()) && state.search.trim();
+        const filters = (server || this.columnFilters()) && state.filters.some(filter =>
+            filter.constraints.some(rule => rule.operator === 'missing' || rule.value !== undefined));
+        return search || filters ? this.uiRuntimeText_DataTableView('uiFoundation.dataTableView.noMatchingResults')
+            : this.uiRuntimeText_DataTableView('uiFoundation.dataTableView.noData');
+    });
     private readonly maximumBodyHeight = signal(0);
     private readonly semanticControlHeight = signal(0);
     protected readonly startStack = computed(() => (this.stickyHeader() ? this.headHeight() : 0) + this.fixedStartKeys().reduce<number>((sum, key) => sum + (this.fixedHeights()[tableDomIdToken(typeof key + ':' + key)] ?? 0), 0));
@@ -424,6 +527,10 @@ export class DataTableView<T extends object> {
                 this.semanticControlHeight.set(probe.height);
             if (min && min !== this.minimumColumnWidth())
                 this.minimumColumnWidth.set(min);
+            const actionProbe = this.rowActionsProbe()?.nativeElement.getBoundingClientRect();
+            const actionWidth = Math.ceil(actionProbe?.width ?? 0), actionHeight = Math.ceil(actionProbe?.height ?? 0);
+            if (actionWidth !== this.measuredActionWidth()) this.measuredActionWidth.set(actionWidth);
+            if (actionHeight !== this.measuredActionHeight()) this.measuredActionHeight.set(actionHeight);
             const container = this.viewport()?.nativeElement;
             if (!container)
                 return;
@@ -493,6 +600,10 @@ export class DataTableView<T extends object> {
             this.columnControls();
             this.columnFilters();
             this.globalSearch();
+            const actionRow = this.focusedActionRow();
+            if (actionRow && !this.virtualize()) {
+                for (const action of this.rowActionsFor(actionRow).inline) action.disabled?.(actionRow);
+            }
             if (!this.blocked() && !this.displayStateDeferred() && this.state().page !== this.displayPage() && lastCorrection !== this.state()) {
                 lastCorrection = this.state();
                 this.stateChange.emit({ ...this.state(), page: this.displayPage() });
@@ -507,11 +618,14 @@ export class DataTableView<T extends object> {
                 }
                 if (this.minimumProbe())
                     observer.observe(this.minimumProbe()!.nativeElement);
+                const actionProbe = this.rowActionsProbe()?.nativeElement;
+                if (actionProbe) observer.observe(actionProbe);
             }
             measure();
             const active = this.host.ownerDocument.activeElement;
             if (this.owned && (!this.owned.isConnected || !canFocus(this.owned)) && (active === this.host.ownerDocument.body || active === this.owned)) {
                 this.owned = null;
+                this.focusedActionRow.set(null);
                 if (canFocus(container ?? null))
                     container!.focus({ preventScroll: true });
                 else if (canFocus(this.host))
@@ -531,7 +645,7 @@ export class DataTableView<T extends object> {
     private revealFocusedBodyControl(): void {
         const container = this.viewport()?.nativeElement;
         const active = this.host.ownerDocument.activeElement;
-        if (!container || !(active instanceof HTMLElement) || !container.contains(active) || !canFocus(active))
+        if (!container || !(active instanceof HTMLElement) || !container.contains(active) || active.closest('[data-table-row-action-menu]') || !canFocus(active))
             return;
         const owner = active.closest<HTMLElement>('[data-table-owner]');
         const managed = !!owner?.hasAttribute('data-table-managed-editor') && owner.parentElement?.closest('[data-table-owner]') === this.host;
@@ -578,21 +692,26 @@ export class DataTableView<T extends object> {
         });
         scrollWithin(paintedTop, paintedBottom);
     }
+    protected watchActionRow(row: T): void {this.focusedActionRow.set(row);}
     protected ownFocus(event: FocusEvent): void {
         const target = event.target;
         if (!(target instanceof HTMLElement)) {
             this.owned = null;
+            this.focusedActionRow.set(null);
             return;
         }
         const owner = target.closest<HTMLElement>('[data-table-owner]');
-        this.owned = target === this.viewport()?.nativeElement || target.hasAttribute('data-table-owned-control') && owner === this.host || (target.hasAttribute('data-table-control') || target === owner) && !!owner?.hasAttribute('data-table-managed-editor') && owner.parentElement?.closest('[data-table-owner]') === this.host ? target : null;
+        this.owned = target === this.viewport()?.nativeElement || (target.hasAttribute('data-table-owned-control') || !!target.closest('[data-table-row-action-menu]')) && owner === this.host || (target.hasAttribute('data-table-control') || target === owner) && !!owner?.hasAttribute('data-table-managed-editor') && owner.parentElement?.closest('[data-table-owner]') === this.host ? target : null;
+        if (owner !== this.host || !target.closest('[data-table-row-action-anchor],[data-table-row-action-menu]')) this.focusedActionRow.set(null);
         // Focus can change after all measured geometry has settled. Native
         // scrolling alone need not reveal the control past the fixed stacks.
         this.revealFocusedBodyControl();
     }
     protected leaveFocus(event: FocusEvent): void {
-        if (event.relatedTarget instanceof Node && event.relatedTarget !== this.host.ownerDocument.body && !this.host.contains(event.relatedTarget))
+        if (event.relatedTarget instanceof Node && event.relatedTarget !== this.host.ownerDocument.body && !this.host.contains(event.relatedTarget)) {
             this.owned = null;
+            this.focusedActionRow.set(null);
+        }
     }
     protected columnById(id: string): TableColumn<T> { return this.columns().find(column => column.id === id)!; }
     protected editableColumn(column: TableColumn<T>): TableEditableColumn<T> { return column; }
@@ -713,8 +832,10 @@ export class DataTableView<T extends object> {
         this.update({ columnOrder: ids });
     }
     protected virtualWidths(widths: Readonly<Record<string, number>>): void {
-        if (JSON.stringify(widths) !== JSON.stringify(this.measuredWidths()))
-            this.measuredWidths.set({ ...widths });
+        const actionId = this.virtualActionsColumnId();
+        const dataWidths = Object.fromEntries(Object.entries(widths).filter(([id]) => id !== actionId));
+        if (JSON.stringify(dataWidths) !== JSON.stringify(this.measuredWidths()))
+            this.measuredWidths.set(dataWidths);
     }
     protected width(column: TableColumn<T>): number | null { return tableOwnValue(this.displayTableState().columnWidths, column.id) ?? column.width ?? (!this.autoWidth() ? this.minimumColumnWidth() : null); }
     protected measuredWidth(column: TableColumn<T>): number | undefined { return tableOwnValue(this.measuredWidths(), column.id); }
@@ -758,8 +879,11 @@ export class DataTableView<T extends object> {
         }
     }
     protected activate(action: string, row: T): void {
+        if (this.blocked()) return;
+        const key = this.key(row);
+        const currentRow = this.pageRows().find(candidate => this.key(candidate) === key);
         const command = this.rowActions().find(a => a.id === action);
-        if (command && !this.blocked() && !command.disabled?.(row))
-            this.rowAction.emit({ action, row, key: this.key(row) });
+        if (currentRow && command && (!command.visible || command.visible(currentRow)) && !command.disabled?.(currentRow))
+            this.rowAction.emit({ action, row: currentRow, key });
     }
 }

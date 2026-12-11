@@ -14,6 +14,39 @@ for(const profile of ['guided','dense'])test.describe('表示カタログ '+prof
   for(const tone of ['neutral','muted','info','success','warning','error']){await page.getByLabel('意味色',{exact:true}).selectOption(tone);await expect(text).toHaveAttribute('data-tone',tone);expect((await new AxeBuilder({page}).include('[data-testid="typography"]').analyze()).violations).toEqual([]);}
  });
 
+ test('灰色の面に文字と統計を直接置き、文字バッジをドットと切り替える',async({page})=>{
+  const inline=page.getByTestId('inline-nowrap'),help=page.getByTestId('inline-help');
+  await expect(inline).toHaveCSS('display','inline');
+  await expect(inline).toHaveCSS('white-space','nowrap');
+  await expect(inline).not.toHaveAttribute('tabindex');
+  await expect(help).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  for(const tone of ['neutral','muted','info']){
+   await page.getByLabel('意味色',{exact:true}).selectOption(tone);
+   await expect(inline).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  }
+  await page.getByLabel('意味色',{exact:true}).selectOption('success');
+  await expect(inline).not.toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+
+  await page.getByLabel('ドット表示',{exact:true}).check();
+  await page.getByLabel('文字バッジを表示',{exact:true}).check();
+  const badge=page.locator('ui-badge');
+  const textBadge=badge.getByText('NEW',{exact:true});
+  await expect(textBadge).toBeVisible();
+  await expect(badge.getByRole('img')).toHaveCount(0);
+  await expect(badge).toHaveAttribute('data-dot','false');
+  await page.getByLabel('バッジを枠線で表示',{exact:true}).check();
+  await expect(badge.locator('.ui-badge-value')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await page.getByLabel('文字バッジを表示',{exact:true}).uncheck();
+  await expect(badge).toHaveAttribute('data-dot','true');
+  await expect(badge.getByRole('img',{name:'未読件数',exact:true})).toBeEmpty();
+
+  await page.getByLabel('情報を枠や塗りなしで表示',{exact:true}).check();
+  await expect(page.locator('ui-card')).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(page.locator('ui-metric-card .ui-metric')).toHaveCSS('border-inline-start-width','0px');
+  await expect(page.locator('ui-meter').first()).toHaveCSS('background-color','rgba(0, 0, 0, 0)');
+  await expect(page.getByRole('meter',{name:'保存容量',exact:true})).toHaveAttribute('aria-valuetext','45 MB');
+ });
+
  test('視覚的役割を変えてもnative見出しレベルを保ちプロファイルに追従する',async({page})=>{
   const region=page.getByTestId('visual-hierarchy');
   const names=['ページタイトルの役割','セクションタイトルの役割','小見出しの役割','従来の見出し'];

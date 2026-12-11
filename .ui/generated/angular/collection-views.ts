@@ -6,8 +6,9 @@ import {NgTemplateOutlet} from '@angular/common';
 import {afterRenderEffect,booleanAttribute,ChangeDetectionStrategy,Component,computed,contentChild,Directive,ElementRef,inject,input,output,signal,TemplateRef,untracked,viewChild} from '@angular/core';
 import {ActionControl} from './action-control';
 import {Icon} from './icons/renderer';
-import {collectionPage,InvalidCollectionPageSettings,collectionProblem,createCollectionView,type CollectionKey,type CollectionViewState} from './collection-model';
+import {collectionPage,collectionServerPage,InvalidCollectionPageSettings,collectionProblem,createCollectionView,type CollectionKey,type CollectionViewState} from './collection-model';
 import {installCollectionFocus} from './collection-runtime';
+import type {TableDataState} from './data-table-view';
 
 export interface CollectionItemContext<T>{$implicit:T;index:number;pageIndex:number;count:number;key:CollectionKey;label:string;}
 @Directive({selector:'ng-template[uiCollectionItem]',standalone:true})
@@ -43,7 +44,7 @@ export class List<T extends object> extends CollectionPresentation<T>{readonly s
 export interface MasonryBreakpoint{minWidth:number;columns:number;}
 @Component({selector:'ui-masonry',standalone:true,imports:[NgTemplateOutlet],changeDetection:ChangeDetectionStrategy.OnPush,
  template:`<span #measure class="ui-masonry-measure" aria-hidden="true"></span>@if(problem()){<p class="ui-collection-error" role="alert">{{problem()}}</p>}@else{<ul #list [attr.aria-label]="label()" [style.column-count]="resolvedColumns()" [attr.data-gap]="gap()">@for(item of items();track key(item);let index=$index){<li [attr.data-item-key]="key(item)">@if(itemTemplate()){<ng-container [ngTemplateOutlet]="itemTemplate()!.template" [ngTemplateOutletContext]="context(item,index)" />}@else{<span class="ui-collection-label">{{itemLabel(item)}}</span>@if(description(item)){<span class="ui-collection-description">{{description(item)}}</span>}}</li>}</ul>@if(!items().length){<p role="status">{{uiEffective_emptyMessage()}}</p>}}`,
- styles:[styles,`ul{column-gap:var(--ui-space-field);}ul[data-gap="compact"]{column-gap:var(--ui-space-control-gap);}ul[data-gap="wide"]{column-gap:var(--ui-space-section);}li{break-inside:avoid;display:block;border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-surface);background:var(--ui-color-surface);margin-block-end:var(--ui-space-field);}ul[data-gap="compact"]>li{margin-block-end:var(--ui-space-control-gap);}ul[data-gap="wide"]>li{margin-block-end:var(--ui-space-section);}.ui-masonry-measure{position:absolute;visibility:hidden;pointer-events:none;inline-size:var(--ui-size-grid-item);block-size:0;}`]})
+ styles:[styles,`ul{column-gap:var(--ui-space-field);}ul[data-gap="compact"]{column-gap:var(--ui-space-control-gap);}ul[data-gap="wide"]{column-gap:var(--ui-space-section);}li{break-inside:avoid;display:block;border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-surface);background:var(--ui-color-card-surface);margin-block-end:var(--ui-space-field);}ul[data-gap="compact"]>li{margin-block-end:var(--ui-space-control-gap);}ul[data-gap="wide"]>li{margin-block-end:var(--ui-space-section);}.ui-masonry-measure{position:absolute;visibility:hidden;pointer-events:none;inline-size:var(--ui-size-grid-item);block-size:0;}`]})
 export class Masonry<T extends object> extends CollectionPresentation<T>{
  private readonly uiRuntimeText_Masonry=injectUiRuntimeText();
 
@@ -54,18 +55,145 @@ export class Masonry<T extends object> extends CollectionPresentation<T>{
  constructor(){super();afterRenderEffect(onCleanup=>{const element=this.list()?.nativeElement,measure=this.measure()?.nativeElement;if(!element||!measure)return;const update=()=>{this.width.set(element.getBoundingClientRect().width);const size=measure.getBoundingClientRect().width;if(size>0)this.measuredMinimum.set(size);this.measuredGap.set(parseFloat(element.ownerDocument.defaultView!.getComputedStyle(element).columnGap)||0);};update();const observer=new ResizeObserver(update);observer.observe(element);observer.observe(measure);onCleanup(()=>observer.disconnect());});}
 }
 
-@Component({selector:'ui-data-view',standalone:true,imports:[NgTemplateOutlet,ActionControl,UiStableMessagePipe],changeDetection:ChangeDetectionStrategy.OnPush,host:{tabindex:'-1','[attr.aria-label]':'label()'},
- template:`<section [attr.aria-label]="label()"><div class="ui-collection-actions">@if(searchable()){<label>{{'uiFoundation.dataView.search' | uiStableMessage}}<input data-collection-control class="ui-field-control" type="search" [value]="state().query" [disabled]="disabled()||busy()" (input)="query($event)"></label>@if(state().query){<button uiAction data-collection-control [disabled]="disabled()||busy()" (click)="change({query:'',page:1})">{{'uiFoundation.dataView.clearSearch' | uiStableMessage}}</button>}}@if(sortable()){<label>{{'uiFoundation.dataView.sortOrder' | uiStableMessage}}<span class="ui-select-control"><select data-collection-control class="ui-field-control" [disabled]="disabled()||busy()" (change)="sort($event)"><option value="none" [selected]="state().sort==='none'">{{'uiFoundation.dataView.originalOrder' | uiStableMessage}}</option><option value="asc" [selected]="state().sort==='asc'">{{'uiFoundation.dataView.ascending' | uiStableMessage}}</option><option value="desc" [selected]="state().sort==='desc'">{{'uiFoundation.dataView.descending' | uiStableMessage}}</option></select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></label>}<button uiAction data-collection-control [attr.aria-pressed]="state().layout==='list'" [disabled]="disabled()||busy()" (click)="change({layout:'list'})">{{'uiFoundation.dataView.listView' | uiStableMessage}}</button><button uiAction data-collection-control [attr.aria-pressed]="state().layout==='grid'" [disabled]="disabled()||busy()" (click)="change({layout:'grid'})">{{'uiFoundation.dataView.gridView' | uiStableMessage}}</button></div>
- @if(problem()){<p class="ui-collection-error" role="alert">{{problem()}}</p>}@else{<p role="status" aria-atomic="true">{{'uiFoundation.dataView.itemsCount' | uiStableMessage:{count:page().total} }}</p><ul [attr.data-layout]="state().layout">@for(item of page().items;track key(item);let index=$index){<li [attr.data-item-key]="key(item)">@if(itemTemplate()){<ng-container [ngTemplateOutlet]="itemTemplate()!.template" [ngTemplateOutletContext]="context(item,index+(paginated()?(page().page-1)*state().pageSize:0),page().total,index)" />}@else{<span class="ui-collection-label">{{itemLabel(item)}}</span>@if(description(item)){<span class="ui-collection-description">{{description(item)}}</span>}}</li>}</ul>@if(!page().total){<p>{{searchable()&&state().query?('uiFoundation.dataView.noMatchingItems' | uiStableMessage):uiEffective_emptyMessage()}}</p>}@if(paginated()){<nav class="ui-collection-actions" [attr.aria-label]="'uiFoundation.dataView.listPage' | uiStableMessage"><button uiAction data-collection-control [disabled]="disabled()||busy()||page().page<=1" (click)="change({page:page().page-1})">{{'uiFoundation.dataView.previous' | uiStableMessage}}</button><span>{{ 'uiFoundation.dataView.pageProgress' | uiStableMessage:{page:page().pages?page().page:0,total:page().pages} }}</span><button uiAction data-collection-control [disabled]="disabled()||busy()||page().page>=page().pages" (click)="change({page:page().page+1})">{{'uiFoundation.dataView.next' | uiStableMessage}}</button><label>{{'uiFoundation.dataView.itemsPerPage' | uiStableMessage}}<span class="ui-select-control"><select data-collection-control class="ui-field-control" [disabled]="disabled()||busy()" (change)="pageSize($event)">@for(size of pageSizes();track size){<option [value]="size" [selected]="state().pageSize===size">{{'uiFoundation.dataView.itemsCount' | uiStableMessage:{count:size} }}</option>}</select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></label></nav>}}</section>`,
- styles:[styles,`ul{display:grid;gap:var(--ui-space-field);grid-template-columns:minmax(0,1fr);}ul[data-layout="grid"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-grid-item)),1fr));}li{border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-surface);background:var(--ui-color-surface);}`]})
-export class DataView<T extends object> extends CollectionPresentation<T>{
- private readonly uiRuntimeText_DataView=injectUiRuntimeText();
+@Component({
+ selector:'ui-data-view',standalone:true,imports:[NgTemplateOutlet,ActionControl,UiStableMessagePipe],
+ changeDetection:ChangeDetectionStrategy.OnPush,host:{tabindex:'-1','[attr.aria-label]':'label()'},
+ template:`
+ <section [attr.aria-label]="label()">
+  <ng-content select="[uiDataViewToolbar]" />
+  @if(showToolbar()) {
+   <div class="ui-collection-actions">@if(searchable()){<label>{{'uiFoundation.dataView.search' | uiStableMessage}}<input data-collection-control class="ui-field-control" type="search" [value]="state().query" [disabled]="controlsBlocked()" (input)="query($event)"></label>@if(state().query){<button uiAction data-collection-control [disabled]="controlsBlocked()" (click)="change({query:'',page:1})">{{'uiFoundation.dataView.clearSearch' | uiStableMessage}}</button>}}@if(sortable()){<label>{{'uiFoundation.dataView.sortOrder' | uiStableMessage}}<span class="ui-select-control"><select data-collection-control class="ui-field-control" [disabled]="controlsBlocked()" (change)="sort($event)"><option value="none" [selected]="state().sort==='none'">{{'uiFoundation.dataView.originalOrder' | uiStableMessage}}</option><option value="asc" [selected]="state().sort==='asc'">{{'uiFoundation.dataView.ascending' | uiStableMessage}}</option><option value="desc" [selected]="state().sort==='desc'">{{'uiFoundation.dataView.descending' | uiStableMessage}}</option></select></span></label>}<button uiAction data-collection-control [attr.aria-pressed]="state().layout==='list'" [disabled]="controlsBlocked()" (click)="change({layout:'list'})">{{'uiFoundation.dataView.listView' | uiStableMessage}}</button><button uiAction data-collection-control [attr.aria-pressed]="state().layout==='grid'" [disabled]="controlsBlocked()" (click)="change({layout:'grid'})">{{'uiFoundation.dataView.gridView' | uiStableMessage}}</button></div>
+  }
+  @if(problem();as configurationError) {
+   <p class="ui-collection-error" role="alert">{{configurationError}}</p>
+  } @else {
+   @if(statusMessage();as message) {
+    <p role="status" aria-atomic="true">{{message}}</p>
+   }
+   @if(dataState().kind==='error'||dataState().kind==='partial') {
+    @if(retryAvailable()) {
+     <button uiAction data-collection-control [disabled]="controlsBlocked()" (click)="retry.emit()">
+      {{'uiFoundation.dataTableView.reloadList' | uiStableMessage}}
+     </button>
+    }
+   }
+   @if(showCount() && page().total !== null) {
+    <p role="status" aria-atomic="true">{{'uiFoundation.dataView.itemsCount' | uiStableMessage:{count:page().total!} }}</p>
+   }
+   <ul [attr.data-layout]="state().layout" [attr.aria-busy]="loading()?'true':null">
+    @for(item of page().items;track key(item);let index=$index) {
+     <li [attr.data-item-key]="key(item)">
+      @if(itemTemplate();as custom) {
+       <ng-container [ngTemplateOutlet]="custom.template" [ngTemplateOutletContext]="context(item,index+(paginated()?(page().page-1)*state().pageSize:0),page().total??page().items.length,index)" />
+      } @else {
+       <span class="ui-collection-label">{{itemLabel(item)}}</span>
+       @if(description(item)){<span class="ui-collection-description">{{description(item)}}</span>}
+      }
+     </li>
+    }
+   </ul>
+   @if(showCount()&&!page().items.length) {
+    <p>{{filteredEmpty()?('uiFoundation.dataView.noMatchingItems' | uiStableMessage):uiEffective_emptyMessage()}}</p>
+   }
+   @if(paginated()) {
+    <nav class="ui-collection-actions" [attr.aria-label]="'uiFoundation.dataView.listPage' | uiStableMessage">
+     <button uiAction data-collection-control [disabled]="controlsBlocked()||loading()||page().page<=1" (click)="change({page:page().page-1})">{{'uiFoundation.dataView.previous' | uiStableMessage}}</button>
+     @if(page().pages!==null){
+      <span>{{ 'uiFoundation.dataView.pageProgress' | uiStableMessage:{page:page().pages?page().page:0,total:page().pages!} }}</span>
+     }
+     <button uiAction data-collection-control [disabled]="controlsBlocked()||loading()||page().pages===null||page().page>=page().pages!" (click)="change({page:page().page+1})">{{'uiFoundation.dataView.next' | uiStableMessage}}</button>
+     <label>{{'uiFoundation.dataView.itemsPerPage' | uiStableMessage}}<span class="ui-select-control"><select data-collection-control class="ui-field-control" [disabled]="controlsBlocked()" (change)="pageSize($event)">@for(size of pageSizes();track size){<option [value]="size" [selected]="state().pageSize===size">{{'uiFoundation.dataView.itemsCount' | uiStableMessage:{count:size} }}</option>}</select></span></label>
+    </nav>
+   }
+  }
+ </section>`,
+ styles:[styles,`
+ ul{display:grid;gap:var(--ui-space-field);grid-template-columns:minmax(0,1fr);}
+ ul[data-layout="grid"]{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-grid-item)),1fr));}
+ li{border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-surface);background:var(--ui-color-card-surface);}
+ `],
+})
+export class DataView<T extends object> extends CollectionPresentation<T> {
+ private readonly uiRuntimeText_DataView = injectUiRuntimeText();
+ protected readonly uiLocaleDefaults = injectUiLocale();
+ readonly locale = input<string>();
+ protected readonly effectiveLocale = computed(() => this.locale() ?? this.uiLocaleDefaults().locale);
+ readonly state = input<CollectionViewState>(createCollectionView());
+ readonly stateChange = output<CollectionViewState>();
+ readonly mode = input<'client' | 'server'>('client');
+ readonly totalItems = input<number | null>(null);
+ readonly dataState = input<TableDataState>({kind:'ready'});
+ readonly retryAvailable = input(false, {transform:booleanAttribute});
+ readonly retry = output<void>();
+ readonly showToolbar = input(true, {transform:booleanAttribute});
+ readonly searchable = input(true, {transform:booleanAttribute});
+ readonly sortable = input(true, {transform:booleanAttribute});
+ readonly paginated = input(true, {transform:booleanAttribute});
+ readonly pageSizes = input<readonly number[]>([10,25,50]);
+ readonly disabled = input(false, {transform:booleanAttribute});
+ readonly busy = input(false, {transform:booleanAttribute});
+ protected readonly controlsBlocked = computed(() => this.disabled() || this.busy());
+ protected readonly loading = computed(() => this.busy() || this.dataState().kind==='loading' || this.dataState().kind==='updating');
+ protected readonly showCount = computed(() => this.dataState().kind==='ready' && !this.busy());
+ protected readonly filteredEmpty = computed(() => !this.page().total && (this.mode()==='server'||this.searchable()) && !!this.state().query.trim());
+ protected readonly statusMessage = computed(() => {
+  const state = this.dataState();
+  if (state.kind !== 'ready') return state.message;
+  return this.busy() ? this.uiRuntimeText_DataView('uiFoundation.dataTableView.loadingTheList') : '';
+ });
 
- readonly state=input<CollectionViewState>(createCollectionView());readonly stateChange=output<CollectionViewState>();protected readonly uiLocaleDefaults=injectUiLocale();readonly locale=input<string>();protected readonly effectiveLocale=computed(()=>this.locale()??this.uiLocaleDefaults().locale);readonly searchable=input(true,{transform:booleanAttribute});readonly sortable=input(true,{transform:booleanAttribute});readonly paginated=input(true,{transform:booleanAttribute});readonly pageSizes=input<readonly number[]>([10,25,50]);readonly disabled=input(false,{transform:booleanAttribute});readonly busy=input(false,{transform:booleanAttribute});
- private readonly result=computed(()=>{try{return {page:collectionPage(this.items(),item=>this.itemLabel(item),{...this.state(),query:this.searchable()?this.state().query:'',sort:this.sortable()?this.state().sort:'none',...(this.paginated()?{}:{page:1,pageSize:Math.max(1,this.items().length)})},this.effectiveLocale()),error:null};}catch(error){return {page:{items:[] as readonly T[],total:0,pages:0,page:1},error:error instanceof InvalidCollectionPageSettings?this.uiRuntimeText_DataView("uiFoundation.dataView.invalidPageSettings"):error instanceof Error?error.message:this.uiRuntimeText_DataView("uiFoundation.dataView.checkTheListDisplaySettings")};}});
- protected readonly page=computed(()=>this.result().page);protected readonly problem=computed(()=>this.itemProblem()??this.result().error??(this.paginated()&&(this.pageSizes().some(size=>!Number.isSafeInteger(size)||size<1)||!this.pageSizes().length||new Set(this.pageSizes()).size!==this.pageSizes().length||!this.pageSizes().includes(this.state().pageSize))?this.uiRuntimeText_DataView("uiFoundation.dataView.checkThePageSizeOptionsAndTheCurrentValue"):null));
- private normalizedState:CollectionViewState|null=null;private normalizedPage=0;
- constructor(){super();installCollectionFocus();afterRenderEffect(()=>{const state=this.state(),page=this.page().page,problem=this.problem(),paginated=this.paginated();untracked(()=>{if(!problem&&paginated&&page!==state.page&&(this.normalizedState!==state||this.normalizedPage!==page)){this.normalizedState=state;this.normalizedPage=page;this.stateChange.emit({...state,page});}else if(page===state.page){this.normalizedState=null;}});});}
- protected change(patch:Partial<CollectionViewState>):void{if(this.disabled()||this.busy())return;this.stateChange.emit({...this.state(),...patch});}
- protected query(event:Event):void{this.change({query:(event.target as HTMLInputElement).value,page:1});}protected sort(event:Event):void{const sort=(event.target as HTMLSelectElement).value;if(sort==='none'||sort==='asc'||sort==='desc')this.change({sort,page:1});}protected pageSize(event:Event):void{const size=Number((event.target as HTMLSelectElement).value);if(this.pageSizes().includes(size))this.change({pageSize:size,page:1});}
+ private readonly result = computed(() => {
+  try {
+   const state = this.state(), items = this.items();
+   const page = this.mode() === 'server'
+    ? collectionServerPage(items,state,this.totalItems(),this.paginated())
+    : collectionPage(items,item=>this.itemLabel(item),{
+     ...state,query:this.searchable()?state.query:'',sort:this.sortable()?state.sort:'none',
+     ...(this.paginated()?{}:{page:1,pageSize:Math.max(1,items.length)}),
+    },this.effectiveLocale());
+   return {page,error:null};
+  } catch(error) {
+   return {page:{items:[] as readonly T[],total:null,pages:null,page:1},error:error instanceof InvalidCollectionPageSettings
+    ? this.uiRuntimeText_DataView('uiFoundation.dataView.invalidPageSettings')
+    : error instanceof Error ? error.message : this.uiRuntimeText_DataView('uiFoundation.dataView.checkTheListDisplaySettings')};
+  }
+ });
+ protected readonly page = computed(() => this.result().page);
+ protected readonly problem = computed(() => {
+  const sizes = this.pageSizes();
+  return this.itemProblem() ?? this.result().error ?? (this.paginated() &&
+   (!sizes.length || sizes.some(size=>!Number.isSafeInteger(size)||size<1) || new Set(sizes).size!==sizes.length || !sizes.includes(this.state().pageSize))
+   ? this.uiRuntimeText_DataView('uiFoundation.dataView.checkThePageSizeOptionsAndTheCurrentValue') : null);
+ });
+ private normalizedState: CollectionViewState | null = null;
+ private normalizedPage = 0;
+
+ constructor() {
+  super();
+  installCollectionFocus();
+  afterRenderEffect(() => {
+   const state=this.state(),page=this.page().page,problem=this.problem(),paginated=this.paginated(),client=this.mode()==='client';
+   untracked(() => {
+    if (client && !problem && paginated && page!==state.page && (this.normalizedState!==state || this.normalizedPage!==page)) {
+     this.normalizedState=state;
+     this.normalizedPage=page;
+     this.stateChange.emit({...state,page});
+    } else if (page===state.page || !client) {
+     this.normalizedState=null;
+    }
+   });
+  });
+ }
+ protected change(patch:Partial<CollectionViewState>):void {
+  if (!this.controlsBlocked()) this.stateChange.emit({...this.state(),...patch});
+ }
+ protected query(event:Event):void {this.change({query:(event.target as HTMLInputElement).value,page:1});}
+ protected sort(event:Event):void {
+  const sort=(event.target as HTMLSelectElement).value;
+  if (sort==='none'||sort==='asc'||sort==='desc') this.change({sort,page:1});
+ }
+ protected pageSize(event:Event):void {
+  const size=Number((event.target as HTMLSelectElement).value);
+  if (this.pageSizes().includes(size)) this.change({pageSize:size,page:1});
+ }
 }

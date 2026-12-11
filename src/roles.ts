@@ -34,6 +34,11 @@ export const CORE_ROLES: Readonly<Record<string, PrimitiveType>> = {
 /** Optional visual roles resolve against the same profile's existing semantic reference.
  * Keep them outside CORE_ROLES: old application YAML remains valid. */
 export const OPTIONAL_ROLE_FALLBACKS: Readonly<Record<string, string>> = {
+  'color.card-surface': 'color.surface',
+  'color.field-surface': 'color.surface',
+  'color.secondary-action-surface': 'color.surface',
+  'color.popup-surface': 'color.surface',
+  'color.indicator-surface': 'color.background',
   'text.page-title': 'text.heading',
   'text.section-title': 'text.heading',
   'text.subheading': 'text.body',
@@ -65,6 +70,15 @@ export const CONTRAST_PAIRS: readonly (readonly [string, string])[] = [
   ['color.on-danger', 'color.danger'], ['color.on-danger', 'color.danger-hover'],
   ['color.danger', 'color.surface'], ['color.danger', 'color.error-surface'],
   ['color.success', 'color.success-surface'], ['color.warning', 'color.warning-surface'],
+  ['color.text', 'color.card-surface'], ['color.muted', 'color.card-surface'],
+  ['color.link', 'color.card-surface'], ['color.danger', 'color.card-surface'],
+  ['color.text', 'color.field-surface'], ['color.muted', 'color.field-surface'],
+  ['color.text', 'color.secondary-action-surface'], ['color.link', 'color.secondary-action-surface'],
+  ['color.danger', 'color.secondary-action-surface'], ['color.tab-selected', 'color.secondary-action-surface'],
+  ['color.text', 'color.popup-surface'], ['color.muted', 'color.popup-surface'],
+  ['color.link', 'color.popup-surface'], ['color.danger', 'color.popup-surface'],
+  ['color.text', 'color.indicator-surface'], ['color.muted', 'color.indicator-surface'],
+  ['color.link', 'color.indicator-surface'],
 ];
 
 export const primitiveVariable = (name: string): string => `--ui-p-${name}`;
