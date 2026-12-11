@@ -75,6 +75,11 @@ Resolved YAML settings for screen design. Edit the source YAML to change configu
           "type": "color",
           "value": "#778496"
         },
+        "color.card-surface": {
+          "reference": "white",
+          "type": "color",
+          "value": "#ffffff"
+        },
         "color.danger": {
           "reference": "red",
           "type": "color",
@@ -95,10 +100,20 @@ Resolved YAML settings for screen design. Edit the source YAML to change configu
           "type": "color",
           "value": "#fff0ef"
         },
+        "color.field-surface": {
+          "reference": "white",
+          "type": "color",
+          "value": "#ffffff"
+        },
         "color.focus": {
           "reference": "green",
           "type": "color",
           "value": "#175c3a"
+        },
+        "color.indicator-surface": {
+          "reference": "canvas",
+          "type": "color",
+          "value": "#f5f7fa"
         },
         "color.link": {
           "reference": "green",
@@ -116,6 +131,16 @@ Resolved YAML settings for screen design. Edit the source YAML to change configu
           "value": "#ffffff"
         },
         "color.on-danger": {
+          "reference": "white",
+          "type": "color",
+          "value": "#ffffff"
+        },
+        "color.popup-surface": {
+          "reference": "white",
+          "type": "color",
+          "value": "#ffffff"
+        },
+        "color.secondary-action-surface": {
           "reference": "white",
           "type": "color",
           "value": "#ffffff"
@@ -483,6 +508,11 @@ Resolved YAML settings for screen design. Edit the source YAML to change configu
           "type": "color",
           "value": "#778496"
         },
+        "color.card-surface": {
+          "reference": "white",
+          "type": "color",
+          "value": "#ffffff"
+        },
         "color.danger": {
           "reference": "red",
           "type": "color",
@@ -503,10 +533,20 @@ Resolved YAML settings for screen design. Edit the source YAML to change configu
           "type": "color",
           "value": "#fff0ef"
         },
+        "color.field-surface": {
+          "reference": "white",
+          "type": "color",
+          "value": "#ffffff"
+        },
         "color.focus": {
           "reference": "blue",
           "type": "color",
           "value": "#1856a6"
+        },
+        "color.indicator-surface": {
+          "reference": "canvas",
+          "type": "color",
+          "value": "#f5f7fa"
         },
         "color.link": {
           "reference": "blue",
@@ -524,6 +564,16 @@ Resolved YAML settings for screen design. Edit the source YAML to change configu
           "value": "#ffffff"
         },
         "color.on-danger": {
+          "reference": "white",
+          "type": "color",
+          "value": "#ffffff"
+        },
+        "color.popup-surface": {
+          "reference": "white",
+          "type": "color",
+          "value": "#ffffff"
+        },
+        "color.secondary-action-surface": {
           "reference": "white",
           "type": "color",
           "value": "#ffffff"

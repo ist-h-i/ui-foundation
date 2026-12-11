@@ -9,14 +9,14 @@ import { debounce, of, Subject, timer } from 'rxjs';
 import { ActionControl } from './action-control';
 import { FormField, FieldControl } from './form-field';
 import { textControlStyles } from './text-control-style';
-import { FieldValueControl } from './value-control';
+import { FieldValueControl, PresentableFieldValueControl } from './value-control';
 
 export { TextInput, Textarea } from './text-controls';
 
 @Component({
  selector:'ui-password-input',standalone:true,imports:[FormField, FieldControl, ActionControl, UiStableMessagePipe],changeDetection:ChangeDetectionStrategy.OnPush,
  providers:[{provide:NG_VALUE_ACCESSOR,useExisting:forwardRef(()=>PasswordInput),multi:true}],
- template:`<ui-form-field [controlId]="controlId()" [label]="label()" [labelPosition]="labelPosition()" [hintPosition]="hintPosition()" [controlCharacters]="controlCharacters()" [required]="required()" [hint]="hint()" [error]="error()">
+ template:`<ui-form-field [controlId]="controlId()" [label]="label()" [labelPosition]="labelPosition()" [hintPosition]="hintPosition()" [controlCharacters]="controlCharacters()" [requirementDisplay]="requirementDisplay()" [required]="required()" [hint]="hint()" [error]="error()">
   <div class="ui-input-group"><input uiFieldControl [type]="revealed() ? 'text' : 'password'" [name]="name()" [value]="current()" [attr.autocomplete]="autocomplete()"
    [disabled]="blocked()" [readOnly]="readonly()" (input)="commit(text($event))" (blur)="touch()">
    <button uiAction [attr.aria-label]="revealed() ? ('uiFoundation.passwordInput.hidePassword' | uiStableMessage) : ('uiFoundation.passwordInput.showPassword' | uiStableMessage)" [attr.aria-pressed]="revealed()" [disabled]="blocked()" (click)="revealed.set(!revealed())">{{revealed()?('uiFoundation.passwordInput.hide' | uiStableMessage):('uiFoundation.passwordInput.show' | uiStableMessage)}}</button></div>
@@ -34,17 +34,17 @@ export interface SearchRequest{query:string;requestId:number}
 @Component({
  selector:'ui-search-input',standalone:true,imports:[FormField, FieldControl, ActionControl, UiStableMessagePipe],changeDetection:ChangeDetectionStrategy.OnPush,
  providers:[{provide:NG_VALUE_ACCESSOR,useExisting:forwardRef(()=>SearchInput),multi:true}],
- template:`<ui-form-field [controlId]="controlId()" [label]="label()" [labelPosition]="labelPosition()" [hintPosition]="hintPosition()" [controlCharacters]="controlCharacters()" [required]="required()" [hint]="hint()" [error]="error()">
-  <div class="ui-input-group"><input #editor uiFieldControl type="search" [name]="name()" [value]="current()" [placeholder]="placeholder()" [disabled]="blocked()" [readOnly]="readonly()"
+ template:`<ui-form-field [controlId]="controlId()" [label]="label()" [labelPosition]="labelPosition()" [hintPosition]="hintPosition()" [controlCharacters]="controlCharacters()" [requirementDisplay]="requirementDisplay()" [presentation]="presentation()" [required]="required()" [hint]="hint()" [error]="error()">
+  <div class="ui-input-group"><input #editor uiFieldControl type="search" [attr.aria-label]="standaloneLabel()" [attr.aria-labelledby]="standaloneLabelledBy()" [name]="name()" [value]="current()" [placeholder]="placeholder()" [disabled]="blocked()" [readOnly]="readonly()"
    [attr.list]="hasSuggestions() ? controlId() + '-suggestions' : null" (input)="changed($event)" (blur)="touch()" (keydown.enter)="enter($event)" (compositionstart)="compositionStarted()" (compositionend)="compositionEnded($event)">
-   <button uiAction [disabled]="blocked() || readonly() || !current()" [attr.aria-label]="'uiFoundation.searchInput.clearSearchText' | uiStableMessage" [attr.aria-controls]="controlId()" (click)="clear()">{{'uiFoundation.searchInput.clear' | uiStableMessage}}</button>
-   <button uiAction [busy]="loading()" [disabled]="blocked() || readonly()" (click)="runSearch()">{{'uiFoundation.searchInput.search' | uiStableMessage}}</button></div>
+   @if(showClearButton()){<button uiAction [disabled]="blocked() || readonly() || !current()" [attr.aria-label]="'uiFoundation.searchInput.clearSearchText' | uiStableMessage" [attr.aria-controls]="controlId()" (click)="clear()">{{'uiFoundation.searchInput.clear' | uiStableMessage}}</button>}
+   @if(showSearchButton()){<button uiAction [busy]="loading()" [disabled]="blocked() || readonly()" (click)="runSearch()">{{'uiFoundation.searchInput.search' | uiStableMessage}}</button>}</div>
   <datalist [id]="controlId()+'-suggestions'">@if(hasSuggestions()){@for(option of suggestions();track option){<option [value]="option"></option>}}</datalist>
   <p class="ui-input-count" role="status" aria-atomic="true">{{loading()?('uiFoundation.searchInput.loadingSuggestions' | uiStableMessage):''}}</p>
- </ui-form-field>`,styles:textControlStyles,
+ </ui-form-field>`,styles:[textControlStyles,`ui-form-field[data-presentation="standalone"] .ui-input-count:empty { margin: 0; }`],
 })
-export class SearchInput extends FieldValueControl<string>{
- protected readonly emptyValue='';readonly placeholder=input('');readonly debounceMs=input(300);readonly loading=input(false,{transform:booleanAttribute});
+export class SearchInput extends PresentableFieldValueControl<string>{
+ protected readonly emptyValue='';readonly placeholder=input('');readonly debounceMs=input(300);readonly showClearButton=input(true,{transform:booleanAttribute});readonly showSearchButton=input(true,{transform:booleanAttribute});readonly loading=input(false,{transform:booleanAttribute});
  readonly suggestions=input<readonly string[]>([]);readonly suggestionsQuery=input<string|null>(null);readonly suggestionsRequestId=input<number|null>(null);readonly searchRequest=output<SearchRequest>();
  private readonly queries=new Subject<{query:string;immediate:boolean;epoch:number}>();private epoch=0;private requestId=0;private readonly acceptedRequest=signal<SearchRequest|null>(null);private composing=false;private lastEmittedQuery:string|undefined;private readonly editor=viewChild<ElementRef<HTMLInputElement>>('editor');
  protected readonly hasSuggestions=computed(()=>this.suggestionsQuery()===this.current()&&(this.suggestionsRequestId()===null||this.acceptedRequest()?.query===this.current()&&this.suggestionsRequestId()===this.acceptedRequest()?.requestId));
@@ -61,7 +61,7 @@ export class SearchInput extends FieldValueControl<string>{
 @Component({
  selector:'ui-number-input',standalone:true,imports:[FormField,FieldControl,UiStableMessagePipe],changeDetection:ChangeDetectionStrategy.OnPush,
  providers:[{provide:NG_VALUE_ACCESSOR,useExisting:forwardRef(()=>NumberInput),multi:true},{provide:NG_VALIDATORS,useExisting:forwardRef(()=>NumberInput),multi:true}],
- template:`<ui-form-field [controlId]="controlId()" [label]="label()" [labelPosition]="labelPosition()" [hintPosition]="hintPosition()" [controlCharacters]="controlCharacters()" [required]="required()" [hint]="hint()" [error]="error()">
+ template:`<ui-form-field [controlId]="controlId()" [label]="label()" [labelPosition]="labelPosition()" [hintPosition]="hintPosition()" [controlCharacters]="controlCharacters()" [requirementDisplay]="requirementDisplay()" [required]="required()" [hint]="hint()" [error]="error()">
   <div class="ui-input-group"><input #editor uiFieldControl type="number" [name]="name()" [value]="current() ?? ''" [attr.min]="min()" [attr.max]="max()" [attr.step]="step()"
    [disabled]="blocked() || configurationError() !== null" [readOnly]="readonly()" (input)="changed($event)" (blur)="touch()">@if(unit()){<span>{{unit()}}</span>}</div>
   @if(current()!==null){<p class="ui-input-format">{{unit()?('uiFoundation.numberInput.formattedNumberWithUnit' | uiStableMessage:{value:formatted(),unit:unit()!}):('uiFoundation.numberInput.formattedNumber' | uiStableMessage:{value:formatted()})}}</p>}

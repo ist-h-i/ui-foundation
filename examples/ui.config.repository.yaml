@@ -502,10 +502,6 @@ checks:
         .ui-org-children>.ui-org-item:last-child::after{block-size:calc(50% +
         var(--ui-space-field) / 2)}"
       reason: 階層node間のSVG/CSS接続線を子領域の中心・全幅へ結ぶ相対座標。nodeの文字・余白は意味トークンに追随する。
-    - file: templates/angular/page-frame.css
-      rule: literal-token
-      source: "@media (max-width:40rem)"
-      reason: レスポンシブ配置の切替境界。CSSのmedia queryでは意味CSS変数を参照できないため、この境界を個別に固定する。
     - file: templates/angular/selection-input.ts
       rule: literal-token
       source: "@media (max-width:40rem)"
@@ -714,7 +710,7 @@ checks:
     - file: templates/angular/display.ts
       rule: unresolved
       source: "[style.--ui-avatar-graphemes]=\"letterCount()\""
-      line: 79
+      line: 122
       column: 12
       reason: "[R064] Avatar
         fallback文字サイズの除数は表示initialsのgrapheme数をArray.fromで数え、Math.max(2,count)で0\
@@ -723,7 +719,7 @@ checks:
     - file: templates/angular/display.ts
       rule: unresolved
       source: "[style.inline-size.%]=\"item.value/maximum()*100\""
-      line: 140
+      line: 187
       column: 491
       reason: "[R068]
         MeterGroupの区分幅は値/maximum*100のデータ割合。totals()が先にmeterGroupValuesを実行しmaxim\
@@ -732,8 +728,8 @@ checks:
     - file: templates/angular/file-explorer.ts
       rule: unresolved
       source: "[style.padding-inline-start]=\"indent(row)\""
-      line: 11
-      column: 937
+      line: 29
+      column: 992
       reason: "[R083]
         FileExplorer階層の字下げ。explorerRowsがdepthを0から生成し>64、重複ID/循環を拒否、problem時rows\
         は空。tree表示では意味space tokenの整数係数、他viewは意味tokenそのもの。
@@ -741,7 +737,7 @@ checks:
     - file: templates/angular/form-layout.ts
       rule: unresolved
       source: "[style.--ui-form-columns]=\"checkedColumns()\""
-      line: 6
+      line: 7
       column: 65
       reason: "[R085] FormLayout列数は構造count。checkedColumns
         producer内でpositiveIntegerを呼びsafe integer>0を検査してから同値を返す。
@@ -875,7 +871,7 @@ checks:
     - file: templates/angular/selection-input.ts
       rule: unresolved
       source: "[style.--ui-option-columns]=\"checkedColumns()\""
-      line: 85
+      line: 99
       column: 231
       reason: "[R159] CheckboxGroup列数はoptionの構造count。checkedColumns computedがsafe
         integer>=1を検査してから返す。 用途のみの例外であり、実寸法・描画・操作全体の合格を示さない。"
@@ -950,8 +946,8 @@ checks:
     - file: templates/angular/choice-controls.ts
       rule: unresolved
       source: '[style.background-color]="choice.value"'
-      line: 166
-      column: 1760
+      line: 173
+      column: 1833
       reason: "[D012] paletteの値そのものを利用者が選ぶ色として見せるswatchでありUI
         theme色ではない。templateはconfigurationErrorがない場合だけpaletteを描画し、各値をparseColorで\
         検証、alpha禁止・ラベル・重複も拒否するため、データ色として狭い理由付き例外の候補。
@@ -1011,7 +1007,7 @@ checks:
     - file: templates/angular/display.ts
       rule: unresolved
       source: .ui-avatar-fallback{font-size:calc(var(--ui-text-avatar)*var(--ui-avatar-scale)*0.76/var(--ui-avatar-graphemes))}
-      line: 81
+      line: 124
       column: 670
       reason: "[D056] fallback
         initialsのgrapheme数に応じfont-sizeを調整するデータ係数。letterCountはIntl.Segmenterで数えM\
@@ -1020,7 +1016,7 @@ checks:
     - file: templates/angular/display.ts
       rule: unresolved
       source: '[style.--ui-description-columns]="checkedColumns()"'
-      line: 104
+      line: 147
       column: 80
       reason: "[D057]
         Descriptionsの情報配置列数。checkedColumnsはdisplayInteger(columns,1,12)で実検証し、re\
@@ -1030,7 +1026,7 @@ checks:
     - file: templates/angular/display.ts
       rule: unresolved
       source: dl{grid-template-columns:repeat(var(--ui-description-columns),minmax(0,1fr))}
-      line: 105
+      line: 148
       column: 62
       reason: "[D058]
         Descriptionsの情報配置列数。checkedColumnsはdisplayInteger(columns,1,12)で実検証し、re\
@@ -1152,7 +1148,7 @@ checks:
     - file: templates/angular/selection-input.ts
       rule: unresolved
       source: .ui-options{grid-template-columns:repeat(var(--ui-option-columns,1),minmax(0,1fr))}
-      line: 26
+      line: 27
       column: 28
       reason: "[D131]
         --ui-option-columnsは色/寸法のtheme値ではなく、checkbox選択肢を何列に組むかという正整数の構造data。実bi\
@@ -1276,7 +1272,7 @@ checks:
     - file: "templates/angular/selection-input.ts"
       rule: "unresolved"
       source: "popup.style.inlineSize=anchor.getBoundingClientRect().width+'px';positionOverlay(popup,anchor,placement);});"
-      line: 143
+      line: 160
       column: 50
       reason: "[D132] Comboboxのpopup inline-sizeを同じeditor anchorのgetBoundingClientRect().widthへ一致させる構造寸法。open/blocked/availabilityの判定後、observeOverlayのresize/scroll更新内で実測し、配置helperへ渡す。通常のcontrol寸法はsemantic CSSに残し、popupが対象と同じ幅になる関係だけを例外にする。 用途限定の例外であり、任意入力・全CSS cascade・viewport・OS・補助技術の位置／操作の正しさを保証しない。実行時の数値は静的Unknownのまま。"
     - file: "templates/angular/tour.ts"
@@ -1362,3 +1358,7 @@ checks:
     - {"file": "tests/fixture-app/tree-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/organization-chart'", "line": 9, "column": 60, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
     - {"file": "tests/fixture-app/tree-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/tree-node-template'", "line": 10, "column": 32, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
     - {"file": "tests/fixture-app/tree-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/tree-model'", "line": 11, "column": 66, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
+    - {"file":"templates/angular/notifications.ts","rule":"literal-token","source":":host([data-two-edges=\"true\"]) .ui-notification-rail{max-block-size: calc((100dvh - 2 * var(--ui-space-section) - var(--ui-frame-header-height,0px) - var(--ui-frame-footer-height,0px) - var(--ui-space-control-gap)) / 2)}","line":144,"column":9,"reason":"上端と下端の通知レールが同時に表示される場合は、sticky領域と通知間隔を除いた実viewportの高さを両端で分ける。操作ボタンが重ならないようにする構造上限であり、通知自体の余白や寸法には既存トークンを使う。"}
+    - {"file":"tests/fixture-app/composition-catalog.ts","rule":"literal-token","source":"@container (min-width: 56rem)","line":121,"column":5,"reason":"検証用カタログで、一覧と詳細を横並びにできるコンテナ幅を切り替える境界。対象をこのfixtureのcontainer queryに限定し、表示部品の余白や寸法は既存トークンに接続する。"}
+    - {"file":"templates/angular/notifications.ts","rule":"literal-token","source":".ui-notification-rail:has(> .ui-notification-stack[data-position$=\"start\"]) .ui-notification-stack[data-position$=\"center\"]{margin-inline-start: max(0px, calc((100% - 3 * var(--ui-size-dialog)) / 2 - var(--ui-space-control-gap)))}","line":157,"column":9,"reason":"開始側のスタックがある通知レールで、中央スタックを中央へ置く相対配置。レール実幅から通知の設計幅と間隔を差し引き、折返し時に負の余白が生じないようにする。通知の寸法と間隔は既存トークンへ接続する。"}
+    - {"file":"templates/angular/notifications.ts","rule":"literal-token","source":".ui-notification-rail:has(> .ui-notification-stack[data-position$=\"end\"]):not(:has(> .ui-notification-stack[data-position$=\"start\"])) .ui-notification-stack[data-position$=\"center\"]{margin-inline-start: max(0px, calc((100% - var(--ui-size-dialog)) / 2))}","line":160,"column":9,"reason":"終了側のスタックだけが中央スタックの隣に出る場合、中央スタックをレール幅の中心から始める相対配置。レール実幅から通知の設計幅を差し引き、折返し時に負の余白が生じないようにする。通知の寸法は既存トークンへ接続する。"}

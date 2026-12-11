@@ -12,8 +12,24 @@ export function collectionProblem<T>(items: readonly T[], key: (item: T) => Coll
  catch{return text("uiFoundation.collection.couldNotReadTheListKeyAndDescription");}return null;
 }
 export class InvalidCollectionPageSettings extends Error {}
-export function collectionPage<T>(items: readonly T[], label: (item: T) => string, state: CollectionViewState, locale='ja-JP'):{items:readonly T[];total:number;pages:number;page:number}{
+function assertCollectionViewState(state: CollectionViewState): void {
  if(typeof state.query!=='string'||!['none','asc','desc'].includes(state.sort)||!['list','grid'].includes(state.layout)||!Number.isSafeInteger(state.page)||state.page<1||!Number.isSafeInteger(state.pageSize)||state.pageSize<1)throw new InvalidCollectionPageSettings(japaneseText('uiFoundation.dataView.invalidPageSettings'));
+}
+export function collectionServerPage<T>(items: readonly T[], state: CollectionViewState, total: number | null, paginated: boolean): {
+ items: readonly T[]; total: number | null; pages: number | null; page: number;
+} {
+ assertCollectionViewState(state);
+ if (total !== null && (!Number.isSafeInteger(total) || total < items.length)) {
+  throw new InvalidCollectionPageSettings(japaneseText('uiFoundation.dataView.invalidPageSettings'));
+ }
+ return {
+  items, total,
+  pages: total === null ? null : Math.ceil(total / state.pageSize),
+  page: paginated ? state.page : 1,
+ };
+}
+export function collectionPage<T>(items: readonly T[], label: (item: T) => string, state: CollectionViewState, locale='ja-JP'):{items:readonly T[];total:number;pages:number;page:number}{
+ assertCollectionViewState(state);
  const query=state.query.toLocaleLowerCase(locale),collator=new Intl.Collator(locale,{numeric:true,sensitivity:'base'});
  const filtered=items.map((item,index)=>({item,index,label:label(item)})).filter(row=>row.label.toLocaleLowerCase(locale).includes(query));
  if(state.sort!=='none')filtered.sort((a,b)=>(state.sort==='asc'?1:-1)*collator.compare(a.label,b.label)||a.index-b.index);

@@ -10,6 +10,8 @@ import {test} from 'node:test';
 import {stringify} from 'yaml';
 import {parseConfig,resolveConfig} from '../../src/config.ts';
 import {createSourcePolicy} from '../../src/check/policy.ts';
+import {checkSources} from '../../src/check/scanner.ts';
+import type {CheckException} from '../../src/check/types.ts';
 const root=fileURLToPath(new URL('../../',import.meta.url));
 const directory=resolve(root,'tests/fixtures/static-checks/warning-followup');
 type Diagnostic={file:string;rule:string;line:number;column:number;source:string;severity:string;exception?:string};
@@ -23,8 +25,9 @@ type GeometryReview = {
   dependencies: Record<string, {prior_sha256: string; current_sha256: string; judgment: string}>;
 };
 const messageReview: GeometryReview = JSON.parse(messageReviewBytes.toString('utf8'));
+const palettePaddingReviewBytes = await readFile(resolve(directory, 'command-palette-padding-reaudit.json'));
 const palettePaddingReview: GeometryReview & {positions: Record<string, Pick<Diagnostic, 'line' | 'column'>>} =
-  JSON.parse(await readFile(resolve(directory, 'command-palette-padding-reaudit.json'), 'utf8'));
+  JSON.parse(palettePaddingReviewBytes.toString('utf8'));
 const actionAppearanceReviewBytes = await readFile(resolve(directory, 'action-appearance-reaudit.json'));
 const actionAppearanceReview: GeometryReview & {
   positions: Record<string, Pick<Diagnostic, 'line' | 'column'>>;
@@ -43,9 +46,16 @@ const anchorReview: Pick<GeometryReview, 'dependencies'> & {
   prior_geometry_audit_sha256: string;
   geometry_positions: Record<string, Pick<Diagnostic, 'line' | 'column'>>;
 } = JSON.parse(await readFile(resolve(directory, 'anchor-navigation-reaudit.json'), 'utf8'));
+const {geometry: compositionReview, layout_literals: layoutReview}: {
+  geometry: GeometryReview & {positions: Record<string, Pick<Diagnostic, 'line' | 'column'>>};
+  layout_literals: {
+    sites: Record<string, {diagnostic: Diagnostic & {exception: string}; judgment: string}>;
+    retired: Pick<CheckException, 'file' | 'rule' | 'source'>;
+  };
+} = JSON.parse(await readFile(resolve(directory, 'component-composition-reaudit.json'), 'utf8'));
 const originalApprovals: Approval[] = audit.eligible;
 const approvedIds = new Set(originalApprovals.map(item => item.id));
-const positions = {...actionAppearanceReview.positions, ...anchorReview.geometry_positions, ...palettePaddingReview.positions};
+const positions = {...actionAppearanceReview.positions, ...anchorReview.geometry_positions, ...palettePaddingReview.positions, ...compositionReview.positions};
 for (const id of Object.keys(positions)) assert.ok(approvedIds.has(id), id);
 const approvals = originalApprovals.map(item => {
   const position = positions[item.id];
@@ -76,6 +86,11 @@ assert.equal(typographyReview.dependencies[dialogFile].current_sha256, mergedDia
 assert.equal(dependencies.get(dialogFile), mergedDialog.prior_sha256);
 assert.ok(mergedDialog.judgment.trim());
 dependencies.set(dialogFile, mergedDialog.current_sha256);
+for (const [file, review] of Object.entries(compositionReview.dependencies)) {
+  assert.equal(dependencies.get(file), review.prior_sha256, `${file}: composition review must start at the last reviewed proof`);
+  assert.ok(review.judgment.trim(), `${file}: missing geometry purpose review`);
+  dependencies.set(file, review.current_sha256);
+}
 async function validateDependencies(directory:string){for(const[file,hash]of dependencies)assert.equal(digest(await readFile(resolve(directory,file))),hash,`${file}: audited producer/helper changed`);}
 const matches=(d:Diagnostic,e:Exception)=>d.file===e.file&&d.rule===e.rule&&d.line===e.line&&d.column===e.column&&d.source.includes(e.source);
 
@@ -90,6 +105,7 @@ test('only the fourteen audited geometry purposes are configured, retaining Unkn
  assert.deepEqual(Object.keys(formAppearanceReview.dependencies),['templates/angular/selection-input.ts']);
  assert.equal(digest(messageReviewBytes),anchorReview.prior_geometry_audit_sha256,'historical message geometry audit changed');
  assert.equal(digest(messageReviewBytes),palettePaddingReview.prior_audit_sha256,'prior palette geometry audit changed');
+ assert.equal(digest(palettePaddingReviewBytes),compositionReview.prior_audit_sha256,'prior palette padding review changed');
  assert.deepEqual(Object.keys(palettePaddingReview.dependencies),['templates/angular/command-palette.ts']);
  assert.deepEqual(Object.keys(palettePaddingReview.positions).sort(),['D014','D015','D016']);
  assert.deepEqual(Object.keys(anchorReview.dependencies),['templates/angular/anchor-navigation.ts']);
@@ -107,6 +123,60 @@ test('only the fourteen audited geometry purposes are configured, retaining Unkn
  for(const item of audit.rejected)assert.ok(!config.checks!.exceptions.some(e=>e.reason.startsWith(`[${item.id}] `)));
  assert.ok(!config.checks!.exceptions.some(e=>e.file==='templates/angular/anchor-navigation.ts'&&e.rule==='unresolved'&&e.source==="nav{max-block-size:calc(100dvh - var(--ui-anchor-offset))}"),'appearance alias remains unapproved');
  await validateDependencies(root);
+});
+
+test('the checker scopes notification rail and catalog layout literals and retires the PageFrame breakpoint', async t => {
+  const input = parseConfig(example);
+  assert.deepEqual(Object.keys(layoutReview.sites).sort(), ['catalog_split', 'rail_center_after_start', 'rail_center_before_end', 'rail_double_edge']);
+  const sites = Object.values(layoutReview.sites).map(({diagnostic, judgment}) => {
+    assert.ok(judgment.trim(), diagnostic.source);
+    assert.equal(diagnostic.rule, 'literal-token');
+    assert.equal(diagnostic.severity, 'error');
+    const scoped = input.checks!.exceptions.find(item => item.reason === diagnostic.exception);
+    assert.deepEqual(scoped, {
+      file: diagnostic.file, rule: diagnostic.rule, source: diagnostic.source,
+      line: diagnostic.line, column: diagnostic.column, reason: diagnostic.exception,
+    });
+    return diagnostic;
+  });
+  const sameRetiredSite = (item: Pick<CheckException, 'file' | 'rule' | 'source'>) =>
+    item.file === layoutReview.retired.file && item.rule === layoutReview.retired.rule &&
+    item.source.replace(/\s/g, '') === layoutReview.retired.source.replace(/\s/g, '');
+  assert.ok(!input.checks!.exceptions.some(sameRetiredSite));
+  const files = [...new Set([layoutReview.retired.file, ...sites.map(site => site.file)])];
+  const fixture = await mkdtemp(resolve(tmpdir(), 'ui-composition-geometries-'));
+  t.after(() => rm(fixture, {recursive:true, force:true}));
+  for (const file of files) {
+    const target = resolve(fixture, file);
+    await mkdir(dirname(target), {recursive:true});
+    await cp(resolve(root, file), target);
+  }
+  const exceptions = input.checks!.exceptions.filter(item => files.includes(item.file));
+  const scan = (exceptions: CheckException[]) => {
+    input.checks = {source_roots: files, approved_components: [], exceptions};
+    const config = resolveConfig(input);
+    return checkSources({root: fixture, config, policy: createSourcePolicy(config)});
+  };
+  const current = await scan(exceptions);
+  assert.ok(!current.diagnostics.some(sameRetiredSite));
+  assert.ok(!current.exceptions.some(sameRetiredSite));
+  for (const site of sites) {
+    const matches = current.exceptions.filter(item => item.exception === site.exception);
+    assert.equal(matches.length, 1, site.source);
+    assert.partialDeepStrictEqual(matches[0], site);
+  }
+
+  const reasons = new Set(sites.map(site => site.exception));
+  const stale = await scan(exceptions.map(item => reasons.has(item.reason) ? {...item, column: item.column! + 1} : item));
+  for (const {exception, ...site} of sites) {
+    assert.ok(!stale.exceptions.some(item => item.exception === exception));
+    const atOriginal = stale.diagnostics.filter(item =>
+      item.file === site.file && item.rule === site.rule && item.line === site.line && item.column === site.column);
+    assert.equal(atOriginal.length, 1, site.source);
+    assert.partialDeepStrictEqual(atOriginal[0], site);
+    assert.ok(stale.diagnostics.some(item =>
+      item.rule === 'exception-error' && item.file === site.file && item.source === site.source));
+  }
 });
 
 test('geometry dependency validator rejects drift in all eleven actual owner/helper files',async t=>{

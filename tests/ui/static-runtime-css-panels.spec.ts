@@ -35,7 +35,7 @@ async function frameMetric(frame:Locator){return frame.evaluate(element=>{
  const root=element as HTMLElement,aside=root.querySelector<HTMLElement>('aside')!,body=root.querySelector<HTMLElement>('.ui-page-frame__body')!,scroll=root.closest<HTMLElement>('.scroll-root')!,header=root.querySelector<HTMLElement>('header')!,footer=root.querySelector<HTMLElement>('footer')!,layout=root.querySelector<HTMLElement>('.ui-page-frame__layout')!;
  const token=(name:string)=>{const probe=document.createElement('span');probe.style.cssText='position:absolute;visibility:hidden;display:block;width:var('+name+')';root.append(probe);const value=probe.getBoundingClientRect().width;probe.remove();return value;};
  const gap=token('--ui-space-page'),spaceSection=token('--ui-space-section'),sidebarWidth=token('--ui-size-sidebar'),availableWidth=layout.clientWidth;
- const small=matchMedia('(max-width:40rem)').matches,fixedSidebar=root.dataset['fixedSidebar']==='true',sticky=fixedSidebar&&!small;
+ const small=availableWidth<=640,fixedSidebar=root.dataset['fixedSidebar']==='true',sticky=fixedSidebar&&!small;
  // A native grid gives the automatic/stretched aside the same finite content
  // context. Its literal tracks come from available width and semantic lengths,
  // rather than copying the production grid-template-columns declaration.
@@ -86,9 +86,13 @@ for(const context of contexts){
  });
 }
 
-for(const context of [contexts[0],contexts[1]])test(`frame-css-native-breakpoint ${context.name}: observed 40rem V-1 V V+1 and finite root threshold`,async({page})=>{
- await ready(page,context);let low=1,high=2000;while(low+1<high){const mid=Math.floor((low+high)/2);await page.setViewportSize({width:mid,height:1000});if(await page.evaluate(()=>matchMedia('(max-width:40rem)').matches))low=mid;else high=mid;}const id=await measuredFrame(page),frame=host(page,id).locator('ui-page-frame'),records=[];
- for(const width of [low-1,low,low+1]){await page.setViewportSize({width,height:1000});await settle(page);const metric=await defaultFrame(frame);expect(metric.small).toBe(width<=low);records.push({width,metric});}
+for(const context of [contexts[0],contexts[1]])test(`frame-css-native-breakpoint ${context.name}: measured container widths 639, 640, 641 and finite root threshold`,async({page})=>{
+ await ready(page,context);await page.setViewportSize({width:1280,height:1000});const id=await measuredFrame(page),frame=host(page,id).locator('ui-page-frame'),records=[];
+ for(const width of [639,640,641]){
+  await frame.evaluate((element,value)=>(element as HTMLElement).style.inlineSize=value+'px',width);
+  await expect(frame).toHaveAttribute('data-narrow',String(width<=640));
+  const metric=await defaultFrame(frame);expect(metric.availableWidth).toBe(width);expect(metric.small).toBe(width<=640);records.push({width,metric});
+ }
  const threshold=await frame.evaluate(el=>{const h=el.querySelector('header')!.getBoundingClientRect().height,f=el.querySelector('footer')!.getBoundingClientRect().height,min=el.querySelector('.ui-page-frame__measure')!.getBoundingClientRect().height,scroll=el.closest('.scroll-root')!;return h+f+min+scroll.getBoundingClientRect().height-scroll.clientHeight;});
  for(const height of [Math.floor(threshold)-1,Math.ceil(threshold)+1]){await update(page,id,{height});const metric=await defaultFrame(frame);expect(await frame.getAttribute('data-fixed-sidebar')).toBe(height>threshold?'true':'false');records.push({height,threshold,metric});}await record('frame-observed-breakpoint-native-static-and-height-threshold',records);await destroy(page,id);
 });

@@ -1,3 +1,4 @@
+import {NgTemplateOutlet} from '@angular/common';
 import {UiStableMessagePipe} from './locale';
 import { AfterContentChecked, afterRenderEffect, booleanAttribute, ChangeDetectionStrategy, Component, computed, contentChildren, DestroyRef, ElementRef, forwardRef, inject, input, output, signal, untracked, viewChildren } from '@angular/core';
 import { ActionControl } from './action-control';
@@ -9,29 +10,36 @@ export class TabPanel {
     readonly panelId = input.required<string>();
     readonly label = input.required<string>();
     readonly disabled = input(false, { transform: booleanAttribute });
+    readonly status = input<string | null>(null);
     readonly closable = input(false, { transform: booleanAttribute });
     readonly tabId = computed(() => this.panelId() + '-tab');
+    readonly statusId = computed(() => this.tabId() + '-status');
     private readonly tabs = inject<Tabs>(forwardRef(() => Tabs));
     protected readonly isSelected = computed(() => this.tabs.activePanelId() === this.panelId());
     belongsTo(tabs: Tabs): boolean { return this.tabs === tabs; }
 }
 /** Manual activation. The application owns panel removal, order and any unsaved decision. */
-@Component({ selector: 'ui-tabs', standalone: true, imports: [ActionControl,UiStableMessagePipe], changeDetection: ChangeDetectionStrategy.OnPush,
+@Component({ selector: 'ui-tabs', standalone: true, imports: [ActionControl,NgTemplateOutlet,UiStableMessagePipe], changeDetection: ChangeDetectionStrategy.OnPush,
     template: `<div [attr.role]="panels().length?'tablist':null" [attr.aria-label]="panels().length?label():null" [attr.aria-orientation]="panels().length?orientation():null" [attr.data-scroll]="scrollable()" [attr.tabindex]="panels().length&&!enabled().length?0:null" (focusout)="onFocusOut($event)">
-  @for(panel of panels();track panel.panelId()){<button #tabButton type="button" role="tab" [id]="panel.tabId()" [disabled]="panel.disabled()" [attr.aria-controls]="panel.panelId()" [attr.aria-selected]="activePanelId()===panel.panelId()" [attr.tabindex]="!panel.disabled()&&focusPanelId()===panel.panelId()?0:-1" [attr.aria-keyshortcuts]="panel.closable()?'Delete':null" (focus)="onTabFocus(panel.panelId())" (keydown)="onKeydown($event,panel)" (click)="selectPanel(panel.panelId())">{{panel.label()}}</button>}
+  @for(panel of panels();track panel.panelId()){<button #tabButton type="button" role="tab" [id]="panel.tabId()" [disabled]="panel.disabled()" [attr.aria-controls]="panel.panelId()" [attr.aria-selected]="activePanelId()===panel.panelId()" [attr.tabindex]="!panel.disabled()&&focusPanelId()===panel.panelId()?0:-1" [attr.aria-keyshortcuts]="panel.closable()?'Delete':null" [attr.aria-describedby]="panel.status()?.trim()?panel.statusId():null" (focus)="onTabFocus(panel.panelId())" (keydown)="onKeydown($event,panel)" (click)="selectPanel(panel.panelId())">{{panel.label()}} @if(panel.status()?.trim()){<span class="ui-tab-status" [id]="panel.statusId()" aria-hidden="true">{{panel.status()}}</span>}</button>}
  </div>
+ @if(actionsPosition() === 'before-panel'){<ng-container [ngTemplateOutlet]="tabActions" />}
  <ng-content />
+ @if(actionsPosition() === 'after-panel'){<ng-container [ngTemplateOutlet]="tabActions" />}
+ <ng-template #tabActions>
  @if(activePanel()&&(reorderable()||activePanel()?.closable())){<div class="ui-tab-actions" role="group" [attr.aria-label]="'uiFoundation.tabs.selectedTabActionsLabel' | uiStableMessage:{label:activePanel()?.label()??''}">
   @if(reorderable()){<button uiAction [disabled]="activeIndex()<=0" (click)="reorder(activePanelId(),-1)">{{'uiFoundation.tabs.moveSelectedTabEarlier' | uiStableMessage}}</button><button uiAction [disabled]="activeIndex()<0||activeIndex()>=panels().length-1" (click)="reorder(activePanelId(),1)">{{'uiFoundation.tabs.moveSelectedTabLater' | uiStableMessage}}</button>}
   @if(activePanel()?.closable()){<button uiAction (click)="requestClose(activePanelId())">{{'uiFoundation.tabs.closeSelectedTab' | uiStableMessage}}</button>}
- </div>}`,
-    styles: `:host{display:block;min-inline-size:0;color:var(--ui-color-text);font-family:var(--ui-font-body);font-size:var(--ui-text-body);font-weight:var(--ui-weight-body);line-height:var(--ui-leading-body);}:host([hidden]){display:none;}[role='tablist']{display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);border-block-end:var(--ui-border-control) solid var(--ui-color-border);min-inline-size:0;max-inline-size:100%;}[role='tablist'][aria-orientation='vertical']{flex-direction:column;align-items:stretch;}[role='tablist'][data-scroll='true']{flex-wrap:nowrap;overflow:auto;overscroll-behavior:contain;max-block-size:calc(100dvh - 2 * var(--ui-space-section));}[role='tablist'][data-scroll='true'] [role='tab']{flex:0 0 auto;}[role='tablist'][data-scroll='true'][aria-orientation='horizontal'] [role='tab']{max-inline-size:none;white-space:nowrap;}[role='tab']{box-sizing:border-box;min-block-size:var(--ui-size-control);min-inline-size:var(--ui-size-control);max-inline-size:100%;padding:var(--ui-space-control-y) var(--ui-space-control-x);border:var(--ui-border-control) solid transparent;border-block-end:var(--ui-border-focus) solid transparent;background:var(--ui-color-surface);color:var(--ui-color-text);font:inherit;font-weight:var(--ui-weight-control);line-height:var(--ui-leading-control);cursor:pointer;overflow-wrap:anywhere;}[role='tab'][aria-selected='true']{border-block-end-color:var(--ui-color-tab-selected);color:var(--ui-color-tab-selected);font-weight:var(--ui-weight-heading);}[role='tab']:focus-visible{outline:var(--ui-border-focus) solid var(--ui-color-focus);outline-offset:var(--ui-border-focus-offset);}[role='tab']:disabled{color:var(--ui-color-muted);cursor:not-allowed;}.ui-tab-actions{display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);margin-block:var(--ui-space-control-gap);}` })
+ </div>}
+ </ng-template>`,
+    styles: `:host{display:block;min-inline-size:0;color:var(--ui-color-text);font-family:var(--ui-font-body);font-size:var(--ui-text-body);font-weight:var(--ui-weight-body);line-height:var(--ui-leading-body);}:host([hidden]){display:none;}[role='tablist']{display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);border-block-end:var(--ui-border-control) solid var(--ui-color-border);min-inline-size:0;max-inline-size:100%;}[role='tablist'][aria-orientation='vertical']{flex-direction:column;align-items:stretch;}[role='tablist'][data-scroll='true']{flex-wrap:nowrap;overflow:auto;overscroll-behavior:contain;max-block-size:calc(100dvh - 2 * var(--ui-space-section));}[role='tablist'][data-scroll='true'] [role='tab']{flex:0 0 auto;}[role='tablist'][data-scroll='true'][aria-orientation='horizontal'] [role='tab']{max-inline-size:none;white-space:nowrap;}[role='tab']{box-sizing:border-box;min-block-size:var(--ui-size-control);min-inline-size:var(--ui-size-control);max-inline-size:100%;padding:var(--ui-space-control-y) var(--ui-space-control-x);border:var(--ui-border-control) solid transparent;border-block-end:var(--ui-border-focus) solid transparent;background:var(--ui-color-surface);color:var(--ui-color-text);font:inherit;font-weight:var(--ui-weight-control);line-height:var(--ui-leading-control);cursor:pointer;overflow-wrap:anywhere;}[role='tab'][aria-selected='true']{border-block-end-color:var(--ui-color-tab-selected);color:var(--ui-color-tab-selected);font-weight:var(--ui-weight-heading);}[role='tab']:focus-visible{outline:var(--ui-border-focus) solid var(--ui-color-focus);outline-offset:var(--ui-border-focus-offset);}[role='tab']:disabled{color:var(--ui-color-muted);cursor:not-allowed;}.ui-tab-status{margin-inline-start:var(--ui-space-control-gap);font-size:var(--ui-text-small);color:var(--ui-color-muted);background:var(--ui-color-indicator-surface,var(--ui-color-background));border-radius:var(--ui-radius-control);padding-inline:var(--ui-space-control-gap);}.ui-tab-actions{display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);margin-block:var(--ui-space-control-gap);}` })
 export class Tabs implements AfterContentChecked {
     readonly label = input.required<string>();
     readonly selected = input('');
     readonly selectedChange = output<string>();
     readonly orientation = input<'horizontal' | 'vertical'>('horizontal');
     readonly scrollable = input(false, { transform: booleanAttribute });
+    readonly actionsPosition = input<'before-panel' | 'after-panel'>('after-panel');
     readonly reorderable = input(false, { transform: booleanAttribute });
     readonly allowEmpty = input(false, { transform: booleanAttribute });
     readonly focusFallback = input<HTMLElement | null>(null);

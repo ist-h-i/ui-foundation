@@ -5,8 +5,9 @@ import { afterRenderEffect, booleanAttribute, ChangeDetectionStrategy, Component
 import { NgTemplateOutlet } from '@angular/common';
 import { NG_VALIDATORS, NG_VALUE_ACCESSOR, type AbstractControl, type ValidationErrors, type Validator } from '@angular/forms';
 import { ActionControl } from './action-control';
-import { FormField, FieldControl } from './form-field';
-import { ValueControl, FieldValueControl } from './value-control';
+import { FormField, FieldControl, type FieldPresentation } from './form-field';
+import { showsFieldRequirement, type FieldHintPosition, type FieldRequirementDisplay } from './field-appearance';
+import { ValueControl, ValueControlState, FieldValueControl, PresentableFieldValueControl } from './value-control';
 import { availableOverlayAnchor, observeOverlay, OverlayRegistry, positionOverlay, type OverlayPlacement } from './overlay';
 export interface SelectOption { value:string;label:string;disabled?:boolean;group?:string }
 export interface ComboboxOptionContext {$implicit:SelectOption;active:boolean;selected:boolean}
@@ -45,7 +46,7 @@ const selectionStyles=`
  .ui-combobox-row > button { flex:0 0 auto; }
  .ui-combobox-help { margin-block:var(--ui-space-control-gap) 0;font-size:var(--ui-text-small);color:var(--ui-color-muted); }
  .ui-combobox-help:empty { margin:0; }
- .ui-combobox__popup { position:fixed; inset:auto; margin:0; padding:var(--ui-space-control-gap); box-sizing:border-box; max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap)); max-block-size:min(var(--ui-size-input-max-height),calc(100dvh - 2 * var(--ui-space-control-gap))); overflow:auto; background:var(--ui-color-surface); color:var(--ui-color-text); border:var(--ui-border-control) solid var(--ui-color-border); border-radius:var(--ui-radius-control); font:inherit; }
+ .ui-combobox__popup { position:fixed; inset:auto; margin:0; padding:var(--ui-space-control-gap); box-sizing:border-box; max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap)); max-block-size:min(var(--ui-size-input-max-height),calc(100dvh - 2 * var(--ui-space-control-gap))); overflow:auto; background:var(--ui-color-popup-surface); color:var(--ui-color-text); border:var(--ui-border-control) solid var(--ui-color-border); border-radius:var(--ui-radius-control); font:inherit; }
  .ui-combobox__option { padding:var(--ui-space-control-y) var(--ui-space-control-x); min-block-size:var(--ui-size-control); box-sizing:border-box; cursor:pointer; }
  .ui-combobox__option[aria-selected="true"], .ui-combobox__option--active { background:var(--ui-color-background); outline:var(--ui-border-control) solid var(--ui-color-focus); outline-offset:calc(-1 * var(--ui-border-control)); }
  .ui-combobox__option[aria-disabled="true"] { color:var(--ui-color-muted); cursor:default; }
@@ -53,23 +54,36 @@ const selectionStyles=`
 `;
 @Component({selector:'ui-checkbox',standalone:true,imports:[FormField,FieldControl],changeDetection:ChangeDetectionStrategy.OnPush,
  providers:[{provide:NG_VALUE_ACCESSOR,useExisting:forwardRef(()=>Checkbox),multi:true}],
- template:`<ui-form-field [controlId]="controlId()" [label]="label()" [labelPosition]="labelPosition()" [hintPosition]="hintPosition()" [controlCharacters]="controlCharacters()" [required]="required()" [hint]="hint()" [error]="error()"><input uiFieldControl type="checkbox" [name]="name()" [checked]="current()" [indeterminate]="indeterminate()" [disabled]="blocked() || readonly()" (change)="commit(checked($event))" (blur)="touch()"></ui-form-field>`,styles:selectionStyles})
+ template:`<ui-form-field [controlId]="controlId()" [label]="label()" [labelPosition]="labelPosition()" [hintPosition]="hintPosition()" [controlCharacters]="controlCharacters()" [requirementDisplay]="requirementDisplay()" [required]="required()" [hint]="hint()" [error]="error()"><input uiFieldControl type="checkbox" [name]="name()" [checked]="current()" [indeterminate]="indeterminate()" [disabled]="blocked() || readonly()" (change)="commit(checked($event))" (blur)="touch()"></ui-form-field>`,styles:selectionStyles})
 export class Checkbox extends FieldValueControl<boolean>{protected readonly emptyValue=false;readonly indeterminate=input(false,{transform:booleanAttribute});protected coerce(value:unknown):boolean{return value===true;}}
 @Component({selector:'ui-switch',standalone:true,imports:[FormField,FieldControl],changeDetection:ChangeDetectionStrategy.OnPush,
  providers:[{provide:NG_VALUE_ACCESSOR,useExisting:forwardRef(()=>Switch),multi:true}],
- template:`<ui-form-field [controlId]="controlId()" [label]="label()" [labelPosition]="labelPosition()" [hintPosition]="hintPosition()" [controlCharacters]="controlCharacters()" [hint]="hint()" [error]="error()"><input uiFieldControl role="switch" type="checkbox" [name]="name()" [checked]="current()" [attr.aria-checked]="current()" [attr.aria-busy]="busy() ? 'true' : null" [disabled]="blocked() || readonly()" (change)="commit(checked($event))" (blur)="touch()"></ui-form-field>`,styles:selectionStyles})
+ template:`<ui-form-field [controlId]="controlId()" [label]="label()" [labelPosition]="labelPosition()" [hintPosition]="hintPosition()" [controlCharacters]="controlCharacters()" [requirementDisplay]="requirementDisplay()" [required]="required()" [hint]="hint()" [error]="error()"><input uiFieldControl role="switch" type="checkbox" [name]="name()" [checked]="current()" [attr.aria-checked]="current()" [attr.aria-busy]="busy() ? 'true' : null" [disabled]="blocked() || readonly()" (change)="commit(checked($event))" (blur)="touch()"></ui-form-field>`,styles:selectionStyles})
 export class Switch extends FieldValueControl<boolean>{protected readonly emptyValue=false;protected coerce(value:unknown):boolean{return value===true;}}
 @Component({selector:'ui-select',standalone:true,imports:[FormField,FieldControl],changeDetection:ChangeDetectionStrategy.OnPush,
+ host:{'[attr.data-presentation]':'presentation()'},
  providers:[{provide:NG_VALUE_ACCESSOR,useExisting:forwardRef(()=>Select),multi:true}],
- template:`<ui-form-field [controlId]="controlId()" [label]="label()" [labelPosition]="labelPosition()" [hintPosition]="hintPosition()" [controlCharacters]="controlCharacters()" [required]="required()" [hint]="hint()" [error]="error()">
-  <div class="ui-select-control"><select uiFieldControl [name]="name()" [value]="current() ?? ''" [disabled]="blocked() || readonly()" (change)="choose(text($event))" (blur)="touch()">
+ template:`<ui-form-field [controlId]="controlId()" [label]="label()" [labelPosition]="labelPosition()" [hintPosition]="hintPosition()" [controlCharacters]="controlCharacters()" [requirementDisplay]="requirementDisplay()" [presentation]="presentation()" [required]="required()" [hint]="hint()" [error]="error()">
+  <div class="ui-select-control"><select uiFieldControl [attr.aria-label]="standaloneLabel()" [attr.aria-labelledby]="standaloneLabelledBy()" [name]="name()" [value]="current() ?? ''" [disabled]="blocked() || readonly()" (change)="choose(text($event))" (blur)="touch()">
    <option value="" [disabled]="!clearable()" [selected]="current()===null">{{uiEffective_placeholder()}}</option>
    @for(group of groups();track group.label){@if(group.label){<optgroup [label]="group.label">@for(option of group.options;track option.value){<option [value]="option.value" [selected]="current()===option.value" [disabled]="!!option.disabled">{{option.label}}</option>}</optgroup>}
     @else{@for(option of group.options;track option.value){<option [value]="option.value" [selected]="current()===option.value" [disabled]="!!option.disabled">{{option.label}}</option>}}}
-  </select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></div>
- </ui-form-field>`,styles:selectionStyles})
-export class Select extends FieldValueControl<string|null>{
+  </select></div>
+ </ui-form-field>`,styles:[selectionStyles,`:host([data-presentation="standalone"]) { display: inline-block; }`]})
+export class Select extends ValueControlState<string|null>{
  protected readonly uiText_Select=injectUiMessageText();
+ readonly label=input<string>();
+ readonly labelledBy=input<string>();
+ readonly presentation=input<FieldPresentation>('form');
+ readonly labelPosition=input<'inherit'|'above'|'inline'>('inherit');
+ readonly hintPosition=input<FieldHintPosition>('after');
+ readonly controlCharacters=input<number|null>(null);
+ readonly requirementDisplay=input<FieldRequirementDisplay>('all');
+ protected readonly standaloneLabelledBy=computed(()=>this.presentation()==='standalone'?this.labelledBy()?.trim()||null:null);
+ protected readonly standaloneLabel=computed(()=>this.presentation()==='standalone'&&!this.standaloneLabelledBy()?this.label()?.trim()||null:null);
+ constructor(){super();effect(()=>{
+  if(this.presentation()==='standalone'&&!this.standaloneLabel()&&!this.standaloneLabelledBy())throw new Error('Standalone Select requires a nonempty label or labelledBy.');
+ });}
  protected readonly emptyValue=null;readonly options=input.required<readonly SelectOption[]>();readonly clearable=input(false,{transform:booleanAttribute});readonly placeholder=input<string>();
  protected readonly uiEffective_placeholder=uiLocaleComputed(()=>this.placeholder()??this.uiText_Select("uiFoundation.select.noSelection"));
  protected readonly groups=computed(()=>grouped(this.options()));protected coerce(value:unknown):string|null{return typeof value==='string'&&value?value:null;}
@@ -78,7 +92,7 @@ export class Select extends FieldValueControl<string|null>{
 @Component({selector:'ui-multi-select,ui-checkbox-group',standalone:true,imports:[ActionControl,UiStableMessagePipe],changeDetection:ChangeDetectionStrategy.OnPush,
  providers:[{provide:NG_VALUE_ACCESSOR,useExisting:forwardRef(()=>MultiSelect),multi:true}],
  template:`<fieldset class="ui-selection" [id]="controlId()" tabindex="-1" [disabled]="blocked() || readonly()" [attr.aria-describedby]="descriptionIds()" [attr.aria-invalid]="error() ? 'true' : null" (focusout)="leftGroup($event)">
-  <legend>{{label()}}{{required()?('uiFoundation.multiSelect.required' | uiStableMessage):''}}</legend>
+  <legend>{{label()}}@if(showRequirement()){ {{required()?('uiFoundation.multiSelect.required' | uiStableMessage):('uiFoundation.formField.optional' | uiStableMessage)}}}</legend>
   @if(searchable()){<div class="ui-selection__search"><label [for]="controlId()+'-search'">{{'uiFoundation.multiSelect.searchSuggestionsForLabel' | uiStableMessage:{label:label()} }}</label><input class="ui-field-control" [id]="controlId()+'-search'" type="search" [value]="query()" (input)="query.set(text($event))"></div>}
   @if(showSelectAll()){<div class="ui-selection__actions"><button uiAction [disabled]="!canSelectAll()" (click)="selectAll()">{{'uiFoundation.multiSelect.selectAllShown' | uiStableMessage}}</button><button uiAction [disabled]="!current().length" (click)="commit([])">{{'uiFoundation.multiSelect.clearSelection' | uiStableMessage}}</button></div>}
   @if(current().length){<div class="ui-selection-values">@for(value of current();track value){<button uiAction [attr.aria-label]="('uiFoundation.multiSelect.deselectForLabel' | uiStableMessage:{label:optionLabel(value)})" (click)="remove(value)">{{optionLabel(value)}} ×</button>}</div>}
@@ -90,6 +104,8 @@ export class Select extends FieldValueControl<string|null>{
   @if(hint()){<p class="ui-selection__hint" [id]="controlId()+'-hint'">{{hint()}}</p>}@if(error()){<p class="ui-selection-error" [id]="controlId()+'-error'" role="alert">{{error()}}</p>}
  </fieldset>`,styles:selectionStyles})
 export class MultiSelect extends ValueControl<readonly string[]>{
+ readonly requirementDisplay=input<FieldRequirementDisplay>('required-only');
+ protected readonly showRequirement=computed(()=>showsFieldRequirement(this.requirementDisplay(),this.required()));
  protected readonly uiLocaleDefaults=injectUiLocale();readonly locale=input<string>();protected readonly effectiveLocale=localeComputed(()=>this.locale()??this.uiLocaleDefaults().locale);
 
  protected readonly emptyValue:readonly string[]=[];readonly options=input.required<readonly SelectOption[]>();readonly searchable=input(true,{transform:booleanAttribute});readonly showSelectAll=input(true,{transform:booleanAttribute});readonly maxSelected=input<number|null>(null);
@@ -106,8 +122,8 @@ export class MultiSelect extends ValueControl<readonly string[]>{
 }
 @Component({selector:'ui-combobox',standalone:true,imports:[FormField,FieldControl,ActionControl,NgTemplateOutlet,UiStableMessagePipe],changeDetection:ChangeDetectionStrategy.OnPush,
  providers:[{provide:NG_VALUE_ACCESSOR,useExisting:forwardRef(()=>Combobox),multi:true},{provide:NG_VALIDATORS,useExisting:forwardRef(()=>Combobox),multi:true}],
- template:`<ui-form-field [controlId]="controlId()" [label]="label()" [labelPosition]="labelPosition()" [hintPosition]="hintPosition()" [controlCharacters]="controlCharacters()" [required]="required()" [hint]="hint()" [error]="error()">
-  <div class="ui-combobox-row"><div class="ui-combobox"><input #editor uiFieldControl role="combobox" type="text" autocomplete="off" [name]="name()" [value]="query()" [placeholder]="placeholder()"
+ template:`<ui-form-field [controlId]="controlId()" [label]="label()" [labelPosition]="labelPosition()" [hintPosition]="hintPosition()" [controlCharacters]="controlCharacters()" [requirementDisplay]="requirementDisplay()" [presentation]="presentation()" [required]="required()" [hint]="hint()" [error]="error()">
+  <div class="ui-combobox-row"><div class="ui-combobox"><input #editor uiFieldControl role="combobox" type="text" autocomplete="off" [attr.aria-label]="standaloneLabel()" [attr.aria-labelledby]="standaloneLabelledBy()" [name]="name()" [value]="query()" [placeholder]="placeholder()"
    aria-autocomplete="list" aria-haspopup="listbox" [attr.aria-expanded]="open()" [attr.aria-controls]="controlId()+'-list'" [attr.aria-activedescendant]="activeId()"
    [disabled]="blocked()" [readOnly]="readonly()" (input)="changed($event)" (keydown)="key($event)" (focus)="show()" (blur)="leave()">
    <div #popup class="ui-combobox__popup" popover="manual" [hidden]="!open()" [id]="controlId()+'-list'" role="listbox" [attr.aria-label]="('uiFoundation.combobox.suggestionsForLabel' | uiStableMessage:{label:label()})" [attr.aria-busy]="loading() ? 'true' : null">
@@ -117,15 +133,16 @@ export class MultiSelect extends ValueControl<readonly string[]>{
     </div>}
    </div>
   </div>
-  <button uiAction [disabled]="blocked() || readonly() || current()===null && !query()" [attr.aria-label]="('uiFoundation.combobox.clearForLabel' | uiStableMessage:{label:label()})" (click)="clear()">{{'uiFoundation.combobox.clearForSelectionInput' | uiStableMessage}}</button></div>
-  <p class="ui-combobox-help">{{freeInput()?('uiFoundation.combobox.youCanEnterYourOwnValue' | uiStableMessage):('uiFoundation.combobox.chooseFromTheSuggestions' | uiStableMessage)}}</p>
+  @if(showClearButton()){<button uiAction [disabled]="blocked() || readonly() || current()===null && !query()" [attr.aria-label]="('uiFoundation.combobox.clearForLabel' | uiStableMessage:{label:label()})" (click)="clear()">{{'uiFoundation.combobox.clearForSelectionInput' | uiStableMessage}}</button>}</div>
+  @if(showHelp()){<p class="ui-combobox-help">{{freeInput()?('uiFoundation.combobox.youCanEnterYourOwnValue' | uiStableMessage):('uiFoundation.combobox.chooseFromTheSuggestions' | uiStableMessage)}}</p>}
   @if(!freeInput() && query() && current()===null){<p class="ui-combobox-help" role="status">{{'uiFoundation.combobox.chooseASuggestionToConfirmYourEntry' | uiStableMessage}}</p>}
   <p class="ui-combobox-help" role="status" aria-atomic="true">{{loading()?('uiFoundation.combobox.loadingSuggestions' | uiStableMessage):open() ? ('uiFoundation.combobox.suggestionsForSelectionInputCount' | uiStableMessage:{count:filtered().length}) : ''}}</p>
  </ui-form-field>`,styles:selectionStyles})
-export class Combobox extends FieldValueControl<string|null> implements Validator{
+export class Combobox extends PresentableFieldValueControl<string|null> implements Validator{
  protected readonly uiLocaleDefaults=injectUiLocale();readonly locale=input<string>();protected readonly effectiveLocale=localeComputed(()=>this.locale()??this.uiLocaleDefaults().locale);
 
  protected readonly emptyValue=null;readonly options=input<readonly SelectOption[]>([]);readonly optionsQuery=input<string|null>(null);readonly optionsRequestId=input<number|null>(null);readonly freeInput=input(false,{transform:booleanAttribute});readonly loading=input(false,{transform:booleanAttribute});readonly placeholder=input('');
+ readonly showClearButton=input(true,{transform:booleanAttribute});readonly showHelp=input(true,{transform:booleanAttribute});
  readonly placement=input<OverlayPlacement>('bottom-start');protected readonly optionTemplate=contentChild(ComboboxOption);private readonly popup=viewChild<ElementRef<HTMLElement>>('popup');private readonly registry=inject(OverlayRegistry);
  private cleanupPopup:(()=>void)|null=null;
  readonly queryChange=output<{query:string;requestId:number}>();private readonly requestId=signal(0);

@@ -1,7 +1,8 @@
 import { formFieldMessages } from './form-field-messages';
-import { fieldHintPosition, fieldCharacterWidth, type FieldHintPosition } from './field-appearance';
+import { fieldHintPosition, fieldCharacterWidth, showsFieldRequirement, type FieldHintPosition, type FieldRequirementDisplay } from './field-appearance';
 import { injectComponentMessageText } from './component-message-text';
-export type { FieldHintPosition } from './field-appearance';
+export type { FieldHintPosition, FieldRequirementDisplay } from './field-appearance';
+export type FieldPresentation = 'form' | 'standalone';
 import {
   AfterContentChecked,
   booleanAttribute,
@@ -39,10 +40,14 @@ export class FieldControl {
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <label class="ui-form-field-label" [attr.for]="controlId()">
-      {{ label() }}
-      <span class="ui-form-field-requirement">{{ requirementLabel() }}</span>
-    </label>
+    @if (presentation() === 'form') {
+      <label class="ui-form-field-label" [attr.for]="controlId()">
+        {{ label() }}
+        @if (showRequirement()) {
+          <span class="ui-form-field-requirement">{{ requirementLabel() }}</span>
+        }
+      </label>
+    }
     @if (hasHint() && checkedHintPosition() === 'before') {
       <p class="ui-form-field-hint" [id]="hintId()">{{ hint() }}</p>
     }
@@ -57,14 +62,16 @@ export class FieldControl {
   host: {
     class: 'ui-form-field',
     '[class.ui-form-field--invalid]': 'hasError()',
-    '[attr.data-label-position]': 'labelPosition()',
+    '[attr.data-label-position]': 'presentation() === "form" ? labelPosition() : null',
+    '[attr.data-presentation]': 'presentation()',
     '[attr.data-hint-position]': 'hasHint() && checkedHintPosition() === "before" ? "before" : null',
     '[style.--ui-field-control-width]': 'resolvedCharacterWidth()',
-    '[style.--ui-field-label-layout]': 'labelPosition() === "inherit" ? null : labelPosition() === "inline" ? "grid" : "block"',
-    '[style.--ui-field-label-columns]': 'labelPosition() === "inline" ? "min(var(--ui-form-label-width, var(--ui-size-form-label)), 40%) minmax(0, 1fr)" : null',
+    '[style.--ui-field-label-layout]': 'presentation() === "standalone" ? "block" : labelPosition() === "inherit" ? null : labelPosition() === "inline" ? "grid" : "block"',
+    '[style.--ui-field-label-columns]': 'presentation() === "standalone" ? "none" : labelPosition() === "inline" ? "min(var(--ui-form-label-width, var(--ui-size-form-label)), 40%) minmax(0, 1fr)" : null',
   },
   styles: `
     :host { margin-block-end: var(--ui-space-field); }
+    :host([data-presentation="standalone"]) { margin-block-end: 0; }
     .ui-form-field-label {
       display: block;
       min-inline-size: 0;
@@ -83,8 +90,11 @@ export class FieldControl {
 })
 export class FormField implements AfterContentChecked {
   readonly controlId = input.required<string>();
-  readonly label = input.required<string>();
+  /** Standalone callers must name their native control directly. */
+  readonly label = input.required<string | undefined>();
+  readonly presentation = input<FieldPresentation>('form');
   readonly required = input(false, { transform: booleanAttribute });
+  readonly requirementDisplay = input<FieldRequirementDisplay>('all');
   readonly hint = input<string | null>(null);
   readonly error = input<string | null>(null);
   /** Space-separated IDs for extra descriptions supplied by the application. */
@@ -111,6 +121,7 @@ export class FormField implements AfterContentChecked {
   });
 
   private readonly messageText = injectComponentMessageText(formFieldMessages);
+  protected readonly showRequirement = computed(() => showsFieldRequirement(this.requirementDisplay(), this.required()));
   protected requirementLabel(): string {
     const id = this.required() ? 'uiFoundation.formField.required' : 'uiFoundation.formField.optional';
     return this.messageText({ id });
@@ -126,7 +137,7 @@ export class FormField implements AfterContentChecked {
     if (!this.controlId().trim() || /\s/.test(this.controlId())) {
       throw new Error('ui-form-field controlId must be nonempty and contain no whitespace.');
     }
-    if (!this.label().trim()) {
+    if (this.presentation() === 'form' && !this.label()?.trim()) {
       throw new Error('ui-form-field label must be nonempty.');
     }
   }

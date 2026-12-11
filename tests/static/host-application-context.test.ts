@@ -232,15 +232,21 @@ test('the project label-cap exception retains the audited fixed ratio and produc
   const priorBytes = await readFile(new URL('form-label-cap-reaudit.json', evidence));
   const prior = JSON.parse(priorBytes.toString('utf8'));
   const formAppearanceBytes = await readFile(new URL('form-appearance-label-cap-reaudit.json', evidence));
-  const merged = JSON.parse(await readFile(new URL('integrated-form-label-cap-reaudit.json', evidence), 'utf8'));
+  const mergedBytes = await readFile(new URL('integrated-form-label-cap-reaudit.json', evidence));
+  const merged = JSON.parse(mergedBytes.toString('utf8'));
+  const {label_cap: composition} = JSON.parse(await readFile(
+    new URL('../fixtures/static-checks/warning-followup/component-composition-reaudit.json', import.meta.url), 'utf8',
+  ));
   const review = JSON.parse(formAppearanceBytes.toString('utf8'));
   const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
   assert.equal(sha256(historical), prior.prior_audit_sha256, 'historical label-cap audit changed');
   assert.equal(sha256(priorBytes), review.prior_audit_sha256, 'prior label-cap re-audit changed');
   assert.equal(sha256(formAppearanceBytes), merged.prior_audit_sha256, 'standalone label-cap audit changed');
+  assert.equal(sha256(mergedBytes), composition.prior_audit_sha256, 'prior integrated label-cap review changed');
   assert.deepEqual(Object.keys(merged.dependencies).sort(), ['templates/angular/form-field.ts', 'templates/angular/styles.css']);
   const files = Object.keys(audit.producer_sha256);
   assert.deepEqual(Object.keys(review.dependencies).sort(), [...files].sort());
+  assert.deepEqual(Object.keys(composition.dependencies).sort(), [...files].sort());
   const root = await mkdtemp(resolve(tmpdir(), 'ui-project-label-cap-'));
   t.after(() => rm(root, {recursive:true, force:true}));
   for (const file of files) {
@@ -254,13 +260,16 @@ test('the project label-cap exception retains the audited fixed ratio and produc
       assert.equal(updated.prior_sha256, dependency.current_sha256, file);
       assert.ok(updated.judgment.trim(), file);
     }
-    assert.equal(sha256(bytes), (updated ?? dependency).current_sha256, `${file}: re-audit the structural label cap before refreshing the proof`);
+    const current = composition.dependencies[file];
+    assert.equal(current.prior_sha256, (updated ?? dependency).current_sha256, file);
+    assert.ok(current.judgment.trim(), file);
+    assert.equal(sha256(bytes), current.current_sha256, `${file}: re-audit the structural label cap before refreshing the proof`);
     const target = resolve(root,file);
     await mkdir(resolve(target,'..'), {recursive:true});
     await writeFile(target,bytes);
   }
-  const alias = {...audit.new_diagnostic, ...review.sites.field_alias, ...merged.positions.field_alias};
-  const checkbox = {...audit.existing_checkbox_exception, ...review.sites.checkbox, ...merged.positions.checkbox};
+  const alias = {...audit.new_diagnostic, ...review.sites.field_alias, ...merged.positions.field_alias, ...composition.positions.field_alias};
+  const checkbox = {...audit.existing_checkbox_exception, ...review.sites.checkbox, ...merged.positions.checkbox, ...composition.positions.checkbox};
   assert.equal(alias.exception, prior.sites.field_alias.exception);
   assert.equal(checkbox.exception, audit.existing_checkbox_exception.exception);
   for (const [site, baseline] of [[alias, audit.new_diagnostic], [checkbox, audit.existing_checkbox_exception]]) {

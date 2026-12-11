@@ -101,6 +101,11 @@ registryなしの従来v1は同じoutputでのsyncで更新する。初回更新
 
 | 任意の役割 | 同じプロファイルでの代替役割 |
 | --- | --- |
+| `color.card-surface` | `color.surface` |
+| `color.field-surface` | `color.surface` |
+| `color.secondary-action-surface` | `color.surface` |
+| `color.popup-surface` | `color.surface` |
+| `color.indicator-surface` | `color.background` |
 | `text.page-title` | `text.heading` |
 | `text.section-title` | `text.heading` |
 | `text.subheading` | `text.body` |

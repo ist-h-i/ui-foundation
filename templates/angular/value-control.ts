@@ -1,12 +1,12 @@
 import { booleanAttribute, computed, Directive, input, output, signal } from '@angular/core';
 import type { ControlValueAccessor } from '@angular/forms';
-import type { FieldHintPosition } from './field-appearance';
+import type { FieldHintPosition, FieldRequirementDisplay } from './field-appearance';
+import type { FieldPresentation } from './form-field';
 
 /** Native editing state/CVA only; application validation and server state remain outside. */
 @Directive({ standalone: true })
-export abstract class ValueControl<T> implements ControlValueAccessor {
+export abstract class ValueControlState<T> implements ControlValueAccessor {
   readonly controlId = input.required<string>();
-  readonly label = input.required<string>();
   readonly hint = input<string | null>(null);
   readonly error = input<string | null>(null);
   readonly required = input(false, { transform: booleanAttribute });
@@ -43,10 +43,31 @@ export abstract class ValueControl<T> implements ControlValueAccessor {
   protected checked(event: Event): boolean { return (event.target as HTMLInputElement).checked; }
 }
 
+@Directive({standalone:true})
+export abstract class ValueControl<T> extends ValueControlState<T> {
+  readonly label = input.required<string>();
+}
+
 /** Only controls rendered through FormField expose its label-position contract. */
 @Directive({standalone:true})
 export abstract class FieldValueControl<T> extends ValueControl<T> {
   readonly labelPosition = input<'inherit' | 'above' | 'inline'>('inherit');
   readonly hintPosition = input<FieldHintPosition>('after');
   readonly controlCharacters = input<number | null>(null);
+  readonly requirementDisplay = input<FieldRequirementDisplay>('all');
+}
+
+@Directive({standalone:true})
+export abstract class PresentableFieldValueControl<T> extends FieldValueControl<T> {
+  readonly presentation = input<FieldPresentation>('form');
+  readonly labelledBy = input<string>();
+  protected readonly standaloneLabelledBy = computed(() =>
+    this.presentation() === 'standalone' ? this.labelledBy()?.trim() || null : null,
+  );
+  protected readonly standaloneLabel = computed(() => {
+    if (this.presentation() !== 'standalone') return null;
+    const label = this.label().trim();
+    if (!label) throw new Error('Standalone input requires a nonempty label.');
+    return this.standaloneLabelledBy() ? null : label;
+  });
 }

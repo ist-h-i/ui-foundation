@@ -1,9 +1,9 @@
 import {JsonPipe} from '@angular/common';
 import {Component,signal,viewChild} from '@angular/core';
 import {FormControl,FormGroup,ReactiveFormsModule} from '@angular/forms';
-import {ActionControl,Slider,RangeSlider,Knob,Rating,ColorPicker,InlineEdit,Wizard,WizardStep,UiLocaleScope,FilterBuilder,emptyFilter,compileFilter,type NumericRange,type InlineEditRequest,type WizardTransition,type FilterSaveRequest,type FilterField,type FilterGroup,type UiLocaleOptions} from '../../.ui/generated/angular';
+import {ActionControl,Slider,RangeSlider,Knob,Rating,ColorPicker,InlineEdit,Wizard,WizardStep,WizardTemplate,UiLocaleScope,FilterBuilder,FilterValueTemplate,emptyFilter,compileFilter,type NumericRange,type InlineEditRequest,type WizardTransition,type FilterSaveRequest,type FilterField,type FilterGroup,type UiLocaleOptions} from '../../.ui/generated/angular';
 
-@Component({selector:'fixture-app',standalone:true,imports:[JsonPipe,ReactiveFormsModule,ActionControl,Slider,RangeSlider,Knob,Rating,ColorPicker,InlineEdit,Wizard,WizardStep,UiLocaleScope,FilterBuilder],template:`
+@Component({selector:'fixture-app',standalone:true,imports:[JsonPipe,ReactiveFormsModule,ActionControl,Slider,RangeSlider,Knob,Rating,ColorPicker,InlineEdit,Wizard,WizardStep,WizardTemplate,UiLocaleScope,FilterBuilder,FilterValueTemplate],template:`
 <main [attr.data-ui-profile]="profile()" [attr.dir]="rtl()?'rtl':'ltr'">
  <h1>数値・色・編集・段階・条件</h1><p>入力内容を保持したまま確認できることと、保存やステップ間の移動の結果をアプリから受け取れることを検証します。</p>
  <div class="settings catalog-settings"><div class="catalog-setting"><label for="choice-profile">表示設定</label><span class="ui-select-control fixture-select"><select id="choice-profile" class="ui-field-control" [value]="profile()" (change)="profile.set(text($event))"><option value="guided">guided</option><option value="dense">dense</option></select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></div>
@@ -37,8 +37,28 @@ import {ActionControl,Slider,RangeSlider,Knob,Rating,ColorPicker,InlineEdit,Wiza
  </section>
 <section aria-label="外部値を接続した編集"><h2>外部値を接続した編集</h2><button uiAction type="button" id="show-bound-edit" (click)="boundEditVisible.set(!boundEditVisible())">値接続の検証を切替</button>@if(boundEditVisible()){<ui-inline-edit #boundEdit controlId="bound-inline" label="外部値の内容" [value]="boundEditValue()" (valueChange)="boundEditValue.set($event)" (saveRequested)="requestBoundEdit($event)" />}<div class="catalog-actions"><button uiAction type="button" id="bound-edit-external" (click)="boundEditValue.set('外部確認済み')">外部から内容を変更</button><button uiAction type="button" id="bound-edit-complete" (click)="completeBoundEdit(false)">値接続の保存結果</button><button uiAction type="button" id="bound-edit-same-turn" (click)="completeBoundEdit(true)">明示失効して外部変更と旧応答</button><button uiAction type="button" id="bound-edit-fail" (click)="failBoundEdit()">値接続の旧失敗結果</button></div><output id="bound-edit-model">{{boundEditValue()}}</output><output id="bound-edit-result">{{boundEditResult()}}</output></section>
 <section aria-label="入れ子の段階"><h2>段階の所有範囲</h2><button uiAction type="button" id="show-nested-wizard" (click)="nestedVisible.set(!nestedVisible())">入れ子の検証を切替</button>@if(nestedVisible()){<ui-wizard data-testid="outer-wizard" controlId="outer-wizard" label="外側の段階"><ui-wizard-step stepId="entry" label="外側の入力"><ui-wizard data-testid="inner-wizard" controlId="inner-wizard" label="内側の段階"><ui-wizard-step stepId="entry" label="内側の入力"><label for="nested-draft">入れ子のメモ</label><input id="nested-draft" class="ui-field-control"></ui-wizard-step><ui-wizard-step stepId="confirm" label="内側の確認" [next]="null" /></ui-wizard></ui-wizard-step><ui-wizard-step stepId="confirm" label="外側の確認" [next]="null" /></ui-wizard>}</section>
+  <section aria-labelledby="composed-criteria-title">
+   <h2 id="composed-criteria-title">確認対象の絞り込み</h2>
+   <ui-filter-builder controlId="composed-criteria" label="確認条件" [fields]="composedFields" [value]="composedFilter()" [showSaveActions]="false" [showClearAction]="false" (valueChange)="composedFilter.set($event)">
+    <ng-template uiFilterValue="department" let-id="controlId" let-caption="label" let-rule="rule" let-disabled="disabled" let-describedby="describedBy" let-invalid="invalid" let-update="setValue" let-touched="touch">
+     <label [for]="id">{{caption}}</label>
+     <input class="ui-field-control" [id]="id" [disabled]="disabled" [value]="rule.value ?? ''" [attr.aria-describedby]="describedby" [attr.aria-invalid]="invalid ? 'true' : null" (input)="update(text($event))" (blur)="touched()">
+    </ng-template>
+   </ui-filter-builder>
+   <output data-testid="composed-criterion">{{composedFilter().children[0] | json}}</output>
+  </section>
+  <ui-wizard controlId="composed-wizard" label="提出前の確認" [showNavigation]="false">
+   <ng-template uiWizardTemplate="header" let-title="label"><h2>{{title}}</h2></ng-template>
+   <ng-template uiWizardTemplate="actions" let-advance="advance" let-enabled="canAdvance">
+    <button uiAction type="button" [disabled]="!enabled" (click)="advance()">確認の次へ</button>
+   </ng-template>
+   <ui-wizard-step stepId="first" label="内容の確認" [showHeading]="false"><p>内容を照合してください。</p></ui-wizard-step>
+   <ui-wizard-step stepId="final" label="提出先の確認"><p>提出先を照合してください。</p></ui-wizard-step>
+  </ui-wizard>
 </main>`,styles:`:host{display:block;min-inline-size:0;}main{padding:var(--ui-space-page);max-inline-size:var(--ui-size-content);margin-inline:auto;color:var(--ui-color-text);background:var(--ui-color-background);font-family:var(--ui-font-body);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);}h1,h2{font-weight:var(--ui-weight-heading);overflow-wrap:anywhere;}h1{font-size:var(--ui-text-heading);}h2{font-size:var(--ui-text-body);}section{min-inline-size:0;margin-block:var(--ui-space-section);border-block-start:var(--ui-border-control) solid var(--ui-color-border);padding-block:var(--ui-space-field);}section>ui-slider,section>ui-range-slider,section>ui-knob,section>ui-rating{margin-block:var(--ui-space-field);}.settings{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ui-space-control-gap);margin-block:var(--ui-space-field);}.settings label{display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);align-items:center;min-block-size:var(--ui-size-control);overflow-wrap:anywhere;}.settings select{inline-size:auto;}pre{white-space:pre-wrap;overflow-wrap:anywhere;font-family:var(--ui-font-code);}output{display:block;overflow-wrap:anywhere;}section>ui-inline-edit{margin-block:var(--ui-space-field);}`})
 export class ChoiceCatalog {
+ readonly composedFields:readonly FilterField[]=[{id:'department',label:'部署',type:'text'}];
+ readonly composedFilter=signal<FilterGroup>({...emptyFilter('composed'),children:[{id:'department',type:'rule',field:'department',operator:'eq',value:'経理'}]});
  readonly filterLocale=signal<UiLocaleOptions>({});
  readonly boundEditVisible=signal(false);readonly boundEditValue=signal('外部の初期値');readonly boundEditResult=signal<boolean|null>(null);readonly boundEditRequest=signal<InlineEditRequest|null>(null);readonly boundEdit=viewChild<InlineEdit>('boundEdit');private boundOwner:InlineEdit|undefined;
  readonly nestedVisible=signal(false);

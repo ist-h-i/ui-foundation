@@ -15,9 +15,9 @@ import {RuntimeP2CascadeForm} from './runtime-priority2-cascade';
 import { ApplicationRef, Component, ComponentRef, createComponent, EnvironmentInjector, ErrorHandler, input, reflectComponentType, Type, viewChild } from '@angular/core';
 import * as foundation from '../../.ui/generated/angular';
 
-@Component({selector:'runtime-typography',standalone:true,imports:[foundation.Typography],template:`<p [uiTypography]="$any(uiTypography())" [tone]="$any(tone())" [align]="$any(align())" [wrap]="$any(wrap())" [emphasis]="$any(emphasis())">{{text()}}</p>`})
+@Component({selector:'runtime-typography',standalone:true,imports:[foundation.Typography],template:`<p [uiTypography]="$any(uiTypography())" [tone]="$any(tone())" [align]="$any(align())" [wrap]="$any(wrap())" [overflow]="overflow()" [emphasis]="$any(emphasis())">{{text()}}</p>`})
 export class TypographyRuntime {
- readonly uiTypography=input('body');readonly tone=input('neutral');readonly align=input('start');readonly wrap=input('wrap');readonly emphasis=input('normal');readonly text=input('申請の内容を確認する 長い説明 text for alignment');
+ readonly uiTypography=input('body');readonly tone=input('neutral');readonly align=input('start');readonly wrap=input('wrap');readonly overflow=input<'visible'|'scroll'>('visible');readonly emphasis=input('normal');readonly text=input('申請の内容を確認する 長い説明 text for alignment');
 }
 @Component({selector:'runtime-form',standalone:true,imports:[foundation.FormGroup,foundation.FormField,foundation.FieldControl],template:`<ui-form-group groupId="runtime-form-group" label="申請内容" [labelWidth]="$any(labelWidth())" [labelPosition]="$any(labelPosition())" [gap]="$any(gap())" [columns]="columns()" [direction]="$any(direction())"><ui-form-field controlId="runtime-field" [label]="fieldLabel()" [error]="error()"><input uiFieldControl value="保持する入力"></ui-form-field></ui-form-group>`})
 export class FormRuntime {
