@@ -17,7 +17,7 @@ import { avatarInitials, comparisonDelta, displayInteger, finiteDisplayValue, me
  '[style.font-weight]':'fontWeight()','[style.font-style]':'emphasis()==="italic"?"italic":null',
  '[style.text-align]':'checkedAlign()','[style.color]':'foreground()','[style.background-color]':'surface()',
  '[style.overflow-wrap]':'"anywhere"',
- '[style.text-wrap]':'wrap()==="wrap"?null:wrap()','[style.max-inline-size]':'"100%"',
+ '[style.text-wrap]':'wrap()==="nowrap"?"nowrap":wrap()==="balance"?"balance":null','[style.max-inline-size]':'"100%"',
  '[style.display]':'resolvedOverflow()==="scroll"?"block":null','[style.overflow-x]':'resolvedOverflow()==="scroll"?"auto":null',
  '[attr.data-tone]':'tone()'
 }})

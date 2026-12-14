@@ -8535,7 +8535,7 @@
       "category": "public-css-override",
       "detail": "open-avatar-dimension-alias",
       "disposition": "retained-warning",
-      "source_sha256": "1305f63c3dc7a1ad4217a2df4d73911790a928f81252adb7e5f6c0968878171a",
+      "source_sha256": "0b4d0e6c6e3f102567f3e21f6b8eeb35c0d601befeb12d1334f9c5b359f67749",
       "producer": "Avatar own host styles set --ui-avatar-scale to 1/.75/1.25 from data-size and --ui-avatar-size to semantic --ui-size-avatar multiplied by that scale; consumer is --ui-avatar-size:calc(var(--ui-size-avatar)*var(--ui-avatar-scale)).",
       "reason": "既定のscale1/.75/1.25は意味寸法へ掛ける無次元係数として許可され、avatar-sizeはその算術alias。この警告はscaleの供給域に対するもの。CSS/styleによるscale自体・size自体の上書きはinput.sizeの有限3値とは別の経路であり、inputの型または既定値から閉じたと認定できない。既知候補を検査し、未知writer/cascadeが残るため警告を維持する。円形50%等の既存用途例外はこのaliasを承認しない。",
       "remaining_scope": "scale/sizeへの任意CSS token列・型不適合・reset/important・全cascade、未知producerと供給先、任意name/font/locale/画像decode/環境での使用寸法とglyph fit。",
@@ -8549,7 +8549,7 @@
         {
           "file": "templates/angular/display.ts",
           "anchor": "--ui-avatar-scale:1;--ui-avatar-size:calc",
-          "sha256": "1305f63c3dc7a1ad4217a2df4d73911790a928f81252adb7e5f6c0968878171a",
+          "sha256": "0b4d0e6c6e3f102567f3e21f6b8eeb35c0d601befeb12d1334f9c5b359f67749",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8649,7 +8649,7 @@
       "category": "public-css-override",
       "detail": "open-avatar-dimension-alias",
       "disposition": "retained-warning",
-      "source_sha256": "1305f63c3dc7a1ad4217a2df4d73911790a928f81252adb7e5f6c0968878171a",
+      "source_sha256": "0b4d0e6c6e3f102567f3e21f6b8eeb35c0d601befeb12d1334f9c5b359f67749",
       "producer": "Avatar own host styles set --ui-avatar-scale to 1/.75/1.25 from data-size and --ui-avatar-size to semantic --ui-size-avatar multiplied by that scale; consumer is inline-size:var(--ui-avatar-size).",
       "reason": "既定のscale1/.75/1.25は意味寸法へ掛ける無次元係数として許可され、avatar-sizeはその算術alias。この警告はサイズaliasからscale依存までの供給域に対するもの。CSS/styleによるscale自体・size自体の上書きはinput.sizeの有限3値とは別の経路であり、inputの型または既定値から閉じたと認定できない。既知候補を検査し、未知writer/cascadeが残るため警告を維持する。円形50%等の既存用途例外はこのaliasを承認しない。",
       "remaining_scope": "scale/sizeへの任意CSS token列・型不適合・reset/important・全cascade、未知producerと供給先、任意name/font/locale/画像decode/環境での使用寸法とglyph fit。",
@@ -8663,7 +8663,7 @@
         {
           "file": "templates/angular/display.ts",
           "anchor": "--ui-avatar-scale:1;--ui-avatar-size:calc",
-          "sha256": "1305f63c3dc7a1ad4217a2df4d73911790a928f81252adb7e5f6c0968878171a",
+          "sha256": "0b4d0e6c6e3f102567f3e21f6b8eeb35c0d601befeb12d1334f9c5b359f67749",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9701,7 +9701,7 @@
       "category": "runtime-input",
       "detail": "typography-validated-status-surface",
       "disposition": "retained-warning",
-      "source_sha256": "1305f63c3dc7a1ad4217a2df4d73911790a928f81252adb7e5f6c0968878171a",
+      "source_sha256": "0b4d0e6c6e3f102567f3e21f6b8eeb35c0d601befeb12d1334f9c5b359f67749",
       "producer": "checkedToneがlayoutKeywordで六つのtoneを検査し、surfaceはsuccess/warning/errorの三種の状態用CSS変数かnullを返す。",
       "reason": "computed内のswitchの到達先が静的検査で確定しない。利用側の生CSS文字列を背景へ渡す経路は見つからない。",
       "verified_scope": "現行のtone検査と分岐、灰色の面でneutral/muted/infoが透過しsuccessに状態面が残る有限回帰のコードを確認した。実行結果は別に扱う。",
@@ -9713,13 +9713,13 @@
         {
           "file": "templates/angular/display.ts",
           "anchor": "layoutKeyword(this.tone()",
-          "sha256": "1305f63c3dc7a1ad4217a2df4d73911790a928f81252adb7e5f6c0968878171a",
+          "sha256": "0b4d0e6c6e3f102567f3e21f6b8eeb35c0d601befeb12d1334f9c5b359f67749",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
           "file": "templates/angular/display.ts",
           "anchor": "switch(this.checkedTone())",
-          "sha256": "1305f63c3dc7a1ad4217a2df4d73911790a928f81252adb7e5f6c0968878171a",
+          "sha256": "0b4d0e6c6e3f102567f3e21f6b8eeb35c0d601befeb12d1334f9c5b359f67749",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {

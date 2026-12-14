@@ -6281,7 +6281,7 @@
     },
     {
       "path": "templates/angular/display.ts",
-      "sha256": "1305f63c3dc7a1ad4217a2df4d73911790a928f81252adb7e5f6c0968878171a",
+      "sha256": "0b4d0e6c6e3f102567f3e21f6b8eeb35c0d601befeb12d1334f9c5b359f67749",
       "declarations": [
         {
           "name": "Typography",
