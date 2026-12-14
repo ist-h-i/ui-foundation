@@ -5578,7 +5578,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "a page frame responds to its container while retaining the active draft",
-          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
+          "sha256": "7819f225638a82f5519e3846d47fc2d84e01405b5b3e03a55178351d4e2f4e2f",
           "scope": "部品幅を狭めても本文の操作とフォーカスが保持される有限回帰。"
         }
       ],
@@ -5662,7 +5662,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "a page frame responds to its container while retaining the active draft",
-          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
+          "sha256": "7819f225638a82f5519e3846d47fc2d84e01405b5b3e03a55178351d4e2f4e2f",
           "scope": "部品幅を狭めても本文の操作とフォーカスが保持される有限回帰。"
         }
       ],
@@ -5746,7 +5746,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "a page frame responds to its container while retaining the active draft",
-          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
+          "sha256": "7819f225638a82f5519e3846d47fc2d84e01405b5b3e03a55178351d4e2f4e2f",
           "scope": "部品幅を狭めても本文の操作とフォーカスが保持される有限回帰。"
         }
       ],
@@ -5824,7 +5824,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "a page frame responds to its container while retaining the active draft",
-          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
+          "sha256": "7819f225638a82f5519e3846d47fc2d84e01405b5b3e03a55178351d4e2f4e2f",
           "scope": "部品幅を狭めても本文の操作とフォーカスが保持される有限回帰。"
         }
       ],
@@ -5902,7 +5902,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "a page frame responds to its container while retaining the active draft",
-          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
+          "sha256": "7819f225638a82f5519e3846d47fc2d84e01405b5b3e03a55178351d4e2f4e2f",
           "scope": "部品幅を狭めても本文の操作とフォーカスが保持される有限回帰。"
         }
       ],
@@ -9777,7 +9777,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "external context menus retain their trigger and discard popup state when reanchored",
-          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
+          "sha256": "7819f225638a82f5519e3846d47fc2d84e01405b5b3e03a55178351d4e2f4e2f",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         }
       ],
@@ -9829,7 +9829,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "external context menus retain their trigger and discard popup state when reanchored",
-          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
+          "sha256": "7819f225638a82f5519e3846d47fc2d84e01405b5b3e03a55178351d4e2f4e2f",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         }
       ],
@@ -9881,7 +9881,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "two bottom notifications stay independently reachable at narrow width",
-          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
+          "sha256": "7819f225638a82f5519e3846d47fc2d84e01405b5b3e03a55178351d4e2f4e2f",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         },
         {
@@ -9939,7 +9939,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "two bottom notifications stay independently reachable at narrow width",
-          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
+          "sha256": "7819f225638a82f5519e3846d47fc2d84e01405b5b3e03a55178351d4e2f4e2f",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         },
         {
@@ -9997,7 +9997,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "two bottom notifications stay independently reachable at narrow width",
-          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
+          "sha256": "7819f225638a82f5519e3846d47fc2d84e01405b5b3e03a55178351d4e2f4e2f",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         },
         {
@@ -10055,7 +10055,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "two bottom notifications stay independently reachable at narrow width",
-          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
+          "sha256": "7819f225638a82f5519e3846d47fc2d84e01405b5b3e03a55178351d4e2f4e2f",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         },
         {

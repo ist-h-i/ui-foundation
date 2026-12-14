@@ -156,7 +156,10 @@ test('shared filters and detail survive table-to-card change, a narrow pane and 
   await expect(page.getByRole('checkbox', { name: '出張後の精算を選択', exact: true })).toBeChecked();
   await expect(page.getByRole('button', { name: '未確認の申請' })).toBeVisible();
   await expect(page.locator('ui-data-view').getByRole('button', {name:'リスト表示'})).toHaveCount(0);
-  await selector.press('ArrowUp');
+  await query.press('Tab');
+  await expect(selector).toBeFocused();
+  // Native select arrow handling varies by OS. Exercise the change with focus on the shared control.
+  await selector.selectOption('list');
   await expect(selector).toHaveValue('list');
   await expect(selector).toBeFocused();
   await expect(row.getByRole('checkbox')).toBeChecked();
