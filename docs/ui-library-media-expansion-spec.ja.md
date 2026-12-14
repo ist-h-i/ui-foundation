@@ -8,15 +8,15 @@
 
 | 公開部品 | 入力 | 出力 |
 | --- | --- | --- |
-| FileUpload | `locale` / `controlId` / `label` / `accept` / `maxBytes` / `maxFiles` / `multiple` / `disabled` / `busy` / `items` / `dropEnabled` / `dropLabel` / `existingCount` / `value` / `readonly` / `required` | `valueChange` / `selection` / `uploadRequested` / `cancelRequested` / `removeRequested` |
+| FileUpload | `presentation` / `locale` / `controlId` / `label` / `accept` / `maxBytes` / `maxFiles` / `multiple` / `disabled` / `busy` / `items` / `dropEnabled` / `dropLabel` / `existingCount` / `value` / `readonly` / `required` | `valueChange` / `selection` / `uploadRequested` / `cancelRequested` / `removeRequested` |
 | UploadList | `locale` / `label` / `items` / `disabled` / `cancelable` / `retryable` / `removable` | `cancelRequested` / `retryRequested` / `removeRequested` |
 | Image | `src` / `alt` / `ratio` / `fit` / `loading` / `caption` | `loaded` / `loadFailed` |
 | ImageViewer | `label` / `images` / `open` / `index` / `zoom` / `rotation` | `openChange` / `indexChange` / `zoomChange` / `rotationChange` |
 | Gallery | `label` / `images` / `index` / `autoplay` / `intervalMs` / `loop` / `disabled` / `ratio` | `indexChange` |
 | ImageCompare | `label` / `before` / `after` / `direction` / `position` / `ratio` / `disabled` | `positionChange` |
 | ImageCropper | `label` / `alt` / `file` / `range` / `ratio` / `rotation` / `disabled` | `rangeChange` / `ratioChange` / `rotationChange` / `confirmed` / `loadFailed` |
-| PDFViewer | `label` / `source` / `workerUrl` / `assetsBaseUrl` / `page` / `zoom` / `downloadable` / `filename` / `disabled` | `pageChange` / `zoomChange` / `loaded` / `loadFailed` |
-| MediaPlayer | `label` / `kind` / `src` / `poster` / `preload` / `captions` / `transcript` / `disabled` | `stateChange` / `playbackFailed` |
+| PDFViewer | `controls` / `label` / `source` / `workerUrl` / `assetsBaseUrl` / `page` / `zoom` / `downloadable` / `filename` / `disabled` | `pageChange` / `zoomChange` / `loaded` / `loadFailed` |
+| MediaPlayer | `controls` / `label` / `kind` / `src` / `poster` / `preload` / `captions` / `transcript` / `disabled` | `stateChange` / `playbackFailed` |
 | QRCode | `value` / `description` / `size` / `format` / `errorCorrection` | — |
 | Barcode | `value` / `description` / `format` / `size` / `height` / `moduleWidth` | — |
 

@@ -150,7 +150,7 @@ Angular CDK 22.3.0の公開fixed-size scrolling APIを用い、取得済み全ro
 
 固定行高の既定セルは単行とnativeセル内横scrollを使う。長い値はセルへTabで入り、左右キーでも読める。投影templateの必要なitemHeightはアプリが確保する。cellTemplatesの列IDはown entryだけを参照する。
 
-DataTableViewのvirtualizeと編集、group、多段見出し、固定列・行、aggregate、detail、rowActionsの同時設定は、本版では設定エラーである。各機能は通常表で提供する。復旧可能なアプリはnativeViewAvailable=trueとnativeViewRequestedを接続し、controlled virtualize=falseへ切り替える。busy/disabled中は切替を抑止する。未対応組合せを汎用wrapperで完成扱いにしない。
+`DataTableView` で `virtualize` を有効にすると、行の高さを一定に保つため、`rowActions` は行ごとに一つのメニューにまとまります。編集、グループ化、多段見出し、固定列・行、集計、詳細表示と仮想化を併用すると設定エラーになります。これらの機能を使う場合は通常表に切り替えてください。`nativeViewAvailable=true` を指定し、`nativeViewRequested` を受け取ったらアプリで `virtualize=false` にします。処理中または無効な状態では切り替えられません。
 
 ```html
 <ui-data-table caption="取得済み申請" tableId="acquired"

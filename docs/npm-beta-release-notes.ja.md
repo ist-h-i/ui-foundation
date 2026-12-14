@@ -9,6 +9,7 @@
 - 検索欄や選択欄を `presentation="standalone"` でツールバーに配置できます。表とカードを切り替える画面では、アプリが管理する検索条件とページを `DataTableView` と `DataView` で共有できます。[画面内での組み合わせ](ui-components.md#画面内での組み合わせ)
 - 文字サイズを変えたときの仮想一覧のスクロール位置とキーボードフォーカスを修正しました。狭い領域では通知を縦に並べ、処理中のボタンでは長い操作名と状態表示を折り返します。
 - カード、入力欄、補助ボタン、ポップアップ、状態表示の背景色を個別に指定できます。新しい設定は任意です。各プロファイルで[背景色の既定値](design.md)と文字色の組み合わせも検査します。更新時にコントラストのエラーが出たら、指摘された色の組み合わせを 4.5:1 以上に調整してください。
+- 全件を独自に翻訳している場合は、[メッセージ一覧](ui-message-arguments.json)の新しい 4 件（`uiFoundation.dataTableView.rowActionsForLabel`（`{label}`）、`uiFoundation.dataTableView.emptyPage`、`uiFoundation.dataView.pageUnavailable`、`uiFoundation.mediaPlayer.playbackPosition`）を追加してください。仮想表でも行ごとのメニューから操作できるため、通常表への切り替えを促す既存の訳から「行操作」を外してください。
 - 更新前に設定、ロックファイル、生成物と Skill を保存してください。0.6.0 の導入後に `sync --dry-run` で差分を確認し、`sync`、`check`、アプリのビルドを実行します。0.5.1 からの更新を戻す場合は、0.5.1 と保存したファイルを一緒に復元してください。
 
 ## 0.5.1

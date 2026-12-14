@@ -150,7 +150,7 @@ Public Angular CDK22.3.0 fixed-size scrolling renders only viewport/small buffer
 
 Default fixed-height cells are single-line with native cell-local horizontal scroll. Tab into cells and arrows read long values. Apps provide adequate itemHeight for projected templates. CellTemplates uses column-ID own entries only.
 
-In this version, DataTableView virtualization combined with editing/grouping/multilevel headers/fixed columns-or-rows/aggregates/detail/rowActions is a configuration error. Ordinary tables provide those features. Recoverable apps connect nativeViewAvailable=true/nativeViewRequested to controlled virtualize=false; busy/disabled suppress switching. A generic wrapper does not complete unsupported combinations.
+When `DataTableView` has `virtualize` enabled, it groups `rowActions` into one menu per row to keep row heights fixed. Combining virtualization with editing, grouping, multilevel headers, pinned columns or rows, aggregates or detail views causes a configuration error. Use the standard table for these features. Set `nativeViewAvailable=true` and switch to `virtualize=false` in the app when it receives `nativeViewRequested`. Switching is unavailable while busy or disabled.
 
 ```html
 <ui-data-table caption="Acquired requests" tableId="acquired"
