@@ -2,7 +2,14 @@
 
 [Japanese](npm-beta-release-notes.ja.md)
 
-Consumer changes through `@hiroshi.inoue/ui-foundation@0.5.1`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+Consumer changes through `@hiroshi.inoue/ui-foundation@0.6.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+
+## 0.6.0
+
+- Use `presentation="standalone"` for search and selection controls in a toolbar. When switching between tables and cards, share app-owned query and page state across `DataTableView` and `DataView`. [Combining components in a screen](ui-components.en.md#combining-components-in-a-screen)
+- Virtual lists retain scroll position and keyboard focus more reliably when text size changes. Notifications stack in narrow spaces. Busy buttons wrap long labels and status text.
+- Cards, fields, secondary actions, popups and indicators now have optional background colors. Contrast checks include the [fallback colors](design.en.md) in each profile. If validation fails after upgrading, adjust the reported color pair to reach at least 4.5:1.
+- Save the configuration, lockfile, generated output and Skill before upgrading. After installing 0.6.0, inspect `sync --dry-run`, run `sync` and `check`, then build your app. To roll back an upgrade from 0.5.1, restore 0.5.1 and the saved files together.
 
 ## 0.5.1
 

@@ -653,6 +653,6 @@
       "sha256": "8a37eec5a3c72f402f170a31547a367d5d3f8d252538dbc72dfe44d9a088f5cd"
     }
   },
-  "tool_version": "0.5.1",
+  "tool_version": "0.6.0",
   "version": 1
 }
