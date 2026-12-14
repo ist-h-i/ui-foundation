@@ -93,7 +93,11 @@ export class Masonry<T extends object> extends CollectionPresentation<T>{
     }
    </ul>
    @if(showCount()&&!pageUnavailable()&&!page().items.length) {
-    <p>{{filteredEmpty()?('uiFoundation.dataView.noMatchingItems' | uiStableMessage):uiEffective_emptyMessage()}}</p>
+    @if(mode()==='server' && (page().page>1 || (page().total??0)>0)){
+     <p>{{'uiFoundation.dataTableView.emptyPage' | uiStableMessage}}</p>
+    } @else {
+     <p>{{filteredEmpty()?('uiFoundation.dataView.noMatchingItems' | uiStableMessage):uiEffective_emptyMessage()}}</p>
+    }
    }
    @if(paginated()) {
     <nav class="ui-collection-actions" [attr.aria-label]="'uiFoundation.dataView.listPage' | uiStableMessage">

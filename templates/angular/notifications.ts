@@ -161,6 +161,10 @@ export class NotificationService {
       }
       .ui-notification-stack[data-position$="end"] { margin-inline-start: auto; }
       .ui-notification-stack[data-position$="start"] { margin-inline-end: auto; }
+      /* If three stacks cannot share a line, give the middle one a full line. */
+      .ui-notification-rail:has(> .ui-notification-stack:nth-child(3)) .ui-notification-stack[data-position$="center"] {
+        margin-inline: max(0px, calc((100% - var(--ui-size-dialog)) / 2 * sign(3 * var(--ui-size-dialog) + 2 * var(--ui-space-control-gap) - 100%)));
+      }
     `,
 })
 export class NotificationHost {

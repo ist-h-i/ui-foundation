@@ -443,6 +443,7 @@
       "string"
     ]
   },
+  "uiFoundation.dataTableView.emptyPage": {},
   "uiFoundation.dataTableView.expand": {},
   "uiFoundation.dataTableView.exportAndBulkActionsLabel": {
     "caption": [

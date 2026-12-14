@@ -44,6 +44,24 @@ test('server DataView keeps provided rows, query and request state distinct', as
 
 });
 
+test('an empty server page does not imply that the entire search is empty', async ({page}) => {
+  const view = page.getByTestId('server-list');
+  for (const total of [null, 5]) {
+    await page.evaluate(total => {
+      type Fixture = {listRows:{set(rows:never[]):void}; total:{set(total:number|null):void}};
+      const {ng} = globalThis as unknown as {ng:{getComponent(element:Element):Fixture}};
+      const fixture = ng.getComponent(document.querySelector('fixture-app')!);
+      fixture.listRows.set([]);
+      fixture.total.set(total);
+    },total);
+    for (const id of ['server-native-table','server-virtual-table']) {
+      await expect(page.getByTestId(id).getByText('このページに表示する項目はありません。')).toBeVisible();
+    }
+    await expect(view.getByText(total === null ? 'このページに表示する項目はありません。' : 'このページはありません。前のページに戻ってください。')).toBeVisible();
+    await expect(view.getByRole('button',{name:'前へ'})).toBeEnabled();
+  }
+});
+
 test('a removed server page offers a way back without showing contradictory counts', async ({page}) => {
   const view = page.getByTestId('server-list');
   await view.getByRole('button',{name:'次へ'}).click();

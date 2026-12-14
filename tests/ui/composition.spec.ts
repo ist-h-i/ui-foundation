@@ -54,6 +54,34 @@ test('two bottom notifications stay independently reachable at narrow width', as
   expect(centerBox.y).toBeGreaterThanOrEqual(startBox.y + startBox.height);
 });
 
+test('three notification positions stay centered and separate across wrapping and RTL', async ({page}) => {
+  await page.goto('/catalog');
+  await page.locator('#max-notices').selectOption('3');
+  await page.getByRole('button',{name:'左右に通知を表示'}).click();
+  await page.evaluate(() => {
+    type Host = {notifications:{notify(options:object):void}};
+    const {ng} = globalThis as unknown as {ng:{getOwningComponent(element:Element):Host}};
+    ng.getOwningComponent(document.querySelector('#max-notices')!).notifications.notify({
+      message:'中央の通知',position:'bottom-center',autoDismiss:false,
+    });
+  });
+  const stacks = page.locator('.ui-notification-rail[data-edge="bottom"] .ui-notification-stack');
+  await expect(stacks).toHaveCount(3);
+  for (const width of [1440,2200]) {
+    await page.setViewportSize({width,height:900});
+    for (const dir of ['ltr','rtl']) {
+      await stacks.first().evaluate((stack,dir) => stack.parentElement!.dir = dir, dir);
+      await expect.poll(() => stacks.evaluateAll(elements => {
+        const [start,center,end] = elements.map(el => el.getBoundingClientRect());
+        return Math.abs(center.x + center.width/2 - innerWidth/2)<1 &&
+          (innerWidth===1440 ? start.bottom<=center.top && center.bottom<=end.top :
+            start.bottom===center.bottom && center.bottom===end.bottom &&
+            (start.right<=center.left && center.right<=end.left || end.right<=center.left && center.right<=start.left));
+      })).toBe(true);
+    }
+  }
+});
+
 test('a page frame responds to its container while retaining the active draft', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto('/catalog/layout');

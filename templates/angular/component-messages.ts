@@ -149,6 +149,7 @@ export const componentMessages = {
   "uiFoundation.dataTableView.maximum": {"ja":"最大","en":"Maximum","parameters":{}},
   "uiFoundation.dataTableView.minimum": {"ja":"最小","en":"Minimum","parameters":{}},
   "uiFoundation.dataTableView.noData": {"ja":"データはありません。","en":"No data.","parameters":{}},
+  "uiFoundation.dataTableView.emptyPage": {"ja":"このページに表示する項目はありません。","en":"There are no items on this page.","parameters":{}},
   "uiFoundation.dataTableView.noMatchingResults": {"ja":"条件に一致する結果はありません。","en":"No matching results.","parameters":{}},
   "uiFoundation.dataTableView.open": {"ja":"開く","en":"Open","parameters":{}},
   "uiFoundation.dataTableView.receivedRowSummary": {"ja":"受け取った行の集計","en":"Received row summary","parameters":{}},

@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "inputs": {
-    "examples/ui.config.repository.yaml": "44f74cbcf0d443aca81d447fb55b2836792bd01d630b985a3836dcbc465fb668",
+    "examples/ui.config.repository.yaml": "9ba7eda51d9f50008c1e57517a370b4528a203ac12847dff215fce52b9a83f15",
     "package.json": "f886e5f76110c59f5965f0a0c46ba3e13da48a072ea1ebad82a1f9421c3f85d7",
     "package-lock.json": "f3d0d6726de0b8c386c48002f2c173895fcd9ee6c4a3720dc44c2fce02708a8a",
     "src/config.ts": "63fb7689aa0ea73716e0d9072bdadb592994272f4f16fff95127b6841734dccb",
@@ -825,7 +825,7 @@
       "category": "runtime-input",
       "detail": "runtime-structural-columns",
       "disposition": "retained-warning",
-      "source_sha256": "524d6e16e97904287df8d84e8956bea9b4057be888614cd6e8cf83cee22f3957",
+      "source_sha256": "7141c96535a7d5029efcccaaea2500e5b7a1b1296159d776c3f84b20e7feea5c",
       "producer": "resolvedColumns() を CSS column-count に設定。Masonry.problemがcolumns/maxColumnsの正のsafe integer、minimumItemWidthの有限正数、breakpointの非負minWidth/正整数列数を検証する。resolvedColumnsは降順breakpoint、明示columns、または測定幅/minimum/gapから1..maxColumnsのfloorを採る。ResizeObserverはeffect cleanupで切断する。",
       "reason": "列数は配置用の非負整数で正当だが、実測・可変inputによる値域と全内容を静的に閉じられないため保持する。",
       "remaining_scope": "実DOM幅・semantic minimum・computed gap、任意breakpoint/column inputと投影card内容を全域静的証明していない。検査器はAngular computedやobserverの実行をしない。",
@@ -838,19 +838,19 @@
         {
           "file": "templates/angular/collection-views.ts",
           "anchor": "[style.column-count]=\"resolvedColumns()\"",
-          "sha256": "524d6e16e97904287df8d84e8956bea9b4057be888614cd6e8cf83cee22f3957",
+          "sha256": "7141c96535a7d5029efcccaaea2500e5b7a1b1296159d776c3f84b20e7feea5c",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/collection-views.ts",
           "anchor": "protected readonly problem=computed(()=>this.itemProblem()??(this.columns()",
-          "sha256": "524d6e16e97904287df8d84e8956bea9b4057be888614cd6e8cf83cee22f3957",
+          "sha256": "7141c96535a7d5029efcccaaea2500e5b7a1b1296159d776c3f84b20e7feea5c",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/collection-views.ts",
           "anchor": "protected readonly resolvedColumns=computed(",
-          "sha256": "524d6e16e97904287df8d84e8956bea9b4057be888614cd6e8cf83cee22f3957",
+          "sha256": "7141c96535a7d5029efcccaaea2500e5b7a1b1296159d776c3f84b20e7feea5c",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -884,7 +884,7 @@
       "category": "layout-measurement",
       "detail": "native-table-bounded-viewport",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "minimum probe と thead/tfoot/fixed/body の DOM 実測 → startStack/endStack/maximumBodyHeight/semanticControlHeight → boundedViewportSize() → max-block-size。",
       "reason": "semantic 最小 viewport と実測 px を max() で合成する宣言。semantic token を含むだけでは実測項全体の token 準拠・最新性を証明できない。固定 stack を含む本文操作領域の確保が目的であり、通常の余白値へ誤って正規化しない。",
       "remaining_scope": "任意の projected 内容、全 CSS writer、非同期 resource の全順序、巨大寸法・行数での到達可能性は静的にも今回実行としても未確認。",
@@ -898,25 +898,25 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[style.max-block-size]=\"stickyHeader()?boundedViewportSize():null\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly boundedViewportSize",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "const measure = () =>",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "inject(DestroyRef).onDestroy(() => { observer",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -944,7 +944,7 @@
       "category": "layout-measurement",
       "detail": "native-table-sticky-stack",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "thead/tfoot と current table fixed-row の getBoundingClientRect().height → keyed fixedHeights → startStack()/endStack() → viewport scroll-padding-block-start/end.px。",
       "reason": "sticky header/footer と固定行が覆う実測 stack を scroll padding に変換する。測定欠損時の 0 fallback は実高との一致を保証せず、任意 CSS/非同期描画下で正しい値と確定できない。",
       "remaining_scope": "任意の key 配置、測定前/hidden 中の中間状態、全 CSS 上書き・更新順序での stack 完全性は未証明。",
@@ -958,25 +958,25 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[style.scroll-padding-block-start.px]=\"startStack()\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly startStack",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly endStack",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "const head = table?.querySelector",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -1004,7 +1004,7 @@
       "category": "layout-measurement",
       "detail": "native-table-sticky-stack",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "thead/tfoot と current table fixed-row の getBoundingClientRect().height → keyed fixedHeights → startStack()/endStack() → viewport scroll-padding-block-start/end.px。",
       "reason": "sticky header/footer と固定行が覆う実測 stack を scroll padding に変換する。測定欠損時の 0 fallback は実高との一致を保証せず、任意 CSS/非同期描画下で正しい値と確定できない。",
       "remaining_scope": "任意の key 配置、測定前/hidden 中の中間状態、全 CSS 上書き・更新順序での stack 完全性は未証明。",
@@ -1018,25 +1018,25 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[style.scroll-padding-block-end.px]=\"endStack()\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly startStack",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly endStack",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "const head = table?.querySelector",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -1064,7 +1064,7 @@
       "category": "layout-measurement",
       "detail": "native-table-column-fit",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "column/state の width と min/max、viewport.clientWidth、semantic minimum probe、content clone の自然幅 → fitTableColumns → resolvedWidths() → col.width.px、総和+utility 幅 → tableWidth()。",
       "reason": "境界箱の実測 px と入力の任意 px が混じる。fit/clamp は有効な列幅への制限であり、閉じた semantic 値への変換ではない。幅決定全体を一括例外化すると内容・保存値・CSS の影響を見失う。",
       "remaining_scope": "任意 content・列数・CSS track/border 変更、全入力の加算 overflow、測定と state 更新の任意順序は未証明。",
@@ -1078,25 +1078,25 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[style.inline-size.px]=\"tableWidth()\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly resolvedWidths",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly tableWidth",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "const clone = table.cloneNode",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -1142,7 +1142,7 @@
       "category": "layout-measurement",
       "detail": "native-table-utility-probe",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "var(--ui-size-table-column-min) の minimumProbe DOM 実幅 → minimumColumnWidth signal（初期 1、truthy の実測幅で更新）→ selection/detail/row-edit の各 col.width.px。",
       "reason": "probe が semantic token を使っていても DOM 実幅は cascade・hidden・測定 timing に依存する。初期 1 と truthy guard を含めて token 同一性を静的に確定できず、三つの別 binding を一つの証拠で消さない。",
       "remaining_scope": "任意 CSS による probe 上書き、初回/hidden 中の全経過・任意 column 構成での semantic 幅一致は未証明。",
@@ -1156,25 +1156,25 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[style.width.px]=\"minimumColumnWidth()\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly minimumColumnWidth",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "if (min && min !==",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly utilityCount",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -1202,7 +1202,7 @@
       "category": "layout-measurement",
       "detail": "native-table-utility-probe",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "var(--ui-size-table-column-min) の minimumProbe DOM 実幅 → minimumColumnWidth signal（初期 1、truthy の実測幅で更新）→ selection/detail/row-edit の各 col.width.px。",
       "reason": "probe が semantic token を使っていても DOM 実幅は cascade・hidden・測定 timing に依存する。初期 1 と truthy guard を含めて token 同一性を静的に確定できず、三つの別 binding を一つの証拠で消さない。",
       "remaining_scope": "任意 CSS による probe 上書き、初回/hidden 中の全経過・任意 column 構成での semantic 幅一致は未証明。",
@@ -1216,25 +1216,25 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[style.width.px]=\"minimumColumnWidth()\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly minimumColumnWidth",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "if (min && min !==",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly utilityCount",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -1262,7 +1262,7 @@
       "category": "layout-measurement",
       "detail": "native-table-column-fit",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "column/state の width と min/max、viewport.clientWidth、semantic minimum probe、content clone の自然幅 → fitTableColumns → resolvedWidths() → col.width.px、総和+utility 幅 → tableWidth()。",
       "reason": "境界箱の実測 px と入力の任意 px が混じる。fit/clamp は有効な列幅への制限であり、閉じた semantic 値への変換ではない。幅決定全体を一括例外化すると内容・保存値・CSS の影響を見失う。",
       "remaining_scope": "任意 content・列数・CSS track/border 変更、全入力の加算 overflow、測定と state 更新の任意順序は未証明。",
@@ -1276,25 +1276,25 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[style.width.px]=\"resolvedWidths()[column.id]\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly resolvedWidths",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly tableWidth",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "const clone = table.cloneNode",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -1340,7 +1340,7 @@
       "category": "layout-measurement",
       "detail": "native-table-row-action-probe",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "隠しrowActionsProbeとsemantic minimumProbeを別々に測定し、rowActionWidthは両方の最大値を切り上げて操作列のcol幅とutilityWidthへ渡す。ResizeObserverは表示中のprobeを監視する。",
       "reason": "ラベル・操作数・表示モードによって必要幅が変わり、DOM寸法はCSSと文字倍率にも依存する。意味トークンは下限として使い、動的な実測値はUnknownを維持する。",
       "remaining_scope": "任意の行アクション数と文言、外部CSS、フォント読込、非表示から再表示する間の全レイアウト更新順は未網羅。",
@@ -1353,25 +1353,25 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "<col [style.width.px]=\"rowActionWidth()\">",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly rowActionWidth",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "this.rowActionsProbe()?.nativeElement.getBoundingClientRect()",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
           "file": "tests/ui/content-composition.spec.ts",
           "anchor": "row actions use keyboard overflow and typed cell actions work in a virtual table",
-          "sha256": "e6a9b84856e85c9b5935a192b9d61b6be5511e7e434066e96910526561862836",
+          "sha256": "3179e4d9be450c4c56afb265ea26bd53a7b879ac2773a18649ace9f7d925d6fc",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         },
         {
@@ -1399,7 +1399,7 @@
       "category": "layout-measurement",
       "detail": "native-table-utility-probe",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "var(--ui-size-table-column-min) の minimumProbe DOM 実幅 → minimumColumnWidth signal（初期 1、truthy の実測幅で更新）→ selection/detail/row-edit の各 col.width.px。",
       "reason": "probe が semantic token を使っていても DOM 実幅は cascade・hidden・測定 timing に依存する。初期 1 と truthy guard を含めて token 同一性を静的に確定できず、三つの別 binding を一つの証拠で消さない。",
       "remaining_scope": "任意 CSS による probe 上書き、初回/hidden 中の全経過・任意 column 構成での semantic 幅一致は未証明。",
@@ -1413,25 +1413,25 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "@if(editMode()==='row'){<col [style.width.px]=\"minimumColumnWidth()\">",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly minimumColumnWidth",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "if (min && min !==",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected readonly utilityCount",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -1459,7 +1459,7 @@
       "category": "layout-measurement",
       "detail": "native-table-pinned-column-offset",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "同側の先行/後続 visible column の measuredWidth ?? width ?? semantic-probe 幅を加算 → pinOffset(column,start/end) → header/body/footer の論理 inset。",
       "reason": "固定列 offset は実際の列幅から求める構造値である。表示列順・pin 側・DOM 実測・入力 fallback の一致が前提であり、数値和や 0 branch だけでは全 cascade での重なり回避を証明できない。",
       "remaining_scope": "任意の pin/hidden/order の組合せ、外部 CSS の width/position、任意更新中の全中間 frame と全コンテンツでの非重複は未確認。",
@@ -1473,25 +1473,25 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[style.inset-inline-start.px]=\"pin(column)==='start'?pinOffset(column,'start'):null\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected pinOffset(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected measuredWidth(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected resizeColumn(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -1531,7 +1531,7 @@
       "category": "layout-measurement",
       "detail": "native-table-pinned-column-offset",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "同側の先行/後続 visible column の measuredWidth ?? width ?? semantic-probe 幅を加算 → pinOffset(column,start/end) → header/body/footer の論理 inset。",
       "reason": "固定列 offset は実際の列幅から求める構造値である。表示列順・pin 側・DOM 実測・入力 fallback の一致が前提であり、数値和や 0 branch だけでは全 cascade での重なり回避を証明できない。",
       "remaining_scope": "任意の pin/hidden/order の組合せ、外部 CSS の width/position、任意更新中の全中間 frame と全コンテンツでの非重複は未確認。",
@@ -1545,25 +1545,25 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[style.inset-inline-end.px]=\"pin(column)==='end'?pinOffset(column,'end'):null\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected pinOffset(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected measuredWidth(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected resizeColumn(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -1603,7 +1603,7 @@
       "category": "layout-measurement",
       "detail": "native-table-fixed-row-offset",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "current page の fixedStartKeys/fixedEndKeys の順序 + keyed fixedHeights、sticky head/foot 高 → fixedOffset(row,start/end) → tr.inset-block-start/end.px。",
       "reason": "同側の他行の実高を積む offset。固定キー・表示順・footer 集計・実測の一致が前提で、未測定の 0 fallback と任意 projected 内容を静的な token 準拠や完全な配置保証に置き換えられない。",
       "remaining_scope": "任意の row/key/内容変化と全測定順序、全 CSS override 下の終端到達性は未証明。",
@@ -1617,19 +1617,19 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[style.inset-block-start.px]=\"rowSide(row)==='start'?fixedOffset(row,'start'):null\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected fixedOffset(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "const heights: Record<string, number>",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -1663,7 +1663,7 @@
       "category": "layout-measurement",
       "detail": "native-table-fixed-row-offset",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "current page の fixedStartKeys/fixedEndKeys の順序 + keyed fixedHeights、sticky head/foot 高 → fixedOffset(row,start/end) → tr.inset-block-start/end.px。",
       "reason": "同側の他行の実高を積む offset。固定キー・表示順・footer 集計・実測の一致が前提で、未測定の 0 fallback と任意 projected 内容を静的な token 準拠や完全な配置保証に置き換えられない。",
       "remaining_scope": "任意の row/key/内容変化と全測定順序、全 CSS override 下の終端到達性は未証明。",
@@ -1677,19 +1677,19 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[style.inset-block-end.px]=\"rowSide(row)==='end'?fixedOffset(row,'end'):null\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected fixedOffset(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "const heights: Record<string, number>",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -1723,7 +1723,7 @@
       "category": "layout-measurement",
       "detail": "native-table-pinned-column-offset",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "同側の先行/後続 visible column の measuredWidth ?? width ?? semantic-probe 幅を加算 → pinOffset(column,start/end) → header/body/footer の論理 inset。",
       "reason": "固定列 offset は実際の列幅から求める構造値である。表示列順・pin 側・DOM 実測・入力 fallback の一致が前提であり、数値和や 0 branch だけでは全 cascade での重なり回避を証明できない。",
       "remaining_scope": "任意の pin/hidden/order の組合せ、外部 CSS の width/position、任意更新中の全中間 frame と全コンテンツでの非重複は未確認。",
@@ -1737,25 +1737,25 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[style.inset-inline-start.px]=\"pin(column) === 'start' ? pinOffset(column, 'start') : null\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected pinOffset(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected measuredWidth(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected resizeColumn(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -1795,7 +1795,7 @@
       "category": "layout-measurement",
       "detail": "native-table-pinned-column-offset",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "同側の先行/後続 visible column の measuredWidth ?? width ?? semantic-probe 幅を加算 → pinOffset(column,start/end) → header/body/footer の論理 inset。",
       "reason": "固定列 offset は実際の列幅から求める構造値である。表示列順・pin 側・DOM 実測・入力 fallback の一致が前提であり、数値和や 0 branch だけでは全 cascade での重なり回避を証明できない。",
       "remaining_scope": "任意の pin/hidden/order の組合せ、外部 CSS の width/position、任意更新中の全中間 frame と全コンテンツでの非重複は未確認。",
@@ -1809,25 +1809,25 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[style.inset-inline-end.px]=\"pin(column) === 'end' ? pinOffset(column, 'end') : null\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected pinOffset(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected measuredWidth(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected resizeColumn(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -1867,7 +1867,7 @@
       "category": "layout-measurement",
       "detail": "native-table-pinned-column-offset",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "同側の先行/後続 visible column の measuredWidth ?? width ?? semantic-probe 幅を加算 → pinOffset(column,start/end) → header/body/footer の論理 inset。",
       "reason": "固定列 offset は実際の列幅から求める構造値である。表示列順・pin 側・DOM 実測・入力 fallback の一致が前提であり、数値和や 0 branch だけでは全 cascade での重なり回避を証明できない。",
       "remaining_scope": "任意の pin/hidden/order の組合せ、外部 CSS の width/position、任意更新中の全中間 frame と全コンテンツでの非重複は未確認。",
@@ -1881,25 +1881,25 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[style.inset-inline-start.px]=\"pin(column)==='start'?pinOffset(column,'start'):null\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected pinOffset(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected measuredWidth(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected resizeColumn(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -1939,7 +1939,7 @@
       "category": "layout-measurement",
       "detail": "native-table-pinned-column-offset",
       "disposition": "retained-warning",
-      "source_sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+      "source_sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
       "producer": "同側の先行/後続 visible column の measuredWidth ?? width ?? semantic-probe 幅を加算 → pinOffset(column,start/end) → header/body/footer の論理 inset。",
       "reason": "固定列 offset は実際の列幅から求める構造値である。表示列順・pin 側・DOM 実測・入力 fallback の一致が前提であり、数値和や 0 branch だけでは全 cascade での重なり回避を証明できない。",
       "remaining_scope": "任意の pin/hidden/order の組合せ、外部 CSS の width/position、任意更新中の全中間 frame と全コンテンツでの非重複は未確認。",
@@ -1953,25 +1953,25 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[style.inset-inline-end.px]=\"pin(column)==='end'?pinOffset(column,'end'):null\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected pinOffset(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected measuredWidth(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "protected resizeColumn(",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5578,7 +5578,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "a page frame responds to its container while retaining the active draft",
-          "sha256": "46a67f09facfb2aab9b81b715601031d4082b3269210d9b79c4a932bc972207e",
+          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
           "scope": "部品幅を狭めても本文の操作とフォーカスが保持される有限回帰。"
         }
       ],
@@ -5662,7 +5662,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "a page frame responds to its container while retaining the active draft",
-          "sha256": "46a67f09facfb2aab9b81b715601031d4082b3269210d9b79c4a932bc972207e",
+          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
           "scope": "部品幅を狭めても本文の操作とフォーカスが保持される有限回帰。"
         }
       ],
@@ -5746,7 +5746,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "a page frame responds to its container while retaining the active draft",
-          "sha256": "46a67f09facfb2aab9b81b715601031d4082b3269210d9b79c4a932bc972207e",
+          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
           "scope": "部品幅を狭めても本文の操作とフォーカスが保持される有限回帰。"
         }
       ],
@@ -5824,7 +5824,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "a page frame responds to its container while retaining the active draft",
-          "sha256": "46a67f09facfb2aab9b81b715601031d4082b3269210d9b79c4a932bc972207e",
+          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
           "scope": "部品幅を狭めても本文の操作とフォーカスが保持される有限回帰。"
         }
       ],
@@ -5902,7 +5902,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "a page frame responds to its container while retaining the active draft",
-          "sha256": "46a67f09facfb2aab9b81b715601031d4082b3269210d9b79c4a932bc972207e",
+          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
           "scope": "部品幅を狭めても本文の操作とフォーカスが保持される有限回帰。"
         }
       ],
@@ -9777,7 +9777,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "external context menus retain their trigger and discard popup state when reanchored",
-          "sha256": "46a67f09facfb2aab9b81b715601031d4082b3269210d9b79c4a932bc972207e",
+          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         }
       ],
@@ -9829,7 +9829,7 @@
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "external context menus retain their trigger and discard popup state when reanchored",
-          "sha256": "46a67f09facfb2aab9b81b715601031d4082b3269210d9b79c4a932bc972207e",
+          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         }
       ],
@@ -9851,7 +9851,7 @@
       "category": "layout-measurement",
       "detail": "notification-page-frame-offset",
       "disposition": "retained-warning",
-      "source_sha256": "5f699a1428843db08a8471bc3a69c6ccff8a2516aabd889ff0b31fe4f3d520dd",
+      "source_sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
       "producer": "PageFrameがstickyのときだけ実測したheader/footer高さを親の--ui-frame-header-heightと--ui-frame-footer-heightへ公開する。通知レールは未定義時0pxを使い、CSSで単一側レールの実表示上限。",
       "reason": "外部に置くNotificationHostの親階層とcustom propertyの供給元は型検査で固定できない。値は親の実測レイアウトのため、テーマトークン値へ閉じない。",
       "verified_scope": "PageFrameの実測・CSSの計算・通知の操作範囲を読んだ。既存の回帰コードは固定headerの手前への重なり、幅320pxの下端2件、広幅の中央寄せを有限条件で確認する。上下同時表示や親の全cascadeの成功は含めない。",
@@ -9875,13 +9875,13 @@
         {
           "file": "templates/angular/notifications.ts",
           "anchor": "max-block-size: calc(100dvh - 2 * var(--ui-space-section)",
-          "sha256": "5f699a1428843db08a8471bc3a69c6ccff8a2516aabd889ff0b31fe4f3d520dd",
+          "sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "two bottom notifications stay independently reachable at narrow width",
-          "sha256": "46a67f09facfb2aab9b81b715601031d4082b3269210d9b79c4a932bc972207e",
+          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         },
         {
@@ -9909,7 +9909,7 @@
       "category": "layout-measurement",
       "detail": "notification-page-frame-offset",
       "disposition": "retained-warning",
-      "source_sha256": "5f699a1428843db08a8471bc3a69c6ccff8a2516aabd889ff0b31fe4f3d520dd",
+      "source_sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
       "producer": "PageFrameがstickyのときだけ実測したheader/footer高さを親の--ui-frame-header-heightと--ui-frame-footer-heightへ公開する。通知レールは未定義時0pxを使い、CSSで上下同時表示時の高さ分担。",
       "reason": "外部に置くNotificationHostの親階層とcustom propertyの供給元は型検査で固定できない。値は親の実測レイアウトのため、テーマトークン値へ閉じない。",
       "verified_scope": "PageFrameの実測・CSSの計算・通知の操作範囲を読んだ。既存の回帰コードは固定headerの手前への重なり、幅320pxの下端2件、広幅の中央寄せを有限条件で確認する。上下同時表示や親の全cascadeの成功は含めない。",
@@ -9933,13 +9933,13 @@
         {
           "file": "templates/angular/notifications.ts",
           "anchor": "max-block-size: calc(100dvh - 2 * var(--ui-space-section)",
-          "sha256": "5f699a1428843db08a8471bc3a69c6ccff8a2516aabd889ff0b31fe4f3d520dd",
+          "sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "two bottom notifications stay independently reachable at narrow width",
-          "sha256": "46a67f09facfb2aab9b81b715601031d4082b3269210d9b79c4a932bc972207e",
+          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         },
         {
@@ -9967,7 +9967,7 @@
       "category": "layout-measurement",
       "detail": "notification-page-frame-offset",
       "disposition": "retained-warning",
-      "source_sha256": "5f699a1428843db08a8471bc3a69c6ccff8a2516aabd889ff0b31fe4f3d520dd",
+      "source_sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
       "producer": "PageFrameがstickyのときだけ実測したheader/footer高さを親の--ui-frame-header-heightと--ui-frame-footer-heightへ公開する。通知レールは未定義時0pxを使い、CSSで上端レールを固定ヘッダーの下に置く。",
       "reason": "外部に置くNotificationHostの親階層とcustom propertyの供給元は型検査で固定できない。値は親の実測レイアウトのため、テーマトークン値へ閉じない。",
       "verified_scope": "PageFrameの実測・CSSの計算・通知の操作範囲を読んだ。既存の回帰コードは固定headerの手前への重なり、幅320pxの下端2件、広幅の中央寄せを有限条件で確認する。上下同時表示や親の全cascadeの成功は含めない。",
@@ -9991,13 +9991,13 @@
         {
           "file": "templates/angular/notifications.ts",
           "anchor": "max-block-size: calc(100dvh - 2 * var(--ui-space-section)",
-          "sha256": "5f699a1428843db08a8471bc3a69c6ccff8a2516aabd889ff0b31fe4f3d520dd",
+          "sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "two bottom notifications stay independently reachable at narrow width",
-          "sha256": "46a67f09facfb2aab9b81b715601031d4082b3269210d9b79c4a932bc972207e",
+          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         },
         {
@@ -10025,7 +10025,7 @@
       "category": "layout-measurement",
       "detail": "notification-page-frame-offset",
       "disposition": "retained-warning",
-      "source_sha256": "5f699a1428843db08a8471bc3a69c6ccff8a2516aabd889ff0b31fe4f3d520dd",
+      "source_sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
       "producer": "PageFrameがstickyのときだけ実測したheader/footer高さを親の--ui-frame-header-heightと--ui-frame-footer-heightへ公開する。通知レールは未定義時0pxを使い、CSSで下端レールを固定フッターの上に置く。",
       "reason": "外部に置くNotificationHostの親階層とcustom propertyの供給元は型検査で固定できない。値は親の実測レイアウトのため、テーマトークン値へ閉じない。",
       "verified_scope": "PageFrameの実測・CSSの計算・通知の操作範囲を読んだ。既存の回帰コードは固定headerの手前への重なり、幅320pxの下端2件、広幅の中央寄せを有限条件で確認する。上下同時表示や親の全cascadeの成功は含めない。",
@@ -10049,13 +10049,13 @@
         {
           "file": "templates/angular/notifications.ts",
           "anchor": "max-block-size: calc(100dvh - 2 * var(--ui-space-section)",
-          "sha256": "5f699a1428843db08a8471bc3a69c6ccff8a2516aabd889ff0b31fe4f3d520dd",
+          "sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
           "file": "tests/ui/composition.spec.ts",
           "anchor": "two bottom notifications stay independently reachable at narrow width",
-          "sha256": "46a67f09facfb2aab9b81b715601031d4082b3269210d9b79c4a932bc972207e",
+          "sha256": "96ddbea8b1e7503f276ab0d0d9e52e5384ee5dcae77dc3f192d9c06b57c02fc0",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         },
         {
@@ -10107,13 +10107,13 @@
         {
           "file": "templates/angular/data-table-view.ts",
           "anchor": "[automaticRowHeightFloor]=\"virtualActionHeight()\"",
-          "sha256": "6edca0d66b3b71f362d876de45b26c91fe960e2ac68fd6cc6d7e0ddc2d4f2e99",
+          "sha256": "347ba6840e564ae35f9bc9f10598551010540f3cc4e42d676347c77939744daa",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
           "file": "tests/ui/content-composition.spec.ts",
           "anchor": "row actions use keyboard overflow and typed cell actions work in a virtual table",
-          "sha256": "e6a9b84856e85c9b5935a192b9d61b6be5511e7e434066e96910526561862836",
+          "sha256": "3179e4d9be450c4c56afb265ea26bd53a7b879ac2773a18649ace9f7d925d6fc",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         }
       ],

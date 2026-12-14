@@ -127,7 +127,7 @@ test('only the fourteen audited geometry purposes are configured, retaining Unkn
 
 test('the checker scopes notification rail and catalog layout literals and retires the PageFrame breakpoint', async t => {
   const input = parseConfig(example);
-  assert.deepEqual(Object.keys(layoutReview.sites).sort(), ['catalog_split', 'rail_center_after_start', 'rail_center_before_end', 'rail_double_edge']);
+  assert.deepEqual(Object.keys(layoutReview.sites).sort(), ['catalog_split', 'rail_center_after_start', 'rail_center_before_end', 'rail_double_edge', 'rail_three_positions']);
   const sites = Object.values(layoutReview.sites).map(({diagnostic, judgment}) => {
     assert.ok(judgment.trim(), diagnostic.source);
     assert.equal(diagnostic.rule, 'literal-token');

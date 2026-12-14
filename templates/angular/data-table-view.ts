@@ -507,6 +507,8 @@ export class DataTableView<T extends object> {
         const dataState = this.dataState(), state = this.state(), server = this.mode() === 'server';
         if (this.busy()) return this.uiRuntimeText_DataTableView('uiFoundation.dataTableView.loadingTheList');
         if (dataState.kind === 'error' || dataState.kind === 'partial') return this.uiRuntimeText_DataTableView('uiFoundation.dataTableView.couldNotLoadTheList');
+        if (server && (state.page > 1 || (this.totalItems() ?? 0) > 0))
+            return this.uiRuntimeText_DataTableView('uiFoundation.dataTableView.emptyPage');
         const search = (server || this.globalSearch()) && state.search.trim();
         const filters = (server || this.columnFilters()) && state.filters.some(filter =>
             filter.constraints.some(rule => rule.operator === 'missing' || rule.value !== undefined));

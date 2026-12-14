@@ -257,6 +257,18 @@
           "exception": "検証用カタログで、一覧と詳細を横並びにできるコンテナ幅を切り替える境界。対象をこのfixtureのcontainer queryに限定し、表示部品の余白や寸法は既存トークンに接続する。"
         },
         "judgment": "The catalog switches the request detail between one column and a two-column split at this container threshold. This threshold is local to the fixture."
+      },
+      "rail_three_positions": {
+        "diagnostic": {
+          "file": "templates/angular/notifications.ts",
+          "rule": "literal-token",
+          "severity": "error",
+          "source": ".ui-notification-rail:has(> .ui-notification-stack:nth-child(3)) .ui-notification-stack[data-position$=\"center\"]{margin-inline: max(0px, calc((100% - var(--ui-size-dialog)) / 2 * sign(3 * var(--ui-size-dialog) + 2 * var(--ui-space-control-gap) - 100%)))}",
+          "line": 166,
+          "column": 9,
+          "exception": "同じ辺の3列と列間の余白がレールに収まらない場合に限り、通知幅を除いた残りの幅を両側の余白にして中央の通知を独立した行に置く。通知幅と間隔はセマンティックトークンから取得する。"
+        },
+        "judgment": "Give the middle stack a centered line when three stacks plus the two semantic gaps exceed the rail width."
       }
     },
     "retired": {
