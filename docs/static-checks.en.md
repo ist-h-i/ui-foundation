@@ -2,7 +2,9 @@
 
 [Japanese](static-checks.ja.md)
 
-The YAML configuration generates a policy and a Node.js checker, `check-ui.cjs`. When source checks are enabled, the CLI and generated checker load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Install the app’s development dependencies in CI before checking sources. The checker uses the standard declarations shipped with that TypeScript installation. It never installs dependencies automatically. After upgrading, run `sync` to remove unchanged, generator-owned files from the old `checker-lib/` directory.
+The YAML configuration generates a policy and a Node.js checker. Start with `check-ui.cjs` for an overview. It loads the modules in `checker/`, which includes third-party libraries in `checker/vendor/`. For routine UI work, use the YAML and reported diagnostics. You can skip the generated modules.
+
+When source checks are enabled, the CLI and generated checker load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Install the app’s development dependencies in CI before checking sources. The checker uses the standard declarations shipped with that TypeScript installation. It never installs dependencies automatically. After upgrading, run `sync` to remove unchanged, generator-owned files from the old `checker-lib/` directory.
 
 Definite violations in the selected source fail. Runtime values and unknown producers that cannot be established statically remain warnings. A warning is neither a confirmed violation nor proof of safety. Record the reasons for retained warnings and the conditions for reviewing them again in the consuming app.
 

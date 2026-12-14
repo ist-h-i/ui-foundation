@@ -1,0 +1,6 @@
+"use strict";var n=Object.defineProperty;var u=Object.getOwnPropertyDescriptor;var d=Object.getOwnPropertyNames;var f=Object.prototype.hasOwnProperty;var p=(o,r)=>{for(var e in r)n(o,e,{get:r[e],enumerable:!0})},h=(o,r,e,t)=>{if(r&&typeof r=="object"||typeof r=="function")for(let c of d(r))!f.call(o,c)&&c!==e&&
+n(o,c,{get:()=>r[c],enumerable:!(t=u(r,c))||t.enumerable});return o};var m=o=>h(n({},"__esModule",{value:!0}),o);var x={};p(x,{createSourcePolicy:()=>y});module.exports=m(x);var a=o=>`--ui-${o.replace(".","-")}`;var i=require("node:crypto");function l(o){return Array.isArray(o)?o.map(l):o!==null&&typeof o=="object"?Object.fromEntries(Object.entries(o).sort(([r],[e])=>r.
+localeCompare(e,"en")).map(([r,e])=>[r,l(e)])):o}function b(o){return JSON.stringify(l(o),null,2)+`
+`}function s(o){return(0,i.createHash)("sha256").update(b(o)).digest("hex")}var g=()=>[];function y(o,r=new Map){return{schema_version:1,configuration_hash:s(o),semantic:Object.fromEntries(Object.entries(o.profiles[o.default_profile].semantic).map(([
+e,t])=>[a(e),{category:e.split(".")[0],type:t.type}])),generated_components:g(new Map([...r].filter(([e])=>e.startsWith(`${o.output}/angular/`)))),...o.checks?{
+checks:o.checks}:{}}}0&&(module.exports={createSourcePolicy});

@@ -8,7 +8,6 @@ import { fileURLToPath } from 'node:url';
 import { test, type TestContext } from 'node:test';
 import { stringify } from 'yaml';
 import { parseConfig } from '../../src/config.ts';
-import { renderCheckerBundle } from '../../src/check/bundle.ts';
 import { checkProject, syncProject } from '../../src/sync.ts';
 
 const repository = fileURLToPath(new URL('../../', import.meta.url));
@@ -28,7 +27,7 @@ async function consumer(t: TestContext, source: string) {
   await syncProject({ root: producer });
   await cp(resolve(producer, 'foundation'), resolve(root, 'foundation'), { recursive: true });
   const run = (...args: string[]) => spawnSync(process.execPath, ['foundation/check-ui.cjs', '--config', 'ui.config.yaml', '--format', 'json', ...args], { cwd: root, encoding: 'utf8', timeout: 60_000, env: { ...process.env, NODE_PATH: '' } });
-  return { root, config, run };
+  return { root, config, run, producer };
 }
 
 test('copied checker rejects missing, incompatible and broken compilers instead of falling back', async t => {
@@ -121,11 +120,33 @@ test('distributed checker distinguishes public imports and suggests portable wor
   assert.ok(uncovered.suggestion.includes('"projects/admin/src"'));
 });
 
-test('bundled checker is deterministic', async () => {
-  const first = await renderCheckerBundle();
-  assert.equal(await renderCheckerBundle(), first);
-  assert.ok(first.length > 1000);
-  assert.ok(Buffer.byteLength(first) <= 1_380_000);
+test('generated checker has a readable entry and bounded modules across syncs', async t => {
+  const { producer: root } = await consumer(t, 'export {};');
+  const output = resolve(root, 'foundation');
+  const entry = await readFile(resolve(output, 'check-ui.cjs'), 'utf8');
+  assert.ok(Buffer.byteLength(entry) <= 10_000, 'keep the overview and launcher small');
+  assert.match(entry.slice(0, 1100), /checker\/vendor\//);
+  assert.match(entry, /async function main\(/);
+  const manifest = await readFile(resolve(output, 'manifest.json'), 'utf8');
+  const modules = Object.keys(JSON.parse(manifest).files).filter(path => path.startsWith('foundation/checker/'));
+  for (const name of ['scanner', 'styles', 'i18n', 'runtime', 'report', 'vendor/tailwindcss']) {
+    assert.ok(modules.includes('foundation/checker/' + name + '.cjs'), name);
+  }
+  let total = 0;
+  for (const path of ['foundation/check-ui.cjs', ...modules]) {
+    const code = await readFile(resolve(root, path), 'utf8');
+    const size = Buffer.byteLength(code);
+    assert.ok(size > 0 && size <= 300_000, path);
+    assert.ok(code.split('\n').every(line => line.length <= 1000), path);
+    total += size;
+  }
+  assert.ok(total <= 1_380_000);
+  assert.deepEqual((await syncProject({ root })).changes, []);
+  assert.equal(await readFile(resolve(output, 'manifest.json'), 'utf8'), manifest);
+  const scanner = resolve(output, 'checker/scanner.cjs');
+  await writeFile(scanner, '// edited');
+  await assert.rejects(syncProject({ root }), /Generated file was edited: foundation\/checker\/scanner.cjs/);
+  assert.equal(await readFile(scanner, 'utf8'), '// edited');
 });
 
 test('copied CLI resolves finite computed/shorthand/local aliases and keeps mutable values unconfirmed', async t => {

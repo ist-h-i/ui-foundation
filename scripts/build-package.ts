@@ -3,19 +3,24 @@ import { angularDeclarations } from '../src/check/scanner.ts';
 import { browserEngines } from '../src/browser-engines.ts';
 import { build } from 'esbuild';
 import { chmod, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { isBuiltin } from 'node:module';
 import { createHash } from 'node:crypto';
-import { renderCheckerBundle, renderCheckerNotice } from '../src/check/bundle.ts';
+import { renderCheckerFiles } from '../src/check/bundle.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const output = resolve(root, 'dist');
 await mkdir(output, { recursive: true });
 // Do not remove dist/fixture-app or any other build's output.
 await rm(resolve(output, 'checker-lib'), { recursive: true, force: true });
-await writeFile(resolve(output, 'check-ui.cjs'), await renderCheckerBundle());
-await writeFile(resolve(output, 'CHECKER-NOTICE.txt'), await renderCheckerNotice());
+await rm(resolve(output, 'checker'), { recursive: true, force: true });
+const checkerFiles = await renderCheckerFiles();
+for (const [name, content] of checkerFiles) {
+  const file = resolve(output, name);
+  await mkdir(dirname(file), { recursive: true });
+  await writeFile(file, content);
+}
 
 // The source CLI builds its checker from the checkout. The installed CLI reads
 // these exact build-time assets instead, without esbuild or node_modules paths.
@@ -45,9 +50,10 @@ const result = await build({
     }));
     builder.onLoad({ filter: /[/\\]src[/\\]check[/\\]bundle\.ts$/ }, () => ({ loader: 'js', contents: `
       import {readFile} from 'node:fs/promises';
-      const resource = name => new URL(name, import.meta.url);
-      export const renderCheckerBundle = () => readFile(resource('./check-ui.cjs'), 'utf8');
-      export const renderCheckerNotice = () => readFile(resource('./CHECKER-NOTICE.txt'), 'utf8');
+      const paths = ${JSON.stringify([...checkerFiles.keys()])};
+      export const renderCheckerFiles = async () => new Map(await Promise.all(
+        paths.map(async name => [name, await readFile(new URL(name, import.meta.url), 'utf8')])
+      ));
     ` }));
   } }],
 });

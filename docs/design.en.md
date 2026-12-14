@@ -65,7 +65,8 @@ Users, goals and environment
       ├─ tokens.css (primitives and every profile's semantic tokens)
       ├─ tailwind.css (@theme inline connections to the same tokens)
       ├─ angular/ (semantic-token components and structural CSS)
-      ├─ profiles.ts / resolved.json / policy.json / check-ui.cjs / CHECKER-NOTICE.txt / manifest.json
+      ├─ profiles.ts / resolved.json / policy.json / manifest.json
+      ├─ check-ui.cjs / checker/ / CHECKER-NOTICE.txt
       └─ .agents/skills/project-ui/ (app context and AI design instructions)
 ```
 

@@ -65,7 +65,8 @@ Avatarの文字には`text.avatar`、地図領域の透明度には`opacity.map-
       ├─ tokens.css（プリミティブと全プロファイルの意味トークン）
       ├─ tailwind.css（@theme inlineによる同じ意味トークンへの接続）
       ├─ angular/（意味トークンを使う部品と構造CSS）
-      ├─ profiles.ts / resolved.json / policy.json / check-ui.cjs / CHECKER-NOTICE.txt / manifest.json
+      ├─ profiles.ts / resolved.json / policy.json / manifest.json
+      ├─ check-ui.cjs / checker/ / CHECKER-NOTICE.txt
       └─ .agents/skills/project-ui/（利用者の文脈とAIの設計手順）
 ```
 

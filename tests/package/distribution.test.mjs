@@ -39,7 +39,10 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   assert.ok(allowedDocs.every(path => /^docs\/[a-z0-9-]+(?:\.(?:ja|en))?\.(?:md|json)$/.test(path)), 'package documentation must use explicit filenames');
   assert.deepEqual(paths.filter(path => path.startsWith('docs/')).sort(), allowedDocs, 'the tarball documentation must exactly match the explicit allowlist');
   assert.ok(!paths.some(path => /(?:^docs\/adr\/|^docs\/verification\/|^docs\/(?:development|implementation-plan|npm-release-plan|ui-library-matrix)\.)/.test(path)), 'developer records and validation evidence must not be published');
-  for (const path of paths) assert.ok(allowedDocs.includes(path) || /^(?:package\.json|README(?:\.ja)?\.md|LICENSE|dist\/(?:cli\.js|check-ui\.cjs|CLI-NOTICE\.txt|CHECKER-NOTICE\.txt|CLI-DEPENDENCIES\.json)|templates\/angular\/.*|skills\/ui-development\/.*|examples\/ui\.config\.example(?:\.en)?\.yaml|assets\/(?:pdf-source|third-party)\/.*)$/.test(path), `unexpected packed file: ${path}`);
+  const checkerModules = paths.filter(path => /^dist\/checker\/(?:vendor\/)?[a-z0-9-]+\.cjs$/.test(path));
+  assert.ok(checkerModules.includes('dist/checker/scanner.cjs'));
+  assert.ok(checkerModules.includes('dist/checker/vendor/tailwindcss.cjs'));
+  for (const path of paths) assert.ok(allowedDocs.includes(path) || checkerModules.includes(path) || /^(?:package\.json|README(?:\.ja)?\.md|LICENSE|dist\/(?:cli\.js|check-ui\.cjs|CLI-NOTICE\.txt|CHECKER-NOTICE\.txt|CLI-DEPENDENCIES\.json)|templates\/angular\/.*|skills\/ui-development\/.*|examples\/ui\.config\.example(?:\.en)?\.yaml|assets\/(?:pdf-source|third-party)\/.*)$/.test(path), `unexpected packed file: ${path}`);
   const consumer = resolve(root, 'consumer'); await mkdir(consumer);
   await writeFile(resolve(consumer, 'package.json'), '{"private":true,"type":"module"}');
   run('npm', ['install', '--offline', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund', '--package-lock=false', candidate.tarball], consumer);
@@ -57,7 +60,16 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   for (const name of ['CLI-NOTICE.txt', 'CHECKER-NOTICE.txt']) {
     assert.doesNotMatch(await readFile(resolve(installed, 'dist', name), 'utf8'), /^(?:typescript|@angular\/compiler)@/m);
   }
-  assert.ok((await readFile(resolve(installed, 'dist/check-ui.cjs'))).length <= 1_380_000);
+  const entry = await readFile(resolve(installed, 'dist/check-ui.cjs'));
+  assert.ok(entry.length <= 10_000);
+  let checkerBytes = entry.length;
+  for (const path of checkerModules) {
+    const code = await readFile(resolve(installed, path));
+    assert.ok(code.length <= 300_000, path);
+    assert.ok(code.toString().split('\n').every(line => line.length <= 1000), path);
+    checkerBytes += code.length;
+  }
+  assert.ok(checkerBytes <= 1_380_000);
   const bin = resolve(consumer, 'node_modules/.bin/ui-foundation');
   const cli = (...args) => run(bin, args, consumer);
   assert.match(cli('--help'), /Usage: ui-foundation/);
@@ -158,6 +170,12 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   assert.equal(valid.valid, true);
   assert.ok(!valid.source.diagnostics.some(item => /standard libraries are unavailable/.test(item.message)));
   const generated = resolve(consumer, '.ui/generated');
+  const owned = JSON.parse(await readFile(resolve(generated, 'manifest.json'), 'utf8')).files;
+  assert.deepEqual(Object.keys(owned).filter(name => name.startsWith('.ui/generated/checker/')).sort(),
+    checkerModules.map(name => name.replace('dist/', '.ui/generated/')).sort());
+  for (const name of ['check-ui.cjs', ...checkerModules.map(path => path.slice('dist/'.length))]) {
+    assert.deepEqual(await readFile(resolve(installed, 'dist', name)), await readFile(resolve(generated, name)), name);
+  }
   for (const directory of [resolve(installed, 'skills/ui-development'), resolve(consumer, '.agents/skills/project-ui')]) {
     const skill = await readFile(resolve(directory, 'SKILL.md'), 'utf8');
     assert.match(skill, /English consumer guide/);

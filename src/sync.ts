@@ -9,7 +9,7 @@ import { parseConfig, resolveConfig, type ResolvedConfig } from './config.ts';
 import { lucideInteropEntry } from './icon-catalog.ts';
 import { renderTailwind, renderTokens } from './tokens.ts';
 import { stableJSON } from './check/canonical.ts';
-import { renderCheckerBundle, renderCheckerNotice } from './check/bundle.ts';
+import { renderCheckerFiles } from './check/bundle.ts';
 import { createSourcePolicy } from './check/policy.ts';
 import { checkSources } from './check/scanner.ts';
 import { acquireSyncLock, syncLockName } from './sync-lock.ts';
@@ -148,8 +148,7 @@ export async function generatedFiles(config: ResolvedConfig, repository = false)
   }
   for (const [path, content] of Object.entries(await browserEngines())) files.set(`${config.output}/angular/${path}`, content);
   files.set(`${config.output}/angular/locale-defaults.ts`, '/** Generated from default_language; omitted settings retain Japanese for existing apps. */\nexport const uiDefaultLanguage: \'en\' | \'ja\' = ' + JSON.stringify(config.default_language ?? 'ja') + ';\n');
-  files.set(`${config.output}/check-ui.cjs`, await renderCheckerBundle());
-  files.set(`${config.output}/CHECKER-NOTICE.txt`, await renderCheckerNotice());
+  for (const [path, content] of await renderCheckerFiles()) files.set(`${config.output}/${path}`, content);
   files.set(`${config.output}/policy.json`, stableJSON({ schema_version: 1, default_profile: config.default_profile,
     profiles: config.profiles, styling: 'semantic-tokens', checks: ['configuration', 'defined-color-pairs', 'generated-consistency', ...(config.checks ? ['application-source-deviations'] : [])],
     source_policy: createSourcePolicy(config, files),

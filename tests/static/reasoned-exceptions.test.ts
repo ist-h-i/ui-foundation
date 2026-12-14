@@ -387,6 +387,7 @@ test('copied CLI suppresses only its exact reviewed warning and still rejects li
   await mkdir(resolve(consumer, 'app'));
   await mkdir(resolve(consumer, 'foundation'));
   await cp(resolve(root, '.ui/generated/check-ui.cjs'), resolve(consumer, 'foundation/check-ui.cjs'));
+  await cp(resolve(root, '.ui/generated/checker'), resolve(consumer, 'foundation/checker'), { recursive: true });
   const input = parseConfig(example); input.output = 'foundation';
   input.checks = { source_roots: ['app'], approved_components: [], exceptions: [] };
   const save = async () => {

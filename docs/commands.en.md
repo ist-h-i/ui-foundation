@@ -93,7 +93,9 @@ Diagnostics include location, rule, severity, message, suggestion and source. Ar
 
 ## Standalone generated checker
 
-When source checks are enabled, the CLI and generated checker load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Install the app’s development dependencies in CI before checking sources. Keep the entire generated directory, including the policy and notices.
+When source checks are enabled, the CLI and generated checker load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Install the app’s development dependencies in CI before checking sources.
+
+Read the start of `check-ui.cjs` for an overview. The entry point requires the adjacent `checker/` directory. Run `sync` after upgrades and keep the entire generated directory together, including `policy.json` and notices. Exclude both `check-ui.cjs` and `checker/` from browser bundles.
 
 ```sh
 node .ui/generated/check-ui.cjs --config ui.config.yaml --format json

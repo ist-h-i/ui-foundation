@@ -2,15 +2,15 @@
   "schema_version": 1,
   "inputs": {
     "examples/ui.config.repository.yaml": "9ba7eda51d9f50008c1e57517a370b4528a203ac12847dff215fce52b9a83f15",
-    "package.json": "092394c64969cd6667f124fc7ec9a18c0feaf47fb14c662ed8d0e0b3c4a8785b",
+    "package.json": "df47900d33fcdd108ff9fb26f93cd7751ed6b6ab8cb3335bacd610e3d79806d1",
     "package-lock.json": "805645e11c3be3cc9784431e95985ff80c113f9a0c8acf6fbfd39ce55235b2b1",
     "src/config.ts": "63fb7689aa0ea73716e0d9072bdadb592994272f4f16fff95127b6841734dccb",
     "src/roles.ts": "14c9e255cb95b779b72d0768f3b32bbe44219fa20769eae006457eb8e98d5d4d",
-    "src/sync.ts": "88dfa42d41ab97a6452e52e28a033d84ae01ad4b4df9bdc6b78c1da64548d464",
+    "src/sync.ts": "bae2759a729f9f0c87be3029d82f063a96b715f94095bbe1041d2ce4f947c640",
     "src/project-path.ts": "fd0049baa418d8c793746c36d597052d3083e84507bd8df22e6797b8768c98bc",
     "src/check/application.ts": "d20d6fa808ad22d2b9fc5ec5448ab9b0497fe527baf5db3cb0e9df8f46b76ebc",
     "src/check/bounded-search.ts": "007557dd0be3e13506c23b0eca87909a396d571c260df609b90a895af0b90f8f",
-    "src/check/bundle.ts": "3bca1bb6579aea54497bf2b2ae3da8131baf2544e1de882944a6f695c5ed64f5",
+    "src/check/bundle.ts": "9cfc4ec978fbe25d869e537c6f4f93e2f8d75b64cdd400735ed98674dd430314",
     "src/check/canonical.ts": "6645f7e87893e28c67433615add9c841922fce1fd81ae40cb161ba670c417dd7",
     "src/check/class-domain.ts": "6f000245b23ad5f660d6a39719dc14cf5f9f4d10d6dc046ea607db2dca954e63",
     "src/check/document-root.ts": "0a1010f8fd7f7f90ba0dbabf7a21caafc89a2cae43e9030b8661621a2c057d89",
@@ -28,14 +28,15 @@
     "tests/static/write-sinks-portable.test.ts": "6c05914858e1775974f35b17502d32b27dfb84f4c1beb4011637bfae03375105",
     "src/sync-lock.ts": "6145864d21dc441d7477284c46d69b944679382fe04e1fec10d65882a885b3f0",
     "src/skill-docs.ts": "53eb743dcad10e719de1ebbe9f4763d3401e8c48bd64a53ce45fa2a86301f099",
-    "scripts/build-package.ts": "a7e998e11f0902402c8a728ef283298d9f532d28c32932160d75525d6a4aaf39",
+    "scripts/build-package.ts": "91e55c16bc3972a276454b9c94a952da6e4db520f7fc402d9a6453fb64624607",
     "src/check/i18n.ts": "da8f7f189f719fb1933c8bc13ac71ba5afe791de60dc9b1851d981f8c0e6010a",
     "src/icon-catalog.ts": "3277ca01966a896f728023565aeeaf09e74a981ff2d38e06ec0d9156bcb38fd7",
     "src/check/runtime.ts": "e7c529136eb8689d4b2299c3d254783207692ff7899c23c27cad6788ae69b782",
     "src/check/rules.ts": "87578f18c9573692dd07bd7514d18ed91ae726e08d424b09eb507c7e7867f3dc",
     "src/check/declarations.ts": "ae1767762381cf1a90450697c58ad6ecf7e9c01b7869338b18a4df2d1d782d98",
     "scripts/compiler-plugin.mjs": "5908da442871b83af0629e85164ce2cf2a3f475234914556393334f8b9dce4f8",
-    "tests/static/compiler-workspace.ts": "5150ec8aefad25ac7c9424f782d91e069f192f8e6c729b4c7e5d423a2afa73e4"
+    "tests/static/compiler-workspace.ts": "5150ec8aefad25ac7c9424f782d91e069f192f8e6c729b4c7e5d423a2afa73e4",
+    "scripts/build-checker.mjs": "a396055be85c886527978e44d324f86902fc8455da34f6018990d51bca53c845"
   },
   "reviews": [
     {

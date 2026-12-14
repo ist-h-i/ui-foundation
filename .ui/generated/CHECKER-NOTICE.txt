@@ -1,4 +1,4 @@
-Third-party notices for check-ui.cjs only. Dependencies are bundled for Node; this is not a browser runtime asset.
+Third-party notices for check-ui.cjs and checker/. Dependencies are bundled for Node; this is not a browser runtime asset.
 
 cssesc@3.0.0
 LICENSE-MIT.txt

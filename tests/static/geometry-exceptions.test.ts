@@ -192,6 +192,7 @@ test('geometry dependency validator rejects drift in all eleven actual owner/hel
 test('copied CLI scopes every geometry approval by file, rule, source and exact position',async t=>{
  const fixture=await compilerWorkspace(t);
  await mkdir(resolve(fixture,'foundation'));await cp(resolve(root,'.ui/generated/check-ui.cjs'),resolve(fixture,'foundation/check-ui.cjs'));
+  await cp(resolve(root, '.ui/generated/checker'), resolve(fixture, 'foundation/checker'), { recursive: true });
  for(const file of dependencies.keys()){await mkdir(dirname(resolve(fixture,file)),{recursive:true});await cp(resolve(root,file),resolve(fixture,file));}
  await writeFile(resolve(fixture,'templates/never-execute.ts'),`throw new Error('Checker must never execute consumer code');`);
  const config=parseConfig(example);config.output='foundation';
