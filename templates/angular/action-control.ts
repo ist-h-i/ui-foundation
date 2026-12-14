@@ -44,14 +44,30 @@ function guardActivation(isBlocked: () => boolean): void {
   });
 }
 
+// Keep the action name and accessories together when the status needs its own row.
+const actionContentStyles = `
+  :host(.ui-action--busy) { flex-wrap: wrap; }
+  .ui-action-content {
+    display: inline-flex;
+    align-items: center;
+    min-inline-size: 0;
+    max-inline-size: 100%;
+    gap: inherit;
+  }
+  .ui-action-busy { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
+`;
+
 @Component({
   selector: 'button[uiAction]',
   standalone: true,
+  styles: actionContentStyles,
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <span class="ui-action-icon" aria-hidden="true" [style.order]="iconPosition()==='end'?2:0"><ng-content select="[uiActionIcon]" />@if(icon()){<ui-icon [name]="icon()!" />}</span>
-    <span class="ui-action-label" style="order:1"><ng-content /></span>
+    <span class="ui-action-content">
+      <span class="ui-action-icon" aria-hidden="true" [style.order]="iconPosition()==='end'?2:0"><ng-content select="[uiActionIcon]" />@if(icon()){<ui-icon [name]="icon()!" />}</span>
+      <span class="ui-action-label" style="order:1"><ng-content /></span>
+    </span>
     @if (busy()) {
       <span class="ui-action-busy" [attr.aria-hidden]="retainFocusWhileBusy() ? 'true' : null">{{messageText({id: 'uiFoundation.actionControl.busy'})}}</span>
     }
@@ -111,7 +127,7 @@ export class ActionControl {
   standalone: true,
   imports: [Icon],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  styles: `
+  styles: [actionContentStyles, `
     .ui-action-external {
       order:3;
       font-size:var(--ui-text-small);
@@ -119,11 +135,13 @@ export class ActionControl {
       overflow-wrap:anywhere;
       min-inline-size:0;
     }
-  `,
+  `],
   template: `
-    <span class="ui-action-icon" aria-hidden="true" [style.order]="iconPosition()==='end'?2:0"><ng-content select="[uiActionIcon]" />@if(icon()){<ui-icon [name]="icon()!" />}</span>
-    <span class="ui-action-label" style="order:1"><ng-content /></span>
-    @if (external()) {<span class="ui-action-external">{{messageText({id: 'uiFoundation.actionLink.external'})}}<span aria-hidden="true">↗</span></span>}
+    <span class="ui-action-content">
+      <span class="ui-action-icon" aria-hidden="true" [style.order]="iconPosition()==='end'?2:0"><ng-content select="[uiActionIcon]" />@if(icon()){<ui-icon [name]="icon()!" />}</span>
+      <span class="ui-action-label" style="order:1"><ng-content /></span>
+      @if (external()) {<span class="ui-action-external">{{messageText({id: 'uiFoundation.actionLink.external'})}}<span aria-hidden="true">↗</span></span>}
+    </span>
     @if (busy()) {
       <span class="ui-action-busy">{{messageText({id: 'uiFoundation.actionControl.busy'})}}</span>
     }
