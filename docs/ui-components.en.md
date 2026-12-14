@@ -32,7 +32,7 @@ Set `retainFocusWhileBusy` on a retry button to keep it in the tab order with th
 
 Renderer2 capture listeners suppress before consumer handlers; DestroyRef removes them. The focus-retaining mode also manages the pending button’s ARIA attribute. Server rendering/hydration are unverified.
 
-Labels project into .ui-action-label. Long/unbroken names wrap without shrinking pending text. Retain full names/status inside the control at narrow widths/large text rather than truncating.
+Labels project into `.ui-action-label`. Long or unbroken names wrap. When the name and busy status cannot fit on the same row, the icon stays with the name and the status moves to the next row.
 
 Optional `emphasis: 'primary' | 'secondary' | 'tertiary' | null` and `tone: 'normal' | 'danger' | null` separate visual prominence from destructive meaning. Omitted axes inherit the legacy variant; legacy danger resolves to primary/danger. Explicit normal cannot cancel a legacy danger variant; remove the legacy danger binding to change that meaning. Legacy-only usage retains its data-variant and styles. Explicit usage adds data-emphasis and data-tone. A conflicting legacy danger and explicit normal exposes data-action-tone-conflict. Tertiary actions have an underlined label and use their native button or link interaction. Keep destructive labels explicit and keep permission, confirmation and recovery in the app. SplitButton forwards the optional axes to the main action; ConfirmDialog and ConfirmPopover accept optional confirmTone for the confirmation action only.
 

@@ -56,7 +56,7 @@ for (const profile of ['guided', 'dense'] as const) {
       await expect(checkbox).not.toBeChecked();
     });
 
-    async function expectTextInsideAction(action: Locator, label: string, context: string, busy: boolean): Promise<void> {
+    async function expectTextInsideAction(action: Locator, label: string, context: string, busy: boolean) {
       await expect(action).toContainText(label);
       if (busy) await expect(action).toHaveAttribute('aria-busy', 'true');
       else await expect(action).not.toHaveAttribute('aria-busy', 'true');
@@ -107,6 +107,10 @@ for (const profile of ['guided', 'dense'] as const) {
       } else {
         expect(geometry.busy).toBeNull();
       }
+      return {
+        labelLines: geometry.lines.filter(line => line.text === label),
+        status: geometry.busy,
+      };
     }
 
     test('320px幅の長い直接投影ラベルはbuttonとaの通常・処理中、100%・200%文字サイズで枠内に収まる', async ({ page }) => {
@@ -121,12 +125,18 @@ for (const profile of ['guided', 'dense'] as const) {
         await page.evaluate((size) => { document.documentElement.style.fontSize = `${size}%`; }, textSize);
         expect(await page.getByTestId('layout-japanese-button').evaluate((element) => getComputedStyle(element).fontSize))
           .toBe(`${(profile === 'guided' ? 18 : 16) * textSize / 100}px`);
+        const normalLabelLines = new Map<string, number>();
         for (const busy of [false, true]) {
           await busyToggle.setChecked(busy);
           for (const [testId, label] of examples) {
             const action = page.getByTestId(testId);
-            await expectTextInsideAction(action, label, `${textSize}% / ${busy ? 'busy' : 'normal'} / ${testId}`, busy);
+            const { labelLines, status } = await expectTextInsideAction(action, label, `${textSize}% / ${busy ? 'busy' : 'normal'} / ${testId}`, busy);
+            if (!busy) normalLabelLines.set(testId, labelLines.length);
             if (busy) {
+              if (textSize === 200) {
+                expect(labelLines.length, testId).toBeLessThanOrEqual(normalLabelLines.get(testId)!);
+                expect(status!.top, testId).toBeGreaterThanOrEqual(labelLines.at(-1)!.rect.bottom - 1);
+              }
               await expect(action).toHaveAttribute('aria-busy', 'true');
               await action.evaluate((element) => {
                 element.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));

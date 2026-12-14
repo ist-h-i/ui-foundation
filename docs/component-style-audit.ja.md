@@ -8,8 +8,8 @@
 
 | 宣言 | 公開範囲 | 生成元と配置の判断 |
 | --- | --- | --- |
-| `ActionControl` | 全・コア | [`action-control.ts:44`](../templates/angular/action-control.ts#L44)。テンプレートのスタイル指定。共通を維持。操作面とアイコン・ラベル・処理中表示は `styles.css`、アイコンの順序はテンプレート指定。 |
-| `ActionLink` | 全・コア | [`action-control.ts:84`](../templates/angular/action-control.ts#L84)。`styles`、テンプレートのスタイル指定。移設。外部リンク表示をローカル化。操作面は `styles.css` の共有規則。 |
+| `ActionControl` | 全・コア | [`action-control.ts:60`](../templates/angular/action-control.ts#L60)。操作面と文字の基本設定は `styles.css`、アイコンの順序はテンプレートで指定する。操作名とアイコンのまとまり、処理中表示の幅と折り返しは `actionContentStyles` で制御する。 |
+| `ActionLink` | 全・コア | [`action-control.ts:125`](../templates/angular/action-control.ts#L125)。操作面は `styles.css`、処理中の折り返しは `ActionControl` と共有する `actionContentStyles` で制御する。外部リンク表示は部品内で指定する。 |
 | `ActionFeedback` | 全 | [`action-feedback.ts:12`](../templates/angular/action-feedback.ts#L12)。`styles`。移設済み (#47)。成功と領域の固有規則。通知面・色と非表示は `styles.css`。 |
 | `IconButton` | 全 | [`actions.ts:15`](../templates/angular/actions.ts#L15)。`styles`。移設。アイコン単体の余白・丸型をローカル化。操作面と押下は `styles.css`。 |
 | `ButtonGroup` | 全 | [`actions.ts:35`](../templates/angular/actions.ts#L35)。`styles`、ホストまたは要素への動的指定。移設済み (#49)。ホストの配置・非表示。投影された操作要素は `styles.css`。 |

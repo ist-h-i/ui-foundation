@@ -32,7 +32,7 @@ guidedは青の主操作、初期本文18px、広い余白、12pxの操作角丸
 
 consumerのイベント処理より前に抑止するため、ActionControl/ActionLinkはRenderer2のcapture listenerを持ち、DestroyRefで解除する。フォーカス保持を指定した場合は、処理中のボタンの ARIA 属性も部品が管理する。サーバーレンダリング／hydrationは検証対象外。
 
-ラベルは部品内の `.ui-action-label` に投影する。長い操作名や区切りのない文字列は折り返し、処理中表示は縮めない。ラベルを省略・切り詰めず、狭い画面や文字拡大時にも操作名と処理中表示を枠内に収める。
+ラベルは部品内の `.ui-action-label` に投影する。長い操作名や区切りのない文字列は折り返す。操作名と処理中表示が同じ行に収まらない場合は、アイコンと操作名をまとめたまま、処理中表示を次の行に送る。
 
 任意の `emphasis: 'primary' | 'secondary' | 'tertiary' | null` と `tone: 'normal' | 'danger' | null` で、視覚的な強調度と操作の性質を分離する。省略した軸は旧variantに従い、旧dangerはprimary/dangerに解決する。旧dangerと明示normalの競合時はdangerを維持し、data-action-tone-conflictで識別する。通常操作へ変える場合は旧danger指定を除く。旧APIのみの利用はdata-variantと表示を維持し、新指定時のみdata-emphasis/data-toneを付与する。tertiaryはラベルに下線を付け、ネイティブのボタンやリンクとして動作する。危険操作の名称を明示し、認可・確認・復旧はアプリが担う。SplitButtonの主操作には両軸を伝搬し、ConfirmDialog/ConfirmPopoverは確定操作のみに任意のconfirmToneを指定できる。
 
