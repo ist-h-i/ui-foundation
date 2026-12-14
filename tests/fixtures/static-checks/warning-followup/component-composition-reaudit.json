@@ -123,8 +123,8 @@
       },
       "templates/angular/display.ts": {
         "prior_sha256": "06c3f1c0b337e261f91b306e7850ac3897c56d5b32ab5e103bb8770de5e0c070",
-        "current_sha256": "c718a9a675024b4c9071ae30ff14dd70a73070c1cc24e96dcdbed1704b3fabba",
-        "judgment": "Display variants add styling and projected description values. Avatar fallback still uses a grapheme count with a minimum of two, Descriptions columns still accept integers 1 through 12, and MeterGroup widths still divide validated segment values by the validated maximum."
+        "current_sha256": "0b4d0e6c6e3f102567f3e21f6b8eeb35c0d601befeb12d1334f9c5b359f67749",
+        "judgment": "Display variants add styling and projected description values. Typography now uses a single text-wrap binding restricted to nowrap, balance or null. Avatar fallback still uses a grapheme count with a minimum of two, Descriptions columns still accept integers 1 through 12, and MeterGroup widths still divide validated segment values by the validated maximum."
       },
       "templates/angular/file-explorer.ts": {
         "prior_sha256": "35dbb12368fe1d536001225788cf0e69fb63db8e2d905c49f26e4ce994dd31f2",

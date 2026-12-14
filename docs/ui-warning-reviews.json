@@ -2,8 +2,8 @@
   "schema_version": 1,
   "inputs": {
     "examples/ui.config.repository.yaml": "9ba7eda51d9f50008c1e57517a370b4528a203ac12847dff215fce52b9a83f15",
-    "package.json": "f886e5f76110c59f5965f0a0c46ba3e13da48a072ea1ebad82a1f9421c3f85d7",
-    "package-lock.json": "f3d0d6726de0b8c386c48002f2c173895fcd9ee6c4a3720dc44c2fce02708a8a",
+    "package.json": "092394c64969cd6667f124fc7ec9a18c0feaf47fb14c662ed8d0e0b3c4a8785b",
+    "package-lock.json": "805645e11c3be3cc9784431e95985ff80c113f9a0c8acf6fbfd39ce55235b2b1",
     "src/config.ts": "63fb7689aa0ea73716e0d9072bdadb592994272f4f16fff95127b6841734dccb",
     "src/roles.ts": "14c9e255cb95b779b72d0768f3b32bbe44219fa20769eae006457eb8e98d5d4d",
     "src/sync.ts": "88dfa42d41ab97a6452e52e28a033d84ae01ad4b4df9bdc6b78c1da64548d464",

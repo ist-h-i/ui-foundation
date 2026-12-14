@@ -163,7 +163,16 @@ try {
   const groupedField = page.locator('ui-form-field').filter({ has: textLabel });
   const cropperGrid = page.locator('ui-image-cropper .ui-media-fields');
   const specialistSelect = page.locator('ui-kanban .ui-select-control > select');
-  const specialistChevron = page.locator('ui-kanban .ui-select-control__chevron');
+  const specialistWrapper = page.locator('ui-kanban .ui-select-control');
+  const specialistChevron = () => specialistWrapper.evaluate(element => {
+    const style = getComputedStyle(element, '::after');
+    return {
+      display: style.display, position: style.position, content: style.content,
+      visible: style.visibility === 'visible' && Number(style.opacity) > 0
+        && parseFloat(style.width) > 0 && parseFloat(style.height) > 0
+        && parseFloat(style.borderRightWidth) > 0 && parseFloat(style.borderBottomWidth) > 0,
+    };
+  });
   const richEditor = page.getByRole('textbox', { name: 'Packed rich text', exact: true });
   await option.check();
   await expect(richEditor).toBeEditable();
@@ -181,11 +190,13 @@ try {
     await expectTokenStyle(textLabel, 'margin-block-end', '--ui-space-control-gap');
     await expect(cropperGrid).toHaveCSS('display', 'grid');
     await expect(specialistSelect).toHaveCSS('appearance', 'none');
-    await expect(specialistChevron).toHaveCSS('position', 'absolute');
-    await expect(specialistChevron).toBeVisible();
+    await expect(specialistWrapper).toBeVisible();
+    await expect.poll(specialistChevron).toEqual({
+      display: 'block', position: 'absolute', content: '""', visible: true,
+    });
     await page.emulateMedia({ forcedColors: 'active' });
     await expect(specialistSelect).toHaveCSS('appearance', 'auto');
-    await expect(specialistChevron).toBeHidden();
+    await expect.poll(async () => (await specialistChevron()).display).toBe('none');
     await page.emulateMedia({ forcedColors: 'none' });
     await expectTokenStyle(cropperGrid, 'column-gap', '--ui-space-field');
     await toggleIcon.focus();
