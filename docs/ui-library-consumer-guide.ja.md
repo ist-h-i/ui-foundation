@@ -80,7 +80,7 @@ checks:
 ./node_modules/.bin/ui-foundation check --config ui.config.yaml
 ```
 
-`output` の既定値は `.ui/generated/` です。`check-ui.cjs` だけを抜き出さず、`policy.json`・`CHECKER-NOTICE.txt` 等を含む生成ディレクトリ全体と、`.agents/skills/project-ui/` を管理します。生成物とSkillはGitで追跡します。所有範囲や移行は[生成契約](design.md#生成と利用)に従います。
+`output` の既定値は `.ui/generated/` です。`check-ui.cjs` だけをコピーしても実行できません。`checker/`、`policy.json`、`CHECKER-NOTICE.txt` を含む生成ディレクトリ全体と `.agents/skills/project-ui/` を Git で管理します。所有範囲や移行は[生成契約](design.md#生成と利用)に従います。
 
 画面を追加するときは `angular.json` のソースルートと `checks.source_roots` を照合します。例えば `projects/admin/src` を追加した場合、`uncovered-project` が出たら検査対象へ加えます。アプリのCIでソース検査を必須にする実行例です。
 

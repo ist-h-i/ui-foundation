@@ -343,7 +343,7 @@ The CLI's `check` validates settings, compares generated files, and scans applic
 node .ui/generated/check-ui.cjs --config ui.config.yaml --format json
 ```
 
-The generated checker runs with Node and checks the generated policy against the configuration and selected app sources. Keep it with its sibling `policy.json` and `CHECKER-NOTICE.txt` files. Use the full CLI for generated-file consistency and ownership checks. Keep the checker out of the browser bundle.
+The generated checker runs with Node and checks the generated policy against the configuration and selected app sources. `check-ui.cjs` cannot run on its own. Keep the entire generated directory together, including `checker/`, `policy.json` and `CHECKER-NOTICE.txt`. Use the full CLI for generated-file consistency and ownership checks. Keep the checker out of the browser bundle.
 
 When source checks are enabled, the CLI and generated checker load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Install the app’s development dependencies in CI before checking sources.
 

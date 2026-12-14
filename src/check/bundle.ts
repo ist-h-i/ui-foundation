@@ -1,18 +1,17 @@
-import { compilerPlugin } from '../../scripts/compiler-plugin.mjs';
-import { build } from 'esbuild';
+import { buildChecker } from '../../scripts/build-checker.mjs';
 import { readFile, readdir } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
-let assets: Promise<{ script: string; notice: string }> | undefined;
-async function checkerAssets(): Promise<{ script: string; notice: string }> {
-  const result = await build({ absWorkingDir: root, entryPoints: ['src/check/entry.ts'], bundle: true, plugins: [compilerPlugin],
-    platform: 'node', target: 'node22', format: 'cjs', minify: true, write: false, metafile: true,
-    legalComments: 'none', logLevel: 'silent' });
-  if (result.warnings.length) throw new Error(result.warnings.map(warning => warning.text).join('\n'));
-  const packages = [...new Set(Object.keys(result.metafile!.inputs).filter(path => path.startsWith('node_modules/'))
-    .map(path => path.startsWith('node_modules/@') ? path.split('/').slice(1, 3).join('/') : path.split('/')[1]))].sort();
+let assets: Promise<ReadonlyMap<string, string>> | undefined;
+
+export function renderCheckerFiles(): Promise<ReadonlyMap<string, string>> {
+  return assets ??= checkerAssets();
+}
+
+async function checkerAssets(): Promise<ReadonlyMap<string, string>> {
+  const { files, packages } = await buildChecker(root);
   const notices: string[] = [];
   for (const name of packages) {
     const directory = resolve(root, 'node_modules', name);
@@ -21,8 +20,6 @@ async function checkerAssets(): Promise<{ script: string; notice: string }> {
     if (!licenses.length) throw new Error(`Missing license text for bundled dependency: ${name}`);
     notices.push(`${name}@${metadata.version}\n${licenses.join('\n')}\n\n` + (await Promise.all(licenses.map(file => readFile(resolve(directory, file), 'utf8')))).join('\n'));
   }
-  return { script: '/* Generated UI source checker. Edit the owning ui-foundation sources, then sync. See CHECKER-NOTICE.txt. */\n' + result.outputFiles[0].text + '\n',
-    notice: 'Third-party notices for check-ui.cjs only. Dependencies are bundled for Node; this is not a browser runtime asset.\n\n' + notices.join('\n\n---\n\n') + '\n' };
+  files.set('CHECKER-NOTICE.txt', 'Third-party notices for check-ui.cjs and checker/. Dependencies are bundled for Node; this is not a browser runtime asset.\n\n' + notices.join('\n\n---\n\n') + '\n');
+  return files;
 }
-export async function renderCheckerBundle(): Promise<string> { return (await (assets ??= checkerAssets())).script; }
-export async function renderCheckerNotice(): Promise<string> { return (await (assets ??= checkerAssets())).notice; }

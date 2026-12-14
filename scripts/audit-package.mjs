@@ -235,18 +235,22 @@ export async function auditPackage({ root, packageRoot, delivery, tarball, skipN
       bundleChecks.push({ kind: 'cli-license-hash', name: dependency.name, file: file.path, sha256: sha256(original), exact: sha256(original) === file.sha256 && noticeContainsOriginal(cliNotice, dependency.name, dependency.version, original) });
     }
   }
-  // Independently reproduce only the checker bundle in memory. This verifies
-  // the packed bytes and captures the actual esbuild dependency inputs without
-  // running the Angular/fixture build or changing any generated file.
-  const { build } = await import('esbuild');
-  const { compilerPlugin } = await import('./compiler-plugin.mjs');
-  const checkerBuild = await build({ plugins: [compilerPlugin], absWorkingDir: root, entryPoints: ['src/check/entry.ts'], bundle: true, platform: 'node', target: 'node22', format: 'cjs', minify: true, write: false, metafile: true, legalComments: 'none', logLevel: 'silent' });
-  if (checkerBuild.warnings.length) throw new Error('Checker bundle emitted warnings');
-  const checkerNames = [...new Set(Object.keys(checkerBuild.metafile.inputs).filter(path => path.startsWith('node_modules/')).map(path => path.startsWith('node_modules/@') ? path.split('/').slice(1, 3).join('/') : path.split('/')[1]))].sort();
+  // Rebuild from source in memory. Neither the packed CLI nor its list of
+  // generated paths is trusted to enumerate or supply the expected bytes.
+  const { buildChecker } = await import('./build-checker.mjs');
+  const { files, packages: checkerNames } = await buildChecker(root);
   const checkerDependencies = await Promise.all(checkerNames.map(async name => ({ name, version: (await json(join(root, 'node_modules', name, 'package.json'))).version })));
-  const expectedChecker = Buffer.from('/* Generated UI source checker. Edit the owning ui-foundation sources, then sync. See CHECKER-NOTICE.txt. */\n' + checkerBuild.outputFiles[0].text + '\n');
-  const actualChecker = await readFile(join(packageRoot, 'dist/check-ui.cjs'));
-  bundleChecks.push({ kind: 'checker-input-inventory', dependencies: checkerDependencies, exact: inventoryMatchesNotice(checkerDependencies, checker) }, { kind: 'checker-artifact', sha256: sha256(actualChecker), expectedSha256: sha256(expectedChecker), exact: actualChecker.equals(expectedChecker) });
+  bundleChecks.push({ kind: 'checker-input-inventory', dependencies: checkerDependencies, exact: inventoryMatchesNotice(checkerDependencies, checker) });
+  const packedModules = await regularFiles(join(packageRoot, 'dist/checker'));
+  for (const path of packedModules) {
+    const file = 'checker/' + path.replaceAll('\\', '/');
+    if (!files.has(file)) bundleChecks.push({ kind: 'checker-artifact', file, exact: false });
+  }
+  for (const [file, code] of files) {
+    const expected = Buffer.from(code);
+    const actual = await readFile(join(packageRoot, 'dist', file));
+    bundleChecks.push({ kind: 'checker-artifact', file, sha256: sha256(actual), expectedSha256: sha256(expected), exact: actual.equals(expected) });
+  }
   const runtime = dependencyClosure(packages, [...runtimeEngines, ...foundation]);
   const toolchain = dependencyClosure(packages, consumerBuildTools);
   const bundled = new Set([...cli, ...checker].map(item => `node_modules/${item.name}`));

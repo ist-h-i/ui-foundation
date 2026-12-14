@@ -1,0 +1,12 @@
+"use strict";var w=Object.create;var p=Object.defineProperty;var S=Object.getOwnPropertyDescriptor;var m=Object.getOwnPropertyNames;var $=Object.getPrototypeOf,k=Object.prototype.hasOwnProperty;var E=(r,e)=>{for(var t in e)p(r,t,{get:e[t],enumerable:!0})},h=(r,e,t,n)=>{if(e&&typeof e=="object"||typeof e=="function")for(let o of m(e))!k.call(r,o)&&o!==t&&
+p(r,o,{get:()=>e[o],enumerable:!(n=S(e,o))||n.enumerable});return r};var x=(r,e,t)=>(t=r!=null?w($(r)):{},h(e||!r||!r.__esModule?p(t,"default",{value:r,enumerable:!0}):t,r)),v=r=>h(p({},"__esModule",{value:!0}),r);var O={};E(O,{checkSources:()=>I,compiler:()=>R});module.exports=v(O);var y=require("node:module"),s=require("node:path"),c=require("node:fs"),a=new Map;function R(r){
+return a.get(r)}function g(r,e,t,n){let o="missing / \u672A\u5C0E\u5165";try{let i=r;for(;!(0,c.lstatSync)((0,s.join)(i,"node_modules",e),{throwIfNoEntry:!1});){
+if((0,s.dirname)(i)===i)throw new Error("Package not found");i=(0,s.dirname)(i)}let u=(0,y.createRequire)((0,s.join)(i,"package.json")),d=(0,c.realpathSync)((0,s.join)(
+i,"node_modules",e));if(o=JSON.parse((0,c.readFileSync)((0,s.join)(d,"package.json"),"utf8")).version,!n.test(o))throw new Error("Unsupported version");let f=(0,c.realpathSync)(
+u.resolve(e));if(!f.startsWith(d+s.sep))throw new Error("Entry point outside selected package");let l=u(f);if((e==="typescript"?l.version:l.VERSION?.full)!==o)throw new Error(
+"Compiler version mismatch");return l}catch(i){throw new Error(`${e}: ${o}. Install ${e}@${t} in the project. \u30D7\u30ED\u30B8\u30A7\u30AF\u30C8\u306B ${e}@${t}\
+ \u3092\u5C0E\u5165\u3057\u3066\u304F\u3060\u3055\u3044\u3002(${String(i)})`)}}async function I(r){if(!r.policy.checks)return{status:"not_configured",valid:!r.requireSourceChecks&&
+r.baselinePath===void 0,files:0,checked:0,diagnostics:[],exceptions:[]};let e=g(r.root,"typescript","5.9.x || 6.0.x",/^(5\.9|6\.0)\.\d+$/),t=g(r.root,"@angular/\
+compiler","21.x || 22.x",/^(21|22)\.\d+\.\d+$/),n=t.VERSION.full.startsWith("21.")?"5.9":"6.0";if(!e.version.startsWith(n+"."))throw new Error(`@angular/compile\
+r ${t.VERSION.full}, typescript ${e.version}. Install typescript@${n}.x. TypeScript ${n} \u7CFB\u3092\u5C0E\u5165\u3057\u3066\u304F\u3060\u3055\u3044\u3002`);return a.
+set("typescript",e),a.set("@angular/compiler",t),(await import("./scanner.cjs")).checkSources(r)}0&&(module.exports={checkSources,compiler});

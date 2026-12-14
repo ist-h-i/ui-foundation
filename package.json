@@ -9,6 +9,7 @@
     "LICENSE",
     "dist/cli.js",
     "dist/check-ui.cjs",
+    "dist/checker/**/*.cjs",
     "dist/CLI-NOTICE.txt",
     "dist/CHECKER-NOTICE.txt",
     "dist/CLI-DEPENDENCIES.json",

@@ -29,7 +29,7 @@
       "sha256": "d21420da6b4c7dc59c9d2214dfaa6cc1c277436eb5f94f425fc7e4ea3c7aec4e"
     },
     ".agents/skills/project-ui/SKILL.md": {
-      "sha256": "9974f8b0e46ee1eb1e78534e321842d14f60c24a472d6a345a3e85b4dbe9a750"
+      "sha256": "5e9fceaec9e7e103f7de7cac920545afded9b269a0299b2923daf2af42692046"
     },
     ".agents/skills/project-ui/UI-FOUNDATION-LICENSE.txt": {
       "sha256": "8a37eec5a3c72f402f170a31547a367d5d3f8d252538dbc72dfe44d9a088f5cd"
@@ -623,10 +623,49 @@
       "sha256": "a963e0ab114154ef02dc7fe122ff0962367ee08376fdfc2c675d04499e732769"
     },
     ".ui/generated/check-ui.cjs": {
-      "sha256": "c0875c46e14ff5cc9b8f99c656c378d00bb9deac7735a9cb53a7937211a7f708"
+      "sha256": "d8ac66a4699cae7b9ec8d645e0db1caf1895875e5e6bc324d3e8630dfbb2f7af"
     },
     ".ui/generated/CHECKER-NOTICE.txt": {
-      "sha256": "0877325e5395b0a8b74fddf8b9a8cbdd3972ee91cd9f75a783634015071c259a"
+      "sha256": "2ba16510ee5419b1485575be35fbfaf3b0844432e3fd28efccc2ad57e44729c5"
+    },
+    ".ui/generated/checker/application.cjs": {
+      "sha256": "fd2c287366902fa5f56f33bb488b535e646c4832847c734a7d6b85c67b96108f"
+    },
+    ".ui/generated/checker/config.cjs": {
+      "sha256": "63b2ffe44693d59833b68cfc524d8f92961a7575742ef3671ce021d85ef9fd6d"
+    },
+    ".ui/generated/checker/i18n.cjs": {
+      "sha256": "8ba0a2a5d5066968222ea92c4c9006faa48f67de06d19b9c7c97c9669a347062"
+    },
+    ".ui/generated/checker/policy.cjs": {
+      "sha256": "472750c91bb10d6a158271d2c132e865eaa9209df2a4ee574915c138439d7d75"
+    },
+    ".ui/generated/checker/report.cjs": {
+      "sha256": "72dce7928231d7c1df743eb266d8617a728d805fa892c209c5e5adac2e210496"
+    },
+    ".ui/generated/checker/runtime.cjs": {
+      "sha256": "97f8a336431d1345ffc4eb90190eed037108ecddd95e6ffba3e5a5971a7e1b1f"
+    },
+    ".ui/generated/checker/scanner.cjs": {
+      "sha256": "e1da08cccf78b668f125f1b85293fd22d5657d64da0fab3ad587d10bdc5b39fa"
+    },
+    ".ui/generated/checker/styles.cjs": {
+      "sha256": "2eab66128df6e2d9785409e633517d634d4c5893249cddf931595a0a9224abe6"
+    },
+    ".ui/generated/checker/vendor/postcss-selector-parser.cjs": {
+      "sha256": "d896f967076f9a5bbe75ce26a98eba201d199f998b9cf90c7a1b39d70fabd8b4"
+    },
+    ".ui/generated/checker/vendor/postcss-value-parser.cjs": {
+      "sha256": "081ce28ba000cc97a770b7dc56cc2d9007063543da155cbf6dc8c3e79481b770"
+    },
+    ".ui/generated/checker/vendor/postcss.cjs": {
+      "sha256": "26eda9230f4ee30b82f2f6836597279faa6a44876f8457e58998e05e409279ba"
+    },
+    ".ui/generated/checker/vendor/tailwindcss.cjs": {
+      "sha256": "23726e0cd3b365bd2a0aefdc422f97e110ecf6dac6c54f32e73d5e986e7616dc"
+    },
+    ".ui/generated/checker/vendor/yaml.cjs": {
+      "sha256": "b08af51334997a16470c1d7852aba3d31f2b1e666ffde7340e5ff0c534d26400"
     },
     ".ui/generated/LUCIDE-LICENSE.txt": {
       "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"

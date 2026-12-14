@@ -62,6 +62,8 @@ Use the relevant component contracts to guide implementation and choose the chec
 
 ## Verify and report
 
+For routine UI work, use the app YAML and check results. Skip reading the generated `checker/` modules and bundled libraries in `checker/vendor/`. For an overview, read the header of `check-ui.cjs` in the configured output directory. Keep it together with `checker/` when copying generated output.
+
 When changing save, retry, or dialog focus, adapt the [optional registration retry test](../../../docs/ui-library-consumer-guide.en.md#optional-browser-test-for-retrying-a-save) to the app.
 
 Run the installed CLI's `check`, app type checks and build, and focused browser tests of the changed tasks. Where configured, the source checker scans the selected Angular, CSS, and SCSS files. Record warnings and skipped checks with the scope they leave open. Fix generation mismatches by updating the source configuration and rerunning sync.
