@@ -101,6 +101,11 @@ Choose the native HTML heading level from the document outline. Use `page-title`
 
 | Optional role | Fallback in the same profile |
 | --- | --- |
+| `color.card-surface` | `color.surface` |
+| `color.field-surface` | `color.surface` |
+| `color.secondary-action-surface` | `color.surface` |
+| `color.popup-surface` | `color.surface` |
+| `color.indicator-surface` | `color.background` |
 | `text.page-title` | `text.heading` |
 | `text.section-title` | `text.heading` |
 | `text.subheading` | `text.body` |

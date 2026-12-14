@@ -60,14 +60,20 @@ const typographyAudit: Pick<CurrentAudit, 'dependencies'> & {
   prior_purpose_audit_sha256: string;
   positions: Record<string, Pick<Diagnostic, 'line' | 'column'>>;
 } = JSON.parse(await readFile(resolve(currentEvidence, 'typography-reaudit.json'), 'utf8'));
+const formAppearanceAuditBytes = await readFile(resolve(currentEvidence, 'form-appearance-reaudit.json'));
 const formAppearanceAudit: CurrentAudit & {prior_audit_sha256: string} =
-  JSON.parse(await readFile(resolve(currentEvidence, 'form-appearance-reaudit.json'), 'utf8'));
+  JSON.parse(formAppearanceAuditBytes.toString('utf8'));
 const anchorAudit: Pick<CurrentAudit, 'dependencies'> & {
   prior_reasoned_audit_sha256: string;
   reasoned_positions: Record<string, Pick<Diagnostic, 'line' | 'column'>>;
 } = JSON.parse(await readFile(resolve(root, 'tests/fixtures/static-checks/warning-followup/anchor-navigation-reaudit.json'), 'utf8'));
 const entryAudit: Pick<typeof formAudit, 'site' | 'dependency'> & Pick<CurrentAudit, 'dependencies'> =
   JSON.parse(await readFile(resolve(currentEvidence, 'public-entries-reaudit.json'), 'utf8'));
+const {reasoned: compositionAudit}: {reasoned: Pick<CurrentAudit, 'dependencies'> & {
+  prior_audit_sha256: string;
+  sites: Record<string, Pick<Diagnostic, 'line' | 'column'> & Partial<Pick<Diagnostic, 'source'>>>;
+}} =
+  JSON.parse(await readFile(resolve(root, 'tests/fixtures/static-checks/warning-followup/component-composition-reaudit.json'), 'utf8'));
 const relocations = new Map<string, Pick<typeof formAudit, 'site' | 'dependency'>>([
   ['D146', formAudit], ['R048', entryAudit],
 ]);
@@ -83,6 +89,11 @@ for (const [id, site] of Object.entries(formAppearanceAudit.sites)) {
   assert.ok(priorSite, `${id}: missing reviewed site before the form appearance change`);
   for (const key of ['file', 'rule', 'severity', 'exception'] as const) assert.equal(site[key], priorSite[key], id);
   currentSites[id] = site;
+}
+for (const [id, {line, column, source}] of Object.entries(compositionAudit.sites)) {
+  const priorSite = currentSites[id];
+  assert.ok(priorSite, `${id}: missing site in preceding review`);
+  currentSites[id] = {...priorSite, line, column, source: source ?? priorSite.source};
 }
 const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
 function currentProofFile(item: Pick<Approval, 'id'>, path: string): string {
@@ -106,11 +117,12 @@ async function validateProofDependencies(item: Pick<Approval, 'id' | 'proof_sha2
       assert.ok(dependency.judgment.trim(), `${item.id}: relocation requires a purpose judgment`);
       reviewedHash = dependency.current_sha256;
     }
-    const appearanceUpdate = formAppearanceAudit.dependencies[currentFile];
-    if (appearanceUpdate) {
-      assert.equal(appearanceUpdate.prior_sha256, reviewedHash, `${item.id}: form appearance audit must match the prior proof dependency`);
-      assert.ok(appearanceUpdate.judgment.trim(), `${item.id}: changed form dependency requires a purpose judgment`);
-      reviewedHash = appearanceUpdate.current_sha256;
+    for (const audit of [formAppearanceAudit, compositionAudit]) {
+      const update = audit.dependencies[currentFile];
+      if (!update) continue;
+      assert.equal(update.prior_sha256, reviewedHash, `${item.id}: re-audit must match the prior proof dependency`);
+      assert.ok(update.judgment.trim(), `${item.id}: changed dependency requires a purpose judgment`);
+      reviewedHash = update.current_sha256;
     }
     assert.equal(sha256(await readFile(resolve(directory, currentFile))), reviewedHash,
       `${item.id}: producer/helper changed; re-audit its purpose before refreshing this proof`);
@@ -139,6 +151,7 @@ test('project exceptions retain one-site scope, legacy purposes and separately r
   assert.equal(sha256(formAuditBytes), typographyAudit.prior_purpose_audit_sha256, 'historical form dictionary audit changed for Typography');
   assert.equal(sha256(formAuditBytes), actionAppearanceAudit.prior_audit_sha256, 'historical form dictionary audit changed');
   assert.equal(sha256(formAuditBytes), formAppearanceAudit.prior_audit_sha256, 'historical form dictionary audit changed');
+  assert.equal(sha256(formAppearanceAuditBytes), compositionAudit.prior_audit_sha256, 'prior form appearance audit changed');
   assert.equal(sha256(layoutAuditBytes), formAudit.prior_audit_sha256, 'historical layout entry audit changed');
   assert.equal(sha256(iconAuditBytes), layoutAudit.prior_audit_sha256, 'historical generated-icon audit changed');
   assert.equal(sha256(angularAuditBytes), iconAudit.prior_audit_sha256, 'historical Angular 22 audit changed');

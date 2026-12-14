@@ -27,7 +27,37 @@ export class UploadList {
  constructor(){effect(()=>{const items=this.items(),disabled=this.disabled(),cancelable=this.cancelable(),retryable=this.retryable(),removable=this.removable();untracked(()=>{const active=this.element.ownerDocument.activeElement as HTMLElement|null,row=active?.closest<HTMLElement>('[data-upload-id]');if(!row||!this.element.contains(row))return;const item=items.find(value=>value.id===row.dataset['uploadId']);if(!item||disabled||active?.dataset['uploadAction']==='remove'&&(!removable||item.status==='uploading')||active?.dataset['uploadAction']==='cancel'&&(!cancelable||!['queued','uploading'].includes(item.status))||active?.dataset['uploadAction']==='retry'&&(!retryable||!item.file||!['failed','cancelled','unknown'].includes(item.status)))this.element.querySelector<HTMLElement>('.ui-media-list-status')?.focus();});});}
 }
 const rejectionMessages={type:"uiFoundation.fileUpload.rejectedType",size:"uiFoundation.fileUpload.rejectedSize",count:"uiFoundation.fileUpload.rejectedCount"} as const;
-const intakeTemplate=`<label [for]="controlId()">{{label()}}<input #picker type="file" [id]="controlId()" [attr.accept]="accept()||null" [multiple]="multiple()" [disabled]="blocked()" (change)="choose($event)" [attr.aria-describedby]="controlId()+'-conditions'"></label><p class="ui-media-hint" [id]="controlId()+'-conditions'">{{conditionText()}}</p>@if(dropEnabled()){<div class="ui-dropzone" [attr.data-dragging]="dragging()" (dragover)="dragOver($event)" (dragleave)="dragging.set(false)" (drop)="drop($event)"><p>{{uiEffective_dropLabel()}}</p><button uiAction [disabled]="blocked()" (click)="picker.click()">{{'uiFoundation.fileUpload.chooseFiles' | uiStableMessage}}</button></div>}<div role="status" aria-atomic="true">{{selectionStatus()}}</div><ul class="ui-media-error" [hidden]="!rejections().length">@for(rejection of rejections();track $index){<li>{{rejection.file.name}}: {{rejectionText(rejection.reason)}}</li>}</ul>@if(draftEnabled()){<ul [attr.aria-label]="'uiFoundation.fileUpload.chooseFilesForTheForm' | uiStableMessage">@for(file of selectedFiles();track $index){<li>{{file.name}}</li>}</ul>@if(draftProblem()){<p role="alert">{{draftProblem()}}</p>}}<ui-upload-list [locale]="effectiveLocale()" [items]="items()" [disabled]="disabledState()||readonly()" (cancelRequested)="cancelRequested.emit($event)" (retryRequested)="retry($event)" (removeRequested)="removeRequested.emit($event)" />`;
+const intakeTemplate=`
+ <label [for]="controlId()" [hidden]="triggerOnly()">
+  {{label()}}
+  <input #picker type="file" [id]="controlId()" [attr.accept]="accept()||null" [multiple]="multiple()" [disabled]="blocked()" (change)="choose($event)" [attr.aria-describedby]="controlId()+'-conditions'">
+ </label>
+ <p class="ui-media-hint" [class.ui-sr-only]="triggerOnly()" [id]="controlId()+'-conditions'">{{conditionText()}}</p>
+ @if(triggerOnly()){
+  <button uiAction type="button" [disabled]="blocked()" [attr.aria-describedby]="controlId()+'-conditions'" (click)="picker.click()">{{label()}}</button>
+ } @else if(dropEnabled()){
+  <div class="ui-dropzone" [attr.data-dragging]="dragging()" (dragover)="dragOver($event)" (dragleave)="dragging.set(false)" (drop)="drop($event)">
+   <p>{{uiEffective_dropLabel()}}</p>
+   <button uiAction [disabled]="blocked()" (click)="picker.click()">{{'uiFoundation.fileUpload.chooseFiles' | uiStableMessage}}</button>
+  </div>
+ }
+ <div role="status" aria-atomic="true" [class.ui-sr-only]="triggerOnly()">{{selectionStatus()}}</div>
+ <ul class="ui-media-error" [hidden]="!rejections().length">
+  @for(rejection of rejections();track $index){<li>{{rejection.file.name}}: {{rejectionText(rejection.reason)}}</li>}
+ </ul>
+ @if(draftEnabled()){
+  @if(!triggerOnly()){
+   <ul [attr.aria-label]="'uiFoundation.fileUpload.chooseFilesForTheForm' | uiStableMessage">
+    @for(file of selectedFiles();track $index){<li>{{file.name}}</li>}
+   </ul>
+  }
+  @if(draftProblem()){<p role="alert">{{draftProblem()}}</p>}
+ }
+ @if(!triggerOnly()){
+  <ui-upload-list [locale]="effectiveLocale()" [items]="items()" [disabled]="disabledState()||readonly()"
+   (cancelRequested)="cancelRequested.emit($event)" (retryRequested)="retry($event)" (removeRequested)="removeRequested.emit($event)" />
+ }
+`;
 @Component({selector:'ui-file-upload,ui-dropzone',standalone:true,providers:[{provide:NG_VALUE_ACCESSOR,useExisting:forwardRef(()=>FileUpload),multi:true},{provide:NG_VALIDATORS,useExisting:forwardRef(()=>FileUpload),multi:true}],host:{'(focusout)':'leftUpload($event)'},imports:[ActionControl,UploadList,UiStableMessagePipe],changeDetection:ChangeDetectionStrategy.OnPush,
  template:intakeTemplate,styles:mediaStyles+`.ui-dropzone{padding:var(--ui-space-section);border:var(--ui-border-control) dashed var(--ui-color-border);border-radius:var(--ui-radius-surface);background:var(--ui-color-background);margin-block:var(--ui-space-field);}.ui-dropzone[data-dragging="true"]{border-color:var(--ui-color-focus);background:var(--ui-color-surface);}.ui-dropzone button{margin-block-start:var(--ui-space-control-gap);}`})
 export class FileUpload implements ControlValueAccessor,Validator {
@@ -39,6 +69,8 @@ export class FileUpload implements ControlValueAccessor,Validator {
  protected readonly uiText_FileUpload=injectUiMessageText();protected readonly uiUploadText=injectUiUploadText();
  protected readonly uiLocaleDefaults=injectUiLocale();readonly locale=input<string>();protected readonly effectiveLocale=localeComputed(()=>this.locale()??this.uiLocaleDefaults().locale);
 
+ readonly presentation=input<'standard'|'trigger'>('standard');
+ protected readonly triggerOnly=computed(()=>this.presentation()==='trigger');
  readonly controlId=input.required<string>();readonly label=input.required<string>();readonly accept=input('');readonly maxBytes=input<number|null>(null);readonly maxFiles=input<number|null>(null);readonly multiple=input(true,{transform:booleanAttribute});readonly disabled=input(false,{transform:booleanAttribute});readonly busy=input(false,{transform:booleanAttribute});readonly items=input<readonly UploadEntry[]>([]);readonly dropEnabled=input(true,{transform:booleanAttribute});readonly dropLabel=input<string>();
  protected readonly uiEffective_dropLabel=uiLocaleComputed(()=>this.dropLabel()??this.uiText_FileUpload("uiFoundation.fileUpload.dropFilesHere"));readonly existingCount=input<number|null>(null);
  readonly value=input<readonly File[]|null>();readonly valueChange=output<readonly File[]>();readonly readonly=input(false,{transform:booleanAttribute});readonly required=input(false,{transform:booleanAttribute});private readonly formDisabled=signal(false);protected readonly draftEnabled=signal(false);private readonly rawDraft=signal<unknown>(null);protected readonly selectedFiles=computed<readonly File[]>(()=>{const value=this.rawDraft();return Array.isArray(value)&&value.every(file=>typeof File!=='undefined'&&file instanceof File)?value:[];});protected readonly draftProblem=computed(()=>{const message=fileDraftProblem(this.rawDraft(),this.conditions(), this.uiDiagnostic_FileUpload);return message;});private onChange:(value:readonly File[])=>void=()=>{};private onTouched:()=>void=()=>{};private validatorChanged:()=>void=()=>{};private readonly element=inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;private readonly changeDetector=inject(ChangeDetectorRef);readonly selection=output<UploadSelection>();readonly uploadRequested=output<UploadRequest>();readonly cancelRequested=output<UploadIntent>();readonly removeRequested=output<UploadIntent>();

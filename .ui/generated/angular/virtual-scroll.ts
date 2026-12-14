@@ -1,7 +1,7 @@
 import {afterEveryRender,ChangeDetectorRef,DestroyRef,Directive,ElementRef,forwardRef,inject,Injectable,input,signal} from '@angular/core';
 import {CdkVirtualScrollViewport,VIRTUAL_SCROLL_STRATEGY,type VirtualScrollStrategy} from '@angular/cdk/scrolling';
 import {Subject,distinctUntilChanged} from 'rxjs';
-import {canFocus} from './focus';
+import {canFocus,nativeTabOrigin} from './focus';
 import {VirtualRadios,nativeRadioTabCandidate,type VirtualRadioGroup} from './virtual-radio';
 import type {CollectionKey} from './collection-model';
 
@@ -265,7 +265,7 @@ export class VirtualScroll implements VirtualScrollStrategy {
  /** Runs in the component's bubbling key handler, after consumer handlers. Never cancels Tab. */
  prepareTab(event:KeyboardEvent,refresh:()=>void):boolean{
   const render=()=>{this.refreshKeyboardWindow(refresh);this.syncRadios(event.shiftKey);};
-  const viewport=this.viewport,target=event.target;
+  const viewport=this.viewport,target=nativeTabOrigin.get(event)??event.target;
   if(this.preparing||!viewport||!(target instanceof Element)||target.closest('cdk-virtual-scroll-viewport')!==viewport.elementRef.nativeElement)return false;
   const element=viewport.elementRef.nativeElement,pointer=target===element&&this.pointerRadio?.isConnected?this.pointerRadio:null;
   // WebKit can focus the scroll container on a radio click while native

@@ -47,7 +47,30 @@ export class StickyRegion {readonly edge=input<'top'|'bottom'>('top');readonly o
 export class AspectRatio {readonly ratio=input(16/9);readonly fit=input<'contain'|'cover'|'fill'>('contain');protected readonly checkedFit=computed(()=>layoutKeyword(this.fit(),['contain','cover','fill'] as const,'ui-aspect-ratio fit'));protected readonly ratioValue=computed(()=>{if(!Number.isFinite(this.ratio())||this.ratio()<=0)throw new Error('ui-aspect-ratio ratio must be positive.');return this.ratio();});}
 @Component({selector:'ui-responsive-visibility',standalone:true,changeDetection:ChangeDetectionStrategy.OnPush,host:{'[hidden]':'!visible()'},template:'<ng-content />',styles:common+':host{display:contents;}'})
 export class ResponsiveVisibility {
- readonly minWidth=input(0);readonly maxWidth=input<number|null>(null);readonly focusFallback=input<HTMLElement|null>(null);private readonly width=signal(0);private readonly element=inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+ readonly minWidth=input(0);readonly maxWidth=input<number|null>(null);readonly widthContainer=input<HTMLElement|null>(null);readonly focusFallback=input<HTMLElement|null>(null);private readonly width=signal(0);private readonly element=inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
  readonly visible=computed(()=>{const min=this.minWidth(),max=this.maxWidth();if(!Number.isFinite(min)||min<0||max!==null&&(!Number.isFinite(max)||max<min))throw new Error('ui-responsive-visibility requires a nonnegative inclusive viewport interval.');return this.width()>=min&&(max===null||this.width()<=max);});
- constructor(){let view:Window|null=null;const update=()=>this.width.set(view?.innerWidth??0);afterRenderEffect(()=>{if(view)return;view=this.element.ownerDocument.defaultView;view?.addEventListener('resize',update);update();});effect(()=>{const shown=this.visible(),fallback=this.focusFallback();if(!shown)untracked(()=>focusBeforeHiding(this.element,fallback));});inject(DestroyRef).onDestroy(()=>view?.removeEventListener('resize',update));}
+ constructor() {
+  afterRenderEffect(onCleanup => {
+   const container = this.widthContainer();
+   const view = this.element.ownerDocument.defaultView;
+   if (!view) return;
+   if (container) {
+    const observer = new ResizeObserver(entries => {
+     const entry = entries[0];
+     if (entry) this.width.set(entry.contentRect.width);
+    });
+    observer.observe(container);
+    onCleanup(() => observer.disconnect());
+   } else {
+    const update = () => this.width.set(view.innerWidth);
+    update();
+    view.addEventListener('resize', update);
+    onCleanup(() => view.removeEventListener('resize', update));
+   }
+  });
+  effect(() => {
+   const shown = this.visible(), fallback = this.focusFallback();
+   if (!shown) untracked(() => focusBeforeHiding(this.element, fallback));
+  });
+ }
 }

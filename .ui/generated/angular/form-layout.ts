@@ -1,7 +1,8 @@
 import {computed as uiLocaleComputed} from '@angular/core';
 import {injectUiMessageText} from './locale';
-import { afterRenderEffect, booleanAttribute, ChangeDetectionStrategy, Component, computed, DestroyRef, Directive, effect, ElementRef, inject, input, output } from '@angular/core';
+import { afterNextRender, afterRenderEffect, booleanAttribute, ChangeDetectionStrategy, Component, computed, DestroyRef, Directive, effect, ElementRef, inject, Injector, input, output, type AfterRenderRef } from '@angular/core';
 import { ActionControl } from './action-control';
+import { canFocus } from './focus';
 import { layoutSpace, positiveInteger, type LayoutSpace } from './layout-model';
 @Directive({selector:'[uiFormLayout]',standalone:true,host:{class:'ui-form-layout','[style.--ui-form-columns]':'checkedColumns()', '[style.--ui-form-gap]':'spacing() === "0" ? "0" : spacing() === "var(--ui-space-control-gap)" ? "var(--ui-space-control-gap)" : spacing() === "var(--ui-space-section)" ? "var(--ui-space-section)" : "var(--ui-space-field)"', '[style.--ui-form-label-width]':'width()', '[style.--ui-form-label-layout]':'labelPosition() === "inline" ? "grid" : "block"', '[style.--ui-form-label-columns]':'labelPosition() === "inline" ? "min(var(--ui-form-label-width, var(--ui-size-form-label)), 40%) minmax(0, 1fr)" : "none"', '[attr.data-direction]':'direction()'}})
 export class FormLayout {
@@ -52,7 +53,30 @@ export interface FormError{controlId:string;message:string;label:string}
 export class FormErrorSummary{
  protected readonly uiText_FormErrorSummary=injectUiMessageText();
  readonly errors=input.required<readonly FormError[]>();readonly title=input<string>();
+ readonly focusOnNavigate=input<'immediate'|'after-render'|'manual'>('immediate');
  protected readonly uiEffective_title=uiLocaleComputed(()=>this.title()??this.uiText_FormErrorSummary("uiFoundation.formErrorSummary.checkYourInput"));readonly visible=input(true,{transform:booleanAttribute});readonly navigate=output<FormError>();
  private readonly element=inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
- protected go(error:FormError):void{this.navigate.emit(error);const target=this.element.ownerDocument.getElementById(error.controlId);if(target instanceof HTMLElement){target.focus();target.scrollIntoView({block:'nearest'});}}
+ private readonly injector=inject(Injector);
+ private focusJob:AfterRenderRef|undefined;
+
+ protected go(error:FormError):void {
+  this.focusJob?.destroy();
+  const document=this.element.ownerDocument;
+  const origin=document.activeElement;
+  this.navigate.emit(error);
+  if(this.focusOnNavigate()==='immediate')this.focusControl(error.controlId);
+  if(this.focusOnNavigate()==='after-render'){
+   this.focusJob=afterNextRender(()=>{
+    if(this.focusOnNavigate()!=='after-render'||!this.visible()||!this.errors().some(item=>item.controlId===error.controlId))return;
+    if(document.activeElement===origin||document.activeElement===document.body)this.focusControl(error.controlId);
+   },{injector:this.injector});
+  }
+ }
+
+ private focusControl(controlId:string):void {
+  const target=this.element.ownerDocument.getElementById(controlId);
+  if(!canFocus(target))return;
+  target!.focus({preventScroll:true});
+  target!.scrollIntoView({block:'nearest',inline:'nearest'});
+ }
 }

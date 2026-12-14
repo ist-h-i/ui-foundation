@@ -25,7 +25,7 @@ export class PopupTemplate {
     static ngTemplateContextGuard(_directive:PopupTemplate,_context:unknown):_context is {$implicit:PopupContext} { return true; }
 }
 const popupStyles = `
- :host { box-sizing:border-box;position:fixed;inset:auto;margin:0;padding:var(--ui-space-field);inline-size:var(--ui-size-dialog-min);max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap));max-block-size:calc(100dvh - 2 * var(--ui-space-control-gap));overflow:auto;overscroll-behavior:contain;border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-surface);background:var(--ui-color-surface);color:var(--ui-color-text);font-family:var(--ui-font-body);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);overflow-wrap:anywhere;box-shadow:0 0 var(--ui-size-elevation-blur) var(--ui-color-shadow); }
+ :host { box-sizing:border-box;position:fixed;inset:auto;margin:0;padding:var(--ui-space-field);inline-size:var(--ui-size-dialog-min);max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap));max-block-size:calc(100dvh - 2 * var(--ui-space-control-gap));overflow:auto;overscroll-behavior:contain;border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-surface);background:var(--ui-color-popup-surface,var(--ui-color-surface));color:var(--ui-color-text);font-family:var(--ui-font-body);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);overflow-wrap:anywhere;box-shadow:0 0 var(--ui-size-elevation-blur) var(--ui-color-shadow); }
  :host([hidden]) { display:none!important; }
  :host:focus-visible { outline:var(--ui-border-focus) solid var(--ui-color-focus);outline-offset:calc(-1 * var(--ui-border-focus)); }
  [hidden] { display:none!important; }

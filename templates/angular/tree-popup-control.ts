@@ -1,13 +1,13 @@
 import {computed as localeComputed} from '@angular/core';
 import {injectUiLocale} from './locale';
 import {afterRenderEffect, DestroyRef, Directive, ElementRef, inject, input, signal, viewChild} from '@angular/core';
-import {FieldValueControl} from './value-control';
+import {PresentableFieldValueControl} from './value-control';
 import {availableOverlayAnchor, observeOverlay, OverlayRegistry, positionOverlay, type OverlayCloseReason, type OverlayPlacement} from './overlay';
 import {restoreFocus} from './focus';
 
 /** Shared native popover/CVA lifecycle. Components own their distinct hierarchy interaction. */
 @Directive({standalone:true})
-export abstract class TreePopupControl extends FieldValueControl<readonly string[]> {
+export abstract class TreePopupControl extends PresentableFieldValueControl<readonly string[]> {
  protected readonly uiLocaleDefaults=injectUiLocale();readonly locale=input<string>();protected readonly effectiveLocale=localeComputed(()=>this.locale()??this.uiLocaleDefaults().locale);
 
  protected readonly emptyValue:readonly string[]=[];
@@ -52,7 +52,7 @@ export abstract class TreePopupControl extends FieldValueControl<readonly string
 export const treePopupStyles=`
  :host{display:block;min-inline-size:0;max-inline-size:100%;font:inherit;color:var(--ui-color-text);}
  :host([hidden]),[hidden]{display:none!important;}
- .ui-tree-popup{position:fixed;inset:auto;margin:0;padding:var(--ui-space-control-gap);box-sizing:border-box;inline-size:min(var(--ui-size-dialog),calc(100vw - 2 * var(--ui-space-control-gap)));max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap));max-block-size:calc(100dvh - 2 * var(--ui-space-control-gap));overflow:auto;background:var(--ui-color-surface);color:var(--ui-color-text);border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-control);font-family:var(--ui-font-body);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);}
+ .ui-tree-popup{position:fixed;inset:auto;margin:0;padding:var(--ui-space-control-gap);box-sizing:border-box;inline-size:min(var(--ui-size-dialog),calc(100vw - 2 * var(--ui-space-control-gap)));max-inline-size:calc(100vw - 2 * var(--ui-space-control-gap));max-block-size:calc(100dvh - 2 * var(--ui-space-control-gap));overflow:auto;background:var(--ui-color-popup-surface);color:var(--ui-color-text);border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-control);font-family:var(--ui-font-body);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);}
  .ui-tree-popup-actions{display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);margin-block:var(--ui-space-control-gap);}
  button{font:inherit;background:var(--ui-color-surface);color:var(--ui-color-text);border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-control);padding:var(--ui-space-control-y) var(--ui-space-control-x);min-block-size:var(--ui-size-control);max-inline-size:100%;overflow-wrap:anywhere;cursor:pointer;}
  button:disabled{cursor:default;background:var(--ui-color-disabled-surface);color:var(--ui-color-muted);}

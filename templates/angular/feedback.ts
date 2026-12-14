@@ -15,12 +15,38 @@ function holdBlockedFeedbackAction(element: HTMLElement, blocked: boolean): void
     element.querySelector<HTMLElement>('.ui-feedback-message')?.focus(); }
 const common = `:host{box-sizing:border-box;display:block;min-inline-size:0;max-inline-size:100%;font-family:var(--ui-font-body);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);color:var(--ui-color-text);overflow-wrap:anywhere;}:host([hidden]),[hidden]{display:none!important;}h2{margin:0;font-size:var(--ui-text-section-title);font-weight:var(--ui-weight-heading);line-height:var(--ui-leading-heading);}p{margin-block:var(--ui-space-control-gap);}button{max-inline-size:100%;}.ui-feedback-actions{display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);}.ui-feedback-frame{padding:var(--ui-space-field);border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-surface);background:var(--ui-color-background);}`;
 const severity = `:host([data-severity="success"]){--ui-feedback-ink:var(--ui-color-success);--ui-feedback-surface:var(--ui-color-success-surface);}:host([data-severity="warning"]){--ui-feedback-ink:var(--ui-color-warning);--ui-feedback-surface:var(--ui-color-warning-surface);}:host([data-severity="error"]){--ui-feedback-ink:var(--ui-color-danger);--ui-feedback-surface:var(--ui-color-error-surface);}.ui-feedback-frame{color:var(--ui-feedback-ink,var(--ui-color-text));background:var(--ui-feedback-surface,var(--ui-color-background));}`;
-@Component({ selector: 'ui-alert,ui-banner,ui-inline-message', standalone: true, imports: [ActionControl], changeDetection: ChangeDetectionStrategy.OnPush, host: { '[hidden]': '!opened()', '[attr.data-severity]': 'severity()' },
-    template: `<div class="ui-feedback-frame"><div [attr.role]="announcement()==='off'?null:announcement()==='assertive'?'alert':'status'" aria-atomic="true">@if(title()){<h2>{{title()}}</h2>}<p class="ui-feedback-message" tabindex="-1">{{message()}}</p></div><ng-content /><div class="ui-feedback-actions"><ng-content select="[uiAlertActions]" />@if(actionLabel()){<button uiAction data-feedback-action="action" [busy]="busy()" [disabled]="disabled()" (click)="requestAction()">{{actionLabel()}}</button>}@if(closable()){<button uiAction data-feedback-action="close" [disabled]="busy()||disabled()" (click)="close()">{{uiEffective_closeLabel()}}</button>}</div></div>`, styles: common + severity })
+const inlineFeedback = `
+    :host([data-presentation="inline"]) .ui-feedback-frame {
+        display:flex;flex-wrap:wrap;align-items:center;gap:var(--ui-space-control-gap);
+        padding:var(--ui-space-control-y) var(--ui-space-control-x);border-radius:var(--ui-radius-control);
+    }
+    :host([data-presentation="inline"]) .ui-feedback-copy {flex:1 1 auto;min-inline-size:0;max-inline-size:100%;}
+    :host([data-presentation="inline"]) .ui-feedback-copy p {margin:0;}
+    .ui-feedback-actions:empty {display:none;}
+`;
+@Component({ selector: 'ui-alert,ui-banner,ui-inline-message', standalone: true, imports: [ActionControl], changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { '[hidden]': '!opened()', '[attr.data-severity]': 'severity()', '[attr.data-presentation]': 'presentation()' },
+    template: `<div class="ui-feedback-frame">
+      <div class="ui-feedback-copy ui-feedback-message" tabindex="-1" [attr.role]="announcement()==='off'?null:announcement()==='assertive'?'alert':'status'" aria-atomic="true">
+        @if(presentation()==='inline'){
+          <p>@if(title()){<strong>{{title()}}</strong>{{ ' ' }}}{{message()}}</p>
+        }@else{
+          @if(title()){<h2>{{title()}}</h2>}
+          <p>{{message()}}</p>
+        }
+      </div>
+      <ng-content />
+      <div class="ui-feedback-actions">
+        <ng-content select="[uiAlertActions]" />
+        @if(actionLabel()){<button uiAction data-feedback-action="action" [busy]="busy()" [disabled]="disabled()" (click)="requestAction()">{{actionLabel()}}</button>}
+        @if(closable()){<button uiAction data-feedback-action="close" [disabled]="busy()||disabled()" (click)="close()">{{uiEffective_closeLabel()}}</button>}
+      </div>
+    </div>`, styles: common + severity + inlineFeedback })
 export class Alert {
  protected readonly uiText_Alert=injectUiMessage();
     readonly open = input(true, { transform: booleanAttribute });
     readonly openChange = output<boolean>();
+    readonly presentation = input<'block' | 'inline'>('block');
     readonly title = input('');
     readonly message = input.required<string>();
     readonly severity = input<FeedbackSeverity>('info');
@@ -61,11 +87,28 @@ export class Alert {
     }
 }
 @Component({ selector: 'ui-empty-state', standalone: true, imports: [ActionControl], changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `<div class="ui-feedback-frame" [attr.data-kind]="kind()">@if(image()&&!imageFailed()){<img [src]="image()" [alt]="imageAlt()" (error)="imageFailed.set(true)">}<h2>{{title()}}</h2><p class="ui-feedback-message" tabindex="-1">{{message()}}</p><ng-content /><div class="ui-feedback-actions"><ng-content select="[uiEmptyActions]" />@if(actionLabel()){<button uiAction data-feedback-action [busy]="busy()" [disabled]="disabled()" (click)="requestAction()">{{actionLabel()}}</button>}</div></div>`, styles: common + `img{display:block;max-inline-size:100%;max-block-size:var(--ui-size-grid-item);object-fit:contain;margin-inline:auto;}` })
+    host: { '[attr.data-presentation]': 'presentation()' },
+    template: `<div class="ui-feedback-frame" [attr.data-kind]="kind()">
+      @if(image()&&!imageFailed()){<img [src]="image()" [alt]="imageAlt()" (error)="imageFailed.set(true)">}
+      <div class="ui-feedback-copy ui-feedback-message" tabindex="-1">
+        @if(presentation()==='inline'){
+          <p>@if(title()){<strong>{{title()}}</strong>{{ message() ? ' ' : '' }}}{{message()}}</p>
+        }@else{
+          @if(title()){<h2>{{title()}}</h2>}
+          @if(message()){<p>{{message()}}</p>}
+        }
+      </div>
+      <ng-content />
+      <div class="ui-feedback-actions">
+        <ng-content select="[uiEmptyActions]" />
+        @if(actionLabel()){<button uiAction data-feedback-action [busy]="busy()" [disabled]="disabled()" (click)="requestAction()">{{actionLabel()}}</button>}
+      </div>
+    </div>`, styles: common + inlineFeedback + `img{display:block;max-inline-size:100%;max-block-size:var(--ui-size-grid-item);object-fit:contain;margin-inline:auto;}` })
 export class EmptyState {
     readonly kind = input<'empty' | 'search'>('empty');
-    readonly title = input.required<string>();
-    readonly message = input.required<string>();
+    readonly presentation = input<'block' | 'inline'>('block');
+    readonly title = input('');
+    readonly message = input('');
     readonly image = input<string | null>(null);
     readonly imageAlt = input('');
     readonly actionLabel = input('');
@@ -80,14 +123,35 @@ export class EmptyState {
             this.action.emit();
     }
 }
-@Component({ selector: 'ui-result-state', standalone: true, imports: [ActionControl, Icon], changeDetection: ChangeDetectionStrategy.OnPush, host: { '[attr.data-severity]': 'status()==="unknown"?"warning":status()' },
+@Component({ selector: 'ui-result-state', standalone: true, imports: [ActionControl, Icon], changeDetection: ChangeDetectionStrategy.OnPush,
+    host: { '[attr.data-severity]': 'status()==="unknown"?"warning":status()', '[attr.data-presentation]': 'presentation()' },
     viewProviders: [fallbackIcons(circleCheckIcon, circleAlertIcon, infoIcon)],
-    template: `<div class="ui-feedback-frame"><div role="status" aria-atomic="true"><h2><ui-icon [name]="icon()" /> {{title()}}</h2><p class="ui-feedback-message" tabindex="-1">{{message()}}</p></div>@if(details()){<details [open]="detailsOpen()" (toggle)="detailsChange($event)"><summary>{{uiEffective_detailsLabel()}}</summary><p>{{details()}}</p></details>}<ng-content /><div class="ui-feedback-actions"><ng-content select="[uiResultActions]" />@if(actionLabel()){<button uiAction data-feedback-action [busy]="busy()" [disabled]="disabled()" (click)="requestAction()">{{actionLabel()}}</button>}</div></div>`, styles: common + severity + `summary{min-block-size:var(--ui-size-control);cursor:pointer;}h2{display:flex;align-items:baseline;gap:var(--ui-space-control-gap);}` })
+    template: `<div class="ui-feedback-frame">
+      <div class="ui-feedback-copy ui-feedback-message" tabindex="-1" role="status" aria-atomic="true">
+        @if(presentation()==='inline'){
+          <p>
+            <ui-icon [name]="icon()" />
+            @if(title()){<strong>{{title()}}</strong>{{ message() ? ' ' : '' }}}
+            {{message()}}
+          </p>
+        }@else{
+          @if(title()){<h2><ui-icon [name]="icon()" /> {{title()}}</h2>}
+          @if(message()){<p>@if(!title()){<ui-icon [name]="icon()" />} {{message()}}</p>}
+        }
+      </div>
+      @if(details()){<details [open]="detailsOpen()" (toggle)="detailsChange($event)"><summary>{{uiEffective_detailsLabel()}}</summary><p>{{details()}}</p></details>}
+      <ng-content />
+      <div class="ui-feedback-actions">
+        <ng-content select="[uiResultActions]" />
+        @if(actionLabel()){<button uiAction data-feedback-action [busy]="busy()" [disabled]="disabled()" (click)="requestAction()">{{actionLabel()}}</button>}
+      </div>
+    </div>`, styles: common + severity + inlineFeedback + `summary{min-block-size:var(--ui-size-control);cursor:pointer;}h2{display:flex;align-items:baseline;gap:var(--ui-space-control-gap);}` })
 export class ResultState {
  protected readonly uiText_ResultState=injectUiMessage();
     readonly status = input<FeedbackSeverity | 'unknown'>('success');
-    readonly title = input.required<string>();
-    readonly message = input.required<string>();
+    readonly presentation = input<'block' | 'inline'>('block');
+    readonly title = input('');
+    readonly message = input('');
     readonly details = input('');
     readonly detailsLabel = input<string>();
  protected readonly uiEffective_detailsLabel=uiLocaleComputed(()=>this.detailsLabel()??this.uiText_ResultState({id:'uiFoundation.resultState.detailsLabel'}));
@@ -107,12 +171,27 @@ export class ResultState {
     protected detailsChange(event: Event): void { this.detailsOpenChange.emit((event.currentTarget as HTMLDetailsElement).open); }
 }
 @Component({ selector: 'ui-progress-bar', standalone: true, imports: [ActionControl], changeDetection: ChangeDetectionStrategy.OnPush,
-    template: `<label [for]="controlId()">{{label()}}</label><progress tabindex="-1" [id]="controlId()" [attr.value]="progress().value" [max]="progress().total" [attr.aria-valuetext]="description()">{{description()}}</progress><p>{{description()}}</p>@if(cancelLabel()){<button uiAction [busy]="cancelBusy()" [disabled]="disabled()" (click)="requestCancel()">{{cancelLabel()}}</button>}`, styles: common + `label{display:block;font-weight:var(--ui-weight-control);}progress{display:block;inline-size:100%;block-size:var(--ui-size-icon);accent-color:var(--ui-color-action);}` })
+    host: { '[attr.data-presentation]': 'presentation()' },
+    template: `
+      @if(showLabel()){<label [for]="controlId()">{{label()}}</label>}
+      <progress tabindex="-1" [id]="controlId()" [attr.aria-label]="showLabel()?null:label()" [attr.value]="progress().value" [max]="progress().total" [attr.aria-valuetext]="description()">{{description()}}</progress>
+      @if(showDescription()){<p>{{description()}}</p>}
+      @if(cancelLabel()){<button uiAction [busy]="cancelBusy()" [disabled]="disabled()" (click)="requestCancel()">{{cancelLabel()}}</button>}
+    `, styles: common + `
+      label{display:block;font-weight:var(--ui-weight-control);}
+      progress{display:block;inline-size:100%;block-size:var(--ui-size-icon);accent-color:var(--ui-color-action);}
+      :host([data-presentation="inline"]){display:flex;align-items:center;flex-wrap:wrap;gap:var(--ui-space-control-gap);}
+      :host([data-presentation="inline"]) progress{flex:1 1 var(--ui-size-form-label);min-inline-size:var(--ui-size-icon);}
+      :host([data-presentation="inline"]) p{margin:0;}
+    ` })
 export class ProgressBar {
  private readonly uiRuntimeText_ProgressBar=injectUiMessage();
 
     readonly controlId = input.required<string>();
     readonly label = input.required<string>();
+    readonly presentation = input<'block' | 'inline'>('block');
+    readonly showLabel = input(true, { transform: booleanAttribute });
+    readonly showDescription = input(true, { transform: booleanAttribute });
     readonly value = input<number | null>(null);
     readonly total = input(100);
     readonly valueText = input('');

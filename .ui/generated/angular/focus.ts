@@ -39,3 +39,6 @@ export function focusBeforeHiding(root: HTMLElement, fallback: HTMLElement | nul
  const next=targets.find(element=>!!(root.compareDocumentPosition(element)&Node.DOCUMENT_POSITION_FOLLOWING))??targets.at(-1);
  if(next)restoreFocus(next);else active.blur();
 }
+
+/** Carries the restored trigger when a closing popup leaves Tab to the browser. */
+export const nativeTabOrigin = new WeakMap<KeyboardEvent, HTMLElement>();

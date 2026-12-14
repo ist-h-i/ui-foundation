@@ -18,6 +18,28 @@
 
 guidedは青の主操作、初期本文18px、広い余白、12pxの操作角丸。denseは緑の主操作、初期本文16px、狭い余白、4pxの操作角丸。文字サイズはremで定義し、root文字サイズの変更に追随する。入れ子でも各スコープの全意味トークンを適用する。プロファイルのcontext/guidanceはAIが構成を判断する材料であり、runtimeの部品は対象利用者や画面構成を自動推定しない。
 
+## 画面内での組み合わせ
+
+| 場面 | 共通部品の使い方 |
+| --- | --- |
+| 一覧の操作列 | `Toolbar` の `uiToolbarControls` に検索・選択を置く。検索欄は通常の Tab 順で操作し、ロービングフォーカスは操作ボタンだけに適用する。幅が狭くても表示する操作は `ToolbarItem.keepVisible` で指定する。背景や枠のある領域へ組み込む場合は `appearance="plain"` を使える。 |
+| フォーム外の入力 | `Select`、`SearchInput`、`Combobox`、日付・時刻の入力、`TreeSelect`、`Cascader` は `presentation="standalone"` でフォーム用の見出しや余白を省ける。`labelledBy` で表示中の項目名を参照できる。`Select` はその場合に `label` を省略できる。フォームでは `requirementDisplay="all"`、`required-only`、`none` を指定できる。実際の必須条件は `required` で指定する。 |
+| 表とカードの切り替え | `DataTableView` と `DataView` の `mode="server"` へ、同じ検索・ページ状態から取得した行と総件数を渡す。`DataView` の `dataState` で初回取得・失敗・再取得を表現し、必要なら `uiDataViewToolbar` に画面共通の操作を置く。 |
+| 一覧と詳細 | `PageFrame` は配置先の幅でサイドバーを一列に切り替える。任意の領域の幅を参照した表示切り替えは `ResponsiveVisibility.widthContainer` を使う。`uiPageTitle` でアプリの見出しを投影できる。 |
+| 行末の操作とタブ | `Menu.anchor` に既存の起動要素を渡せる。起動要素には用途が分かる名前を付ける。`TabPanel.status` は「未保存」などの補足をタブの横に表示して読み上げに関連付ける。`Tabs.actionsPosition="before-panel"` で閉じる・並べ替える操作をタブの近くへ移せる。 |
+| 補足と状態 | `Badge.text` は「NEW」「要確認」などの短い文言を表示する。`Card.surface="transparent"` や `Statistic.presentation="inline"` で既存の背景に置ける。`Alert`、`EmptyState`、`ResultState`、`ProgressBar` の `presentation="inline"` は行内や小さな領域向け。 |
+| 配色 | `color.card-surface`、`color.field-surface`、`color.secondary-action-surface`、`color.popup-surface`、`color.indicator-surface` はプロファイルごとに指定できる。通常・補助・情報の `Typography` とインラインの `HelpText` は置いた場所の背景を使う。`Typography` の `wrap="nowrap"` は局所スクロールを既定とする。省スペースのラベルで局所スクロールが不要な場合は `overflow="visible"` を選べる。 |
+
+`NotificationHost` は同じ辺の通知が横に収まらなければ縦に並べる。`PageFrame` 内では計測した固定ヘッダーとフッターの分を空ける。移動できない予定を表示する場合は `movable` を無効にすると、移動案内と移動操作を省く。
+
+`FilterBuilder` は `ng-template uiFilterValue` で値の入力欄を、`uiFilterActions` で操作列を組み替えられる。`Wizard` は `uiWizardTemplate` の `header`、`navigation`、`actions` を差し替えられる。閉じた段階のエラーを表示してから移動するときは `FormErrorSummary.focusOnNavigate="after-render"` を使う。
+
+`TableRowAction` の `visible`、`placement`、`emphasis`、`tone` で各行の操作を表現する。仮想表では行の高さを保つため、一つのメニューにまとめる。`TreeSelect` は `TreeNodeTemplate` を、`Kanban` と `FileExplorer` は各部品の型付き項目テンプレートを受け付ける。
+
+`FileUpload presentation="trigger"` は選択ボタンだけを置く用途向け。`MessageComposer`、`Chat` は `allowAttachments` を切り替えられる。`MediaPlayer.controls` は `both`、`native`、`custom`、`PDFViewer.controls` は `full`、`minimal`、`external` を選べる。`external` の PDF 操作は `uiPdfToolbar` へ投影し、ビューアーのページ・倍率 API に接続する。
+
+開発用の `/catalog/composition` で、検索条件や選択を保った表・カードの切り替えを確認できます。広い領域では一覧と詳細を並べ、狭い領域では詳細を表示して、閉じると一覧の該当行にフォーカスを戻します。保存再試行では詳細の下書きを保持します。
+
 ## 公開API
 
 ### PageFrame
@@ -169,7 +191,7 @@ Paginationは既存の`page/totalPages/pageChange`に加え`totalItems/pageSize/
 
 ### フォームと候補入力
 
-TextInput、Textarea、NumberInput、PasswordInput、SearchInput、Checkbox、Switch、Select、MultiSelect、Comboboxはnative要素を使うControlValueAccessorです。`controlId/label`は必須、共通で`hint/error/required/disabled/busy/readonly/value/valueChange/name`を持ちます。`[formControl]`／`formControlName`または制御された`value/valueChange`を使い、同じ部品で二つの値の所有者を併用しません。`writeValue`でアプリへ値を返さず、disabled・readonly・busyでは編集を抑止します。表示エラーの文言と表示時機、送信時の最終検証はアプリが所有します。FormFieldで表示するCVAにはlabelPositionも接続し、native fieldsetの選択群はlegendとdirectionを使います。
+TextInput、Textarea、NumberInput、PasswordInput、SearchInput、Checkbox、Switch、Select、MultiSelect、Comboboxはnative要素を使うControlValueAccessorです。`controlId`と`label`は必須です。単体表示のSelectで`labelledBy`を指定した場合は`label`を省略できます。共通で`hint/error/required/disabled/busy/readonly/value/valueChange/name`を持ちます。`[formControl]`／`formControlName`または制御された`value/valueChange`を使い、同じ部品で二つの値の所有者を併用しません。`writeValue`でアプリへ値を返さず、disabled・readonly・busyでは編集を抑止します。表示エラーの文言と表示時機、送信時の最終検証はアプリが所有します。FormFieldで表示するCVAにはlabelPositionも接続し、native fieldsetの選択群はlegendとdirectionを使います。
 
 - TextInput: placeholder、maxLength、autocomplete、inputMode、clearable、showCount。文字数とmaxlengthはネイティブのUTF-16単位で扱います。`inputMode="numeric"` などを指定しても値は文字列のままで、先頭のゼロを保持します。既定の `null` ではブラウザーに入力モードの選択を任せます。`TextInputMode` 型はformsまたは全件入口から読み込めます。
 - Textarea: rows、autoResize、maxHeight、maxLength、showCount、placeholder、autocomplete、inputMode。autocompleteとinputModeの属性は既定で付与しません。最大高さを超えた内容は内部でスクロールし、手動拡大も許可します。autoResizeは入力/CVA更新だけでなく幅、profile、hidden復帰も再計算します。
@@ -403,7 +425,7 @@ InlineEditとFilterBuilderの`invalidatePending()`は、下書きや保存済み
 
 List/ui-list、Masonry/ui-masonry、DataView/ui-data-viewは`items`、`keyField`、`labelField`、`label`、任意`descriptionField/iconField/emptyMessage`を持つ。キーは重複しない非空string/finite number、内容はapp-owned immutable snapshot。`ng-template uiCollectionItem [uiCollectionItemOf]=items`のcontextは`$implicit/index/pageIndex/count/key/label`。ListItem相当の主/補助/行操作を差替えられる。Listは`separators/spacing`、Masonryは`columns/maxColumns/minimumItemWidth/breakpoints/gap`でCSS複数列に高さの異なる行を置く。
 
-DataViewの`state/stateChange: CollectionViewState`はquery/sort/page/pageSize/layoutを保持する。`locale/searchable/sortable/paginated/pageSizes/disabled/busy`を設定。機能OFFはその条件を実処理から外し、保存値はapp stateへ残す。未使用pager設定は検証しない。有効pagerの範囲外pageは最寄りのpageをstateChangeへ返す。context indexはfiltered/sorted一覧の絶対index、pageIndexはページ内index。layoutだけ変えた場合は安定keyの同じ入力DOMを保持する。
+DataViewの`state/stateChange: CollectionViewState`はquery/sort/page/pageSize/layoutを保持する。`locale/searchable/sortable/paginated/pageSizes/disabled/busy`を設定。機能OFFはその条件を実処理から外し、保存値はapp stateへ残す。未使用pager設定は検証しない。clientモードでページ分割が有効な場合は、範囲外のpageを最寄りの有効なpageに補正してstateChangeへ返す。serverモードではアプリがページを管理する。context indexはfiltered/sorted一覧の絶対index、pageIndexはページ内index。layoutだけ変えた場合は安定keyの同じ入力DOMを保持する。
 
 Listbox/ui-listboxとSelectionList/ui-selection-listは同じCVA部品。`ListChoice {value,label,disabled?,group?}`、single値string|null、multiple値readonly string[]|null。`multiple/searchable/showSelectAll/maxSelected/clearable/locale/virtual/itemHeight/height/overscan`と共通ValueControl入力を使う。`uiListChoice`のcontextは`$implicit/selected/active/index`、表示内容だけを差替える。選択とfocusは独立、矢印/Home/End/文字検索でfocus、Space/Enterで選択、Ctrl/Meta+Aで可視の有効候補を選択。hidden/disabled選択は残す。max超過の復元値は解除で修復できる。不正shape/重複/unknownは検証errorに残し、アプリが明示form.resetで修復する。仮想group metadataは描画済optionを所有し、未描画active IDを公開しない。仮想行の幅は公開viewportのclientWidthへ合わせ、長い既定ラベルをその幅内で省略表示する。通常表示の行幅は親領域に従う。`itemHeight=null`の仮想行高はsize.collection-itemを下限とし、既定のグループ名と選択肢の文字行・paddingを実測して全行へ同じ高さを適用する。profile・文字サイズ・グループ有無の変更で再測定する。明示itemHeightと投影内容の固定行高はアプリの契約であり、大きい内容は行内でスクロールできる。
 

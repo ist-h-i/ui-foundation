@@ -12,17 +12,20 @@ export interface ToolbarItem {
     type?: 'action' | 'separator';
     disabled?: boolean;
     visible?: boolean;
+    keepVisible?: boolean;
     emphasis?: ActionEmphasis;
     tone?: ActionTone;
 }
 @Component({ selector: 'ui-toolbar,ui-action-bar', standalone: true, imports: [ActionControl, Menu], changeDetection: ChangeDetectionStrategy.OnPush,
-    host: { '[attr.data-fixed]': 'fixed()' },
-    template: `<div #bar class="ui-toolbar-inner" role="toolbar" [attr.aria-label]="label()" [attr.aria-orientation]="direction()" [attr.data-direction]="direction()" [attr.data-overflow]="overflow()" (keydown)="key($event)">
+    host: { '[attr.data-fixed]': 'fixed()', '[attr.data-appearance]': 'appearance()' },
+    template: `<div class="ui-toolbar-layout" [attr.data-direction]="direction()">
+ <div class="ui-toolbar-controls"><ng-content select="[uiToolbarControls]" /></div>
+ <div #bar class="ui-toolbar-inner" role="toolbar" [hidden]="!available().length" [attr.aria-label]="label()" [attr.aria-orientation]="direction()" [attr.data-direction]="direction()" [attr.data-overflow]="overflow()" (keydown)="key($event)">
  @for(item of shown();track item.id){@if(item.type==='separator'){<span class="ui-toolbar-separator" role="separator" [attr.aria-orientation]="direction()==='horizontal'?'vertical':'horizontal'"></span>}@else{<button uiAction [attr.data-toolbar-action]="item.id" [attr.tabindex]="tabId()===item.id?0:-1" [icon]="item.icon??null" [emphasis]="item.emphasis??null" [tone]="item.tone??null" [disabled]="disabled()||!!item.disabled" (focus)="activeId.set(item.id)" (click)="choose(item)">{{item.label}}</button>}}
  <ui-menu #more [hidden]="!overflowed().length" [menuId]="controlId()+'-more'" [label]="uiEffective_overflowLabel()" [items]="menuItems()" [disabled]="disabled()" [triggerTabIndex]="tabId()==='__more'?0:-1" [open]="menuOpen()" (openChange)="menuOpen.set($event)" (focusin)="activeId.set('__more')" (selected)="chooseMenu($event)" />
- </div>
+ </div></div>
  <div #measure class="ui-toolbar-measure" aria-hidden="true" inert>@for(item of available();track item.id){@if(item.type==='separator'){<span class="ui-toolbar-separator" [attr.data-measure-item]="item.id"></span>}@else{<button uiAction tabindex="-1" [attr.data-measure-item]="item.id" [icon]="item.icon??null" [emphasis]="item.emphasis??null" [tone]="item.tone??null">{{item.label}}</button>}}<button uiAction data-measure-more tabindex="-1">{{uiEffective_overflowLabel()}}</button></div>`,
-    styles: `:host{display:block;box-sizing:border-box;min-inline-size:0;max-inline-size:100%;padding:var(--ui-space-control-gap);background:var(--ui-color-surface);color:var(--ui-color-text);border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-control);font-family:var(--ui-font-body);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);}:host([hidden]),[hidden]{display:none!important;}:host([data-fixed="top"]){position:sticky;inset-block-start:0;z-index:1;}:host([data-fixed="bottom"]){position:sticky;inset-block-end:0;z-index:1;}.ui-toolbar-inner{display:flex;align-items:center;gap:var(--ui-space-control-gap);min-inline-size:0;}.ui-toolbar-inner[data-overflow="wrap"]{flex-wrap:wrap;}.ui-toolbar-inner[data-direction="vertical"]{flex-direction:column;align-items:stretch;}.ui-toolbar-inner>button{flex:0 1 auto;}.ui-toolbar-inner>ui-menu{min-inline-size:0;flex:0 1 auto;}.ui-toolbar-separator{align-self:stretch;min-inline-size:var(--ui-border-control);background:var(--ui-color-border);}.ui-toolbar-inner[data-direction="vertical"]>.ui-toolbar-separator{min-block-size:var(--ui-border-control);}.ui-toolbar-measure{position:fixed;inset-block-start:0;inset-inline-start:0;display:flex;align-items:center;gap:var(--ui-space-control-gap);inline-size:max-content;visibility:hidden;pointer-events:none;}.ui-toolbar-measure>*{flex:0 0 auto;max-inline-size:none;}` })
+    styles: `:host{display:block;box-sizing:border-box;min-inline-size:0;max-inline-size:100%;padding:var(--ui-space-control-gap);background:var(--ui-color-surface);color:var(--ui-color-text);border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-control);font-family:var(--ui-font-body);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);}:host([hidden]),[hidden]{display:none!important;}:host([data-appearance='plain']){border-color:transparent;padding:0;background:transparent;}:host([data-appearance='plain'][data-fixed]:not([data-fixed='none'])){background:var(--ui-color-background);}:host([data-fixed="top"]){position:sticky;inset-block-start:0;z-index:1;}:host([data-fixed="bottom"]){position:sticky;inset-block-end:0;z-index:1;}.ui-toolbar-layout{display:flex;flex-wrap:wrap;align-items:end;gap:var(--ui-space-control-gap);}.ui-toolbar-layout[data-direction="vertical"]{display:block;}.ui-toolbar-controls{flex:1 1 var(--ui-size-form-label);min-inline-size:0;max-inline-size:100%;}.ui-toolbar-controls:empty{display:none;}.ui-toolbar-inner{flex:3 1 var(--ui-size-form-label);display:flex;flex-wrap:wrap;align-items:center;gap:var(--ui-space-control-gap);min-inline-size:0;}.ui-toolbar-inner[data-overflow="wrap"]{flex-wrap:wrap;}.ui-toolbar-inner[data-direction="vertical"]{flex-direction:column;align-items:stretch;}.ui-toolbar-inner>button{flex:0 1 auto;}.ui-toolbar-inner>ui-menu{min-inline-size:0;flex:0 1 auto;}.ui-toolbar-separator{align-self:stretch;min-inline-size:var(--ui-border-control);background:var(--ui-color-border);}.ui-toolbar-inner[data-direction="vertical"]>.ui-toolbar-separator{min-block-size:var(--ui-border-control);}.ui-toolbar-measure{position:fixed;inset-block-start:0;inset-inline-start:0;display:flex;align-items:center;gap:var(--ui-space-control-gap);inline-size:max-content;visibility:hidden;pointer-events:none;}.ui-toolbar-measure>*{flex:0 0 auto;max-inline-size:none;}` })
 export class Toolbar {
  protected readonly uiText_Toolbar=injectUiMessageText();
     readonly controlId = input.required<string>();
@@ -30,6 +33,7 @@ export class Toolbar {
     readonly items = input<readonly ToolbarItem[]>([]);
     readonly direction = input<'horizontal' | 'vertical'>('horizontal');
     readonly overflow = input<'menu' | 'wrap'>('menu');
+    readonly appearance = input<'outlined' | 'plain'>('outlined');
     readonly overflowLabel = input<string>();
  protected readonly uiEffective_overflowLabel=uiLocaleComputed(()=>this.overflowLabel()??this.uiText_Toolbar("uiFoundation.toolbar.moreActions"));
     readonly fixed = input<'none' | 'top' | 'bottom'>('none');
@@ -49,8 +53,8 @@ export class Toolbar {
     } | null = null;
     protected readonly menuOpen = signal(false);
     protected readonly available = computed(() => this.items().filter(item => item.visible !== false));
-    protected readonly shown = computed(() => this.trimSeparators(this.available().filter(item => this.overflow() !== 'menu' || this.direction() === 'vertical' || this.fitting().has(item.id))));
-    protected readonly overflowed = computed(() => this.available().filter(item => item.type !== 'separator' && this.overflow() === 'menu' && this.direction() === 'horizontal' && !this.fitting().has(item.id)));
+    protected readonly shown = computed(() => this.trimSeparators(this.available().filter(item => this.overflow() !== 'menu' || this.direction() === 'vertical' || item.type !== 'separator' && item.keepVisible || this.fitting().has(item.id))));
+    protected readonly overflowed = computed(() => this.available().filter(item => item.type !== 'separator' && this.overflow() === 'menu' && this.direction() === 'horizontal' && !item.keepVisible && !this.fitting().has(item.id)));
     protected readonly menuItems = computed<readonly MenuItem[]>(() => this.overflowed().map(item => ({ id: item.id, label: item.label, icon: item.icon, disabled: item.disabled, ...(item.tone === undefined ? {} : { tone: item.tone }) })));
     protected readonly tabId = computed(() => {
         const enabled = this.disabled() ? [] : this.shown().filter(item => item.type !== 'separator' && !item.disabled).map(item => item.id);
@@ -83,7 +87,7 @@ export class Toolbar {
             const disabled = this.disabled(), available = this.available(), shown = this.shown(), overflowed = this.overflowed();
             untracked(() => {
                 const active = this.element.ownerDocument.activeElement as HTMLElement | null;
-                if (!active || !this.element.contains(active))
+                if (!active || !this.bar()?.nativeElement.contains(active))
                     return;
                 const id = active.dataset['toolbarAction'], inMore = this.bar()?.nativeElement.querySelector('ui-menu')?.contains(active), menuId = active.closest<HTMLElement>('[data-menu-item]')?.dataset['menuItem'];
                 if (disabled) {
@@ -113,15 +117,21 @@ export class Toolbar {
         if (this.overflow() === 'menu' && this.direction() === 'horizontal') {
             const total = entries.reduce((sum, element) => sum + element.getBoundingClientRect().width, 0) + Math.max(0, entries.length - 1) * gap;
             if (total > width) {
-                chosen = new Set();
-                const reserve = (measure.querySelector<HTMLElement>('[data-measure-more]')?.getBoundingClientRect().width ?? 0) + gap;
-                let used = 0;
-                for (const element of entries) {
-                    const next = element.getBoundingClientRect().width + (chosen.size ? gap : 0);
-                    if (used + next + reserve > width)
-                        break;
-                    chosen.add(element.dataset['measureItem']!);
-                    used += next;
+                const pinned = new Set(this.available()
+                    .filter(item => item.type !== 'separator' && item.keepVisible)
+                    .map(item => item.id));
+                chosen = new Set(pinned);
+                const widths = entries.map(element => ({
+                    id: element.dataset['measureItem']!,
+                    width: element.getBoundingClientRect().width + gap,
+                }));
+                const reserve = (measure.querySelector<HTMLElement>('[data-measure-more]')?.getBoundingClientRect().width ?? 0);
+                let used = reserve + widths.reduce((sum, entry) => sum + (pinned.has(entry.id) ? entry.width : 0), 0);
+                for (const entry of widths) {
+                    if (pinned.has(entry.id)) continue;
+                    if (used + entry.width > width) break;
+                    chosen.add(entry.id);
+                    used += entry.width;
                 }
             }
         }

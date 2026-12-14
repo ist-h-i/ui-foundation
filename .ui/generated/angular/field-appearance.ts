@@ -1,5 +1,10 @@
 /** Layout intent only; these options never constrain the actual field value. */
 export type FieldHintPosition = 'before' | 'after';
+export type FieldRequirementDisplay = 'all' | 'required-only' | 'none';
+
+export function showsFieldRequirement(display: FieldRequirementDisplay, required: boolean): boolean {
+  return display === 'all' || (display === 'required-only' && required);
+}
 
 export function fieldHintPosition(value: unknown): FieldHintPosition {
   if (value !== 'before' && value !== 'after') throw new Error('FormField hintPosition must be before or after');

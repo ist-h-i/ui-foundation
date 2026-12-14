@@ -44,7 +44,7 @@ import { ActionControl } from './action-control';
         <div><span>{{'uiFoundation.pagination.itemsPerPage' | uiStableMessage}}</span>
           <div class="ui-select-control"><select [attr.aria-label]="'uiFoundation.pagination.itemsPerPage' | uiStableMessage" class="ui-field-control" [value]="pageSize()" [disabled]="disabled() || busy() || !valid()" (change)="changeSize($event)">
             @for (size of pageSizeOptions(); track size) { <option [value]="size" [selected]="size === pageSize()">{{'uiFoundation.pagination.itemsCount' | uiStableMessage:{count:size} }}</option> }
-          </select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></div>
+          </select></div>
         </div>
       }
     </nav>

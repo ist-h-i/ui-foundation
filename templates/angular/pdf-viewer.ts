@@ -25,10 +25,41 @@ interface PdfViewerState {
 }
 
 @Component({selector:'ui-pdf-viewer,ui-file-preview',standalone:true,imports:[ActionControl,UiStableMessagePipe],changeDetection:ChangeDetectionStrategy.OnPush,
- template:`<p>{{label()}}</p><div class="ui-media-actions"><button uiAction [disabled]="!session()||pageValue()<=1||disabled()" (click)="move(-1)">{{'uiFoundation.pDFViewer.previousPage' | uiStableMessage}}</button><label>{{'uiFoundation.pDFViewer.page' | uiStableMessage}}<input type="number" min="1" [max]="pages()" [value]="pageValue()" [disabled]="!session()||disabled()" (change)="setPage($event)"></label><button uiAction [disabled]="!session()||pageValue()>=pages()||disabled()" (click)="move(1)">{{'uiFoundation.pDFViewer.nextPage' | uiStableMessage}}</button><label>{{'uiFoundation.pDFViewer.zoom' | uiStableMessage}}<span class="ui-select-control"><select class="ui-field-control" [value]="zoomValue()" [disabled]="disabled()" (change)="setZoom($event)"><option value="0.5">50%</option><option value="1">100%</option><option value="1.5">150%</option><option value="2">200%</option><option value="3">300%</option></select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></label>@if(downloadable()){<button uiAction [busy]="view().downloading" [disabled]="!session()||disabled()" (click)="download()">{{'uiFoundation.pDFViewer.downloadPDF' | uiStableMessage}}</button>}</div><p role="status" aria-atomic="true">{{status()}} · {{pages()?pageValue():0}} / {{pages()}}</p>@if(error()){<p class="ui-media-error">{{error()}}</p><button uiAction [disabled]="disabled()" (click)="retry()">{{'uiFoundation.pDFViewer.reloadPDF' | uiStableMessage}}</button>}<div class="ui-pdf-viewport" role="region" tabindex="0" [attr.aria-label]="('uiFoundation.pDFViewer.pageViewForLabel' | uiStableMessage:{label:label()})"><canvas #canvas role="img" [attr.aria-label]="'uiFoundation.pdfViewer.pagePreviewLabel' | uiStableMessage:{label:label(),page:pageValue()}" [hidden]="view().text === null"></canvas></div>@if(view().text !== null){<details><summary>{{'uiFoundation.pDFViewer.pageText' | uiStableMessage}}</summary><p class="ui-pdf-text">{{view().text||('uiFoundation.pDFViewer.theTextOnThisPageIsUnavailableDownloadTheOriginalPDFToReviewIt' | uiStableMessage)}}</p></details>}`,
+ template:`
+ <p>{{label()}}</p>
+ <ng-content select="[uiPdfToolbar]" />
+ @if(controls()!=='external'){
+  <div class="ui-media-actions">
+   <button uiAction [disabled]="!session()||pageValue()<=1||disabled()" (click)="move(-1)">{{'uiFoundation.pDFViewer.previousPage' | uiStableMessage}}</button>
+   @if(controls()==='full'){
+    <label>{{'uiFoundation.pDFViewer.page' | uiStableMessage}}<input type="number" min="1" [max]="pages()" [value]="pageValue()" [disabled]="!session()||disabled()" (change)="setPage($event)"></label>
+   }
+   <button uiAction [disabled]="!session()||pageValue()>=pages()||disabled()" (click)="move(1)">{{'uiFoundation.pDFViewer.nextPage' | uiStableMessage}}</button>
+   @if(controls()==='full'){
+    <label>{{'uiFoundation.pDFViewer.zoom' | uiStableMessage}}
+     <span class="ui-select-control"><select class="ui-field-control" [value]="zoomValue()" [disabled]="disabled()" (change)="chooseZoom($event)">
+      @for(level of zoomLevels();track level){<option [value]="level" [selected]="level===zoomValue()">{{level*100}}%</option>}
+     </select></span>
+    </label>
+   }
+   @if(downloadable()){<button uiAction [busy]="view().downloading" [disabled]="!session()||disabled()" (click)="download()">{{'uiFoundation.pDFViewer.downloadPDF' | uiStableMessage}}</button>}
+  </div>
+ }
+ <p role="status" aria-atomic="true">{{status()}} · {{pages()?pageValue():0}} / {{pages()}}</p>
+ @if(error()){
+  <p class="ui-media-error">{{error()}}</p>
+  <button uiAction [disabled]="disabled()" (click)="retry()">{{'uiFoundation.pDFViewer.reloadPDF' | uiStableMessage}}</button>
+ }
+ <div class="ui-pdf-viewport" role="region" tabindex="0" [attr.aria-label]="('uiFoundation.pDFViewer.pageViewForLabel' | uiStableMessage:{label:label()})" (keydown)="viewportKey($event)">
+  <canvas #canvas role="img" [attr.aria-label]="'uiFoundation.pdfViewer.pagePreviewLabel' | uiStableMessage:{label:label(),page:pageValue()}" [hidden]="view().text === null"></canvas>
+ </div>
+ @if(view().text !== null){
+  <details><summary>{{'uiFoundation.pDFViewer.pageText' | uiStableMessage}}</summary><p class="ui-pdf-text">{{view().text||('uiFoundation.pDFViewer.theTextOnThisPageIsUnavailableDownloadTheOriginalPDFToReviewIt' | uiStableMessage)}}</p></details>
+ }`,
  styles:mediaStyles+`.ui-pdf-viewport{max-block-size:var(--ui-size-media-viewport);overflow:auto;}.ui-pdf-viewport canvas{max-inline-size:none;}.ui-pdf-text{white-space:pre-wrap;}.ui-media-actions label{flex:1 1 var(--ui-size-grid-item);}summary{cursor:pointer;min-block-size:var(--ui-size-control);}`})
 export class PDFViewer {
   readonly label = input.required<string>();
+  readonly controls = input<'full' | 'minimal' | 'external'>('full');
   readonly source = input<PdfSource | null>(null);
   readonly workerUrl = input('pdf.worker.mjs');
   readonly assetsBaseUrl = input<string | null>(null);
@@ -53,17 +84,22 @@ export class PDFViewer {
 
   // A reload retains the resource's previous value. Only a resolved session can render or download.
   protected readonly session = computed(() => this.document.status() === 'resolved' ? this.document.value() : undefined);
-  protected readonly pages = computed(() => this.session()?.pages ?? 0);
+  readonly pages = computed(() => this.session()?.pages ?? 0);
   private readonly requestedPage = linkedSignal(() => {
     const page = this.page();
     if (!Number.isSafeInteger(page) || page < 1) throw new Error('PDF page must be a positive integer.');
     return page;
   });
-  protected readonly pageValue = computed(() => Math.min(this.requestedPage(), Math.max(1, this.pages())));
+  readonly pageValue = computed(() => Math.min(this.requestedPage(), Math.max(1, this.pages())));
   protected readonly zoomValue = linkedSignal(() => {
     const zoom = this.zoom();
     if (!Number.isFinite(zoom) || zoom < 0.25 || zoom > 4) throw new Error('PDF zoom must be .25–4.');
     return zoom;
+  });
+
+  protected readonly zoomLevels = computed(() => {
+    const levels = [0.5,1,1.5,2,3], current = this.zoomValue();
+    return levels.includes(current) ? levels : [...levels,current].sort((a,b)=>a-b);
   });
 
   protected readonly view = linkedSignal({
@@ -121,29 +157,40 @@ export class PDFViewer {
     }
   }
 
-  protected move(offset: number): void {
-    if (this.disabled() || !this.session()) return;
-    const page = Math.max(1, Math.min(this.pages(), this.pageValue() + offset));
+  goToPage(page: number): boolean {
+    if (this.disabled() || !this.session() || !Number.isSafeInteger(page) || page < 1 || page > this.pages()) return false;
     this.requestedPage.set(page);
     this.pageChange.emit(page);
+    return true;
+  }
+
+  setZoom(zoom: number): boolean {
+    if (this.disabled() || !Number.isFinite(zoom) || zoom < 0.25 || zoom > 4) return false;
+    this.zoomValue.set(zoom);
+    this.zoomChange.emit(zoom);
+    return true;
+  }
+
+  protected move(offset: number): boolean {
+    const page = this.pageValue() + offset;
+    return this.goToPage(page);
   }
 
   protected setPage(event: Event): void {
     if (this.disabled() || !this.session()) return;
-    const value = Number((event.target as HTMLInputElement).value);
-    if (!Number.isSafeInteger(value) || value < 1 || value > this.pages()) {
+    const page = (event.target as HTMLInputElement).valueAsNumber;
+    if (!this.goToPage(page)) {
       this.view.update(view => ({...view, error: ['uiFoundation.pdfViewer.pageInputRange', {pages: this.pages()}]}));
-      return;
     }
-    this.requestedPage.set(value);
-    this.pageChange.emit(value);
   }
 
-  protected setZoom(event: Event): void {
-    if (this.disabled()) return;
-    const zoom = Number((event.target as HTMLSelectElement).value);
-    this.zoomValue.set(zoom);
-    this.zoomChange.emit(zoom);
+  protected chooseZoom(event: Event): void {
+    this.setZoom(Number((event.target as HTMLSelectElement).value));
+  }
+
+  protected viewportKey(event: KeyboardEvent): void {
+    if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.defaultPrevented || event.isComposing) return;
+    if ((event.key === 'PageUp' && this.move(-1)) || (event.key === 'PageDown' && this.move(1))) event.preventDefault();
   }
 
   protected retry(): void {

@@ -329,6 +329,27 @@ test('defined text/background pairs are checked for each profile, including hove
   assert.equal(safeBorderEdit.profiles.guided.semantic['color.border'].value, '#ffffff');
 });
 
+test('optional component surfaces inherit each profile and can be changed independently', () => {
+  const result = resolve(edited((config) => {
+    config.profiles.dense.semantic['color.surface'] = 'canvas';
+    config.profiles.dense.semantic['color.field-surface'] = 'white';
+    config.profiles.guided.semantic['color.indicator-surface'] = 'success-wash';
+  }));
+  const { guided, dense } = result.profiles;
+  for (const role of ['color.card-surface', 'color.popup-surface', 'color.secondary-action-surface']) {
+    assert.equal(guided.semantic[role].reference, 'white');
+    assert.equal(dense.semantic[role].reference, 'canvas');
+  }
+  assert.equal(dense.semantic['color.field-surface'].reference, 'white');
+  assert.equal(guided.semantic['color.indicator-surface'].reference, 'success-wash');
+  assert.equal(dense.semantic['color.indicator-surface'].reference, dense.semantic['color.background'].reference);
+  assert.match(renderTokens(result), /--ui-color-popup-surface: var\(--ui-p-canvas\)/);
+  assert.match(renderTailwind(result), /--color-color-field-surface: var\(--ui-color-field-surface\)/);
+  rejects(edited((config) => {
+    config.profiles.dense.semantic['color.field-surface'] = 'muted';
+  }), /dense.*color.muted \/ color.field-surface.*4\.5/);
+});
+
 const independentActionColors = (c: any) => {
   c.semantic['color.action'] = 'white';
   c.semantic['color.action-hover'] = 'white';
