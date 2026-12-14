@@ -220,3 +220,62 @@ test('sparse native Tab radio group: reverse cross-row movement preserves the ca
  },async()=>{try{await record('controlled-reverse-cross-row-radio',log);}finally{await dispose(page);}});
  await destroy(page,id);
 });
+
+for(const {keyName,moveOnFocus} of [
+ {keyName:'Tab',moveOnFocus:false},
+ {keyName:'ArrowRight',moveOnFocus:false},
+ {keyName:'Tab',moveOnFocus:true},
+])test(moveOnFocus?'a later scroll wins when the Tab key handler also scales text':
+ `native ${keyName} reaches an offscreen row when the key handler also scales text`,async({page,browserName})=>{
+ await ready(page,contexts[0]);
+ // Keep the sparse fixture's projected inputs as its native Tab stops while
+ // the enlarged labels and existing row heights temporarily differ.
+ await page.addStyleTag({content:'runtime-sparse-tab .ui-virtual-row { overflow: hidden !important; }'});
+ const arrow=keyName==='ArrowRight', last=39;
+ const items=rows(last+1,[0,last]).map(row=>arrow&&row.id===0?{...row,mode:'checkedradio' as const}:arrow&&row.id===last?{...row,mode:'radio' as const}:row);
+ const id=await create(page,'RuntimeSparseTab',{rows:items,overscan:0});
+ const node=host(page,id);
+ const control=arrow?'radio':'main';
+ const input=node.locator(`[data-ui-virtual-index="0"] [data-sparse-control="${control}"]`);
+ const next=node.locator(`[data-ui-virtual-index="${last}"] [data-sparse-control="${control}"]`);
+ await input.focus();
+ await expect(next).toHaveCount(0);
+ await input.evaluate((input,key)=>{
+  const viewport=input.closest<HTMLElement>('cdk-virtual-scroll-viewport')!;
+  const height=viewport.clientHeight;
+  const control=input as HTMLInputElement;
+  control.addEventListener('keydown',event=>{
+   if(event.key!==key)return;
+   document.documentElement.style.fontSize='200%';
+   viewport.style.setProperty('block-size',height*2+'px','important');
+  },{once:true});
+ },keyName);
+ const waitForNativeReveal=moveOnFocus&&browserName!=='chromium';
+ if(moveOnFocus&&!waitForNativeReveal)await node.evaluate((root,last)=>{
+  const viewport=root.querySelector<HTMLElement>('cdk-virtual-scroll-viewport')!;
+  root.addEventListener('focusin',event=>{
+   const target=event.target as HTMLElement;
+   if(target.closest('[data-ui-virtual-index]')?.getAttribute('data-ui-virtual-index')!==String(last))return;
+   viewport.scrollTop=1200;
+  });
+ },last);
+ await page.keyboard.press(keyName);
+ if(moveOnFocus){
+  const viewport=node.locator('cdk-virtual-scroll-viewport');
+  if(waitForNativeReveal){
+   // Firefox and WebKit can scroll for the native focus action after focusin.
+   // Apply the next scroll after that action and the resize have settled.
+   await expect(next).toBeFocused();
+   await expect.poll(()=>viewport.locator('.ui-virtual-row').first().evaluate(row=>row.getBoundingClientRect().height)).toBe(160);
+   await viewport.evaluate(element=>element.scrollTop=2400);
+  }
+  await expect.poll(()=>viewport.evaluate(element=>({
+   offset:element.scrollTop,
+   rowHeight:element.querySelector('[data-ui-virtual-index]')?.getBoundingClientRect().height,
+  }))).toEqual({offset:2400,rowHeight:160});
+ }else{
+  await expect(next).toBeFocused();
+  if(arrow)await expect(next).toBeChecked();
+ }
+ await destroy(page,id);
+});

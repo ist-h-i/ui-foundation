@@ -14,17 +14,35 @@ export class VirtualScrollPosition {
 }
 export interface FocusedVirtualRow { previous: number; next: number; active: Element; }
 
+/** Viewport offsets use layout pixels, which do not include CSS transforms. */
+export function measureVirtualRow(probe:HTMLElement):number {
+ const view=probe.ownerDocument.defaultView;
+ return view&&probe.getClientRects().length ? Number.parseFloat(view.getComputedStyle(probe).height) : 0;
+}
+
 /** Fixed rows with an application-owned window. CDK's wrapper remains at offset zero. */
 @Directive({selector:'cdk-virtual-scroll-viewport[uiVirtualScroll]',standalone:true,providers:[{provide:VIRTUAL_SCROLL_STRATEGY,useExisting:forwardRef(()=>VirtualScroll)}],host:{'(pointerdown)':'point($event)','(focusin)':'focused($event)','(wheel)':'releaseKeyboard()','(focusout)':'leave($event)'}})
 export class VirtualScroll implements VirtualScrollStrategy {
  readonly itemSize=input.required<number>({alias:'uiVirtualScroll'});
+ readonly rowProbe=input<HTMLElement|null>(null,{alias:'uiVirtualRowProbe'});
  private readonly position=inject(VirtualScrollPosition,{optional:true,host:true})??new VirtualScrollPosition();
  readonly overscan=input(3,{alias:'uiVirtualOverscan'});
  readonly radioGroups=input<readonly VirtualRadioGroup[]>([],{alias:'uiVirtualRadioGroups'});
  private readonly radios=new VirtualRadios();
  readonly renderRows=input<(()=>void)|null>(null,{alias:'uiVirtualRender'});
  private readonly element=inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
- constructor(){afterEveryRender(()=>{this.finishPosition();this.syncRadios();});const document=this.element.ownerDocument;const key=(event:KeyboardEvent)=>this.enter(event);document.addEventListener('keydown',key);inject(DestroyRef).onDestroy(()=>document.removeEventListener('keydown',key));}
+ constructor(){
+  afterEveryRender(()=>{this.finishPosition();this.syncRadios();});
+  const document=this.element.ownerDocument;
+  const key=(event:KeyboardEvent)=>this.enter(event);
+  const focus=(event:FocusEvent)=>this.rememberResizeFocus(event);
+  document.addEventListener('keydown',key);
+  this.element.addEventListener('focusin',focus,true);
+  inject(DestroyRef).onDestroy(()=>{
+   document.removeEventListener('keydown',key);
+   this.element.removeEventListener('focusin',focus,true);
+  });
+ }
  private enter(event:KeyboardEvent):void{
   const viewport=this.viewport,target=event.target,refresh=this.renderRows();
   if(!viewport||!refresh||!this.radioGroups().length||event.defaultPrevented||event.isComposing||event.keyCode===229||event.key!=='Tab'||event.altKey||event.ctrlKey||event.metaKey||!(target instanceof HTMLElement)||this.element.contains(target)||target.ownerDocument.activeElement!==target)return;
@@ -44,8 +62,8 @@ export class VirtualScroll implements VirtualScrollStrategy {
   if(at<0||!next||next.closest('cdk-virtual-scroll-viewport')!==this.element||!event.shiftKey)return;
   const base={...viewport.getRenderedRange()},count=viewport.getDataLength(),batch=Math.max(1,Math.ceil(viewport.getViewportSize()/this.itemSize())+2*(this.overscan()+1));
   this.keyboard=true;this.prepared=null;let end=count;
-  while(end>0){const start=Math.max(0,end-batch);this.window({start,end},null);refresh();this.syncRadios(true);if(this.viewport!==viewport||!target.isConnected||target.ownerDocument.activeElement!==target)return;if(this.hasStop(count,true))return;end=start;}
-  this.window(base,null);refresh();this.syncRadios(true);
+  while(end>0){const start=Math.max(0,end-batch);this.window({start,end},null);this.refreshKeyboardWindow(refresh);this.syncRadios(true);if(this.viewport!==viewport||!target.isConnected||target.ownerDocument.activeElement!==target)return;if(this.hasStop(count,true))return;end=start;}
+  this.window(base,null);this.refreshKeyboardWindow(refresh);this.syncRadios(true);
  }
  setRowKeys(keys:readonly CollectionKey[]):void{this.radios.setKeys(keys);}
  private syncRadios(backwards=false,arrows=false):void{const element=this.viewport?.elementRef.nativeElement;if(element){this.radios.setGroups(this.radioGroups());this.radios.sync(element,backwards,arrows);}}
@@ -53,11 +71,15 @@ export class VirtualScroll implements VirtualScrollStrategy {
  readonly indices=signal<readonly number[]>([]);
  private prepared:{origin:number;backwards:boolean}|null=null;
  private preparing=false;
+ private renderingKeyboardWindow=false;
+ private keepResizeFocus=false;
+ private resizeFocus:{active:Element;offset:number;height:number}|null=null;
  private viewport:CdkVirtualScrollViewport|null=null;
  private readonly changeDetector=inject(ChangeDetectorRef);
  private positionInitialized=false;
  private inputsChanged=false;
  private seekFrame:number|null=null;
+ private resizeSeek:{offset:number;applied:number;size:number;height:number}|null=null;
  private pendingPosition:{offset:number;measured:number;active:Element|null;revealEditor:boolean}|null=null;
  private keyboard=false;
  private pointerRadio:HTMLInputElement|null=null;
@@ -77,33 +99,68 @@ export class VirtualScroll implements VirtualScrollStrategy {
   this.clearSeek();
   const view=this.element.ownerDocument.defaultView;
   if(view)this.seekFrame=view.requestAnimationFrame(()=>{this.seekFrame=null;});
-  this.viewport?.scrollToOffset(offset,behavior);
+  const viewport=this.viewport;
+  viewport?.scrollToOffset(offset,behavior);
+  if(viewport && behavior==='instant'){
+   const applied=viewport.measureScrollOffset(), size=this.itemSize();
+   const position=this.position;
+   const height=this.element.clientHeight;
+   const resizing=position.height!==height || position.itemSize!==size;
+   // Preserve the explicit request before reconciliation can mistake it for an
+   // automatic clamp at the old spacer's limit.
+   if(position.itemSize>0 && (resizing || offset-applied>1 && this.rowSizePending(size))){
+    this.resizeSeek={offset,applied,size,height};
+   }
+  }
   this.rememberPosition();
  }
  private clearSeek():void {
   if(this.seekFrame!==null)this.element.ownerDocument.defaultView?.cancelAnimationFrame(this.seekFrame);
   this.seekFrame=null;
  }
- private endKeyboardNavigation():void{this.keyboard=false;this.prepared=null;this.pointerRadio=null;}
- releaseKeyboard():void{this.endKeyboardNavigation();this.pendingPosition=null;}
+ private endKeyboardNavigation():void{this.keyboard=false;this.prepared=null;this.pointerRadio=null;this.keepResizeFocus=false;this.resizeFocus=null;}
+ releaseKeyboard():void{this.endKeyboardNavigation();this.pendingPosition=null;this.resizeSeek=null;}
  private rememberPosition():void {
   const viewport=this.viewport, position=this.position;
-  if(viewport && !this.pendingPosition && position.itemSize===this.itemSize() && position.height===this.element.clientHeight) {
+  if(viewport && !this.pendingPosition && !this.resizeSeek && position.itemSize===this.itemSize() && position.height===this.element.clientHeight) {
    position.offset=viewport.measureScrollOffset();
   }
  }
- reconcilePosition(focus:FocusedVirtualRow|null):void {
+ private rowSizePending(size:number):boolean {
+  const probe=this.rowProbe();
+  const measured=probe ? measureVirtualRow(probe) : 0;
+  return measured>0 && measured!==size;
+ }
+ private clampedByViewport(previous:number,measured:number,height:number):boolean {
+  return measured<previous && Math.abs(measured-(this.element.scrollHeight-height))<=1;
+ }
+ /** Keep the stable row views through a mixed resize, except for native key navigation. */
+ reconcilePosition(focus:FocusedVirtualRow|null):boolean {
   const viewport=this.viewport, size=this.itemSize(), height=this.element.clientHeight;
-  if(!viewport || !(size>0))return;
+  if(!viewport || !(size>0))return true;
+  const position=this.position;
+  // Angular can check the viewport before its probe publishes the new row size.
+  // Keep the position, but still render an explicitly prepared keyboard window.
+  if(height && (position.height!==height || this.resizeSeek) && this.rowSizePending(size)){
+   this.keepResizeFocus ||= this.renderingKeyboardWindow;
+   return this.renderingKeyboardWindow;
+  }
   const inputsChanged=this.inputsChanged;
   this.inputsChanged=false;
   if(!height){
    if(inputsChanged)this.clearSeek();
    if(viewport.getViewportSize()!==height)viewport.checkViewportSize();
    else if(inputsChanged)this.update();
-   return;
+   return true;
   }
-  const position=this.position, measured=viewport.measureScrollOffset();
+  const measured=viewport.measureScrollOffset();
+  const seek=this.resizeSeek;
+  this.resizeSeek=null;
+  const requested=seek && (Math.abs(measured-seek.applied)<=1 ||
+   height>seek.height && this.clampedByViewport(seek.applied,measured,height)) ? seek : null;
+  const resizeFocus=this.resizeFocus;
+  this.resizeFocus=null;
+  this.keepResizeFocus=false;
   const changed=!this.positionInitialized || position.itemSize!==size || position.height!==height;
   if(this.pendingPosition && Math.abs(measured-this.pendingPosition.measured)>1)this.pendingPosition=null;
   const current=this.pendingPosition?.offset??measured;
@@ -111,19 +168,27 @@ export class VirtualScroll implements VirtualScrollStrategy {
   // A native seek can precede CDK's scroll event. Use its actual position unless
   // remounting or the growing viewport has already clamped the old end offset.
   const restored=!this.positionInitialized && position.itemSize>0;
-  const clamped=changed && measured<position.offset && Math.abs(measured-(this.element.scrollHeight-height))<=1;
+  const clamped=changed && this.clampedByViewport(position.offset,measured,height);
   const oldOffset=restored||clamped ? position.offset : current;
   const limit=Math.max(0,viewport.getDataLength()*size-height);
   const bounded=(offset:number)=>Math.min(limit,Math.max(0,offset));
   let target=bounded(changed ? oldOffset/oldSize*size : current);
+  if(requested)target=bounded(requested.offset/requested.size*size);
   // An API seek, or a native position CDK has not yet observed, owns this update
   // even if the old editor still intersects the viewport.
   const moved=focus!==null && focus.previous!==focus.next;
   const nativeSeek=this.positionInitialized && !this.pendingPosition && !clamped && Math.abs(measured-position.offset)>0.5;
-  const seeking=this.seekFrame!==null || nativeSeek;
+  const seeking=requested!==null || this.seekFrame!==null || nativeSeek;
   if(inputsChanged || changed || moved)this.clearSeek();
-  const editing=!seeking && focus!==null && (changed || moved)
-   && this.editorWasVisible(focus,oldSize,oldOffset,oldHeight);
+  // Some browsers reveal the native key target after focusin. Preserve a reveal
+  // of that target, while letting a later scroll away from it take over.
+  const keepResizeFocus=focus && resizeFocus?.active===focus.active &&
+   (Math.abs(measured-resizeFocus.offset)<=1 ||
+    height>resizeFocus.height && this.clampedByViewport(resizeFocus.offset,measured,height) ||
+    !this.editorWasVisible(focus,oldSize,resizeFocus.offset,resizeFocus.height) &&
+    this.editorWasVisible(focus,oldSize,measured,height));
+  const editing=focus!==null && (changed || moved)
+   && (keepResizeFocus || !seeking && this.editorWasVisible(focus,oldSize,oldOffset,oldHeight));
   const revealEditor=editing && size>height;
   let follow=false;
   if(editing){
@@ -141,9 +206,9 @@ export class VirtualScroll implements VirtualScrollStrategy {
   position.itemSize=size;
   position.height=height;
   position.offset=target;
-  if(!changed && !follow && !revealEditor){
+  if(!changed && !requested && !follow && !revealEditor){
    if(inputsChanged)this.update();
-   return;
+   return true;
   }
   this.releaseKeyboard();
   if(Math.abs(measured-target)>0.5)viewport.scrollToOffset(target,'instant');
@@ -152,6 +217,7 @@ export class VirtualScroll implements VirtualScrollStrategy {
   if(Math.abs(target-applied)>1 || revealEditor)this.pendingPosition={offset:target,measured:applied,active:focus && (follow||revealEditor)?focus.active:null,revealEditor};
   if(viewport.getViewportSize()!==height)viewport.checkViewportSize();
   else this.update();
+  return true;
  }
  private editorWasVisible(focus:FocusedVirtualRow,size:number,offset:number,height:number):boolean {
   const top=focus.previous*size;
@@ -181,6 +247,13 @@ export class VirtualScroll implements VirtualScrollStrategy {
  }
  point(event:PointerEvent):void{this.releaseKeyboard();const target=event.target,control=target instanceof HTMLInputElement?target:target instanceof Element?target.closest('label')?.control:null;if(control instanceof HTMLInputElement&&control.type==='radio'&&this.radios.isManaged(control))this.pointerRadio=control;}
  focused(event:FocusEvent):void{if(event.target!==this.element&&event.target!==this.pointerRadio)this.pointerRadio=null;}
+ private rememberResizeFocus(event:FocusEvent):void{
+  const active=event.target, viewport=this.viewport;
+  if(this.keepResizeFocus&&viewport&&active instanceof Element&&active!==this.element){
+   this.keepResizeFocus=false;
+   this.resizeFocus={active,offset:viewport.measureScrollOffset(),height:this.element.clientHeight};
+  }
+ }
  // Reconcile the new inputs with the current editor before CDK publishes a range.
  dataChanged():void{this.prepared=null;this.inputsChanged=true;}
  leave(event:FocusEvent):void{
@@ -191,7 +264,7 @@ export class VirtualScroll implements VirtualScrollStrategy {
  }
  /** Runs in the component's bubbling key handler, after consumer handlers. Never cancels Tab. */
  prepareTab(event:KeyboardEvent,refresh:()=>void):boolean{
-  const render=()=>{refresh();this.syncRadios(event.shiftKey);};
+  const render=()=>{this.refreshKeyboardWindow(refresh);this.syncRadios(event.shiftKey);};
   const viewport=this.viewport,target=event.target;
   if(this.preparing||!viewport||!(target instanceof Element)||target.closest('cdk-virtual-scroll-viewport')!==viewport.elementRef.nativeElement)return false;
   const element=viewport.elementRef.nativeElement,pointer=target===element&&this.pointerRadio?.isConnected?this.pointerRadio:null;
@@ -227,7 +300,12 @@ export class VirtualScroll implements VirtualScrollStrategy {
   if(!viewport||!(target instanceof HTMLInputElement)||target.type!=='radio'||target.closest('cdk-virtual-scroll-viewport')!==viewport.elementRef.nativeElement||!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(event.key))return false;
   refresh();this.syncRadios();const neighbours=this.radios.neighbours(target);if(neighbours===null)return false;
   const index=Number(target.closest<HTMLElement>('[data-ui-virtual-index]')?.dataset['uiVirtualIndex']);
-  this.keyboard=true;this.prepared=null;this.window({start:index,end:index+1},index,neighbours);refresh();this.syncRadios(false,true);return true;
+  this.keyboard=true;this.prepared=null;this.window({start:index,end:index+1},index,neighbours);this.refreshKeyboardWindow(refresh);this.syncRadios(false,true);return true;
+ }
+ private refreshKeyboardWindow(refresh:()=>void):void{
+  const previous=this.renderingKeyboardWindow;
+  this.renderingKeyboardWindow=true;
+  try{refresh();}finally{this.renderingKeyboardWindow=previous;}
  }
  private hasStop(origin:number,backwards:boolean):boolean{
   const element=this.viewport?.elementRef.nativeElement;if(!element)return false;

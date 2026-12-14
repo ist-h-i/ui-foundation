@@ -4757,7 +4757,7 @@
         {
           "file": "tests/ui/static-runtime-reassessment-virtual.spec.ts",
           "anchor": "reassessment virtual listbox",
-          "sha256": "6eabe6efc282effcfd5f288af0963a5ee5954565d85798dd961294d559bf2fa7",
+          "sha256": "605d73952658a7f92e42cb48c3f6663a475ecbaadf5dbf38c39bb149fb07d947",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4955,7 +4955,7 @@
         {
           "file": "tests/ui/static-runtime-reassessment-virtual.spec.ts",
           "anchor": "reassessment virtual listbox",
-          "sha256": "6eabe6efc282effcfd5f288af0963a5ee5954565d85798dd961294d559bf2fa7",
+          "sha256": "605d73952658a7f92e42cb48c3f6663a475ecbaadf5dbf38c39bb149fb07d947",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -6812,12 +6812,12 @@
         "severity": "warning",
         "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
         "suggestion": "Use semantic tokens and review unresolved runtime values.",
-        "source": "<cdk-virtual-scroll-viewport #viewport role=\"rowgroup\" tabindex=\"0\" class=\"ui-virtual-table__viewport\" [attr.aria-label]=\"uiRuntimeText_VirtualDataTable('uiFoundation.virtualDataTable.viewportLabel', {caption: caption()})\" [style.block-size.px]=\"height()\" [style.min-inline-size]=\"minimumInline()\" [uiVirtualScroll]=\"rowSize()\" [uiVirtualOverscan]=\"overscan()\" [uiVirtualRadioGroups]=\"effectiveRadioGroups()\" [uiVirtualRender]=\"refreshWindow\" (keydown)=\"key($event)\"> :: [style.block-size.px]=\"height()\" [style.min-inline-size]=\"minimumInline()\" [uiVirtualScroll]=\"rowSize()\" [uiVirtualOverscan]=\"overscan()\" [uiVirtualRadioGroups]=\"effectiveRadioGroups()\" [uiVirtualRender]=\"refreshWindow\" (keydown)=\"key($event)\"><div class=\"ui-virtual-window\" [style.padding-block-start.px]=\"scroller()?.offset()??0\">"
+        "source": "<cdk-virtual-scroll-viewport #viewport role=\"rowgroup\" tabindex=\"0\" class=\"ui-virtual-table__viewport\" [attr.aria-label]=\"uiRuntimeText_VirtualDataTable('uiFoundation.virtualDataTable.viewportLabel', {caption: caption()})\" [style.block-size.px]=\"height()\" [style.min-inline-size]=\"minimumInline()\" [uiVirtualScroll]=\"rowSize()\" [uiVirtualRowProbe]=\"itemHeight()===null?rowProbe:null\" [uiVirtualOverscan]=\"overscan()\" [uiVirtualRadioGroups]=\"effectiveRadioGroups()\" [uiVirtualRender]=\"refreshWindow\" (keydown)=\"key($event)\"> :: [style.block-size.px]=\"height()\" [style.min-inline-size]=\"minimumInline()\" [uiVirtualScroll]=\"rowSize()\" [uiVirtualRowProbe]=\"itemHeight()===null?rowProbe:null\" [uiVirtualOverscan]=\"overscan()\" [uiVirtualRadioGroups]=\"effectiveRadioGroups()\" [uiVirtualRender]=\"refreshWindow\" (keydown)=\"key($event)\"><div class=\"ui-virtual-window\" [style.padding-block-start.px]=\"scroller()?.offset()??0\">"
       },
       "category": "runtime-input",
       "detail": "virtual-table-public-viewport-height",
       "disposition": "retained-warning",
-      "source_sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
+      "source_sha256": "9185e9b18f591560b5f21319cda1128fb2ad5e19c6dbfe35c07e2613f0a27c0b",
       "producer": "height input → problem() finite positive/null 検査 → virtual table CDK viewport block-size.px。null は semantic table-viewport CSS。",
       "reason": "隣の minimumInline() semantic 式は別 binding であり、この任意 px 高さを解決しない。通常 UI 表示領域の正数を理由だけで data/geometry 例外にできない。",
       "remaining_scope": "任意領域高/行内容、全 CSS/media と CDK/input/range 再描画順序の完全性は未確認。",
@@ -6831,25 +6831,25 @@
         {
           "file": "templates/angular/virtual-data-table.ts",
           "anchor": "[style.block-size.px]=\"height()\"",
-          "sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
+          "sha256": "9185e9b18f591560b5f21319cda1128fb2ad5e19c6dbfe35c07e2613f0a27c0b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-data-table.ts",
           "anchor": "readonly height =",
-          "sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
+          "sha256": "9185e9b18f591560b5f21319cda1128fb2ad5e19c6dbfe35c07e2613f0a27c0b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-data-table.ts",
           "anchor": "protected readonly problem",
-          "sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
+          "sha256": "9185e9b18f591560b5f21319cda1128fb2ad5e19c6dbfe35c07e2613f0a27c0b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-data-table.ts",
           "anchor": "onCleanup(() => { range.unsubscribe()",
-          "sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
+          "sha256": "9185e9b18f591560b5f21319cda1128fb2ad5e19c6dbfe35c07e2613f0a27c0b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6867,7 +6867,7 @@
       "diagnostic": {
         "file": "templates/angular/virtual-data-table.ts",
         "line": 17,
-        "column": 500,
+        "column": 556,
         "rule": "unresolved",
         "severity": "warning",
         "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
@@ -6877,7 +6877,7 @@
       "category": "virtual-scroll",
       "detail": "virtual-leading-window-offset",
       "disposition": "retained-warning",
-      "source_sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
+      "source_sha256": "9185e9b18f591560b5f21319cda1128fb2ad5e19c6dbfe35c07e2613f0a27c0b",
       "producer": "共有のVirtualScrollが実スクロール位置、直前の行高と表示領域、編集中の行キーと入力欄の位置から表示位置を決める。同じ更新で明示されたスクロールを優先する。CDKのデータ長とキーボードで保持する行を含めた昇順indicesの先頭へitemSizeを掛け、wrapperのpadding-block-start.pxへ渡す。",
       "reason": "offset は実行時 render window の構造位置で、semantic余白ではない。一方、CDK range と保持行・実DOM行高の同期、multiplication と lifetime が前提であり、単なる finite 入力や最初の0から全producerを証明できない。",
       "remaining_scope": "任意 itemSize/count/key/projection と全 CDK/radio/keyboard更新順序、数値overflowを含む全入力の geometry は未証明。",
@@ -6891,31 +6891,31 @@
         {
           "file": "templates/angular/virtual-data-table.ts",
           "anchor": "[style.padding-block-start.px]=\"scroller()?.offset()??0\"",
-          "sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
+          "sha256": "9185e9b18f591560b5f21319cda1128fb2ad5e19c6dbfe35c07e2613f0a27c0b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-scroll.ts",
           "anchor": "private window(",
-          "sha256": "5a21b190f458a7f0180f2eb1e3b165a14b608d2aec3c9747ce4933d7741ec436",
+          "sha256": "de6c1ca71b6ae978fd8f233123096d6e6badcf1e6aca16f338fdf53d842b1773",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-scroll.ts",
           "anchor": "this.offset.set(",
-          "sha256": "5a21b190f458a7f0180f2eb1e3b165a14b608d2aec3c9747ce4933d7741ec436",
+          "sha256": "de6c1ca71b6ae978fd8f233123096d6e6badcf1e6aca16f338fdf53d842b1773",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-scroll.ts",
           "anchor": "private update()",
-          "sha256": "5a21b190f458a7f0180f2eb1e3b165a14b608d2aec3c9747ce4933d7741ec436",
+          "sha256": "de6c1ca71b6ae978fd8f233123096d6e6badcf1e6aca16f338fdf53d842b1773",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-scroll.ts",
           "anchor": "detach():void",
-          "sha256": "5a21b190f458a7f0180f2eb1e3b165a14b608d2aec3c9747ce4933d7741ec436",
+          "sha256": "de6c1ca71b6ae978fd8f233123096d6e6badcf1e6aca16f338fdf53d842b1773",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6955,7 +6955,7 @@
       "category": "virtual-scroll",
       "detail": "virtual-retained-gap-offset",
       "disposition": "retained-warning",
-      "source_sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
+      "source_sha256": "9185e9b18f591560b5f21319cda1128fb2ad5e19c6dbfe35c07e2613f0a27c0b",
       "producer": "VirtualScrollの昇順indices → VirtualRowsのrowsInWindowで隣接するindexの差から1を引き、itemSizeを掛ける → row context gap → 各slotのpadding-block-start.px。",
       "reason": "保持 focus/radio 行の間の省略データ行を表す構造 gap。index が昇順で current count に対応し、実 row 高が同じ itemSize である前提を AST 評価だけでは全場合に証明できない。geometry 目的だけで一括例外化しない。",
       "remaining_scope": "任意 count/track key/itemSize/CSS と data 差替え・CDK render の全順序、全数値範囲での gap と実配置の一致は未証明。",
@@ -6969,25 +6969,25 @@
         {
           "file": "templates/angular/virtual-data-table.ts",
           "anchor": "[style.padding-block-start.px]=\"gap\"",
-          "sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
+          "sha256": "9185e9b18f591560b5f21319cda1128fb2ad5e19c6dbfe35c07e2613f0a27c0b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-rows.ts",
           "anchor": "rowsInWindow(items, this.scroll.indices(), this.scroll.itemSize(), trackBy)",
-          "sha256": "572e4876547b7bca64dc121844c51d2ad138eb3229bcf2c2c4ec7088016c00a6",
+          "sha256": "c39ea76bb7f439436223f22b272f2457a977a3055a13866f5ded7d193b7230bc",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-rows.ts",
           "anchor": "(index - previous - 1) * itemSize",
-          "sha256": "572e4876547b7bca64dc121844c51d2ad138eb3229bcf2c2c4ec7088016c00a6",
+          "sha256": "c39ea76bb7f439436223f22b272f2457a977a3055a13866f5ded7d193b7230bc",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-rows.ts",
           "anchor": "inject(DestroyRef).onDestroy(() => {",
-          "sha256": "572e4876547b7bca64dc121844c51d2ad138eb3229bcf2c2c4ec7088016c00a6",
+          "sha256": "c39ea76bb7f439436223f22b272f2457a977a3055a13866f5ded7d193b7230bc",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6999,7 +6999,7 @@
         {
           "file": "tests/ui/virtual-sparse-tab.spec.ts",
           "anchor": "sparse native Tab list: A-D skips",
-          "sha256": "034c5fe991fcaee9af0608b18c568f31e57cf1d35d567861290602f2c8b491b2",
+          "sha256": "a3aacd0dee7ae14a7959b5bf14eba74d3c484d51d6b7a950752b529eff1a9c1f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -7021,8 +7021,8 @@
       "category": "virtual-scroll",
       "detail": "virtual-table-fixed-row-height",
       "disposition": "retained-warning",
-      "source_sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
-      "producer": "public itemHeight または semantic rowProbe の正の DOMRect.height → rowSize() → row block-size.px と uiVirtualScroll.itemSize。",
+      "source_sha256": "9185e9b18f591560b5f21319cda1128fb2ad5e19c6dbfe35c07e2613f0a27c0b",
+      "producer": "public itemHeight または semantic rowProbe の正のレイアウト行高（measureVirtualRow） → rowSize() → row block-size.px と uiVirtualScroll.itemSize。",
       "reason": "固定高の engine と実 row 高を一致させる runtime geometry。input の finite positive 検査と正値測定では任意 template/文字/CSS での一致・semantic token 準拠を証明しない。",
       "remaining_scope": "任意 projected cell 内容・全 CSS line wrapping、計測と CDK 再描画の全競合、巨大 row count/size は未証明。",
       "recheck_when": [
@@ -7035,25 +7035,25 @@
         {
           "file": "templates/angular/virtual-data-table.ts",
           "anchor": "[style.block-size.px]=\"rowSize()\"",
-          "sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
+          "sha256": "9185e9b18f591560b5f21319cda1128fb2ad5e19c6dbfe35c07e2613f0a27c0b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-data-table.ts",
           "anchor": "protected readonly rowSize",
-          "sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
+          "sha256": "9185e9b18f591560b5f21319cda1128fb2ad5e19c6dbfe35c07e2613f0a27c0b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-data-table.ts",
-          "anchor": "const value = probe.getBoundingClientRect().height",
-          "sha256": "36e0794ccb14375f5eb79d7973a867bd09975975db4c0fbf1ba4b4feab9ee64f",
+          "anchor": "const value = measureVirtualRow(probe)",
+          "sha256": "9185e9b18f591560b5f21319cda1128fb2ad5e19c6dbfe35c07e2613f0a27c0b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-scroll.ts",
           "anchor": "const oldSize=position.itemSize||size, oldHeight=position.height||height;",
-          "sha256": "5a21b190f458a7f0180f2eb1e3b165a14b608d2aec3c9747ce4933d7741ec436",
+          "sha256": "de6c1ca71b6ae978fd8f233123096d6e6badcf1e6aca16f338fdf53d842b1773",
           "scope": "共有strategyは変更前の行高・可視範囲を読み、行高変更と編集中の行キーに応じた目標位置を決める。"
         },
         {
@@ -7067,6 +7067,12 @@
           "anchor": "warning recheck sparse geometry",
           "sha256": "e65e28e1af96840370a9c10e700a660f49cc8b8c5bb6471c81c452ff80190fe2",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
+        },
+        {
+          "file": "templates/angular/virtual-scroll.ts",
+          "anchor": "Number.parseFloat(view.getComputedStyle(probe).height)",
+          "sha256": "de6c1ca71b6ae978fd8f233123096d6e6badcf1e6aca16f338fdf53d842b1773",
+          "scope": "transform に依存しないレイアウト行高の計測"
         }
       ],
       "producer_static_status": "Unknown",
@@ -7082,12 +7088,12 @@
         "severity": "warning",
         "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
         "suggestion": "Use semantic tokens and review unresolved runtime values.",
-        "source": "<cdk-virtual-scroll-viewport #viewport class=\"ui-virtual-viewport\" data-collection-control role=\"list\" tabindex=\"0\" [attr.aria-label]=\"label()\" [style.block-size.px]=\"height()\" [uiVirtualScroll]=\"rowSize()\" [uiVirtualOverscan]=\"overscan()\" [uiVirtualRadioGroups]=\"radioGroups()\" [uiVirtualRender]=\"refreshWindow\" (keydown)=\"onKey($event)\"> :: [style.block-size.px]=\"height()\" [uiVirtualScroll]=\"rowSize()\" [uiVirtualOverscan]=\"overscan()\" [uiVirtualRadioGroups]=\"radioGroups()\" [uiVirtualRender]=\"refreshWindow\" (keydown)=\"onKey($event)\"><div class=\"ui-virtual-window\" [style.padding-block-start.px]=\"scroller()?.offset()??0\"><div class=\"ui-virtual-slot\" *uiVirtualRows=\"let item of items();let index=index;let gap=gap;trackBy:track\" [style.padding-block-start.px]=\"gap\"><div class=\"ui-virtual-row\" role=\"listitem\" [attr.data-virtual-key]=\"encodedKey(item)\" [attr.data-ui-virtual-index]=\"index\" [attr.aria-posinset]=\"index+1\" [attr.aria-setsize]=\"items().length\" [style.block-size.px]=\"rowSize()\" [style.inline-size.px]=\"viewportInline()\">@if(itemTemplate()){<ng-container [ngTemplateOutlet]=\"itemTemplate()!.template\" [ngTemplateOutletContext]=\"{$implicit:item,index,count:items().length}\" />}@else{<span>{{itemLabel(item)}}</span>}</div></div></div></cdk-virtual-scroll-viewport>@if(!items().length){<p role=\"status\">{{uiEffective_emptyLabel()}}</p>}}@else{<p role=\"status\">{{'uiFoundation.virtualList.preparingTheViewport' | uiStableMessage}}</p>}`,"
+        "source": "<cdk-virtual-scroll-viewport #viewport class=\"ui-virtual-viewport\" data-collection-control role=\"list\" tabindex=\"0\" [attr.aria-label]=\"label()\" [style.block-size.px]=\"height()\" [uiVirtualScroll]=\"rowSize()\" [uiVirtualRowProbe]=\"itemHeight()===null?measure:null\" [uiVirtualOverscan]=\"overscan()\" [uiVirtualRadioGroups]=\"radioGroups()\" [uiVirtualRender]=\"refreshWindow\" (keydown)=\"onKey($event)\"> :: [style.block-size.px]=\"height()\" [uiVirtualScroll]=\"rowSize()\" [uiVirtualRowProbe]=\"itemHeight()===null?measure:null\" [uiVirtualOverscan]=\"overscan()\" [uiVirtualRadioGroups]=\"radioGroups()\" [uiVirtualRender]=\"refreshWindow\" (keydown)=\"onKey($event)\"><div class=\"ui-virtual-window\" [style.padding-block-start.px]=\"scroller()?.offset()??0\"><div class=\"ui-virtual-slot\" *uiVirtualRows=\"let item of items();let index=index;let gap=gap;trackBy:track\" [style.padding-block-start.px]=\"gap\"><div class=\"ui-virtual-row\" role=\"listitem\" [attr.data-virtual-key]=\"encodedKey(item)\" [attr.data-ui-virtual-index]=\"index\" [attr.aria-posinset]=\"index+1\" [attr.aria-setsize]=\"items().length\" [style.block-size.px]=\"rowSize()\" [style.inline-size.px]=\"viewportInline()\">@if(itemTemplate()){<ng-container [ngTemplateOutlet]=\"itemTemplate()!.template\" [ngTemplateOutletContext]=\"{$implicit:item,index,count:items().length}\" />}@else{<span>{{itemLabel(item)}}</span>}</div></div></div></cdk-virtual-scroll-viewport>@if(!items().length){<p role=\"status\">{{uiEffective_emptyLabel()}}</p>}}@else{<p role=\"status\">{{'uiFoundation.virtualList.preparingTheViewport' | uiStableMessage}}</p>}`,"
       },
       "category": "runtime-input",
       "detail": "virtual-list-public-viewport-height",
       "disposition": "retained-warning",
-      "source_sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+      "source_sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
       "producer": "height input → problem() finite positive/null 検査 → virtual list CDK viewport block-size.px。null は semantic collection-viewport CSS。",
       "reason": "利用側が渡す任意正数の領域高は通常 UI 寸法。null の semantic default と入力 validation は任意px branch を token または data 専用寸法とは証明しない。",
       "remaining_scope": "任意高さ/行数/投影内容、全 CSS/media と native input/CDK range 更新順序は未確認。",
@@ -7101,25 +7107,25 @@
         {
           "file": "templates/angular/virtual-list.ts",
           "anchor": "[style.block-size.px]=\"height()\"",
-          "sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+          "sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-list.ts",
           "anchor": "readonly items=input.required",
-          "sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+          "sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-list.ts",
           "anchor": "protected readonly problem=",
-          "sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+          "sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-list.ts",
           "anchor": "afterRenderEffect(onCleanup=>{const viewport=",
-          "sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+          "sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -7131,7 +7137,7 @@
         {
           "file": "tests/ui/static-runtime-reassessment-virtual.spec.ts",
           "anchor": "reassessment virtual ${kind}",
-          "sha256": "6eabe6efc282effcfd5f288af0963a5ee5954565d85798dd961294d559bf2fa7",
+          "sha256": "605d73952658a7f92e42cb48c3f6663a475ecbaadf5dbf38c39bb149fb07d947",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -7143,7 +7149,7 @@
       "diagnostic": {
         "file": "templates/angular/virtual-list.ts",
         "line": 15,
-        "column": 521,
+        "column": 576,
         "rule": "unresolved",
         "severity": "warning",
         "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
@@ -7153,7 +7159,7 @@
       "category": "virtual-scroll",
       "detail": "virtual-leading-window-offset",
       "disposition": "retained-warning",
-      "source_sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+      "source_sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
       "producer": "共有のVirtualScrollが実スクロール位置、直前の行高と表示領域、編集中の行キーと入力欄の位置から表示位置を決める。同じ更新で明示されたスクロールを優先する。CDKのデータ長とキーボードで保持する行を含めた昇順indicesの先頭へitemSizeを掛け、wrapperのpadding-block-start.pxへ渡す。",
       "reason": "offset は実行時 render window の構造位置で、semantic余白ではない。一方、CDK range と保持行・実DOM行高の同期、multiplication と lifetime が前提であり、単なる finite 入力や最初の0から全producerを証明できない。",
       "remaining_scope": "任意 itemSize/count/key/projection と全 CDK/radio/keyboard更新順序、数値overflowを含む全入力の geometry は未証明。",
@@ -7167,31 +7173,31 @@
         {
           "file": "templates/angular/virtual-list.ts",
           "anchor": "[style.padding-block-start.px]=\"scroller()?.offset()??0\"",
-          "sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+          "sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-scroll.ts",
           "anchor": "private window(",
-          "sha256": "5a21b190f458a7f0180f2eb1e3b165a14b608d2aec3c9747ce4933d7741ec436",
+          "sha256": "de6c1ca71b6ae978fd8f233123096d6e6badcf1e6aca16f338fdf53d842b1773",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-scroll.ts",
           "anchor": "this.offset.set(",
-          "sha256": "5a21b190f458a7f0180f2eb1e3b165a14b608d2aec3c9747ce4933d7741ec436",
+          "sha256": "de6c1ca71b6ae978fd8f233123096d6e6badcf1e6aca16f338fdf53d842b1773",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-scroll.ts",
           "anchor": "private update()",
-          "sha256": "5a21b190f458a7f0180f2eb1e3b165a14b608d2aec3c9747ce4933d7741ec436",
+          "sha256": "de6c1ca71b6ae978fd8f233123096d6e6badcf1e6aca16f338fdf53d842b1773",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-scroll.ts",
           "anchor": "detach():void",
-          "sha256": "5a21b190f458a7f0180f2eb1e3b165a14b608d2aec3c9747ce4933d7741ec436",
+          "sha256": "de6c1ca71b6ae978fd8f233123096d6e6badcf1e6aca16f338fdf53d842b1773",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -7221,7 +7227,7 @@
       "diagnostic": {
         "file": "templates/angular/virtual-list.ts",
         "line": 15,
-        "column": 686,
+        "column": 741,
         "rule": "unresolved",
         "severity": "warning",
         "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
@@ -7231,7 +7237,7 @@
       "category": "virtual-scroll",
       "detail": "virtual-retained-gap-offset",
       "disposition": "retained-warning",
-      "source_sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+      "source_sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
       "producer": "VirtualScrollの昇順indices → VirtualRowsのrowsInWindowで隣接するindexの差から1を引き、itemSizeを掛ける → row context gap → 各slotのpadding-block-start.px。",
       "reason": "保持 focus/radio 行の間の省略データ行を表す構造 gap。index が昇順で current count に対応し、実 row 高が同じ itemSize である前提を AST 評価だけでは全場合に証明できない。geometry 目的だけで一括例外化しない。",
       "remaining_scope": "任意 count/track key/itemSize/CSS と data 差替え・CDK render の全順序、全数値範囲での gap と実配置の一致は未証明。",
@@ -7245,25 +7251,25 @@
         {
           "file": "templates/angular/virtual-list.ts",
           "anchor": "[style.padding-block-start.px]=\"gap\"",
-          "sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+          "sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-rows.ts",
           "anchor": "rowsInWindow(items, this.scroll.indices(), this.scroll.itemSize(), trackBy)",
-          "sha256": "572e4876547b7bca64dc121844c51d2ad138eb3229bcf2c2c4ec7088016c00a6",
+          "sha256": "c39ea76bb7f439436223f22b272f2457a977a3055a13866f5ded7d193b7230bc",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-rows.ts",
           "anchor": "(index - previous - 1) * itemSize",
-          "sha256": "572e4876547b7bca64dc121844c51d2ad138eb3229bcf2c2c4ec7088016c00a6",
+          "sha256": "c39ea76bb7f439436223f22b272f2457a977a3055a13866f5ded7d193b7230bc",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-rows.ts",
           "anchor": "inject(DestroyRef).onDestroy(() => {",
-          "sha256": "572e4876547b7bca64dc121844c51d2ad138eb3229bcf2c2c4ec7088016c00a6",
+          "sha256": "c39ea76bb7f439436223f22b272f2457a977a3055a13866f5ded7d193b7230bc",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -7275,7 +7281,7 @@
         {
           "file": "tests/ui/virtual-sparse-tab.spec.ts",
           "anchor": "sparse native Tab list: A-D skips",
-          "sha256": "034c5fe991fcaee9af0608b18c568f31e57cf1d35d567861290602f2c8b491b2",
+          "sha256": "a3aacd0dee7ae14a7959b5bf14eba74d3c484d51d6b7a950752b529eff1a9c1f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -7287,7 +7293,7 @@
       "diagnostic": {
         "file": "templates/angular/virtual-list.ts",
         "line": 15,
-        "column": 915,
+        "column": 970,
         "rule": "unresolved",
         "severity": "warning",
         "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
@@ -7297,8 +7303,8 @@
       "category": "virtual-scroll",
       "detail": "virtual-list-fixed-row-height",
       "disposition": "retained-warning",
-      "source_sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
-      "producer": "itemHeight input または semantic measure span の正の DOMRect.height → measuredRow/rowSize → rendered list row block-size.px と uiVirtualScroll.itemSize。",
+      "source_sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
+      "producer": "itemHeight input または semantic measure span の正のレイアウト行高（measureVirtualRow） → measuredRow/rowSize → rendered list row block-size.px と uiVirtualScroll.itemSize。",
       "reason": "任意の固定行高または実測高を使うため意味トークンの閉じた出力ではない。rowSize>0 と input validation は fixed-size engine と任意 projected 内容の実高一致を証明しない。",
       "remaining_scope": "任意 template/variable height、全CSSと key/range/measure 更新順序、極端なsize/countは未証明。",
       "recheck_when": [
@@ -7311,25 +7317,25 @@
         {
           "file": "templates/angular/virtual-list.ts",
           "anchor": "[style.block-size.px]=\"rowSize()\"",
-          "sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+          "sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-list.ts",
           "anchor": "protected readonly rowSize=",
-          "sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+          "sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-list.ts",
           "anchor": "afterRenderEffect(onCleanup=>{const measure=",
-          "sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+          "sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-scroll.ts",
           "anchor": "const oldSize=position.itemSize||size, oldHeight=position.height||height;",
-          "sha256": "5a21b190f458a7f0180f2eb1e3b165a14b608d2aec3c9747ce4933d7741ec436",
+          "sha256": "de6c1ca71b6ae978fd8f233123096d6e6badcf1e6aca16f338fdf53d842b1773",
           "scope": "共有strategyは変更前の行高・可視範囲を読み、行高変更と編集中の行キーに応じた目標位置を決める。"
         },
         {
@@ -7343,6 +7349,12 @@
           "anchor": "warning recheck sparse geometry",
           "sha256": "e65e28e1af96840370a9c10e700a660f49cc8b8c5bb6471c81c452ff80190fe2",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
+        },
+        {
+          "file": "templates/angular/virtual-scroll.ts",
+          "anchor": "Number.parseFloat(view.getComputedStyle(probe).height)",
+          "sha256": "de6c1ca71b6ae978fd8f233123096d6e6badcf1e6aca16f338fdf53d842b1773",
+          "scope": "transform に依存しないレイアウト行高の計測"
         }
       ],
       "producer_static_status": "Unknown",
@@ -7353,7 +7365,7 @@
       "diagnostic": {
         "file": "templates/angular/virtual-list.ts",
         "line": 15,
-        "column": 949,
+        "column": 1004,
         "rule": "unresolved",
         "severity": "warning",
         "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
@@ -7363,7 +7375,7 @@
       "category": "virtual-scroll",
       "detail": "virtual-list-measured-row-inline-size",
       "disposition": "retained-warning",
-      "source_sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+      "source_sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
       "producer": "CDK viewport.clientWidth の正値 → ResizeObserver 内 viewportInline signal → rendered row inline-size.px。",
       "reason": "横scrollbarを含まない実測幅を行へ転写する構造目的。正値guardはhidden時 stale 値/scrollbar/外部box CSSと実行時幅の一致を保証せず、semantic token とも限らない。",
       "remaining_scope": "任意 scrollbar/box sizing/width CSSと全 viewport 再生成・render 順序での一致は未確認。",
@@ -7377,19 +7389,19 @@
         {
           "file": "templates/angular/virtual-list.ts",
           "anchor": "[style.inline-size.px]=\"viewportInline()\"",
-          "sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+          "sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-list.ts",
           "anchor": "protected readonly viewportInline=",
-          "sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+          "sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/virtual-list.ts",
           "anchor": "const width=viewport.elementRef.nativeElement.clientWidth",
-          "sha256": "778b62cf7c5f1ac7e2494e2a0501e4f2d46a82606e47e9fdd71ae303932a510e",
+          "sha256": "c8cc84ec9cdc0a18d20dae8e576dd735ff82c69ad3e920d603b27d09f4ea49ca",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -7401,7 +7413,7 @@
         {
           "file": "tests/ui/static-runtime-reassessment-virtual.spec.ts",
           "anchor": "reassessment virtual ${kind}",
-          "sha256": "6eabe6efc282effcfd5f288af0963a5ee5954565d85798dd961294d559bf2fa7",
+          "sha256": "605d73952658a7f92e42cb48c3f6663a475ecbaadf5dbf38c39bb149fb07d947",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
