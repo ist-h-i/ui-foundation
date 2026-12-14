@@ -11,6 +11,12 @@ for(const profile of ['guided','dense'])test.describe('表示カタログ '+prof
   await expect(page.getByRole('heading',{name:'文字・情報・数値表示の検証',level:1})).toBeVisible();await expect(page.getByRole('heading',{name:'意味と見出し',level:2})).toBeVisible();
   const text=page.getByTestId('typography');await page.getByLabel('文字の整列',{exact:true}).selectOption('end');await expect(text).toHaveCSS('text-align','end');await page.getByLabel('文字の強調',{exact:true}).selectOption('strong');await expect(text).toHaveCSS('font-weight','600');await expect(page.locator('strong[uiTypography]')).toHaveCSS('font-weight','600');await expect(page.locator('em[uiText]')).toHaveCSS('font-style','italic');
   await page.getByLabel('文字の強調',{exact:true}).selectOption('italic');await expect(text).toHaveCSS('font-style','italic');await page.getByLabel('折返し',{exact:true}).selectOption('nowrap');await expect(text).toHaveCSS('white-space','nowrap');await expect(text).toHaveAttribute('tabindex','0');await expect(page.getByTestId('owned-tabindex')).toHaveAttribute('tabindex','-1');await text.focus();await expect(text).toBeFocused();expect(await text.evaluate(el=>el.scrollWidth>el.clientWidth)).toBe(true);await page.getByLabel('折返し',{exact:true}).selectOption('balance');await expect(text).toHaveCSS('text-wrap','balance');
+  await expect(text).not.toHaveAttribute('tabindex');
+  await page.getByLabel('折返し',{exact:true}).selectOption('nowrap');
+  await expect(text).toHaveCSS('white-space','nowrap');
+  await page.getByLabel('折返し',{exact:true}).selectOption('wrap');
+  await expect(text).toHaveCSS('white-space','normal');
+  await expect(text).not.toHaveAttribute('tabindex');
   for(const tone of ['neutral','muted','info','success','warning','error']){await page.getByLabel('意味色',{exact:true}).selectOption(tone);await expect(text).toHaveAttribute('data-tone',tone);expect((await new AxeBuilder({page}).include('[data-testid="typography"]').analyze()).violations).toEqual([]);}
  });
 

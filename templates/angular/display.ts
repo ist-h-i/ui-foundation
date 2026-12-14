@@ -16,8 +16,8 @@ import { avatarInitials, comparisonDelta, displayInteger, finiteDisplayValue, me
  '[style.font-family]':'"var(--ui-font-body)"','[style.font-size]':'fontSize()','[style.line-height]':'lineHeight()',
  '[style.font-weight]':'fontWeight()','[style.font-style]':'emphasis()==="italic"?"italic":null',
  '[style.text-align]':'checkedAlign()','[style.color]':'foreground()','[style.background-color]':'surface()',
- '[style.overflow-wrap]':'"anywhere"','[style.white-space]':'wrap()==="nowrap"?"nowrap":null',
- '[style.text-wrap]':'wrap()==="balance"?"balance":null','[style.max-inline-size]':'"100%"',
+ '[style.overflow-wrap]':'"anywhere"',
+ '[style.text-wrap]':'wrap()==="wrap"?null:wrap()','[style.max-inline-size]':'"100%"',
  '[style.display]':'resolvedOverflow()==="scroll"?"block":null','[style.overflow-x]':'resolvedOverflow()==="scroll"?"auto":null',
  '[attr.data-tone]':'tone()'
 }})
