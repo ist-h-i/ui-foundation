@@ -564,6 +564,7 @@
       "number"
     ]
   },
+  "uiFoundation.dataView.pageUnavailable": {},
   "uiFoundation.dataView.previous": {},
   "uiFoundation.dataView.search": {},
   "uiFoundation.dataView.sortOrder": {},

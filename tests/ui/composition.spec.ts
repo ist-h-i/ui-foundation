@@ -40,10 +40,18 @@ test('two bottom notifications stay independently reachable at narrow width', as
   await page.setViewportSize({ width: 2200, height: 900 });
   await page.getByRole('button', { name: '開始側と中央に通知を表示' }).click();
   const center = page.locator('.ui-notification-stack[data-position="bottom-center"]');
-  await expect.poll(() => center.evaluate(el => {
-    const rect = el.getBoundingClientRect();
-    return Math.abs(rect.x + rect.width / 2 - innerWidth / 2);
-  })).toBeLessThan(1);
+  const start = page.locator('.ui-notification-stack[data-position="bottom-start"]');
+  await expect(start).toBeVisible();
+  for (const width of [2200, 1024]) {
+    await page.setViewportSize({ width, height: 900 });
+    await expect.poll(() => center.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      return Math.abs(rect.x + rect.width / 2 - innerWidth / 2);
+    })).toBeLessThan(1);
+  }
+  const startBox = (await start.boundingBox())!;
+  const centerBox = (await center.boundingBox())!;
+  expect(centerBox.y).toBeGreaterThanOrEqual(startBox.y + startBox.height);
 });
 
 test('a page frame responds to its container while retaining the active draft', async ({ page }) => {
@@ -119,6 +127,11 @@ test('shared filters and detail survive table-to-card change, a narrow pane and 
   await expect(card).toBeFocused();
   await expect(page.getByRole('checkbox', { name: '出張後の精算を選択', exact: true })).toBeChecked();
   await expect(page.getByRole('button', { name: '未確認の申請' })).toBeVisible();
+  await expect(page.locator('ui-data-view').getByRole('button', {name:'リスト表示'})).toHaveCount(0);
+  await selector.press('ArrowUp');
+  await expect(selector).toHaveValue('list');
+  await expect(selector).toBeFocused();
+  await expect(row.getByRole('checkbox')).toBeChecked();
   await statusFilter.click();
   await expect(statusFilter).toHaveCount(0);
   await expect(query).toBeFocused();

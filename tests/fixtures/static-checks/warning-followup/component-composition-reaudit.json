@@ -30,7 +30,7 @@
       },
       "templates/angular/selection-input.ts": {
         "prior_sha256": "0135db8886d718261762f13633c3487ae12ecd7083aa9074b6c3c2db1b5830fa",
-        "current_sha256": "e162642d21977738a7cb727f9acf51d2e8f006c351ea24862567753eeb29adc0",
+        "current_sha256": "440428849501cb9b387aa5e78f381a1607d8fc72895fb15d645dfd627056c3b4",
         "judgment": "The ComboBox field and help options shift the overlay declaration. The observer still reads the active anchor rectangle width and positions the popup through the same helper."
       },
       "templates/angular/tree-popup-control.ts": {
@@ -163,7 +163,7 @@
       },
       "templates/angular/selection-input.ts": {
         "prior_sha256": "0135db8886d718261762f13633c3487ae12ecd7083aa9074b6c3c2db1b5830fa",
-        "current_sha256": "e162642d21977738a7cb727f9acf51d2e8f006c351ea24862567753eeb29adc0",
+        "current_sha256": "440428849501cb9b387aa5e78f381a1607d8fc72895fb15d645dfd627056c3b4",
         "judgment": "Standalone field presentation and ComboBox help controls do not change the CheckboxGroup positive safe-integer column guard or its repeat rule."
       },
       "templates/angular/text-controls.ts": {
@@ -193,7 +193,7 @@
     "dependencies": {
       "templates/angular/form-field.ts": {
         "prior_sha256": "7ef7f28d8b1749cb2929c4ae61db30970f2b10f0fe508455c6376342ccbd7248",
-        "current_sha256": "577d94487abb577e5a6814361f2feb562f0797bdee4018ac9c46dd6107010d8f",
+        "current_sha256": "91b32cfde69e638668acf47ca7eb942abdbd0d0b6746a2cfe22f7fb0d7b5d760",
         "judgment": "Standalone presentation clears the label columns. The inline presentation still caps the active label width at the smaller of the configured width and 40%."
       },
       "templates/angular/form-layout.ts": {
@@ -227,12 +227,12 @@
           "file": "templates/angular/notifications.ts",
           "rule": "literal-token",
           "severity": "error",
-          "source": ".ui-notification-rail:has(> .ui-notification-stack[data-position$=\"start\"]) .ui-notification-stack[data-position$=\"center\"]{margin-inline-start: max(0px, calc((100% - 3 * var(--ui-size-dialog)) / 2 - var(--ui-space-control-gap)))}",
+          "source": ".ui-notification-rail:has(> .ui-notification-stack[data-position$=\"start\"]):not(:has(> .ui-notification-stack[data-position$=\"end\"])) .ui-notification-stack[data-position$=\"center\"]{margin-inline-end: max(0px, calc((100% - var(--ui-size-dialog)) / 2))}",
           "line": 157,
           "column": 9,
-          "exception": "開始側のスタックがある通知レールで、中央スタックを中央へ置く相対配置。レール実幅から通知の設計幅と間隔を差し引き、折返し時に負の余白が生じないようにする。通知の寸法と間隔は既存トークンへ接続する。"
+          "exception": "開始側と中央の通知を並べるときは、レール幅から通知幅を引いた半分を終了側に確保する。折り返しても中央の通知を同じ位置に保ち、通知がレール幅を占めるときは余白をゼロにする。"
         },
-        "judgment": "When start and center are present, compute center alignment from the rail width with semantic stack widths and gap and clamp the margin at zero."
+        "judgment": "Reserve half the space left after subtracting the stack width on the end side so the center stays aligned even on its own line."
       },
       "rail_center_before_end": {
         "diagnostic": {

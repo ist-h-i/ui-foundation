@@ -92,13 +92,15 @@ export class Masonry<T extends object> extends CollectionPresentation<T>{
      </li>
     }
    </ul>
-   @if(showCount()&&!page().items.length) {
+   @if(showCount()&&!pageUnavailable()&&!page().items.length) {
     <p>{{filteredEmpty()?('uiFoundation.dataView.noMatchingItems' | uiStableMessage):uiEffective_emptyMessage()}}</p>
    }
    @if(paginated()) {
     <nav class="ui-collection-actions" [attr.aria-label]="'uiFoundation.dataView.listPage' | uiStableMessage">
-     <button uiAction data-collection-control [disabled]="controlsBlocked()||loading()||page().page<=1" (click)="change({page:page().page-1})">{{'uiFoundation.dataView.previous' | uiStableMessage}}</button>
-     @if(page().pages!==null){
+     <button uiAction data-collection-control [disabled]="controlsBlocked()||loading()||page().page<=1" (click)="change({page:previousPage()})">{{'uiFoundation.dataView.previous' | uiStableMessage}}</button>
+     @if(pageUnavailable()){
+      <span role="status">{{'uiFoundation.dataView.pageUnavailable' | uiStableMessage}}</span>
+     } @else if(page().pages!==null){
       <span>{{ 'uiFoundation.dataView.pageProgress' | uiStableMessage:{page:page().pages?page().page:0,total:page().pages!} }}</span>
      }
      <button uiAction data-collection-control [disabled]="controlsBlocked()||loading()||page().pages===null||page().page>=page().pages!" (click)="change({page:page().page+1})">{{'uiFoundation.dataView.next' | uiStableMessage}}</button>
@@ -135,6 +137,14 @@ export class DataView<T extends object> extends CollectionPresentation<T> {
  protected readonly controlsBlocked = computed(() => this.disabled() || this.busy());
  protected readonly loading = computed(() => this.busy() || this.dataState().kind==='loading' || this.dataState().kind==='updating');
  protected readonly showCount = computed(() => this.dataState().kind==='ready' && !this.busy());
+ protected readonly pageUnavailable = computed(() => {
+  const {page,pages} = this.page();
+  return pages !== null && page > Math.max(1,pages);
+ });
+ protected previousPage():number {
+  const {page,pages} = this.page();
+  return Math.max(1, Math.min(page - 1, pages ?? page - 1));
+ }
  protected readonly filteredEmpty = computed(() => !this.page().total && (this.mode()==='server'||this.searchable()) && !!this.state().query.trim());
  protected readonly statusMessage = computed(() => {
   const state = this.dataState();

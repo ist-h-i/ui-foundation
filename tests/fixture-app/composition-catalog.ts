@@ -60,7 +60,7 @@ interface RequestRow {
             } @else {
               <ui-data-view label="申請カード" keyField="id" labelField="title" mode="server" [items]="pageRows()"
                 [state]="browse()" (stateChange)="setBrowse($event)" [totalItems]="filtered().length"
-                [pageSizes]="pageSizes" [searchable]="false" [sortable]="false">
+                [pageSizes]="pageSizes" [showToolbar]="false" [searchable]="false" [sortable]="false">
                 <ng-template uiCollectionItem [uiCollectionItemOf]="pageRows()" let-row>
                   <div class="request-card-heading">
                     <button uiAction emphasis="tertiary" [attr.data-request-row]="row.id" (click)="openDetail(row)">{{row.title}}</button>

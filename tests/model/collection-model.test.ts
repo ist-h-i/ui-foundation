@@ -1,8 +1,17 @@
 import assert from 'node:assert/strict';import {test} from 'node:test';
-import {CollectionScrollPosition,collectionPage,collectionProblem,createCollectionView,moveCollection,listSelectionProblem,changeListSelection,selectListScope} from '../../templates/angular/collection-model.ts';
+import {CollectionScrollPosition,collectionPage,collectionServerPage,InvalidCollectionPageSettings,collectionProblem,createCollectionView,moveCollection,listSelectionProblem,changeListSelection,selectListScope} from '../../templates/angular/collection-model.ts';
 const rows=[{id:1,label:'記録10'},{id:2,label:'記録2'},{id:3,label:'別の記録'},{id:4,label:'記録2'}];
 test('keys/labels are explicit and callback failures do not claim an empty collection',()=>{assert.equal(collectionProblem(rows,row=>row.id,row=>row.label),null);assert.match(collectionProblem([...rows,rows[0]],row=>row.id,row=>row.label)!,/重複/);assert.match(collectionProblem(rows,()=>{throw new Error();},row=>row.label)!,/読み取れません/);assert.ok(collectionProblem([{id:NaN,label:'値'}],row=>row.id,row=>row.label));});
 test('view sorts a filtered snapshot naturally and preserves equal-key input order',()=>{const source=JSON.stringify(rows),result=collectionPage(rows,row=>row.label,createCollectionView({query:'記録',sort:'asc',pageSize:10}));assert.deepEqual(result.items.map(row=>row.id),[2,4,1,3]);assert.equal(JSON.stringify(rows),source);assert.equal(result.total,4);assert.equal(result.items[0],rows[1]);});
+test('server views ignore saved pager settings only when pagination is off',()=>{
+ const saved=Object.freeze(createCollectionView({query:'記録',sort:'desc',page:0,pageSize:0}));
+ assert.deepEqual(collectionServerPage(rows,saved,12,false),{items:rows,total:12,pages:null,page:1});
+ assert.throws(()=>collectionServerPage(rows,saved,12,true),InvalidCollectionPageSettings);
+ assert.throws(()=>collectionServerPage(rows,saved,2,false),InvalidCollectionPageSettings);
+ const state=createCollectionView({page:5,pageSize:4});
+ assert.deepEqual(collectionServerPage([],state,12,true),{items:[],total:12,pages:3,page:5});
+ assert.deepEqual(collectionServerPage(rows,state,null,true),{items:rows,total:null,pages:null,page:5});
+});
 test('pages are actual filtered totals and externally out-of-range pages display the nearest valid page',()=>{const result=collectionPage(rows,row=>row.label,createCollectionView({query:'記録2',pageSize:1,page:4}));assert.deepEqual(result,{items:[rows[3]],total:2,pages:2,page:2});assert.deepEqual(collectionPage(rows,row=>row.label,createCollectionView({query:'見つからない'})),{items:[],total:0,pages:0,page:1});for(const state of [createCollectionView({page:0}),createCollectionView({pageSize:0}),createCollectionView({page:1.5})])assert.throws(()=>collectionPage(rows,row=>row.label,state));});
 test('moves preserve identity, original order and application-owned movement boundaries',()=>{assert.equal(moveCollection(rows,-1,2),rows);assert.equal(moveCollection(rows,1,10),rows);assert.equal(moveCollection(rows,1,1),rows);assert.equal(moveCollection(rows,1,2,()=>false),rows);const moved=moveCollection(rows,0,2);assert.deepEqual(moved.map(row=>row.id),[2,3,1,4]);assert.equal(moved[2],rows[0]);assert.equal(rows[0].id,1);assert.equal(moveCollection(rows,0,3,context=>context.toIndex<2),rows);});
 test('an unknown or throwing movement authorization leaves the app snapshot unchanged',()=>{assert.equal(moveCollection(rows,0,2,(()=>undefined) as unknown as ()=>boolean),rows);let calls=0;assert.equal(moveCollection(rows,0,2,()=>{calls++;throw new Error('unavailable policy');}),rows);assert.equal(calls,1);});

@@ -13,7 +13,7 @@ import { focusBeforeHiding } from './focus';
  styleUrl:'./page-frame.css'})
 export class PageFrame {
  protected readonly uiText_PageFrame=injectUiMessage();
- readonly title=input<string | null>(null);readonly headingLevel=input<1|2>(1);readonly showHeader=input(true,{transform:booleanAttribute});readonly showSidebar=input(false,{transform:booleanAttribute});readonly showFooter=input(true,{transform:booleanAttribute});readonly showActions=input(true,{transform:booleanAttribute});readonly fixedHeader=input(false,{transform:booleanAttribute});readonly fixedSidebar=input(false,{transform:booleanAttribute});readonly fixedFooter=input(false,{transform:booleanAttribute});readonly sidebarLabel=input<string>();
+ readonly title=input('');readonly headingLevel=input<1|2>(1);readonly showHeader=input(true,{transform:booleanAttribute});readonly showSidebar=input(false,{transform:booleanAttribute});readonly showFooter=input(true,{transform:booleanAttribute});readonly showActions=input(true,{transform:booleanAttribute});readonly fixedHeader=input(false,{transform:booleanAttribute});readonly fixedSidebar=input(false,{transform:booleanAttribute});readonly fixedFooter=input(false,{transform:booleanAttribute});readonly sidebarLabel=input<string>();
  protected readonly uiEffective_sidebarLabel=uiLocaleComputed(()=>this.sidebarLabel()??this.uiText_PageFrame({id:'uiFoundation.pageFrame.sidebarLabel'}));readonly focusFallback=input<HTMLElement|null>(null);
  protected readonly narrow=signal(false);
  protected readonly headerHeight=signal(0);protected readonly footerHeight=signal(0);protected readonly scrollHeight=signal(0);private readonly minimumHeight=signal(0);private readonly measure=viewChild<ElementRef<HTMLElement>>('measure');

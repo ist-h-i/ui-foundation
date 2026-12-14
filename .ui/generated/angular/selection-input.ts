@@ -72,7 +72,7 @@ export class Switch extends FieldValueControl<boolean>{protected readonly emptyV
  </ui-form-field>`,styles:[selectionStyles,`:host([data-presentation="standalone"]) { display: inline-block; }`]})
 export class Select extends ValueControlState<string|null>{
  protected readonly uiText_Select=injectUiMessageText();
- readonly label=input<string>();
+ readonly label=input('');
  readonly labelledBy=input<string>();
  readonly presentation=input<FieldPresentation>('form');
  readonly labelPosition=input<'inherit'|'above'|'inline'>('inherit');

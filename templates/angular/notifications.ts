@@ -153,13 +153,14 @@ export class NotificationService {
         pointer-events: auto;
       }
       .ui-notification-stack[data-position$="center"] { margin-inline: auto; }
-      .ui-notification-rail:has(> .ui-notification-stack[data-position$="start"]) .ui-notification-stack[data-position$="center"] {
-        margin-inline-start: max(0px, calc((100% - 3 * var(--ui-size-dialog)) / 2 - var(--ui-space-control-gap)));
+      .ui-notification-rail:has(> .ui-notification-stack[data-position$="start"]):not(:has(> .ui-notification-stack[data-position$="end"])) .ui-notification-stack[data-position$="center"] {
+        margin-inline-end: max(0px, calc((100% - var(--ui-size-dialog)) / 2));
       }
       .ui-notification-rail:has(> .ui-notification-stack[data-position$="end"]):not(:has(> .ui-notification-stack[data-position$="start"])) .ui-notification-stack[data-position$="center"] {
         margin-inline-start: max(0px, calc((100% - var(--ui-size-dialog)) / 2));
       }
       .ui-notification-stack[data-position$="end"] { margin-inline-start: auto; }
+      .ui-notification-stack[data-position$="start"] { margin-inline-end: auto; }
     `,
 })
 export class NotificationHost {

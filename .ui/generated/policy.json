@@ -2427,9 +2427,9 @@
           "column": 9,
           "file": "templates/angular/notifications.ts",
           "line": 157,
-          "reason": "開始側のスタックがある通知レールで、中央スタックを中央へ置く相対配置。レール実幅から通知の設計幅と間隔を差し引き、折返し時に負の余白が生じないようにする。通知の寸法と間隔は既存トークンへ接続する。",
+          "reason": "開始側と中央の通知を並べるときは、レール幅から通知幅を引いた半分を終了側に確保する。折り返しても中央の通知を同じ位置に保ち、通知がレール幅を占めるときは余白をゼロにする。",
           "rule": "literal-token",
-          "source": ".ui-notification-rail:has(> .ui-notification-stack[data-position$=\"start\"]) .ui-notification-stack[data-position$=\"center\"]{margin-inline-start: max(0px, calc((100% - 3 * var(--ui-size-dialog)) / 2 - var(--ui-space-control-gap)))}"
+          "source": ".ui-notification-rail:has(> .ui-notification-stack[data-position$=\"start\"]):not(:has(> .ui-notification-stack[data-position$=\"end\"])) .ui-notification-stack[data-position$=\"center\"]{margin-inline-end: max(0px, calc((100% - var(--ui-size-dialog)) / 2))}"
         },
         {
           "column": 9,
@@ -2446,7 +2446,7 @@
       ],
       "tsconfig": "tsconfig.json"
     },
-    "configuration_hash": "11cb2c49e17193b8a1699c02ea4b2b5b40090fb5f61901ddd379e55b12794649",
+    "configuration_hash": "8d78ff219bed47ea01d22fb4772374fe726a7d786a29b94892d1acfac60463a3",
     "generated_components": [
       {
         "file": ".ui/generated/angular/action-control.ts",

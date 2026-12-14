@@ -91,7 +91,7 @@ export class FieldControl {
 export class FormField implements AfterContentChecked {
   readonly controlId = input.required<string>();
   /** Standalone callers must name their native control directly. */
-  readonly label = input.required<string | undefined>();
+  readonly label = input.required<string>();
   readonly presentation = input<FieldPresentation>('form');
   readonly required = input(false, { transform: booleanAttribute });
   readonly requirementDisplay = input<FieldRequirementDisplay>('all');

@@ -396,7 +396,7 @@ export class DataTableView<T extends object> {
     private readonly virtualActionTemplate = viewChild<TemplateRef<TableTemplateContext<T>>>('rowActionsContent');
     private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private owned: HTMLElement | null = null;
-    private readonly focusedActionRow = signal<T | null>(null);
+    private readonly focusedActionKey = signal<TableKey | null>(null);
     private readonly headHeight = signal(0);
     private readonly footHeight = signal(0);
     private readonly fixedHeights = signal<Readonly<Record<string, number>>>({});
@@ -600,9 +600,10 @@ export class DataTableView<T extends object> {
             this.columnControls();
             this.columnFilters();
             this.globalSearch();
-            const actionRow = this.focusedActionRow();
-            if (actionRow && !this.virtualize()) {
-                for (const action of this.rowActionsFor(actionRow).inline) action.disabled?.(actionRow);
+            const actionKey = this.focusedActionKey();
+            if (actionKey !== null && !this.virtualize()) {
+                const row = this.pageRows().find(candidate => this.key(candidate) === actionKey);
+                if (row) for (const action of this.rowActionsFor(row).inline) action.disabled?.(row);
             }
             if (!this.blocked() && !this.displayStateDeferred() && this.state().page !== this.displayPage() && lastCorrection !== this.state()) {
                 lastCorrection = this.state();
@@ -625,7 +626,7 @@ export class DataTableView<T extends object> {
             const active = this.host.ownerDocument.activeElement;
             if (this.owned && (!this.owned.isConnected || !canFocus(this.owned)) && (active === this.host.ownerDocument.body || active === this.owned)) {
                 this.owned = null;
-                this.focusedActionRow.set(null);
+                this.focusedActionKey.set(null);
                 if (canFocus(container ?? null))
                     container!.focus({ preventScroll: true });
                 else if (canFocus(this.host))
@@ -692,17 +693,17 @@ export class DataTableView<T extends object> {
         });
         scrollWithin(paintedTop, paintedBottom);
     }
-    protected watchActionRow(row: T): void {this.focusedActionRow.set(row);}
+    protected watchActionRow(row: T): void {this.focusedActionKey.set(this.key(row));}
     protected ownFocus(event: FocusEvent): void {
         const target = event.target;
         if (!(target instanceof HTMLElement)) {
             this.owned = null;
-            this.focusedActionRow.set(null);
+            this.focusedActionKey.set(null);
             return;
         }
         const owner = target.closest<HTMLElement>('[data-table-owner]');
         this.owned = target === this.viewport()?.nativeElement || (target.hasAttribute('data-table-owned-control') || !!target.closest('[data-table-row-action-menu]')) && owner === this.host || (target.hasAttribute('data-table-control') || target === owner) && !!owner?.hasAttribute('data-table-managed-editor') && owner.parentElement?.closest('[data-table-owner]') === this.host ? target : null;
-        if (owner !== this.host || !target.closest('[data-table-row-action-anchor],[data-table-row-action-menu]')) this.focusedActionRow.set(null);
+        if (owner !== this.host || !target.closest('[data-table-row-action-anchor],[data-table-row-action-menu]')) this.focusedActionKey.set(null);
         // Focus can change after all measured geometry has settled. Native
         // scrolling alone need not reveal the control past the fixed stacks.
         this.revealFocusedBodyControl();
@@ -710,7 +711,7 @@ export class DataTableView<T extends object> {
     protected leaveFocus(event: FocusEvent): void {
         if (event.relatedTarget instanceof Node && event.relatedTarget !== this.host.ownerDocument.body && !this.host.contains(event.relatedTarget)) {
             this.owned = null;
-            this.focusedActionRow.set(null);
+            this.focusedActionKey.set(null);
         }
     }
     protected columnById(id: string): TableColumn<T> { return this.columns().find(column => column.id === id)!; }

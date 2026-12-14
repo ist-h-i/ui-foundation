@@ -44,6 +44,34 @@ test('server DataView keeps provided rows, query and request state distinct', as
 
 });
 
+test('a removed server page offers a way back without showing contradictory counts', async ({page}) => {
+  const view = page.getByTestId('server-list');
+  await view.getByRole('button',{name:'次へ'}).click();
+  await page.getByRole('button',{name:'検索結果なし',exact:true}).click();
+  await expect(view.getByText('このページはありません。前のページに戻ってください。')).toBeVisible();
+  await expect(view.getByText(/ページ$/)).toHaveCount(0);
+  await expect(page.getByTestId('server-query')).toHaveText('送信済み / 3');
+  await view.getByRole('button',{name:'前へ'}).click();
+  await expect(page.getByTestId('server-query')).toHaveText('送信済み / 1');
+  await expect(view.getByText('条件に一致する項目はありません。')).toBeVisible();
+});
+
+test('removing a focused row does not ask the app to evaluate stale action permissions', async ({page}) => {
+  const table = page.getByRole('table',{name:'審査中の申請'});
+  await table.getByRole('button',{name:'詳細を開く',exact:true}).first().focus();
+  await page.evaluate(() => {
+    type Row = {id:string; review:string};
+    type Fixture = {tableRows:{():readonly Row[]; set(rows:readonly Row[]):void}};
+    const {ng} = globalThis as unknown as {ng:{getComponent(element:Element):Fixture}};
+    const fixture = ng.getComponent(document.querySelector('fixture-app')!);
+    const [removed,...rest] = fixture.tableRows();
+    fixture.tableRows.set(rest);
+    Object.defineProperty(removed,'review',{get(){throw new Error('Read permissions for a deleted row');}});
+  });
+  await expect(table.getByText('申請 A',{exact:true})).toHaveCount(0);
+  await expect(table.locator('xpath=..')).toBeFocused();
+});
+
 test('row actions use keyboard overflow and typed cell actions work in a virtual table', async ({page}) => {
   const table = page.getByRole('table',{name:'審査中の申請'});
   await expect(table.getByRole('button',{name:/申請 Bのその他の操作/})).toHaveCount(0);

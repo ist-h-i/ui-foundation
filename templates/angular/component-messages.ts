@@ -183,6 +183,7 @@ export const componentMessages = {
   "uiFoundation.dataView.next": {"ja":"次へ","en":"Next","parameters":{}},
   "uiFoundation.dataView.noMatchingItems": {"ja":"条件に一致する項目はありません。","en":"No matching items.","parameters":{}},
   "uiFoundation.dataView.originalOrder": {"ja":"元の順","en":"Original order","parameters":{}},
+  "uiFoundation.dataView.pageUnavailable": {"ja":"このページはありません。前のページに戻ってください。","en":"This page is unavailable. Go back to the previous page.","parameters":{}},
   "uiFoundation.dataView.previous": {"ja":"前へ","en":"Previous","parameters":{}},
   "uiFoundation.dataView.search": {"ja":"検索","en":"Search","parameters":{}},
   "uiFoundation.dataView.sortOrder": {"ja":"並び順","en":"Sort order","parameters":{}},
