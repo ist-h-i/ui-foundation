@@ -1371,7 +1371,7 @@
         {
           "file": "tests/ui/content-composition.spec.ts",
           "anchor": "row actions use keyboard overflow and typed cell actions work in a virtual table",
-          "sha256": "3179e4d9be450c4c56afb265ea26bd53a7b879ac2773a18649ace9f7d925d6fc",
+          "sha256": "3041ed427e7f15c3adb1746b6ca9bac5b7f52decf8ec3cd0195f9970126f598a",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         },
         {
@@ -10113,7 +10113,7 @@
         {
           "file": "tests/ui/content-composition.spec.ts",
           "anchor": "row actions use keyboard overflow and typed cell actions work in a virtual table",
-          "sha256": "3179e4d9be450c4c56afb265ea26bd53a7b879ac2773a18649ace9f7d925d6fc",
+          "sha256": "3041ed427e7f15c3adb1746b6ca9bac5b7f52decf8ec3cd0195f9970126f598a",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         }
       ],

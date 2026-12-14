@@ -60,6 +60,12 @@ test('an empty server page does not imply that the entire search is empty', asyn
     await expect(view.getByText(total === null ? 'このページに表示する項目はありません。' : 'このページはありません。前のページに戻ってください。')).toBeVisible();
     await expect(view.getByRole('button',{name:'前へ'})).toBeEnabled();
   }
+  await view.getByRole('button',{name:'前へ'}).click();
+  await expect(page.getByTestId('server-query')).toHaveText('送信済み / 1');
+  await expect(view.getByText('5件',{exact:true})).toBeVisible();
+  for (const id of ['server-list','server-native-table','server-virtual-table']) {
+    await expect(page.getByTestId(id).getByText('このページに表示する項目はありません。')).toBeVisible();
+  }
 });
 
 test('a removed server page offers a way back without showing contradictory counts', async ({page}) => {
