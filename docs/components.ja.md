@@ -175,7 +175,7 @@ Descriptions の値の差替えには `DescriptionTemplate` を使います。Ic
 | `MarkdownEditor` / `MarkdownPreview` | Markdown の編集・preview・分割表示、表示専用 preview。 | CodeMirror / `marked`、Angular sanitizer。[詳細](ui-library-specialist-expansion-spec.ja.md#spreadsheeteditor) |
 | `DiffViewer` / `JsonViewer` | 差分・検索・移動、原文を保持した JSON の展開・検索・コピー。 | CodeMirror MergeView / `jsonc-parser`。[詳細](ui-library-specialist-expansion-spec.ja.md#spreadsheeteditor) |
 | `FileExplorer` | tree/list/grid、展開・検索・選択、open・rename・delete 等の要求。 | 実 storage と操作結果はアプリ側。[ファイル・flow・chat](ui-library-specialist-expansion-spec.ja.md#ファイルflowchat) |
-| `FlowEditor` | グラフ編集・拡大率・選択、Dagre の配置を SVG へ反映。 | `@dagrejs/dagre`、変更・配置要求をアプリへ返す。[詳細](ui-library-specialist-expansion-spec.ja.md#ファイルflowchat) |
+| `DrawingSurface` / `DrawingToolbar` / `DrawingObjectList` / `DrawingLayers` / `DrawingInspector` | 図形・文字・接続線の編集、選択・変形、ページとレイヤー、整列・自動配置、履歴。 | SVG と任意の Canvas 描画を共通の `DrawingState` で切り替えます。追加パッケージは不要です。[組み合わせ例](ui-library-consumer-guide.ja.md#図形編集) |
 | `Chat` / `MessageList` / `MessageComposer` | メッセージ、編集中テキスト、添付、送信・再送・追加取得要求。 | backend・添付処理・送信結果をアプリへ接続。[詳細](ui-library-specialist-expansion-spec.ja.md#ファイルflowchat) |
 
 各 engine と型は利用アプリで解決できるように導入します。公開入口が専門部品の生成ソースも参照するため、使う画面の部品だけを見て依存を省けるとは限りません。正確な依存一覧と worker・CSS・資産・NOTICE の供給は [利用ガイド](ui-library-consumer-guide.ja.md#依存関係)に従ってください。

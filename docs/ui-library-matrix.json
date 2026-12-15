@@ -12046,21 +12046,33 @@
     {
       "id": "specialist-12",
       "category": "specialist",
-      "component": "Diagram / FlowEditor",
+      "component": "DrawingSurface / DrawingToolbar / DrawingObjectList / DrawingLayers / DrawingInspector",
       "requestedControls": "ノード、接続、配置、拡大、編集",
       "sourceLine": 236,
       "baseline": "new",
-      "status": "verified",
+      "status": "pending",
       "implementation": [
-        "templates/angular/diagram.ts",
-        "templates/angular/diagram-layout.ts",
-        "templates/angular/specialist-model.ts"
+        "templates/angular/drawing.ts",
+        "templates/angular/drawing-model.ts",
+        "templates/angular/drawing-document.ts",
+        "templates/angular/drawing-history.ts",
+        "templates/angular/drawing-selection.ts",
+        "templates/angular/drawing-geometry.ts",
+        "templates/angular/drawing-transform.ts",
+        "templates/angular/drawing-connections.ts",
+        "templates/angular/drawing-layout.ts",
+        "templates/angular/drawing-surface.ts",
+        "templates/angular/drawing-svg.ts",
+        "templates/angular/drawing-canvas.ts",
+        "templates/angular/drawing-tools.ts",
+        "templates/angular/drawing-tools-inspector.ts"
       ],
       "dependencies": [
         "tokens",
-        "mature-library-adapter",
         "focus",
-        "locale"
+        "locale",
+        "responsive",
+        "drag"
       ],
       "verification": {
         "static": [
@@ -12082,70 +12094,44 @@
           "generated AOT strictTemplates"
         ]
       },
-      "evidence": [
-        "tests/ui/specialist-catalog.spec.ts",
-        "docs/ui-library-api.json",
-        "docs/verification/ui-library-final-catalog-2026-10-06.md",
-        "docs/verification/ui-library-final-catalog/canonical-prep-8e8748a/requirements-48-controls-8e8748a-canonical.json",
-        "docs/verification/ui-library-final-catalog/final-full-npm-8e8748a/capture-manifest.json",
-        "docs/verification/ui-library-final-catalog/integration-independent-review/REVIEW.ja.md",
-        "docs/verification/ui-library-final-catalog/media-independent-review/media-independent-review.ja.md",
-        "docs/verification/ui-library-final-catalog/specialist-independent-review/final-foundation-review/evidence/FINAL-REVIEW.ja.md",
-        "docs/verification/ui-library-final-catalog/generated-consumer-review/review-final.md"
-      ],
+      "evidence": [],
       "priority": 6,
       "deliveryScope": "complete-request",
       "controlMapping": [
         {
           "requested": "ノード",
-          "publicRuntimeContract": "DiagramModel nodes actual SVG/native content"
+          "publicRuntimeContract": "DrawingObject (kind node), DrawingSurface and DrawingInspector for positions, dimensions and text"
         },
         {
           "requested": "接続",
-          "publicRuntimeContract": "edges actual SVG paths and native endpoint editors"
+          "publicRuntimeContract": "DrawingConnection, ports, automatic routes, markers and endpoint editing on SVG or Canvas"
         },
         {
           "requested": "配置",
-          "publicRuntimeContract": "public Dagre layout real coordinates + layoutRequested"
+          "publicRuntimeContract": "layoutDrawing(state, direction, measure?) returns a single update for LR or TB layout"
         },
         {
           "requested": "拡大",
-          "publicRuntimeContract": "zoom/zoomChange actual SVG scaling/native controls"
+          "publicRuntimeContract": "DrawingState.viewport, zoom percentage, fit() and fitSelection() use the same coordinate space"
         },
         {
           "requested": "編集",
-          "publicRuntimeContract": "node label/position/add/connect changeRequested + readonly guards"
+          "publicRuntimeContract": "DrawingIntent, applyDrawingIntent, selection, locked layers, group transforms, undo and redo"
         }
       ],
-      "implementationCandidateCommit": "8e8748afb5d3314c2860d0ae181c23c1a444c9d0",
-      "verificationPending": [],
+      "verificationPending": [
+        "Generated entry checks and strict AOT",
+        "Model, keyboard, pointer, browser and accessibility tests",
+        "Visual review at narrow widths and enlarged text",
+        "Performance measurements and independent review"
+      ],
       "candidateEvidence": [
-        "tests/ui/specialist-catalog.spec.ts",
-        "docs/ui-library-api.json",
-        "docs/verification/ui-library-final-catalog-2026-10-06.md"
-      ],
-      "implementationSourceCommit": "a808a79dc5f17c1b87280c2881147c8ab5357a9f",
-      "verifiedSourceHashes": [
-        {
-          "path": "templates/angular/diagram.ts",
-          "sha256": "02fc3d73698b60a5c822a236a5e3ee40361e13d5fcb4b53e2b7f1040aa585aac"
-        },
-        {
-          "path": "templates/angular/diagram-layout.ts",
-          "sha256": "7ba9c152570f45b1741b360e4909f62f6076cc363a6bac0a01ad44b15c28a26e"
-        },
-        {
-          "path": "templates/angular/specialist-model.ts",
-          "sha256": "9311f96bbaf2e27d5cc78eeaae658199d15024d31e45251de11a61495abb4e5f"
-        }
-      ],
-      "verifiedFormalTests": [
-        {
-          "path": "tests/ui/specialist-catalog.spec.ts",
-          "sha256": "afad182c341f6d2281d97e8e6e632229581d43ab9f1edb75ba300388df1d75b0",
-          "actualPassedCases": 24,
-          "actualFailedCases": 0
-        }
+        "tests/model/drawing.test.ts",
+        "tests/model/drawing-layout.test.ts",
+        "tests/model/drawing-layout-connections.test.ts",
+        "tests/ui/drawing-surface.spec.ts",
+        "tests/ui/drawing-tools.spec.ts",
+        "tests/ui/drawing-editor.spec.ts"
       ],
       "remainingControls": [],
       "implementedControls": [

@@ -23,7 +23,8 @@ Choose a generated Angular entry for the components you use. [Public entry point
 | Tables | `DataTable`, `VirtualDataTable` and typed table templates: query/selection, sorting, filtering, columns, sticky regions and row/cell editing |
 | Trees | `Tree`, `TreeSelect` and tree templates: hierarchy, expansion, selection and async child requests |
 | Files and media | `FileUpload`, image/audio/video/PDF components, `QRCode` and `Barcode`: selection/validation, viewing/playback, encoding and decoding |
-| Specialist engines | `Chart`, `Sparkline`, `MapView`, `Spreadsheet`, `CodeEditor`, `DiffViewer`, `RichTextEditor`, `MarkdownEditor`, `MarkdownPreview`, `FlowEditor`: real renderer/editor integration with app-owned data |
+| Specialist engines | `Chart`, `Sparkline`, `MapView`, `Spreadsheet`, `CodeEditor`, `DiffViewer`, `RichTextEditor`, `MarkdownEditor`, `MarkdownPreview` use app-owned data |
+| Drawing | `DrawingSurface`, `DrawingToolbar`, `DrawingObjectList`, `DrawingLayers` and `DrawingInspector` share one `DrawingState` for SVG and optional Canvas editing. [Working example](ui-library-consumer-guide.en.md#drawing-editor) |
 
 The detailed catalog includes additional helpers and template directives. Use exact exported names and their contracts from the API catalog rather than assuming every category has the same inputs.
 

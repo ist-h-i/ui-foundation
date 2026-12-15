@@ -33,6 +33,9 @@ test('config keeps runtime default and scopes keyboard launcher to macOS radio W
  const runtime=config(undefined,'darwin');assert.equal(runtime.status,0,runtime.stderr);
  const original=JSON.parse(runtime.stdout);assert.equal(original.testDir,'./tests/cross-browser');assert.equal(original.testMatch,'runtime-cross-browser.spec.ts');assert.equal(original.timeout,45_000);
  assert.equal(original.projects.find(project=>project.name==='webkit').use.launchOptions,undefined);
+ const drawing=config('drawing','darwin');assert.equal(drawing.status,0,drawing.stderr);
+ const canvas=JSON.parse(drawing.stdout);assert.equal(canvas.testDir,'./tests/ui');assert.deepEqual(canvas.testMatch,['drawing*.spec.ts']);
+ assert.deepEqual(canvas.projects,original.projects);
  const operations=config('operations','darwin');assert.equal(operations.status,0,operations.stderr);
  const focused=JSON.parse(operations.stdout);assert.equal(focused.testDir,'./tests/ui');assert.deepEqual(focused.testMatch,['interaction.spec.ts','execution.spec.ts']);
  assert.deepEqual(focused.projects,original.projects);

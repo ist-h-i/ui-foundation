@@ -1,0 +1,73 @@
+<main [attr.data-ui-profile]="dense()?'dense':'guided'" [dir]="rtl()?'rtl':'ltr'" [attr.lang]="english()?'en':'ja'"
+  [uiLocale]="{locale:english()?'en-US':'ja-JP'}" [attr.data-selected]="selected()" [attr.data-count]="page().objects.length"
+  [attr.data-revision]="state().revision" [attr.data-zoom]="state().viewport.zoom" [attr.data-dirty]="changed()">
+  <header>
+    <h1>{{t('図面編集','Drawing studio')}}</h1>
+    <select id="example" #example class="ui-field-control" [attr.aria-label]="t('図面','Document')" (change)="changeExample(example.value)">
+      @for(key of keys;track key){<option [value]="key" [selected]="active()===key">{{examples[key][english()?1:0]}}</option>}
+    </select>
+    <span role="status" id="save-status" [attr.data-phase]="phase()">{{status()}}</span>
+    <div class="row">
+      @if(session().conflict()){
+        <button uiAction id="overwrite" [disabled]="blocked()" (click)="save(true)">{{t('手元の内容で上書き','Overwrite with local edits')}}</button>
+      }@else{
+        <button uiAction emphasis="primary" id="save" [disabled]="blocked()||(!changed()&&phase()!=='unknown')"
+          [busy]="pending()" [retainFocusWhileBusy]="true" (click)="save()">
+          {{phase()==='unknown'?t('結果を照会','Check result'):phase()==='failed'?t('再試行','Retry'):t('保存','Save')}}
+        </button>
+      }
+      <button uiAction id="canvas-toggle" [attr.aria-pressed]="canvasMode()" (click)="canvasMode.set(!canvasMode())">Canvas</button>
+      <button uiAction id="dense" [attr.aria-pressed]="dense()" (click)="dense.set(!dense())">{{t('コンパクト','Compact')}}</button>
+      <button uiAction id="lang" (click)="english.set(!english())">{{t('English','日本語')}}</button>
+      <button uiAction id="rtl" [attr.aria-pressed]="rtl()" (click)="rtl.set(!rtl())">RTL</button>
+    </div>
+  </header>
+  <ui-drawing-toolbar [state]="state()" (intent)="handle($event)" [readonly]="readonly()" [busy]="busy()" [disabled]="disabled()" (fitRequested)="$event==='selection'?surface().fitSelection():surface().fit()" />
+  <nav [attr.aria-label]="t('作業領域','Workspace')">
+    <button uiAction [attr.aria-pressed]="panel()==='list'" (click)="panel.set('list')">{{t('一覧','List')}}</button>
+    <button uiAction [attr.aria-pressed]="panel()==='stage'" (click)="panel.set('stage')">{{t('図面','Page')}}</button>
+    <button uiAction [attr.aria-pressed]="panel()==='fields'" (click)="panel.set('fields')">{{t('属性','Details')}}</button>
+  </nav>
+  <div role="status" id="notice">{{notice()}}</div>
+  <div class="workspace">
+    <aside [class.inactive]="panel()!=='list'" [attr.aria-label]="t('ページと対象','Pages and objects')">
+      <ui-drawing-layers [state]="state()" (intent)="handle($event)" [readonly]="readonly()" [busy]="busy()" [disabled]="disabled()" />
+      <ui-drawing-object-list [state]="state()" (intent)="handle($event)" [readonly]="readonly()" [busy]="busy()" [disabled]="disabled()" />
+    </aside>
+    <section [class.inactive]="panel()!=='stage'" [attr.aria-label]="t('作図','Drawing')">
+      <ui-drawing-surface [state]="state()" (intent)="handle($event)" [readonly]="readonly()" [busy]="busy()" [disabled]="disabled()" [canvas]="canvasMode()?canvas:null" (canvasFailed)="fallback()" />
+      <footer>
+        <bdi>{{page().name}}</bdi>
+        <span>{{state().selection.ids.length}} / {{page().objects.length+page().connections.length}} {{t('選択','selected')}}</span>
+        <span>{{canvasMode()?'Canvas':'SVG'}}</span>
+        <div class="row">
+          <button uiAction id="layout-lr" [disabled]="blocked()" (click)="layout('LR')">{{t('横に配置','Arrange across')}}</button>
+          <button uiAction id="layout-tb" [disabled]="blocked()" (click)="layout('TB')">{{t('縦に配置','Arrange down')}}</button>
+        </div>
+      </footer>
+    </section>
+    <aside [class.inactive]="panel()!=='fields'" [attr.aria-label]="t('選択と属性','Selection and properties')">
+      <ui-drawing-inspector [state]="state()" (intent)="handle($event)" [readonly]="readonly()" [busy]="busy()" [disabled]="disabled()" />
+    </aside>
+  </div>
+  <details>
+    <summary>{{t('図面データと操作設定','Drawing data and controls')}}</summary>
+    <div class="row">
+      <label><input type="checkbox" id="readonly" (change)="readonly.set(!readonly())"> {{t('読み取り専用','Read only')}}</label>
+      <label><input type="checkbox" id="disabled" (change)="disabled.set(!disabled())"> {{t('無効','Disabled')}}</label>
+      <label><input type="checkbox" id="busy" (change)="busy.set(!busy())"> {{t('処理中','Busy')}}</label>
+      @if(probe){
+        <select class="ui-field-control" #mode id="fault" aria-label="Save scenario" [value]="fault()" (change)="fault.set(mode.value)">
+          @for(value of ['ok','slow','fail','lost','conflict'];track value){<option>{{value}}</option>}
+        </select>
+      }
+    </div>
+    <textarea id="json" class="ui-field-control" #json [attr.aria-label]="t('図面データ','Drawing data')" rows="4"
+      [value]="transfer()" (input)="transfer.set(json.value)"></textarea>
+    <div class="row">
+      <button uiAction id="export" (click)="transfer.set(session().export())">{{t('JSONを書き出す','Export JSON')}}</button>
+      <button uiAction id="import" [disabled]="blocked()||!transfer()||session().pending()" (click)="read()">{{t('このJSONで図面を置き換える','Replace drawing with this JSON')}}</button>
+    </div>
+  </details>
+  @if(probe){<span hidden id="drawing-state" [attr.data-value]="documentJson()"></span>}
+</main>

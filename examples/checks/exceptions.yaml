@@ -360,33 +360,6 @@
     表の最小幅は列数を係数にしてtable-column-min/control/table-xの意味トークンと文字幅を組み合わせる。係数は配列l\
     engthで非負整数、表示中は設定検証により1列以上であり、任意CSSやDOM計測ではない。
     用途のみの例外であり、実寸法・描画・操作全体の合格を示さない。"
-- file: templates/angular/diagram.ts
-  rule: unresolved
-  source: "[style.left.px]=\"node.x*zoom()\""
-  line: 20
-  column: 1311
-  reason: "[R043]
-    Diagramノード配置のleft/topは検証済みモデル座標と拡大率だけ。diagramProblemが有限0〜1000000の座標を検証し\
-    、zoomは有限0.25〜4、異常時displayModel.nodesは空。ノード寸法やDOM測定を含まない該当bindingだけのデータ配\
-    置例外にできる。 用途のみの例外であり、実寸法・描画・操作全体の合格を示さない。"
-- file: templates/angular/diagram.ts
-  rule: unresolved
-  source: "[style.top.px]=\"node.y*zoom()\""
-  line: 20
-  column: 1343
-  reason: "[R044]
-    Diagramノード配置のleft/topは検証済みモデル座標と拡大率だけ。diagramProblemが有限0〜1000000の座標を検証し\
-    、zoomは有限0.25〜4、異常時displayModel.nodesは空。ノード寸法やDOM測定を含まない該当bindingだけのデータ配\
-    置例外にできる。 用途のみの例外であり、実寸法・描画・操作全体の合格を示さない。"
-- file: templates/angular/diagram.ts
-  rule: unresolved
-  source: "[style.transform]=\"'scale('+zoom()+')'\""
-  line: 20
-  column: 1452
-  reason: "[R047]
-    Diagramのscale()は有限0.25〜4に検証されたzoomだけで生成するデータ表示倍率。異常zoomでdisplayModel.no\
-    desは空となりnode transform bindingは生成されない。DOM実測のノード寸法診断へは広げない。
-    用途のみの例外であり、実寸法・描画・操作全体の合格を示さない。"
 - file: templates/angular/json-viewer.ts
   rule: unresolved
   source: "[style.padding-inline-start]=\"indent(row)\""
@@ -1067,3 +1040,7 @@
 - {"file":"templates/angular/notifications.ts","rule":"literal-token","source":".ui-notification-rail:has(> .ui-notification-stack[data-position$=\"start\"]):not(:has(> .ui-notification-stack[data-position$=\"end\"])) .ui-notification-stack[data-position$=\"center\"]{margin-inline-end: max(0px, calc((100% - var(--ui-size-dialog)) / 2))}","line":157,"column":9,"reason":"開始側と中央の通知を並べるときは、レール幅から通知幅を引いた半分を終了側に確保する。折り返しても中央の通知を同じ位置に保ち、通知がレール幅を占めるときは余白をゼロにする。"}
 - {"file":"templates/angular/notifications.ts","rule":"literal-token","source":".ui-notification-rail:has(> .ui-notification-stack[data-position$=\"end\"]):not(:has(> .ui-notification-stack[data-position$=\"start\"])) .ui-notification-stack[data-position$=\"center\"]{margin-inline-start: max(0px, calc((100% - var(--ui-size-dialog)) / 2))}","line":160,"column":9,"reason":"終了側のスタックだけが中央スタックの隣に出る場合、中央スタックをレール幅の中心から始める相対配置。レール実幅から通知の設計幅を差し引き、折返し時に負の余白が生じないようにする。通知の寸法は既存トークンへ接続する。"}
 - {"file":"templates/angular/notifications.ts","rule":"literal-token","source":".ui-notification-rail:has(> .ui-notification-stack:nth-child(3)) .ui-notification-stack[data-position$=\"center\"]{margin-inline: max(0px, calc((100% - var(--ui-size-dialog)) / 2 * sign(3 * var(--ui-size-dialog) + 2 * var(--ui-space-control-gap) - 100%)))}","line":166,"column":9,"reason":"同じ辺の3列と列間の余白がレールに収まらない場合に限り、通知幅を除いた残りの幅を両側の余白にして中央の通知を独立した行に置く。通知幅と間隔はセマンティックトークンから取得する。"}
+- file: tests/fixture-app/drawing-catalog.css
+  rule: literal-token
+  source: "@media (max-width:64rem)"
+  reason: 編集領域の両側に一覧と属性を同時表示できる幅を境にパネル切替にする。CSSのメディア条件ではセマンティック変数を参照できない。

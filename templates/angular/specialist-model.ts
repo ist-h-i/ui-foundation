@@ -148,19 +148,6 @@ export function explorerRows(nodes:readonly ExplorerNode[],expanded:readonly str
   const visit=(items:readonly ExplorerNode[],ancestors:readonly string[],depth:number):void=>{if(depth>64)throw new Error(text('uiFoundation.fileExplorer.hierarchyTooDeep'));try{requireIds(items,'Files');}catch{throw new Error(text('uiFoundation.fileExplorer.invalidFileIds'));}for(const node of items){if(ids.has(node.id))throw new Error(text('uiFoundation.fileExplorer.invalidHierarchy'));ids.add(node.id);if(node.kind!=='file'&&node.kind!=='folder')throw new Error(text('uiFoundation.fileExplorer.unknownFileKind'));if(node.kind==='file'&&node.children?.length)throw new Error(text('uiFoundation.fileExplorer.fileHasChildren'));const row={node,ancestors,depth};all.push(row);if(node.children)visit(node.children,[...ancestors,node.id],depth+1);}};visit(nodes,[],0);
   const search=query.trim().toLocaleLowerCase(locale);for(const row of all)if(search?row.node.label.toLocaleLowerCase(locale).includes(search):includeCollapsed||row.ancestors.every(id=>expanded.includes(id)))rows.push(row);return rows;
 }
-export interface DiagramNode {id:string;label:string;x:number;y:number;}
-export interface DiagramEdge {id:string;from:string;to:string;label?:string;}
-export interface DiagramModel {nodes:readonly DiagramNode[];edges:readonly DiagramEdge[];}
-export type DiagramChange={type:'move';id:string;x:number;y:number}|{type:'label';id:string;label:string}|{type:'connect';edge:DiagramEdge}|{type:'remove-node';id:string}|{type:'remove-edge';id:string}|{type:'add';node:DiagramNode};
-export function diagramProblem(model:DiagramModel, text: UiMessageText = englishText):string|null {
-  try{requireIds(model.nodes,'Nodes','uiFoundation.flowEditor.invalidNodeIds');requireIds(model.edges,'Connections','uiFoundation.flowEditor.invalidConnectionIds');for(const node of model.nodes){if(typeof node.label!=='string'||!node.label.trim())rejectDiagnostic('uiFoundation.flowEditor.emptyNodeLabel');if(!Number.isFinite(node.x)||!Number.isFinite(node.y)||node.x<0||node.y<0||node.x>1e6||node.y>1e6)rejectDiagnostic('uiFoundation.flowEditor.invalidNodeCoordinates');}for(const edge of model.edges)if(!model.nodes.some(n=>n.id===edge.from)||!model.nodes.some(n=>n.id===edge.to))rejectDiagnostic('uiFoundation.flowEditor.connectionUnknownNode');return null;}catch(error){return text(error instanceof SpecialistDiagnostic ? error.id : 'uiFoundation.flowEditor.invalidDiagram');}
-}
-export function changeDiagram(model:DiagramModel,change:DiagramChange):DiagramModel {
-  const problem=diagramProblem(model);if(problem)throw new Error(problem);let nodes=[...model.nodes],edges=[...model.edges];
-  if(change.type==='move'||change.type==='label'){if(!nodes.some(n=>n.id===change.id))throw new Error('Unknown node');nodes=nodes.map(n=>n.id!==change.id?n:change.type==='move'?{...n,x:change.x,y:change.y}:{...n,label:change.label});}
-  if(change.type==='connect')edges.push({...change.edge});if(change.type==='add')nodes.push({...change.node});if(change.type==='remove-node'){nodes=nodes.filter(n=>n.id!==change.id);edges=edges.filter(e=>e.from!==change.id&&e.to!==change.id);}if(change.type==='remove-edge')edges=edges.filter(e=>e.id!==change.id);
-  const result={nodes,edges},nextProblem=diagramProblem(result);if(nextProblem)throw new Error(nextProblem);return result;
-}
 export interface ChatAttachment {id:string;label:string;size:number|null;}
 export type ChatSendState='draft'|'sending'|'sent'|'failed'|'unknown';
 export interface ChatMessage {id:string;author:string;text:string;time:string;state:ChatSendState;attachments:readonly ChatAttachment[];error?:string;retryable?:boolean;}

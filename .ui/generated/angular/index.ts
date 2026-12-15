@@ -124,11 +124,13 @@ export {MarkdownEditor,MarkdownPreview,type MarkdownMode} from './markdown-edito
 export { DiffViewer } from './diff-viewer';
 export { JsonViewer } from './json-viewer';
 export {FileExplorer, FileExplorerItemTemplate, type FileExplorerItemContext} from './file-explorer';
-export {FlowEditor} from './diagram';
+export * from './drawing';
+export * from './drawing-tools';
+export {drawingCanvas} from './drawing-canvas';
 export {Chat,MessageList,MessageComposer,type ChatLoadState} from './chat';
 export * from './specialist-model';
 export {type SheetResult} from './sheet-formula';
-export {layoutDiagram} from './diagram-layout';
+export {layoutDrawing} from './drawing-layout';
 export {jsonRows,visibleJsonRows,type JsonRow,type JsonModel} from './json-model';
 export {checkedRichDocument,defaultRichDocument,type CodeLanguage,type CodeCompletion,type RichToolbarAction} from './editor-model';
 // Append these exports to the repository's existing template index; do not replace that index.

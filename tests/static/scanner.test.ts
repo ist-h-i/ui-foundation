@@ -971,10 +971,10 @@ test('icon entries are public individually and the optional Lucide entry follows
 test('feature entries are public while their implementation modules remain internal', async t => {
   const entries = [
     'page-frame', 'navigation', 'feedback', 'data-table', 'selection', 'display', 'file-upload', 'sortable-list', 'motion', 'async-region', 'interaction', 'execution',
-    'map', 'chart', 'gantt', 'pdf-viewer', 'spreadsheet', 'diagram', 'scheduler', 'agenda',
+    'map', 'chart', 'gantt', 'pdf-viewer', 'spreadsheet', 'drawing', 'drawing-model', 'drawing-canvas', 'drawing-tools', 'drawing-layout', 'scheduler', 'agenda',
     'code-editor', 'rich-text-editor', 'markdown-editor', 'diff-viewer', 'json-viewer', 'qr-code', 'barcode',
   ];
-  const internals = ['selection-input', 'pdf-adapter', 'motion-model', 'motion-runtime', 'execution-model', 'interaction-model', 'interaction-runtime'];
+  const internals = ['drawing-surface', 'drawing-document', 'drawing-render', 'selection-input', 'pdf-adapter', 'motion-model', 'motion-runtime', 'execution-model', 'interaction-model', 'interaction-runtime'];
   const names = [...entries, ...internals];
   const { scan } = await fixture(t, {
     'app/use.ts': names.map(name => `import '../.ui/generated/angular/${name}';`).join('\n'),
@@ -1825,4 +1825,25 @@ test('discarded execution transitions are reviewed by declaration, including ali
   assert.match(findings[0].suggestion, /before sending/);
   assert.match(findings[1].suggestion, /stale/);
   assert.match(findings[2].suggestion, /lookup/);
+});
+
+test('drawing flags discarded immutable results and direct engines without flagging app methods', async t => {
+  const {scan}=await fixture(t,{
+    '.ui/generated/angular/drawing-model.ts': 'export function applyDrawingIntent(){return 1;} export function markDrawingSaved(){return 1;}',
+    '.ui/generated/angular/drawing.ts': "export * from './drawing-model';",
+    'app/drawing.ts': [
+      "import {applyDrawingIntent as apply} from '../.ui/generated/angular/drawing';",
+      "import * as scene from '../.ui/generated/angular/drawing-model';",
+      "import Konva from 'konva';",
+      "import type {Graph} from '@dagrejs/dagre';",
+      "const adapter = import('@dagrejs/dagre');",
+      "void apply();",
+      "scene.markDrawingSaved();",
+      "const accepted=apply();",
+      "const local={applyDrawingIntent:()=>0}; local.applyDrawingIntent();",
+    ].join('\n'),
+  });
+  const results=warnings(await scan());
+  assert.deepEqual(results.filter(d=>d.message.includes('drawing engine')).map(d=>d.line),[3,5]);
+  assert.deepEqual(results.filter(d=>d.message.includes('drawing state')).map(d=>d.line),[6,7]);
 });

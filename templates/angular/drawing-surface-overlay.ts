@@ -1,0 +1,67 @@
+import {drawingPoints, worldPoint} from './drawing-geometry';
+import {linePath, toScreen, type DrawingFrame, type DrawingScene} from './drawing-render';
+import {svgElement} from './drawing-svg';
+import {handlesFor, type Handle, type Adjustment} from './drawing-surface-geometry';
+import type {DrawingObject, DrawingPoint} from './drawing-types';
+
+const ink='var(--ui-color-focus)', contrast='var(--ui-color-on-action)';
+const thin='var(--ui-border-control)', emphasis='var(--ui-border-focus)';
+const shape={fill:'none',stroke:ink,'stroke-width':thin};
+
+export function drawOverlay(layer: SVGGElement, frame: DrawingFrame, scene: DrawingScene, ids: readonly string[],
+  draft: Adjustment|null, editable: boolean, controlSize: number): Handle[] {
+  layer.replaceChildren();
+  const v=frame.viewport;
+  const at=(p: DrawingPoint)=>toScreen(p,v);
+  const objects: DrawingObject[]=[];
+  function mark(d: string) {
+    svgElement(layer,'path',{d,fill:'none',stroke:contrast,'stroke-width':emphasis});
+    svgElement(layer,'path',{d,...shape});
+  }
+  if (draft?.objects) objects.push(...draft.objects);
+  for(const id of ids) {
+    const item=scene.byId.get(id);
+    if (item?.route) {
+      const path=linePath(item.route.points.map(at));
+      svgElement(layer,'path',{d:path,fill:'none',stroke:ink,'stroke-width':item.ink.strokeWidth*v.zoom+4});
+      svgElement(layer,'path',{d:path,fill:'none',stroke:item.ink.stroke,'stroke-width':item.ink.strokeWidth*v.zoom});
+    }
+    if (item?.object && !draft?.objects) objects.push(item.object);
+  }
+  const handles=handlesFor(objects,v,controlSize*.8);
+  if (handles.length) {
+    if (objects.length>1) {
+      const outline=objects.map(o=>linePath([{x:0,y:0},{x:1,y:0},{x:1,y:1},{x:0,y:1}].map(p=>at(worldPoint(o,p))),true));
+      svgElement(layer,'path',{...shape,d:outline.join('')});
+    }
+    mark(linePath([handles[0],handles[2],handles[4],handles[6]],true));
+    if (editable) {
+      mark(linePath([handles[1],handles[8]]));
+      if (objects.length===1 && objects[0].kind==='bezier') {
+        const points=drawingPoints(objects[0]).map(p=>at(worldPoint(objects[0],p)));
+        mark(linePath(points.slice(0,2))+linePath(points.slice(2)));
+      }
+      for (const h of handles) {
+        const attrs={...shape,'data-handle':h.key,fill:contrast,'stroke-width':emphasis};
+        const r=controlSize/10;
+        if (h.key==='rotate'||h.key.startsWith('point-')) svgElement(layer,'circle',{...attrs,cx:h.x,cy:h.y,r});
+        else svgElement(layer,'rect',{...attrs,x:h.x-r,y:h.y-r,width:r*2,height:r*2});
+      }
+    }
+  }
+  if (draft?.marquee) {
+    const b=draft.marquee;
+    const {x,y}=at(b);
+    svgElement(layer,'rect',{...shape,x,y,width:b.width*v.zoom,height:b.height*v.zoom,fill:ink,'fill-opacity':.1});
+  }
+  if (draft?.wire) mark(linePath(draft.wire.map(at)));
+  if (draft?.guideX!==undefined) {
+    const x=at({x:draft.guideX,y:0}).x;
+    svgElement(layer,'line',{...shape,x1:x,x2:x,y1:0,y2:frame.height});
+  }
+  if (draft?.guideY!==undefined) {
+    const y=at({x:0,y:draft.guideY}).y;
+    svgElement(layer,'line',{...shape,x1:0,x2:frame.width,y1:y,y2:y});
+  }
+  return editable ? handles : [];
+}

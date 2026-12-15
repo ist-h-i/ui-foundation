@@ -519,6 +519,16 @@ Timeline / ActivityLog:
 
 Shared: semantics only, external guided/dense profile switching, RTL/narrow/large text. Direct primitives, full-source AST success, backend success, real-screenreader/Firefox/Safari/user-study acceptance are not inferred.
 
+### DrawingSurface
+
+The [drawing editor example](ui-library-consumer-guide.en.md#drawing-editor) combines the surface from `angular/drawing` with four panels from `angular/drawing-tools`. The parent owns `DrawingState` from `angular/drawing-model` and decides whether to accept each `intent`. Use `angular/drawing-layout` for automatic layout and `angular/drawing-canvas` for optional Canvas rendering.
+
+- Choose a tool in `DrawingToolbar`. Apply confirms an edit command. Route `fitRequested` to `fit()` for `page` and `fitSelection()` for `selection`.
+- `DrawingObjectList` finds objects by name or ID and displays 20 at a time. Turn on Multi-select or hold Shift to extend the selection. Select the source first and then the destination to connect them, or choose one object to make a self-link.
+- `DrawingLayers` switches the current page and layer. Hiding or locking a layer clears its items from the selection.
+- `DrawingInspector` edits names, coordinates, text, colors, points and connection ports. Clear the selection to edit page dimensions, margins and grid spacing. Commit names and numbers with Enter or by leaving the field. Escape cancels a draft. Use Ctrl / Cmd + Enter to commit multiline text.
+- On the surface, arrows move the selection. Press Space before using arrows to preview a move. Press Enter to commit or Escape to cancel.
+
 ## Extended APIs across all categories
 
 These guides cover barrel types/controls/failure-recovery/native interaction/generated-consumer supply:
@@ -533,7 +543,7 @@ These guides cover barrel types/controls/failure-recovery/native interaction/gen
 
 See [props/events/methods/types/exports](ui-library-api.json), an inventory rather than AST-deviation/accessibility verification. Verify inference/inherited inputs in strict consumers.
 
-Column filters separate comparison/value rows as text grows. Column filters/cell-row editors associate full date explanations when native input display narrows. DataGrid/TreeGrid reserve widths for values/permanent edit actions and local scroll at narrow widths. Scheduler week/month retains card widths for names/datetimes and date-navigation actions. FlowEditor inputs fit cell content width.
+Column filters separate comparison/value rows as text grows. Column filters/cell-row editors associate full date explanations when native input display narrows. DataGrid/TreeGrid reserve widths for values/permanent edit actions and local scroll at narrow widths. Scheduler week/month retains card widths for names/datetimes and date-navigation actions.
 
 Multiple ColumnFilter conditions select translated all/any with associated all-match/one-or-more explanations. Date explanations show valid drafts without changing caret-preserving native bindings. Sort headers avoid stacked borders and retain focus outlines/state symbols. FormDialog reveals unsaved actions/owned pending-status-return destinations.
 

@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { childPath } from './package-verification/package-paths.mjs';
 
-export const runtimeEngines = ['@codemirror/autocomplete', '@codemirror/commands', '@codemirror/lang-javascript', '@codemirror/lang-json', '@codemirror/lang-markdown', '@codemirror/merge', '@codemirror/state', '@codemirror/view', '@dagrejs/dagre', 'echarts', 'fast-formula-parser', 'jsonc-parser', 'maplibre-gl', 'marked', 'prosemirror-commands', 'prosemirror-history', 'prosemirror-keymap', 'prosemirror-model', 'prosemirror-schema-basic', 'prosemirror-state', 'prosemirror-view', 'pdfjs-dist', 'qrcode', 'jsbarcode', 'temporal-polyfill'];
+export const runtimeEngines = ['@codemirror/autocomplete', '@codemirror/commands', '@codemirror/lang-javascript', '@codemirror/lang-json', '@codemirror/lang-markdown', '@codemirror/merge', '@codemirror/state', '@codemirror/view', 'echarts', 'fast-formula-parser', 'jsonc-parser', 'maplibre-gl', 'marked', 'prosemirror-commands', 'prosemirror-history', 'prosemirror-keymap', 'prosemirror-model', 'prosemirror-schema-basic', 'prosemirror-state', 'prosemirror-view', 'pdfjs-dist', 'qrcode', 'jsbarcode', 'temporal-polyfill'];
 export const foundation = ['@angular/cdk', '@angular/common', '@angular/core', '@angular/forms', '@angular/platform-browser', '@lucide/angular', 'rxjs'];
 export const consumerBuildTools = ['@angular/compiler', '@angular/compiler-cli', '@babel/core', 'esbuild', 'typescript', 'tailwindcss', '@tailwindcss/cli', '@types/qrcode'];
 export const sha256 = bytes => createHash('sha256').update(bytes).digest('hex');

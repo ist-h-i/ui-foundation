@@ -34,13 +34,12 @@ const specialists = {
   'json-viewer': ['jsonc-parser'],
   'rich-text-editor': ['prosemirror-state', 'prosemirror-model', 'prosemirror-view', 'prosemirror-schema-basic',
     'prosemirror-commands', 'prosemirror-keymap', 'prosemirror-history'],
-  diagram: ['@dagrejs/dagre'],
   scheduler: ['temporal-polyfill'],
   agenda: ['temporal-polyfill'],
 };
 const engines = { spreadsheet: 'fast-formula-parser', 'qr-code': 'qrcode', barcode: 'jsbarcode' };
 assert.deepEqual(Object.keys(specialists).sort(), [...entries.specialist].sort());
-for (const name of ['sortable-list', 'motion', 'async-region', 'interaction', 'execution']) {
+for (const name of ['sortable-list', 'motion', 'async-region', 'interaction', 'execution', 'drawing', 'drawing-canvas', 'drawing-layout', 'drawing-model', 'drawing-tools']) {
   assert.ok(entries.basic.includes(name), `missing basic entry: ${name}`);
 }
 
@@ -70,7 +69,7 @@ import { bootstrapApplication } from '@angular/platform-browser';
 import { DataTable, TableContainer, type TableColumn } from './.ui/generated/angular/data-table';
 import { FileUpload } from './.ui/generated/angular/file-upload';
 import { Alert } from './.ui/generated/angular/feedback';
-${entries.basic.filter(name => !Object.hasOwn(entries.named, name) && name !== 'motion' && name !== 'execution').map((name, i) =>
+${entries.basic.filter(name => !Object.hasOwn(entries.named, name) && name !== 'motion' && name !== 'execution' && !name.startsWith('drawing')).map((name, i) =>
     `export * as feature${i} from './.ui/generated/angular/${name}';`).join('\n')}
 export { ActionControl, Card } from './.ui/generated/angular/core';
 export { TextInput } from './.ui/generated/angular/forms';
@@ -295,7 +294,48 @@ async function motion(page) {
   await sort(page, true);
 }
 
+function drawing(canvas) {
+  return `
+import {Component,signal} from '@angular/core';
+import {bootstrapApplication} from '@angular/platform-browser';
+import {DrawingSurface,createDrawingState,applyDrawingIntent,currentPage,type DrawingIntent} from './.ui/generated/angular/drawing';
+import {DrawingToolbar,DrawingObjectList,DrawingInspector,DrawingLayers} from './.ui/generated/angular/drawing-tools';
+${canvas ? "import {drawingCanvas} from './.ui/generated/angular/drawing-canvas';" : ''}
+@Component({
+  selector:'app-root',imports:[DrawingSurface,DrawingToolbar,DrawingObjectList,DrawingInspector,DrawingLayers],
+  template:'<ui-drawing-toolbar [state]="state()" (intent)="edit($event)"/>'
+    +'<ui-drawing-surface [state]="state()" (intent)="edit($event)" ${canvas ? '[canvas]="canvas"' : ''} />'
+    +'<ui-drawing-inspector [state]="state()" (intent)="edit($event)"/>'
+    +'<ui-drawing-layers [state]="state()" (intent)="edit($event)"/>'
+    +'<ui-drawing-object-list [state]="state()" (intent)="edit($event)"/>'
+    +'<output>{{size()}}</output>',
+})
+class App {
+  state=signal(createDrawingState());
+  ${canvas?'canvas=drawingCanvas;':''}
+  size(){return currentPage(this.state()).objects.length;}
+  edit(intent:DrawingIntent){
+    const result=applyDrawingIntent(this.state(),intent);
+    if(!result.accepted)throw Error(result.reason);
+    this.state.set(result.state);
+  }
+}
+void bootstrapApplication(App);
+`;
+}
+async function draw(page,mode) {
+  await page.locator('[data-renderer="'+mode+'"]').waitFor();
+  await page.locator('[data-drawing-tool]').selectOption('rect');
+  await page.locator('[data-action="add"]').click();
+  await page.locator('[data-field="name"]').waitFor();
+  assert.equal(await page.locator('output').last().textContent(),'1');
+  await page.locator('[data-action="undo"]').click();
+  await page.locator('[data-field=pageName]').waitFor();
+  assert.equal(await page.locator('output').last().textContent(),'0');
+}
 const interactive = {
+  drawing:{source:drawing(false),exercise:async function drawSvg(page){await draw(page,'svg');}},
+  'drawing-canvas':{source:drawing(true),exercise:async function drawCanvas(page){await draw(page,'canvas');}},
   dialog: { source: dialog, exercise: openDialog },
   basic: { source: basic, exercise: upload },
   'sortable-list': { source: sorting(false), exercise: sort },
@@ -351,7 +391,7 @@ async function verify(app, candidate, name, packages) {
   await writeFile(resolve(app, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies }));
   await cp(resolve(repository, 'package-lock.json'), resolve(app, 'package-lock.json'));
   await execute('npm', ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--omit=optional']);
-  for (const pkg of new Set([...Object.values(cases).flat(), ...Object.values(engines)])) {
+  for (const pkg of new Set(['@dagrejs/dagre', 'konva', ...Object.values(cases).flat(), ...Object.values(engines)])) {
     if (pkg.startsWith('@codemirror/') && packages.includes('@codemirror/state')) continue;
     if (!packages.includes(pkg)) await assert.rejects(readFile(resolve(app, 'node_modules', pkg, 'package.json')), { code: 'ENOENT' });
   }
@@ -387,7 +427,12 @@ async function verify(app, candidate, name, packages) {
   const executionBytes = bytes(/\/angular\/execution(?:-[^/]+)?\.js$/);
   const interactionBytes = bytes(/\/angular\/interaction-model\.js$/);
   const usesRegion = name === 'async-region' || name === 'basic';
-  const usesInteraction = ['dialog', 'basic', 'interaction'].includes(name);
+  const usesDrawing = name==='drawing'||name==='drawing-canvas';
+  const drawingBytes=bytes(/\/angular\/drawing(?:-[^/]+)?\.js$/);
+  const canvasBytes=bytes(/\/angular\/drawing-canvas\.js$/);
+  assert.equal(drawingBytes>0,usesDrawing,'unexpected drawing delivery for '+name);
+  assert.equal(canvasBytes>0,name==='drawing-canvas','unexpected Canvas delivery for '+name);
+  const usesInteraction = usesDrawing||['dialog', 'basic', 'interaction'].includes(name);
   assert.equal(motionBytes > 0, name === 'motion', `unexpected motion delivery for ${name}`);
   assert.equal(regionBytes > 0, usesRegion, `unexpected async region delivery for ${name}`);
   assert.equal(executionBytes > 0, name === 'execution', `unexpected execution delivery for ${name}`);
@@ -395,6 +440,9 @@ async function verify(app, candidate, name, packages) {
   if (scenario) {
     const excluded = ['index', ...entries.specialist];
     if (name !== 'motion') excluded.push('motion', 'motion-model', 'motion-runtime');
+    if(!usesDrawing)excluded.push('drawing','drawing-tools','drawing-model','drawing-surface');
+    if(name!=='drawing-canvas')excluded.push('drawing-canvas');
+    excluded.push('drawing-layout');
     if (!usesRegion) excluded.push('async-region');
     if (name !== 'execution') excluded.push('execution', 'execution-model');
     if (!usesInteraction) excluded.push('interaction', 'interaction-model');
@@ -405,7 +453,7 @@ async function verify(app, candidate, name, packages) {
   }
   console.log(`${name}: ngc + bundle (${inputs.length} inputs)${scenario ? ' + Chromium ' + scenario.exercise.name : ''}`);
   console.log(`  All chunks: ${outputs.reduce((total, file) => total + file.bytes, 0)} bytes, motion modules: ${motionBytes} bytes,`
-    + ` async region: ${regionBytes} bytes, execution modules: ${executionBytes} bytes, interaction model: ${interactionBytes} bytes`);
+    + ` async region: ${regionBytes} bytes, execution modules: ${executionBytes} bytes, interaction model: ${interactionBytes} bytes, drawing: ${drawingBytes} bytes, canvas: ${canvasBytes} bytes`);
 }
 
 const app = await mkdtemp(resolve(tmpdir(), 'ui-entries-'));

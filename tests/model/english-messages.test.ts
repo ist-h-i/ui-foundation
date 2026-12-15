@@ -29,7 +29,7 @@ test('parameterized numeric/selection diagnostics and retained paste feedback fo
 });
 
 test('whole message requests and specialist diagnostics retain typed, reorderable parameters', async () => {
- const {diagramProblem,importSheetCsv}=await import('../../templates/angular/specialist-model.ts');
+ const {importSheetCsv}=await import('../../templates/angular/specialist-model.ts');
  const {captureUiMessage}=await import('../../templates/angular/stable-messages.ts');
  const keys: string[] = [];
  let locale = 'ja-JP';
@@ -38,8 +38,6 @@ test('whole message requests and specialist diagnostics retain typed, reorderabl
   if (request.id === 'uiFoundation.tree.expandLabel') return `Expand now: ${request.parameters.label}`;
  });
  assert.equal(text('uiFoundation.tree.expandLabel', {label: 'App label'}), 'Expand now: App label');
- assert.equal(diagramProblem({nodes:[{id:'a',label:' ',x:0,y:0}],edges:[]},text),'ノードのラベルを指定してください。');
- assert.ok(keys.includes('uiFoundation.flowEditor.emptyNodeLabel'));
  const diagnostic = captureUiMessage(text);
  assert.throws(() => importSheetCsv('"abc', diagnostic.capture), /引用符/);
  assert.equal(diagnostic.render()!(), 'CSVの引用符が閉じていません。');
