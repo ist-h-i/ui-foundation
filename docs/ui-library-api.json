@@ -425,7 +425,7 @@
       "declaration": "GridItem"
     },
     "Icon": {
-      "entry": "core",
+      "entry": "icons",
       "tier": "basic",
       "path": "templates/angular/icons/renderer.ts",
       "declaration": "Icon"

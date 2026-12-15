@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs, { copyFile, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { test, type TestContext } from 'node:test';
@@ -69,6 +70,53 @@ test('init creates a nested split starter and refuses to replace it', async t =>
   assert.deepEqual(settings.config.checks?.source_roots, ['src']);
   await assert.rejects(migrateProject(options), /already exists/);
 });
+
+test('split preserves the exact YAML extension used by the application', async t => {
+  const { root, original, read } = await fixture(t);
+  const configPath = 'project.YML';
+  await writeFile(resolve(root, configPath), original);
+  await migrateProject({ root, configPath, mode: 'split' });
+  assert.equal(parse(await read(configPath)).sources.context, 'ui/context.YML');
+});
+
+test('migration keeps the same literal schema as the project loader across YAML directives', async t => {
+  const { root, name, original, options } = await fixture(t);
+  const text = '%YAML 1.1\n---\n' + original.replace('product: 申請管理', 'product: yes');
+  await writeFile(resolve(root, name), text);
+  const before = await readProjectSettings(options);
+  assert.equal(before.config.context.product, 'yes');
+  for (const mode of ['split', 'flatten'] as const) {
+    await migrateProject({ ...options, mode });
+    assert.deepEqual((await readProjectSettings(options)).input, before.input);
+  }
+});
+
+for (const mode of ['split', 'flatten'] as const) {
+  test(`${mode} preserves an editor save during the last source verification`, async t => {
+    const { root, name, read, options } = await fixture(t);
+    if (mode === 'flatten') await migrateProject({ ...options, mode: 'split' });
+    const edited = (await read()).replace('default_profile: guided', 'default_profile: dense');
+    const files = await readdir(root);
+    const readOriginal = fs.readFile;
+    let saved = false;
+    t.mock.method(fs, 'readFile', async (...args: Parameters<typeof readFile>) => {
+      const bytes = await readOriginal(...args);
+      if (!saved && String(args[0]).endsWith('context.yml')
+          && (await readdir(root)).some(file => file.startsWith('.ui-migrate-'))) {
+        await writeFile(resolve(root, name), edited);
+        saved = true;
+      }
+      return bytes;
+    });
+    syncBuiltinESMExports();
+    t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
+    await assert.rejects(migrateProject({ ...options, mode }), /Configuration changed during migration/);
+    assert.ok(saved);
+    assert.equal(await read(), edited);
+    assert.deepEqual(await readdir(root), files);
+    assert.equal((await readProjectSettings(options)).config.default_profile, 'dense');
+  });
+}
 
 test('conflicting files, unsafe paths, a held lock and invalid settings fail before publication', async t => {
   const { root, options, name, original, read } = await fixture(t);

@@ -9,7 +9,7 @@ const directory = 'templates/angular';
 const digest = value => createHash('sha256').update(value).digest('hex');
 const records = [];
 for (const name of (await readdir(directory, { recursive: true })).filter(name => name.endsWith('.ts')).sort()) {
-  const path = `${directory}/${name}`;
+  const path = `${directory}/${name.split(sep).join('/')}`;
   const text = await readFile(path, 'utf8');
   const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
   const declarations = [];
@@ -46,7 +46,8 @@ for (const name of (await readdir(directory, { recursive: true })).filter(name =
 }
 // Derive the preferred public route from the same entry order as the checker.
 // Resolve aliases and re-exports by identity while TypeScript is available here.
-const features = [...entries.basic, ...entries.specialist];
+const basic = ['icons', ...entries.basic];
+const features = [...basic, ...entries.specialist];
 const program = ts.createProgram({
   rootNames: [...features, 'index'].map(name => directory + '/' + name + '.ts'),
   options: { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
@@ -74,7 +75,7 @@ for (const [name, symbol] of exportsOf('index')) {
   const route = routes.find(([, api]) => api.get(name) === symbol);
   if (!route) throw new Error(`Missing public entry for ${name}`);
   const entry = route[0];
-  public_components[name] = { entry, tier: entries.basic.includes(entry) ? 'basic' : 'specialist',
+  public_components[name] = { entry, tier: basic.includes(entry) ? 'basic' : 'specialist',
     path: relative('.', node.getSourceFile().fileName).split(sep).join('/'), declaration: node.name.text };
 }
 await writeFile('docs/ui-library-api.json', JSON.stringify({ schema_version: 1, source: directory, purpose: 'Exact source API inventory; compiler inference, inherited inputs and application correctness require consumer validation.', source_count: records.length, public_components, files: records }, null, 2) + '\n');

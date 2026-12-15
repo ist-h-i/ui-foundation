@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { link, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { resolve } from 'node:path';
 import { test, type TestContext } from 'node:test';
@@ -103,6 +103,45 @@ test('invalid sources never silently replace settings or read outside the config
   assert.deepEqual(await readdir(root), ['config']);
 });
 
+test('split lists report the offending key in the original file in both checkers', async t => {
+  const { options, root, config, save } = await fixture(t);
+  await save('main.yaml', { ...config, schema_version: 2, checks: { source_roots: ['src'] },
+    sources: { checks: { exceptions: 'ui/exceptions.yaml' } } });
+  const entry = { file: 'src/main.ts', rule: 'literal-token', source: 'red', reason: 'Chart annotation' };
+  await save('ui/exceptions.yaml', [entry, { ...entry, rule: 'unknown' }]);
+  const location = /config\/ui\/exceptions.yaml:6:3 checks.exceptions.1.rule/;
+  await assert.rejects(readProjectSettings(options), location);
+  await assert.rejects(run(process.execPath, [resolve('.ui/generated/check-ui.cjs'), '--config', options.configPath,
+    '--format', 'json'], { cwd: root }), (error: { stdout: string }) => location.test(JSON.parse(error.stdout).error));
+});
+
+test('separate paths cannot reuse the same profile file', async t => {
+  const { options, root, config, save } = await fixture(t);
+  const { profiles, ...settings } = config;
+  await save('ui/guided.yaml', profiles.guided);
+  await link(resolve(root, 'config/ui/guided.yaml'), resolve(root, 'config/ui/dense.yaml'));
+  await save('main.yaml', { ...settings, schema_version: 2,
+    sources: { profiles: { guided: 'ui/guided.yaml', dense: 'ui/dense.yaml' } } });
+  await assert.rejects(readProjectSettings(options), /Duplicate configuration source/);
+});
+
+test('generated directories remain excluded with canonically equivalent Unicode spelling', async t => {
+  const { options, root, config, save } = await fixture(t);
+  const { semantic, ...settings } = config;
+  const name = '出力が';
+  await mkdir(resolve(root, 'config', name.normalize('NFD')));
+  await save(name.normalize('NFD') + '/roles.yaml', semantic);
+  await save('main.yaml', { ...settings, schema_version: 2, output: 'config/' + name,
+    sources: { semantic: name.normalize('NFD') + '/roles.yaml' } });
+  await assert.rejects(readProjectSettings(options), /outside generated/);
+});
+
+test('file diagnostics explain both supported schema versions', async t => {
+  const { options, config, save } = await fixture(t);
+  await save('main.yaml', { ...config, schema_version: 3 });
+  await assert.rejects(readProjectSettings(options), /schema_version.*1.*2/);
+});
+
 test('read-only inspection distinguishes base, override, fallback and effective primitive usage', async t => {
   const { options, root } = await fixture(t);
   const overview = await inspectProject(options, 'overview');
@@ -123,7 +162,7 @@ test('read-only inspection distinguishes base, override, fallback and effective 
 test('component metadata follows public entries, keeping private exports out', async t => {
   const { options } = await fixture(t);
   for (const [name, entry, tier] of [['Dialog', 'dialog', 'basic'], ['ConfirmDialog', 'dialog-variants', 'basic'],
-    ['FormField', 'core', 'basic'], ['Chart', 'chart', 'specialist']]) {
+    ['FormField', 'core', 'basic'], ['Icon', 'icons', 'basic'], ['Chart', 'chart', 'specialist']]) {
     const item = await inspectProject(options, 'component', name);
     assert.ok('entry' in item);
     assert.equal(item.entry, '.ui/generated/angular/' + entry);

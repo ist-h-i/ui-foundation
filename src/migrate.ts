@@ -3,6 +3,7 @@ import fs, { link, lstat, mkdir, mkdtemp, readFile, rm, rmdir, unlink, writeFile
 import { tmpdir } from 'node:os';
 import { dirname, posix, resolve } from 'node:path';
 import { Document, isMap, isNode, isScalar, parseDocument, visit, YAMLMap, type Node } from 'yaml';
+import { literalYamlOptions } from './config-sources.ts';
 import { acquireSyncLock, syncLockName } from './sync-lock.ts';
 import { initProject, readProjectSettings, stableJSON, type InitOptions } from './sync.ts';
 
@@ -24,11 +25,11 @@ function comments(doc: Document) {
 // can also carry comments of its own. Retain those in the root document.
 function preserveComments(inputs: Files, outputs: Files, name: string) {
   const count = new Map<string, number>();
-  for (const text of outputs.values()) for (const line of comments(parseDocument(text))) {
+  for (const text of outputs.values()) for (const line of comments(parseDocument(text, literalYamlOptions))) {
     count.set(line, (count.get(line) ?? 0) + 1);
   }
   const missing: string[] = [];
-  for (const text of inputs.values()) for (const line of comments(parseDocument(text))) {
+  for (const text of inputs.values()) for (const line of comments(parseDocument(text, literalYamlOptions))) {
     const total = count.get(line) ?? 0;
     if (total) count.set(line, total - 1);
     else missing.push('#' + line);
@@ -38,9 +39,9 @@ function preserveComments(inputs: Files, outputs: Files, name: string) {
 
 function split(doc: Document, outputs: Files, name: string) {
   const sources = new YAMLMap();
-  const ext = name.endsWith('.yml') ? 'yml' : 'yaml';
+  const ext = posix.extname(name);
   function emit(path: string, node: Node) {
-    const file = `ui/${path}.${ext}`;
+    const file = `ui/${path}${ext}`;
     const part = new Document();
     part.contents = node;
     outputs.set(posix.join(posix.dirname(name), file), render(part));
@@ -83,7 +84,7 @@ async function flatten(doc: Document, inputs: Files, root: string, name: string)
     const text = await readRegular(root, path);
     if (text === undefined) throw new Error(`Missing source: ${path}`);
     inputs.set(path, text);
-    return parseDocument(text).contents!;
+    return parseDocument(text, literalYamlOptions).contents!;
   }
   const sources = doc.get('sources', true) as YAMLMap;
   for (const { key, value } of sources.items) {
@@ -125,10 +126,12 @@ async function readRegular(root: string, name: string): Promise<string | undefin
   }
 }
 
-async function verifyInputs(root: string, inputs: Files) {
-  for (const [file, text] of inputs) {
-    if (await readRegular(root, file) !== text) throw new Error(`Configuration changed during migration: ${file}`);
-  }
+async function verifyInput(root: string, file: string, text: string) {
+  if (await readRegular(root, file) !== text) throw new Error(`Configuration changed during migration: ${file}`);
+}
+
+async function verifyInputs(root: string, inputs: Files, except?: string) {
+  for (const [file, text] of inputs) if (file !== except) await verifyInput(root, file, text);
 }
 
 export async function migrateProject(options: Options) {
@@ -146,7 +149,7 @@ export async function migrateProject(options: Options) {
       if (init) await initProject({ ...staged, language: options.language });
       const text = original ?? await readFile(resolve(scratch, name), 'utf8');
       const before = await readProjectSettings(init ? staged : { root, configPath: name });
-      const doc: Document = parseDocument(text);
+      const doc: Document = parseDocument(text, literalYamlOptions);
       const version = doc.get('schema_version');
       if (version === (options.mode === 'flatten' ? 1 : 2)) return [];
       const inputs: Files = new Map([[name, text]]);
@@ -210,10 +213,12 @@ async function publish(root: string, name: string, paths: string[], outputs: Fil
       try {
         await writeFile(tmp, value, { flag: 'wx', mode });
         if (file === name) {
-          await verifyInputs(root, inputs);
+          await verifyInputs(root, inputs, name);
           await verifyInputs(root, created);
         }
         if (file === name && inputs.has(name)) {
+          // Editors do not take the sync lock. Check the only file we replace last.
+          await verifyInput(root, name, inputs.get(name)!);
           await fs.rename(tmp, path);
           moved = true;
         } else {

@@ -12,13 +12,15 @@ export class ConfigValidationError extends Error {
 }
 
 export type SourceLocations = Map<string, { file?: string; line: number; column: number }>;
+export const literalYamlOptions = {
+  prettyErrors: false, strict: true, uniqueKeys: true,
+  version: '1.2', schema: 'core', merge: false, resolveKnownTags: false,
+} as const;
+
 /** Parse only literal YAML values; diagnostics retain the original key/value locations. */
 export function parseLiteral(source: string, file?: string) {
   const lineCounter = new LineCounter();
-  const document = parseDocument(source, {
-    lineCounter, prettyErrors: false, strict: true, uniqueKeys: true,
-    version: '1.2', schema: 'core', merge: false, resolveKnownTags: false,
-  });
+  const document = parseDocument(source, { ...literalYamlOptions, lineCounter });
   const sourceLocations: SourceLocations = new Map();
   const at = (offset: number) => {
     const { line, col } = lineCounter.linePos(offset);
@@ -39,7 +41,7 @@ export function parseLiteral(source: string, file?: string) {
       issue(path, 'Explicit YAML tags are unsupported; use literal values');
     }
     if (isScalar(node)) return node.value;
-    if (isSeq(node)) return node.items.map((item, index) => read(item, `${path}.${index}`));
+    if (isSeq(node)) return node.items.map((item, index) => read(item, path === '$' ? String(index) : `${path}.${index}`));
     if (isMap(node)) {
       const result: Record<string, unknown> = Object.create(null);
       for (const pair of node.items) {
@@ -69,20 +71,24 @@ export async function loadConfigSources(root: string, path: string) {
   const display = (absolute: string) => relative(root, absolute).split(sep).join('/');
   const document = parseLiteral(await readFile(path, 'utf8'), display(path));
   const { input, sourceLocations } = document;
-  if (!mapping(input) || input.schema_version !== 2) return document;
+  if (!mapping(input) || input.schema_version === 1) return document;
   const fail = (key: string, message: string): never => {
     throw new ConfigValidationError([{ path: key, message, ...(sourceLocations.get(key) ?? sourceLocations.get('$')!) }]);
   };
-  const used = new Set([path.toLowerCase()]);
+  if (input.schema_version !== 2) return fail('schema_version', 'Expected schema_version: 1 (single file) or 2 (with sources)');
+  const pathKey = (file: string) => file.normalize('NFC').toLowerCase();
+  const used = new Set([pathKey(path)]);
+  const identity = (stat: { dev: bigint; ino: bigint }) => `${stat.dev}:${stat.ino}`;
+  const usedFiles = new Set([identity(await lstat(path, { bigint: true }))]);
   const outputs = ['.agents/skills/project-ui', '.ui/generated', ...(typeof input.output === 'string' ? [input.output] : [])]
-    .map(name => resolve(root, name).toLowerCase());
+    .map(name => pathKey(resolve(root, name)));
   async function section(key: string, value: unknown, target: string) {
     if (typeof value !== 'string' || value.trim() !== value || !/\.ya?ml$/i.test(value) || /[\\\u0000-\u001f<>:"|?*]/.test(value)
       || value.split('/').some(p => !p || p === '.' || p === '..' || ['.git', 'node_modules'].includes(p.toLowerCase()))) {
       return fail(key, 'Expected a normalized YAML path relative to the config directory');
     }
     const absolute = resolve(dirname(path), value);
-    const id = absolute.toLowerCase();
+    const id = pathKey(absolute);
     if (!isProjectChild(root, absolute) || outputs.some(output => id === output || isProjectChild(output, id))) {
       return fail(key, 'Source must be in the project and outside generated directories');
     }
@@ -94,9 +100,14 @@ export async function loadConfigSources(root: string, path: string) {
       let current = dirname(path);
       for (const part of value.split('/')) {
         current = resolve(current, part);
-        const stat = await lstat(current);
+        const stat = await lstat(current, { bigint: true });
         if (stat.isSymbolicLink() || (current === absolute ? !stat.isFile() : !stat.isDirectory())) {
           return fail(key, `Expected a regular file without symlinks: ${file}`);
+        }
+        if (current === absolute) {
+          const fileId = identity(stat);
+          if (usedFiles.has(fileId)) return fail(key, 'Duplicate configuration source');
+          usedFiles.add(fileId);
         }
       }
       text = await readFile(absolute, 'utf8');
