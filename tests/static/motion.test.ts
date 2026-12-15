@@ -232,6 +232,95 @@ test('assignment right-hand sides read the earlier timing before updating the ta
   assert.deepEqual(at('page').filter(d => d.rule === 'unresolved').map(d => d.line), [8]);
 });
 
+test('optional properties keep the absent branch when a numeric fallback is reachable', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement, flag:boolean;
+      const options = { ...(flag ? {duration:0} : {}) };
+      el.animate([], options.duration ?? 120);
+      el.animate([], {duration:options.duration ?? 180});
+      const copy = options.duration;
+      el.animate([], copy ?? 200);
+      const mixed = flag ? {duration:100} : {};
+      el.animate([], mixed.duration ?? 130);
+      el.animate([], ({duration:0,...options}).duration ?? 150);
+      const partial = { ...(flag && {delay:0}) };
+      el.animate([], {delay:partial.delay ?? 75});
+      el.animate([], options.duration ?? 0);
+      el.animate([], options);
+      const always = { ...(flag ? {duration:0} : {duration:0}) };
+      el.animate([], always.duration ?? 170);
+      const ease = { ...(flag ? {easing:'ease-out'} : {}) };
+      el.animate([], {easing:ease.easing ?? 'linear'});`,
+  });
+  assert.deepEqual(at('page').map(d => [d.line, d.source]), [
+    [3, 'animation-duration:120ms'], [4, 'animation-duration:180ms'], [6, 'animation-duration:200ms'],
+    [8, 'animation-duration:100ms'], [8, 'animation-duration:130ms'], [11, 'animation-delay:75ms'],
+    [17, 'animation-timing-function:ease-out'], [17, 'animation-timing-function:linear'],
+  ]);
+});
+
+test('combining uncertain timing operands never invents a violation from incompatible branches', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement, flag:boolean;
+      let d=flag ? 100 : 200; d=d-d; el.animate([],d);
+      const opts={duration:flag ? 0 : 200}; const saved=opts.duration;
+      opts.duration=opts.duration-saved; el.animate([],opts);
+      const a=flag ? -20 : 0, b=flag ? 20 : 0;
+      el.animate([],a+b);
+      const v=flag ? 0 : 60; el.animate([],v*2);
+      el.animate([],flag ? d : 180);
+      const override={...(flag ? {duration:0} : {})};
+      el.animate([],{duration:flag ? 120 : 0,...override});
+      const time=flag ? 80 : 0;
+      el.animate([],flag ? 0 : time);`,
+  });
+  assert.deepEqual(at('page').filter(d => d.rule === 'unresolved'), []);
+  assert.deepEqual(at('page').filter(d => d.rule === 'literal-token').map(d => [d.line, d.source]),
+    [[7, 'animation-duration:120ms'], [8, 'animation-duration:180ms']]);
+});
+
+test('timing branches correlate stable parameters and aliases but keep distinct inputs independent', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement, left:boolean, right:boolean;
+      function run(visible: boolean) {
+        const reversed = !visible;
+        el.animate([], (visible ? 20 : 0) + (reversed ? 0 : -20));
+        const options = {...(visible ? {duration:0} : {})};
+        el.animate([], options.duration ?? (visible ? 180 : 0));
+      }
+      el.animate([], (left ? 50 : 0) - (right ? 50 : 0));
+      const base = left ? 10 : 0;
+      el.animate([], (left ? base : 0) * (right ? 2 : 3));`,
+    bounded: `export {}; declare const el: HTMLElement, a:boolean, b:boolean, c:boolean, d:boolean, e:boolean;
+      const n=(a?1:0)+(b?1:0)+(c?1:0)+(d?1:0)+(e?1:0);
+      el.animate([], n-n);
+      function run(changing: boolean) {
+        const t = changing ? 120 : 0;
+        changing = !changing;
+        el.animate([], t - (changing ? 120 : 0));
+      }
+      declare function visible():boolean;
+      const amount = visible() ? 60 : 80; el.animate([],amount-amount);`,
+  });
+  assert.deepEqual(at('page').map(d => [d.line, d.source]), [
+    [8, 'animation-duration:-50ms'], [8, 'animation-duration:50ms'],
+    [10, 'animation-duration:20ms'], [10, 'animation-duration:30ms'],
+  ]);
+  assert.deepEqual(at('bounded').map(d => [d.line,d.rule]), [[3,'unresolved'],[7,'unresolved'],[10,'unresolved']]);
+});
+
+test('super follows the actual inherited animate implementation', async t => {
+  const { at } = await scan(t, {
+    page: `export {};
+      class Panel extends HTMLElement { run() { super.animate([],165); } }
+      class Local extends HTMLElement {
+        override animate(frames:Keyframe[] | PropertyIndexedKeyframes | null, time?:number | KeyframeAnimationOptions) { return new Animation(); }
+      }
+      class Derived extends Local { run() { super.animate([],166); } }`,
+  });
+  assert.deepEqual(at('page').map(d => [d.line, d.source]), [[2, 'animation-duration:165ms']]);
+});
+
 test('uncertain scalar writes do not turn an earlier timing into a confirmed error', async t => {
   const { at } = await scan(t, {
     uncertain: `export {}; declare const el: HTMLElement, flag:boolean, unknownTime:number;

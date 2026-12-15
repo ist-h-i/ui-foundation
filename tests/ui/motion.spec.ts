@@ -864,3 +864,110 @@ test('releasing an editor after a replacement order keeps its value and caret', 
   expect(await field.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd])).toEqual([6, 6]);
   await expect(page.locator('#changes, #moves, #requests')).toHaveText(['0', '0', '0']);
 });
+
+const renderedOrder = (page: Page) => page.locator('#applications > li').evaluateAll(
+  nodes => nodes.map(node => node.getAttribute('data-item-key')).join(','),
+);
+for (const replace of [false, true]) {
+  test('add during a mixed drag ' + (replace ? 'with' : 'without') + ' removal of its source', async ({page}) => {
+    await page.setViewportSize({width: 1600, height: 1100});
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await open(page);
+    await change(page, 'horizontal');
+    await frames(page);
+    const handle = page.locator(row(1)).locator('button').first();
+    const start = (await handle.boundingBox())!;
+    const target = (await page.locator(row(2)).boundingBox())!;
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+    await page.mouse.down();
+    const order = replace ? '2,3,4' : '1,2,3,4';
+    try {
+      await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, {steps: 14});
+      await expect(page.locator('.cdk-drag-preview')).toHaveCount(1);
+      await page.evaluate(removeSource => {
+        if (removeSource) {
+          document.getElementById('rotate')!.click();
+          document.getElementById('remove')!.click();
+        }
+        document.getElementById('add')!.click();
+      }, replace);
+      await expect(page.locator('#order')).toHaveText(order);
+      await frames(page);
+    } finally { await page.mouse.up(); }
+    await expect(page.locator('.cdk-drag-preview')).toHaveCount(0);
+    await frames(page);
+    expect(await renderedOrder(page)).toBe(order);
+    for (const id of ['changes', 'moves', 'requests']) await expect(page.locator('#' + id)).toHaveText('0');
+    await page.locator(row(2)).locator('button').last().press('Enter');
+    const next = replace ? '3,2,4' : '1,3,2,4';
+    await expect(page.locator('#order')).toHaveText(next);
+    expect(await renderedOrder(page)).toBe(next);
+    await movedOnce(page);
+  });
+}
+
+test('deleting a pressed editor releases surviving rows before pointerup', async ({page}) => {
+  await open(page);
+  await page.addStyleTag({content: 'ui-sortable-list { --ui-motion-duration: 30s; --ui-motion-easing: linear; }'});
+  await change(page, 'rotate');
+  await expect(page.locator('#order')).toHaveText('2,3,1');
+  const pressed = page.locator(row(1)).locator('input');
+  const at = (await pressed.boundingBox())!;
+  const paused = () => page.locator('#applications > li').evaluateAll(nodes =>
+    nodes.filter(node => node.getAnimations().some(animation => animation.playState === 'paused')).length);
+  await page.mouse.move(at.x + at.width / 2, at.y + at.height / 2);
+  await page.mouse.down();
+  try {
+    await expect.poll(paused).toBe(3);
+    await change(page, 'remove');
+    await expect(page.locator(row(1))).toHaveCount(0);
+    await frames(page);
+    expect(await paused()).toBe(0);
+  } finally { await page.mouse.up(); }
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await idle(page);
+  expect(await renderedOrder(page)).toBe('2,3');
+  await expect(page.locator('#moves')).toHaveText('0');
+});
+
+for (const interleave of ['keep', 'remove', 'mount']) {
+  test('consecutive button commands before render with ' + interleave, async ({page}) => {
+    await open(page);
+    // Both buttons are initially enabled. No render separates these actions.
+    await page.locator(row(2)).evaluate((item, operation) => {
+      const buttons = item.querySelectorAll('button');
+      buttons[2].click();
+      if (operation !== 'keep') document.getElementById(operation)!.click();
+      buttons[1].click();
+    }, interleave);
+    if (interleave === 'mount') {
+      await expect(page.locator('#applications')).toHaveCount(0);
+      await change(page, 'mount');
+      await expect(page.locator('#applications')).toHaveCount(1);
+    }
+    await frames(page);
+    const expected = interleave === 'remove' ? '1,3' : interleave === 'mount' ? '1,3,2' : '1,2,3';
+    await expect(page.locator('#order')).toHaveText(expected);
+    expect(await renderedOrder(page)).toBe(expected);
+    for (const id of ['changes', 'moves', 'requests']) {
+      await expect(page.locator('#' + id)).toHaveText(interleave === 'keep' ? '2' : '1');
+    }
+  });
+}
+
+test('consecutive button commands recheck the boundary and keep later valid moves', async ({page}) => {
+  await open(page);
+  await page.locator(row(2)).evaluate(item => {
+    const [, up, down] = Array.from(item.querySelectorAll('button'));
+    down.click();
+    down.click(); // Last row after the first move.
+    up.click();
+    up.click();
+    down.click();
+  });
+  await expect(page.locator('#requests')).toHaveText('4');
+  await expect(page.locator('#changes')).toHaveText('4');
+  await expect(page.locator('#moves')).toHaveText('4');
+  await expect(page.locator('#order')).toHaveText('1,2,3');
+  expect(await renderedOrder(page)).toBe('1,2,3');
+});

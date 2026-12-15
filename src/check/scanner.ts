@@ -1715,7 +1715,10 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         return ts.isInterfaceDeclaration(declaration) && path.basename(file) === 'lib.dom.d.ts'
           && libraryRoots.some(directory => within(directory, file));
       })) return true;
-      return candidate.getBaseTypes()?.some(inherits) ?? false;
+      // The type reference returned for super can omit the base list.
+      const owner = symbol && symbol.flags & (ts.SymbolFlags.Class | ts.SymbolFlags.Interface)
+        ? checker.getDeclaredTypeOfSymbol(symbol) : candidate;
+      return owner.getBaseTypes()?.some(inherits) ?? false;
     }
     const declarations = checker.getPropertyOfType(type, 'animate')?.declarations;
     return !!declarations?.length && elementOwner(type) && declarations.every(declaration => {
@@ -1841,6 +1844,18 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     }
     // Bound cycles and repeated branching through const aliases.
     let remaining = 128;
+    const bindings = new Map<ts.Node, boolean>();
+    const seen = new Set<ts.Node>();
+    const repeated = new Set<ts.Node>();
+    function observe(node: ts.Node) {
+      if (seen.has(node)) repeated.add(node);
+      seen.add(node);
+    }
+    function conditionAt(test: ts.Expression) {
+      const result = valueAt(test);
+      if (result.dynamic) observe(test);
+      return result;
+    }
     function variable(node: ts.Identifier) {
       let symbol = evaluator.symbol(node);
       if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
@@ -1853,12 +1868,25 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     function valueAt(expression: ts.Expression | undefined): Evaluated {
       if (--remaining < 0) return unresolvedValue;
       return evaluator.evaluate(expression, new Set(), node => {
+        if (ts.isConditionalExpression(node)) {
+          return conditional(conditionAt(node.condition), () => valueAt(node.whenTrue), () => valueAt(node.whenFalse));
+        }
         if (ts.isIdentifier(node)) {
-          const declaration = variable(node);
+          const declaration = variable(node) ?? evaluator.symbol(node)?.valueDeclaration;
           if (!declaration) return node.text === 'undefined' ? undefined : unresolvedValue;
-          if (declaration.parent.flags & ts.NodeFlags.Const) return valueAt(declaration.initializer);
-          const last = writesAt(declaration, node, true);
-          return last ? valueAt(last.get('value') ?? declaration.initializer) : unresolvedValue;
+          if (bindings.has(declaration)) return evaluatedMember(bindings.get(declaration));
+          let result = unresolvedValue;
+          if (ts.isVariableDeclaration(declaration)) {
+            if (declaration.parent.flags & ts.NodeFlags.Const) result = valueAt(declaration.initializer);
+            else {
+              const last = writesAt(declaration, node, true);
+              if (last) result = valueAt(last.get('value') ?? declaration.initializer);
+            }
+          }
+          if ((result.dynamic || result.values.length > 1) && checker.getTypeAtLocation(node).flags & ts.TypeFlags.BooleanLike) {
+            observe(declaration);
+          }
+          return result;
         }
         // The general evaluator can recover initializer values but has no
         // read-time mutation information for arrays, calls or nested objects.
@@ -1866,7 +1894,9 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         const member = staticMember(node, checker);
         if (!member) return;
         if (member.name === undefined) return unresolvedValue;
-        return read(member.receiver, true, node, [member.name]).get(member.name)?.value ?? unresolvedValue;
+        const field = read(member.receiver, true, node, [member.name]).get(member.name);
+        if (!field) return evaluatedMember(undefined);
+        return field.definite ? field.value : combine([field.value, evaluatedMember(undefined)]);
       });
     }
     function read(node: ts.Expression, fieldsOnly = false, point = node, keys = timingKeys): Writes {
@@ -1890,7 +1920,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       if (ts.isConditionalExpression(node) || choice(node) && node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
         const [test, yes, no] = ts.isConditionalExpression(node)
           ? [node.condition, node.whenTrue, node.whenFalse] : [node.left, node.right, undefined];
-        const condition = valueAt(test);
+        const condition = conditionAt(test);
         const values = expanded(condition.values);
         const branches: Writes[] = [];
         if (condition.dynamic || values.some(Boolean)) branches.push(read(yes, fieldsOnly, point, keys));
@@ -1923,7 +1953,26 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       if (fieldsOnly) return unknownWrites(keys);
       return new Map([['duration', { definite: true, value: valueAt(node) }]]);
     }
-    for (const [key, write] of read(options)) timing(key, write.value);
+    // Re-evaluate only repeated, immutable boolean inputs. Combining the
+    // alternatives independently would mix incompatible sides of the same test.
+    function consistentRead(): Writes {
+      remaining = 128;
+      seen.clear();
+      repeated.clear();
+      const result = read(options);
+      if (remaining < 0) return unknownWrites(timingKeys);
+      if (!repeated.size) return result;
+      const flag = [...repeated].find(node => (ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
+        !evaluator.references(node).some(reference => evaluator.written(evaluator.accessUse(reference))));
+      if (!flag || bindings.size >= 4) return unknownWrites(timingKeys);
+      bindings.set(flag, true);
+      const yes = consistentRead();
+      bindings.set(flag, false);
+      const no = consistentRead();
+      bindings.delete(flag);
+      return alternatives([yes, no]);
+    }
+    for (const [key, write] of consistentRead()) timing(key, write.value);
     if (dynamic) emit(diagnostic(location, 'unresolved', 'warning',
       'Cannot fully resolve Element.animate timing. Known literal branches were inspected.',
       'Check the timing against the active motion tokens and the reduced-motion preference.'));

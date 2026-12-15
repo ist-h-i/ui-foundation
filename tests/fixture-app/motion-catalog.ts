@@ -61,6 +61,7 @@ type Application = typeof applications[number];
           <button uiAction id="external" (click)="expanded.set(!expanded())">外部から開閉</button>
           <button uiAction id="rotate" (click)="rotate()">先頭を末尾へ</button>
           <button uiAction id="remove" (click)="remove()">末尾を除外</button>
+          <button uiAction id="add" [disabled]="added()" (click)="add()">申請を追加</button>
           <button uiAction id="mount" (click)="shown.set(!shown())">{{ shown() ? '作業画面を閉じる' : '作業画面を戻す' }}</button>
           <button uiAction id="reset" (click)="reset()">初期の順番に戻す</button>
         </div>
@@ -89,6 +90,7 @@ type Application = typeof applications[number];
 export class MotionCatalog {
   protected readonly items = signal<readonly Application[]>(applications);
   protected readonly order = computed(() => this.items().map(item => item.id).join(','));
+  protected readonly added = computed(() => this.items().some(item => item.id === 4));
   protected readonly note = signal('');
   protected readonly expanded = signal(false);
   protected readonly shown = signal(true);
@@ -118,6 +120,9 @@ export class MotionCatalog {
     this.items.update(items => [...items.slice(1), ...items.slice(0, 1)].map(item => ({...item})));
   }
   protected remove(): void { this.items.update(items => items.slice(0, -1)); }
+  protected add(): void {
+    if (!this.added()) this.items.update(items => [...items, {id: 4, name: '書籍の購入'}]);
+  }
   protected reset(): void { this.items.set(applications); }
   protected read(event: Event): string { return (event.target as HTMLInputElement).value; }
 }

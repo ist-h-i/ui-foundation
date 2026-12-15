@@ -4,7 +4,7 @@ import {injectUiMessageText as injectUiRuntimeText} from './locale';
 import {computed as uiLocaleComputed} from '@angular/core';
 import {injectUiMessageText,UiStableMessagePipe} from './locale';
 import {NgTemplateOutlet} from '@angular/common';
-import {afterRenderEffect,booleanAttribute,ChangeDetectionStrategy,Component,computed,contentChild,DestroyRef,ElementRef,inject,input,output,signal,untracked,viewChildren,type OnChanges,type SimpleChanges} from '@angular/core';
+import {afterNextRender,afterRenderEffect,booleanAttribute,ChangeDetectionStrategy,Component,computed,contentChild,DestroyRef,ElementRef,inject,Injector,input,output,signal,untracked,viewChildren,type OnChanges,type SimpleChanges} from '@angular/core';
 import {Dir} from '@angular/cdk/bidi';
 import {CdkDrag,CdkDragHandle,CdkDropList,type CdkDragDrop,type CdkDragStart,type CdkDragRelease} from '@angular/cdk/drag-drop';
 import {ActionControl} from './action-control';
@@ -40,23 +40,21 @@ export class SortableList<T extends object> implements OnChanges {
 
  // Removing and re-inserting a pressed node can suppress its click. CDK
  // likewise puts its live source back at a marker when the drag ends.
- // Keep the retained rows in place until then, with current data and permissions.
+ // Keep the retained rows in place with current data and permissions. Insert
+ // new rows after release: CDK's mixed strategy restores the original siblings
+ // and would otherwise leave the DOM out of sync with Angular's keyed views.
  protected readonly displayed = computed(() => {
   const draft = this.keyboardMove();
   if (draft) return draft.draft;
   const items = this.items(), held = this.held();
   if (!held || held.source === items) return items;
   const current = new Map(items.map(item => [this.key(item), item]));
-  if (!current.has(held.key)) return items;
   const rows: T[] = [];
   for (const item of held.source) {
-   const key = this.key(item), retained = current.get(key);
-   if (retained) {
-    rows.push(retained);
-    current.delete(key);
-   }
+   const retained = current.get(this.key(item));
+   if (retained) rows.push(retained);
   }
-  return rows.concat(Array.from(current.values()));
+  return rows;
  });
 
  // Actions must always address the same key in the latest accepted order.
@@ -65,9 +63,37 @@ export class SortableList<T extends object> implements OnChanges {
   return this.items()[index] === item ? index : this.indices().get(this.key(item)) ?? -1;
  }
 
+ // A second button event can arrive before the parent has rendered its
+ // accepted order. Preserve the key and direction, never a speculative index.
+ private readonly injector = inject(Injector);
+ private awaitingOrder = false;
+ private readonly queued: {key: CollectionKey; offset: -1 | 1}[] = [];
+
  protected moveButton(item: T, offset: -1 | 1): void {
-  const index = this.indices().get(this.key(item)) ?? -1;
+  if (this.destroy.destroyed || this.pointerActive || this.keyboardMove() || this.blocked()) return;
+  const key = this.key(item);
+  if (this.awaitingOrder) this.queued.push({key, offset});
+  else this.moveKey(key, offset);
+ }
+
+ private moveKey(key: CollectionKey, offset: -1 | 1): void {
+  const index = this.indices().get(key) ?? -1;
   this.move(index, index + offset, 'button');
+ }
+
+ private awaitOrder(): void {
+  this.awaitingOrder = true;
+  afterNextRender(() => {
+   this.awaitingOrder = false;
+   while (!this.awaitingOrder && this.queued.length) {
+    if (this.destroy.destroyed || this.blocked() || this.pointerActive || this.keyboardMove()) {
+     this.queued.length = 0;
+     return;
+    }
+    const {key, offset} = this.queued.shift()!;
+    this.moveKey(key, offset);
+   }
+  }, {injector: this.injector});
  }
 
  ngOnChanges(changes: SimpleChanges): void {
@@ -101,7 +127,7 @@ export class SortableList<T extends object> implements OnChanges {
  protected allowed(items:readonly T[],fromIndex:number,toIndex:number):boolean{if(fromIndex<0||toIndex<0||fromIndex>=items.length||toIndex>=items.length||fromIndex===toIndex)return false;try{return this.canMove()===null||this.canMove()!({item:items[fromIndex],fromIndex,toIndex,items})===true;}catch{return false;}}
  readonly sortPredicate=(index:number,drag:CdkDrag<T>):boolean=>!this.blocked()&&this.allowed(this.items(),this.items().findIndex(item=>this.key(item)===this.key(drag.data)),index);
  protected move(fromIndex:number,toIndex:number,reason:'button'|'pointer'):boolean{if(this.destroy.destroyed||this.blocked()||!this.allowed(this.items(),fromIndex,toIndex))return false;this.rememberFocus();const source=this.items(),next=moveCollection(source,fromIndex,toIndex);this.publish(source,next,fromIndex,toIndex,reason);return next!==source;}
- private publish(source:readonly T[],next:readonly T[],fromIndex:number,toIndex:number,reason:CollectionMove<T>['reason']):void{if(next===source)return;const label=String(this.itemLabel(source[fromIndex]));this.status.setMessage([()=>this.uiRuntimeText_SortableList("uiFoundation.sortableList.movedToPosition",{label,position:toIndex+1})]);this.itemsChange.emit(next);this.moved.emit({item:source[fromIndex],fromIndex,toIndex,items:next,reason});}
+ private publish(source:readonly T[],next:readonly T[],fromIndex:number,toIndex:number,reason:CollectionMove<T>['reason']):void{if(next===source)return;this.awaitOrder();const label=String(this.itemLabel(source[fromIndex]));this.status.setMessage([()=>this.uiRuntimeText_SortableList("uiFoundation.sortableList.movedToPosition",{label,position:toIndex+1})]);this.itemsChange.emit(next);this.moved.emit({item:source[fromIndex],fromIndex,toIndex,items:next,reason});}
  private startOperation():void{this.stopOperation();this.operationStop=this.overlays.register({kind:'operation',element:this.element,anchor:this.element,dismiss:reason=>{if(this.pointerActive){this.pointerCancelled=true;this.status.setMessage(reason === 'escape' ? [() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.moveCanceledLiftYourFingerToFinish")] : [() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.moveCanceledAfterLeavingTheViewport")]);}if(this.keyboardMove())this.cancelKeyboard();this.stopOperation();}});}
  private stopOperation():void{this.operationStop?.();this.operationStop=null;}
  protected startPointer(event: CdkDragStart<T>): void {
@@ -225,7 +251,14 @@ export class SortableList<T extends object> implements OnChanges {
      this.cancelKeyboard();
      this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.theListChangedSoTheMoveWasCanceledForSortableList")]);
     }
-    if (!this.pointerActive) return;
+    if (!this.pointerActive) {
+     const held = this.held();
+     if (held && (blocked || !this.indices().has(held.key))) {
+      this.presentation?.cancel();
+      this.finishPress?.();
+     }
+     return;
+    }
     if (this.draggedRow && !rows.includes(this.draggedRow)) {
      // Disposing a CDK drag source completes its streams without an ended event.
      // The directive query still contains a reparented, live preview's source.

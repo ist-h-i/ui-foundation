@@ -17972,7 +17972,7 @@
     },
     {
       "path": "templates/angular/sortable-list.ts",
-      "sha256": "5db46660b0bdc6c1b84f77330068c430b81598240284a4f4087c194f1c44d3f8",
+      "sha256": "59cb93ce8364fc95823648f16d8b79163ae4bff0371872beb7f593ca981ef73a",
       "declarations": [
         {
           "kind": "export",

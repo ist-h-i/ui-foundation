@@ -17,7 +17,7 @@
     "src/check/entry.ts": "f37cd4736cb614296f18fa87e537918278a9c265ab7b5f0af6bb70230edc1594",
     "src/check/policy.ts": "9c87e8daa422850b09058aa5440645106d8a1c5fcf631953717587c7d03eedbd",
     "src/check/report.ts": "6ca8415ea40e96beb4c4ae7aec0f4c89898ccf86e285342bed3469791a2c8e17",
-    "src/check/scanner.ts": "112b9b3d01b7141d22eab4660bd330a1699c41b6ef54608362e4b9b3e23f8aff",
+    "src/check/scanner.ts": "4696916f1a7b4109546573e081a15d77fa4150632d26817c72abe75470f02767",
     "src/check/styles.ts": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
     "src/check/tailwind.ts": "7d4147bee78cc6a70abed1f149297139909c684b459603670b3a0f79b8696802",
     "src/check/types.ts": "99dfc828f2a1b8e4428457f4121f406942ffac375e933fee87da9f3f802e2016",
@@ -181,7 +181,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "112b9b3d01b7141d22eab4660bd330a1699c41b6ef54608362e4b9b3e23f8aff",
+          "sha256": "4696916f1a7b4109546573e081a15d77fa4150632d26817c72abe75470f02767",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -295,7 +295,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "112b9b3d01b7141d22eab4660bd330a1699c41b6ef54608362e4b9b3e23f8aff",
+          "sha256": "4696916f1a7b4109546573e081a15d77fa4150632d26817c72abe75470f02767",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -427,7 +427,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "112b9b3d01b7141d22eab4660bd330a1699c41b6ef54608362e4b9b3e23f8aff",
+          "sha256": "4696916f1a7b4109546573e081a15d77fa4150632d26817c72abe75470f02767",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8279,7 +8279,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "112b9b3d01b7141d22eab4660bd330a1699c41b6ef54608362e4b9b3e23f8aff",
+          "sha256": "4696916f1a7b4109546573e081a15d77fa4150632d26817c72abe75470f02767",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8381,7 +8381,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "112b9b3d01b7141d22eab4660bd330a1699c41b6ef54608362e4b9b3e23f8aff",
+          "sha256": "4696916f1a7b4109546573e081a15d77fa4150632d26817c72abe75470f02767",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8483,7 +8483,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "112b9b3d01b7141d22eab4660bd330a1699c41b6ef54608362e4b9b3e23f8aff",
+          "sha256": "4696916f1a7b4109546573e081a15d77fa4150632d26817c72abe75470f02767",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8597,7 +8597,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "112b9b3d01b7141d22eab4660bd330a1699c41b6ef54608362e4b9b3e23f8aff",
+          "sha256": "4696916f1a7b4109546573e081a15d77fa4150632d26817c72abe75470f02767",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8711,7 +8711,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "112b9b3d01b7141d22eab4660bd330a1699c41b6ef54608362e4b9b3e23f8aff",
+          "sha256": "4696916f1a7b4109546573e081a15d77fa4150632d26817c72abe75470f02767",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8819,7 +8819,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "112b9b3d01b7141d22eab4660bd330a1699c41b6ef54608362e4b9b3e23f8aff",
+          "sha256": "4696916f1a7b4109546573e081a15d77fa4150632d26817c72abe75470f02767",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8903,7 +8903,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "112b9b3d01b7141d22eab4660bd330a1699c41b6ef54608362e4b9b3e23f8aff",
+          "sha256": "4696916f1a7b4109546573e081a15d77fa4150632d26817c72abe75470f02767",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8999,7 +8999,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "112b9b3d01b7141d22eab4660bd330a1699c41b6ef54608362e4b9b3e23f8aff",
+          "sha256": "4696916f1a7b4109546573e081a15d77fa4150632d26817c72abe75470f02767",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9095,7 +9095,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "112b9b3d01b7141d22eab4660bd330a1699c41b6ef54608362e4b9b3e23f8aff",
+          "sha256": "4696916f1a7b4109546573e081a15d77fa4150632d26817c72abe75470f02767",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9191,7 +9191,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "112b9b3d01b7141d22eab4660bd330a1699c41b6ef54608362e4b9b3e23f8aff",
+          "sha256": "4696916f1a7b4109546573e081a15d77fa4150632d26817c72abe75470f02767",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -10154,7 +10154,7 @@
         {
           "file": "tests/static/motion.test.ts",
           "anchor": "Web Animations timing values use the motion token rules",
-          "sha256": "292be3941abe510dc673611cb94b76594b1ded7ca8afb4ba317d4dea1ac1e831",
+          "sha256": "0516081048631587b3fa3bfbffcaf84bac463ec07c168562b5f8d62d188bb2b0",
           "scope": "固定値と未解決の指定を区別する。"
         },
         {
@@ -10166,7 +10166,7 @@
         {
           "file": "tests/ui/motion.spec.ts",
           "anchor": "invalid or zero timing and a partially rejected effect batch",
-          "sha256": "939f387743c57731a2f704ee72cde0484c5b2cfca35cf632cafbd520a1ff64b8",
+          "sha256": "7bdfb4ba43e352fd603b7df0aa67d5e35f9511334fd94eb66971efe1ee0b5fcb",
           "scope": "動きを完了できない場合に入力や順序を失わないことを確認する。"
         }
       ],
@@ -10201,7 +10201,7 @@
         {
           "file": "tests/static/motion.test.ts",
           "anchor": "DOM Animation completion needs review",
-          "sha256": "292be3941abe510dc673611cb94b76594b1ded7ca8afb4ba317d4dea1ac1e831",
+          "sha256": "0516081048631587b3fa3bfbffcaf84bac463ec07c168562b5f8d62d188bb2b0",
           "scope": "DOM の完了利用と同名の別 API を区別する。"
         },
         {
@@ -10213,13 +10213,13 @@
         {
           "file": "tests/ui/motion.spec.ts",
           "anchor": "a keyboard preview can return or commit once",
-          "sha256": "939f387743c57731a2f704ee72cde0484c5b2cfca35cf632cafbd520a1ff64b8",
+          "sha256": "7bdfb4ba43e352fd603b7df0aa67d5e35f9511334fd94eb66971efe1ee0b5fcb",
           "scope": "確定の通知回数と処理中の要求を確認する。"
         },
         {
           "file": "tests/ui/motion.spec.ts",
           "anchor": "row removal, explicit disable and destruction",
-          "sha256": "939f387743c57731a2f704ee72cde0484c5b2cfca35cf632cafbd520a1ff64b8",
+          "sha256": "7bdfb4ba43e352fd603b7df0aa67d5e35f9511334fd94eb66971efe1ee0b5fcb",
           "scope": "破棄後のエフェクトと二重確定を検査する。"
         }
       ],
