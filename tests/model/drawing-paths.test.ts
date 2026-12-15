@@ -99,3 +99,24 @@ test('a loop at touching explicit ports remains selectable outside the opaque no
     }
   }
 });
+
+test('touch selects a connector beside a rotated handle without stealing direct handle presses',()=>{
+  const left={...a,width:40,height:112,rotation:180}, right={...b,x:40,y:0,width:148,height:112};
+  const viewport={x:0,y:0,zoom:.25};
+  for(const route of ['line','orthogonal','curve'] as const){
+    const edge=makeDrawingConnection(left.id,right.id,layer,{route,start:'left',end:'left'});
+    const doc={...page,objects:[left,right],connections:[edge]};
+    const scene=new DrawingSceneCache().get(doc);
+    const state={...createDrawingState({version:1,pages:[doc]}),viewport,selection:{ids:[left.id],primary:left.id}};
+    const handles=handlesFor([left],viewport,44*.8);
+    const touch=(p:{x:number,y:number})=>new DrawingGesture(state,scene,
+      {pointerId:1,pointerType:'touch',button:0,timeStamp:0} as PointerEvent,p,
+      handles,undefined,undefined,false,44);
+    const points=scene.byId.get(edge.id)!.route!.points;
+    const tip=points.reduce((a,b)=>a.y>b.y?a:b);
+    assert.equal(touch(toScreen(tip,viewport)).selection?.ids[0],edge.id,route);
+    const handle=touch(handles.find(h=>h.key==='rotate')!);
+    assert.equal(handle.selection,undefined);
+    assert.equal(handle.targets[0].id,left.id);
+  }
+});

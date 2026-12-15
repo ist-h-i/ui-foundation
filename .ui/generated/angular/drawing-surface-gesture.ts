@@ -75,8 +75,14 @@ export class DrawingGesture {
       return;
     }
     if (tool!=='select') { this.mode='draw';return; }
-    this.handle=hitHandle(handles,start,controlSize/(this.touch?2:4));
-    const item=this.handle?undefined:scene.pick(this.world,this.range);
+    const handle=hitHandle(handles,start,controlSize/(this.touch?2:4));
+    // A rotated handle's extended touch target can cover an entire connector
+    // at low zoom. Preserve the visible handle and favour a direct line hit
+    // over the extra touch padding around it.
+    const nearLine=this.touch && handle && distance(handle,start)>controlSize/6
+      ? scene.pick(this.world,3/state.viewport.zoom) : undefined;
+    this.handle=nearLine?.edge ? undefined : handle;
+    const item=this.handle ? undefined : nearLine?.edge ? nearLine : scene.pick(this.world,this.range);
     const toggle=event.shiftKey || event.ctrlKey || event.metaKey;
     const current=state.selection.ids;
     if (!this.handle && (!item || toggle || !current.includes(item.id))) {

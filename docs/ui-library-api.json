@@ -8912,7 +8912,7 @@
     },
     {
       "path": "templates/angular/drawing-surface-gesture.ts",
-      "sha256": "7fcd1e101b9358b817eed35ef9c8b42eb84e886b1529e3484476f36379d76c1c",
+      "sha256": "6e412afd28c7197a0611e9db18b0a1f882e8ab4246ffc7387a0b15538159df7c",
       "declarations": [
         {
           "names": [
