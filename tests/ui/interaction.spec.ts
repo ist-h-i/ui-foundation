@@ -214,6 +214,32 @@ test('cancelling a dialog preview restores placement before a new key or a diffe
   expect((await box(dialog)).x).toBeCloseTo(down.x, 0);
 });
 
+test('a return to the origin never drops the next key in the same frame', async ({page}) => {
+  await page.setViewportSize({width: 1440, height: 1100});
+  await page.goto('/catalog');
+  await page.getByRole('button', {name: '編集Dialogを開く', exact: true}).press('Enter');
+  const dialog = page.getByRole('dialog', {name: '申請の編集'});
+  for (const move of [true, false]) {
+    const name = move ? 'ダイアログを移動' : 'ダイアログのサイズを変更';
+    const handle = dialog.getByRole('button', {name, exact: true});
+    const horizontal = move ? 'x' : 'width', vertical = move ? 'y' : 'height';
+    for (const finish of ['Escape', 'Enter']) {
+      const start = await box(dialog);
+      await preview(handle, 'ArrowRight');
+      await expect.poll(async () => (await box(dialog))[horizontal]).toBeGreaterThan(start[horizontal]);
+      await handle.evaluate((element, finish) => {
+        for (const key of ['ArrowLeft', finish, 'ArrowDown']) {
+          element.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}));
+        }
+      }, finish);
+      await settled(handle);
+      await expect.poll(async () => (await box(dialog))[vertical]).toBeGreaterThan(start[vertical]);
+      expect((await box(dialog))[horizontal]).toBeCloseTo(start[horizontal], 0);
+      await expect(handle).toBeFocused();
+    }
+  }
+});
+
 test('dialog resize stays in preview at the border-box minimum until cancelled or committed', async ({page}) => {
   await page.setViewportSize({width: 1300, height: 900});
   await page.goto('/catalog');
@@ -381,6 +407,35 @@ test('a keyboard round trip after a fractional drag is not an extra splitter com
   await expect(handle).toHaveAttribute('aria-valuenow', fraction!);
   await expect(page.locator('#ratios')).toHaveText('1');
 });
+
+for (const upper of [false, true]) {
+  test('two separate drags reach the exact ' + (upper ? 'upper' : 'lower') + ' bound and hide the empty pane', async ({page}) => {
+    await page.setViewportSize({width: 1300, height: 900});
+    await page.goto('/catalog/layout');
+    await page.getByRole('button', {name: '0から100の境界を使用'}).click();
+    const splitter = page.locator('ui-splitter');
+    const handle = splitter.getByRole('separator');
+    await expect(handle).toHaveAttribute('aria-valuemax', '100');
+    await expect(handle).toHaveAttribute('aria-valuenow', '40');
+    const extent = await handle.evaluate(element => element.parentElement!.clientWidth - element.getBoundingClientRect().width);
+    const first = upper ? 292 : -36;
+    const distance = upper ? Math.ceil(.6 * extent) : -Math.ceil(.4 * extent);
+    for (const dx of [first, distance - first]) {
+      await moveBy(handle, dx, 0);
+      await page.mouse.up();
+      await settled(handle);
+    }
+    await expect(handle).toHaveAttribute('aria-valuenow', upper ? '100' : '0');
+    const pane = splitter.locator('.ui-splitter-pane').nth(upper ? 1 : 0);
+    await expect(pane).toHaveJSProperty('hidden', true);
+    await handle.press(upper ? 'Tab' : 'Shift+Tab');
+    expect(await pane.evaluate(element => element.contains(element.ownerDocument.activeElement))).toBe(false);
+    await handle.press(upper ? 'ArrowLeft' : 'ArrowRight');
+    await expect(pane).toHaveJSProperty('hidden', false);
+    await handle.press(upper ? 'End' : 'Home');
+    await expect(pane).toHaveJSProperty('hidden', true);
+  });
+}
 
 test('parent reset supersedes a stale preview even after all pointer events arrive', async ({page}) => {
   await open(page);

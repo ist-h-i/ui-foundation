@@ -41,7 +41,7 @@ export class Splitter {
 
   private readonly lifetime = inject(DestroyRef);
   private readonly internal = linkedSignal(() => this.ratio() ?? this.initialRatio());
-  protected readonly value = computed(() => splitterBounds(this.minRatio(), this.maxRatio(), this.internal()));
+  protected readonly value = computed(() => this.bounded(this.internal()));
   protected readonly rounded = computed(() => Math.round(this.value() * 10) / 10);
   protected readonly folded = linkedSignal(() => this.collapsible() && this.collapsed());
   protected readonly primaryHidden = computed(() => this.folded() || this.value() === 0);
@@ -116,7 +116,19 @@ export class Splitter {
       panes.ownerDocument.defaultView?.getComputedStyle(panes).direction === 'rtl';
   }
 
-  private bounded(value: number): number { return splitterBounds(this.minRatio(), this.maxRatio(), value); }
+  private roundoff(): number {
+    // Keep the allowance below a real key step, even with tiny custom intervals.
+    return Math.min(this.step() / 2, (this.maxRatio() - this.minRatio()) / 4, 100 * Number.EPSILON * 8);
+  }
+
+  private bounded(value: number): number {
+    const min = this.minRatio(), max = this.maxRatio();
+    const bounded = splitterBounds(min, max, value);
+    // A pixel-exact drag can leave a positive residual. Hidden panes must also
+    // leave the tab order, which requires exact 0 and 100 values.
+    const tolerance = this.roundoff();
+    return bounded - min <= tolerance ? min : max - bounded <= tolerance ? max : bounded;
+  }
 
   private setRatio(value: number): void {
     const next = this.bounded(value);
@@ -175,10 +187,9 @@ export class Splitter {
     event.preventDefault();
     this.interaction.adjust('keyboard', (value, context) => {
       const adjusted = next(value, context);
-      // A fractional drag followed by +step and -step can differ by a few ulps.
-      // Restore the exact starting ratio without masking an intentional small step.
-      const tolerance = Math.min(this.step() / 2, 100 * Number.EPSILON * 8);
-      return Math.abs(adjusted - context.initial) <= tolerance ? context.initial : adjusted;
+      // Only normalize a round trip in an active preview. Exact endpoints win.
+      if (value === context.initial || adjusted === context.min || adjusted === context.max) return adjusted;
+      return Math.abs(adjusted - context.initial) <= this.roundoff() ? context.initial : adjusted;
     });
   }
 

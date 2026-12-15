@@ -282,10 +282,10 @@ export class Dialog {
     private readonly geometryReset = signal(0);
     protected readonly geometryRevision = computed(() =>
         [this.geometryReset(), this.size(), this.position(), this.modal(), this.open()]);
-    // A blur can hand control straight to another handle before Angular renders.
-    // Restore CSS placement synchronously so the next snapshot sees the settled bounds.
+    // A new input can measure the dialog before the next render. Apply even a
+    // return to the origin now, since an unchanged finish emits no commit.
     protected reflectPreview(): void {
-        if (!this.previewRectangle()) this.layout(this.rectangle(), this.size(), this.position(), this.maximized());
+        this.layout(this.previewRectangle() ?? this.rectangle(), this.size(), this.position(), this.maximized());
     }
 
     private previewRectangle(): PanelRect | null {

@@ -2,7 +2,7 @@
   "dependencies": {
     "templates/angular/dialog.ts": {
       "prior_sha256": "dad354d4caf59a5d4ff8399800d11f5cd313e19dc0dce16e7b71c162aa4b2a0d",
-      "current_sha256": "baa158065e168f331cdbf9b1b291016dd1c3fb3119ca82e3ba9a75255a804106",
+      "current_sha256": "6bf079e4a53b0d244ca62ac86cf2bb908c88e9b9e392174fd30cd22cf3200de7",
       "judgment": "N004 still writes only the measured and bounded viewport rectangle at the same Object.assign site. Both header handles and the footer supply previewRect while active. Only rectCommitted replaces the saved rectangle. Cancellation synchronously restores prior geometry before another handle can measure. Removing a handle discards the preview and restores the prior rectangle or token placement."
     },
     "templates/angular/panel-handle.ts": {

@@ -10260,7 +10260,7 @@
         {
           "file": "tests/ui/interaction.spec.ts",
           "anchor": "previews the same geometry with keys and pointer",
-          "sha256": "cdc87f6e83fa299b3d3ab386d2a38e901dc76ca815d6e8b519a373950246088e",
+          "sha256": "d7b7582663f20fe810677b430844bcbc78f9a1f18212a0fbe29051f059bb7628",
           "scope": "実ブラウザーで位置と寸法の復元と確定を比較する。"
         }
       ],

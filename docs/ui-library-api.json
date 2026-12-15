@@ -6991,7 +6991,7 @@
     },
     {
       "path": "templates/angular/dialog.ts",
-      "sha256": "baa158065e168f331cdbf9b1b291016dd1c3fb3119ca82e3ba9a75255a804106",
+      "sha256": "6bf079e4a53b0d244ca62ac86cf2bb908c88e9b9e392174fd30cd22cf3200de7",
       "declarations": [
         {
           "names": [
@@ -18885,7 +18885,7 @@
     },
     {
       "path": "templates/angular/splitter.ts",
-      "sha256": "ad8cfcc7d27f1a0b669bcd41d538f6308640428c2d9ac9b950c8e566a861f6d4",
+      "sha256": "5478efe27f6828677d24be3274859e8801cca73af601b0ad3625c08f45558a8f",
       "declarations": [
         {
           "name": "Splitter",
