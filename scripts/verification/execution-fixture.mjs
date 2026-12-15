@@ -66,14 +66,17 @@ export async function serveExecution(request, response) {
   const current = session[key];
   const send = (sequence, completed, phase) => {
     const permitted = key === 'travel' && phase === 'review' ? session.permitted : undefined;
-    if (!response.destroyed) response.write(JSON.stringify({key, requestId, sequence, completed, phase, permitted}) + '\n');
+    const rejected = phase === 'review' ? current?.rejected : undefined;
+    if (!response.destroyed) response.write(JSON.stringify({
+      key, requestId, operationId: operation, sequence, completed, phase, permitted, rejected,
+    }) + '\n');
   };
   if (inspecting) {
     session.inspections++;
     if (current?.operation !== operation || current.phase === 'running') return response.writeHead(204).end();
     await waitForDelivery(session, action, response);
     // The stream also carries an old result from the preceding request.
-    response.write(JSON.stringify({key, requestId: requestId - 1, sequence: 99, completed: 999, phase: 'succeeded'}) + '\n');
+    response.write(JSON.stringify({key, requestId: requestId - 1, operationId: operation, sequence: 99, completed: 999, phase: 'succeeded'}) + '\n');
     send(1, current.completed, current.phase);
     return response.end();
   }
@@ -96,8 +99,11 @@ export async function serveExecution(request, response) {
   }
   if (key === 'travel' && current?.phase === 'review' && (action === 'approve' || action === 'return')) {
     if (!session.permitted) {
-      session[key] = {...current, operation};
-      return json(403, {key, requestId, sequence: 1, completed: current.completed, phase: 'review', permitted: false});
+      session[key] = {...current, operation, rejected: true};
+      return json(403, {
+        key, requestId, operationId: operation, sequence: 1, completed: current.completed,
+        phase: 'review', permitted: false, rejected: true,
+      });
     }
     session.decisions++;
     session[key] = {operation, completed: 2, phase: action === 'approve' ? 'succeeded' : 'returned'};

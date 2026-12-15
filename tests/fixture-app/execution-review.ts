@@ -5,25 +5,32 @@ import {
 } from '../../.ui/generated/angular/execution';
 
 type Key = 'travel' | 'receipts';
-type Snapshot = ExecutionUpdate & {readonly permitted?: boolean};
+type Snapshot = ExecutionUpdate & {readonly operationId: number; readonly permitted?: boolean; readonly rejected: boolean};
 const decisions: readonly ExecutionAction[] = ['approve', 'return', 'inspect'];
 const recovery: readonly ExecutionAction[] = ['retry', 'inspect'];
 
 // This application checks two fare legs and three receipts. An incomplete
 // or contradictory result must remain recoverable by a read-only lookup.
-function consistent(request: ExecutionState, event: Snapshot): boolean {
+function consistent(request: ExecutionState, event: Snapshot, status: number): boolean {
   const {phase, completed} = event;
   const travel = request.key === 'travel';
   const total = travel ? 2 : 3;
-  if (completed < 0 || completed > total) return false;
+  if (event.operationId !== request.operationId || completed < 0 || completed > total) return false;
+  if (event.rejected && phase !== 'review') return false;
   switch (phase) {
     // Only the final confirmation can add the hotel receipt.
     case 'running': case 'unknown': return completed <= 2;
-    case 'review': return travel && completed === total;
+    case 'review':
+      if (!travel || completed !== total) return false;
+      if (request.operation === 'run') return !event.rejected;
+      // A decision cannot reopen from a progress line or HTTP success.
+      // Only this endpoint's explicit denial or its stored rejection can do so.
+      return event.rejected && (status === 403 || request.phase === 'checking');
     case 'returned': return travel && request.operation === 'return' && completed === total;
-    case 'succeeded': return (!travel || request.operation === 'approve') && completed === total;
-    case 'partial': return !travel && completed === 2;
-    case 'failed': return !travel && completed === 0;
+    case 'succeeded': return request.operation === (travel ? 'approve' : 'retry') && completed === total;
+    // This service reports missing receipts on the initial check only.
+    case 'partial': return !travel && request.operation === 'run' && completed === 2;
+    case 'failed': return !travel && request.operation === 'run' && completed === 0;
   }
 }
 
@@ -31,13 +38,14 @@ function snapshot(line: string): Snapshot {
   const data: unknown = JSON.parse(line);
   if (!data || typeof data !== 'object' || !('key' in data) || typeof data.key !== 'string' ||
       !('requestId' in data) || typeof data.requestId !== 'number' || !Number.isSafeInteger(data.requestId) ||
+      !('operationId' in data) || typeof data.operationId !== 'number' || !Number.isSafeInteger(data.operationId) ||
       !('sequence' in data) || typeof data.sequence !== 'number' || !Number.isSafeInteger(data.sequence) ||
       !('completed' in data) || typeof data.completed !== 'number' || !Number.isSafeInteger(data.completed) ||
       !('phase' in data)) throw new Error('Invalid execution response');
-  const {key, requestId, sequence, completed, phase} = data;
+  const {key, requestId, operationId, sequence, completed, phase} = data;
   switch (phase) {
     case 'running': case 'review': case 'partial': case 'unknown': case 'failed': case 'succeeded': case 'returned':
-      return {key, requestId, sequence, completed, phase,
+      return {key, requestId, operationId, sequence, completed, phase, rejected: 'rejected' in data && data.rejected === true,
         permitted: 'permitted' in data && typeof data.permitted === 'boolean' ? data.permitted : undefined};
     default: throw new Error('Invalid phase');
   }
@@ -60,7 +68,7 @@ async function readSnapshots(response: Response, request: ExecutionState, signal
         if (event.key !== request.key || event.requestId !== request.requestId || event.sequence <= sequence) continue;
         // A contradiction in a new snapshot ends observation. A subsequent older
         // failure must never restore retry for an operation that may have succeeded.
-        if (!consistent(request, event) || event.completed < completed) throw new Error('Inconsistent execution response');
+        if (!consistent(request, event, response.status) || event.completed < completed) throw new Error('Inconsistent execution response');
         sequence = event.sequence;
         completed = event.completed;
         apply(event);
@@ -151,7 +159,7 @@ export class ExecutionReview {
         // version so the model can reject stale or duplicate responses.
         const result = snapshot(await response.text());
         if (!controller.signal.aborted && result.key === key && result.requestId === requestId &&
-            result.phase === 'review' && result.permitted === false && consistent(state, result)) {
+            result.phase === 'review' && result.permitted === false && consistent(state, result, response.status)) {
           this.apply(key, result);
         }
         return;
