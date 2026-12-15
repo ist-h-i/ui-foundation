@@ -318,7 +318,7 @@ import { Select, MultiSelect, Listbox } from '../.ui/generated/angular/selection
 
 ダイアログだけを使う場合は、上の例の先頭行だけで部品と結果の型を読み込めます。`angular/dialog` からは、表にある6つのうち必要なものを名前付きで読み込みます。別名や型だけの指定にも対応しています。テンプレート文字列、スタイル、初期フォーカス用の内部定数は対象外です。確認画面や動的ダイアログには `angular/dialog-variants` を使います。どちらも ECharts や PDF.js は不要です。
 
-0.6.0 からの更新時は、0.7.0 で `sync` を実行します。既に `Dialog` を `angular/dialog` から名前付きで読み込んでいる場合、パスの変更は不要です。該当する `generated-internal-import` の例外だけを削除し、`check` とアプリのビルドを実行してください。未使用の専門部品で解決エラーが出たら、ほかのファイルや再エクスポートに残った全件入口と、型検査の対象範囲を確認します。`ChartSeries` などのモデルは `angular/feature-models` から取得できます。
+0.6.0 から更新する際、既に `Dialog` を `angular/dialog` から名前付きで読み込んでいる場合、パスの変更は不要です。新たに公開された参照に対する `generated-internal-import` の例外だけを削除し、0.7.0 で `sync --dry-run`、`sync`、`check`、アプリのビルドを順に実行してください。未使用の専門部品で解決エラーが出たら、ほかのファイルや再エクスポートに残った全件入口と、型検査の対象範囲を確認します。`ChartSeries` などのモデルは `angular/feature-models` から取得できます。
 
 `action-control`、`layout`、`disclosure` が実行時に参照する Angular パッケージは `@angular/core` です。共通の生成トークンと部品用 CSS を読み込んでください。
 

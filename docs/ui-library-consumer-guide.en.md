@@ -206,7 +206,7 @@ import { Select, MultiSelect, Listbox } from '../.ui/generated/angular/selection
 
 For a dialog alone, use just the first import above. Select the named exports you need from the six listed for `angular/dialog`, including aliases and type-only imports. Rendering strings, styles and the initial focus token are internal. Use `angular/dialog-variants` for confirmations and dynamic dialogs. Neither entry needs ECharts or PDF.js.
 
-When upgrading from 0.6.0, run `sync` with 0.7.0. Keep existing named imports of `Dialog` from `angular/dialog`. Remove only the corresponding `generated-internal-import` exceptions and run `check` and the app build. If an unused engine still fails to resolve, check other imports and re-exports of the full catalog and the TypeScript project roots. Use `angular/feature-models` for models such as `ChartSeries` without a chart renderer.
+When upgrading from 0.6.0, keep existing named imports of `Dialog` from `angular/dialog`. Remove only the `generated-internal-import` exceptions for newly public imports. With 0.7.0, run `sync --dry-run`, `sync`, `check` and the app build in that order. If an unused engine still fails to resolve, check other imports and re-exports of the full catalog and the TypeScript project roots. Use `angular/feature-models` for models such as `ChartSeries` without a chart renderer.
 
 `action-control`, `layout`, and `disclosure` use `@angular/core` at runtime. Load the shared generated tokens and component styles.
 
