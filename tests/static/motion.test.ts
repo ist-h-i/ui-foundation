@@ -628,3 +628,23 @@ test('unrelated flags cannot consume the split budget before a spread that overf
     [4,'literal-token','animation-duration:218ms'], [6,'literal-token','animation-delay:219ms'],
   ]);
 });
+
+test('split expensive alternatives before small optional timing overrides', async t => {
+  const options = (key: string, value: number) => {
+    const overrides = ['a','b','c','d'].map(name => `...(${name} && {${key}:0})`).join(', ');
+    return `{${key}:${value}, ${overrides}, ...(flag ? y : z)}`;
+  };
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement, flag:boolean, a:boolean, b:boolean, c:boolean, d:boolean;
+      const p0={id:'x'}, p1={...p0,...p0}, p2={...p1,...p1}, p3={...p2,...p2};
+      const x={...p3,...p2,...p1,...p0}, y={...x,...p0}, z={...x,...p0,iterations:1};
+      el.animate([], ${options('duration', 218)});
+      el.animate([], ${options('duration', 0)});
+      el.animate([], ${options('delay', 219)});
+      el.animate([], ${options('endDelay', 220)});`,
+  });
+  assert.deepEqual(at('page').map(d => [d.line,d.rule,d.source]), [
+    [4,'literal-token','animation-duration:218ms'], [6,'literal-token','animation-delay:219ms'],
+    [7,'literal-token','animation-delay:220ms'],
+  ]);
+});

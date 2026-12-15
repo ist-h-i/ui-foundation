@@ -1832,9 +1832,9 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     let remaining = 128;
     const bindings = new Map<ts.Node, boolean>();
     const observed: ts.Node[] = [];
-    // Even a branch with no writes can cost enough reads to fill the budget.
-    // Keep its boolean inputs available for splitting an oversized search.
-    const searchInputs = new Set<ts.Node>();
+    // A spread can cost many reads even if neither branch supplies this field.
+    // Estimate how many reads a split would save on the more expensive path.
+    const savings = new Map<ts.Node, number>();
     function conditionAt(test: ts.Expression) {
       const result = valueAt(test);
       if (result.dynamic) observed.push(test);
@@ -1869,7 +1869,6 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           }
           if ((result.dynamic || result.values.length > 1) && checker.getTypeAtLocation(node).flags & ts.TypeFlags.BooleanLike) {
             observed.push(declaration);
-            searchInputs.add(declaration);
           }
           return result;
         }
@@ -1904,10 +1903,17 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           ? [node.condition, node.whenTrue, node.whenFalse] : [node.left, node.right, undefined];
         const checkpoint = observed.length;
         const condition = conditionAt(test);
+        const inputs = new Set(observed.slice(checkpoint));
         const values = expanded(condition.values);
         const branches: (Write | undefined)[] = [];
+        const start = remaining;
         if (condition.dynamic || values.some(Boolean)) branches.push(read(yes, key, fieldsOnly, point));
+        const middle = remaining;
         if (condition.dynamic || values.some(value => !value)) branches.push(no ? read(no, key, fieldsOnly, point) : undefined);
+        // Binding the condition skips at least the smaller of the two arms.
+        // Keep this estimate separate from the field's logical constraints.
+        const saved = Math.min(start - middle, middle - remaining);
+        for (const input of inputs) savings.set(input, (savings.get(input) ?? 0) + saved);
         const result = alternatives(branches);
         // A spread that never supplies this key imposes no constraints on
         // its value. Keep observations from the surrounding expression.
@@ -1950,7 +1956,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     function consistentRead(key: string): Write | undefined {
       remaining = 128;
       observed.length = 0;
-      searchInputs.clear();
+      savings.clear();
       const result = read(options, key);
       const seen = new Set<ts.Node>(), repeated = new Set<ts.Node>();
       for (const node of observed) {
@@ -1958,10 +1964,12 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         seen.add(node);
       }
       if (remaining >= 0 && (!result || !repeated.size)) return result;
-      // Split the branches still contributing to this field first. Only fall
-      // back to discarded conditions if none of those inputs can be fixed.
-      const candidates = remaining < 0 ? new Set([...seen, ...searchInputs]) : repeated;
-      const flag = [...candidates].find(node => (ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
+      // Only order by estimated savings on overflow. At equal cost, prefer
+      // inputs that can still affect the value of this field.
+      const candidates = remaining < 0
+        ? [...new Set([...seen, ...savings.keys()])].sort((a, b) => (savings.get(b) ?? 0) - (savings.get(a) ?? 0))
+        : [...repeated];
+      const flag = candidates.find(node => (ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
         !evaluator.references(node).some(reference => evaluator.written(evaluator.accessUse(reference))));
       if (!flag || bindings.size >= 4) return uncertain;
       bindings.set(flag, true);
