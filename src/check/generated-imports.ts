@@ -8,6 +8,7 @@ interface ImportCheckContext {
   config: Pick<FoundationConfig, 'icons'>;
   compilerHost: ts.CompilerHost;
   compilerOptions: ts.CompilerOptions;
+  checker: ts.TypeChecker;
   resolutionCache: ts.ModuleResolutionCache;
   fileKey(file: string): string;
   within(root: string, file: string): boolean;
@@ -19,7 +20,7 @@ interface ImportCheckContext {
 // Keep the scanner's IO restrictions, resolution mode and diagnostic identity.
 // Entry and export caches belong to this compilation, never to the process.
 export function createGeneratedImportCheck(context: ImportCheckContext) {
-  const { angularOutput, config, compilerHost, compilerOptions, resolutionCache,
+  const { angularOutput, config, compilerHost, compilerOptions, resolutionCache, checker,
     fileKey, within, projectPath, resolveModule, warn } = context;
   const entryFiles = publicAngularEntries(config).map(name => path.join(angularOutput, name));
   const entryKeys = new Set(entryFiles.map(fileKey));
@@ -92,6 +93,25 @@ export function createGeneratedImportCheck(context: ImportCheckContext) {
     }
     return publicExports;
   }
+
+  // The imported module can itself be a barrel. Its exports are already in
+  // the application's program, so follow aliases without loading extra engines.
+  function forwardedNames(module: ts.StringLiteralLike, names: readonly string[], resolvedKey: string) {
+    const symbol = checker.getSymbolAtLocation(module);
+    const forwarded = [];
+    if (symbol && symbol.flags & ts.SymbolFlags.Module) {
+      for (const member of checker.getExportsOfModule(symbol)) {
+        if (!names.includes(member.name)) continue;
+        const target = member.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(member) : member;
+        const file = target.declarations?.[0]?.getSourceFile().fileName;
+        if (file && within(angularOutput, file) && fileKey(file) !== resolvedKey) {
+          forwarded.push({ imported: member.name, original: target.name, key: fileKey(file) });
+        }
+      }
+    }
+    return forwarded;
+  }
+
   return function inspectGeneratedReferences(source: ts.SourceFile) {
     function inspectReference(module: ts.StringLiteralLike, names: readonly string[] = []) {
       const resolved = resolveImport(module, source);
@@ -108,14 +128,20 @@ export function createGeneratedImportCheck(context: ImportCheckContext) {
       let suggestion = 'Use a public API where available, or request a public export for this dependency.';
       if (names.length) {
         const choices = new Map<string, ExportNames>();
+        const forwarded = forwardedNames(module, names, resolvedKey);
         let catalog: string | undefined;
         for (const [entry, files] of exportsByEntry()) {
-          const available = files.get(resolvedKey);
-          if (!available || !names.some(name => available.has(name))) continue;
+          const entryKey = fileKey(entry);
+          const allowed = namedEntries.get(entryKey);
+          const available = new Map(files.get(resolvedKey));
+          for (const { imported, original, key } of forwarded) {
+            const exposed = key === entryKey ? original : files.get(key)?.get(original);
+            if (exposed && (!allowed || allowed.has(exposed)) && !available.has(imported)) available.set(imported, exposed);
+          }
+          if (!names.some(name => available.has(name))) continue;
           const candidate = path.relative(path.dirname(source.fileName), entry).split(path.sep).join('/').replace(/\.ts$/, '');
           const relativeEntry = candidate.startsWith('../') ? candidate : './' + candidate;
           const specifiers = module.text.endsWith('.js') ? [relativeEntry + '.js', relativeEntry] : [relativeEntry, relativeEntry + '.js'];
-          const entryKey = fileKey(entry);
           const specifier = specifiers.find(value => {
             const target = resolveSpecifier(value, source, module);
             return target !== undefined && fileKey(target) === entryKey;

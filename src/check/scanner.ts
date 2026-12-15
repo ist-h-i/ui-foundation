@@ -1302,7 +1302,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       ts.getModeForUsageLocation(source, original, compilerOptions)).resolvedModule;
   }
   const inspectGeneratedReferences = createGeneratedImportCheck({
-    angularOutput, config: options.config, compilerHost, compilerOptions, resolutionCache,
+    angularOutput, config: options.config, compilerHost, compilerOptions, resolutionCache, checker,
     fileKey, within, resolveModule, projectPath: file => relative(root, file),
     warn(source, module, message, suggestion) {
       emit(diagnostic(loc(source.fileName, source.text, module.getStart(source)), 'generated-internal-import', 'warning',

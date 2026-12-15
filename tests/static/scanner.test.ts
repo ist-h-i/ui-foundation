@@ -1082,6 +1082,37 @@ test('generated internal imports follow the selected menu exports without exposi
   assert.doesNotMatch(findings[1].suggestion, /navigation-menus/);
 });
 
+test('generated internal imports map forwarded symbols and mixed bindings to their public entries', async t => {
+  const { scan } = await fixture(t, {
+    'app/use.ts': [
+      "import { TextInput as Input } from '../.ui/generated/angular/text-input';",
+      "import { Textarea, NumberInput } from '../.ui/generated/angular/text-input';",
+      "import { NotificationService, type NotificationRequest } from '../.ui/generated/angular/notifications';",
+      "export { DiffViewer, JsonViewer } from '../.ui/generated/angular/diff-json';",
+      "export { DIALOG_STYLES } from '../.ui/generated/angular/internal-dialog';",
+    ].join('\n'),
+    '.ui/generated/angular/text-input.ts': "export { TextInput, Textarea } from './text-controls'; export class NumberInput {}",
+    '.ui/generated/angular/text-controls.ts': 'export class TextInput {} export class Textarea {}',
+    '.ui/generated/angular/forms.ts': "export { TextInput, Textarea } from './text-controls';",
+    '.ui/generated/angular/form-controls.ts': "export { NumberInput } from './text-input';",
+    '.ui/generated/angular/notification-model.ts': 'export interface NotificationRequest {}',
+    '.ui/generated/angular/notifications.ts': "export * from './notification-model'; export class NotificationService {}",
+    '.ui/generated/angular/notices.ts': "export { NotificationService } from './notifications'; export type { NotificationRequest } from './notification-model';",
+    '.ui/generated/angular/diff-json.ts': "export { DiffViewer } from './diff-viewer'; export { JsonViewer } from './json-viewer';",
+    '.ui/generated/angular/diff-viewer.ts': 'export class DiffViewer {}',
+    '.ui/generated/angular/json-viewer.ts': 'export class JsonViewer {}',
+    '.ui/generated/angular/dialog.ts': 'export const DIALOG_STYLES = "";',
+    '.ui/generated/angular/internal-dialog.ts': "export { DIALOG_STYLES } from './dialog';",
+  });
+  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.equal(findings.length, 5);
+  assert.match(findings[0].suggestion, /angular\/forms'/);
+  assert.match(findings[1].suggestion, /Textarea from '.*\/forms'.*NumberInput from '.*\/form-controls'/);
+  assert.match(findings[2].suggestion, /angular\/notices'/);
+  assert.match(findings[3].suggestion, /DiffViewer from '.*\/diff-viewer'.*JsonViewer from '.*\/json-viewer'/);
+  assert.doesNotMatch(findings[4].suggestion, /angular\/dialog/);
+});
+
 test('step navigation is a public lightweight entry but its model is internal', async t => {
   const { scan } = await fixture(t, {
     'app/use.ts': [
