@@ -425,3 +425,45 @@ for (const dense of [false, true]) {
     }
   });
 }
+
+test('both status labels keep measurable contrast during loading, approval and recovery', async ({page}) => {
+  // Hold requests at the transport boundary so even short-lived states are
+  // observable. The server still receives the real requests and generates the results.
+  const gates = new Map(['run', 'approve', 'retry', 'inspect'].map(action => [action, Promise.withResolvers<void>()]));
+  await page.route('**/fixture/execution/**', async route => {
+    const action = new URL(route.request().url()).searchParams.get('action');
+    if (action) await gates.get(action)?.promise;
+    await route.continue();
+  });
+  const travel = page.locator('#travel'), receipts = page.locator('#receipts');
+  const check = async (fare: string, documents: string) => {
+    await expect(travel).toHaveAttribute('data-phase', fare);
+    await expect(receipts).toHaveAttribute('data-phase', documents);
+    const result = await new AxeBuilder({page}).include('ui-execution-status').withRules(['color-contrast']).analyze();
+    const phase = fare + ' / ' + documents;
+    expect(result.violations, phase).toEqual([]);
+    expect(result.incomplete, phase).toEqual([]);
+    const passed = result.passes.flatMap(rule => rule.nodes).filter(node => node.html.includes('role="status"'));
+    expect(passed, phase).toHaveLength(2);
+  };
+  try {
+    await page.goto('/catalog/execution', {waitUntil: 'domcontentloaded'});
+    await check('running', 'running');
+    gates.get('run')!.resolve();
+    await check('review', 'partial');
+    await travel.getByRole('button', {name: /承認する/}).click();
+    await check('approving', 'partial');
+    gates.get('approve')!.resolve();
+    await check('succeeded', 'partial');
+    await receipts.getByRole('button', {name: /再試行/}).click();
+    await check('succeeded', 'retrying');
+    gates.get('retry')!.resolve();
+    await check('succeeded', 'unknown');
+    await receipts.getByRole('button', {name: /結果を照会/}).click();
+    await check('succeeded', 'checking');
+    gates.get('inspect')!.resolve();
+    await check('succeeded', 'succeeded');
+  } finally {
+    for (const gate of gates.values()) gate.resolve();
+  }
+});
