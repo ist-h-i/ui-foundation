@@ -9,7 +9,11 @@ Use these English instructions and English references for AI-assisted UI design,
 
 ## Read the app context
 
-After sync, read the generated Skill's adjacent `project-context.md` and the app's source YAML. Identify the user goal, usage constraints, active profile, and generated output path. Use the profile's `guidance` as design context. Make concrete token changes in the app's YAML.
+Start with the installed CLI's `ui-foundation inspect overview` and `ui-foundation inspect profile <id>`. Pass the app's `--config` path if needed. Identify the user goal, constraints, active profile, guidance and output path. With no CLI, read the adjacent `project-context.md` after sync. Confirm the active profile in the app.
+
+- Use `inspect component Dialog` (or another public name) for the feature entry, selector and declared bindings. Check the installed version and sync before relying on the generated path.
+- For token work, use `inspect token color.action` and `inspect primitive blue` to trace roles, references and affected profiles. Read the indicated YAML sections before editing. Keep literal values in primitives and role overrides in profile semantics.
+- Review `diff --format json` before sync. Check changes to source files separately, including exception reasons and approvals. Never accept new exceptions automatically.
 
 - Follow the integration steps for dependencies, assets, translations, and updates. [English consumer guide](../../docs/ui-library-consumer-guide.en.md)
 - Check token roles and generated-file ownership before changing configuration. [Design contract](../../docs/design.en.md)
@@ -18,6 +22,14 @@ After sync, read the generated Skill's adjacent `project-context.md` and the app
 - Check CLI flags and recovery procedures when changing the output location. [CLI reference](../../docs/commands.en.md)
 
 After sync, the generated Skill and its references are available under `.agents/skills/project-ui/` in the app.
+
+## Migrate configuration only when requested
+
+Keep the existing layout during UI work. A single v1 file suits settings reviewed together. Split when long exception lists obscure token changes or profiles have separate owners. Read the relevant v2 `sources` relative to the root YAML directory. Pass the root YAML path to the CLI.
+
+1. Check the installed CLI's `--help` for `migrate`. Use `init --split` only for a new project. For existing projects, save a recovery point, preview sync, sync the checker and run `check` before migration.
+2. Run `migrate --split --dry-run` or `migrate --flatten --dry-run`. Use the same `--config` path throughout. Review planned paths and conflicts, then repeat without `--dry-run`. Splitting a v2 project is a no-op. For just one section use the [design contract](../../docs/design.en.md).
+3. Expect `diff --format json` to report `changed: false` and `check` to match the baseline. If either differs, stop before another sync. Review the root, referenced files, comments and exception reasons together. Keep former sources after flattening until other references are ruled out. [Migration guide](../../docs/ui-library-consumer-guide.en.md#split-or-restore-yaml)
 
 ## Design and synchronize
 
@@ -41,7 +53,18 @@ Use `angular/action-control.ts` for ActionControl and ActionLink on action-only 
 
 When the installed generator exposes them, use `angular/sortable-list` for SortableList and its types and opt in to `DisclosureMotion` or `SortableListMotion` from `angular/motion` only on screens where movement helps track a change. Import the directive and bind `[uiMotion]="'standard'"`. Keep existing roles, semantic timing tokens and native keyboard behavior. Use the [motion checks](references/component-checks.md#optional-motion) for rapid changes, reduced motion, disposal and request ownership. Never treat a visual completion as confirmation of a save.
 
-Check [specialist dependencies by entry point](../../docs/ui-library-consumer-guide.en.md#specialist-dependencies-by-entry-point) before adding an engine. Keep spreadsheets separate from basic tables and PDF previews separate from file selection. Import `QRCode` from `angular/qr-code`, `Barcode` from `angular/barcode`, and use `angular/diff-viewer` and `angular/json-viewer` independently. Load the global styles described in the consumer guide. For a few icons use `Icon` and `selected` from `angular/icons`, importing each `shape` from its public file such as `angular/icons/search`. Register lazy-route shapes on that route. For the twelve defaults use `provideUiIcons()` from `angular/icons/defaults`. Apps sharing Lucide DI enable `icons.lucide_interop`, sync, and use the providers in `angular/icons/lucide`. [Registration and migration examples](../../docs/ui-library-consumer-guide.en.md#register-icons)
+For dialogs, use named imports of `Dialog`, `DialogTemplate`, `DialogCloseRequest`, `DialogCloseReason`, `DialogContext` and `DialogResult` from `angular/dialog`. Use `angular/dialog-variants` for confirmations and dynamic dialogs. Keep rendering constants and the focus token internal. On versions supporting these entries, remove only the matching import exceptions. When the checker suggests splitting an import, group names by feature. If an unused package fails to resolve, check for full-catalog re-exports and generated globs before installing anything.
+
+Other entries that use the basic dependencies include:
+
+- Actions and navigation: `angular/action-tools`, `angular/navigation-menus`, `angular/step-navigation`.
+- Panels and feedback: `angular/containers`, `angular/overlays`, `angular/notices`, `angular/content`.
+- Input and workflow: `angular/form-controls`, `angular/date-controls`, `angular/form-workflow`, `angular/filters`.
+- Lists and data: `angular/collections`, `angular/trees`, `angular/advanced-table`.
+- Media and collaboration: `angular/media`, `angular/boards`, `angular/file-browser`, `angular/messaging`.
+- For model-only imports such as `ChartSeries`, use `angular/feature-models`.
+
+Check [specialist dependencies by entry point](../../docs/ui-library-consumer-guide.en.md#specialist-dependencies-by-entry-point) before using `angular/chart`, `angular/gantt`, `angular/map`, `angular/diagram`, `angular/scheduler`, `angular/agenda`, `angular/code-editor`, `angular/rich-text-editor`, `angular/markdown-editor`, `angular/spreadsheet` or `angular/pdf-viewer`. Keep spreadsheets separate from basic tables and PDF previews separate from file selection. Import `QRCode` from `angular/qr-code`, `Barcode` from `angular/barcode`, and use `angular/diff-viewer` and `angular/json-viewer` independently. Load the global styles described in the consumer guide. For a few icons use `Icon` and `selected` from `angular/icons`, importing each `shape` from its public file such as `angular/icons/search`. Register lazy-route shapes on that route. For the twelve defaults use `provideUiIcons()` from `angular/icons/defaults`. Apps sharing Lucide DI enable `icons.lucide_interop`, sync, and use the providers in `angular/icons/lucide`. [Registration and migration examples](../../docs/ui-library-consumer-guide.en.md#register-icons)
 
 If the installed action API provides `emphasis` and `tone`, choose emphasis from the action's priority in its group and tone from what the action will do. Use a concrete label for irreversible operations and explain their effects before confirmation. The danger tone helps users identify an operation, while the app owns the confirmation, authorization, pending state, and recovery. Keep existing `variant` bindings during an update and migrate them when changing the action.
 

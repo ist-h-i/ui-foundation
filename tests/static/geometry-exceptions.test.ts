@@ -8,7 +8,7 @@ import {dirname,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {test} from 'node:test';
 import {stringify} from 'yaml';
-import {parseConfig,resolveConfig} from '../../src/config.ts';
+import {readConfigFile,resolveConfig} from '../../src/config.ts';
 import {createSourcePolicy} from '../../src/check/policy.ts';
 import {checkSources} from '../../src/check/scanner.ts';
 import type {CheckException} from '../../src/check/types.ts';
@@ -61,7 +61,7 @@ const approvals = originalApprovals.map(item => {
   const position = positions[item.id];
   return position ? {...item, exception:{...item.exception, ...position}, diagnostic:{...item.diagnostic, ...position}} : item;
 });
-const example=await readFile(resolve(root,'examples/ui.config.repository.yaml'),'utf8');
+const example = await readConfigFile(root, resolve(root, 'examples/ui.config.repository.yaml'));
 const digest=(data:Uint8Array)=>createHash('sha256').update(data).digest('hex');
 const dependencies=new Map<string,string>();
 for(const item of approvals)for(const[file,hash]of Object.entries(item.proof_sha256)){assert.ok(!dependencies.has(file)||dependencies.get(file)===hash);dependencies.set(file,hash);}
@@ -95,7 +95,7 @@ async function validateDependencies(directory:string){for(const[file,hash]of dep
 const matches=(d:Diagnostic,e:Exception)=>d.file===e.file&&d.rule===e.rule&&d.line===e.line&&d.column===e.column&&d.source.includes(e.source);
 
 test('only the fourteen audited geometry purposes are configured, retaining Unknown and exact sites',async()=>{
- const config=parseConfig(example);assert.equal(approvals.length,14);assert.equal(new Set(approvals.map(x=>x.id)).size,14);
+ const config=structuredClone(example);assert.equal(approvals.length,14);assert.equal(new Set(approvals.map(x=>x.id)).size,14);
  assert.equal(digest(historicalAudit),messageReview.prior_audit_sha256,'historical geometry audit changed');
  assert.equal(digest(messageReviewBytes),actionAppearanceReview.prior_audit_sha256,'historical message-migration audit changed');
  assert.equal(digest(messageReviewBytes),typographyReview.prior_geometry_audit_sha256,'historical geometry message audit changed');
@@ -126,7 +126,7 @@ test('only the fourteen audited geometry purposes are configured, retaining Unkn
 });
 
 test('the checker scopes notification rail and catalog layout literals and retires the PageFrame breakpoint', async t => {
-  const input = parseConfig(example);
+  const input = structuredClone(example);
   assert.deepEqual(Object.keys(layoutReview.sites).sort(), ['catalog_split', 'rail_center_after_start', 'rail_center_before_end', 'rail_double_edge', 'rail_three_positions']);
   const sites = Object.values(layoutReview.sites).map(({diagnostic, judgment}) => {
     assert.ok(judgment.trim(), diagnostic.source);
@@ -195,7 +195,7 @@ test('copied CLI scopes every geometry approval by file, rule, source and exact 
   await cp(resolve(root, '.ui/generated/checker'), resolve(fixture, 'foundation/checker'), { recursive: true });
  for(const file of dependencies.keys()){await mkdir(dirname(resolve(fixture,file)),{recursive:true});await cp(resolve(root,file),resolve(fixture,file));}
  await writeFile(resolve(fixture,'templates/never-execute.ts'),`throw new Error('Checker must never execute consumer code');`);
- const config=parseConfig(example);config.output='foundation';
+ const config=structuredClone(example);config.output='foundation';
  config.checks!.source_roots=['templates'];delete config.checks!.tsconfig;
  // Declaration-only consumer fixture metadata supplies type/selector identity, with no runtime imports or node_modules.
  await writeFile(resolve(fixture,'templates/angular/core.d.ts'),`declare module '@angular/core'{export declare class ElementRef<T=any>{nativeElement:T;}export declare function inject<T>(token:any):T;}`);

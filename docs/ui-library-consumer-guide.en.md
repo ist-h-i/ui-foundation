@@ -2,7 +2,7 @@
 
 [English](ui-library-consumer-guide.en.md) · [日本語](ui-library-consumer-guide.ja.md)
 
-UI Foundation generates Angular components, design tokens, a Tailwind theme, a project Skill, and a source checker from one YAML configuration. Start in an existing Angular app and choose components for the tasks people need to complete. [Component contracts](ui-components.en.md) · [Public API catalog](ui-library-api.json)
+UI Foundation generates Angular components, design tokens, a Tailwind theme, a project Skill, and a source checker from your YAML configuration. Start in an existing Angular app and choose components for the tasks people need to complete. [Component contracts](ui-components.en.md) · [Public API catalog](ui-library-api.json)
 
 ## Install and generate
 
@@ -39,13 +39,44 @@ The `guided` and `dense` IDs in the example are editable profile names. The CLI 
 
 Track the configuration, full output directory, and `.agents/skills/project-ui/` together in version control. The generated manifest records ownership and content hashes. Put application code and custom styles in app-owned paths. To move an existing output directory, follow the CLI's migration procedure and update app-owned imports and scripts. [CLI reference](commands.en.md)
 
+## Split or restore YAML
+
+A single v1 file remains supported. Keep it for settings reviewed together. Consider v2 when different teams own profiles or long exception lists hide token changes. To move just one section, see [optional sources](design.en.md#optional-sources). Automatic splitting moves all supported sections.
+
+The published 0.6.0 package lacks these commands. Upgrade to a version whose `./node_modules/.bin/ui-foundation --help` lists `migrate`. For a new app, choose `init --split` in place of plain `init`. For an existing app, skip initialization. Save a clean Git checkpoint and keep design changes separate from the migration.
+
+Run from the app root. Replace `ui.config.yml` throughout with your actual path (default `ui.config.yaml`). Review the sync preview before updating the checker. Resolve any check errors before migrating, then review the migration preview before writing.
+
+```sh
+./node_modules/.bin/ui-foundation sync --dry-run --config ui.config.yml
+./node_modules/.bin/ui-foundation sync --config ui.config.yml
+./node_modules/.bin/ui-foundation check --config ui.config.yml
+./node_modules/.bin/ui-foundation migrate --split --dry-run --config ui.config.yml
+./node_modules/.bin/ui-foundation migrate --split --config ui.config.yml
+./node_modules/.bin/ui-foundation diff --config ui.config.yml --format json
+./node_modules/.bin/ui-foundation check --config ui.config.yml
+```
+
+The v2 root references files under `ui/` beside it. The CLI reuses identical files and stops on conflicting content. Review the root and all referenced files together, including comments, approvals and exception reasons. Expect `changed: false` and the same check results. If they differ, stop before syncing again and inspect the Git diff. Commit all referenced files with the root. Keep using the root path in CI.
+
+To restore one file, review the preview before applying the change.
+
+```sh
+./node_modules/.bin/ui-foundation migrate --flatten --dry-run --config ui.config.yml
+./node_modules/.bin/ui-foundation migrate --flatten --config ui.config.yml
+./node_modules/.bin/ui-foundation diff --config ui.config.yml --format json
+./node_modules/.bin/ui-foundation check --config ui.config.yml
+```
+
+The former sources remain on disk. Check for other references before removing them. Flatten before downgrading to a v1-only CLI. [CLI reference](commands.en.md)
+
 ## Use the English project Skill
 
 The installed package contains this guide under `node_modules/@hiroshi.inoue/ui-foundation/docs/` and the English Skill instructions under `node_modules/@hiroshi.inoue/ui-foundation/skills/ui-development/SKILL.md`. After `sync`, ask the AI tool to open the app root and read these files explicitly.
 
 - `.agents/skills/project-ui/SKILL.md` for the English UI workflow, with the adjacent project context and English references.
 - `.agents/skills/project-ui/project-context.md` for the resolved profiles and app context.
-- `ui.config.yaml` or the actual configuration path for the source settings.
+- `ui.config.yaml` or the actual root configuration and the relevant files referenced by `sources`.
 
 The generated Skill directory stays fixed when `output` changes. The Skill's `references/docs/` directory contains the documentation shipped with the installed package, including this guide. The AI tool controls automatic discovery. Ask it to confirm which files it read, the profile it selected, and the output path before it edits the app. Have it read the generated files again after an upgrade or sync changes them.
 
@@ -124,7 +155,7 @@ The generated TypeScript contains inline templates, so include it in Tailwind's 
 
 ## Import generated components
 
-Choose the generated public entry point for your app.
+Choose the generated public entry point for your app. This table describes the development version. The published 0.6.0 release treats `angular/dialog`, `angular/dialog-variants` and `angular/sortable-list` as internal and has no `angular/motion` entry. Check the guide shipped with the installed version for supported paths.
 
 | Entry point | When to use it |
 | --- | --- |
@@ -143,15 +174,41 @@ Choose the generated public entry point for your app.
 | `angular/selection.ts` | Select, MultiSelect, Listbox, ListChoiceTemplate, Combobox, Checkbox, Switch |
 | `angular/display.ts` | Descriptions, DescriptionTemplate, Typography, Badge, Tag, Avatar, Statistic, Meter |
 | `angular/file-upload.ts` | FileUpload, UploadList, selectFiles, uploadProgress |
+| `angular/dialog.ts` | Dialog, DialogTemplate, DialogCloseRequest, DialogCloseReason, DialogResult, DialogContext |
+| `angular/dialog-variants.ts` | ConfirmDialog, AlertDialog, FormDialog, DynamicDialogHost, DynamicDialogService, DynamicDialogRef |
+| `angular/action-tools.ts` | IconButton, SplitButton, CopyButton, Toolbar |
+| `angular/navigation-menus.ts` | SideNav, AnchorNavigation, Menu, Menubar, MegaMenu, CommandPalette |
+| `angular/containers.ts` | Tabs, TabPanel, Panel, Accordion, Splitter |
+| `angular/overlays.ts` | OverlayHost, OverlayRegistry, Drawer, BottomSheet, Popover, Tooltip, MoveHandle |
+| `angular/notices.ts` | AsyncRegion, ActionFeedback, Snackbar, NotificationService, NotificationCenter, Tour |
+| `angular/content.ts` | ReadMore, CodeBlock, InlineCode, Watermark, Timeline |
+| `angular/form-controls.ts` | RadioGroup, NumberInput, PasswordInput, SearchInput, OTPInput, Slider, InlineEdit |
+| `angular/date-controls.ts` | Calendar, DatePicker, TimePicker, DateRangePicker, DateInputFormat |
+| `angular/form-workflow.ts` | FormLayout, FormGroup, FormErrorSummary, Wizard, WizardStep |
+| `angular/filters.ts` | FilterBuilder, FilterField, FilterRule, compileFilter |
+| `angular/collections.ts` | GridList, List, DataView, VirtualList, SortableList, InfiniteScroll, TransferList |
+| `angular/trees.ts` | Tree, TreeSelect, Cascader, OrganizationChart, TreeNode |
+| `angular/advanced-table.ts` | DataTableView, Pagination, DataGrid, TreeGrid, VirtualDataTable, CellEditor, TableGridCell |
+| `angular/media.ts` | Image, ImageViewer, Lightbox, Gallery, Carousel, ImageCropper, MediaPlayer |
+| `angular/boards.ts` | Kanban, KanbanCardTemplate, BoardColumn, BoardCard |
+| `angular/file-browser.ts` | FileExplorer, FileExplorerItemTemplate, ExplorerNode |
+| `angular/messaging.ts` | Chat, MessageList, MessageComposer, ChatMessage |
+| `angular/feature-models.ts` | ChartSeries, MapMarker, SheetModel, DiagramModel, CodeLanguage, checkedRichDocument |
 | `angular/index.ts` | Full catalog for apps that can resolve all specialist dependencies. |
 
 `sync` generates every source file. The individual entries above work with the Angular, CDK and RxJS baseline. Set your TypeScript project roots to application sources. A glob covering the generated directory forces TypeScript to resolve even unused engines. Import types and components from the same feature entry. This example needs no spreadsheet or PDF dependencies or workers.
 
 ```ts
+import { Dialog, type DialogResult } from '../.ui/generated/angular/dialog';
+import { ConfirmDialog } from '../.ui/generated/angular/dialog-variants';
 import { DataTable, TableContainer, type TableColumn } from '../.ui/generated/angular/data-table';
 import { FileUpload } from '../.ui/generated/angular/file-upload';
 import { Select, MultiSelect, Listbox } from '../.ui/generated/angular/selection';
 ```
+
+For a dialog alone, use just the first import above. Select the named exports you need from the six listed for `angular/dialog`, including aliases and type-only imports. Rendering strings, styles and the initial focus token are internal. Use `angular/dialog-variants` for confirmations and dynamic dialogs. Neither entry needs ECharts or PDF.js.
+
+When upgrading from 0.6.0, run `sync` with a version supporting these entries. Keep existing named imports of `Dialog` from `angular/dialog`. Remove only the corresponding `generated-internal-import` exceptions and run `check` and the app build. If an unused engine still fails to resolve, check other imports and re-exports of the full catalog and the TypeScript project roots. Use `angular/feature-models` for models such as `ChartSeries` without a chart renderer.
 
 `action-control`, `layout`, and `disclosure` use `@angular/core` at runtime. Load the shared generated tokens and component styles.
 

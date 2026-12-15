@@ -14,15 +14,13 @@ import { chromium } from '@playwright/test';
 import { prepareCandidate } from './candidate.mjs';
 import { run } from './run.mjs';
 import { createHash } from 'node:crypto';
+import entries from '../../src/angular-entries.json' with { type: 'json' };
 
 const repository = fileURLToPath(new URL('../../', import.meta.url));
 const foundation = ['@angular/core', '@angular/common', '@angular/cdk', '@angular/forms', '@angular/platform-browser', 'rxjs'];
 const code = ['@codemirror/state', '@codemirror/view', '@codemirror/commands', '@codemirror/autocomplete',
   '@codemirror/lang-javascript', '@codemirror/lang-json', '@codemirror/lang-markdown'];
-const cases = {
-  basic: [],
-  'sortable-list': [],
-  motion: [],
+const specialists = {
   spreadsheet: [],
   'qr-code': [],
   barcode: [],
@@ -41,12 +39,38 @@ const cases = {
   agenda: ['temporal-polyfill'],
 };
 const engines = { spreadsheet: 'fast-formula-parser', 'qr-code': 'qrcode', barcode: 'jsbarcode' };
+assert.deepEqual(Object.keys(specialists).sort(), [...entries.specialist].sort());
+assert.ok(entries.basic.includes('sortable-list') && entries.basic.includes('motion'));
+const cases = { dialog: [], basic: [], 'sortable-list': [], motion: [], ...specialists };
+
+// Reproduce the consumer import before testing the broader catalog. Keep the
+// standalone dialog independent of the full index, even in type-only imports.
+const dialog = `
+import { Component } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { Dialog, type DialogResult } from './.ui/generated/angular/dialog';
+import { ConfirmDialog } from './.ui/generated/angular/dialog-variants';
+@Component({
+  selector: 'app-root', imports: [Dialog, ConfirmDialog],
+  template: '<button (click)="open=true">Review</button>'
+    + '<dialog uiDialog label="Details" [(open)]="open" (completed)="result=$event">Draft</dialog>'
+    + '<ui-confirm-dialog label="Confirm" message="Save draft?" />',
+})
+class App { open = false; result?: DialogResult; }
+void bootstrapApplication(App);
+`;
+
+// Keep all basic entries reachable from the packed app, without a source glob
+// or export-name collisions. Dedicated cases cover the named dialog and the
+// opt-in motion entry. The rest of the basic catalog must not deliver motion.
 const basic = `
 import { Component } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { DataTable, TableContainer, type TableColumn } from './.ui/generated/angular/data-table';
 import { FileUpload } from './.ui/generated/angular/file-upload';
 import { Alert } from './.ui/generated/angular/feedback';
+${entries.basic.filter(name => !Object.hasOwn(entries.named, name) && name !== 'motion').map((name, i) =>
+    `export * as feature${i} from './.ui/generated/angular/${name}';`).join('\n')}
 export { ActionControl, Card } from './.ui/generated/angular/core';
 export { TextInput } from './.ui/generated/angular/forms';
 export { Container } from './.ui/generated/angular/layout';
@@ -109,6 +133,14 @@ void bootstrapApplication(App);
 `;
 }
 
+async function openDialog(page) {
+  await page.getByRole('button', { name: 'Review' }).click();
+  const details = page.getByRole('dialog', { name: 'Details' });
+  await details.waitFor();
+  await page.keyboard.press('Escape');
+  await details.waitFor({ state: 'hidden' });
+}
+
 async function upload(page) {
   await page.getByRole('cell', { name: 'Report' }).waitFor();
   await page.locator('input[type=file]').setInputFiles({ name: 'entry.txt', mimeType: 'text/plain', buffer: Buffer.from('OK') });
@@ -162,6 +194,7 @@ async function motion(page) {
 }
 
 const interactive = {
+  dialog: { source: dialog, exercise: openDialog },
   basic: { source: basic, exercise: upload },
   'sortable-list': { source: sorting(false), exercise: sort },
   motion: { source: sorting(true), exercise: motion },
@@ -244,7 +277,12 @@ async function verify(app, candidate, name, packages) {
     .filter(([path]) => /\/angular\/motion(?:-[^/]+)?\.js$/.test(path))
     .reduce((total, [, info]) => total + info.bytesInOutput, 0);
   assert.equal(motionBytes > 0, name === 'motion', `unexpected motion delivery for ${name}`);
-  if (scenario) await smoke(app, bundle.outputFiles, scenario.exercise);
+  if (scenario) {
+    for (const module of ['index', ...entries.specialist, ...(name === 'motion' ? [] : ['motion', 'motion-model', 'motion-runtime'])]) {
+      await assert.rejects(readFile(resolve(app, 'compiled/.ui/generated/angular', module + '.js')), { code: 'ENOENT' });
+    }
+    await smoke(app, bundle.outputFiles, scenario.exercise);
+  }
   console.log(`${name}: ngc + bundle (${inputs.length} inputs)${scenario ? ' + Chromium ' + scenario.exercise.name : ''}`);
   console.log(`  All chunks: ${outputs.reduce((total, file) => total + file.bytes, 0)} bytes, motion modules: ${motionBytes} bytes`);
 }

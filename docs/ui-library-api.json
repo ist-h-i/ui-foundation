@@ -2,7 +2,1311 @@
   "schema_version": 1,
   "source": "templates/angular",
   "purpose": "Exact source API inventory; compiler inference, inherited inputs and application correctness require consumer validation.",
-  "source_count": 191,
+  "source_count": 209,
+  "public_components": {
+    "PageFrame": {
+      "entry": "page-frame",
+      "tier": "basic",
+      "path": "templates/angular/page-frame.ts",
+      "declaration": "PageFrame"
+    },
+    "ActionControl": {
+      "entry": "action-control",
+      "tier": "basic",
+      "path": "templates/angular/action-control.ts",
+      "declaration": "ActionControl"
+    },
+    "ActionLink": {
+      "entry": "action-control",
+      "tier": "basic",
+      "path": "templates/angular/action-control.ts",
+      "declaration": "ActionLink"
+    },
+    "FormField": {
+      "entry": "core",
+      "tier": "basic",
+      "path": "templates/angular/form-field.ts",
+      "declaration": "FormField"
+    },
+    "FieldControl": {
+      "entry": "core",
+      "tier": "basic",
+      "path": "templates/angular/form-field.ts",
+      "declaration": "FieldControl"
+    },
+    "AsyncRegion": {
+      "entry": "notices",
+      "tier": "basic",
+      "path": "templates/angular/async-region.ts",
+      "declaration": "AsyncRegion"
+    },
+    "ActionFeedback": {
+      "entry": "notices",
+      "tier": "basic",
+      "path": "templates/angular/action-feedback.ts",
+      "declaration": "ActionFeedback"
+    },
+    "RadioGroup": {
+      "entry": "form-controls",
+      "tier": "basic",
+      "path": "templates/angular/radio-group.ts",
+      "declaration": "RadioGroup"
+    },
+    "RadioOption": {
+      "entry": "form-controls",
+      "tier": "basic",
+      "path": "templates/angular/radio-group.ts",
+      "declaration": "RadioOption"
+    },
+    "Navigation": {
+      "entry": "navigation",
+      "tier": "basic",
+      "path": "templates/angular/navigation.ts",
+      "declaration": "Navigation"
+    },
+    "Breadcrumb": {
+      "entry": "navigation",
+      "tier": "basic",
+      "path": "templates/angular/navigation.ts",
+      "declaration": "Breadcrumb"
+    },
+    "NavigationItem": {
+      "entry": "navigation",
+      "tier": "basic",
+      "path": "templates/angular/navigation.ts",
+      "declaration": "NavigationItem"
+    },
+    "SideNav": {
+      "entry": "navigation-menus",
+      "tier": "basic",
+      "path": "templates/angular/navigation-tree.ts",
+      "declaration": "SideNav"
+    },
+    "BottomNavigation": {
+      "entry": "navigation-menus",
+      "tier": "basic",
+      "path": "templates/angular/navigation-tree.ts",
+      "declaration": "BottomNavigation"
+    },
+    "AnchorNavigation": {
+      "entry": "navigation-menus",
+      "tier": "basic",
+      "path": "templates/angular/anchor-navigation.ts",
+      "declaration": "AnchorNavigation"
+    },
+    "Menubar": {
+      "entry": "navigation-menus",
+      "tier": "basic",
+      "path": "templates/angular/menubar.ts",
+      "declaration": "Menubar"
+    },
+    "MegaMenu": {
+      "entry": "navigation-menus",
+      "tier": "basic",
+      "path": "templates/angular/mega-menu.ts",
+      "declaration": "MegaMenu"
+    },
+    "CommandPalette": {
+      "entry": "navigation-menus",
+      "tier": "basic",
+      "path": "templates/angular/command-palette.ts",
+      "declaration": "CommandPalette"
+    },
+    "DataTable": {
+      "entry": "data-table",
+      "tier": "basic",
+      "path": "templates/angular/data-table.ts",
+      "declaration": "DataTable"
+    },
+    "TableContainer": {
+      "entry": "data-table",
+      "tier": "basic",
+      "path": "templates/angular/data-table.ts",
+      "declaration": "TableContainer"
+    },
+    "DataTableView": {
+      "entry": "advanced-table",
+      "tier": "basic",
+      "path": "templates/angular/data-table-view.ts",
+      "declaration": "DataTableView"
+    },
+    "TableTemplate": {
+      "entry": "advanced-table",
+      "tier": "basic",
+      "path": "templates/angular/data-table-view.ts",
+      "declaration": "TableTemplate"
+    },
+    "Pagination": {
+      "entry": "advanced-table",
+      "tier": "basic",
+      "path": "templates/angular/pagination.ts",
+      "declaration": "Pagination"
+    },
+    "Disclosure": {
+      "entry": "disclosure",
+      "tier": "basic",
+      "path": "templates/angular/disclosure.ts",
+      "declaration": "Disclosure"
+    },
+    "DisclosureMotion": {
+      "entry": "motion",
+      "tier": "basic",
+      "path": "templates/angular/motion.ts",
+      "declaration": "DisclosureMotion"
+    },
+    "SortableListMotion": {
+      "entry": "motion",
+      "tier": "basic",
+      "path": "templates/angular/motion.ts",
+      "declaration": "SortableListMotion"
+    },
+    "Dialog": {
+      "entry": "dialog",
+      "tier": "basic",
+      "path": "templates/angular/dialog.ts",
+      "declaration": "Dialog"
+    },
+    "DialogTemplate": {
+      "entry": "dialog",
+      "tier": "basic",
+      "path": "templates/angular/dialog.ts",
+      "declaration": "DialogTemplate"
+    },
+    "Tabs": {
+      "entry": "containers",
+      "tier": "basic",
+      "path": "templates/angular/tabs.ts",
+      "declaration": "Tabs"
+    },
+    "TabPanel": {
+      "entry": "containers",
+      "tier": "basic",
+      "path": "templates/angular/tabs.ts",
+      "declaration": "TabPanel"
+    },
+    "TextInput": {
+      "entry": "forms",
+      "tier": "basic",
+      "path": "templates/angular/text-controls.ts",
+      "declaration": "TextInput"
+    },
+    "Textarea": {
+      "entry": "forms",
+      "tier": "basic",
+      "path": "templates/angular/text-controls.ts",
+      "declaration": "Textarea"
+    },
+    "NumberInput": {
+      "entry": "form-controls",
+      "tier": "basic",
+      "path": "templates/angular/text-input.ts",
+      "declaration": "NumberInput"
+    },
+    "PasswordInput": {
+      "entry": "form-controls",
+      "tier": "basic",
+      "path": "templates/angular/text-input.ts",
+      "declaration": "PasswordInput"
+    },
+    "SearchInput": {
+      "entry": "form-controls",
+      "tier": "basic",
+      "path": "templates/angular/text-input.ts",
+      "declaration": "SearchInput"
+    },
+    "MaskedInput": {
+      "entry": "form-controls",
+      "tier": "basic",
+      "path": "templates/angular/structured-input.ts",
+      "declaration": "MaskedInput"
+    },
+    "OTPInput": {
+      "entry": "form-controls",
+      "tier": "basic",
+      "path": "templates/angular/structured-input.ts",
+      "declaration": "OTPInput"
+    },
+    "TagInput": {
+      "entry": "form-controls",
+      "tier": "basic",
+      "path": "templates/angular/structured-input.ts",
+      "declaration": "TagInput"
+    },
+    "Slider": {
+      "entry": "form-controls",
+      "tier": "basic",
+      "path": "templates/angular/choice-controls.ts",
+      "declaration": "Slider"
+    },
+    "RangeSlider": {
+      "entry": "form-controls",
+      "tier": "basic",
+      "path": "templates/angular/choice-controls.ts",
+      "declaration": "RangeSlider"
+    },
+    "Knob": {
+      "entry": "form-controls",
+      "tier": "basic",
+      "path": "templates/angular/choice-controls.ts",
+      "declaration": "Knob"
+    },
+    "Rating": {
+      "entry": "form-controls",
+      "tier": "basic",
+      "path": "templates/angular/choice-controls.ts",
+      "declaration": "Rating"
+    },
+    "ColorPicker": {
+      "entry": "form-controls",
+      "tier": "basic",
+      "path": "templates/angular/choice-controls.ts",
+      "declaration": "ColorPicker"
+    },
+    "InlineEdit": {
+      "entry": "form-controls",
+      "tier": "basic",
+      "path": "templates/angular/inline-edit.ts",
+      "declaration": "InlineEdit"
+    },
+    "Wizard": {
+      "entry": "form-workflow",
+      "tier": "basic",
+      "path": "templates/angular/wizard.ts",
+      "declaration": "Wizard"
+    },
+    "WizardStep": {
+      "entry": "form-workflow",
+      "tier": "basic",
+      "path": "templates/angular/wizard.ts",
+      "declaration": "WizardStep"
+    },
+    "WizardTemplate": {
+      "entry": "form-workflow",
+      "tier": "basic",
+      "path": "templates/angular/wizard.ts",
+      "declaration": "WizardTemplate"
+    },
+    "StepNavigation": {
+      "entry": "step-navigation",
+      "tier": "basic",
+      "path": "templates/angular/step-navigation.ts",
+      "declaration": "StepNavigation"
+    },
+    "FilterBuilder": {
+      "entry": "filters",
+      "tier": "basic",
+      "path": "templates/angular/filter-builder.ts",
+      "declaration": "FilterBuilder"
+    },
+    "FilterGroupContext": {
+      "entry": "filters",
+      "tier": "basic",
+      "path": "templates/angular/filter-builder.ts",
+      "declaration": "FilterGroupContext"
+    },
+    "FilterValueTemplate": {
+      "entry": "filters",
+      "tier": "basic",
+      "path": "templates/angular/filter-builder.ts",
+      "declaration": "FilterValueTemplate"
+    },
+    "Checkbox": {
+      "entry": "selection",
+      "tier": "basic",
+      "path": "templates/angular/selection-input.ts",
+      "declaration": "Checkbox"
+    },
+    "Switch": {
+      "entry": "selection",
+      "tier": "basic",
+      "path": "templates/angular/selection-input.ts",
+      "declaration": "Switch"
+    },
+    "Select": {
+      "entry": "selection",
+      "tier": "basic",
+      "path": "templates/angular/selection-input.ts",
+      "declaration": "Select"
+    },
+    "MultiSelect": {
+      "entry": "selection",
+      "tier": "basic",
+      "path": "templates/angular/selection-input.ts",
+      "declaration": "MultiSelect"
+    },
+    "Combobox": {
+      "entry": "selection",
+      "tier": "basic",
+      "path": "templates/angular/selection-input.ts",
+      "declaration": "Combobox"
+    },
+    "ComboboxOption": {
+      "entry": "selection",
+      "tier": "basic",
+      "path": "templates/angular/selection-input.ts",
+      "declaration": "ComboboxOption"
+    },
+    "FormLayout": {
+      "entry": "form-workflow",
+      "tier": "basic",
+      "path": "templates/angular/form-layout.ts",
+      "declaration": "FormLayout"
+    },
+    "FormGroup": {
+      "entry": "form-workflow",
+      "tier": "basic",
+      "path": "templates/angular/form-layout.ts",
+      "declaration": "FormGroup"
+    },
+    "FormActions": {
+      "entry": "form-workflow",
+      "tier": "basic",
+      "path": "templates/angular/form-layout.ts",
+      "declaration": "FormActions"
+    },
+    "InputGroup": {
+      "entry": "form-workflow",
+      "tier": "basic",
+      "path": "templates/angular/form-layout.ts",
+      "declaration": "InputGroup"
+    },
+    "FormErrorSummary": {
+      "entry": "form-workflow",
+      "tier": "basic",
+      "path": "templates/angular/form-layout.ts",
+      "declaration": "FormErrorSummary"
+    },
+    "Calendar": {
+      "entry": "date-controls",
+      "tier": "basic",
+      "path": "templates/angular/calendar.ts",
+      "declaration": "Calendar"
+    },
+    "CalendarDay": {
+      "entry": "date-controls",
+      "tier": "basic",
+      "path": "templates/angular/calendar.ts",
+      "declaration": "CalendarDay"
+    },
+    "DatePicker": {
+      "entry": "date-controls",
+      "tier": "basic",
+      "path": "templates/angular/date-input.ts",
+      "declaration": "DatePicker"
+    },
+    "TimePicker": {
+      "entry": "date-controls",
+      "tier": "basic",
+      "path": "templates/angular/date-input.ts",
+      "declaration": "TimePicker"
+    },
+    "DateTimePicker": {
+      "entry": "date-controls",
+      "tier": "basic",
+      "path": "templates/angular/date-input.ts",
+      "declaration": "DateTimePicker"
+    },
+    "MonthPicker": {
+      "entry": "date-controls",
+      "tier": "basic",
+      "path": "templates/angular/date-input.ts",
+      "declaration": "MonthPicker"
+    },
+    "YearPicker": {
+      "entry": "date-controls",
+      "tier": "basic",
+      "path": "templates/angular/date-input.ts",
+      "declaration": "YearPicker"
+    },
+    "DateRangePicker": {
+      "entry": "date-controls",
+      "tier": "basic",
+      "path": "templates/angular/date-range-picker.ts",
+      "declaration": "DateRangePicker"
+    },
+    "GridList": {
+      "entry": "collections",
+      "tier": "basic",
+      "path": "templates/angular/grid-list.ts",
+      "declaration": "GridList"
+    },
+    "GridItem": {
+      "entry": "collections",
+      "tier": "basic",
+      "path": "templates/angular/grid-list.ts",
+      "declaration": "GridItem"
+    },
+    "Icon": {
+      "entry": "icons",
+      "tier": "basic",
+      "path": "templates/angular/icons/renderer.ts",
+      "declaration": "Icon"
+    },
+    "List": {
+      "entry": "collections",
+      "tier": "basic",
+      "path": "templates/angular/collection-views.ts",
+      "declaration": "List"
+    },
+    "Masonry": {
+      "entry": "collections",
+      "tier": "basic",
+      "path": "templates/angular/collection-views.ts",
+      "declaration": "Masonry"
+    },
+    "DataView": {
+      "entry": "collections",
+      "tier": "basic",
+      "path": "templates/angular/collection-views.ts",
+      "declaration": "DataView"
+    },
+    "CollectionItem": {
+      "entry": "collections",
+      "tier": "basic",
+      "path": "templates/angular/collection-views.ts",
+      "declaration": "CollectionItem"
+    },
+    "Listbox": {
+      "entry": "selection",
+      "tier": "basic",
+      "path": "templates/angular/listbox.ts",
+      "declaration": "Listbox"
+    },
+    "ListChoiceTemplate": {
+      "entry": "selection",
+      "tier": "basic",
+      "path": "templates/angular/listbox.ts",
+      "declaration": "ListChoiceTemplate"
+    },
+    "VirtualList": {
+      "entry": "collections",
+      "tier": "basic",
+      "path": "templates/angular/virtual-list.ts",
+      "declaration": "VirtualList"
+    },
+    "VirtualItem": {
+      "entry": "collections",
+      "tier": "basic",
+      "path": "templates/angular/virtual-list.ts",
+      "declaration": "VirtualItem"
+    },
+    "SortableList": {
+      "entry": "collections",
+      "tier": "basic",
+      "path": "templates/angular/sortable-list.ts",
+      "declaration": "SortableList"
+    },
+    "InfiniteScroll": {
+      "entry": "collections",
+      "tier": "basic",
+      "path": "templates/angular/infinite-scroll.ts",
+      "declaration": "InfiniteScroll"
+    },
+    "Card": {
+      "entry": "core",
+      "tier": "basic",
+      "path": "templates/angular/card.ts",
+      "declaration": "Card"
+    },
+    "CardHeader": {
+      "entry": "core",
+      "tier": "basic",
+      "path": "templates/angular/card.ts",
+      "declaration": "CardHeader"
+    },
+    "CardBody": {
+      "entry": "core",
+      "tier": "basic",
+      "path": "templates/angular/card.ts",
+      "declaration": "CardBody"
+    },
+    "CardFooter": {
+      "entry": "core",
+      "tier": "basic",
+      "path": "templates/angular/card.ts",
+      "declaration": "CardFooter"
+    },
+    "CardMedia": {
+      "entry": "core",
+      "tier": "basic",
+      "path": "templates/angular/card.ts",
+      "declaration": "CardMedia"
+    },
+    "CardActions": {
+      "entry": "core",
+      "tier": "basic",
+      "path": "templates/angular/card.ts",
+      "declaration": "CardActions"
+    },
+    "CardTemplate": {
+      "entry": "core",
+      "tier": "basic",
+      "path": "templates/angular/card.ts",
+      "declaration": "CardTemplate"
+    },
+    "Menu": {
+      "entry": "navigation-menus",
+      "tier": "basic",
+      "path": "templates/angular/menu.ts",
+      "declaration": "Menu"
+    },
+    "OverlayHost": {
+      "entry": "overlays",
+      "tier": "basic",
+      "path": "templates/angular/overlay.ts",
+      "declaration": "OverlayHost"
+    },
+    "MoveHandle": {
+      "entry": "overlays",
+      "tier": "basic",
+      "path": "templates/angular/panel-handle.ts",
+      "declaration": "MoveHandle"
+    },
+    "ResizeHandle": {
+      "entry": "overlays",
+      "tier": "basic",
+      "path": "templates/angular/panel-handle.ts",
+      "declaration": "ResizeHandle"
+    },
+    "Snackbar": {
+      "entry": "notices",
+      "tier": "basic",
+      "path": "templates/angular/notifications.ts",
+      "declaration": "Snackbar"
+    },
+    "NotificationHost": {
+      "entry": "notices",
+      "tier": "basic",
+      "path": "templates/angular/notifications.ts",
+      "declaration": "NotificationHost"
+    },
+    "NotificationScope": {
+      "entry": "notices",
+      "tier": "basic",
+      "path": "templates/angular/notifications.ts",
+      "declaration": "NotificationScope"
+    },
+    "ConfirmDialog": {
+      "entry": "dialog-variants",
+      "tier": "basic",
+      "path": "templates/angular/dialog-variants.ts",
+      "declaration": "ConfirmDialog"
+    },
+    "AlertDialog": {
+      "entry": "dialog-variants",
+      "tier": "basic",
+      "path": "templates/angular/dialog-variants.ts",
+      "declaration": "AlertDialog"
+    },
+    "FormDialog": {
+      "entry": "dialog-variants",
+      "tier": "basic",
+      "path": "templates/angular/dialog-variants.ts",
+      "declaration": "FormDialog"
+    },
+    "DynamicDialogHost": {
+      "entry": "dialog-variants",
+      "tier": "basic",
+      "path": "templates/angular/dialog-variants.ts",
+      "declaration": "DynamicDialogHost"
+    },
+    "Container": {
+      "entry": "layout",
+      "tier": "basic",
+      "path": "templates/angular/layout.ts",
+      "declaration": "Container"
+    },
+    "Stack": {
+      "entry": "layout",
+      "tier": "basic",
+      "path": "templates/angular/layout.ts",
+      "declaration": "Stack"
+    },
+    "Grid": {
+      "entry": "layout",
+      "tier": "basic",
+      "path": "templates/angular/layout.ts",
+      "declaration": "Grid"
+    },
+    "GridCell": {
+      "entry": "layout",
+      "tier": "basic",
+      "path": "templates/angular/layout.ts",
+      "declaration": "GridCell"
+    },
+    "Divider": {
+      "entry": "layout",
+      "tier": "basic",
+      "path": "templates/angular/layout.ts",
+      "declaration": "Divider"
+    },
+    "Spacer": {
+      "entry": "layout",
+      "tier": "basic",
+      "path": "templates/angular/layout.ts",
+      "declaration": "Spacer"
+    },
+    "ScrollArea": {
+      "entry": "layout",
+      "tier": "basic",
+      "path": "templates/angular/layout.ts",
+      "declaration": "ScrollArea"
+    },
+    "StickyRegion": {
+      "entry": "layout",
+      "tier": "basic",
+      "path": "templates/angular/layout.ts",
+      "declaration": "StickyRegion"
+    },
+    "AspectRatio": {
+      "entry": "layout",
+      "tier": "basic",
+      "path": "templates/angular/layout.ts",
+      "declaration": "AspectRatio"
+    },
+    "ResponsiveVisibility": {
+      "entry": "layout",
+      "tier": "basic",
+      "path": "templates/angular/layout.ts",
+      "declaration": "ResponsiveVisibility"
+    },
+    "Panel": {
+      "entry": "containers",
+      "tier": "basic",
+      "path": "templates/angular/panels.ts",
+      "declaration": "Panel"
+    },
+    "Accordion": {
+      "entry": "containers",
+      "tier": "basic",
+      "path": "templates/angular/panels.ts",
+      "declaration": "Accordion"
+    },
+    "AccordionItem": {
+      "entry": "containers",
+      "tier": "basic",
+      "path": "templates/angular/panels.ts",
+      "declaration": "AccordionItem"
+    },
+    "Splitter": {
+      "entry": "containers",
+      "tier": "basic",
+      "path": "templates/angular/splitter.ts",
+      "declaration": "Splitter"
+    },
+    "IconButton": {
+      "entry": "action-tools",
+      "tier": "basic",
+      "path": "templates/angular/actions.ts",
+      "declaration": "IconButton"
+    },
+    "ButtonGroup": {
+      "entry": "action-tools",
+      "tier": "basic",
+      "path": "templates/angular/actions.ts",
+      "declaration": "ButtonGroup"
+    },
+    "ToggleButton": {
+      "entry": "action-tools",
+      "tier": "basic",
+      "path": "templates/angular/actions.ts",
+      "declaration": "ToggleButton"
+    },
+    "SegmentedControl": {
+      "entry": "action-tools",
+      "tier": "basic",
+      "path": "templates/angular/actions.ts",
+      "declaration": "SegmentedControl"
+    },
+    "SplitButton": {
+      "entry": "action-tools",
+      "tier": "basic",
+      "path": "templates/angular/actions.ts",
+      "declaration": "SplitButton"
+    },
+    "FloatingActionButton": {
+      "entry": "action-tools",
+      "tier": "basic",
+      "path": "templates/angular/actions.ts",
+      "declaration": "FloatingActionButton"
+    },
+    "CopyButton": {
+      "entry": "action-tools",
+      "tier": "basic",
+      "path": "templates/angular/actions.ts",
+      "declaration": "CopyButton"
+    },
+    "Toolbar": {
+      "entry": "action-tools",
+      "tier": "basic",
+      "path": "templates/angular/toolbar.ts",
+      "declaration": "Toolbar"
+    },
+    "Alert": {
+      "entry": "feedback",
+      "tier": "basic",
+      "path": "templates/angular/feedback.ts",
+      "declaration": "Alert"
+    },
+    "EmptyState": {
+      "entry": "feedback",
+      "tier": "basic",
+      "path": "templates/angular/feedback.ts",
+      "declaration": "EmptyState"
+    },
+    "ResultState": {
+      "entry": "feedback",
+      "tier": "basic",
+      "path": "templates/angular/feedback.ts",
+      "declaration": "ResultState"
+    },
+    "ProgressBar": {
+      "entry": "feedback",
+      "tier": "basic",
+      "path": "templates/angular/feedback.ts",
+      "declaration": "ProgressBar"
+    },
+    "Spinner": {
+      "entry": "feedback",
+      "tier": "basic",
+      "path": "templates/angular/feedback.ts",
+      "declaration": "Spinner"
+    },
+    "Skeleton": {
+      "entry": "feedback",
+      "tier": "basic",
+      "path": "templates/angular/feedback.ts",
+      "declaration": "Skeleton"
+    },
+    "LoadingOverlay": {
+      "entry": "feedback",
+      "tier": "basic",
+      "path": "templates/angular/feedback.ts",
+      "declaration": "LoadingOverlay"
+    },
+    "NotificationCenter": {
+      "entry": "notices",
+      "tier": "basic",
+      "path": "templates/angular/notification-center.ts",
+      "declaration": "NotificationCenter"
+    },
+    "Tour": {
+      "entry": "notices",
+      "tier": "basic",
+      "path": "templates/angular/tour.ts",
+      "declaration": "Tour"
+    },
+    "Typography": {
+      "entry": "display",
+      "tier": "basic",
+      "path": "templates/angular/display.ts",
+      "declaration": "Typography"
+    },
+    "Badge": {
+      "entry": "display",
+      "tier": "basic",
+      "path": "templates/angular/display.ts",
+      "declaration": "Badge"
+    },
+    "Tag": {
+      "entry": "display",
+      "tier": "basic",
+      "path": "templates/angular/display.ts",
+      "declaration": "Tag"
+    },
+    "Avatar": {
+      "entry": "display",
+      "tier": "basic",
+      "path": "templates/angular/display.ts",
+      "declaration": "Avatar"
+    },
+    "AvatarGroup": {
+      "entry": "display",
+      "tier": "basic",
+      "path": "templates/angular/display.ts",
+      "declaration": "AvatarGroup"
+    },
+    "Descriptions": {
+      "entry": "display",
+      "tier": "basic",
+      "path": "templates/angular/display.ts",
+      "declaration": "Descriptions"
+    },
+    "DescriptionTemplate": {
+      "entry": "display",
+      "tier": "basic",
+      "path": "templates/angular/display.ts",
+      "declaration": "DescriptionTemplate"
+    },
+    "Statistic": {
+      "entry": "display",
+      "tier": "basic",
+      "path": "templates/angular/display.ts",
+      "declaration": "Statistic"
+    },
+    "Meter": {
+      "entry": "display",
+      "tier": "basic",
+      "path": "templates/angular/display.ts",
+      "declaration": "Meter"
+    },
+    "MeterGroup": {
+      "entry": "display",
+      "tier": "basic",
+      "path": "templates/angular/display.ts",
+      "declaration": "MeterGroup"
+    },
+    "HelpText": {
+      "entry": "display",
+      "tier": "basic",
+      "path": "templates/angular/display.ts",
+      "declaration": "HelpText"
+    },
+    "ShortcutHint": {
+      "entry": "display",
+      "tier": "basic",
+      "path": "templates/angular/display.ts",
+      "declaration": "ShortcutHint"
+    },
+    "ReadMore": {
+      "entry": "content",
+      "tier": "basic",
+      "path": "templates/angular/display-content.ts",
+      "declaration": "ReadMore"
+    },
+    "CodeBlock": {
+      "entry": "content",
+      "tier": "basic",
+      "path": "templates/angular/display-content.ts",
+      "declaration": "CodeBlock"
+    },
+    "InlineCode": {
+      "entry": "content",
+      "tier": "basic",
+      "path": "templates/angular/display-content.ts",
+      "declaration": "InlineCode"
+    },
+    "Watermark": {
+      "entry": "content",
+      "tier": "basic",
+      "path": "templates/angular/display-content.ts",
+      "declaration": "Watermark"
+    },
+    "Drawer": {
+      "entry": "overlays",
+      "tier": "basic",
+      "path": "templates/angular/drawer.ts",
+      "declaration": "Drawer"
+    },
+    "BottomSheet": {
+      "entry": "overlays",
+      "tier": "basic",
+      "path": "templates/angular/drawer.ts",
+      "declaration": "BottomSheet"
+    },
+    "Popover": {
+      "entry": "overlays",
+      "tier": "basic",
+      "path": "templates/angular/floating-panel.ts",
+      "declaration": "Popover"
+    },
+    "Tooltip": {
+      "entry": "overlays",
+      "tier": "basic",
+      "path": "templates/angular/floating-panel.ts",
+      "declaration": "Tooltip"
+    },
+    "HoverCard": {
+      "entry": "overlays",
+      "tier": "basic",
+      "path": "templates/angular/floating-panel.ts",
+      "declaration": "HoverCard"
+    },
+    "ConfirmPopover": {
+      "entry": "overlays",
+      "tier": "basic",
+      "path": "templates/angular/floating-panel.ts",
+      "declaration": "ConfirmPopover"
+    },
+    "PopupTemplate": {
+      "entry": "overlays",
+      "tier": "basic",
+      "path": "templates/angular/floating-panel.ts",
+      "declaration": "PopupTemplate"
+    },
+    "TransferList": {
+      "entry": "collections",
+      "tier": "basic",
+      "path": "templates/angular/transfer-list.ts",
+      "declaration": "TransferList"
+    },
+    "TransferItem": {
+      "entry": "collections",
+      "tier": "basic",
+      "path": "templates/angular/transfer-list.ts",
+      "declaration": "TransferItem"
+    },
+    "Timeline": {
+      "entry": "content",
+      "tier": "basic",
+      "path": "templates/angular/timeline.ts",
+      "declaration": "Timeline"
+    },
+    "TimelineItem": {
+      "entry": "content",
+      "tier": "basic",
+      "path": "templates/angular/timeline.ts",
+      "declaration": "TimelineItem"
+    },
+    "Tree": {
+      "entry": "trees",
+      "tier": "basic",
+      "path": "templates/angular/tree.ts",
+      "declaration": "Tree"
+    },
+    "TreeItem": {
+      "entry": "trees",
+      "tier": "basic",
+      "path": "templates/angular/tree-item.ts",
+      "declaration": "TreeItem"
+    },
+    "TreeSelect": {
+      "entry": "trees",
+      "tier": "basic",
+      "path": "templates/angular/tree-select.ts",
+      "declaration": "TreeSelect"
+    },
+    "Cascader": {
+      "entry": "trees",
+      "tier": "basic",
+      "path": "templates/angular/cascader.ts",
+      "declaration": "Cascader"
+    },
+    "OrganizationChart": {
+      "entry": "trees",
+      "tier": "basic",
+      "path": "templates/angular/organization-chart.ts",
+      "declaration": "OrganizationChart"
+    },
+    "TreeNodeTemplate": {
+      "entry": "trees",
+      "tier": "basic",
+      "path": "templates/angular/tree-node-template.ts",
+      "declaration": "TreeNodeTemplate"
+    },
+    "Scheduler": {
+      "entry": "scheduler",
+      "tier": "specialist",
+      "path": "templates/angular/scheduler.ts",
+      "declaration": "Scheduler"
+    },
+    "Agenda": {
+      "entry": "agenda",
+      "tier": "specialist",
+      "path": "templates/angular/agenda.ts",
+      "declaration": "Agenda"
+    },
+    "SchedulerEventTemplate": {
+      "entry": "scheduler",
+      "tier": "specialist",
+      "path": "templates/angular/scheduler-template.ts",
+      "declaration": "SchedulerEventTemplate"
+    },
+    "FileUpload": {
+      "entry": "file-upload",
+      "tier": "basic",
+      "path": "templates/angular/file-upload.ts",
+      "declaration": "FileUpload"
+    },
+    "Dropzone": {
+      "entry": "file-upload",
+      "tier": "basic",
+      "path": "templates/angular/file-upload.ts",
+      "declaration": "FileUpload"
+    },
+    "UploadList": {
+      "entry": "file-upload",
+      "tier": "basic",
+      "path": "templates/angular/file-upload.ts",
+      "declaration": "UploadList"
+    },
+    "AttachmentList": {
+      "entry": "file-upload",
+      "tier": "basic",
+      "path": "templates/angular/file-upload.ts",
+      "declaration": "UploadList"
+    },
+    "Image": {
+      "entry": "media",
+      "tier": "basic",
+      "path": "templates/angular/image-media.ts",
+      "declaration": "Image"
+    },
+    "ImageViewer": {
+      "entry": "media",
+      "tier": "basic",
+      "path": "templates/angular/image-media.ts",
+      "declaration": "ImageViewer"
+    },
+    "Lightbox": {
+      "entry": "media",
+      "tier": "basic",
+      "path": "templates/angular/image-media.ts",
+      "declaration": "ImageViewer"
+    },
+    "Gallery": {
+      "entry": "media",
+      "tier": "basic",
+      "path": "templates/angular/image-media.ts",
+      "declaration": "Gallery"
+    },
+    "Carousel": {
+      "entry": "media",
+      "tier": "basic",
+      "path": "templates/angular/image-media.ts",
+      "declaration": "Gallery"
+    },
+    "ImageCompare": {
+      "entry": "media",
+      "tier": "basic",
+      "path": "templates/angular/image-media.ts",
+      "declaration": "ImageCompare"
+    },
+    "ImageCropper": {
+      "entry": "media",
+      "tier": "basic",
+      "path": "templates/angular/image-cropper.ts",
+      "declaration": "ImageCropper"
+    },
+    "PDFViewer": {
+      "entry": "pdf-viewer",
+      "tier": "specialist",
+      "path": "templates/angular/pdf-viewer.ts",
+      "declaration": "PDFViewer"
+    },
+    "FilePreview": {
+      "entry": "pdf-viewer",
+      "tier": "specialist",
+      "path": "templates/angular/pdf-viewer.ts",
+      "declaration": "PDFViewer"
+    },
+    "MediaPlayer": {
+      "entry": "media",
+      "tier": "basic",
+      "path": "templates/angular/media-player.ts",
+      "declaration": "MediaPlayer"
+    },
+    "AudioPlayer": {
+      "entry": "media",
+      "tier": "basic",
+      "path": "templates/angular/media-player.ts",
+      "declaration": "MediaPlayer"
+    },
+    "VideoPlayer": {
+      "entry": "media",
+      "tier": "basic",
+      "path": "templates/angular/media-player.ts",
+      "declaration": "MediaPlayer"
+    },
+    "QRCode": {
+      "entry": "qr-code",
+      "tier": "specialist",
+      "path": "templates/angular/qr-code.ts",
+      "declaration": "QRCode"
+    },
+    "Barcode": {
+      "entry": "barcode",
+      "tier": "specialist",
+      "path": "templates/angular/barcode.ts",
+      "declaration": "Barcode"
+    },
+    "Chart": {
+      "entry": "chart",
+      "tier": "specialist",
+      "path": "templates/angular/chart.ts",
+      "declaration": "Chart"
+    },
+    "Sparkline": {
+      "entry": "chart",
+      "tier": "specialist",
+      "path": "templates/angular/chart.ts",
+      "declaration": "Sparkline"
+    },
+    "MapView": {
+      "entry": "map",
+      "tier": "specialist",
+      "path": "templates/angular/map.ts",
+      "declaration": "MapView"
+    },
+    "Gantt": {
+      "entry": "gantt",
+      "tier": "specialist",
+      "path": "templates/angular/gantt.ts",
+      "declaration": "Gantt"
+    },
+    "Kanban": {
+      "entry": "boards",
+      "tier": "basic",
+      "path": "templates/angular/kanban.ts",
+      "declaration": "Kanban"
+    },
+    "KanbanCardTemplate": {
+      "entry": "boards",
+      "tier": "basic",
+      "path": "templates/angular/kanban.ts",
+      "declaration": "KanbanCardTemplate"
+    },
+    "Spreadsheet": {
+      "entry": "spreadsheet",
+      "tier": "specialist",
+      "path": "templates/angular/spreadsheet.ts",
+      "declaration": "Spreadsheet"
+    },
+    "CodeEditor": {
+      "entry": "code-editor",
+      "tier": "specialist",
+      "path": "templates/angular/code-editor.ts",
+      "declaration": "CodeEditor"
+    },
+    "RichTextEditor": {
+      "entry": "rich-text-editor",
+      "tier": "specialist",
+      "path": "templates/angular/rich-text-editor.ts",
+      "declaration": "RichTextEditor"
+    },
+    "MarkdownEditor": {
+      "entry": "markdown-editor",
+      "tier": "specialist",
+      "path": "templates/angular/markdown-editor.ts",
+      "declaration": "MarkdownEditor"
+    },
+    "MarkdownPreview": {
+      "entry": "markdown-editor",
+      "tier": "specialist",
+      "path": "templates/angular/markdown-editor.ts",
+      "declaration": "MarkdownPreview"
+    },
+    "DiffViewer": {
+      "entry": "diff-viewer",
+      "tier": "specialist",
+      "path": "templates/angular/diff-viewer.ts",
+      "declaration": "DiffViewer"
+    },
+    "JsonViewer": {
+      "entry": "json-viewer",
+      "tier": "specialist",
+      "path": "templates/angular/json-viewer.ts",
+      "declaration": "JsonViewer"
+    },
+    "FileExplorer": {
+      "entry": "file-browser",
+      "tier": "basic",
+      "path": "templates/angular/file-explorer.ts",
+      "declaration": "FileExplorer"
+    },
+    "FileExplorerItemTemplate": {
+      "entry": "file-browser",
+      "tier": "basic",
+      "path": "templates/angular/file-explorer.ts",
+      "declaration": "FileExplorerItemTemplate"
+    },
+    "FlowEditor": {
+      "entry": "diagram",
+      "tier": "specialist",
+      "path": "templates/angular/diagram.ts",
+      "declaration": "FlowEditor"
+    },
+    "Chat": {
+      "entry": "messaging",
+      "tier": "basic",
+      "path": "templates/angular/chat.ts",
+      "declaration": "Chat"
+    },
+    "MessageList": {
+      "entry": "messaging",
+      "tier": "basic",
+      "path": "templates/angular/chat.ts",
+      "declaration": "MessageList"
+    },
+    "MessageComposer": {
+      "entry": "messaging",
+      "tier": "basic",
+      "path": "templates/angular/chat.ts",
+      "declaration": "MessageComposer"
+    },
+    "DataGrid": {
+      "entry": "advanced-table",
+      "tier": "basic",
+      "path": "templates/angular/data-grid.ts",
+      "declaration": "DataGrid"
+    },
+    "TreeGrid": {
+      "entry": "advanced-table",
+      "tier": "basic",
+      "path": "templates/angular/tree-grid.ts",
+      "declaration": "TreeGrid"
+    },
+    "VirtualDataTable": {
+      "entry": "advanced-table",
+      "tier": "basic",
+      "path": "templates/angular/virtual-data-table.ts",
+      "declaration": "VirtualDataTable"
+    },
+    "CellEditor": {
+      "entry": "advanced-table",
+      "tier": "basic",
+      "path": "templates/angular/table-editors.ts",
+      "declaration": "CellEditor"
+    },
+    "RowEditor": {
+      "entry": "advanced-table",
+      "tier": "basic",
+      "path": "templates/angular/table-editors.ts",
+      "declaration": "RowEditor"
+    },
+    "TableColumnResize": {
+      "entry": "advanced-table",
+      "tier": "basic",
+      "path": "templates/angular/table-column-resize.ts",
+      "declaration": "TableColumnResize"
+    },
+    "ColumnFilter": {
+      "entry": "advanced-table",
+      "tier": "basic",
+      "path": "templates/angular/table-controls.ts",
+      "declaration": "ColumnFilter"
+    },
+    "ColumnChooser": {
+      "entry": "advanced-table",
+      "tier": "basic",
+      "path": "templates/angular/table-controls.ts",
+      "declaration": "ColumnChooser"
+    },
+    "FilterChips": {
+      "entry": "advanced-table",
+      "tier": "basic",
+      "path": "templates/angular/table-controls.ts",
+      "declaration": "FilterChips"
+    },
+    "SearchPanel": {
+      "entry": "advanced-table",
+      "tier": "basic",
+      "path": "templates/angular/table-controls.ts",
+      "declaration": "SearchPanel"
+    },
+    "TableToolbar": {
+      "entry": "advanced-table",
+      "tier": "basic",
+      "path": "templates/angular/table-controls.ts",
+      "declaration": "TableToolbar"
+    },
+    "UiLocaleScope": {
+      "entry": "core",
+      "tier": "basic",
+      "path": "templates/angular/locale.ts",
+      "declaration": "UiLocaleScope"
+    }
+  },
   "files": [
     {
       "path": "templates/angular/action-appearance.ts",
@@ -322,6 +1626,24 @@
               "initializer": "input<HTMLElement | null>(null)"
             }
           ]
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/action-tools.ts",
+      "sha256": "9952e3ee356b7b1aca2432bfec6c763c7046d615f53970b76edcd0d304087a2e",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export {\n  IconButton, ButtonGroup, ToggleButton, SegmentedControl, SplitButton, FloatingActionButton, CopyButton,\n  type SegmentOption, type SegmentValue,\n} from './actions';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { UI_CLIPBOARD_WRITER, type ClipboardWriter } from './clipboard';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { Toolbar, type ToolbarItem } from './toolbar';"
         }
       ]
     },
@@ -820,6 +2142,52 @@
       ]
     },
     {
+      "path": "templates/angular/advanced-table.ts",
+      "sha256": "987a420484143c07e13b9890aa4bf4c41904fa997788476ab7a99218bd6c6b10",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export {\n  DataTableView, TableTemplate, type TableDataState, type TableRowAction, type TableTemplateContext,\n} from './data-table-view';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { Pagination } from './pagination';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { DataGrid, type GridTreeRow, type GridPasteRequest } from './data-grid';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { TreeGrid } from './tree-grid';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { VirtualDataTable } from './virtual-data-table';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { CellEditor, RowEditor } from './table-editors';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { TableColumnResize } from './table-column-resize';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  ColumnFilter, ColumnChooser, FilterChips, SearchPanel, TableToolbar, tableOperators,\n  type SavedTableSearch, type TableBulkAction, type TableOutputIntent,\n} from './table-controls';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { copyTableMatrix, downloadTableCsv, createTablePrintDocument } from './table-output';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  tableDraft, parseTableDraft, tableEditProblem, validateTableRowDraft, tableEditStillCurrent,\n  tableHeaderProblem, tableHeaderRows, tableCellHeaders, aggregateTable, groupTable, flattenTableGroups,\n  gridCellMove, gridRangeContains, gridRangeCells, tableOutputRows, tableOutputMatrix,\n  serializeTableMatrix, parseTableMatrix, prepareTablePaste, cloneTableState, type TableEditableColumn,\n  type TableEditChange, type TableEditRequest, type TableDraftResult, type TableHeaderGroup,\n  type TableHeaderCell, type TableAggregateKind, type TableAggregate, type TableAggregateValue,\n  type TableRowGroup, type TableGroupEntry, type GridCell as TableGridCell, type GridRange,\n  type TableOutputScope, type TablePasteResult,\n} from './table-advanced-model';"
+        }
+      ]
+    },
+    {
       "path": "templates/angular/agenda.ts",
       "sha256": "db58a5dcb675be076527d356d0d5a1080bf678db2090ad57fa816bf703748032",
       "declarations": [
@@ -1046,6 +2414,20 @@
               "initializer": "input(2)"
             }
           ]
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/boards.ts",
+      "sha256": "9da2914a4ebc7fac91a05d50d7cf13f77fa26938e46fedfdf2ce45a9fa5cb520",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export { Kanban, KanbanCardTemplate, type KanbanCardContext } from './kanban';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { type BoardColumn, type BoardCard, type BoardMove, boardProblem, moveBoardCard } from './specialist-model';"
         }
       ]
     },
@@ -3248,6 +4630,44 @@
       ]
     },
     {
+      "path": "templates/angular/collections.ts",
+      "sha256": "d14edb8aca7e1027bb299cdf0c39a96a760dfefbab9bdb74b3a20ae4c1c2a905",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export { GridList, GridItem, type GridItemContext, type GridBreakpoint } from './grid-list';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  List, Masonry, DataView, CollectionItem, type CollectionItemContext, type MasonryBreakpoint,\n} from './collection-views';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { VirtualList, VirtualItem, type VirtualItemContext } from './virtual-list';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { SortableList } from './sortable-list';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { InfiniteScroll, type CollectionLoadRequest } from './infinite-scroll';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  createCollectionView, collectionPage, collectionProblem, moveCollection, changeListSelection,\n  selectListScope, listSelectionProblem, type CollectionKey, type CollectionMove,\n  type CollectionViewState, type ListChoice, type ListboxValue,\n} from './collection-model';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { TransferList, TransferItem, type TransferItemContext } from './transfer-list';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  transferConfigurationProblem, transferStructureProblem, transferSelectionProblem, transferBatch,\n  reorderTransfer, type TransferValue, type TransferSide, type TransferReason, type TransferOptions,\n  type TransferChange, type TransferReorder, type TransferResult,\n} from './transfer-model';"
+        }
+      ]
+    },
+    {
       "path": "templates/angular/command-palette.ts",
       "sha256": "946512a2b7c54832e3cd12bd974ff0b89d42dcdfaf112bf52ad2a0afddfa5e47",
       "declarations": [
@@ -3477,8 +4897,44 @@
       ]
     },
     {
+      "path": "templates/angular/containers.ts",
+      "sha256": "b427423310c41aef711c810756a02261c666d1c78ffa5ab58dd2e82d59d3cf93",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export { Tabs, TabPanel } from './tabs';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { Panel, Accordion, AccordionItem } from './panels';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { Splitter } from './splitter';"
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/content.ts",
+      "sha256": "75331116a1c56f625d586027b3bddd32b4beb5c4d5c0e9d39fd9bd343a2f7129",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export { ReadMore, CodeBlock, InlineCode, Watermark, type WatermarkPosition } from './display-content';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { Timeline, TimelineItem, type TimelineItemContext } from './timeline';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  timelineType, timelineDateTime, timelineConfigurationProblem, timelineDefaultDateOptions,\n  type TimelineDateTime, type TimelineType,\n} from './timeline-model';"
+        }
+      ]
+    },
+    {
       "path": "templates/angular/core.ts",
-      "sha256": "7a8d92020d72eb3623b737d521d153f76bbb040fb4b8dbfef07a7336552d4023",
+      "sha256": "092130e808fa1f3d9ad3f04afcdba053e218b8f63df09da7fddabaeb68f535b1",
       "declarations": [
         {
           "kind": "export",
@@ -3498,7 +4954,7 @@
         },
         {
           "kind": "export",
-          "declaration": "export { UI_LOCALE, UiLocaleScope,  provideUiLocale, injectUiLocale, injectUiMessage, injectUiMessageText } from './locale';"
+          "declaration": "export { UI_LOCALE, UiLocaleScope, UiStableMessagePipe, provideUiLocale, injectUiLocale, injectUiMessage, injectUiMessageText } from './locale';"
         },
         {
           "kind": "export",
@@ -4453,6 +5909,28 @@
         {
           "kind": "export",
           "declaration": "export { createTableState, type TableColumn, type TableState, type TableKey, type TableSort, type TableFilter, type TableConstraint, type TableOperator } from './table-model';"
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/date-controls.ts",
+      "sha256": "42fdfb33e90fe67037d62b2438bdc5e5907f9f7262b19f2fe452e9a9168cc485",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export { Calendar, CalendarDay, type CalendarDayContext } from './calendar';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { DatePicker, TimePicker, DateTimePicker, MonthPicker, YearPicker } from './date-input';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { DateRangePicker, type DateRange, type DatePreset } from './date-range-picker';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { type DateInputFormat } from './date-model';"
         }
       ]
     },
@@ -7197,6 +8675,20 @@
       ]
     },
     {
+      "path": "templates/angular/feature-models.ts",
+      "sha256": "a7349b9476bb62c020892e417074642b361859a00b30a395b764ed4a440416bb",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export {\n  type ChartKind, chartKinds, type ChartPoint, type ChartSeries, type ChartAxis, type ChartSelection,\n  type ChartPointRow, chartPointRows, chartAxisProblem, type SparklineSummary, sparklineSummary,\n  requireIds, chartProblem, type LngLat, type MapMarker, type MapRegion, type MapCamera, mapProblem,\n  type GanttTask, type GanttScale, civilEpoch, ganttProblem, type BoardColumn, type BoardCard,\n  type BoardMove, boardProblem, moveBoardCard, type SheetCell, type SheetModel, type SheetAddress,\n  type SheetSelection, type SheetEdit, columnName, sheetProblem, editSheet, importSheetCsv,\n  exportSheetCsv, type ExplorerNode, type ExplorerView, type ExplorerOperation, type ExplorerRequest,\n  type ExplorerRow, explorerRows, type DiagramNode, type DiagramEdge, type DiagramModel,\n  type DiagramChange, diagramProblem, changeDiagram, type ChatAttachment, type ChatSendState,\n  type ChatMessage, type ChatDraft, type ChatSendRequest, type ChatRetryRequest, type ChatLoadRequest,\n  chatProblem, chatCanSend, safeEditorUrl, chartLocaleProblem,\n} from './specialist-model';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  checkedRichDocument, defaultRichDocument, type CodeLanguage, type CodeCompletion,\n  type RichToolbarAction,\n} from './editor-model';"
+        }
+      ]
+    },
+    {
       "path": "templates/angular/feedback-model.ts",
       "sha256": "cc7ee57860de833e86e2d7ef6dac9c2e8c088eec10dfa13208a33d536bc251d3",
       "declarations": [
@@ -7770,6 +9262,20 @@
           ],
           "kind": "function",
           "declaration": "export function fieldCharacterWidth(value: number | null): number | null"
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/file-browser.ts",
+      "sha256": "78d8f37010679ffb4e80630abf448efacd8d6d83a68269a9904748f4ef1ce46c",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export { FileExplorer, FileExplorerItemTemplate, type FileExplorerItemContext } from './file-explorer';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  type ExplorerNode, type ExplorerView, type ExplorerOperation, type ExplorerRequest, type ExplorerRow,\n  explorerRows,\n} from './specialist-model';"
         }
       ]
     },
@@ -8672,6 +10178,20 @@
       ]
     },
     {
+      "path": "templates/angular/filters.ts",
+      "sha256": "a62ac9332fbea7c3553a96c9211d911c63c8b2d0904092e5e9c197032274feee",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export {\n  FilterBuilder, FilterGroupContext, FilterValueTemplate, type FilterValueContext,\n  type FilterTemplateContext, type FilterSaveRequest,\n} from './filter-builder';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  emptyFilter, filterOperators, filterProblems, compileFilter, cloneFilter, editFilter, removeFilter,\n  type FilterFieldType, type FilterOperator, type FilterField, type FilterRule, type FilterGroup,\n  type FilterNode, type FilterProblem,\n} from './filter-model';"
+        }
+      ]
+    },
+    {
       "path": "templates/angular/floating-model.ts",
       "sha256": "b74e8243a5e788452092b52bc7f23a419d78277f806271887b9ae926deb1b962",
       "declarations": [
@@ -9144,6 +10664,36 @@
       ]
     },
     {
+      "path": "templates/angular/form-controls.ts",
+      "sha256": "8e60705007b5385883a13d43cdf62e9282488e4f4edb2b41ae684a5ebeba97cb",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export { RadioGroup, RadioOption } from './radio-group';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { NumberInput, PasswordInput, SearchInput, type SearchRequest } from './text-input';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { MaskedInput, OTPInput, TagInput } from './structured-input';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { Slider, RangeSlider, Knob, Rating, ColorPicker, type SliderTick, type ColorChoice } from './choice-controls';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  numberDomain, snapNumber, numericValueError, numericRangeError, parseColor, formatColor,\n  type NumberDomain, type NumericRange, type RgbaColor, type ColorFormat,\n} from './choice-model';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { InlineEdit, type InlineEditRequest } from './inline-edit';"
+        }
+      ]
+    },
+    {
       "path": "templates/angular/form-field-messages.ts",
       "sha256": "2689df4df138c9685124d1b5d287fd38dd7d94431f46bd13fb4cb415a762bbce",
       "declarations": [
@@ -9587,6 +11137,20 @@
               "initializer": "output<FormError>()"
             }
           ]
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/form-workflow.ts",
+      "sha256": "2a5518b13f543562821ebdc4bfcf176e779895649b769791be361574909fc903",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export { FormLayout, FormGroup, FormActions, InputGroup, FormErrorSummary, type FormError } from './form-layout';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  Wizard, WizardStep, WizardTemplate, type WizardTemplateArea, type WizardTemplateContext,\n  type WizardTransition,\n} from './wizard';"
         }
       ]
     },
@@ -13010,6 +14574,28 @@
       ]
     },
     {
+      "path": "templates/angular/media.ts",
+      "sha256": "7ceae9c2298e7b6e61862cbb0701550e90785720b217dae77870026fd5a5deb3",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export {\n  Image, ImageViewer, ImageViewer as Lightbox, Gallery, Gallery as Carousel, ImageCompare,\n} from './image-media';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { ImageCropper, type ImageCropResult } from './image-cropper';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  MediaPlayer, MediaPlayer as AudioPlayer, MediaPlayer as VideoPlayer, type MediaCaption,\n  type MediaPlaybackState,\n} from './media-player';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { cropBoundsError, comparePosition, mediaIndex, type MediaImage, type CropBounds } from './media-model';"
+        }
+      ]
+    },
+    {
       "path": "templates/angular/mega-menu.ts",
       "sha256": "46b448b7b856e396ecc21b24c47f4ec977f0c622c86936458837de243301f762",
       "declarations": [
@@ -13376,6 +14962,20 @@
       ]
     },
     {
+      "path": "templates/angular/messaging.ts",
+      "sha256": "eb07f414dcd186d66be195b5b84b86fbba688bfc728429dfda8205386a49e833",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export { Chat, MessageList, MessageComposer, type ChatLoadState } from './chat';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  type ChatAttachment, type ChatSendState, type ChatMessage, type ChatDraft, type ChatSendRequest,\n  type ChatRetryRequest, type ChatLoadRequest, chatProblem, chatCanSend,\n} from './specialist-model';"
+        }
+      ]
+    },
+    {
       "path": "templates/angular/motion-model.ts",
       "sha256": "faa2f29f0ad0683f9376f629d7026eb32097039d9ed13a8eb1e6b36ba7fd3a4f",
       "declarations": [
@@ -13498,6 +15098,40 @@
               "initializer": "input.required<SortableListMotionMode>()"
             }
           ]
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/navigation-menus.ts",
+      "sha256": "0a7e36ffd8bebbf50312dc0afc3fe3f326d815b7fc44e35fe0d119cdd4fdc8e6",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export { SideNav, BottomNavigation } from './navigation-tree';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { AnchorNavigation, type AnchorNavigationItem } from './anchor-navigation';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  type NavigationNode, type BreadcrumbItem, type MegaMenuGroup, type PaletteCommand,\n} from './navigation-model';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { Menubar } from './menubar';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { MegaMenu } from './mega-menu';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { Menu, type MenuItem, type MenuSelection, type MenuRootNavigation } from './menu';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { CommandPalette } from './command-palette';"
         }
       ]
     },
@@ -13873,6 +15507,36 @@
         {
           "kind": "export",
           "declaration": "export type { BreadcrumbItem } from './navigation-model';"
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/notices.ts",
+      "sha256": "b18e91779dc9c659ec0d2566b53e6074953a6831a844b37f9f93a1fc5c934c51",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export { AsyncRegion, type AsyncRegionState } from './async-region';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { ActionFeedback, type ActionFeedbackState } from './action-feedback';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  Snackbar, NotificationHost, NotificationService, NotificationScope, type NotificationOptions,\n  type ScopedNotificationRecord,\n} from './notifications';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  type NotificationRequest, type NotificationRecord, type NotificationSeverity, type NotificationPosition,\n  type NotificationDismissReason, type NotificationDedup,\n} from './notification-model';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { NotificationCenter, type CenterNotification, type NotificationReadChange } from './notification-center';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { Tour, type TourStep, type TourCloseReason } from './tour';"
         }
       ]
     },
@@ -14493,6 +16157,28 @@
           ],
           "kind": "function",
           "declaration": "export function observeOverlay(element: HTMLElement, anchor: HTMLElement, update: () => void): () => void"
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/overlays.ts",
+      "sha256": "290a38bbbeeb9bbdb70f45c8b1e49f3480c12939e95325b4bbfa46b25fcbea7d",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export { OverlayHost, OverlayRegistry, type OverlayPlacement, type OverlayCloseReason } from './overlay';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { MoveHandle, ResizeHandle, type PanelRect } from './panel-handle';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { Drawer, BottomSheet } from './drawer';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  Popover, Tooltip, HoverCard, ConfirmPopover, PopupTemplate, PopupCloseRequest, type PopupTrigger,\n  type PopupArea, type PopupContext, type PopupCloseReason, type PopupResult,\n} from './floating-panel';"
         }
       ]
     },
@@ -20745,6 +22431,40 @@
               "declaration": "invalidateLoads(reason:TreeLoadCancellation['reason']='invalidate'):void"
             }
           ]
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/trees.ts",
+      "sha256": "0a927e333dffa9482a483bde372f59c5f6385d95e898d26690022458b85ce9f9",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export { Tree, type TreeSelectionMode } from './tree';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { TreeItem } from './tree-item';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { TreeSelect } from './tree-select';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { Cascader } from './cascader';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { OrganizationChart, type OrganizationDirection } from './organization-chart';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { TreeNodeTemplate, type TreeNodeContext } from './tree-node-template';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {\n  type TreeNode, type TreeEntry, type TreeCheckState, type TreeLoadRequest, type TreeLoadCancellation,\n  treeNodes, treeBranch, treeUnloaded, treeEntries, treeEntry, treePath, treeFilter, treeVisible,\n  treeComplete, treeCheckState, treeToggleCheck, treeSelectionProblem, cascaderPathProblem,\n} from './tree-model';"
         }
       ]
     },

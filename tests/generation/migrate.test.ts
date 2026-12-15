@@ -1,0 +1,308 @@
+import assert from 'node:assert/strict';
+import fs, { copyFile, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { syncBuiltinESMExports } from 'node:module';
+import { tmpdir } from 'node:os';
+import { basename, resolve } from 'node:path';
+import { test, type TestContext } from 'node:test';
+import { Document, parse } from 'yaml';
+import { migrateProject } from '../../src/migrate.ts';
+import { readProjectSettings, syncProject } from '../../src/sync.ts';
+import { acquireSyncLock } from '../../src/sync-lock.ts';
+
+async function fixture(t: TestContext) {
+  const root = await mkdtemp(resolve(tmpdir(), 'ui-migration-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const name = 'ui.config.yml';
+  const original = (await readFile(new URL('../../examples/ui.config.example.yaml', import.meta.url), 'utf8'))
+    .replace('primitives:', '# Palette notes\nprimitives:').replace('color.action: blue', 'color.action: blue # primary role');
+  await writeFile(resolve(root, name), original);
+  const read = (path = name) => readFile(resolve(root, path), 'utf8');
+  return { root, name, original, read, options: { root, configPath: name } };
+}
+
+test('split and flatten preserve v1 settings, comments and the last sync, including .yml extensions', async t => {
+  const { root, options, read, original, name } = await fixture(t);
+  const before = await readProjectSettings(options);
+  const split = { ...options, mode: 'split' as const };
+  const dry = await migrateProject({ ...split, dryRun: true });
+  assert.deepEqual(await readdir(root), [name]);
+  assert.equal(await read(), original);
+  await syncProject(options);
+  assert.deepEqual(await migrateProject(split), dry);
+  assert.deepEqual(await migrateProject(split), []);
+  assert.equal(parse(await read()).sources.semantic, 'ui/tokens/semantic.yml');
+  const roles = await read('ui/tokens/semantic.yml');
+  assert.match(roles, /# primary role/);
+  assert.deepEqual((await readProjectSettings(options)).input, before.input);
+  assert.deepEqual((await syncProject(options)).changes, []);
+  const previous = await read();
+  await migrateProject({ ...options, mode: 'flatten', dryRun: true });
+  assert.equal(await read(), previous);
+  await migrateProject({ ...options, mode: 'flatten' });
+  assert.deepEqual(await migrateProject({ ...options, mode: 'flatten' }), []);
+  assert.equal(parse(await read()).schema_version, 1);
+  assert.match(await read(), /# Palette notes/);
+  assert.match(await read(), /# primary role/);
+  assert.equal(await read('ui/tokens/semantic.yml'), roles);
+  assert.deepEqual((await syncProject(options)).changes, []);
+  assert.equal((await migrateProject(split)).length, 1);
+});
+
+test('flatten handles partial v2 settings and preserves all repository exceptions and their reasons', async t => {
+  const { root, options, name } = await fixture(t);
+  await mkdir(resolve(root, 'checks'));
+  await copyFile(new URL('../../examples/ui.config.repository.yaml', import.meta.url), resolve(root, name));
+  await copyFile(new URL('../../examples/checks/exceptions.yaml', import.meta.url), resolve(root, 'checks/exceptions.yaml'));
+  const before = await readProjectSettings(options);
+  assert.ok(before.input.checks!.exceptions.length > 0);
+  for (const mode of ['flatten', 'split', 'flatten'] as const) {
+    await migrateProject({ ...options, mode });
+    assert.deepEqual((await readProjectSettings(options)).input, before.input);
+  }
+});
+
+test('init creates a nested split starter and refuses to replace it', async t => {
+  const { root } = await fixture(t);
+  const options = { root, configPath: 'config/app.yaml', mode: 'init', language: 'ja' } as const;
+  await migrateProject(options);
+  const settings = await readProjectSettings(options);
+  assert.equal(settings.input.default_language, 'ja');
+  assert.deepEqual(settings.config.checks?.source_roots, ['src']);
+  await assert.rejects(migrateProject(options), /already exists/);
+});
+
+test('split preserves the exact YAML extension used by the application', async t => {
+  const { root, original, read } = await fixture(t);
+  const configPath = 'project.YML';
+  await writeFile(resolve(root, configPath), original);
+  await migrateProject({ root, configPath, mode: 'split' });
+  assert.equal(parse(await read(configPath)).sources.context, 'ui/context.YML');
+});
+
+test('migration keeps the same literal schema as the project loader across YAML directives', async t => {
+  const { root, name, original, options } = await fixture(t);
+  const text = '%YAML 1.1\n---\n' + original.replace('product: 申請管理', 'product: yes');
+  await writeFile(resolve(root, name), text);
+  const before = await readProjectSettings(options);
+  assert.equal(before.config.context.product, 'yes');
+  for (const mode of ['split', 'flatten'] as const) {
+    await migrateProject({ ...options, mode });
+    assert.deepEqual((await readProjectSettings(options)).input, before.input);
+  }
+});
+
+for (const mode of ['split', 'flatten'] as const) {
+  test(`${mode} preserves an editor save during the last source verification`, async t => {
+    const { root, name, read, options } = await fixture(t);
+    if (mode === 'flatten') await migrateProject({ ...options, mode: 'split' });
+    const edited = (await read()).replace('default_profile: guided', 'default_profile: dense');
+    const files = await readdir(root);
+    const readOriginal = fs.readFile;
+    let saved = false;
+    t.mock.method(fs, 'readFile', async (...args: Parameters<typeof readFile>) => {
+      const bytes = await readOriginal(...args);
+      if (!saved && String(args[0]).endsWith('context.yml')
+          && (await readdir(root)).some(file => file.startsWith('.ui-migrate-'))) {
+        await writeFile(resolve(root, name), edited);
+        saved = true;
+      }
+      return bytes;
+    });
+    syncBuiltinESMExports();
+    t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
+    await assert.rejects(migrateProject({ ...options, mode }), /Configuration changed during migration/);
+    assert.ok(saved);
+    assert.equal(await read(), edited);
+    assert.deepEqual(await readdir(root), files);
+    assert.equal((await readProjectSettings(options)).config.default_profile, 'dense');
+  });
+}
+
+test('conflicting files, unsafe paths, a held lock and invalid settings fail before publication', async t => {
+  const { root, options, name, original, read } = await fixture(t);
+  const split = { ...options, mode: 'split' as const };
+  const lock = await acquireSyncLock(root);
+  try { await assert.rejects(migrateProject(split), /Sync lock/); } finally { await lock.release(); }
+  await assert.rejects(migrateProject({ ...split, configPath: '../app.yml' }), /Unsafe/);
+  await symlink(root, resolve(root, 'ui'), 'dir');
+  await assert.rejects(migrateProject(split), /symlink/);
+  await rm(resolve(root, 'ui'));
+  await mkdir(resolve(root, 'ui'));
+  await writeFile(resolve(root, 'ui/context.yml'), 'manual: edit\n');
+  for (const dryRun of [true, false]) await assert.rejects(migrateProject({ ...split, dryRun }), /overwrite/);
+  assert.equal(await read('ui/context.yml'), 'manual: edit\n');
+  assert.equal(await read(), original);
+  await writeFile(resolve(root, name), original.replace('color.action: blue', 'color.action: missing'));
+  await assert.rejects(migrateProject(split), /Unknown primitive/);
+  assert.deepEqual(await readdir(resolve(root, 'ui')), ['context.yml']);
+});
+
+test('split and init refuse to reuse linked copies of identical check lists', async t => {
+  const { root, options, read, original, name } = await fixture(t);
+  await mkdir(resolve(root, 'ui/checks'), { recursive: true });
+  await writeFile(resolve(root, 'ui/checks/approved-components.yml'), '[]\n');
+  await fs.link(resolve(root, 'ui/checks/approved-components.yml'), resolve(root, 'ui/checks/exceptions.yml'));
+  for (const mode of ['split', 'init'] as const) {
+    const configPath = mode === 'split' ? name : 'new.yml';
+    for (const dryRun of [true, false]) {
+      await assert.rejects(migrateProject({ ...options, mode, configPath, dryRun }), /Duplicate configuration source/);
+    }
+  }
+  assert.equal(await read(), original);
+  assert.deepEqual((await readdir(root)).sort(), ['ui', name]);
+  assert.deepEqual(await readdir(resolve(root, 'ui')), ['checks']);
+});
+
+test('split init checks the actual output directory before creating any settings', async t => {
+  const { root, name } = await fixture(t);
+  await symlink(root, resolve(root, '.ui'), 'dir');
+  await assert.rejects(migrateProject({ root, configPath: 'new.yml', mode: 'init' }), /Symlink/);
+  assert.deepEqual((await readdir(root)).sort(), ['.ui', name]);
+});
+
+for (const mode of ['split', 'flatten'] as const) {
+  test(`${mode} restores a save that reaches disk just before the root is moved`, async t => {
+    const { root, name, read, options } = await fixture(t);
+    if (mode === 'flatten') await migrateProject({ ...options, mode: 'split' });
+    const edited = (await read()).replace('default_profile: guided', 'default_profile: dense');
+    const files = await readdir(root);
+    const move = fs.rename;
+    t.mock.method(fs, 'rename', async (...args: Parameters<typeof move>) => {
+      if (basename(String(args[0])) === name) {
+        await writeFile(resolve(root, 'editor.tmp'), edited);
+        await move(resolve(root, 'editor.tmp'), resolve(root, name));
+      }
+      await move(...args);
+    });
+    await assert.rejects(migrateProject({ ...options, mode }), /Configuration changed during migration/);
+    assert.equal(await read(), edited);
+    assert.deepEqual(await readdir(root), files);
+  });
+}
+
+test('a save after the root moves keeps both versions and the recovery marker', async t => {
+  const { root, name, read, original, options } = await fixture(t);
+  const edited = original.replace('default_profile: guided', 'default_profile: dense');
+  const move = fs.rename;
+  t.mock.method(fs, 'rename', async (...args: Parameters<typeof move>) => {
+    await move(...args);
+    await writeFile(resolve(root, name), edited, { flag: 'wx' });
+  });
+  await assert.rejects(migrateProject({ ...options, mode: 'split' }), /recovery|rollback incomplete/);
+  assert.equal(await read(), edited);
+  const backup = (await readdir(root)).find(file => file.endsWith('.previous'));
+  assert.ok(backup);
+  assert.equal(await read(backup), original);
+  assert.equal(JSON.parse(await read('.ui-foundation-sync.lock')).phase, 'rollback_failed');
+  await assert.rejects(migrateProject({ ...options, mode: 'split', dryRun: true }), /Sync lock/);
+});
+
+test('a failed final rename rolls back all newly created sections and directories', async t => {
+  const { root, options, name, original, read } = await fixture(t);
+  const move = fs.rename;
+  t.mock.method(fs, 'rename', async (...args: Parameters<typeof move>) => {
+    if (basename(String(args[0])) === name) throw new Error('simulated rename failure');
+    return move(...args);
+  });
+  await assert.rejects(migrateProject({ ...options, mode: 'split' }), /simulated rename failure/);
+  assert.deepEqual(await readdir(root), [name]);
+  assert.equal(await read(), original);
+});
+
+test('an editor writing through an open handle during publication leaves a recoverable copy', async t => {
+  const { root, options, name, original, read } = await fixture(t);
+  const edited = original.replace('default_profile: guided', 'default_profile: dense');
+  const writer = await fs.open(resolve(root, name), 'r+');
+  t.after(() => writer.close());
+  const publish = fs.link;
+  t.mock.method(fs, 'link', async (...args: Parameters<typeof publish>) => {
+    if (basename(String(args[1])) === name) {
+      await writer.truncate();
+      await writer.writeFile(edited);
+      await writer.sync();
+    }
+    await publish(...args);
+  });
+  syncBuiltinESMExports();
+  t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
+  await assert.rejects(migrateProject({ ...options, mode: 'split' }), /recovery/);
+  const backup = (await readdir(root)).find(file => file.endsWith('.previous'));
+  assert.ok(backup);
+  assert.equal(await read(backup), edited);
+  assert.equal(JSON.parse(await read('.ui-foundation-sync.lock')).phase, 'rollback_failed');
+});
+
+test('flatten detects a source edit during the root move without deleting either version', async t => {
+  const { root, options, name, read } = await fixture(t);
+  await migrateProject({ ...options, mode: 'split' });
+  const original = await read();
+  const move = fs.rename;
+  t.mock.method(fs, 'rename', async (...args: Parameters<typeof move>) => {
+    await move(...args);
+    await writeFile(resolve(root, 'ui/context.yml'), '# edited\n' + await read('ui/context.yml'));
+  });
+  await assert.rejects(migrateProject({ ...options, mode: 'flatten' }), /recovery/);
+  assert.match(await read('ui/context.yml'), /^# edited/);
+  const backup = (await readdir(root)).find(file => file.endsWith('.previous'));
+  assert.ok(backup);
+  assert.equal(await read(backup), original);
+  assert.equal(parse(await read(name)).schema_version, 1);
+});
+
+test('rollback preserves a file replaced just before removal', async t => {
+  const { root, options, name, read, original } = await fixture(t);
+  const move = fs.rename, remove = fs.unlink;
+  const save = async (file: string) => {
+    if (basename(file) !== 'context.yml') return;
+    await writeFile(resolve(root, 'editor.tmp'), '# edited\n');
+    await move(resolve(root, 'editor.tmp'), file);
+  };
+  t.mock.method(fs, 'rename', async (...args: Parameters<typeof move>) => {
+    if (basename(String(args[0])) === name) throw new Error('simulated rename failure');
+    await save(String(args[0]));
+    await move(...args);
+  });
+  t.mock.method(fs, 'unlink', async (file: Parameters<typeof remove>[0]) => {
+    await save(String(file));
+    await remove(file);
+  });
+  syncBuiltinESMExports();
+  t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
+  await assert.rejects(migrateProject({ ...options, mode: 'split' }), /rollback incomplete/);
+  assert.equal(await read(), original);
+  assert.equal(await read('ui/context.yml'), '# edited\n');
+  assert.equal(JSON.parse(await read('.ui-foundation-sync.lock')).phase, 'rollback_failed');
+});
+
+for (const persistent of [false, true]) {
+  test(`failed temporary file cleanup ${persistent ? 'retains the recovery marker' : 'is retried on rollback'}`, async t => {
+    const { root, name, options, read, original } = await fixture(t);
+    const remove = fs.rm;
+    let failures = 0;
+    t.mock.method(fs, 'rm', async (...args: Parameters<typeof remove>) => {
+      if (basename(String(args[0])).startsWith('.ui-migrate-') && (persistent || !failures)) {
+        failures++;
+        throw new Error('temporary file busy');
+      }
+      await remove(...args);
+    });
+    syncBuiltinESMExports();
+    t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
+    await assert.rejects(migrateProject({ ...options, mode: 'split' }),
+      persistent ? /rollback incomplete.*\.ui-migrate-/ : /temporary file busy/);
+    assert.equal(await read(), original);
+    if (persistent) assert.equal(JSON.parse(await read('.ui-foundation-sync.lock')).phase, 'rollback_failed');
+    else assert.deepEqual(await readdir(root), [name]);
+  });
+}
+
+test('a valid but different reference generated during conversion is rejected before writes', async t => {
+  const { options, root, name, original, read } = await fixture(t);
+  const render = Document.prototype.toString;
+  t.mock.method(Document.prototype, 'toString', function(this: Document) {
+    return render.call(this).replace('color.action: blue', 'color.action: green');
+  });
+  await assert.rejects(migrateProject({ ...options, mode: 'split' }), /Migration would change/);
+  assert.deepEqual(await readdir(root), [name]);
+  assert.equal(await read(), original);
+});

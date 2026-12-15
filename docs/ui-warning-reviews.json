@@ -1,27 +1,27 @@
 {
   "schema_version": 1,
   "inputs": {
-    "examples/ui.config.repository.yaml": "9ba7eda51d9f50008c1e57517a370b4528a203ac12847dff215fce52b9a83f15",
+    "examples/ui.config.repository.yaml": "cc602200e60ddbeb82b3ab14dfd1ebf37cfd93f03680b2c8cdfc4b6a45488c7f",
     "package.json": "df47900d33fcdd108ff9fb26f93cd7751ed6b6ab8cb3335bacd610e3d79806d1",
     "package-lock.json": "805645e11c3be3cc9784431e95985ff80c113f9a0c8acf6fbfd39ce55235b2b1",
-    "src/config.ts": "63fb7689aa0ea73716e0d9072bdadb592994272f4f16fff95127b6841734dccb",
+    "src/config.ts": "0b2ac13db837046007154c8bddfb8981b8c2168962ed43aa7578a44cee81708d",
     "src/roles.ts": "14c9e255cb95b779b72d0768f3b32bbe44219fa20769eae006457eb8e98d5d4d",
-    "src/sync.ts": "bae2759a729f9f0c87be3029d82f063a96b715f94095bbe1041d2ce4f947c640",
+    "src/sync.ts": "ac003516f3d1597f1cc0a654c15247c4a38e822c19190e15c9c900ab931059a9",
     "src/project-path.ts": "fd0049baa418d8c793746c36d597052d3083e84507bd8df22e6797b8768c98bc",
-    "src/check/application.ts": "bbece1b264100545f6895e66c810cbade4c53ae0d7107da2cc7f2f1a53f536dd",
+    "src/check/application.ts": "aa6d4b2dec6ba51f66c895689f1aee6c0bb03ce2e97910e09fc6ad751e256d40",
     "src/check/bounded-search.ts": "007557dd0be3e13506c23b0eca87909a396d571c260df609b90a895af0b90f8f",
     "src/check/bundle.ts": "9cfc4ec978fbe25d869e537c6f4f93e2f8d75b64cdd400735ed98674dd430314",
     "src/check/canonical.ts": "6645f7e87893e28c67433615add9c841922fce1fd81ae40cb161ba670c417dd7",
     "src/check/class-domain.ts": "6f000245b23ad5f660d6a39719dc14cf5f9f4d10d6dc046ea607db2dca954e63",
     "src/check/document-root.ts": "0a1010f8fd7f7f90ba0dbabf7a21caafc89a2cae43e9030b8661621a2c057d89",
-    "src/check/entry.ts": "bb177eaf53a7a35c4d279fb50613b66fd95139bbe858d09723921ea8afd49cbe",
+    "src/check/entry.ts": "f37cd4736cb614296f18fa87e537918278a9c265ab7b5f0af6bb70230edc1594",
     "src/check/policy.ts": "9c87e8daa422850b09058aa5440645106d8a1c5fcf631953717587c7d03eedbd",
     "src/check/report.ts": "6ca8415ea40e96beb4c4ae7aec0f4c89898ccf86e285342bed3469791a2c8e17",
-    "src/check/scanner.ts": "fd957cfeafe08f71db40b6a248d2b51eac821c6c2f52a960f431412250850a8c",
+    "src/check/scanner.ts": "9a6a80c7fc876cc4ee25a7c5758772cb5b22923ddaee366a7905c241fc0a78ce",
     "src/check/styles.ts": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
     "src/check/tailwind.ts": "7d4147bee78cc6a70abed1f149297139909c684b459603670b3a0f79b8696802",
     "src/check/types.ts": "99dfc828f2a1b8e4428457f4121f406942ffac375e933fee87da9f3f802e2016",
-    "src/warning-review.ts": "02a3d761548f0074b5800956bd541f4d49849152de0e143c9eff906ac023ed58",
+    "src/warning-review.ts": "af4be3c2c2971c358997ab3e882a72efacbf433f4153f445b8ca3e761e7bd7a4",
     "src/warning-review-cli.ts": "9751597d24dadd07f0db8a59dad2421044f1ab345794e00b271ddf32ee7a24a5",
     "tests/static/warning-review.test.ts": "aa1e8c5e5b085b3fda49fbe5788034b7b6f5e6e98ac69cad49a030505cb56e34",
     "tests/static/write-sinks.test.ts": "8ec17aad28c151b6e22522fad1aabfc2a551ef7000a93df4e548af57c4bfd610",
@@ -36,7 +36,12 @@
     "src/check/declarations.ts": "ae1767762381cf1a90450697c58ad6ecf7e9c01b7869338b18a4df2d1d782d98",
     "scripts/compiler-plugin.mjs": "5908da442871b83af0629e85164ce2cf2a3f475234914556393334f8b9dce4f8",
     "tests/static/compiler-workspace.ts": "5150ec8aefad25ac7c9424f782d91e069f192f8e6c729b4c7e5d423a2afa73e4",
-    "scripts/build-checker.mjs": "a396055be85c886527978e44d324f86902fc8455da34f6018990d51bca53c845"
+    "scripts/build-checker.mjs": "a396055be85c886527978e44d324f86902fc8455da34f6018990d51bca53c845",
+    "src/angular-entries.json": "31cfbced39759b236c6ed0c3858cf4bb37978f67a76406f1b95770ef0287a020",
+    "src/angular-entries.ts": "78b48230a49003e5f666200ba808148f99864ee414783e85542dceb945cd7b54",
+    "src/check/generated-imports.ts": "61525765ce6945d31d9ea16d0d0e9322fb906c882d184535be5a52b94cea6ebc",
+    "examples/checks/exceptions.yaml": "059ca057a8aa9326df3778b1c1a5a2c4dc33df13c470087871c25d808f77a0b1",
+    "src/config-sources.ts": "6269fc1767994738bae3eacd14a2521b9c6fbf656e1f4000fdccd65e4fafd101"
   },
   "reviews": [
     {
@@ -176,7 +181,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "fd957cfeafe08f71db40b6a248d2b51eac821c6c2f52a960f431412250850a8c",
+          "sha256": "9a6a80c7fc876cc4ee25a7c5758772cb5b22923ddaee366a7905c241fc0a78ce",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -194,7 +199,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "9d0290d212f7ebb8a09206970f628add139b0b830a53fb8d6739415991e95c43",
+          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -290,7 +295,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "fd957cfeafe08f71db40b6a248d2b51eac821c6c2f52a960f431412250850a8c",
+          "sha256": "9a6a80c7fc876cc4ee25a7c5758772cb5b22923ddaee366a7905c241fc0a78ce",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -308,7 +313,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "9d0290d212f7ebb8a09206970f628add139b0b830a53fb8d6739415991e95c43",
+          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -422,7 +427,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "fd957cfeafe08f71db40b6a248d2b51eac821c6c2f52a960f431412250850a8c",
+          "sha256": "9a6a80c7fc876cc4ee25a7c5758772cb5b22923ddaee366a7905c241fc0a78ce",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -440,7 +445,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "9d0290d212f7ebb8a09206970f628add139b0b830a53fb8d6739415991e95c43",
+          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8274,7 +8279,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "fd957cfeafe08f71db40b6a248d2b51eac821c6c2f52a960f431412250850a8c",
+          "sha256": "9a6a80c7fc876cc4ee25a7c5758772cb5b22923ddaee366a7905c241fc0a78ce",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8292,7 +8297,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "9d0290d212f7ebb8a09206970f628add139b0b830a53fb8d6739415991e95c43",
+          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8376,7 +8381,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "fd957cfeafe08f71db40b6a248d2b51eac821c6c2f52a960f431412250850a8c",
+          "sha256": "9a6a80c7fc876cc4ee25a7c5758772cb5b22923ddaee366a7905c241fc0a78ce",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8394,7 +8399,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "9d0290d212f7ebb8a09206970f628add139b0b830a53fb8d6739415991e95c43",
+          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8478,7 +8483,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "fd957cfeafe08f71db40b6a248d2b51eac821c6c2f52a960f431412250850a8c",
+          "sha256": "9a6a80c7fc876cc4ee25a7c5758772cb5b22923ddaee366a7905c241fc0a78ce",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8496,7 +8501,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "9d0290d212f7ebb8a09206970f628add139b0b830a53fb8d6739415991e95c43",
+          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8592,7 +8597,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "fd957cfeafe08f71db40b6a248d2b51eac821c6c2f52a960f431412250850a8c",
+          "sha256": "9a6a80c7fc876cc4ee25a7c5758772cb5b22923ddaee366a7905c241fc0a78ce",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8610,7 +8615,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "9d0290d212f7ebb8a09206970f628add139b0b830a53fb8d6739415991e95c43",
+          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8706,7 +8711,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "fd957cfeafe08f71db40b6a248d2b51eac821c6c2f52a960f431412250850a8c",
+          "sha256": "9a6a80c7fc876cc4ee25a7c5758772cb5b22923ddaee366a7905c241fc0a78ce",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8724,7 +8729,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "9d0290d212f7ebb8a09206970f628add139b0b830a53fb8d6739415991e95c43",
+          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8814,7 +8819,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "fd957cfeafe08f71db40b6a248d2b51eac821c6c2f52a960f431412250850a8c",
+          "sha256": "9a6a80c7fc876cc4ee25a7c5758772cb5b22923ddaee366a7905c241fc0a78ce",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8898,7 +8903,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "fd957cfeafe08f71db40b6a248d2b51eac821c6c2f52a960f431412250850a8c",
+          "sha256": "9a6a80c7fc876cc4ee25a7c5758772cb5b22923ddaee366a7905c241fc0a78ce",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8994,7 +8999,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "fd957cfeafe08f71db40b6a248d2b51eac821c6c2f52a960f431412250850a8c",
+          "sha256": "9a6a80c7fc876cc4ee25a7c5758772cb5b22923ddaee366a7905c241fc0a78ce",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9090,7 +9095,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "fd957cfeafe08f71db40b6a248d2b51eac821c6c2f52a960f431412250850a8c",
+          "sha256": "9a6a80c7fc876cc4ee25a7c5758772cb5b22923ddaee366a7905c241fc0a78ce",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9186,7 +9191,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "fd957cfeafe08f71db40b6a248d2b51eac821c6c2f52a960f431412250850a8c",
+          "sha256": "9a6a80c7fc876cc4ee25a7c5758772cb5b22923ddaee366a7905c241fc0a78ce",
           "scope": "Read source at audited snapshot."
         },
         {

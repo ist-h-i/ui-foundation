@@ -8,7 +8,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { stringify } from 'yaml';
-import { parseConfig, resolveConfig } from '../../src/config.ts';
+import { readConfigFile, resolveConfig } from '../../src/config.ts';
 import { createSourcePolicy } from '../../src/check/policy.ts';
 import { checkSources } from '../../src/check/scanner.ts';
 import { cropBoundsError, positiveMediaNumber, comparePosition } from '../../templates/angular/media-model.ts';
@@ -22,7 +22,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url));
 const historicalEvidence = resolve(root, 'tests/fixtures/static-checks/warning-disposition');
 const evidence = resolve(root, 'tests/fixtures/static-checks/warning-implementation/newphase');
 const currentEvidence = resolve(root, 'tests/fixtures/static-checks/seven-candidates/purpose');
-const example = await readFile(resolve(root, 'examples/ui.config.repository.yaml'), 'utf8');
+const example = await readConfigFile(root, resolve(root, 'examples/ui.config.repository.yaml'));
 interface Diagnostic {file:string;line:number;column:number;rule:string;source:string;severity:string}
 interface Approval {id:string;origin:'legacy'|'candidate';exception:{file:string;line:number;column:number;rule:string;source:string;reason:string};proof_sha256:Record<string,string>}
 interface CurrentAudit {
@@ -129,7 +129,7 @@ async function validateProofDependencies(item: Pick<Approval, 'id' | 'proof_sha2
   }
 }
 
-function validateAdmittedSite(config: ReturnType<typeof parseConfig>, id: string, original: {
+function validateAdmittedSite(config: typeof example, id: string, original: {
   file: string; rule: string; source: string; reason: string; line?: number; column?: number;
 }, severity: 'warning' | 'error') {
   const site = currentSites[id];
@@ -147,7 +147,7 @@ function validateAdmittedSite(config: ReturnType<typeof parseConfig>, id: string
 }
 
 test('project exceptions retain one-site scope, legacy purposes and separately reviewed candidate IDs', async () => {
-  const config = parseConfig(example);
+  const config = structuredClone(example);
   assert.equal(sha256(formAuditBytes), typographyAudit.prior_purpose_audit_sha256, 'historical form dictionary audit changed for Typography');
   assert.equal(sha256(formAuditBytes), actionAppearanceAudit.prior_audit_sha256, 'historical form dictionary audit changed');
   assert.equal(sha256(formAuditBytes), formAppearanceAudit.prior_audit_sha256, 'historical form dictionary audit changed');
@@ -201,7 +201,7 @@ test('project exceptions retain one-site scope, legacy purposes and separately r
 });
 
 test('the checker admits only the three reviewed AnchorNavigation offset sites', async () => {
-  const input = parseConfig(example);
+  const input = structuredClone(example);
   const files = Object.keys(anchorAudit.dependencies);
   const ids = Object.keys(anchorAudit.reasoned_positions).sort();
   assert.deepEqual(files, ['templates/angular/anchor-navigation.ts']);
@@ -225,7 +225,7 @@ test('the checker admits only the three reviewed AnchorNavigation offset sites',
 });
 
 test('the checker retains all reviewed display, layout and splitter exceptions after relocating the focus helper', async () => {
-  const input = parseConfig(example);
+  const input = structuredClone(example);
   const files = Object.keys(layoutAudit.dependencies);
   const ids = Object.keys(layoutAudit.positions);
   const reasons = new Set(ids.map(id => currentSites[id].exception));
@@ -253,7 +253,7 @@ test('the checker admits the reviewed Angular and form appearance sites and reje
   const reviewed = approvals.filter(item =>
     appearanceSites.includes(item) || Object.keys(item.proof_sha256).some(file => file in angularAudit.dependencies));
   assert.deepEqual(reviewed.map(item => item.id).sort(), ['D012', 'D131', 'D146', 'D153', 'D158', 'R159', 'R184', 'R186']);
-  const input = parseConfig(example);
+  const input = structuredClone(example);
   const exceptions = input.checks!.exceptions.filter(e => reviewed.some(item => item.exception.reason === e.reason));
   const previousTextarea = angularAudit.sites.D146;
   const files = [...new Set([...exceptions.map(e => e.file), previousTextarea.file])];
@@ -290,7 +290,7 @@ test('the checker admits the reviewed Angular and form appearance sites and reje
 
 test('the table actions fixture retains the one reviewed resize width site', async () => {
   const {exception:reason, ...warning} = actionAppearanceAudit.sites.D175;
-  const input = parseConfig(example);
+  const input = structuredClone(example);
   const exceptions = input.checks!.exceptions.filter(exception => exception.reason === reason);
   assert.equal(exceptions.length, 1);
   input.checks = {source_roots:[warning.file], approved_components:[], exceptions};
@@ -388,7 +388,7 @@ test('copied CLI suppresses only its exact reviewed warning and still rejects li
   await mkdir(resolve(consumer, 'foundation'));
   await cp(resolve(root, '.ui/generated/check-ui.cjs'), resolve(consumer, 'foundation/check-ui.cjs'));
   await cp(resolve(root, '.ui/generated/checker'), resolve(consumer, 'foundation/checker'), { recursive: true });
-  const input = parseConfig(example); input.output = 'foundation';
+  const input = structuredClone(example); input.output = 'foundation';
   input.checks = { source_roots: ['app'], approved_components: [], exceptions: [] };
   const save = async () => {
     await writeFile(resolve(consumer, 'ui.config.yaml'), stringify(input));
@@ -425,7 +425,7 @@ test('copied CLI suppresses only its exact reviewed warning and still rejects li
 
 test('newly exposed fixed fragment exceptions retain the precise value and audited producer', async () => {
   const ledger=JSON.parse(await readFile(resolve(currentEvidence,'literal-purpose-proof-current.json'),'utf8'));
-  const config=parseConfig(example);
+  const config=structuredClone(example);
   assert.deepEqual(Object.keys(currentSites).sort(), [...approvals, ...ledger.records].map(record=>record.id).sort());
   for(const record of ledger.records){
     const e=record.exception;

@@ -4,7 +4,7 @@
 
 生成した Angular の公開入口を利用アプリへ組み込み、必要な画面だけで部品を使うためのガイドです。要求カタログの全部品を一つの業務画面に配置する必要はありません。ツリーの選択、予定、一覧編集、添付、専門エディターなどを用途ごとの画面に分け、利用者の目的、欠損の影響、失敗時に保持する入力、復旧経路を先に決めます。
 
-設定項目は [日本語の設定例](../examples/ui.config.example.yaml) を参照してください。設定の正本は、そのアプリの `ui.config.yaml` です。[部品契約](ui-components.md)、[トークンと生成契約](design.md)、[CLIコマンド](commands.ja.md)と併せて読みます。生成した `.ui/generated/` は手編集せず、設定やパッケージ版を変更してCLIで同期・検査します。
+設定項目は [日本語の設定例](../examples/ui.config.example.yaml) を参照してください。設定の正本はアプリの設定本体と、そこから明示的に参照するYAMLです。[部品契約](ui-components.md)、[トークンと生成契約](design.md)、[CLIコマンド](commands.ja.md)と併せて読みます。生成した `.ui/generated/` は手編集せず、設定やパッケージ版を変更してCLIで同期・検査します。
 
 ## 導入から画面を作るまで
 
@@ -30,11 +30,11 @@ CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 
 
 npm install後は`node_modules/@hiroshi.inoue/ui-foundation/docs/`で、導入した版の利用者文書を読めます。`sync`すると同じ文書が`.agents/skills/project-ui/references/docs/`へコピーされ、アプリ用のSkillと`project-context.md`も生成されます。開発元の計画・ADR・要求マトリクス・監査・検証履歴は配布せず、導入時の必須入力にはしません。
 
-`init`は`ui.config.yaml`のひな形だけを作ります。既存設定は上書きしないので、導入済みなら`init`を繰り返さず既存YAMLを編集します。以下のCLIコマンドはすべてアプリのルートから実行します。
+通常の `init` は `ui.config.yaml` のひな形を作ります。既存設定は上書きしないので、導入済みなら`init`を繰り返さず既存YAMLを編集します。以下のCLIコマンドはすべてアプリのルートから実行します。
 
 ### 目的と見た目を設定する
 
-最初の画面を作る前に、生成された`ui.config.yaml`を編集します。開発中に見た目を変える場合も、このファイルを変更します。
+最初の画面を作る前に、生成された`ui.config.yaml`を編集します。分割した場合は、設定本体の `sources` から該当するファイルをたどって編集します。
 
 | 項目 | 設定する内容 |
 | --- | --- |
@@ -61,6 +61,41 @@ default_profile: guided
 ```
 
 `default_profile`はルート直下へ置く項目です。`dense`の設定を使うならこの値を`dense`に変更します。完全な構造と参照の条件は[設定例](../examples/ui.config.example.yaml)と[設計](design.md#設定の正本)を参照してください。
+
+## 設定の分割と復元
+
+設定を一緒にレビューできる場合は、バージョン1の単一ファイルを使い続けられます。例外一覧が長くてトークンの変更を追いにくい場合や、プロファイルごとに担当者が違う場合は分割を検討してください。自動分割は対象項目をすべて移します。例外だけを移す場合は[一部を別ファイルに移す手順](design.md#設定の一部を別ファイルに移す)を参照してください。
+
+公開版の0.6.0では移行コマンドを使えません。更新後に `./node_modules/.bin/ui-foundation --help` で `migrate` が表示されることを確認します。新規導入で最初から分割する場合は、通常の初期化の代わりに `init --split --language ja` を使います。
+
+既存アプリでは初期化を省き、移行前の状態をGitに保存します。デザインの変更は別の作業に分けます。以下の `ui.config.yml` は実際の設定パスに置き換えてください。既定のファイル名は `ui.config.yaml` です。
+
+最初に同期予定を確認し、検査器を更新します。検査でエラーが出たら移行前に解消します。次に分割予定を確認し、問題がなければ設定を分割します。
+
+```sh
+./node_modules/.bin/ui-foundation sync --dry-run --config ui.config.yml
+./node_modules/.bin/ui-foundation sync --config ui.config.yml
+./node_modules/.bin/ui-foundation check --config ui.config.yml
+./node_modules/.bin/ui-foundation migrate --split --dry-run --config ui.config.yml
+./node_modules/.bin/ui-foundation migrate --split --config ui.config.yml
+./node_modules/.bin/ui-foundation diff --config ui.config.yml --format json
+./node_modules/.bin/ui-foundation check --config ui.config.yml
+```
+
+分割後は、設定ファイルと同じ階層の `ui/` にある各ファイルを、バージョン2の設定本体から参照します。分割先に同じ内容のファイルがあれば再利用し、内容が異なる場合は停止します。
+
+移行だけなら `diff` は `changed: false` となり、検査結果も移行前と一致します。違いがあれば再同期する前にGitの差分を調べてください。コメント、承認内容、例外の理由を確認し、設定本体と参照先をまとめてコミットします。CIには引き続き設定本体のパスを指定します。
+
+単一ファイルに戻す場合も、最初のコマンドで変更予定を確認してから復元します。
+
+```sh
+./node_modules/.bin/ui-foundation migrate --flatten --dry-run --config ui.config.yml
+./node_modules/.bin/ui-foundation migrate --flatten --config ui.config.yml
+./node_modules/.bin/ui-foundation diff --config ui.config.yml --format json
+./node_modules/.bin/ui-foundation check --config ui.config.yml
+```
+
+元の分割ファイルは残ります。他の設定から参照されていないか確認してから整理してください。バージョン1だけに対応する旧版へ戻す場合は、先に設定を復元します。
 
 ## 静的検査の導入と更新
 
@@ -89,7 +124,7 @@ checks:
 node .ui/generated/check-ui.cjs --require-source-checks
 ```
 
-生成一致も検査する場合は1行目、同期済みの方針でソースだけを検査する場合は2行目を使います。既存違反を段階的に直す場合は確認済みの JSON 基準を `--baseline ui-check-baseline.json` で指定します。新規違反は修正し、警告は個別に確認します。公開入口を案内する警告は、該当する import を公開入口へ変更します。意図した例外には理由と再確認条件を残します。 [検査範囲・差分判定と例外](static-checks.ja.md)
+生成物の一致も検査するには1行目のコマンドを使います。同期済みの設定でソースだけを検査するには2行目を使います。既存違反を段階的に直す場合は確認済みの JSON 基準を `--baseline ui-check-baseline.json` で指定します。新規違反は修正し、警告は個別に確認します。内部参照の警告が出たら、必要な名前を公開している機能別の入口に変更します。意図した例外には理由と再確認条件を残します。 [検査範囲・差分判定と例外](static-checks.ja.md)
 
 安定メッセージ ID を使うアプリは、表示や読み上げの翻訳漏れと、辞書の ID・引数を検査できます。[翻訳漏れの検査を有効にする](static-checks.ja.md#翻訳漏れの検査)
 
@@ -135,7 +170,7 @@ node .ui/generated/check-ui.cjs --config ui.config.yaml --format json
 | --- | --- |
 | `.agents/skills/project-ui/SKILL.md` | UI設計・部品利用・設定変更・検証の手順 |
 | `.agents/skills/project-ui/project-context.md` | アプリの目的・制約・プロファイル・解決済みのデザイン設定 |
-| `ui.config.yaml` | アプリが管理する設定の正本。別名で管理する場合は実際のパスを使う |
+| `ui.config.yaml` | アプリが管理する設定の正本。実際の設定パスと、必要な項目の参照先を確認します。 |
 | `.agents/skills/project-ui/references/docs/` | 部品API、利用ガイド、設計・依存の資料。収録文書は導入したパッケージ版に従う |
 
 Skillの生成先は固定です。YAMLの`output`を変更しても`.agents/skills/project-ui/`は変わりません。部品とCSSは、`project-context.md`と正本YAMLにある実際の`output`を参照します。利用先アプリのルートに開発元の`docs/`があるとは仮定せず、同梱された`references/docs/`を使います。
@@ -232,7 +267,7 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 
 ## 公開入口と Angular のビルド
 
-利用する部品に応じて、生成先の公開入口を選びます。
+利用する部品に応じて、生成先の公開入口を選びます。以下は開発版の一覧です。公開済みの 0.6.0 では `angular/dialog`、`angular/dialog-variants`、`angular/sortable-list` は内部実装として扱われ、`angular/motion` は含まれません。導入済みの版に同梱された利用ガイドで、対応する入口を確認してください。
 
 | 公開入口 | 用途 |
 | --- | --- |
@@ -251,15 +286,41 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 | `angular/selection.ts` | Select, MultiSelect, Listbox, ListChoiceTemplate, Combobox, Checkbox, Switch |
 | `angular/display.ts` | Descriptions, DescriptionTemplate, Typography, Badge, Tag, Avatar, Statistic, Meter |
 | `angular/file-upload.ts` | FileUpload, UploadList, selectFiles, uploadProgress |
+| `angular/dialog.ts` | Dialog, DialogTemplate, DialogCloseRequest, DialogCloseReason, DialogResult, DialogContext |
+| `angular/dialog-variants.ts` | ConfirmDialog, AlertDialog, FormDialog, DynamicDialogHost, DynamicDialogService, DynamicDialogRef |
+| `angular/action-tools.ts` | IconButton, SplitButton, CopyButton, Toolbar |
+| `angular/navigation-menus.ts` | SideNav, AnchorNavigation, Menu, Menubar, MegaMenu, CommandPalette |
+| `angular/containers.ts` | Tabs, TabPanel, Panel, Accordion, Splitter |
+| `angular/overlays.ts` | OverlayHost, OverlayRegistry, Drawer, BottomSheet, Popover, Tooltip, MoveHandle |
+| `angular/notices.ts` | AsyncRegion, ActionFeedback, Snackbar, NotificationService, NotificationCenter, Tour |
+| `angular/content.ts` | ReadMore, CodeBlock, InlineCode, Watermark, Timeline |
+| `angular/form-controls.ts` | RadioGroup, NumberInput, PasswordInput, SearchInput, OTPInput, Slider, InlineEdit |
+| `angular/date-controls.ts` | Calendar, DatePicker, TimePicker, DateRangePicker, DateInputFormat |
+| `angular/form-workflow.ts` | FormLayout, FormGroup, FormErrorSummary, Wizard, WizardStep |
+| `angular/filters.ts` | FilterBuilder, FilterField, FilterRule, compileFilter |
+| `angular/collections.ts` | GridList, List, DataView, VirtualList, SortableList, InfiniteScroll, TransferList |
+| `angular/trees.ts` | Tree, TreeSelect, Cascader, OrganizationChart, TreeNode |
+| `angular/advanced-table.ts` | DataTableView, Pagination, DataGrid, TreeGrid, VirtualDataTable, CellEditor, TableGridCell |
+| `angular/media.ts` | Image, ImageViewer, Lightbox, Gallery, Carousel, ImageCropper, MediaPlayer |
+| `angular/boards.ts` | Kanban, KanbanCardTemplate, BoardColumn, BoardCard |
+| `angular/file-browser.ts` | FileExplorer, FileExplorerItemTemplate, ExplorerNode |
+| `angular/messaging.ts` | Chat, MessageList, MessageComposer, ChatMessage |
+| `angular/feature-models.ts` | ChartSeries, MapMarker, SheetModel, DiagramModel, CodeLanguage, checkedRichDocument |
 | `angular/index.ts` | すべての専門機能の依存を解決できるアプリ向けの全件入口。 |
 
 `sync` は引き続き全ソースを生成します。上記の個別入口は Angular、CDK、RxJS の基本構成で利用できます。生成ディレクトリ全体を `tsconfig` の `include` に追加すると、未使用のエンジンも型検査の対象になります。アプリのソースを起点にし、型も含めて使う入口から読み込んでください。次の例では、表計算や PDF プレビュー用の依存・ワーカーは不要です。
 
 ```ts
+import { Dialog, type DialogResult } from '../.ui/generated/angular/dialog';
+import { ConfirmDialog } from '../.ui/generated/angular/dialog-variants';
 import { DataTable, TableContainer, type TableColumn } from '../.ui/generated/angular/data-table';
 import { FileUpload } from '../.ui/generated/angular/file-upload';
 import { Select, MultiSelect, Listbox } from '../.ui/generated/angular/selection';
 ```
+
+ダイアログだけを使う場合は、上の例の先頭行だけで部品と結果の型を読み込めます。`angular/dialog` からは、表にある6つのうち必要なものを名前付きで読み込みます。別名や型だけの指定にも対応しています。テンプレート文字列、スタイル、初期フォーカス用の内部定数は対象外です。確認画面や動的ダイアログには `angular/dialog-variants` を使います。どちらも ECharts や PDF.js は不要です。
+
+0.6.0 からの更新時は、これらの入口に対応した版で `sync` を実行します。既に `Dialog` を `angular/dialog` から名前付きで読み込んでいる場合、パスの変更は不要です。該当する `generated-internal-import` の例外だけを削除し、`check` とアプリのビルドを実行してください。未使用の専門部品で解決エラーが出たら、ほかのファイルや再エクスポートに残った全件入口と、型検査の対象範囲を確認します。`ChartSeries` などのモデルは `angular/feature-models` から取得できます。
 
 `action-control`、`layout`、`disclosure` が実行時に参照する Angular パッケージは `@angular/core` です。共通の生成トークンと部品用 CSS を読み込んでください。
 

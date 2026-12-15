@@ -105,7 +105,7 @@ async function main(args) {
     else throw new Error(`Unknown option or format: ${flag} ${value}`);
   }
   root = (0, import_node_path2.resolve)(root);
-  const config = (0, import_config.resolveConfig)((0, import_config.parseConfig)(await (0, import_promises.readFile)(await safePath(root, configPath), "utf8")));
+  const config = (0, import_config.resolveConfig)(await (0, import_config.readConfigFile)(root, await safePath(root, configPath)));
   const policyDocument = JSON.parse(await (0, import_promises.readFile)(await safePath(root, `${config.output}/policy.json`), "utf8"));
   const policy = policyDocument && typeof policyDocument === "object" && "source_policy" in policyDocument ? policyDocument.source_policy : void 0;
   const expected = (0, import_policy.createSourcePolicy)(config);

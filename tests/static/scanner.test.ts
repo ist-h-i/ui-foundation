@@ -1006,6 +1006,124 @@ test('internal imports recommend the feature before the full catalog', async t =
   assert.match(findings[2].suggestion, /angular\/sortable-list'/);
 });
 
+test('dialog imports use the public named API without exposing renderer or focus internals', async t => {
+  const { scan } = await fixture(t, {
+    'app/use.ts': [
+      "import { Dialog as Panel, type DialogResult } from '@dialog';",
+      "export { DialogTemplate, type DialogContext } from '@dialog';",
+      "export type Result = import('@dialog').DialogResult;",
+      "export { ConfirmDialog, DynamicDialogService } from '../.ui/generated/angular/dialog-variants';",
+      "import { Dialog, DIALOG_STYLES as styles } from '@dialog';",
+      "export { DIALOG_INITIAL_FOCUS } from '@dialog';",
+      "export * from '@dialog';",
+    ].join('\n'),
+    '.ui/generated/angular/dialog.ts': 'export class Dialog {} export class DialogTemplate {} export interface DialogResult {} '
+      + 'export interface DialogContext {} export const DIALOG_INITIAL_FOCUS = 0, DIALOG_STYLES = "";',
+    '.ui/generated/angular/dialog-variants.ts': 'export class ConfirmDialog {} export class DynamicDialogService {}',
+    'tsconfig.json': JSON.stringify({ compilerOptions: {
+      module: 'ESNext', moduleResolution: 'Bundler', paths: { '@dialog': ['./.ui/generated/angular/dialog.ts'] },
+    } }),
+  }, { ...checks(), tsconfig: 'tsconfig.json' });
+  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.deepEqual(findings.map(item => item.line), [5, 6, 7]);
+  for (const finding of findings) assert.doesNotMatch(finding.suggestion, /index|DIALOG_/);
+});
+
+test('model imports prefer engine-free entries and mixed imports can be split without the catalog', async t => {
+  const { scan } = await fixture(t, {
+    'app/use.ts': [
+      "import type { ChartKind as Kind } from '../.ui/generated/angular/specialist-model';",
+      "export type { MediaImage, UploadRequest } from '../.ui/generated/angular/media-model';",
+    ].join('\n'),
+    '.ui/generated/angular/specialist-model.ts': 'export type ChartKind = string;',
+    '.ui/generated/angular/media-model.ts': 'export interface MediaImage {} export interface UploadRequest {}',
+    '.ui/generated/angular/feature-models.ts': "export type { ChartKind } from './specialist-model';",
+    '.ui/generated/angular/chart.ts': "export type { ChartKind } from './specialist-model';",
+    '.ui/generated/angular/media.ts': "export type { MediaImage } from './media-model';",
+    '.ui/generated/angular/file-upload.ts': "export type { UploadRequest } from './media-model';",
+    '.ui/generated/angular/index.ts': "export type { MediaImage, UploadRequest } from './media-model';",
+  });
+  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.equal(findings.length, 2);
+  assert.match(findings[0].suggestion, /angular\/feature-models'/);
+  assert.match(findings[1].suggestion, /MediaImage from '.*\/media'/);
+  assert.match(findings[1].suggestion, /UploadRequest from '.*\/file-upload'/);
+  assert.doesNotMatch(findings[1].suggestion, /index/);
+});
+
+test('generated internal imports next to the default output get a relative feature path', async t => {
+  const { scan } = await fixture(t, {
+    'main.ts': "import { Select } from './.ui/generated/angular/selection-input';",
+    '.ui/generated/angular/selection-input.ts': 'export class Select {}',
+    '.ui/generated/angular/selection.ts': "export { Select } from './selection-input';",
+  }, { ...checks(), source_roots: ['main.ts'] });
+  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.equal(findings.length, 1);
+  assert.ok(findings[0].suggestion.includes("'./.ui/generated/angular/selection'"), findings[0].suggestion);
+});
+
+test('generated internal imports distinguish a renamed table type from the layout component', async t => {
+  const { scan } = await fixture(t, {
+    'app/use.ts': "import type { GridCell as Cell, GridRange } from '../.ui/generated/angular/table-advanced-model';",
+    '.ui/generated/angular/table-advanced-model.ts': 'export interface GridCell {} export interface GridRange {}',
+    '.ui/generated/angular/advanced-table.ts': "export type { GridCell as TableGridCell, GridRange } from './table-advanced-model';",
+    '.ui/generated/angular/layout.ts': 'export class GridCell {}',
+  });
+  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].suggestion, /TableGridCell/);
+  assert.match(findings[0].suggestion, /GridRange/);
+  assert.match(findings[0].suggestion, /angular\/advanced-table'/);
+  assert.doesNotMatch(findings[0].suggestion, /same names|layout/);
+});
+
+test('generated internal imports follow the selected menu exports without exposing private helpers', async t => {
+  const { scan } = await fixture(t, {
+    'app/use.ts': [
+      "import type { MenuItem, MenuSelection } from '../.ui/generated/angular/menu-model';",
+      "import { menuCommands } from '../.ui/generated/angular/menu-model';",
+    ].join('\n'),
+    '.ui/generated/angular/menu-model.ts': 'export interface MenuItem {} export interface MenuSelection {} export function menuCommands() {}',
+    '.ui/generated/angular/menu.ts': "export * from './menu-model';",
+    '.ui/generated/angular/navigation-menus.ts': "export type { MenuItem, MenuSelection } from './menu';",
+  });
+  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.equal(findings.length, 2);
+  assert.match(findings[0].suggestion, /angular\/navigation-menus'/);
+  assert.doesNotMatch(findings[1].suggestion, /navigation-menus/);
+});
+
+test('generated internal imports map forwarded symbols and mixed bindings to their public entries', async t => {
+  const { scan } = await fixture(t, {
+    'app/use.ts': [
+      "import { TextInput as Input } from '../.ui/generated/angular/text-input';",
+      "import { Textarea, NumberInput } from '../.ui/generated/angular/text-input';",
+      "import { NotificationService, type NotificationRequest } from '../.ui/generated/angular/notifications';",
+      "export { DiffViewer, JsonViewer } from '../.ui/generated/angular/diff-json';",
+      "export { DIALOG_STYLES } from '../.ui/generated/angular/internal-dialog';",
+    ].join('\n'),
+    '.ui/generated/angular/text-input.ts': "export { TextInput, Textarea } from './text-controls'; export class NumberInput {}",
+    '.ui/generated/angular/text-controls.ts': 'export class TextInput {} export class Textarea {}',
+    '.ui/generated/angular/forms.ts': "export { TextInput, Textarea } from './text-controls';",
+    '.ui/generated/angular/form-controls.ts': "export { NumberInput } from './text-input';",
+    '.ui/generated/angular/notification-model.ts': 'export interface NotificationRequest {}',
+    '.ui/generated/angular/notifications.ts': "export * from './notification-model'; export class NotificationService {}",
+    '.ui/generated/angular/notices.ts': "export { NotificationService } from './notifications'; export type { NotificationRequest } from './notification-model';",
+    '.ui/generated/angular/diff-json.ts': "export { DiffViewer } from './diff-viewer'; export { JsonViewer } from './json-viewer';",
+    '.ui/generated/angular/diff-viewer.ts': 'export class DiffViewer {}',
+    '.ui/generated/angular/json-viewer.ts': 'export class JsonViewer {}',
+    '.ui/generated/angular/dialog.ts': 'export const DIALOG_STYLES = "";',
+    '.ui/generated/angular/internal-dialog.ts': "export { DIALOG_STYLES } from './dialog';",
+  });
+  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.equal(findings.length, 5);
+  assert.match(findings[0].suggestion, /angular\/forms'/);
+  assert.match(findings[1].suggestion, /Textarea from '.*\/forms'.*NumberInput from '.*\/form-controls'/);
+  assert.match(findings[2].suggestion, /angular\/notices'/);
+  assert.match(findings[3].suggestion, /DiffViewer from '.*\/diff-viewer'.*JsonViewer from '.*\/json-viewer'/);
+  assert.doesNotMatch(findings[4].suggestion, /angular\/dialog/);
+});
+
 test('step navigation is a public lightweight entry but its model is internal', async t => {
   const { scan } = await fixture(t, {
     'app/use.ts': [
@@ -1041,6 +1159,7 @@ test('generated internal imports follow TypeScript aliases and recommend the pub
   const findings = warnings(report).filter(item => item.rule === 'generated-internal-import');
   assert.equal(findings.length, 2);
   assert.match(findings[0].suggestion, /\.ui\/generated\/angular\/index/);
+  assert.match(findings[0].suggestion, /only if the app resolves all specialist dependencies/);
   assert.doesNotMatch(findings[1].suggestion, /\.ui\/generated\/angular\/index/);
 });
 

@@ -1,4 +1,5 @@
-import { isAlias, isMap, isScalar, isSeq, LineCounter, parseDocument } from 'yaml';
+import { ConfigValidationError, loadConfigSources, parseLiteral, type ConfigIssue, type SourceLocations } from './config-sources.ts';
+export { ConfigValidationError, type ConfigIssue } from './config-sources.ts';
 import { CATEGORY_TYPES, CONTRAST_PAIRS, CORE_ROLES, OPTIONAL_ROLE_FALLBACKS, withOptionalRoleFallbacks, semanticVariable, tailwindVariable } from './roles.ts';
 import type { PrimitiveType } from './roles.ts';
 import { isExceptableRule } from './check/rules.ts';
@@ -31,15 +32,6 @@ export interface ResolvedProfile extends Omit<Profile, 'semantic'> { semantic: R
 export interface ResolvedConfig extends Omit<FoundationConfig, 'semantic' | 'profiles'> {
   profiles: Record<string, ResolvedProfile>;
 }
-export interface ConfigIssue { path: string; message: string; line: number; column: number }
-export class ConfigValidationError extends Error {
-  constructor(public readonly issues: readonly ConfigIssue[]) {
-    super(issues.map((issue) => `${issue.line}:${issue.column} ${issue.path}: ${issue.message}`).join('\n'));
-    this.name = 'ConfigValidationError';
-  }
-}
-
-type SourceLocations = Map<string, { line: number; column: number }>;
 const locations = new WeakMap<FoundationConfig, SourceLocations>();
 const own = (value: object, key: string): boolean => Object.hasOwn(value, key);
 const safeName = /^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/;
@@ -301,54 +293,23 @@ function validateChecks(input: unknown, validator: Validator): ChecksConfig {
     ...(own(checks, 'excluded_projects') ? { excluded_projects } : {}), ...(own(checks, 'tsconfig') ? { tsconfig: path(checks.tsconfig, 'checks.tsconfig') } : {}), approved_components, exceptions, ...(i18n ? { i18n } : {}) };
 }
 
-/** Parse only literal YAML values; diagnostics retain the original key/value locations. */
-export function parseConfig(source: string): FoundationConfig {
-  const lineCounter = new LineCounter();
-  const document = parseDocument(source, {
-    lineCounter, prettyErrors: false, strict: true, uniqueKeys: true,
-    version: '1.2', schema: 'core', merge: false, resolveKnownTags: false,
-  });
-  const sourceLocations: SourceLocations = new Map();
-  const at = (offset: number) => {
-    const { line, col } = lineCounter.linePos(offset);
-    return { line, column: col };
-  };
-  if (document.errors.length || document.warnings.length) {
-    throw new ConfigValidationError([...document.errors, ...document.warnings].map((error) => ({
-      path: '$', message: error.message, ...at(error.pos[0]),
-    })));
-  }
-  const validator = new Validator(sourceLocations);
-  function read(node: unknown, path: string): unknown {
-    const range = node && typeof node === 'object' && 'range' in node ? node.range as number[] | undefined : undefined;
-    if (!sourceLocations.has(path)) sourceLocations.set(path, at(range?.[0] ?? 0));
-    if (isAlias(node)) { validator.issue(path, 'YAML aliases are unsupported; use direct literal values'); return null; }
-    if (node && typeof node === 'object' && 'tag' in node && node.tag) {
-      validator.issue(path, 'Explicit YAML tags are unsupported; use literal values');
-    }
-    if (isScalar(node)) return node.value;
-    if (isSeq(node)) return node.items.map((item, index) => read(item, `${path}.${index}`));
-    if (isMap(node)) {
-      const result: Record<string, unknown> = Object.create(null);
-      for (const pair of node.items) {
-        if (!isScalar(pair.key) || typeof pair.key.value !== 'string') {
-          validator.issue(path, 'Mapping keys must be strings');
-          continue;
-        }
-        const key = pair.key.value;
-        const childPath = path === '$' ? key : `${path}.${key}`;
-        sourceLocations.set(childPath, at(pair.key.range?.[0] ?? range?.[0] ?? 0));
-        result[key] = read(pair.value, childPath);
-      }
-      return result;
-    }
-    return null;
-  }
-  const input = read(document.contents, '$');
-  validator.finish();
+function validated({ input, sourceLocations }: ReturnType<typeof parseLiteral>): FoundationConfig {
   const config = validateConfig(input, sourceLocations);
   locations.set(config, sourceLocations);
   return config;
+}
+
+/** Standalone v1 input. File references are resolved only by the project loader. */
+export function parseConfig(source: string): FoundationConfig {
+  return validated(parseLiteral(source));
+}
+
+export async function readConfigFile(root: string, path: string): Promise<FoundationConfig> {
+  return validated(await loadConfigSources(root, path));
+}
+
+export function configLocation(config: FoundationConfig, path: string) {
+  return locations.get(config)?.get(path);
 }
 
 function contrast(foreground: string, background: string): number {

@@ -2,20 +2,22 @@ import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { test, type TestContext } from 'node:test';
-import { parseConfig, resolveConfig } from '../../src/config.ts';
+import { readConfigFile, resolveConfig } from '../../src/config.ts';
 import { createSourcePolicy } from '../../src/check/policy.ts';
 import { checkSources } from '../../src/check/scanner.ts';
 import type { CheckException } from '../../src/check/types.ts';
 
-const example = await readFile(new URL('../../examples/ui.config.repository.yaml', import.meta.url), 'utf8');
+const repository = fileURLToPath(new URL('../../', import.meta.url));
+const example = await readConfigFile(repository, resolve(repository, 'examples/ui.config.repository.yaml'));
 const gap = 'padding:var(--local-gap)';
 async function scan(t: TestContext, source: string, css = '', exceptions: CheckException[] = []) {
   const root = await mkdtemp(resolve(tmpdir(), 'ui-host-applications-'));
   t.after(() => rm(root, { recursive: true, force: true }));
   await mkdir(resolve(root, 'app'));
-  const input = parseConfig(example);
+  const input = structuredClone(example);
   input.checks = { source_roots: ['app'], approved_components: [], exceptions };
   const config = resolveConfig(input);
   await writeFile(resolve(root, 'app/app.ts'), `import{Component,Directive,HostBinding,ViewEncapsulation}from'@angular/core';${source}\nthrow new Error('Application fixture must never execute');`);
@@ -275,7 +277,7 @@ test('the project label-cap exception retains the audited fixed ratio and produc
   for (const [site, baseline] of [[alias, audit.new_diagnostic], [checkbox, audit.existing_checkbox_exception]]) {
     for (const key of ['file', 'rule', 'severity', 'source'] as const) assert.equal(site[key], baseline[key]);
   }
-  const sites = [alias, checkbox], input = parseConfig(example);
+  const sites = [alias, checkbox], input = structuredClone(example);
   const exceptions = sites.map(site => {
     const matches = input.checks!.exceptions.filter(e => e.file === site.file && e.rule === site.rule && e.source === site.source && e.reason === site.exception);
     assert.equal(matches.length, 1, site.source);
