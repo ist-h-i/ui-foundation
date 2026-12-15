@@ -113,6 +113,8 @@ export interface DrawingHistory {
   readonly maxBytes: number;
 }
 export interface DrawingState {
+  /** Stable for edits, undo and redo. A new load starts a distinct local session. */
+  readonly session: object;
   readonly document: DrawingDocument;
   readonly pageId: string;
   readonly layerId: string;

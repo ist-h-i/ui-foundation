@@ -197,7 +197,7 @@
       "sha256": "c1f112b6ed75eec93969eace83fc7e446531e0f44d5b5324a494f2b9e0cf325b"
     },
     ".ui/generated/angular/drawing-connections.ts": {
-      "sha256": "5b57f504b08ffc3481e22903513736f838e2cf209b05c75d70ab1577728cdddd"
+      "sha256": "932b06ca27696f7c68837d3b84f6063acf4a0345b3de57568c55fe0db8f40eb4"
     },
     ".ui/generated/angular/drawing-document.ts": {
       "sha256": "d3fa17d748db4989ce7d87f82da9d18f9d737b60de15ff60d59973192b64db84"
@@ -212,7 +212,7 @@
       "sha256": "88042f9f2fc8e9216226c798a4a761917f171553fd11025c001a5e820b7226d9"
     },
     ".ui/generated/angular/drawing-model.ts": {
-      "sha256": "1b1e92e489194bc6bbabc35dd91f4648d22b8059c2a9b1546430c9afa99d2b38"
+      "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988"
     },
     ".ui/generated/angular/drawing-render.ts": {
       "sha256": "ccf2cc2fbff09f99bcfed22bca34d3b0dd573477f7ceebbc88a7aebf393aea4b"
@@ -236,7 +236,7 @@
       "sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b"
     },
     ".ui/generated/angular/drawing-tools-controls.ts": {
-      "sha256": "b5efeb87fbd621acf19a5cac0353df2689666016a3315681655685c7d08b1ae4"
+      "sha256": "fe151be522c08de99a7c02b9e92b433e14ced2929588cae7eae6b34faf9e6f03"
     },
     ".ui/generated/angular/drawing-tools-inspector.ts": {
       "sha256": "b4d8c1edd956cb6b160751a8f5d13ccb4e88f264801c4a51fd5d004f7f2f171e"
@@ -251,7 +251,7 @@
       "sha256": "7e3f645fa476df37c8f941bf4d98c65318c4fdd410829af46ec48eddb99a1d5f"
     },
     ".ui/generated/angular/drawing-types.ts": {
-      "sha256": "cd91a24b8ae473c1b686694a5b2a999a1af63964442bea4e2813bec480920121"
+      "sha256": "c055d7eaa5effb2408d69d2ebe9fc23e2646c006e877a2c727bc196a393445b3"
     },
     ".ui/generated/angular/drawing.ts": {
       "sha256": "da3e698cb8ff06604a91cd0eaca20dbda11aa9942d8379e78d27da0dca80ef35"

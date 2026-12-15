@@ -9850,7 +9850,7 @@
         {
           "file": "tests/ui/drawing-tools.spec.ts",
           "anchor": "await commit(field(inspector(page), 'grid'), '12')",
-          "sha256": "b550450ee1be5ec7cc66ef6432a02358f71ea5533cbb5d4a7767516e525e0dab",
+          "sha256": "167f3a1a88d2adb751954f75d9c4679c42f9b4e82756a8801ba1945884718a3a",
           "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
         }
       ],
@@ -9897,7 +9897,7 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "1b1e92e489194bc6bbabc35dd91f4648d22b8059c2a9b1546430c9afa99d2b38",
+          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
@@ -9909,7 +9909,7 @@
         {
           "file": "tests/model/drawing.test.ts",
           "anchor": "JSON round trip validates connections, colors, document versions, and group cycles",
-          "sha256": "668660f1d1b0d4b3ba30c212b01081beeac401d5464b611af7b769d2a377de5b",
+          "sha256": "f672efb61f7214b17f3f8fb778763baf6645e4d7bd5567e8dbaf6598ee6fd01c",
           "scope": "負の余白、間隔0、未検証のCSS変数、未知の属性がある入力を拒否する試験。"
         },
         {
@@ -9962,7 +9962,7 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "1b1e92e489194bc6bbabc35dd91f4648d22b8059c2a9b1546430c9afa99d2b38",
+          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
@@ -9974,7 +9974,7 @@
         {
           "file": "tests/model/drawing.test.ts",
           "anchor": "JSON round trip validates connections, colors, document versions, and group cycles",
-          "sha256": "668660f1d1b0d4b3ba30c212b01081beeac401d5464b611af7b769d2a377de5b",
+          "sha256": "f672efb61f7214b17f3f8fb778763baf6645e4d7bd5567e8dbaf6598ee6fd01c",
           "scope": "負の余白、間隔0、未検証のCSS変数、未知の属性がある入力を拒否する試験。"
         },
         {
@@ -10033,25 +10033,25 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "1b1e92e489194bc6bbabc35dd91f4648d22b8059c2a9b1546430c9afa99d2b38",
+          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
           "file": "tests/ui/drawing-tools.spec.ts",
           "anchor": "await commit(field(inspector(page), 'grid'), '12')",
-          "sha256": "b550450ee1be5ec7cc66ef6432a02358f71ea5533cbb5d4a7767516e525e0dab",
+          "sha256": "167f3a1a88d2adb751954f75d9c4679c42f9b4e82756a8801ba1945884718a3a",
           "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
         },
         {
           "file": "tests/model/drawing.test.ts",
           "anchor": "JSON round trip validates connections, colors, document versions, and group cycles",
-          "sha256": "668660f1d1b0d4b3ba30c212b01081beeac401d5464b611af7b769d2a377de5b",
+          "sha256": "f672efb61f7214b17f3f8fb778763baf6645e4d7bd5567e8dbaf6598ee6fd01c",
           "scope": "負の余白、間隔0、未検証のCSS変数、未知の属性がある入力を拒否する試験。"
         },
         {
           "file": "tests/model/drawing.test.ts",
           "anchor": "world and local coordinates round trip, snap distance is in screen pixels",
-          "sha256": "668660f1d1b0d4b3ba30c212b01081beeac401d5464b611af7b769d2a377de5b",
+          "sha256": "f672efb61f7214b17f3f8fb778763baf6645e4d7bd5567e8dbaf6598ee6fd01c",
           "scope": "表示倍率によってスナップの判定が変わる試験。"
         }
       ],
@@ -10104,25 +10104,25 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "1b1e92e489194bc6bbabc35dd91f4648d22b8059c2a9b1546430c9afa99d2b38",
+          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
           "file": "tests/ui/drawing-tools.spec.ts",
           "anchor": "await commit(field(inspector(page), 'grid'), '12')",
-          "sha256": "b550450ee1be5ec7cc66ef6432a02358f71ea5533cbb5d4a7767516e525e0dab",
+          "sha256": "167f3a1a88d2adb751954f75d9c4679c42f9b4e82756a8801ba1945884718a3a",
           "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
         },
         {
           "file": "tests/model/drawing.test.ts",
           "anchor": "JSON round trip validates connections, colors, document versions, and group cycles",
-          "sha256": "668660f1d1b0d4b3ba30c212b01081beeac401d5464b611af7b769d2a377de5b",
+          "sha256": "f672efb61f7214b17f3f8fb778763baf6645e4d7bd5567e8dbaf6598ee6fd01c",
           "scope": "負の余白、間隔0、未検証のCSS変数、未知の属性がある入力を拒否する試験。"
         },
         {
           "file": "tests/model/drawing.test.ts",
           "anchor": "world and local coordinates round trip, snap distance is in screen pixels",
-          "sha256": "668660f1d1b0d4b3ba30c212b01081beeac401d5464b611af7b769d2a377de5b",
+          "sha256": "f672efb61f7214b17f3f8fb778763baf6645e4d7bd5567e8dbaf6598ee6fd01c",
           "scope": "表示倍率によってスナップの判定が変わる試験。"
         }
       ],
@@ -10246,7 +10246,7 @@
         {
           "file": "tests/model/drawing.test.ts",
           "anchor": "JSON round trip validates connections, colors, document versions, and group cycles",
-          "sha256": "668660f1d1b0d4b3ba30c212b01081beeac401d5464b611af7b769d2a377de5b",
+          "sha256": "f672efb61f7214b17f3f8fb778763baf6645e4d7bd5567e8dbaf6598ee6fd01c",
           "scope": "負の余白、間隔0、未検証のCSS変数、未知の属性がある入力を拒否する試験。"
         },
         {

@@ -201,3 +201,12 @@ test('a drag cannot move unrelated objects if the owner declined or replaced its
   }
   assert.deepEqual(currentPage(apply(selected,drag)).objects.map(o=>o.x),[10,110,200]);
 });
+
+test('the local drawing session survives history eviction and is distinct on reimport',()=>{
+  const initial=createDrawingState(graph().document,{limit:1});
+  const moved=apply(initial,select('a'),{type:'move',dx:1,dy:0},select('b'),{type:'move',dx:2,dy:0});
+  assert.equal(moved.session,initial.session);
+  assert.equal(apply(moved,undo,redo).session,initial.session);
+  assert.notEqual(createDrawingState(moved.document).session,moved.session);
+  assert.ok(!Object.hasOwn(JSON.parse(serializeDrawing(moved.document)),'session'));
+});

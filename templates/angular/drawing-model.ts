@@ -13,7 +13,7 @@ export function createDrawingState(document:DrawingDocument={version:1,pages:[ne
   {limit=50,maxBytes=16*1024*1024}={}):DrawingState{
   requireDrawing(Number.isSafeInteger(limit)&&limit>0&&Number.isSafeInteger(maxBytes)&&maxBytes>0,'history-capacity');
   const doc=checkedDocument(document),page=doc.pages[0];
-  return {document:doc,pageId:page.id,layerId:page.layers[0].id,selection:selectionOf(),viewport:{x:0,y:0,zoom:1},
+  return {session:Object.freeze({}),document:doc,pageId:page.id,layerId:page.layers[0].id,selection:selectionOf(),viewport:{x:0,y:0,zoom:1},
     revision:0,savedId:0,contentId:0,tool:'select',snap:false,history:{past:[],future:[],limit,maxBytes},clipboard:null};
 }
 export function currentPage(state:DrawingState):DrawingPage {

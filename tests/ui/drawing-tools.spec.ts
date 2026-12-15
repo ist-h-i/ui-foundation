@@ -288,3 +288,26 @@ test('an edit typed before the previous render remains editable', async ({page})
   await name.press('Enter');
   await expect.poll(routerName).toBe('次の名前');
 });
+
+test('a rejected draft survives the first drag selection and switching open documents',async({page})=>{
+  await page.goto('/catalog/drawing?probe=1&reject=1');
+  await item(page,'router').click();
+  const name=field(inspector(page),'name');
+  await commit(name,'Draft for router');
+  await expect(page.locator('#notice')).toContainText('拒否');
+  const other=page.locator('[data-object=switch]');
+  const box=(await other.boundingBox())!;
+  await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+  await page.mouse.down();
+  await page.mouse.move(box.x+box.width/2+30,box.y+box.height/2,{steps:4});
+  await page.mouse.up();
+  await expect(page.locator('main')).toHaveAttribute('data-revision','1');
+  await expect(name).toHaveValue('スイッチ');
+  await item(page,'router').click();
+  await expect(name).toHaveValue('Draft for router');
+  await page.locator('#example').selectOption('board');
+  await page.locator('#example').selectOption('network');
+  await expect(name).toHaveValue('Draft for router');
+  await name.press('Escape');
+  await expect(name).toHaveValue('ルーター');
+});

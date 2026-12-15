@@ -1,4 +1,4 @@
-import { afterNextRender, inject, Injector, ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal, type Signal } from '@angular/core';
+import { afterNextRender, inject, Injector, ChangeDetectionStrategy, Component, computed, input, output, signal, type Signal } from '@angular/core';
 import type { DrawingPageDelta, DrawingState } from './drawing-types';
 import { formatColor, parseColor } from './choice-model';
 import { injectUiMessageText } from './locale';
@@ -98,29 +98,19 @@ class DraftSet {
   }
 }
 
-function sameDrawing(previous: DrawingState, next: DrawingState): boolean {
-  if (previous.document === next.document) return true;
-  if (next.revision <= previous.revision) return false;
-  // Revision numbers and IDs can coincide in another editor session. A fresh edit
-  // captures the previous selection by reference. Undo and redo move the same patch.
-  const edit = next.history.past.find(p => p.afterId === previous.revision + 1);
-  if (edit?.beforeId === previous.contentId && edit.beforeSelection === previous.selection) return true;
-  return [previous.history.past.at(-1), previous.history.future.at(-1)].some(patch =>
-    patch && (next.history.past.includes(patch) || next.history.future.includes(patch)));
-}
-
-// The panel outlives the conditional editors for single and multiple selections.
+// The owner may switch between open documents. Keep their drafts separate
+// even when IDs, revision numbers or the latest selection happen to match.
 export class DrawingDrafts {
   readonly injector = inject(Injector);
-  readonly session: Signal<DraftSet>;
+  private readonly documents = new WeakMap<object,DraftSet>();
+  readonly session = computed(() => {
+    const key=this.state().session;
+    let drafts=this.documents.get(key);
+    if(!drafts)this.documents.set(key,drafts=new DraftSet());
+    return drafts;
+  });
 
-  constructor(readonly state: Signal<DrawingState>) {
-    this.session = linkedSignal<DrawingState, DraftSet>({
-      source: state,
-      computation: (next, previous) =>
-        previous && sameDrawing(previous.source, next) ? previous.value : new DraftSet(),
-    });
-  }
+  constructor(readonly state: Signal<DrawingState>) {}
 }
 
 function changedTarget(before: DrawingState, after: DrawingState, field: string): boolean {

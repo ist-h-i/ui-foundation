@@ -8302,7 +8302,7 @@
     },
     {
       "path": "templates/angular/drawing-connections.ts",
-      "sha256": "5b57f504b08ffc3481e22903513736f838e2cf209b05c75d70ab1577728cdddd",
+      "sha256": "932b06ca27696f7c68837d3b84f6063acf4a0345b3de57568c55fe0db8f40eb4",
       "declarations": [
         {
           "names": [
@@ -8590,7 +8590,7 @@
     },
     {
       "path": "templates/angular/drawing-model.ts",
-      "sha256": "1b1e92e489194bc6bbabc35dd91f4648d22b8059c2a9b1546430c9afa99d2b38",
+      "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
       "declarations": [
         {
           "kind": "export",
@@ -9132,7 +9132,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-controls.ts",
-      "sha256": "b5efeb87fbd621acf19a5cac0353df2689666016a3315681655685c7d08b1ae4",
+      "sha256": "fe151be522c08de99a7c02b9e92b433e14ced2929588cae7eae6b34faf9e6f03",
       "declarations": [
         {
           "names": [
@@ -9233,7 +9233,8 @@
             {
               "name": "session",
               "kind": "property",
-              "declaration": "readonly session: Signal<DraftSet>;"
+              "declaration": "readonly session = computed(() => {\n    const key=this.state().session;\n    let drafts=this.documents.get(key);\n    if(!drafts)this.documents.set(key,drafts=new DraftSet());\n    return drafts;\n  });",
+              "initializer": "computed(() => {\n    const key=this.state().session;\n    let drafts=this.documents.get(key);\n    if(!drafts)this.documents.set(key,drafts=new DraftSet());\n    return drafts;\n  })"
             }
           ]
         },
@@ -9554,7 +9555,7 @@
     },
     {
       "path": "templates/angular/drawing-types.ts",
-      "sha256": "cd91a24b8ae473c1b686694a5b2a999a1af63964442bea4e2813bec480920121",
+      "sha256": "c055d7eaa5effb2408d69d2ebe9fc23e2646c006e877a2c727bc196a393445b3",
       "declarations": [
         {
           "names": [
@@ -9701,7 +9702,7 @@
             "DrawingState"
           ],
           "kind": "interface",
-          "declaration": "export interface DrawingState {\n  readonly document: DrawingDocument;\n  readonly pageId: string;\n  readonly layerId: string;\n  readonly selection: DrawingSelection;\n  readonly viewport: DrawingViewport;\n  readonly tool: DrawingTool;\n  readonly snap: boolean;\n  readonly revision: number;\n  readonly contentId: number;\n  readonly savedId: number;\n  readonly history: DrawingHistory;\n  readonly clipboard: {objects: readonly DrawingObject[]; connections: readonly DrawingConnection[]; groups: readonly DrawingGroup[]} | null;\n}"
+          "declaration": "export interface DrawingState {\n  /** Stable for edits, undo and redo. A new load starts a distinct local session. */\n  readonly session: object;\n  readonly document: DrawingDocument;\n  readonly pageId: string;\n  readonly layerId: string;\n  readonly selection: DrawingSelection;\n  readonly viewport: DrawingViewport;\n  readonly tool: DrawingTool;\n  readonly snap: boolean;\n  readonly revision: number;\n  readonly contentId: number;\n  readonly savedId: number;\n  readonly history: DrawingHistory;\n  readonly clipboard: {objects: readonly DrawingObject[]; connections: readonly DrawingConnection[]; groups: readonly DrawingGroup[]} | null;\n}"
         }
       ]
     },

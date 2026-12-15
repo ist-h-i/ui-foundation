@@ -75,3 +75,13 @@ test('a short label on a horizontal or vertical arrow stays readable and partici
     assert.equal(scene.pick({...ink.textOrigin,y:ink.textOrigin.y-7},1)?.id,line.id);
   }
 });
+
+test('a loop at touching explicit ports remains selectable outside the opaque nodes',()=>{
+  const left={...a,width:148,height:112},right={...b,x:148,y:0,width:148,height:112};
+  for(const route of ['line','orthogonal','curve'] as const){
+    const edge=makeDrawingConnection(left.id,right.id,layer,{route,start:'right',end:'left'});
+    const scene=new DrawingSceneCache().get({...page,objects:[left,right],connections:[edge]});
+    const path=scene.byId.get(edge.id)!.route!;
+    assert.ok(path.points.some(p=>scene.pick(p,1)?.id===edge.id),route);
+  }
+});

@@ -349,10 +349,15 @@ function route(e: DrawingConnection, from: Target, to: Target, ordinal: number, 
   // for example after editing a normalized endpoint beyond its original frame.
   if (distance(p,q)<=1e-7) {
     const radius=40+ordinal*16;
-    const normal={x:-start.direction.y,y:start.direction.x};
-    const control=offset(p,start.direction,radius*1.5);
-    if(e.route==='curve')return cubic(p,offset(control,normal,radius),offset(control,normal,-radius),q);
-    const points=[p,control,offset(control,normal,radius),offset(q,normal,radius),q];
+    // Place the outer segment beyond both opaque endpoints, including when
+    // adjacent nodes share a vertical or horizontal boundary.
+    const along=start.direction, normal=along.x?sides.bottom:sides.right;
+    const far=(box:DrawingBox)=>along.x?box.y+box.height-p.y:box.x+box.width-p.x;
+    const reach=Math.max(0,far(from.bounds),far(to.bounds))+radius;
+    const first=offset(p,along,radius),last=offset(q,along,-radius);
+    // The cubic reaches 3/4 of the control offset at t=1/2.
+    if(e.route==='curve')return cubic(p,offset(first,normal,reach*4/3),offset(last,normal,reach*4/3),q);
+    const points=[p,first,offset(first,normal,reach),offset(last,normal,reach),last,q];
     return {path:'M'+points.map(coordinates).join(' L'),points};
   }
   if (e.route === 'curve' && !close) {
