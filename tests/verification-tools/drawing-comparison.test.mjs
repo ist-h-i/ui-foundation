@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {operations, plan, summarizeDrawing, compareDrawingPixels, verifyDrawingPaint, verifySamples} from '../../scripts/verification/drawing-comparison.mjs';
+import {operations, plan, summarizeDrawing, compareDrawingPixels, compareDrawingReference, verifyDrawingPaint, verifySamples} from '../../scripts/verification/drawing-comparison.mjs';
 
 test('drawing comparison balances 18 renderer / scene / size cases, with warmup excluded from 200 measured operations', () => {
   const cases = plan({konva:'konva.min.js'});
@@ -55,7 +55,9 @@ function examplePaint(renderer) {
       return {
         phase, document:['begin','moved','batch','end'][index],
         target:{id:'obj-10',x:index?24:20,y:index?12:10,opacity:index>1?.75:1},
-        svg:{digest:'g'+index,centres:20,checked:20,missing:0,badTransforms:0,badGeometry:0,badOpacity:0},
+        svg:{digest:'g'+index,centres:20,checked:20,missing:0,badTransforms:0,badGeometry:0,badOpacity:0,
+          reference:{digest:'svg'+index,pixels:1200,missing:0,extra:0,holes:0,
+            probes:{fill:16,line:2,text:2,edge:1},failed:0}},
         ...(renderer==='svg'?{}:{raster:{digest:'p'+index,fullDigest:'p'+index,pixels:1200,rawDifferences:0,edgeDifferences:0,maxDelta:0,changedPixels:0}}),
       };
     }),
@@ -113,4 +115,60 @@ test('pixel comparison detects uncleared, missing and wrong interior pixels; edg
     pixels:4,rawDifferences:1,edgeDifferences:1,maxDelta:5,changedPixels:0,
   });
   assert.throws(()=>compareDrawingPixels(strip(0),fresh),/dimensions/);
+});
+
+test('the independent SVG mask rejects an identical one-pixel painter, a missing shape and a single interior hole', () => {
+  const blank=()=>({width:18,height:9,data:new Uint8ClampedArray(18*9*4)});
+  const dot=(image,x,y,alpha=255)=>{image.data[4*(y*image.width+x)+3]=alpha;};
+  const svg=blank(), one=blank(), left=blank();
+  for (let y=1;y<8;y++) for (let x=1;x<8;x++) {
+    dot(svg,x,y); dot(left,x,y); dot(svg,x+9,y);
+  }
+  const probes=[{type:'fill',id:'a',points:[[4,4]]},{type:'fill',id:'b',points:[[13,4]]}];
+  dot(one,4,4);
+  for (const incomplete of [one,left]) {
+    assert.equal(compareDrawingPixels(incomplete,structuredClone(incomplete)).changedPixels,0);
+    const ref=compareDrawingReference(incomplete,svg,probes);
+    assert.ok(ref.missing>0 && ref.failed>0);
+  }
+  const hole=structuredClone(svg);
+  dot(hole,5,5,0);
+  assert.equal(compareDrawingReference(hole,svg,probes).holes,1);
+  const excess=structuredClone(svg);
+  dot(excess,0,0);
+  assert.equal(compareDrawingReference(excess,blank(),probes).extra,99);
+  const ok=compareDrawingReference(svg,svg,probes);
+  assert.equal(ok.failed+ok.missing+ok.extra+ok.holes,0);
+  assert.equal(ok.probes.fill,2);
+});
+
+test('line and text probes reject local omissions even when other objects still render', () => {
+  const reference={width:12,height:5,data:new Uint8ClampedArray(12*5*4)};
+  for (let x=0;x<12;x++) reference.data[(2*12+x)*4+3]=96;
+  const probes=[{id:'path',type:'line',points:[[2,2],[4,2]]},{id:'label',type:'text',box:[8,1,12,4]}];
+  const empty={...reference,data:new Uint8ClampedArray(reference.data.length)};
+  assert.equal(compareDrawingReference(reference,reference,probes).failed,0);
+  assert.equal(compareDrawingReference(empty,reference,probes).failed,2);
+  const shifted=structuredClone(empty);
+  for (let x=0;x<12;x++) shifted.data[(3*12+x)*4+3]=96;
+  const close=compareDrawingReference(shifted,reference,probes);
+  assert.equal(close.failed+close.missing+close.extra,0);
+});
+
+test('a clean self-repaint cannot override missing, incomplete or failing SVG reference evidence', () => {
+  for (const renderer of ['canvas','konva']) {
+    const task=examplePaint(renderer);
+    const summary=verifyDrawingPaint(task);
+    assert.equal(summary.reference.objects,120);
+    for (const key of ['missing','extra','holes','failed']) {
+      const bad=structuredClone(task);
+      bad.paint[0].svg.reference[key]=1;
+      assert.throws(()=>verifyDrawingPaint(bad),/SVG reference/);
+    }
+    const incomplete=structuredClone(task);
+    incomplete.paint[0].svg.reference.probes.fill--;
+    assert.throws(()=>verifyDrawingPaint(incomplete),/SVG reference/);
+    delete task.paint[0].svg.reference;
+    assert.throws(()=>verifyDrawingPaint(task),/SVG reference/);
+  }
 });

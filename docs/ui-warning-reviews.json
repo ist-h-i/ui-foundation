@@ -9819,7 +9819,7 @@
       "category": "runtime-input",
       "detail": "drawing-grid-reference",
       "disposition": "retained-warning",
-      "source_sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+      "source_sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
       "producer": "DrawingSurface は生成した連番を ui-drawing-grid- に連結し、同じSVG内の pattern の id とグリッド用 rect の fill の参照先に使う。",
       "reason": "参照先は編集領域ごとに生成する。通常の経路は同一文書内のパターンを指定し、点の色には境界色トークンを使う。静的検査ではIDと描画時の参照先を照合できない。",
       "verified_scope": "gridId の作成箇所、pattern と rect への渡し方、スナップ設定で点の表示を切り替える処理を確認した。ページ設定の試験は間隔の変更を扱う。",
@@ -9832,25 +9832,25 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "gridId='ui-drawing-grid-'+nextSurface",
-          "sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+          "sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
           "scope": "IDを部品の連番から作る。"
         },
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "<pattern #grid [attr.id]=\"gridId\"",
-          "sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+          "sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
           "scope": "同一の識別子をパターンに指定する。"
         },
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "dots.style.display=this.state().snap",
-          "sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+          "sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
           "scope": "スナップ設定でグリッドの描画を切り替える。"
         },
         {
           "file": "tests/ui/drawing-tools.spec.ts",
           "anchor": "await commit(field(inspector(page), 'grid'), '12')",
-          "sha256": "afbc3f314b0a98b9c9cac08db00140f7446762c246fde131abaac023ce16801a",
+          "sha256": "b550450ee1be5ec7cc66ef6432a02358f71ea5533cbb5d4a7767516e525e0dab",
           "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
         }
       ],
@@ -9861,7 +9861,7 @@
       "id": "G002",
       "diagnostic": {
         "file": "templates/angular/drawing-surface.ts",
-        "line": 272,
+        "line": 278,
         "column": 7,
         "rule": "unresolved",
         "severity": "warning",
@@ -9872,7 +9872,7 @@
       "category": "runtime-input",
       "detail": "drawing-page-width",
       "disposition": "retained-warning",
-      "source_sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+      "source_sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
       "producer": "DrawingSurface.drawPage がページの幅から左右の余白を引き、表示倍率を掛けてSVGの rect の width に設定する。用紙とグリッドには余白0を使う。",
       "reason": "文書の幅と余白、操作中の倍率で表示上の幅が変わる。入力範囲は検証できても、全ページと全倍率の組み合わせに対する描画寸法は静的に決められない。",
       "verified_scope": "ページ寸法の下限、余白が短辺の半分未満である条件、倍率の上下限を確認した。モデル試験は不正な余白を扱い、操作試験は拡大時の座標保持を扱う。",
@@ -9885,7 +9885,7 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "rect(this.margin().nativeElement,page.margin)",
-          "sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+          "sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
           "scope": "余白線の矩形に文書の余白を渡す。"
         },
         {
@@ -9903,7 +9903,7 @@
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "zoom=Math.min(4,Math.max(.25,zoom))",
-          "sha256": "856ff87b484e20bdec25bbef2987b42fcd2a57e06b44979cff15e4a9859cd346",
+          "sha256": "7a18cdd054cc2ded801dd502ee3b92e12671057a82686401356e55d97e3a12f1",
           "scope": "ポインターを基準に変える仮の倍率にも同じ下限と上限を使う。"
         },
         {
@@ -9926,7 +9926,7 @@
       "id": "G003",
       "diagnostic": {
         "file": "templates/angular/drawing-surface.ts",
-        "line": 273,
+        "line": 279,
         "column": 7,
         "rule": "unresolved",
         "severity": "warning",
@@ -9937,7 +9937,7 @@
       "category": "runtime-input",
       "detail": "drawing-page-height",
       "disposition": "retained-warning",
-      "source_sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+      "source_sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
       "producer": "DrawingSurface.drawPage がページの高さから上下の余白を引き、表示倍率を掛けてSVGの rect の height に設定する。用紙とグリッドには余白0を使う。",
       "reason": "文書の高さと余白、操作中の倍率で表示上の高さが変わる。入力範囲は検証できても、全ページと全倍率の組み合わせに対する描画寸法は静的に決められない。",
       "verified_scope": "ページ寸法の下限、余白が短辺の半分未満である条件、倍率の上下限を確認した。モデル試験は不正な余白を扱い、操作試験は拡大時の座標保持を扱う。",
@@ -9950,7 +9950,7 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "rect(this.margin().nativeElement,page.margin)",
-          "sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+          "sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
           "scope": "余白線の矩形に文書の余白を渡す。"
         },
         {
@@ -9968,7 +9968,7 @@
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "zoom=Math.min(4,Math.max(.25,zoom))",
-          "sha256": "856ff87b484e20bdec25bbef2987b42fcd2a57e06b44979cff15e4a9859cd346",
+          "sha256": "7a18cdd054cc2ded801dd502ee3b92e12671057a82686401356e55d97e3a12f1",
           "scope": "ポインターを基準に変える仮の倍率にも同じ下限と上限を使う。"
         },
         {
@@ -9991,7 +9991,7 @@
       "id": "G004",
       "diagnostic": {
         "file": "templates/angular/drawing-surface.ts",
-        "line": 283,
+        "line": 289,
         "column": 7,
         "rule": "unresolved",
         "severity": "warning",
@@ -10002,7 +10002,7 @@
       "category": "runtime-input",
       "detail": "drawing-grid-width",
       "disposition": "retained-warning",
-      "source_sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+      "source_sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
       "producer": "DrawingSurface.drawPage は文書のグリッド間隔に表示倍率を掛け、点を間引く整数倍を求めて pattern の width に渡す。",
       "reason": "グリッドの横方向の繰り返し間隔は、表示上の点の間隔が6 CSSピクセル以上になるよう調整する。編集対象の座標と倍率に依存し、静的検査では各操作時の値を確定できない。",
       "verified_scope": "正のグリッド間隔、表示倍率、整数倍の丸め方を確認した。試験では間隔0の拒否、ページ設定の変更、倍率ごとのスナップ判定を扱う。",
@@ -10015,13 +10015,13 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "step=page.grid*v.zoom",
-          "sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+          "sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
           "scope": "文書上の間隔を表示上の間隔に変換する。"
         },
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "Math.ceil(6/step)",
-          "sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+          "sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
           "scope": "表示用にグリッド間隔の整数倍を求める。"
         },
         {
@@ -10039,7 +10039,7 @@
         {
           "file": "tests/ui/drawing-tools.spec.ts",
           "anchor": "await commit(field(inspector(page), 'grid'), '12')",
-          "sha256": "afbc3f314b0a98b9c9cac08db00140f7446762c246fde131abaac023ce16801a",
+          "sha256": "b550450ee1be5ec7cc66ef6432a02358f71ea5533cbb5d4a7767516e525e0dab",
           "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
         },
         {
@@ -10062,7 +10062,7 @@
       "id": "G005",
       "diagnostic": {
         "file": "templates/angular/drawing-surface.ts",
-        "line": 283,
+        "line": 289,
         "column": 40,
         "rule": "unresolved",
         "severity": "warning",
@@ -10073,7 +10073,7 @@
       "category": "runtime-input",
       "detail": "drawing-grid-height",
       "disposition": "retained-warning",
-      "source_sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+      "source_sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
       "producer": "DrawingSurface.drawPage は文書のグリッド間隔に表示倍率を掛け、点を間引く整数倍を求めて pattern の height に渡す。",
       "reason": "グリッドの縦方向の繰り返し間隔は、表示上の点の間隔が6 CSSピクセル以上になるよう調整する。編集対象の座標と倍率に依存し、静的検査では各操作時の値を確定できない。",
       "verified_scope": "正のグリッド間隔、表示倍率、整数倍の丸め方を確認した。試験では間隔0の拒否、ページ設定の変更、倍率ごとのスナップ判定を扱う。",
@@ -10086,13 +10086,13 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "step=page.grid*v.zoom",
-          "sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+          "sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
           "scope": "文書上の間隔を表示上の間隔に変換する。"
         },
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "Math.ceil(6/step)",
-          "sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+          "sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
           "scope": "表示用にグリッド間隔の整数倍を求める。"
         },
         {
@@ -10110,7 +10110,7 @@
         {
           "file": "tests/ui/drawing-tools.spec.ts",
           "anchor": "await commit(field(inspector(page), 'grid'), '12')",
-          "sha256": "afbc3f314b0a98b9c9cac08db00140f7446762c246fde131abaac023ce16801a",
+          "sha256": "b550450ee1be5ec7cc66ef6432a02358f71ea5533cbb5d4a7767516e525e0dab",
           "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
         },
         {
@@ -10133,7 +10133,7 @@
       "id": "G006",
       "diagnostic": {
         "file": "templates/angular/drawing-surface.ts",
-        "line": 426,
+        "line": 432,
         "column": 7,
         "rule": "unresolved",
         "severity": "warning",
@@ -10144,7 +10144,7 @@
       "category": "dom-state",
       "detail": "drawing-pointer-cursor",
       "disposition": "retained-warning",
-      "source_sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+      "source_sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
       "producer": "DrawingSurface.move はポインターに最も近いハンドルの cursor を使い、該当しない場合はツールと操作状態から表示を決める。",
       "reason": "リサイズ方向とポインター位置、選択ツール、パン操作の有無でカーソルが変わる。現行のハンドルは部品内の方向名と固定のキーワードから作るが、検査器は候補の選択過程を追い切れない。",
       "verified_scope": "辺・角の方向名、回転と制御点のカーソル、ハンドルがない場合の分岐を確認した。操作試験はハンドルの選択と変形を扱う。",
@@ -10157,19 +10157,19 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "private cursor()",
-          "sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+          "sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
           "scope": "無効状態、パン、選択、描画の各分岐。"
         },
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "cursor:key+'-resize'",
-          "sha256": "856ff87b484e20bdec25bbef2987b42fcd2a57e06b44979cff15e4a9859cd346",
+          "sha256": "7a18cdd054cc2ded801dd502ee3b92e12671057a82686401356e55d97e3a12f1",
           "scope": "方向名から辺と角のカーソルを作り、回転と制御点には固定値を使う。"
         },
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "export function hitHandle",
-          "sha256": "856ff87b484e20bdec25bbef2987b42fcd2a57e06b44979cff15e4a9859cd346",
+          "sha256": "7a18cdd054cc2ded801dd502ee3b92e12671057a82686401356e55d97e3a12f1",
           "scope": "表示上の距離からハンドルを求める。"
         },
         {
@@ -10222,7 +10222,7 @@
         {
           "file": "templates/angular/drawing-render.ts",
           "anchor": "fill:open?'none':o.fill",
-          "sha256": "ef40c198838882950687c71aa793fd64a7073c5dd708b03e3bbce83e0e417cb4",
+          "sha256": "ccf2cc2fbff09f99bcfed22bca34d3b0dd573477f7ceebbc88a7aebf393aea4b",
           "scope": "図形の種別と文書の色から塗りを決める。"
         },
         {
@@ -10254,6 +10254,58 @@
           "anchor": "SVGの対象を維持し、捕捉喪失とEscでドラッグを取り消す",
           "sha256": "0dd8a0c4d3a414c2cec5194c20647a0448f136c4cdd76f547df4593f2f084e94",
           "scope": "別の図形を移動しても既存の対象が保持されることを確認する試験。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "G008",
+      "diagnostic": {
+        "file": "templates/angular/drawing-svg.ts",
+        "line": 69,
+        "column": 53,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
+        "suggestion": "Use semantic tokens and review unresolved runtime values.",
+        "source": "group.children[i].setAttribute('opacity',alpha);"
+      },
+      "category": "runtime-input",
+      "detail": "drawing-ink-opacity",
+      "disposition": "retained-warning",
+      "source_sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b",
+      "producer": "drawingSvg は同じ図形で描画形状と文字列が再利用できるとき、マーカーや文字の opacity を文書の不透明度から設定する。",
+      "reason": "編集した図形の不透明度を反映する。入力は0から1の有限値に制限する。任意の文書と SVG の子要素の対応関係は実行時に決まる。",
+      "verified_scope": "読み込みと個別変更・一括変更の範囲検査、両描画方式の透明度更新と Undo を検証するコードを確認した。",
+      "remaining_scope": "利用先が独自に変更した SVG、合成後の視認性、塗りと文字のコントラスト。",
+      "recheck_when": [
+        "不透明度の検査、描画データの再利用、文字やマーカーの構造を変更したとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/drawing-document.ts",
+          "anchor": "num(o.opacity,0,1)",
+          "sha256": "d3fa17d748db4989ce7d87f82da9d18f9d737b60de15ff60d59973192b64db84",
+          "scope": "図形の不透明度を0〜1に制限する。"
+        },
+        {
+          "file": "templates/angular/drawing-document.ts",
+          "anchor": "export function withOpacity",
+          "sha256": "d3fa17d748db4989ce7d87f82da9d18f9d737b60de15ff60d59973192b64db84",
+          "scope": "一括変更でも範囲を検証する。"
+        },
+        {
+          "file": "templates/angular/drawing-render.ts",
+          "anchor": "ink:{...prior.ink,opacity:o.opacity}",
+          "sha256": "ccf2cc2fbff09f99bcfed22bca34d3b0dd573477f7ceebbc88a7aebf393aea4b",
+          "scope": "図形の形と文字、線色が変わらないときに不透明度を差し替える。"
+        },
+        {
+          "file": "tests/model/drawing-scale.test.ts",
+          "anchor": "changes:{opacity:.35}",
+          "sha256": "e86fd87f88b1587cc96a4ff49f54807da260d58b46c9710c52579ab28abb2020",
+          "scope": "図形の一括編集を取り消し、やり直した状態を照合する。"
         }
       ],
       "producer_static_status": "Unknown",

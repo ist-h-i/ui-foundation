@@ -73,22 +73,22 @@ export function simplifyDrawing(points: readonly DrawingPoint[], tolerance:numbe
   return points.filter((_,i)=>keep.has(i));
 }
 
-// Use the same polyline when hit testing and attaching connectors to open paths.
+// Use the same chord error for picking paths, attaching ports and drawing markers.
+export function drawingCubicPoints(a:DrawingPoint,b:DrawingPoint,c:DrawingPoint,d:DrawingPoint) {
+  // The second derivative bounds the chord error by max(|B''|)/(8*n*n).
+  // Keep it within a quarter screen pixel at maximum zoom.
+  const bend=(p:DrawingPoint,q:DrawingPoint,r:DrawingPoint)=>Math.hypot(p.x-2*q.x+r.x,p.y-2*q.y+r.y);
+  const n=Math.max(16,Math.ceil(Math.sqrt(12*Math.max(bend(a,b,c),bend(b,c,d)))));
+  return Array.from({length:n+1},(_,i)=>{
+    const t=i/n,u=1-t;
+    const at=(k:'x'|'y')=>u**3*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t**3*d[k];
+    return {x:at('x'),y:at('y')};
+  });
+}
+
 export function drawingOutline(o:DrawingObject) {
-  let pts=drawingPoints(o).map(q=>worldPoint(o,q));
-  if(o.kind==='bezier'){
-    const [a,b,c,d]=pts;
-    // The cubic's second derivative bounds chord error by max(|B''|)/(8*n*n).
-    // Keep it within a quarter screen pixel at maximum zoom.
-    const bend=(p:DrawingPoint,q:DrawingPoint,r:DrawingPoint)=>Math.hypot(p.x-2*q.x+r.x,p.y-2*q.y+r.y);
-    const n=Math.max(1,Math.ceil(Math.sqrt(12*Math.max(bend(a,b,c),bend(b,c,d)))));
-    pts=Array.from({length:n+1},(_,i)=>{
-      const t=i/n,u=1-t;
-      const at=(k:'x'|'y')=>u**3*a[k]+3*u*u*t*b[k]+3*u*t*t*c[k]+t**3*d[k];
-      return {x:at('x'),y:at('y')};
-    });
-  }
-  return pts;
+  const pts=drawingPoints(o).map(q=>worldPoint(o,q));
+  return o.kind==='bezier'?drawingCubicPoints(pts[0],pts[1],pts[2],pts[3]):pts;
 }
 
 export function drawingHit(o:DrawingObject,point:DrawingPoint,tolerance=0):boolean {

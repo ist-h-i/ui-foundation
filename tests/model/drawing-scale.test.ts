@@ -6,7 +6,7 @@ import {DrawingSceneCache} from '../../.ui/generated/angular/drawing-render.ts';
 
 function edit(state:DrawingState,intent:DrawingIntent){
   const result=applyDrawingIntent(state,intent);
-  assert.ok(result.accepted,result.reason);
+  assert.ok(result.accepted,result.reason??'Edit rejected');
   return result.state;
 }
 
@@ -17,6 +17,13 @@ for(const size of [100,1000,10000])for(const mixed of [false,true]){
     const page=currentPage(original);
     const scene=cache.get(page);
     assert.equal(scene.items.length,size+(mixed?size/10:0));
+    if(mixed){
+      const labels=scene.items.filter(item=>item.route).map(item=>item.route!.label);
+      assert.ok(labels.every(label=>label.y+label.height<=page.height+200),
+        'crowded labels must not grow a second scene below the sheet');
+      const visible=scene.visible({width:740,height:560},{zoom:.25,x:370-page.width/8,y:280-page.height/8},[]);
+      assert.ok(visible.filter(item=>item.object).length>=3);
+    }
     for(const item of scene.items){
       assert.ok(item.ink.path.length&&!/NaN|Infinity/.test(item.ink.path));
       if(item.edge){

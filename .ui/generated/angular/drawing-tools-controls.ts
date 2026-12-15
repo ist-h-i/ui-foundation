@@ -1,4 +1,5 @@
-import { afterNextRender, inject, Injector, ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { afterNextRender, inject, Injector, ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal, type Signal } from '@angular/core';
+import type { DrawingPageDelta, DrawingState } from './drawing-types';
 import { formatColor, parseColor } from './choice-model';
 import { injectUiMessageText } from './locale';
 import type { UiStaticMessageId } from './stable-messages';
@@ -77,6 +78,72 @@ export class DrawingChoice {
   }
 }
 
+interface Draft {
+  text: string;
+  phase: 'editing' | 'invalid' | 'pending' | 'rejected';
+}
+
+class DraftSet {
+  private readonly entries = signal(new Map<string, Draft>());
+
+  get(key: string) {
+    return this.entries().get(key);
+  }
+
+  set(key: string, draft?: Draft) {
+    const next = new Map(this.entries());
+    if (draft) next.set(key, draft);
+    else next.delete(key);
+    this.entries.set(next);
+  }
+}
+
+function sameDrawing(previous: DrawingState, next: DrawingState): boolean {
+  if (previous.document === next.document) return true;
+  if (next.revision <= previous.revision) return false;
+  // Revision numbers and IDs can coincide in another editor session. A fresh edit
+  // captures the previous selection by reference. Undo and redo move the same patch.
+  const edit = next.history.past.find(p => p.afterId === previous.revision + 1);
+  if (edit?.beforeId === previous.contentId && edit.beforeSelection === previous.selection) return true;
+  return [previous.history.past.at(-1), previous.history.future.at(-1)].some(patch =>
+    patch && (next.history.past.includes(patch) || next.history.future.includes(patch)));
+}
+
+// The panel outlives the conditional editors for single and multiple selections.
+export class DrawingDrafts {
+  readonly injector = inject(Injector);
+  readonly session: Signal<DraftSet>;
+
+  constructor(readonly state: Signal<DrawingState>) {
+    this.session = linkedSignal<DrawingState, DraftSet>({
+      source: state,
+      computation: (next, previous) =>
+        previous && sameDrawing(previous.source, next) ? previous.value : new DraftSet(),
+    });
+  }
+}
+
+function changedTarget(before: DrawingState, after: DrawingState, field: string): boolean {
+  if (before.revision === after.revision) return false;
+  const id = before.selection.primary;
+  const item = (delta: DrawingPageDelta) => {
+    if (field === 'layerName') return delta.layers?.find(slot => slot.value.id === before.layerId)?.value;
+    if (!id) return delta.settings;
+    return delta.objects?.find(slot => slot.value.id === id)?.value
+      ?? delta.connections?.find(slot => slot.value.id === id)?.value;
+  };
+  const property = field === 'layerName' || field === 'pageName' ? 'name'
+    : field === 'pointX' || field === 'pointY' ? 'points'
+    : field === 'deltaX' ? 'x' : field === 'deltaY' ? 'y'
+    : field === 'angle' ? 'rotation' : field === 'scale' ? 'width' : field;
+  return after.history.past.some(patch => {
+    if (patch.afterId <= before.revision || patch.pageId !== before.pageId) return false;
+    const from = item(patch.before), to = item(patch.after);
+    if (!from || !to) return false;
+    return Reflect.get(from, property) !== Reflect.get(to, property);
+  });
+}
+
 /** A draft belongs to a specific item and unit. Unrelated view or locale changes
  * must not rewrite the native editor, move its caret, or commit an IME candidate. */
 @Component({
@@ -98,13 +165,13 @@ export class DrawingChoice {
         @if (kind() === 'text') {
           <textarea #area class="ui-field-control" rows="3" [value]="shown()" [disabled]="disabled()"
             [attr.data-field]="field()" [attr.aria-invalid]="error() ? 'true' : null"
-            (input)="edit(area.value)" (compositionstart)="startComposition()" (compositionend)="finishComposition(area.value)"
+            (input)="edit(area.value)" (compositionstart)="startComposition()" (compositionend)="finishComposition(area)"
             (blur)="leave()" (keydown)="key($event)"></textarea>
         } @else {
           <input #entry class="ui-field-control" type="text" [value]="shown()" [disabled]="disabled()"
             [attr.data-field]="field()" [attr.data-drawing-zoom]="field() === 'zoom' ? '' : null"
             [attr.inputmode]="kind() === 'number' ? 'decimal' : null" [attr.aria-invalid]="error() ? 'true' : null"
-            (input)="edit(entry.value)" (compositionstart)="startComposition()" (compositionend)="finishComposition(entry.value)"
+            (input)="edit(entry.value)" (compositionstart)="startComposition()" (compositionend)="finishComposition(entry)"
             (blur)="leave()" (keydown)="key($event)" />
         }
         @if (field() === 'zoom') { <span aria-hidden="true">%</span> }
@@ -127,41 +194,54 @@ export class DrawingValue {
   readonly measured = output<number>();
 
   protected readonly t = injectDrawingText();
-  readonly revision = input(0);
-  private readonly injector=inject(Injector);
-  private readonly draft = linkedSignal<string | null>(() => { this.scope(); return null; });
-  private readonly invalid = signal(false);
-  private composing = false;
+  private readonly drafts = inject(DrawingDrafts);
+  private readonly target = computed(() => ({
+    session: this.drafts.session(),
+    key: this.scope() + ' ' + this.field(),
+  }));
+  private readonly draft = computed(() => {
+    const {session, key} = this.target();
+    return session.get(key);
+  });
+  private composing: ReturnType<typeof this.target> | null = null;
   private deferredBlur = false;
   protected readonly shown = computed(() => {
     const value = this.value();
-    return this.draft() ?? (typeof value === 'number' ? decimal(value) : value);
+    return this.draft()?.text ?? (typeof value === 'number' ? decimal(value) : value);
   });
   protected readonly swatchColor = computed(() => {
     const color = parseColor(this.shown()) ?? parseColor(String(this.value()))!;
     return formatColor({...color, alpha: 1}, 'hex');
   });
-  protected readonly error = computed(() => this.invalid() && this.draft() !== null ? this.validate(this.shown()) : '');
+  protected readonly error = computed(() => this.draft()?.phase === 'invalid' ? this.validate(this.shown()) : '');
 
   protected edit(value: string) {
-    this.draft.set(value);
-    this.invalid.set(false);
+    const target = this.target();
+    if (this.composing && this.composing !== target) return;
+    target.session.set(target.key, {text: value, phase: 'editing'});
   }
 
   protected startComposition() {
-    this.composing = true;
+    this.composing = this.target();
     this.deferredBlur = false;
   }
 
-  protected finishComposition(value: string) {
-    this.composing = false;
-    this.edit(value);
+  protected finishComposition(entry: HTMLInputElement | HTMLTextAreaElement) {
+    const composing = this.composing;
+    this.composing = null;
+    if (!composing) return;
+    if (composing !== this.target()) {
+      entry.value = this.shown();
+      return;
+    }
+    this.edit(entry.value);
     if (this.deferredBlur) this.leave();
   }
 
   protected leave() {
-    this.deferredBlur = this.composing;
-    if (!this.composing) this.commit();
+    this.deferredBlur = !!this.composing;
+    // Returning to a rejected value and moving on must not silently resubmit it.
+    if (!this.composing && this.draft()?.phase === 'editing') this.commit();
   }
 
   protected key(event: KeyboardEvent) {
@@ -169,7 +249,8 @@ export class DrawingValue {
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
-      this.draft.set(null);
+      const {session, key} = this.target();
+      session.set(key);
     } else if (event.key === 'Enter' && (this.kind() !== 'text' || event.ctrlKey || event.metaKey)) {
       event.preventDefault();
       this.commit();
@@ -197,23 +278,35 @@ export class DrawingValue {
 
   private commit() {
     const draft = this.draft();
-    if (draft === null || this.disabled()) return;
-    if (this.validate(draft)) {
-      this.invalid.set(true);
+    if (!draft || draft.phase === 'pending' || this.disabled()) return;
+    const {session, key} = this.target();
+    const {text} = draft;
+    if (this.validate(text)) {
+      session.set(key, {text, phase: 'invalid'});
       return;
     }
-    const before=this.value(),revision=this.revision();
-    const next=this.kind() === 'number' ? Number(draft)
-      : this.kind() === 'color' ? formatColor(parseColor(draft)!, 'hex') : draft;
-    if (next === (typeof before==='number'?Number(decimal(before)):before)) {
-      this.draft.set(null);
+    const before = this.value();
+    const next = this.kind() === 'number' ? Number(text)
+      : this.kind() === 'color' ? formatColor(parseColor(text)!, 'hex') : text;
+    if (next === (typeof before === 'number' ? Number(decimal(before)) : before)) {
+      session.set(key);
       return;
     }
-    // Leave a rejected value editable. Delta controls reset after an accepted document revision.
-    afterNextRender(()=>{
-      if(this.draft()===draft && (this.value()!==before || this.revision()!==revision))this.draft.set(null);
-    },{injector:this.injector});
-    if(typeof next==='number')this.measured.emit(next);
+    // Claim this exact edit before emitting. Enter and blur can run in the same render turn.
+    const pending: Draft = {text, phase: 'pending'};
+    session.set(key, pending);
+    const state = this.drafts.state();
+    const field = this.field();
+    afterNextRender(() => {
+      if (session.get(key) !== pending || this.drafts.session() !== session) return;
+      // A blur can change selection, destroy this field or replace its input with a different
+      // object's value. Check the original target, never the newly displayed value.
+      const accepted = field === 'zoom' || field === 'pointIndex'
+        ? this.target().key !== key || this.value() !== before
+        : changedTarget(state, this.drafts.state(), field);
+      session.set(key, accepted ? undefined : {text, phase: 'rejected'});
+    }, {injector: this.drafts.injector});
+    if (typeof next === 'number') this.measured.emit(next);
     else this.edited.emit(next);
   }
 }

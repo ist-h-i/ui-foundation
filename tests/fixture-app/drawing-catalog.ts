@@ -76,16 +76,26 @@ export class DrawingCatalog {
     const key=this.keys.find(k=>k===name);
     if(!key)return;
     const fresh=!this.sessions.has(key);
-    this.active.set(key);this.notice.set('');this.transfer.set('');
+    this.active.set(key);this.notice.set('');this.transfer.set('');this.panel.set('stage');
     if(fresh)this.refit();
   }
+  fit(area:'selection'|'page'){
+    this.panel.set('stage');
+    this.expanded.set(false);
+    if(area==='selection')this.surface().fitSelection();
+    else this.surface().fit();
+  }
   refit(){
+    this.panel.set('stage');
     const session=this.session();
     requestAnimationFrame(()=>{if(session===this.session())this.surface()?.fit();});
   }
+  private rejected=false;
   handle(intent:DrawingIntent){
     const session=this.session(),before=session.state();
-    if(this.probe && query.has('reject') && intent.type==='update'){
+    if(this.probe && query.has('reject') && intent.type==='update' &&
+        (query.get('reject')!=='once' || !this.rejected)){
+      this.rejected=true;
       this.notice.set(this.t('変更を拒否しました。','Change rejected.'));
       return;
     }
@@ -95,7 +105,7 @@ export class DrawingCatalog {
         this.t('変更できません。選択とロック、入力値を確認してください。','Check the selection, locks and values.'));
       return;
     }
-    this.notice.set('');
+    if(intent.type!=='select' && intent.type!=='viewport')this.notice.set('');
     session.state.set(result.state);
     if(result.state.pageId!==before.pageId)this.refit();
   }

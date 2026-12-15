@@ -194,16 +194,16 @@
       "sha256": "0d56e1baec477806a98a8883d598fb93639ae76fe09a928de747ceb30f9b3dfb"
     },
     ".ui/generated/angular/drawing-canvas.ts": {
-      "sha256": "e0d93b973c88170fce6890ee793969c2ddedaf6042d7f678f653e7c063f61333"
+      "sha256": "c1f112b6ed75eec93969eace83fc7e446531e0f44d5b5324a494f2b9e0cf325b"
     },
     ".ui/generated/angular/drawing-connections.ts": {
-      "sha256": "5695f0c2a7806dc5566f7235df952cbc80d8685c076df533dcd0af0f51105c28"
+      "sha256": "5b57f504b08ffc3481e22903513736f838e2cf209b05c75d70ab1577728cdddd"
     },
     ".ui/generated/angular/drawing-document.ts": {
       "sha256": "d3fa17d748db4989ce7d87f82da9d18f9d737b60de15ff60d59973192b64db84"
     },
     ".ui/generated/angular/drawing-geometry.ts": {
-      "sha256": "a4fbaa4c81797db81b71745bec19544b02a7d2e5294f86618fde5e208cdc7fd1"
+      "sha256": "c2980b2fc9a526a0444acb3615c9949eb9baccd98a8cab07a5dedd322f8b6bd3"
     },
     ".ui/generated/angular/drawing-history.ts": {
       "sha256": "2af78da19161b791dbece9b7cb82b33c6f7a573c59b8ff31ca2642bef9f7086b"
@@ -215,13 +215,13 @@
       "sha256": "1b1e92e489194bc6bbabc35dd91f4648d22b8059c2a9b1546430c9afa99d2b38"
     },
     ".ui/generated/angular/drawing-render.ts": {
-      "sha256": "ef40c198838882950687c71aa793fd64a7073c5dd708b03e3bbce83e0e417cb4"
+      "sha256": "ccf2cc2fbff09f99bcfed22bca34d3b0dd573477f7ceebbc88a7aebf393aea4b"
     },
     ".ui/generated/angular/drawing-selection.ts": {
       "sha256": "a81655c4cfba0e49650ba5d82d2c7f1c33acf81e92346b1937242f7909b54766"
     },
     ".ui/generated/angular/drawing-surface-geometry.ts": {
-      "sha256": "856ff87b484e20bdec25bbef2987b42fcd2a57e06b44979cff15e4a9859cd346"
+      "sha256": "7a18cdd054cc2ded801dd502ee3b92e12671057a82686401356e55d97e3a12f1"
     },
     ".ui/generated/angular/drawing-surface-gesture.ts": {
       "sha256": "7fcd1e101b9358b817eed35ef9c8b42eb84e886b1529e3484476f36379d76c1c"
@@ -230,22 +230,22 @@
       "sha256": "6953a3647dd72d2a3dc1a0fec9c5e8db0cd5190ac395f522329ea81f7e020605"
     },
     ".ui/generated/angular/drawing-surface.ts": {
-      "sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8"
+      "sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3"
     },
     ".ui/generated/angular/drawing-svg.ts": {
       "sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b"
     },
     ".ui/generated/angular/drawing-tools-controls.ts": {
-      "sha256": "a07bf684f19a38cfd927088b1367837cb3c4db1c353fc61b2fca5a0a30d37422"
+      "sha256": "b5efeb87fbd621acf19a5cac0353df2689666016a3315681655685c7d08b1ae4"
     },
     ".ui/generated/angular/drawing-tools-inspector.ts": {
-      "sha256": "701ae4ac77c3ee38cb32e2121c2fb3a5c24e16ae1d8ca9c13c445c183e2718cb"
+      "sha256": "b4d8c1edd956cb6b160751a8f5d13ccb4e88f264801c4a51fd5d004f7f2f171e"
     },
     ".ui/generated/angular/drawing-tools-selection.ts": {
       "sha256": "2a0da81fe52290823df48ae280b58444777e346d9e130ea2d79166ff9bf8539b"
     },
     ".ui/generated/angular/drawing-tools.ts": {
-      "sha256": "625c15d73fd402f113fe95e84d0aa87beb831488287c1c4ab48292e861d8e23a"
+      "sha256": "8807d3b6f229ba2ee5e58e9cda1f081c29b3001ad28c495151fb192989e0e0f8"
     },
     ".ui/generated/angular/drawing-transform.ts": {
       "sha256": "7e3f645fa476df37c8f941bf4d98c65318c4fdd410829af46ec48eddb99a1d5f"

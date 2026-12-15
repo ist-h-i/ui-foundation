@@ -1,0 +1,77 @@
+import assert from 'node:assert/strict';
+import {test} from 'node:test';
+import {
+  applyDrawingIntent, createDrawingState, currentPage, drawingPoints, makeDrawingConnection,
+  makeDrawingObject, newDrawingPage, parseDrawing, serializeDrawing, worldPoint,
+} from '../../templates/angular/drawing-model';
+import {routeDrawingConnections} from '../../templates/angular/drawing-connections';
+import {layoutDrawing} from '../../templates/angular/drawing-layout';
+import {DrawingSceneCache} from '../../templates/angular/drawing-render';
+import {addedObject, adjustedObjects} from '../../templates/angular/drawing-surface-geometry';
+
+const page=newDrawingPage('Paths'),layer=page.layers[0].id;
+const box={x:0,y:0,width:100,height:100};
+const a=makeDrawingObject('node',layer,box);
+const b=makeDrawingObject('node',layer,{...box,x:50000,y:50000});
+
+test('joining coincident ports on a displaced line retains a visible loop, arrows and label',()=>{
+  const line=makeDrawingObject('line',layer,{...box,x:200},{points:[{x:-1,y:.5},{x:-1,y:1.5}]});
+  for (const route of ['line','curve','orthogonal'] as const) {
+    const edge=makeDrawingConnection(a.id,line.id,layer,{route,label:'Return',startMarker:'dot'});
+    const doc=parseDrawing(serializeDrawing({version:1,pages:[{...page,objects:[a,line],connections:[edge]}]}));
+    const path=new DrawingSceneCache().get(doc.pages[0]).byId.get(edge.id)!.route!;
+    assert.ok(path.points.length>2 && path.points.every(p=>Number.isFinite(p.x+p.y)));
+    assert.ok(path.endMarker.length && path.startMarker.length && path.label.width);
+    assert.notDeepEqual(path.points[1],path.points[0]);
+  }
+});
+
+test('long curved connectors are selectable on the actual cubic at 400% zoom',()=>{
+  const edge=makeDrawingConnection(a.id,b.id,layer,{route:'curve'});
+  const scene=new DrawingSceneCache().get({...page,objects:[a,b],connections:[edge]});
+  const curve=scene.byId.get(edge.id)!.route!.path;
+  const [p,q,r,s]=curve.slice(1).replace('C','').split(' ').map(pair=>pair.split(',').map(Number));
+  for(let i=1;i<256;i+=2){
+    const t=i/256,u=1-t;
+    const at=(k:number)=>u**3*p[k]+3*u*u*t*q[k]+3*u*t*t*r[k]+t**3*s[k];
+    assert.equal(scene.pick({x:at(0),y:at(1)},5/4)?.id,edge.id);
+  }
+});
+
+test('extending a horizontal path preserves the other endpoint and the layout reserves its full width',()=>{
+  const start={x:50,y:50},end={x:170,y:50};
+  const seed=makeDrawingObject('line',layer,box);
+  for(const rotation of [0,45]){
+    const line={...addedObject(seed,start,end,[],1,false,true,true)!,rotation};
+    const node={...b,x:500,y:0};
+    const edge=makeDrawingConnection(line.id,node.id,layer);
+    const state=createDrawingState({version:1,pages:[{...page,objects:[line,node],connections:[edge]}]});
+    for(const goal of [{x:170,y:200},{x:390,y:50}]){
+      const edit=adjustedObjects(page,[line],{key:'point-1',cursor:'crosshair',...end},end,goal,false);
+      const next=applyDrawingIntent(state,edit.intent!);
+      assert.ok(next.accepted,next.reason??'Edit rejected');
+      const updated=currentPage(next.state).objects[0];
+      const points=drawingPoints(updated).map(p=>worldPoint(updated,p));
+      const original=worldPoint(line,drawingPoints(line)[0]);
+      assert.ok(Math.hypot(points[0].x-original.x,points[0].y-original.y)<1e-6);
+      assert.ok(Math.hypot(points[1].x-goal.x,points[1].y-goal.y)<1e-6);
+      if (!rotation && goal.x===390){
+        const arranged=applyDrawingIntent(next.state,layoutDrawing(next.state,'LR'));
+        assert.ok(arranged.accepted);
+        const p=currentPage(arranged.state),[l,n]=p.objects;
+        assert.ok(l.x+340<n.x);
+        assert.equal(routeDrawingConnections(p)[0].points[0].x,l.x+340);
+      }
+    }
+  }
+});
+
+test('a short label on a horizontal or vertical arrow stays readable and participates in picking',()=>{
+  for(const kind of ['line','arrow'] as const)for(const end of [{x:170,y:50},{x:50,y:170}]){
+    const line=addedObject(makeDrawingObject(kind,layer,box,{fontSize:20,text:'承認'}),{x:50,y:50},end,[],1,false,true,true)!;
+    const scene=new DrawingSceneCache().get({...page,objects:[line]});
+    const ink=scene.byId.get(line.id)!.ink;
+    assert.equal(ink.fontSize,20);
+    assert.equal(scene.pick({...ink.textOrigin,y:ink.textOrigin.y-7},1)?.id,line.id);
+  }
+});

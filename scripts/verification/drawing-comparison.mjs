@@ -102,6 +102,63 @@ export function compareDrawingPixels(frame,fresh) {
     ...(firstMismatch?{firstMismatch}:{})};
 }
 
+// The SVG is an independent rendering of the drawing layer, excluding the paper and selection overlay.
+// Permit one backing pixel of antialias displacement on thin ink, but never a hole in a solid interior.
+export function compareDrawingReference(frame,reference,probes) {
+  const {width,height}=frame;
+  if (reference.width!==width || reference.height!==height) throw new Error('SVG reference dimensions changed');
+  const actual=frame.data, expected=reference.data;
+  if (!width || !height || actual.length!==width*height*4 || expected.length!==actual.length) throw new Error('Incomplete SVG reference');
+  const result={pixels:0,missing:0,extra:0,holes:0,failed:0,probes:{fill:0,line:0,text:0,edge:0}};
+  function near(data,x,y,min,all=false) {
+    for (let j=Math.max(0,y-1);j<=Math.min(height-1,y+1);j++) {
+      for (let i=Math.max(0,x-1);i<=Math.min(width-1,x+1);i++) {
+        const covered=data[(j*width+i)*4+3]>=min;
+        if (all && !covered) return false;
+        if (!all && covered) return true;
+      }
+    }
+    return all;
+  }
+  for (let i=3;i<expected.length;i+=4) {
+    const a=actual[i], b=expected[i];
+    if (b) result.pixels++;
+    if (b>=64 && a<8) {
+      const x=(i>>2)%width, y=Math.floor((i>>2)/width);
+      if (b>=128 && near(expected,x,y,128,true)) result.holes++;
+      else if (!near(actual,x,y,8)) result.missing++;
+    }
+    if (a>=64 && b<8 && !near(expected,(i>>2)%width,Math.floor((i>>2)/width),8)) result.extra++;
+  }
+  function matched(probe) {
+    if (probe.type==='text') {
+      const [x0,y0,x1,y1]=probe.box;
+      let a=0,b=0;
+      for (let y=Math.max(y0,0);y<Math.min(y1,height);y++) for (let x=Math.max(x0,0);x<Math.min(x1,width);x++) {
+        const i=(y*width+x)*4+3;
+        a+=actual[i]; b+=expected[i];
+      }
+      return b>0 && a>=b/2;
+    }
+    return probe.points.length && probe.points.every(([x,y])=>{
+      if (x<0 || x>=width || y<0 || y>=height) return false;
+      if (probe.type!=='fill') return near(expected,x,y,8) && near(actual,x,y,8);
+      const i=(y*width+x)*4;
+      if (expected[i+3]<128 || actual[i+3]<128) return false;
+      for (let k=i;k<=i+3;k++) if (Math.abs(expected[k]-actual[k])>32) return false;
+      return true;
+    });
+  }
+  for (const probe of probes) {
+    result.probes[probe.type]++;
+    if (!matched(probe)) {
+      result.failed++;
+      result.firstFailure??=probe;
+    }
+  }
+  return result;
+}
+
 // A changing document alone cannot prove the renderer caught up. Keep pixel reads outside timed rounds.
 export function verifyDrawingPaint({renderer,initial,outcome,paint}) {
   assert.deepEqual(paint.map(p=>p.phase),['timed','initial','moved','batch','undoBatch','undoMove']);
@@ -116,6 +173,19 @@ export function verifyDrawingPaint({renderer,initial,outcome,paint}) {
     for (const key of ['missing','badTransforms','badGeometry','badOpacity']) assert.equal(svg[key],0,phase+' SVG '+key);
     summary.svgObjects+=svg.checked;
     if (renderer!=='svg') {
+      const ref=svg.reference;
+      assert.ok(ref?.digest && ref.pixels>0,phase+' missing SVG reference');
+      const {fill,line,text}=ref.probes;
+      assert.equal(fill+line+text,svg.checked,phase+' incomplete SVG reference probes');
+      const totals=summary.reference??={frames:0,pixels:0,objects:0,fill:0,line:0,text:0,edge:0,missing:0,extra:0,holes:0,failed:0};
+      for (const key of ['missing','extra','holes','failed']) {
+        assert.equal(ref[key],0,phase+' SVG reference '+key);
+        totals[key]+=ref[key];
+      }
+      totals.frames++;
+      totals.pixels+=ref.pixels;
+      totals.objects+=svg.checked;
+      for (const key of ['fill','line','text','edge']) totals[key]+=ref.probes[key];
       assert.ok(raster?.digest && raster.fullDigest && raster.pixels>0,phase+' blank raster');
       assert.equal(raster.rawDifferences,raster.edgeDifferences+raster.changedPixels,phase+' inconsistent pixel counts');
       assert.equal(raster.changedPixels,0,phase+' incremental pixels differ from a fresh repaint');
@@ -362,11 +432,52 @@ async function prepare(task) {
     return {pixels,visible:konva ? Number(konva.dataset.visible) : undefined};
   }
   // Collect uninterrupted incremental edits first. A fresh renderer must not repair the frame being tested.
-  async function checkPaint(comparePixels) {
+  async function checkPaint(comparePixels,compareReference) {
     const records=[];
     const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
       b=>b.toString(16).padStart(2,'0')).join('');
-    async function svgProof(page,view) {
+    async function svgRaster(layer,frame) {
+      const root=document.createElementNS('http://www.w3.org/2000/svg','svg');
+      root.setAttribute('width',String(frame.width));
+      root.setAttribute('height',String(frame.height));
+      root.setAttribute('font-weight',getComputedStyle(layer).fontWeight);
+      root.append(layer.cloneNode(true));
+      const xml=new XMLSerializer().serializeToString(root);
+      const url=URL.createObjectURL(new Blob([xml],{type:'image/svg+xml'}));
+      try {
+        const image=new Image();
+        image.src=url;
+        await image.decode();
+        const canvas=document.createElement('canvas');
+        canvas.width=frame.width;
+        canvas.height=frame.height;
+        const ctx=canvas.getContext('2d',{willReadFrequently:true});
+        ctx.drawImage(image,0,0);
+        return ctx.getImageData(0,0,frame.width,frame.height);
+      } finally { URL.revokeObjectURL(url); }
+    }
+    function project(matrix,x,y) {
+      const p=new DOMPoint(x,y).matrixTransform(matrix);
+      return [Math.floor(p.x),Math.floor(p.y)];
+    }
+    function strokeSamples(path,frame) {
+      const length=path.getTotalLength(),matrix=path.getCTM();
+      const points=[];
+      for (const t of [.2,.4,.6,.8]) {
+        const p=path.getPointAtLength(length*t);
+        const [x,y]=project(matrix,p.x,p.y);
+        if (x>=0 && y>=0 && x<frame.width && y<frame.height) points.push([x,y]);
+      }
+      return points;
+    }
+    function textRegion(text) {
+      const {x,y,width,height}=text.getBBox(),m=text.getCTM();
+      const corners=[project(m,x,y),project(m,x+width,y),project(m,x,y+height),project(m,x+width,y+height)];
+      const xs=corners.map(p=>p[0]),ys=corners.map(p=>p[1]);
+      return [Math.min(...xs)-1,Math.min(...ys)-1,Math.max(...xs)+2,Math.max(...ys)+2];
+    }
+    async function svgProof(page,view,frame) {
+      const probes=[];
       const groups=Array.from(surface.querySelectorAll('g[data-object]'));
       const byId=new Map(groups.map(g=>[g.dataset.object,g]));
       const result={centres:0,checked:0,missing:groups.length-byId.size,badTransforms:0,badGeometry:0,badOpacity:0};
@@ -386,8 +497,23 @@ async function prepare(task) {
           const b=path.getBBox();
           if (['x','y','width','height'].some(k=>Math.abs(b[k]-o[k])>.02)) result.badGeometry++;
         }
+        if (frame) {
+          if (o.kind==='text') probes.push({type:'text',id:o.id,box:textRegion(byId.get(o.id).querySelector('text'))});
+          else if (['line','freehand','polyline','bezier','arrow'].includes(o.kind))
+            probes.push({type:'line',id:o.id,points:strokeSamples(path,frame)});
+          else probes.push({type:'fill',id:o.id,points:[.25,.75].map(t=>project(matrix,cx,o.y+o.height*t))});
+        }
         if (Number(path.getAttribute('fill-opacity'))!==o.opacity || Number(path.getAttribute('stroke-opacity'))!==o.opacity)
           result.badOpacity++;
+      }
+      if (frame) {
+        const layer=groups[0].parentElement;
+        for (const edge of layer.querySelectorAll('g[data-edge]')) {
+          const points=strokeSamples(edge.querySelector('path'),frame);
+          if (points.length) probes.push({type:'edge',id:edge.dataset.edge,points});
+        }
+        const image=await svgRaster(layer,frame);
+        result.reference={...compareReference(frame,image,probes),digest:await hash(image.data)};
       }
       const rendered=Array.from(surface.querySelectorAll('g[data-object],g[data-edge]'),g=>g.outerHTML);
       return {...result,digest:await hash(new TextEncoder().encode(JSON.stringify(rendered)))};
@@ -420,7 +546,7 @@ async function prepare(task) {
       app.session().state.set(state);
       await tick(); await tick();
       if (surface.dataset.renderer!=='svg' || app.surface().state()!==state) throw new Error('Missing SVG reference');
-      proof.svg=await svgProof(app.page(),state.viewport);
+      proof.svg=await svgProof(app.page(),state.viewport,frame);
       app.canvasMode.set(true);
       await tick(); await tick();
       if (!done(state) || app.notice()) throw new Error('Failed to repaint '+proof.phase);
@@ -496,7 +622,8 @@ async function run(browser,url,task,external,quick) {
     assert.ok(task.renderer==='svg' || task.ink.pixels>0,'No painted pixels');
     assert.ok(task.renderer==='canvas' || task.ink.visible>=3,'No visible display list');
     // Serialize only the local, unit-tested pixel comparison. Frame buffers remain inside the browser.
-    task.paint=await bounded(page.evaluate('window.__drawingProbe.checkPaint('+compareDrawingPixels.toString()+')'),90_000);
+    const comparisons=[compareDrawingPixels,compareDrawingReference].map(fn=>fn.toString());
+    task.paint=await bounded(page.evaluate('window.__drawingProbe.checkPaint('+comparisons.join(',')+')'),90_000);
     const paint=verifyDrawingPaint(task);
     const files=(await Promise.all(assets)).sort((a,b)=>a.pathname.localeCompare(b.pathname));
     assert.ok(files.some(f=>f.pathname==='/main.js') && files.some(f=>f.pathname==='/styles.css'));
@@ -527,6 +654,7 @@ async function main() {
     scope:'Synthetic catalog intents. A cycle selects one visible object, moves it, selects and moves three, scales and rotates three, zooms, pans and changes opacity on all objects.',
     protocol:'One page per case. Original state restored between rounds. Measurements include the application and model. Only the reference page receives Konva. Its retained groups, paths and label painter consume the same culled display list.',
     paintCheck:'Outside timing, check the last timed state, initial state, move, opacity batch and two undos. Inspect visible SVG IDs, transforms, primitive bounds and opacity. Compare incremental Canvas and Konva pixels with fresh repaints of each state. Record every pixel difference. Require exact solid interiors and ink coverage. Allow at most 1/8 premultiplied RGBA difference next to an alpha boundary, retaining transparent, partial or opaque coverage.',
+    svgReference:'Independently rasterize the SVG drawing layer at each raster viewport. Check both alpha masks (64/255 versus 8/255 within 1 px), solid interior holes, two RGBA samples per fill, stroke neighbourhoods and transparent text regions.',
     units:'ms, nearest rank. response = dispatch to first rAF observing synchronized model and surface. frame = interval between actual rAF callbacks. rafTimestamp = interval between browser-supplied frame timestamps. updatedFrame = elapsed between synchronized callbacks. Heap is in bytes.',
     limitations:'No hardware input, compositor completion or GPU memory. DevTools heap usage is sampled without forcing GC. On large pages the minimum zoom clips offscreen objects. Host load and browser scheduling can vary.',
     kind:values.quick?'quick':tasks.some(t=>t.steps<40 || t.rounds<5)?'reduced':'comparison',

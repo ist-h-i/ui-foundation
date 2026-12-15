@@ -1,4 +1,4 @@
-import {drawingBounds, drawingHit, drawingPoints, drawingRadius, worldPoint} from './drawing-geometry';
+import {boxCenter, rotatePoint, drawingBounds, drawingHit, drawingPoints, drawingRadius, worldPoint} from './drawing-geometry';
 import {DrawingLabelCache, routeDrawingConnections, wrapDrawingText, type DrawingRoute, type MeasureText} from './drawing-connections';
 import type {DrawingBox, DrawingConnection, DrawingObject, DrawingPage, DrawingPoint, DrawingViewport} from './drawing-types';
 
@@ -18,6 +18,7 @@ export interface DrawingInk {
 export interface DrawingItem {
   readonly id: string;
   readonly object?: DrawingObject;
+  readonly pathLabel?: DrawingBox;
   readonly edge?: DrawingConnection;
   readonly route?: DrawingRoute;
   readonly ink: DrawingInk;
@@ -115,10 +116,23 @@ function objectItem(o: DrawingObject, measure?: MeasureText): DrawingItem {
   }
   let bounds=drawingBounds([o]);
   if (points.length) bounds=unionBox(bounds,enclose(points.map(p=>worldPoint(o,p))));
-  return {id:o.id,object:o,bounds:pad(bounds,Math.max(arrow.length?head*1.2:0,o.strokeWidth/2)),ink:{
+  // A horizontal or vertical stroke can have a one-pixel frame. Give its
+  // caption a separate box in unrotated document space, next to the stroke.
+  let pathLabel:DrawingBox|undefined;
+  if(open && o.text){
+    const width=Math.max(4*o.fontSize+8,Math.min(20*o.fontSize+8,o.width));
+    const height=Math.ceil(wrapDrawingText(o.text,width-8,o.fontSize,measure).length*1.25*o.fontSize)+4;
+    const c=boxCenter(o),gap=o.strokeWidth/2+4;
+    const x=o.width>=o.height?c.x-width/2:o.x+o.width+gap;
+    const y=o.width>=o.height?o.y-height-gap:c.y-height/2;
+    pathLabel={x,y,width,height};
+    bounds=unionBox(bounds,enclose([{x,y},{x:x+width,y},{x,y:y+height},{x:x+width,y:y+height}]
+      .map(p=>rotatePoint(p,c,o.rotation))));
+  }
+  return {id:o.id,object:o,pathLabel,bounds:pad(bounds,Math.max(arrow.length?head*1.2:0,o.strokeWidth/2)),ink:{
     path:silhouette(o,local),markers:linePath(arrow,true),fill:open?'none':o.fill,
     stroke:o.stroke,strokeWidth:o.strokeWidth,opacity:o.opacity,
-    ...caption(o.text,o,o.fontSize,o.align,measure),
+    ...caption(o.text,pathLabel??o,o.fontSize,o.align,measure),
   }};
 }
 
@@ -194,6 +208,10 @@ export class DrawingScene {
     for (let i=found.length-1;i>=0;i--) {
       const item=found[i];
       if (this.locked.has(item.id)) continue;
+      if(item.object && item.pathLabel){
+        const point=rotatePoint(p,boxCenter(item.object),-item.object.rotation);
+        if(overlaps(item.pathLabel,pad({...point,width:0,height:0},tolerance)))return item;
+      }
       if (item.object?drawingHit(item.object,p,tolerance):!objectsOnly&&hitsEdge(item,p,tolerance)) return item;
     }
     return undefined;

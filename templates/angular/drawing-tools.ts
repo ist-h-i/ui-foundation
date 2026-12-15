@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { ActionControl } from './action-control';
 import { currentPage, drawingVisible, makeDrawingConnection, makeDrawingObject } from './drawing-model';
 import type { DrawingIntent, DrawingKind, DrawingLayer, DrawingState, DrawingTool } from './drawing-types';
-import { decimal, DrawingChoice, DrawingValue, injectDrawingText, panelStyles } from './drawing-tools-controls';
+import { decimal, DrawingChoice, DrawingDrafts, DrawingValue, injectDrawingText, panelStyles } from './drawing-tools-controls';
 import { drawingIndex } from './drawing-selection';
 import { searchable, selectionFor } from './drawing-tools-selection';
 
@@ -23,6 +23,7 @@ type Command = typeof editGroups[number]['items'][number];
 
 @Component({
   selector: 'ui-drawing-toolbar', standalone: true, imports: [ActionControl, DrawingValue],
+  providers: [{provide: DrawingDrafts, useFactory: () => new DrawingDrafts(inject(DrawingToolbar).state)}],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [panelStyles, `
     .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-control-gap); }
@@ -75,7 +76,7 @@ type Command = typeof editGroups[number]['items'][number];
                 [tone]="command() === 'delete' ? 'danger' : 'normal'" (click)="run()">{{ t('apply') }}</button>
       </div>
       <div class="row">
-        <ui-drawing-value class="zoom" field="zoom" [label]="t('zoom')" [value]="zoomPercent()"
+        <ui-drawing-value class="zoom" field="zoom" [label]="t('zoom')" [value]="zoomPercent()" [scope]="state().pageId"
           [min]="25" [max]="400" [disabled]="blocked()" (measured)="zoom($event)" />
         <button uiAction data-action="fit-page" [disabled]="blocked()"
           (click)="fitRequested.emit('page')">{{ t('fitPage') }}</button>
@@ -330,6 +331,7 @@ export class DrawingObjectList {
 
 @Component({
   selector: 'ui-drawing-layers', standalone: true, imports: [ActionControl, DrawingChoice, DrawingValue],
+  providers: [{provide: DrawingDrafts, useFactory: () => new DrawingDrafts(inject(DrawingLayers).state)}],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [panelStyles, `
     details { min-inline-size: 0; }
@@ -361,7 +363,7 @@ export class DrawingObjectList {
         <div class="section stack">
           <ui-drawing-choice field="layer" [label]="t('layer')" [value]="layer().id" [options]="layers()"
             [disabled]="blocked()" (picked)="intent.emit({type: 'selectLayer', id: $event})" />
-          <ui-drawing-value field="layerName" [label]="t('layerName')" [scope]="layer().id"
+          <ui-drawing-value field="layerName" [label]="t('layerName')" [scope]="page().id + ' ' + layer().id"
             [value]="layer().name" kind="name" [disabled]="!editable()" (edited)="change({name: $event})" />
           <div class="row">
             <button uiAction data-action="lock-layer" [disabled]="!editable()"

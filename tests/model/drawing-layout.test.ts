@@ -128,7 +128,7 @@ test('ten thousand disconnected nodes can be laid out on a narrow page and undon
   const state=createDrawingState({version:1,pages:[{...p,objects:p.objects.map(o=>({...o,width:450,height:78}))}]});
   for(const dir of ['LR','TB'] as const){
     const after=applyDrawingIntent(state,layoutDrawing(state,dir));
-    assert.ok(after.accepted,after.reason);
+    assert.ok(after.accepted,after.reason??'Edit rejected');
     const nodes=currentPage(after.state).objects;
     assert.equal(new Set(nodes.map(o=>o.x+'/'+o.y)).size,10000);
     assert.ok(nodes.every(o=>o.x>=p.margin&&o.x<1e6&&o.y>=p.margin&&o.y<1e6));

@@ -26,7 +26,7 @@
       <button uiAction id="rtl" [attr.aria-pressed]="rtl()" (click)="rtl.set(!rtl())">RTL</button>
     </div>
   </header>
-  <ui-drawing-toolbar id="tools" [state]="state()" (intent)="handle($event)" [readonly]="readonly()" [busy]="busy()" [disabled]="disabled()" (fitRequested)="$event==='selection'?surface().fitSelection():surface().fit()" />
+  <ui-drawing-toolbar id="tools" [state]="state()" (intent)="handle($event)" [readonly]="readonly()" [busy]="busy()" [disabled]="disabled()" (fitRequested)="fit($event)" />
   <nav [attr.aria-label]="t('作業領域','Workspace')">
     <button uiAction [attr.aria-pressed]="panel()==='list'" (click)="panel.set('list')">{{t('一覧','List')}}</button>
     <button uiAction [attr.aria-pressed]="panel()==='stage'" (click)="panel.set('stage')">{{t('図面','Page')}}</button>

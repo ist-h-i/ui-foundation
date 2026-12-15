@@ -1,4 +1,4 @@
-import {boxCenter as center, drawingBounds, drawingOutline, drawingPoints, drawingRadius, rotatePoint} from './drawing-geometry';
+import {boxCenter as center, drawingBounds, drawingCubicPoints, drawingOutline, drawingPoints, drawingRadius, rotatePoint} from './drawing-geometry';
 import type {
   DrawingBox, DrawingConnection, DrawingMarker, DrawingObject, DrawingPage, DrawingPoint, DrawingPort,
 } from './drawing-types';
@@ -248,12 +248,7 @@ const coordinates = (p: DrawingPoint) => p.x + ',' + p.y;
 
 /** Both renderers, the hit test and the arrow tangents use samples of the same cubic. */
 function cubic(a: DrawingPoint, b: DrawingPoint, c: DrawingPoint, d: DrawingPoint) {
-  const steps = Math.min(128, Math.max(16, Math.ceil(Math.sqrt(distance(a,b) + distance(b,c) + distance(c,d)))));
-  const points = Array.from({length: steps + 1}, (_, i) => {
-    const t = i / steps, u = 1 - t;
-    const at = (k: 'x' | 'y') => u ** 3 * a[k] + 3*u*u*t*b[k] + 3*u*t*t*c[k] + t ** 3*d[k];
-    return {x: at('x'), y: at('y')};
-  });
+  const points = drawingCubicPoints(a,b,c,d);
   return {path: 'M' + coordinates(a) + ' C' + [b,c,d].map(coordinates).join(' '), points};
 }
 
@@ -350,17 +345,21 @@ function route(e: DrawingConnection, from: Target, to: Target, ordinal: number, 
   const start = {...port(from.object, e.start, exit), bounds: from.bounds};
   const end = {...port(to.object, e.end, entry), bounds: to.bounds};
   const p = start.point, q = end.point;
+  // Actual anchors can coincide even when the original frames do not overlap,
+  // for example after editing a normalized endpoint beyond its original frame.
+  if (distance(p,q)<=1e-7) {
+    const radius=40+ordinal*16;
+    const normal={x:-start.direction.y,y:start.direction.x};
+    const control=offset(p,start.direction,radius*1.5);
+    if(e.route==='curve')return cubic(p,offset(control,normal,radius),offset(control,normal,-radius),q);
+    const points=[p,control,offset(control,normal,radius),offset(q,normal,radius),q];
+    return {path:'M'+points.map(coordinates).join(' L'),points};
+  }
   if (e.route === 'curve' && !close) {
     const len = Math.max(16, distance(p, q) / 2);
     return cubic(p, offset(offset(p, start.direction, len), across, lane), offset(offset(q, end.direction, len), across, lane), q);
   }
   const bends = e.route === 'line' && !close ? (lane ? [via] : []) : orthogonal(start, end, lane, ordinal);
-  if (e.route === 'curve' && distance(p,q) <= 1e-7) {
-    const radius = 40 + ordinal * 16;
-    const normal = {x:-start.direction.y, y:start.direction.x};
-    const control = offset(p,start.direction,radius * 1.5);
-    return cubic(p,offset(control,normal,radius),offset(control,normal,-radius),q);
-  }
   if (e.route === 'curve') {
     const span = loop ? Math.max(from.bounds.width, from.bounds.height) : 36;
     return cubic(p, offset(bends[0]!, start.direction, span), offset(bends.at(-1)!, end.direction, span), q);
@@ -431,9 +430,9 @@ class Occupied {
     }
   }
 
-  conflict(box: DrawingBox, from?: DrawingBox, to?: DrawingBox) {
-    const x = box.x - clearance, y = box.y - clearance;
-    const r=x+box.width+2*clearance, b=y+box.height+2*clearance;
+  conflict(box: DrawingBox, from?: DrawingBox, to?: DrawingBox, gap=clearance) {
+    const x = box.x - gap, y = box.y - gap;
+    const r=x+box.width+2*gap, b=y+box.height+2*gap;
     const left=Math.floor(x/128), right=Math.floor(r/128), top=Math.floor(y/128), bottom=Math.floor(b/128);
     const overlaps = (o: DrawingBox) => o!==from && o!==to && x<o.x+o.width && r>o.x && y<o.y+o.height && b>o.y;
     if(!this.keyRange(left,top,right,bottom))return this.all.find(overlaps);
@@ -445,6 +444,9 @@ class Occupied {
   }
 
   place(id:string, origin: DrawingPoint, size: Size, page: DrawingPage): DrawingBox {
+    // The label already includes padding. A small exterior gap lets a caption
+    // occupy the space between two rows without extending a leader off the page.
+    const gap=2;
     const {width, height} = size;
     const x = origin.x - width / 2, y = origin.y - height / 2;
     const previous=this.priorLabels.get(id);
@@ -481,16 +483,16 @@ class Occupied {
       let nearest=0;
       for(let i=1;i<candidates.length;i++) if(candidates[i].cost<=candidates[nearest].cost)nearest=i;
       const {box}=candidates.splice(nearest,1)[0];
-      left=Math.min(left,box.x-clearance);
-      top=Math.min(top,box.y-clearance);
-      right=Math.max(right,box.x+width+clearance);
-      bottom=Math.max(bottom,box.y+height+clearance);
-      const hit=this.conflict(box);
+      left=Math.min(left,box.x-gap);
+      top=Math.min(top,box.y-gap);
+      right=Math.max(right,box.x+width+gap);
+      bottom=Math.max(bottom,box.y+height+gap);
+      const hit=this.conflict(box,undefined,undefined,gap);
       if (!hit) return remember(box);
-      propose(box.x, hit.y - clearance - height);
-      propose(box.x, hit.y + hit.height + clearance);
-      propose(hit.x - clearance - width, box.y);
-      propose(hit.x + hit.width + clearance, box.y);
+      propose(box.x, hit.y - gap - height);
+      propose(box.x, hit.y + hit.height + gap);
+      propose(hit.x - gap - width, box.y);
+      propose(hit.x + hit.width + gap, box.y);
     }
     // A densely occupied neighbourhood must still produce a readable label.
     return remember({x: Math.max(page.margin, x), y: this.bottom + clearance, width, height},this.bottom);

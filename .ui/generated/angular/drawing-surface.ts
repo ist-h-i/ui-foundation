@@ -222,6 +222,12 @@ export class DrawingSurface {
       } else {
         box={x:0,y:0,width:page.width,height:page.height};
         for (const item of scene.items) box=unionBox(box,item.bounds);
+        // If even minimum zoom crops the scene, centre the sheet, not a distant
+        // annotation. The list and fitSelection can still reach off-page items.
+        const size=this.contentSize(),gap=2*(this.theme?.gap??0);
+        if (box.width*.25>size.width-gap || box.height*.25>size.height-gap) {
+          box={x:0,y:0,width:page.width,height:page.height};
+        }
       }
       if (box) {
         this.fitBounds(box);

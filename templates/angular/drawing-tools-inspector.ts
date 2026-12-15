@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSignal, output, signal } from '@angular/core';
 import { ActionControl } from './action-control';
 import { currentPage, drawingPoints } from './drawing-model';
 import { drawingIndex } from './drawing-selection';
-import { DrawingChoice, DrawingValue, injectDrawingText, panelStyles, type DrawingOption } from './drawing-tools-controls';
+import { DrawingChoice, DrawingDrafts, DrawingValue, injectDrawingText, panelStyles, type DrawingOption } from './drawing-tools-controls';
 import { searchable, selectionFor } from './drawing-tools-selection';
 import type { DrawingConnection, DrawingIntent, DrawingObjectChange, DrawingState } from './drawing-types';
 
@@ -12,6 +12,7 @@ const pixelsPerMillimeter = 96 / 25.4;
 
 @Component({
   selector: 'ui-drawing-inspector', standalone: true,
+  providers: [{provide: DrawingDrafts, useFactory: () => new DrawingDrafts(inject(DrawingInspector).state)}],
   imports: [ActionControl, DrawingChoice, DrawingValue], changeDetection: ChangeDetectionStrategy.OnPush,
   styles: panelStyles,
   template: `
@@ -69,13 +70,13 @@ const pixelsPerMillimeter = 96 / 25.4;
           </div>
         } @else {
           <div class="pair">
-            <ui-drawing-value field="deltaX" [revision]="state().revision" [label]="measureLabel('deltaX')" [scope]="measureScope()"
+            <ui-drawing-value field="deltaX" [label]="measureLabel('deltaX')" [scope]="measureScope()"
               [value]="0" [disabled]="off" (measured)="intent.emit({type: 'move', dx: $event * ratio(), dy: 0})" />
-            <ui-drawing-value field="deltaY" [revision]="state().revision" [label]="measureLabel('deltaY')" [scope]="measureScope()"
+            <ui-drawing-value field="deltaY" [label]="measureLabel('deltaY')" [scope]="measureScope()"
               [value]="0" [disabled]="off" (measured)="intent.emit({type: 'move', dx: 0, dy: $event * ratio()})" />
-            <ui-drawing-value field="angle" [revision]="state().revision" [label]="t('angle')" [scope]="scope()"
+            <ui-drawing-value field="angle" [label]="t('angle')" [scope]="scope()"
               [value]="0" [disabled]="off" (measured)="intent.emit({type: 'rotate', degrees: $event})" />
-            <ui-drawing-value field="scale" [revision]="state().revision" [label]="t('scale')" [scope]="scope()" [min]="0.001"
+            <ui-drawing-value field="scale" [label]="t('scale')" [scope]="scope()" [min]="0.001"
               [value]="100" [disabled]="off" (measured)="intent.emit({type: 'scale', factor: $event / 100})" />
           </div>
         }
@@ -178,7 +179,7 @@ export class DrawingInspector {
     !!this.selection.objects().length && this.selection.objects().length === this.selection.ids().length);
   protected readonly blocked = computed(() => this.disabled() || this.busy());
   protected readonly editable = computed(() => !this.blocked() && !this.readonly() && !this.selection.locked());
-  protected readonly scope = computed(() => [this.page().id, ...this.selection.ids()].join(' '));
+  protected readonly scope = computed(() => [this.page().id, ...this.selection.ids().slice().sort()].join(' '));
   protected readonly measureScope = computed(() => this.scope() + ' ' + this.unit());
   protected readonly unit = signal<'px' | 'mm'>('px');
   protected readonly ratio = computed(() => this.unit() === 'mm' ? pixelsPerMillimeter : 1);

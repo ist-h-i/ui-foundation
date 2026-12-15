@@ -190,3 +190,101 @@ test('rejected text stays editable and a rejected choice keeps the last accepted
   await expect(align).toHaveValue('center');
   expect(await documentOf(page)).toEqual(original);
 });
+
+test('a rejected blur belongs to the original object and allows an explicit retry', async ({page}) => {
+  await page.goto('/catalog/drawing?probe=1&reject=once');
+  const name = field(inspector(page), 'name');
+  const original = await documentOf(page);
+  const router = async () => (await documentOf(page)).pages[0].objects.find(o => o.id === 'router')!;
+  await item(page, 'router').click();
+  await name.fill('再送する名前');
+  await item(page, 'switch').click();
+  await expect(page.locator('#notice')).toContainText('拒否');
+  await expect(name).toHaveValue('スイッチ');
+  expect(await documentOf(page)).toEqual(original);
+
+  // The single-object controls are destroyed during multi-selection.
+  await item(page, 'router').press('Shift+Enter');
+  await expect(name).toHaveCount(0);
+  await item(page, 'router').click();
+  await expect(name).toHaveValue('再送する名前');
+  await name.focus();
+  await name.press('Tab');
+  expect(await documentOf(page)).toEqual(original);
+  await name.press('Enter');
+  await expect.poll(async () => (await router()).name).toBe('再送する名前');
+  await action(tools(page), 'undo').click();
+  await expect(name).toHaveValue('ルーター');
+  expect(await documentOf(page)).toEqual(original);
+});
+
+test('drafts are isolated by object, unit and document even when IDs are reused', async ({page}) => {
+  await page.goto('/catalog/drawing?probe=1&reject=1');
+  const name = field(inspector(page), 'name');
+  const width = field(inspector(page), 'width');
+  const unit = field(inspector(page), 'unit');
+  const original = await documentOf(page);
+  await item(page, 'router').click();
+  await commit(width, '344');
+  await unit.selectOption('mm');
+  await expect(width).not.toHaveValue('344');
+  await commit(width, '91');
+  await item(page, 'switch').click();
+  await expect(width).not.toHaveValue('91');
+  await name.fill('下書き');
+  await item(page, 'router').click();
+  await expect(name).toHaveValue('ルーター');
+  await expect(width).toHaveValue('91');
+  await unit.selectOption('px');
+  await expect(width).toHaveValue('344');
+  await width.press('Escape');
+  await expect(width).toHaveValue('148');
+  await item(page, 'switch').click();
+  await expect(name).toHaveValue('下書き');
+  await page.locator('main > details > summary').click();
+  await page.locator('#json').fill(JSON.stringify(original));
+  await page.locator('#import').click();
+  await expect(page.locator('main')).toHaveAttribute('data-selected', '');
+  await item(page, 'switch').click();
+  await expect(name).toHaveValue('スイッチ');
+  await item(page, 'router').click();
+  await unit.selectOption('mm');
+  await expect(width).not.toHaveValue('91');
+  expect(await documentOf(page)).toEqual(original);
+});
+
+test('Enter and blur in the same frame commit a group delta exactly once', async ({page}) => {
+  await open(page);
+  await item(page, 'router').click();
+  await item(page, 'switch').press('Shift+Enter');
+  const positions = async () => (await documentOf(page)).pages[0].objects
+    .filter(o => o.id === 'router' || o.id === 'switch').map(o => o.x);
+  const before = await positions();
+  const delta = field(inspector(page), 'deltaX');
+  await delta.fill('10');
+  await delta.evaluate((entry: HTMLInputElement) => {
+    entry.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true}));
+    entry.blur();
+  });
+  await expect(delta).toHaveValue('0');
+  expect(await positions()).toEqual(before.map(x => x + 10));
+  await action(tools(page), 'undo').click();
+  await expect.poll(positions).toEqual(before);
+});
+
+test('an edit typed before the previous render remains editable', async ({page}) => {
+  await open(page);
+  await item(page, 'router').click();
+  const name = field(inspector(page), 'name');
+  const routerName = async () => (await documentOf(page)).pages[0].objects.find(o => o.id === 'router')!.name;
+  await name.fill('最初の名前');
+  await name.evaluate((entry: HTMLInputElement) => {
+    entry.dispatchEvent(new KeyboardEvent('keydown', {key: 'Enter', bubbles: true, cancelable: true}));
+    entry.value = '次の名前';
+    entry.dispatchEvent(new InputEvent('input', {data: entry.value, bubbles: true}));
+  });
+  await expect.poll(routerName).toBe('最初の名前');
+  await expect(name).toHaveValue('次の名前');
+  await name.press('Enter');
+  await expect.poll(routerName).toBe('次の名前');
+});

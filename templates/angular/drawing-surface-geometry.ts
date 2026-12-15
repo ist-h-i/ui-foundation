@@ -106,6 +106,16 @@ export function adjustedObjects(page: DrawingPage,objects: readonly DrawingObjec
   if (one && handle.key.startsWith('point-')) {
     const points=drawingPoints(one);
     points[Number(handle.key.slice(6))]=localPoint(one,end);
+    if(one.kind==='line'||one.kind==='arrow'||one.kind==='polyline'){
+      // Rebase the local frame around the edited vertices. The old frame may
+      // be just one pixel high. Keep the other points fixed in world space.
+      const box=enclose(points),middle=boxCenter(box),center=worldPoint(one,middle);
+      const width=Math.max(1,box.width*one.width),height=Math.max(1,box.height*one.height);
+      const rebased=points.map(p=>({
+        x:.5+(p.x-middle.x)*one.width/width,y:.5+(p.y-middle.y)*one.height/height,
+      }));
+      return edit(objects,[{id:one.id,changes:{points:rebased,width,height,x:center.x-width/2,y:center.y-height/2}}]);
+    }
     return edit(objects,[{id:one.id,changes:{points}}]);
   }
   const box=one??drawingBounds(objects), center=boxCenter(box);

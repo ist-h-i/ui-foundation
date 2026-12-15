@@ -38,6 +38,8 @@ fixtureは生成した部品をコンパイルし、Tailwind CLIでCSSを作る�
 
 設定・生成元を変更したら`npm run ui:sync`で同期する。通常の`npm test`は、`ui:check:warnings`による設定・生成一致・静的検査と台帳照合、型検査、設定・生成・静的検査・純モデル・UI操作・SVG実描画の回帰を実行する。検証ツール自体は`npm run test:verification`、重点操作の複数エンジンでの検証は`npm run test:cross-browser`、仮想化したradioの追加回帰は`npm run test:ui:radio:cross-browser`で確認する。`npm run build`も生成物の未同期を拒否する。試験の成功は、実行した対象・条件・ソースのハッシュと結び付けて記録する。
 
+図形の編集領域は `npm run test:cross-browser -- --suite=drawing` で、選択、変形、Undo、属性入力、保存失敗時の復旧を確認する。[設計](adr/0011-drawing-editor.md) と [適用範囲・再実行方法](verification/drawing-2026-12-16.ja.md) に従い、同じ文書で SVG と Canvas の描画結果と操作性能を別々に判定する。
+
 直接操作の確定と取消し、実行結果と権限の再確認は `npm run test:cross-browser -- --suite=operations` で検証する。[直接操作と非同期実行の設計](adr/0010-interaction-and-execution.md) に従い、入力の中断、画面の破棄と業務処理の結果を分ける。試験サーバーはループバック内の一時的な業務データだけを扱う。
 
 開閉と並べ替えの中断・再指定・動き低減は `npm run test:cross-browser -- --suite=motion` で確認する。個別入口、配布物の検証、同一の一覧での性能比較は [開閉と並べ替えの設計](adr/0009-optional-motion.md) を参照する。順序の更新直後に行を押す場合と WebKit のキーボード移動は [操作条件を変えた検証](verification/optional-motion-input-2026-12-15.ja.md) に記録した。

@@ -202,3 +202,19 @@ test('全体表示は用紙の外の図形、線、ラベルまで含める',asy
   }).toBe(true);
   expect((await read(page)).pages[0].width).toBe(550);
 });
+
+test('一覧が前面でも選択範囲の表示は図面を開いて対象に合わせる',async({page})=>{
+  await page.setViewportSize({width:360,height:820});
+  await open(page);
+  await page.locator('nav button').first().click();
+  await item(page,'server').click();
+  const zoom=Number(await page.locator('main').getAttribute('data-zoom'));
+  await page.locator('#show-tools').click();
+  await page.locator('[data-action=fit-selection]').click();
+  await expect(stage(page)).toBeVisible();
+  await expect.poll(async()=>Number(await page.locator('main').getAttribute('data-zoom'))).toBeGreaterThan(zoom);
+  const frame=(await stage(page).boundingBox())!;
+  const box=(await stage(page).locator('[data-object=server]').boundingBox())!;
+  expect(Math.abs(box.x+box.width/2-frame.x-frame.width/2)).toBeLessThan(2);
+  expect(Math.abs(box.y+box.height/2-frame.y-frame.height/2)).toBeLessThan(2);
+});

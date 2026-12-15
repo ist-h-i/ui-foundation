@@ -8289,24 +8289,20 @@
     },
     {
       "path": "templates/angular/drawing-canvas.ts",
-      "sha256": "e0d93b973c88170fce6890ee793969c2ddedaf6042d7f678f653e7c063f61333",
+      "sha256": "c1f112b6ed75eec93969eace83fc7e446531e0f44d5b5324a494f2b9e0cf325b",
       "declarations": [
-        {
-          "kind": "export",
-          "declaration": "export type {DrawingCanvasFactory} from './drawing-render';"
-        },
         {
           "names": [
             "drawingCanvas"
           ],
           "kind": "variable",
-          "declaration": "export const drawingCanvas: DrawingCanvasFactory = canvas=>{\n  const context=canvas.getContext('2d');\n  if (!context) throw new Error('Drawing canvas unavailable');\n  const ctx=context;\n  const paths=new WeakMap<DrawingItem,{body:Path2D;markers?:Path2D}>();\n  let last: DrawingFrame|undefined, ratio=0;\n  function draw(item: DrawingItem,frame: DrawingFrame) {\n    const {ink,object,route}=item;\n    let geometry=paths.get(item);\n    if (!geometry) {\n      geometry={body:new Path2D(ink.path),markers:ink.markers?new Path2D(ink.markers):undefined};\n      paths.set(item,geometry);\n    }\n    ctx.save();\n    if (object?.rotation) {\n      const {x,y}=boxCenter(object);\n      ctx.translate(x,y);\n      ctx.rotate(object.rotation*Math.PI/180);\n      ctx.translate(-x,-y);\n    }\n    ctx.globalAlpha=ink.opacity;\n    if (ink.fill!=='none') {\n      ctx.fillStyle=ink.fill;\n      ctx.fill(geometry.body);\n    }\n    if (ink.strokeWidth>0) {\n      ctx.strokeStyle=ink.stroke;\n      ctx.lineWidth=ink.strokeWidth;\n      ctx.stroke(geometry.body);\n    }\n    if (geometry.markers) {\n      ctx.fillStyle=ink.stroke;\n      ctx.fill(geometry.markers);\n    }\n    if (ink.lines.length) {\n      if (route) {\n        ctx.fillStyle=frame.paper;\n        const {x,y,width,height}=route.label;\n        ctx.fillRect(x,y,width,height);\n      }\n      ctx.font=ink.fontSize+'px '+frame.font;\n      ctx.textAlign=ink.align;\n      ctx.direction='ltr';\n      ctx.fillStyle=frame.text;\n      ink.lines.forEach((line,i)=>ctx.fillText(line,ink.textOrigin.x,ink.textOrigin.y+i*ink.fontSize*1.25));\n    }\n    ctx.restore();\n  }\n\n  return {\n    paint(frame) {\n      if (ctx.isContextLost?.()) throw new Error('Drawing context lost');\n      const dpr=canvas.ownerDocument.defaultView?.devicePixelRatio||1;\n      const v=frame.viewport;\n      const width=Math.max(1,Math.ceil(frame.width*dpr)),height=Math.max(1,Math.ceil(frame.height*dpr));\n      let left=0,top=0,right=width,bottom=height;\n      let items=frame.items;\n      if (canvas.width!==width || canvas.height!==height) {\n        canvas.width=width;\n        canvas.height=height;\n      } else if (last && dpr===ratio && last.font===frame.font && last.paper===frame.paper && last.text===frame.text &&\n        last.viewport.zoom===v.zoom && last.viewport.x===v.x && last.viewport.y===v.y) {\n        const area=damage(last,frame);\n        if (!area) return;\n        // Round outwards in backing pixels. Repaint everything beneath and above translucent edits.\n        const rect=pad(area,3/v.zoom);\n        left=Math.max(0,Math.floor((v.x+rect.x*v.zoom)*dpr));\n        top=Math.max(0,Math.floor((v.y+rect.y*v.zoom)*dpr));\n        right=Math.min(width,Math.ceil((v.x+(rect.x+rect.width)*v.zoom)*dpr));\n        bottom=Math.min(height,Math.ceil((v.y+(rect.y+rect.height)*v.zoom)*dpr));\n        const clip=pad(rect,1/(v.zoom*dpr));\n        items=items.filter(item=>overlaps(item.bounds,clip));\n      }\n      ctx.save();\n      ctx.setTransform(1,0,0,1,0,0);\n      ctx.beginPath();\n      ctx.rect(left,top,right-left,bottom-top);\n      ctx.clip();\n      ctx.clearRect(left,top,right-left,bottom-top);\n      ctx.setTransform(v.zoom*dpr,0,0,v.zoom*dpr,v.x*dpr,v.y*dpr);\n      ctx.lineJoin='round';\n      ctx.lineCap='round';\n      for (const item of items) draw(item,frame);\n      ctx.restore();\n      ratio=dpr;\n      last=frame;\n    },\n    destroy() {\n      canvas.width=0;\n      canvas.height=0;\n      last=undefined;\n    },\n  };\n};"
+          "declaration": "export const drawingCanvas: DrawingCanvasFactory = canvas=>{\n  const context=canvas.getContext('2d');\n  if (!context) throw new Error('Drawing canvas unavailable');\n  const ctx=context;\n  const paths=new WeakMap<DrawingItem,{body:Path2D;markers?:Path2D}>();\n  let last: DrawingFrame|undefined, ratio=0;\n  function draw(item: DrawingItem,frame: DrawingFrame) {\n    const {ink,object,route}=item;\n    let geometry=paths.get(item);\n    if (!geometry) {\n      geometry={body:new Path2D(ink.path),markers:ink.markers?new Path2D(ink.markers):undefined};\n      paths.set(item,geometry);\n    }\n    ctx.save();\n    if (object?.rotation) {\n      const {x,y}=boxCenter(object);\n      ctx.translate(x,y);\n      ctx.rotate(object.rotation*Math.PI/180);\n      ctx.translate(-x,-y);\n    }\n    ctx.globalAlpha=ink.opacity;\n    if (ink.fill!=='none') {\n      ctx.fillStyle=ink.fill;\n      ctx.fill(geometry.body);\n    }\n    if (ink.strokeWidth>0) {\n      ctx.strokeStyle=ink.stroke;\n      ctx.lineWidth=ink.strokeWidth;\n      ctx.stroke(geometry.body);\n    }\n    if (geometry.markers) {\n      ctx.fillStyle=ink.stroke;\n      ctx.fill(geometry.markers);\n    }\n    if (ink.lines.length) {\n      if (route) {\n        ctx.fillStyle=frame.paper;\n        const {x,y,width,height}=route.label;\n        ctx.fillRect(x,y,width,height);\n      }\n      ctx.font=ink.fontSize+'px '+frame.font;\n      ctx.textAlign=ink.align;\n      ctx.direction='ltr';\n      ctx.fillStyle=frame.text;\n      ink.lines.forEach((line,i)=>ctx.fillText(line,ink.textOrigin.x,ink.textOrigin.y+i*ink.fontSize*1.25));\n    }\n    ctx.restore();\n  }\n\n  return {\n    paint(frame) {\n      if (ctx.isContextLost?.()) throw new Error('Drawing context lost');\n      const dpr=canvas.ownerDocument.defaultView?.devicePixelRatio||1;\n      const v=frame.viewport;\n      const width=Math.max(1,Math.ceil(frame.width*dpr)),height=Math.max(1,Math.ceil(frame.height*dpr));\n      if (canvas.width!==width || canvas.height!==height) {\n        canvas.width=width;\n        canvas.height=height;\n      } else if (last && dpr===ratio && last.font===frame.font && last.paper===frame.paper && last.text===frame.text &&\n        last.viewport.zoom===v.zoom && last.viewport.x===v.x && last.viewport.y===v.y) {\n        const prior=last.items;\n        if (prior.length===frame.items.length && frame.items.every((item,i)=>item===prior[i])) return;\n      }\n      // The scene already culls offscreen artwork. Paint the visible stack with a\n      // consistent clip: changing a path's clip can change its antialiased edge pixels.\n      ctx.save();\n      ctx.setTransform(1,0,0,1,0,0);\n      ctx.clearRect(0,0,width,height);\n      ctx.setTransform(v.zoom*dpr,0,0,v.zoom*dpr,v.x*dpr,v.y*dpr);\n      ctx.lineJoin='round';\n      ctx.lineCap='round';\n      for (const item of frame.items) draw(item,frame);\n      ctx.restore();\n      ratio=dpr;\n      last=frame;\n    },\n    destroy() {\n      canvas.width=0;\n      canvas.height=0;\n      last=undefined;\n    },\n  };\n};"
         }
       ]
     },
     {
       "path": "templates/angular/drawing-connections.ts",
-      "sha256": "5695f0c2a7806dc5566f7235df952cbc80d8685c076df533dcd0af0f51105c28",
+      "sha256": "5b57f504b08ffc3481e22903513736f838e2cf209b05c75d70ab1577728cdddd",
       "declarations": [
         {
           "names": [
@@ -8471,7 +8467,7 @@
     },
     {
       "path": "templates/angular/drawing-geometry.ts",
-      "sha256": "a4fbaa4c81797db81b71745bec19544b02a7d2e5294f86618fde5e208cdc7fd1",
+      "sha256": "c2980b2fc9a526a0444acb3615c9949eb9baccd98a8cab07a5dedd322f8b6bd3",
       "declarations": [
         {
           "names": [
@@ -8528,6 +8524,13 @@
           ],
           "kind": "function",
           "declaration": "export function simplifyDrawing(points: readonly DrawingPoint[], tolerance:number): DrawingPoint[]"
+        },
+        {
+          "names": [
+            "drawingCubicPoints"
+          ],
+          "kind": "function",
+          "declaration": "export function drawingCubicPoints(a:DrawingPoint,b:DrawingPoint,c:DrawingPoint,d:DrawingPoint)"
         },
         {
           "names": [
@@ -8637,7 +8640,7 @@
     },
     {
       "path": "templates/angular/drawing-render.ts",
-      "sha256": "ef40c198838882950687c71aa793fd64a7073c5dd708b03e3bbce83e0e417cb4",
+      "sha256": "ccf2cc2fbff09f99bcfed22bca34d3b0dd573477f7ceebbc88a7aebf393aea4b",
       "declarations": [
         {
           "names": [
@@ -8658,7 +8661,7 @@
             "DrawingItem"
           ],
           "kind": "interface",
-          "declaration": "export interface DrawingItem {\n  readonly id: string;\n  readonly object?: DrawingObject;\n  readonly edge?: DrawingConnection;\n  readonly route?: DrawingRoute;\n  readonly ink: DrawingInk;\n  readonly bounds: DrawingBox;\n}"
+          "declaration": "export interface DrawingItem {\n  readonly id: string;\n  readonly object?: DrawingObject;\n  readonly pathLabel?: DrawingBox;\n  readonly edge?: DrawingConnection;\n  readonly route?: DrawingRoute;\n  readonly ink: DrawingInk;\n  readonly bounds: DrawingBox;\n}"
         },
         {
           "names": [
@@ -8840,7 +8843,7 @@
     },
     {
       "path": "templates/angular/drawing-surface-geometry.ts",
-      "sha256": "856ff87b484e20bdec25bbef2987b42fcd2a57e06b44979cff15e4a9859cd346",
+      "sha256": "7a18cdd054cc2ded801dd502ee3b92e12671057a82686401356e55d97e3a12f1",
       "declarations": [
         {
           "names": [
@@ -9017,7 +9020,7 @@
     },
     {
       "path": "templates/angular/drawing-surface.ts",
-      "sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
+      "sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
       "declarations": [
         {
           "name": "DrawingSurface",
@@ -9129,7 +9132,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-controls.ts",
-      "sha256": "a07bf684f19a38cfd927088b1367837cb3c4db1c353fc61b2fca5a0a30d37422",
+      "sha256": "b5efeb87fbd621acf19a5cac0353df2689666016a3315681655685c7d08b1ae4",
       "declarations": [
         {
           "names": [
@@ -9216,6 +9219,25 @@
           ]
         },
         {
+          "name": "DrawingDrafts",
+          "kind": "class",
+          "decorators": [],
+          "extends": [],
+          "members": [
+            {
+              "name": "injector",
+              "kind": "property",
+              "declaration": "readonly injector = inject(Injector);",
+              "initializer": "inject(Injector)"
+            },
+            {
+              "name": "session",
+              "kind": "property",
+              "declaration": "readonly session: Signal<DraftSet>;"
+            }
+          ]
+        },
+        {
           "name": "DrawingValue",
           "kind": "class",
           "decorators": [
@@ -9291,12 +9313,6 @@
               "kind": "output",
               "declaration": "readonly measured = output<number>();",
               "initializer": "output<number>()"
-            },
-            {
-              "name": "revision",
-              "kind": "input",
-              "declaration": "readonly revision = input(0);",
-              "initializer": "input(0)"
             }
           ]
         }
@@ -9304,7 +9320,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-inspector.ts",
-      "sha256": "701ae4ac77c3ee38cb32e2121c2fb3a5c24e16ae1d8ca9c13c445c183e2718cb",
+      "sha256": "b4d8c1edd956cb6b160751a8f5d13ccb4e88f264801c4a51fd5d004f7f2f171e",
       "declarations": [
         {
           "name": "DrawingInspector",
@@ -9373,7 +9389,7 @@
     },
     {
       "path": "templates/angular/drawing-tools.ts",
-      "sha256": "625c15d73fd402f113fe95e84d0aa87beb831488287c1c4ab48292e861d8e23a",
+      "sha256": "8807d3b6f229ba2ee5e58e9cda1f081c29b3001ad28c495151fb192989e0e0f8",
       "declarations": [
         {
           "kind": "export",
