@@ -319,7 +319,7 @@ export class DrawingSurface {
     const from=this.pending();
     const ids=from?[from.id]:draft?.intent?.type==='select'?draft.intent.ids:state.selection.ids;
     const editable=!this.blocked()&&!this.readonly()&&state.tool==='select'&&!ids.some(id=>scene.locked.has(id));
-    this.handles=drawOverlay(this.overlay().nativeElement,frame,scene,ids,draft,editable,theme.controlSize);
+    this.handles=drawOverlay(this.overlay().nativeElement,frame,scene,ids,draft,editable,theme.controlSize,this.gridId+'-labels');
     this.surface().nativeElement.style.cursor=this.cursor();
   }
 

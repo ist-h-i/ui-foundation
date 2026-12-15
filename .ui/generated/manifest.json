@@ -227,10 +227,10 @@
       "sha256": "7d451b26acffa5d460970cdf504b011eb16b57faf78d8045b13b3717f3896b7b"
     },
     ".ui/generated/angular/drawing-surface-overlay.ts": {
-      "sha256": "6953a3647dd72d2a3dc1a0fec9c5e8db0cd5190ac395f522329ea81f7e020605"
+      "sha256": "5f4c04af946af3628a48aaa92aca180ddcfada29e1a95b946d9f23a94822bdb8"
     },
     ".ui/generated/angular/drawing-surface.ts": {
-      "sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3"
+      "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687"
     },
     ".ui/generated/angular/drawing-svg.ts": {
       "sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b"

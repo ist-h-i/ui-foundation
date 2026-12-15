@@ -8,12 +8,30 @@ const ink='var(--ui-color-focus)', contrast='var(--ui-color-on-action)';
 const thin='var(--ui-border-control)', emphasis='var(--ui-border-focus)';
 const shape={fill:'none',stroke:ink,'stroke-width':thin};
 
+// Both painters already drew the text. Keep the selection outline off every
+// visible label, including labels belonging to other routes that it crosses.
+function connectionOverlay(layer: SVGGElement, frame: DrawingFrame, clipId: string) {
+  const v=frame.viewport;
+  const holes:string[]=[];
+  for (const {route,ink} of frame.items) {
+    if (!route || !ink.lines.length) continue;
+    const {x,y}=toScreen(route.label,v);
+    const w=route.label.width*v.zoom, h=route.label.height*v.zoom;
+    holes.push('M'+x+' '+y+'h'+w+'v'+h+'h'+(-w)+'Z');
+  }
+  if (!holes.length) return layer;
+  const clip=svgElement(svgElement(layer,'defs'),'clipPath',{id:clipId});
+  svgElement(clip,'path',{'clip-rule':'evenodd',d:'M0 0H'+frame.width+'V'+frame.height+'H0Z'+holes.join('')});
+  return svgElement(layer,'g',{'clip-path':'url(#'+clipId+')'});
+}
+
 export function drawOverlay(layer: SVGGElement, frame: DrawingFrame, scene: DrawingScene, ids: readonly string[],
-  draft: Adjustment|null, editable: boolean, controlSize: number): Handle[] {
+  draft: Adjustment|null, editable: boolean, controlSize: number, clipId: string): Handle[] {
   layer.replaceChildren();
   const v=frame.viewport;
   const at=(p: DrawingPoint)=>toScreen(p,v);
   const objects: DrawingObject[]=[];
+  let connections: SVGGElement|undefined;
   function mark(d: string) {
     svgElement(layer,'path',{d,fill:'none',stroke:contrast,'stroke-width':emphasis});
     svgElement(layer,'path',{d,...shape});
@@ -22,9 +40,14 @@ export function drawOverlay(layer: SVGGElement, frame: DrawingFrame, scene: Draw
   for(const id of ids) {
     const item=scene.byId.get(id);
     if (item?.route) {
+      connections??=connectionOverlay(layer,frame,clipId);
       const path=linePath(item.route.points.map(at));
-      svgElement(layer,'path',{d:path,fill:'none',stroke:ink,'stroke-width':item.ink.strokeWidth*v.zoom+4});
-      svgElement(layer,'path',{d:path,fill:'none',stroke:item.ink.stroke,'stroke-width':item.ink.strokeWidth*v.zoom});
+      svgElement(connections,'path',{d:path,fill:'none',stroke:ink,'stroke-width':item.ink.strokeWidth*v.zoom+4});
+      svgElement(connections,'path',{d:path,fill:'none',stroke:item.ink.stroke,'stroke-width':item.ink.strokeWidth*v.zoom});
+      if (item.ink.lines.length) {
+        const label=item.route.label;
+        svgElement(layer,'rect',{...shape,...at(label),width:label.width*v.zoom,height:label.height*v.zoom});
+      }
     }
     if (item?.object && !draft?.objects) objects.push(item.object);
   }

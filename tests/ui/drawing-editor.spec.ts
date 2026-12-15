@@ -219,3 +219,28 @@ test('一覧が前面でも選択範囲の表示は図面を開いて対象に�
   expect(Math.abs(box.x+box.width/2-frame.x-frame.width/2)).toBeLessThan(2);
   expect(Math.abs(box.y+box.height/2-frame.y-frame.height/2)).toBeLessThan(2);
 });
+
+test('接続線を選択しても強調線がラベルに重ならない',async({page})=>{
+  await open(page);
+  const edge='router-switch';
+  const label=page.locator('[data-edge="'+edge+'"] rect');
+  await expect(label).toBeVisible();
+  const box=(await label.boundingBox())!;
+  const clip={x:Math.ceil(box.x)+2,y:Math.ceil(box.y)+2,width:Math.floor(box.width)-5,height:Math.floor(box.height)-5};
+  expect(clip.width).toBeGreaterThan(5);
+  expect(clip.height).toBeGreaterThan(5);
+  for(const mode of ['svg','canvas']){
+    if(mode==='canvas'){
+      await page.locator('#canvas-toggle').click();
+      await expect(stage(page)).toHaveAttribute('data-renderer','canvas');
+    }
+    const before=await page.screenshot({clip});
+    await item(page,edge).click();
+    await expect(page.locator('main')).toHaveAttribute('data-selected',edge);
+    await expect(stage(page).locator('svg:last-child path[stroke]').first()).toBeAttached();
+    const after=await page.screenshot({clip});
+    expect(after.equals(before),mode).toBe(true);
+    await item(page,'router').click();
+    await expect(page.locator('main')).toHaveAttribute('data-selected','router');
+  }
+});

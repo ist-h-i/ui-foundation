@@ -9007,20 +9007,20 @@
     },
     {
       "path": "templates/angular/drawing-surface-overlay.ts",
-      "sha256": "6953a3647dd72d2a3dc1a0fec9c5e8db0cd5190ac395f522329ea81f7e020605",
+      "sha256": "5f4c04af946af3628a48aaa92aca180ddcfada29e1a95b946d9f23a94822bdb8",
       "declarations": [
         {
           "names": [
             "drawOverlay"
           ],
           "kind": "function",
-          "declaration": "export function drawOverlay(layer: SVGGElement, frame: DrawingFrame, scene: DrawingScene, ids: readonly string[],\n  draft: Adjustment|null, editable: boolean, controlSize: number): Handle[]"
+          "declaration": "export function drawOverlay(layer: SVGGElement, frame: DrawingFrame, scene: DrawingScene, ids: readonly string[],\n  draft: Adjustment|null, editable: boolean, controlSize: number, clipId: string): Handle[]"
         }
       ]
     },
     {
       "path": "templates/angular/drawing-surface.ts",
-      "sha256": "6f98c100ef24232a8c41c7506f62d1a91b61403ec8b0e796e9b7e5465914a5b3",
+      "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
       "declarations": [
         {
           "name": "DrawingSurface",
