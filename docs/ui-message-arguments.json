@@ -696,6 +696,26 @@
   "uiFoundation.diffViewer.reviewFullText": {},
   "uiFoundation.diffViewer.searchDifferences": {},
   "uiFoundation.diffViewer.unableToCopyTryAgain": {},
+  "uiFoundation.execution.approve": {},
+  "uiFoundation.execution.approving": {},
+  "uiFoundation.execution.checking": {},
+  "uiFoundation.execution.failed": {},
+  "uiFoundation.execution.inspect": {},
+  "uiFoundation.execution.partial": {},
+  "uiFoundation.execution.progress": {
+    "count": [
+      "number"
+    ]
+  },
+  "uiFoundation.execution.retry": {},
+  "uiFoundation.execution.retrying": {},
+  "uiFoundation.execution.return": {},
+  "uiFoundation.execution.returned": {},
+  "uiFoundation.execution.returning": {},
+  "uiFoundation.execution.review": {},
+  "uiFoundation.execution.running": {},
+  "uiFoundation.execution.succeeded": {},
+  "uiFoundation.execution.unknown": {},
   "uiFoundation.fileExplorer.actionRegionLabel": {
     "label": [
       "string"
@@ -1100,6 +1120,7 @@
   "uiFoundation.inlineEdit.noInput": {},
   "uiFoundation.inlineEdit.required": {},
   "uiFoundation.inlineEdit.save": {},
+  "uiFoundation.interaction.previewInstructions": {},
   "uiFoundation.jsonViewer.collapseLabel": {
     "label": [
       "string"

@@ -163,6 +163,8 @@ test('component metadata follows public entries, keeping private exports out', a
   const { options } = await fixture(t);
   for (const [name, entry, tier] of [['Dialog', 'dialog', 'basic'], ['ConfirmDialog', 'dialog-variants', 'basic'],
     ['SortableList', 'sortable-list', 'basic'], ['CollectionItem', 'collections', 'basic'],
+    ['ExecutionStatus', 'execution', 'basic'], ['AsyncRegion', 'async-region', 'basic'],
+    ['MoveHandle', 'interaction', 'basic'], ['ResizeHandle', 'interaction', 'basic'], ['Splitter', 'interaction', 'basic'],
     ['DisclosureMotion', 'motion', 'basic'], ['SortableListMotion', 'motion', 'basic'],
     ['FormField', 'core', 'basic'], ['Icon', 'icons', 'basic'], ['Chart', 'chart', 'specialist']]) {
     const item = await inspectProject(options, 'component', name);

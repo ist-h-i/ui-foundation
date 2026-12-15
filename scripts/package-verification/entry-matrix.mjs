@@ -40,8 +40,9 @@ const specialists = {
 };
 const engines = { spreadsheet: 'fast-formula-parser', 'qr-code': 'qrcode', barcode: 'jsbarcode' };
 assert.deepEqual(Object.keys(specialists).sort(), [...entries.specialist].sort());
-assert.ok(entries.basic.includes('sortable-list') && entries.basic.includes('motion'));
-const cases = { dialog: [], basic: [], 'sortable-list': [], motion: [], ...specialists };
+for (const name of ['sortable-list', 'motion', 'async-region', 'interaction', 'execution']) {
+  assert.ok(entries.basic.includes(name), `missing basic entry: ${name}`);
+}
 
 // Reproduce the consumer import before testing the broader catalog. Keep the
 // standalone dialog independent of the full index, even in type-only imports.
@@ -62,14 +63,14 @@ void bootstrapApplication(App);
 
 // Keep all basic entries reachable from the packed app, without a source glob
 // or export-name collisions. Dedicated cases cover the named dialog and the
-// opt-in motion entry. The rest of the basic catalog must not deliver motion.
+// opt-in motion and execution features. Basic includes panel handles via overlays.
 const basic = `
 import { Component } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { DataTable, TableContainer, type TableColumn } from './.ui/generated/angular/data-table';
 import { FileUpload } from './.ui/generated/angular/file-upload';
 import { Alert } from './.ui/generated/angular/feedback';
-${entries.basic.filter(name => !Object.hasOwn(entries.named, name) && name !== 'motion').map((name, i) =>
+${entries.basic.filter(name => !Object.hasOwn(entries.named, name) && name !== 'motion' && name !== 'execution').map((name, i) =>
     `export * as feature${i} from './.ui/generated/angular/${name}';`).join('\n')}
 export { ActionControl, Card } from './.ui/generated/angular/core';
 export { TextInput } from './.ui/generated/angular/forms';
@@ -131,6 +132,102 @@ class App {
 }
 void bootstrapApplication(App);
 `;
+}
+
+const region = `
+import { Component } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { AsyncRegion, type AsyncRegionState } from './.ui/generated/angular/async-region';
+@Component({
+  selector: 'app-root', imports: [AsyncRegion],
+  template: '<ui-async-region [state]="state" [retryAvailable]="true" (retry)="retry()">'
+    + '<input aria-label="Draft"></ui-async-region><output>{{ state.kind }}/{{ retries }}</output>',
+})
+class App {
+  state: AsyncRegionState = { kind: 'partial', message: 'Missing line items' };
+  retries = 0;
+  retry() { this.retries++; this.state = { kind: 'refreshing', message: 'Fetching line items' }; }
+}
+void bootstrapApplication(App);
+`;
+
+const interaction = `
+import { Component } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { Splitter, type InteractionCommit } from './.ui/generated/angular/interaction';
+@Component({
+  selector: 'app-root', imports: [Splitter],
+  template: '<ui-splitter splitterId="panes" primaryLabel="Items" secondaryLabel="Details"'
+    + ' (ratioCommitted)="commit($event)"><div uiSplitPrimary>Invoices</div>Draft</ui-splitter>'
+    + '<output>{{ commits }}/{{ last }}</output>',
+})
+class App {
+  commits = 0;
+  last = '-';
+  commit(change: InteractionCommit<number>) {
+    this.commits++;
+    this.last = [change.source, change.initial, change.value].join('/');
+  }
+}
+void bootstrapApplication(App);
+`;
+
+const execution = `
+import { Component } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import {
+  ExecutionStatus, beginExecution, receiveExecution, requestExecution, type ExecutionAction, type ExecutionIntent,
+} from './.ui/generated/angular/execution';
+@Component({
+  selector: 'app-root', imports: [ExecutionStatus],
+  template: '<ui-execution-status [state]="job" label="Invoice" message="Confirm the invoice status"'
+    + ' [allowed]="allowed" (intent)="act($event)" /><output>{{ job.phase }}/{{ job.requestId }}/{{ requests }}</output>',
+})
+class App {
+  readonly allowed: ExecutionAction[] = ['retry', 'inspect'];
+  requests = 0;
+  job = receiveExecution(beginExecution('invoice', 1),
+    { key: 'invoice', requestId: 1, sequence: 1, completed: 1, phase: 'unknown' });
+  act(intent: ExecutionIntent) {
+    this.requests++;
+    this.job = requestExecution(this.job, intent, this.allowed, 2);
+  }
+}
+void bootstrapApplication(App);
+`;
+
+async function retryRegion(page) {
+  const draft = page.getByRole('textbox', { name: 'Draft' });
+  await draft.fill('Keep this');
+  await page.getByRole('button', { name: 'Retry' }).click();
+  await page.getByText('refreshing/1', { exact: true }).waitFor();
+  assert.ok(await draft.isVisible());
+  assert.equal(await draft.inputValue(), 'Keep this');
+}
+
+async function resize(page) {
+  const handle = page.getByRole('separator', { name: 'Items' });
+  const preview = async () => {
+    await handle.press('Space');
+    await page.keyboard.press('ArrowRight');
+    await page.locator('[role=separator][aria-valuenow="55"]').waitFor();
+    assert.equal(await page.locator('output').textContent(), '0/-');
+  };
+  await preview();
+  await page.keyboard.press('Escape');
+  await page.locator('[role=separator][aria-valuenow="50"]').waitFor();
+  await preview();
+  await page.keyboard.press('Enter');
+  await page.getByText('1/keyboard/50/55', { exact: true }).waitFor();
+}
+
+async function inspectResult(page) {
+  const buttons = page.getByRole('button');
+  await page.getByText('unknown/1/0', { exact: true }).waitFor();
+  assert.equal(await buttons.count(), 1);
+  await page.getByRole('button', { name: /Check result/ }).click();
+  await page.getByText('checking/2/1', { exact: true }).waitFor();
+  assert.equal(await buttons.count(), 0);
 }
 
 async function openDialog(page) {
@@ -203,7 +300,11 @@ const interactive = {
   basic: { source: basic, exercise: upload },
   'sortable-list': { source: sorting(false), exercise: sort },
   motion: { source: sorting(true), exercise: motion },
+  'async-region': { source: region, exercise: retryRegion },
+  interaction: { source: interaction, exercise: resize },
+  execution: { source: execution, exercise: inspectResult },
 };
+const cases = { ...Object.fromEntries(Object.keys(interactive).map(name => [name, []])), ...specialists };
 
 async function smoke(app, files, exercise) {
   const tokens = await readFile(resolve(app, '.ui/generated/tokens.css'), 'utf8');
@@ -278,18 +379,33 @@ async function verify(app, candidate, name, packages) {
   if (packages.length) assert.ok(inputs.some(path => path.includes(`node_modules/${packages[0]}/`)), `missing engine for ${name}`);
   // Check all chunks, including lazy ones. A type-only import contributes no bytes.
   const outputs = Object.values(bundle.metafile.outputs);
-  const motionBytes = outputs.flatMap(output => Object.entries(output.inputs))
-    .filter(([path]) => /\/angular\/motion(?:-[^/]+)?\.js$/.test(path))
+  const modules = outputs.flatMap(output => Object.entries(output.inputs));
+  const bytes = pattern => modules.filter(([path]) => pattern.test(path))
     .reduce((total, [, info]) => total + info.bytesInOutput, 0);
+  const motionBytes = bytes(/\/angular\/motion(?:-[^/]+)?\.js$/);
+  const regionBytes = bytes(/\/angular\/async-region\.js$/);
+  const executionBytes = bytes(/\/angular\/execution(?:-[^/]+)?\.js$/);
+  const interactionBytes = bytes(/\/angular\/interaction-model\.js$/);
+  const usesRegion = name === 'async-region' || name === 'basic';
+  const usesInteraction = ['dialog', 'basic', 'interaction'].includes(name);
   assert.equal(motionBytes > 0, name === 'motion', `unexpected motion delivery for ${name}`);
+  assert.equal(regionBytes > 0, usesRegion, `unexpected async region delivery for ${name}`);
+  assert.equal(executionBytes > 0, name === 'execution', `unexpected execution delivery for ${name}`);
+  assert.equal(interactionBytes > 0, usesInteraction, `unexpected interaction model delivery for ${name}`);
   if (scenario) {
-    for (const module of ['index', ...entries.specialist, ...(name === 'motion' ? [] : ['motion', 'motion-model', 'motion-runtime'])]) {
+    const excluded = ['index', ...entries.specialist];
+    if (name !== 'motion') excluded.push('motion', 'motion-model', 'motion-runtime');
+    if (!usesRegion) excluded.push('async-region');
+    if (name !== 'execution') excluded.push('execution', 'execution-model');
+    if (!usesInteraction) excluded.push('interaction', 'interaction-model');
+    for (const module of excluded) {
       await assert.rejects(readFile(resolve(app, 'compiled/.ui/generated/angular', module + '.js')), { code: 'ENOENT' });
     }
     await smoke(app, bundle.outputFiles, scenario.exercise);
   }
   console.log(`${name}: ngc + bundle (${inputs.length} inputs)${scenario ? ' + Chromium ' + scenario.exercise.name : ''}`);
-  console.log(`  All chunks: ${outputs.reduce((total, file) => total + file.bytes, 0)} bytes, motion modules: ${motionBytes} bytes`);
+  console.log(`  All chunks: ${outputs.reduce((total, file) => total + file.bytes, 0)} bytes, motion modules: ${motionBytes} bytes,`
+    + ` async region: ${regionBytes} bytes, execution modules: ${executionBytes} bytes, interaction model: ${interactionBytes} bytes`);
 }
 
 const app = await mkdtemp(resolve(tmpdir(), 'ui-entries-'));

@@ -1,0 +1,182 @@
+import AxeBuilder from '@axe-core/playwright';
+import {test as native, type Page} from '@playwright/test';
+import {expect, test} from './catalog-test';
+
+async function open(page: Page) {
+  const initial = page.waitForRequest(request => request.url().includes('/travel?action=run'));
+  await page.goto('/catalog/execution');
+  const base = new URL('.', (await initial).url()).href;
+  const travel = page.locator('#travel'), receipts = page.locator('#receipts');
+  await expect(travel).toHaveAttribute('data-phase', 'review');
+  await expect(receipts).toHaveAttribute('data-phase', 'partial');
+  const summary = async () => (await page.request.get(base + 'summary')).json();
+  return {base, travel, receipts, summary, memo: page.locator('#memo')};
+}
+
+// Let the loopback server actually process the command. Delay delivery to
+// the browser independently of service completion, without sleeping in the test.
+async function hold(page: Page, base: string, action: string) {
+  expect((await page.request.put(base + 'hold?action=' + action)).ok()).toBe(true);
+  return {
+    processed: () => expect.poll(async () => (await (await page.request.get(base + 'summary')).json()).waiting).toBe(action),
+    release: async () => expect((await page.request.put(base + 'release')).ok()).toBe(true),
+  };
+}
+
+test('two streamed jobs retain only increasing snapshots and one decision can settle independently', async ({page}) => {
+  const {base, travel, receipts, summary, memo} = await open(page);
+  await expect(travel.getByRole('button')).toHaveCount(2);
+  await expect(receipts.getByRole('button')).toHaveCount(1);
+  await expect(receipts.getByRole('listitem')).toHaveText(['往路', '復路']);
+  await page.locator('summary').click();
+  const history = page.locator('ol li');
+  await expect(history).toHaveCount(6);
+  for (const label of ['交通費の申請', '領収書の照合']) {
+    await expect(history.filter({hasText: label})).toHaveText([/処理中.*1$/, /処理中.*2$/, /(?:承認待ち|一部失敗).*2$/]);
+  }
+  const gate = await hold(page, base, 'approve');
+  const approve = travel.getByRole('button', {name: /承認する/});
+  await approve.focus();
+  await page.keyboard.press('Enter');
+  await gate.processed();
+  await expect(travel).toHaveAttribute('data-phase', 'approving');
+  await expect(travel.getByRole('status')).toBeFocused();
+  await expect(travel.getByRole('status')).toContainText('承認の確定待ち');
+  await expect(travel.getByRole('button')).toHaveCount(0);
+  await page.keyboard.press('Enter');
+  await memo.fill('経理には往復分を提出');
+  await memo.evaluate((el: HTMLInputElement) => el.setSelectionRange(2, 5));
+  await page.locator('#dense').dispatchEvent('click');
+  await page.locator('#language').dispatchEvent('click');
+  await expect(travel.getByRole('status')).toContainText('Awaiting confirmation of approval');
+  await gate.release();
+  await expect(travel).toHaveAttribute('data-phase', 'succeeded');
+  await expect(memo).toBeFocused();
+  expect(await memo.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd])).toEqual([2, 5]);
+  await expect(receipts).toHaveAttribute('data-phase', 'partial');
+  await expect(receipts).toContainText('Processed 2 items');
+  await expect(page.locator('main')).not.toContainText('処理済み');
+  await expect(history.filter({hasText: 'Fare request'}).last()).toContainText('Completed');
+  expect(await summary()).toMatchObject({decisions: 1, retries: 0, inspections: 0});
+});
+
+test('partial recovery submits only the missing work, then checks the original operation after a lost result', async ({page}) => {
+  const {base, travel, receipts, summary, memo} = await open(page);
+  await travel.getByRole('button', {name: /差し戻す/}).click();
+  await expect(travel).toHaveAttribute('data-phase', 'returned');
+  await memo.fill('明細の差を確認');
+  const retry = receipts.getByRole('button', {name: /再試行/});
+  // Two activations in one render must still result in a single HTTP request.
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (request.url().includes('/receipts?')) requests.push(request.url());
+  });
+  await retry.evaluate((el: HTMLButtonElement) => { el.click(); el.click(); });
+  await expect(receipts).toHaveAttribute('data-phase', 'unknown');
+  await expect(retry).toHaveCount(0);
+  await expect(receipts.getByRole('listitem')).toHaveText(['往路', '復路']);
+  await expect(receipts.getByRole('button')).toHaveCount(1);
+  const gate = await hold(page, base, 'inspect');
+  await receipts.getByRole('button', {name: /結果を照会/}).press('Enter');
+  await gate.processed();
+  await expect(receipts).toHaveAttribute('data-phase', 'checking');
+  await expect(receipts.getByRole('button')).toHaveCount(0);
+  await expect(receipts.getByRole('status')).toBeFocused();
+  await gate.release();
+  await expect(receipts).toHaveAttribute('data-phase', 'succeeded');
+  await expect(receipts.getByRole('listitem')).toHaveText(['往路', '復路', '宿泊費']);
+  await expect(memo).toHaveValue('明細の差を確認');
+  await expect(travel).toHaveAttribute('data-phase', 'returned');
+  expect(requests.map(url => new URL(url).search)).toEqual([
+    '?action=retry&request=2&operation=2', '?action=inspect&request=3&operation=2',
+  ]);
+  expect(await summary()).toMatchObject({decisions: 1, retries: 1, inspections: 1});
+});
+
+test('leaving ends observation without cancelling a decision or silently repeating the job', async ({page}) => {
+  const {base, travel, receipts, summary, memo} = await open(page);
+  await memo.fill('差し戻しの理由');
+  const gate = await hold(page, base, 'return');
+  await travel.getByRole('button', {name: /差し戻す/}).click();
+  await gate.processed();
+  await expect(travel).toHaveAttribute('data-phase', 'returning');
+  await page.locator('#view').click();
+  await expect(travel).toHaveCount(0);
+  expect(await summary()).toMatchObject({decisions: 1, travel: {phase: 'returned'}});
+  await page.locator('#view').click();
+  await expect(travel).toHaveAttribute('data-phase', 'unknown');
+  await expect(travel.getByRole('button')).toHaveCount(1);
+  await expect(memo).toHaveValue('差し戻しの理由');
+  await gate.release();
+  const lookup = await hold(page, base, 'inspect');
+  await travel.getByRole('button', {name: /結果を照会/}).click();
+  await lookup.processed();
+  await expect(travel).toHaveAttribute('data-phase', 'checking');
+  await lookup.release();
+  await expect(travel).toHaveAttribute('data-phase', 'returned');
+  await expect(receipts).toHaveAttribute('data-phase', 'partial');
+  expect(await summary()).toMatchObject({decisions: 1, inspections: 1, retries: 0});
+});
+
+// The application has a real HTTP 403 to handle. Retain all other runtime diagnostics.
+native('a revoked decision is rejected by the service and recovery requires explicit authorization', async ({page}) => {
+  const errors: string[] = [];
+  page.on('pageerror', error => errors.push(error.message));
+  page.on('console', entry => {
+    if ((entry.type() === 'error' || entry.type() === 'warning') &&
+        !(entry.text().includes('403') && entry.location().url.includes('/travel?action=approve'))) errors.push(entry.text());
+  });
+  const {base, travel, summary, memo} = await open(page);
+  await memo.fill('承認に必要な証憑');
+  expect((await page.request.put(base + 'revoke')).ok()).toBe(true);
+  const denied = page.waitForResponse(r => r.status() === 403 && r.url().includes('/travel?action=approve'));
+  await travel.getByRole('button', {name: /承認する/}).press('Enter');
+  await denied;
+  await expect(travel).toContainText('権限がありません');
+  await expect(travel).toHaveAttribute('data-phase', 'review');
+  await expect(travel.getByRole('status')).toBeFocused();
+  await expect(travel.getByRole('button')).toHaveCount(1);
+  expect(await summary()).toMatchObject({decisions: 0});
+  expect((await page.request.put(base + 'grant')).ok()).toBe(true);
+  await travel.getByRole('button', {name: '権限を再確認'}).press('Enter');
+  const approve = travel.getByRole('button', {name: /承認する/});
+  await expect(approve).toBeVisible();
+  await expect(travel.locator('.evidence')).toBeFocused();
+  await expect(memo).toHaveValue('承認に必要な証憑');
+  expect(await summary()).toMatchObject({decisions: 0});
+  await approve.click();
+  await expect(travel).toHaveAttribute('data-phase', 'succeeded');
+  expect(await summary()).toMatchObject({decisions: 1});
+  expect(errors).toEqual([]);
+});
+
+for (const dense of [false, true]) {
+  test((dense ? 'dense' : 'guided') + ' keeps local recovery and evidence readable at 320px and 200% in RTL', async ({page}) => {
+    await page.setViewportSize({width: 320, height: 720});
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    const {receipts, travel, memo} = await open(page);
+    await page.addStyleTag({content: 'html {font-size: 200%}'});
+    await page.locator('#rtl').click();
+    if (dense) await page.locator('#dense').click();
+    await expect(page.locator('main')).toHaveAttribute('data-ui-profile', dense ? 'dense' : 'guided');
+    await memo.fill('添付資料');
+    for (const english of [false, true]) {
+      if (english) {
+        await page.locator('#language').click();
+        await expect(page.locator('main')).toHaveAttribute('lang', 'en-US');
+        await expect(travel.getByRole('button', {name: 'Approve Fare request'})).toBeVisible();
+        await expect(receipts).not.toContainText(/[ぁ-んァ-ン一-龯]/u);
+        await expect(travel).not.toContainText(/[ぁ-んァ-ン一-龯]/u);
+        await receipts.getByRole('button', {name: /Retry/}).click();
+        await expect(receipts).toHaveAttribute('data-phase', 'unknown');
+        await expect(receipts.getByRole('button', {name: /Check result/})).toBeVisible();
+      }
+      await expect(memo).toHaveValue('添付資料');
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+      expect(await page.locator('ui-execution-status button').evaluateAll(buttons =>
+        buttons.every(button => button.scrollWidth <= button.clientWidth + 1))).toBe(true);
+      const scan = await new AxeBuilder({page}).include('main').analyze();
+      expect(scan.violations.map(v => [v.id, v.nodes.map(n => n.target)])).toEqual([]);
+    }
+  });
+}

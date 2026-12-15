@@ -17,7 +17,7 @@
     "src/check/entry.ts": "f37cd4736cb614296f18fa87e537918278a9c265ab7b5f0af6bb70230edc1594",
     "src/check/policy.ts": "9c87e8daa422850b09058aa5440645106d8a1c5fcf631953717587c7d03eedbd",
     "src/check/report.ts": "6ca8415ea40e96beb4c4ae7aec0f4c89898ccf86e285342bed3469791a2c8e17",
-    "src/check/scanner.ts": "29b2d8829712ac35d1ec8264c09e019059b26bdcb28d6077106177458ae139de",
+    "src/check/scanner.ts": "7c531b3d8ae23fa397e31f508f863b4cabd3bce449a30784572829f3041a09f1",
     "src/check/styles.ts": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
     "src/check/tailwind.ts": "7d4147bee78cc6a70abed1f149297139909c684b459603670b3a0f79b8696802",
     "src/check/types.ts": "99dfc828f2a1b8e4428457f4121f406942ffac375e933fee87da9f3f802e2016",
@@ -37,7 +37,7 @@
     "scripts/compiler-plugin.mjs": "5908da442871b83af0629e85164ce2cf2a3f475234914556393334f8b9dce4f8",
     "tests/static/compiler-workspace.ts": "5150ec8aefad25ac7c9424f782d91e069f192f8e6c729b4c7e5d423a2afa73e4",
     "scripts/build-checker.mjs": "0d8f40c84c387b62d243ad6cf0bd611da47d11b2701ec365ac5cf53ffe05b94c",
-    "src/angular-entries.json": "31cfbced39759b236c6ed0c3858cf4bb37978f67a76406f1b95770ef0287a020",
+    "src/angular-entries.json": "9522e10a20063d1d8b863e4f7859d819fbccf6d60f26dc9afe4d03f0689de873",
     "src/angular-entries.ts": "78b48230a49003e5f666200ba808148f99864ee414783e85542dceb945cd7b54",
     "src/check/generated-imports.ts": "61525765ce6945d31d9ea16d0d0e9322fb906c882d184535be5a52b94cea6ebc",
     "examples/checks/exceptions.yaml": "059ca057a8aa9326df3778b1c1a5a2c4dc33df13c470087871c25d808f77a0b1",
@@ -181,7 +181,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "29b2d8829712ac35d1ec8264c09e019059b26bdcb28d6077106177458ae139de",
+          "sha256": "7c531b3d8ae23fa397e31f508f863b4cabd3bce449a30784572829f3041a09f1",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -295,7 +295,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "29b2d8829712ac35d1ec8264c09e019059b26bdcb28d6077106177458ae139de",
+          "sha256": "7c531b3d8ae23fa397e31f508f863b4cabd3bce449a30784572829f3041a09f1",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -427,7 +427,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "29b2d8829712ac35d1ec8264c09e019059b26bdcb28d6077106177458ae139de",
+          "sha256": "7c531b3d8ae23fa397e31f508f863b4cabd3bce449a30784572829f3041a09f1",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8279,7 +8279,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "29b2d8829712ac35d1ec8264c09e019059b26bdcb28d6077106177458ae139de",
+          "sha256": "7c531b3d8ae23fa397e31f508f863b4cabd3bce449a30784572829f3041a09f1",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8381,7 +8381,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "29b2d8829712ac35d1ec8264c09e019059b26bdcb28d6077106177458ae139de",
+          "sha256": "7c531b3d8ae23fa397e31f508f863b4cabd3bce449a30784572829f3041a09f1",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8483,7 +8483,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "29b2d8829712ac35d1ec8264c09e019059b26bdcb28d6077106177458ae139de",
+          "sha256": "7c531b3d8ae23fa397e31f508f863b4cabd3bce449a30784572829f3041a09f1",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8597,7 +8597,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "29b2d8829712ac35d1ec8264c09e019059b26bdcb28d6077106177458ae139de",
+          "sha256": "7c531b3d8ae23fa397e31f508f863b4cabd3bce449a30784572829f3041a09f1",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8711,7 +8711,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "29b2d8829712ac35d1ec8264c09e019059b26bdcb28d6077106177458ae139de",
+          "sha256": "7c531b3d8ae23fa397e31f508f863b4cabd3bce449a30784572829f3041a09f1",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8819,7 +8819,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "29b2d8829712ac35d1ec8264c09e019059b26bdcb28d6077106177458ae139de",
+          "sha256": "7c531b3d8ae23fa397e31f508f863b4cabd3bce449a30784572829f3041a09f1",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8903,7 +8903,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "29b2d8829712ac35d1ec8264c09e019059b26bdcb28d6077106177458ae139de",
+          "sha256": "7c531b3d8ae23fa397e31f508f863b4cabd3bce449a30784572829f3041a09f1",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8999,7 +8999,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "29b2d8829712ac35d1ec8264c09e019059b26bdcb28d6077106177458ae139de",
+          "sha256": "7c531b3d8ae23fa397e31f508f863b4cabd3bce449a30784572829f3041a09f1",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9095,7 +9095,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "29b2d8829712ac35d1ec8264c09e019059b26bdcb28d6077106177458ae139de",
+          "sha256": "7c531b3d8ae23fa397e31f508f863b4cabd3bce449a30784572829f3041a09f1",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9191,7 +9191,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "29b2d8829712ac35d1ec8264c09e019059b26bdcb28d6077106177458ae139de",
+          "sha256": "7c531b3d8ae23fa397e31f508f863b4cabd3bce449a30784572829f3041a09f1",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -10221,6 +10221,47 @@
           "anchor": "row removal, explicit disable and destruction",
           "sha256": "9394dad7fd737909dcf95d498dbd1333cc8b243838f954bb9a36633a69ef2ebc",
           "scope": "破棄後のエフェクトと二重確定を検査する。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "I001",
+      "diagnostic": {
+        "file": "tests/fixture-app/interaction-catalog.ts",
+        "line": 145,
+        "column": 5,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
+        "suggestion": "Use semantic tokens and review unresolved runtime values.",
+        "source": "Object.assign(note.style, {"
+      },
+      "category": "layout-measurement",
+      "detail": "panel-viewport-geometry",
+      "disposition": "retained-warning",
+      "source_sha256": "2e90871901861b955b5cef9e1a450db98fe6a50291f2881c2948a3a54881df1b",
+      "producer": "InteractionCatalog.place は移動とサイズ変更の rectChange、または確定済みの PanelRect から、表示領域に対するメモの左上座標と幅・高さを反映する。",
+      "reason": "ドラッグの開始位置、要素の実測寸法、矢印キーの方向と移動量は実行時に決まる。基準の余白、初期寸法、操作領域にはセマンティックトークンを使う。",
+      "verified_scope": "同じ移動量をポインターとキーから指定し、実寸、取消し後の位置と一回の確定を確認する。閉じて再表示したときは確定済みの矩形だけを復元する。",
+      "remaining_scope": "画面外から渡す任意の座標、独自 CSS の変形、実機の表示領域変更後の寸法までは静的に確定しない。",
+      "recheck_when": [
+        "ハンドルの座標系、値の供給元、反映先または復元方法を変更したとき",
+        "動的な CSS 書き込みの検査や操作試験を変更したとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/panel-handle.ts",
+          "anchor": "private adjust(rect: PanelRect",
+          "sha256": "cf8d5a5f0154bb3c6e65105bfe5ef96fd4c574d6b86d14439ac920bde0055df5",
+          "scope": "移動とサイズ変更を表示領域と対象要素の制約に合わせる。"
+        },
+        {
+          "file": "tests/ui/interaction.spec.ts",
+          "anchor": "previews the same geometry with keys and pointer",
+          "sha256": "5055e02491241dbb37876be39f7e73a092567cf6d6ad6f7889de36da5a82bbe3",
+          "scope": "実ブラウザーで位置と寸法の復元と確定を比較する。"
         }
       ],
       "producer_static_status": "Unknown",

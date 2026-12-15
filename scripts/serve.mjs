@@ -1,3 +1,4 @@
+import {serveExecution} from './verification/execution-fixture.mjs';
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, resolve, sep } from 'node:path';
@@ -9,6 +10,7 @@ const mimeTypes = { '.html': 'text/html; charset=utf-8', '.mjs': 'text/javascrip
 const server = createServer(async (request, response) => {
   try {
     const pathname = decodeURIComponent(new URL(request.url, `http://127.0.0.1:${port}`).pathname);
+  if (pathname.startsWith('/fixture/execution/')) return await serveExecution(request, response);
     const path = resolve(root, '.' + (pathname === '/' || pathname === '/catalog' || pathname.startsWith('/catalog/') ? '/index.html' : pathname));
     if (!path.startsWith(root + sep)) {
       response.writeHead(403).end();

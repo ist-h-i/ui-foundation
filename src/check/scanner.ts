@@ -1691,7 +1691,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     const classProved = mode === 'class' && result.classDomain && proveClassDomain(result.classDomain, { utilities: context.utilities, resolveComputed: call => evaluator.computedCallBody(call), isTrustedInputRead: expression => evaluator.trustedInputRead(expression), intrinsicRegExpTestIntact: evaluator.classGuardIntact() });
     if (result.dynamic && !classProved) context.emit(diagnostic(location, 'unresolved', 'warning', `Cannot fully resolve ${mode === 'class' ? 'class list' : 'style value'} statically. Known literal branches were inspected.`, 'Use semantic tokens and review unresolved runtime values.'));
   }
-  function motionExpression(node: ts.Expression): ts.Expression {
+  function unwrapExpression(node: ts.Expression): ts.Expression {
     while (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node)
       || ts.isNonNullExpression(node) || ts.isSatisfiesExpression(node)) node = node.expression;
     return node;
@@ -1785,22 +1785,22 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           let use = evaluator.accessUse(reference);
           // Once a member is selected, later operators consume the value,
           // not the object whose writes we are tracking.
-          while (!staticMember(motionExpression(use), checker) &&
+          while (!staticMember(unwrapExpression(use), checker) &&
               ((ts.isConditionalExpression(use.parent) && use.parent.condition !== use) || choice(use.parent))) {
             use = evaluator.accessUse(use.parent);
           }
           const site = statement(use);
           const ordered = !!readAt && !!block && site?.parent === block;
           if (ordered && site.pos >= readAt.end) return true;
-          const target = motionExpression(use);
+          const target = unwrapExpression(use);
           if (evaluator.written(use)) {
             const assignment = use.parent;
             const member = staticMember(target, checker);
             const key = scalar ? (target === reference ? 'value' : undefined)
-              : member && motionExpression(member.receiver) === reference ? member.name : undefined;
+              : member && unwrapExpression(member.receiver) === reference ? member.name : undefined;
             if (!direct || !ordered || !ts.isExpressionStatement(site) ||
                 !ts.isBinaryExpression(assignment) || assignment.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
-                motionExpression(site.expression) !== assignment || key === undefined) return false;
+                unwrapExpression(site.expression) !== assignment || key === undefined) return false;
             // A plain assignment takes effect only after its RHS has been read.
             if (site === readAt) return assignment.right.pos <= point.pos && point.end <= assignment.right.end;
             const previous = last.get(key);
@@ -1815,15 +1815,15 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           if (ts.isSpreadAssignment(parent)) return true;
           if (ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name) && parent.initializer === use &&
               ts.isVariableDeclarationList(parent.parent) && parent.parent.flags & ts.NodeFlags.Const) {
-            return stable(parent, direct && motionExpression(use) === reference);
+            return stable(parent, direct && unwrapExpression(use) === reference);
           }
           if (!ts.isCallExpression(parent) || parent.arguments[1] !== use) return false;
-          const method = staticMember(motionExpression(parent.expression), checker);
+          const method = staticMember(unwrapExpression(parent.expression), checker);
           return method?.name === 'animate' && nativeAnimate(method.receiver);
         });
       }
       if (!stable(owner, true)) return;
-      const object = owner.initializer && motionExpression(owner.initializer);
+      const object = owner.initializer && unwrapExpression(owner.initializer);
       if (!scalar && last.size && (!object || !ts.isObjectLiteralExpression(object) ||
           object.properties.some(member => ts.isGetAccessorDeclaration(member) || ts.isSetAccessorDeclaration(member)))) return;
       return last;
@@ -1853,7 +1853,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     function truthTest(node: ts.Expression, condition: ts.Expression | undefined): boolean {
       while (node !== condition) {
         const use = evaluator.accessUse(node);
-        if (motionExpression(use) !== node) return false;
+        if (unwrapExpression(use) !== node) return false;
         const parent = use.parent;
         if (ts.isPrefixUnaryExpression(parent)) return parent.operator === ts.SyntaxKind.ExclamationToken;
         if (!ts.isBinaryExpression(parent) || (parent.operatorToken.kind !== ts.SyntaxKind.AmpersandAmpersandToken &&
@@ -1873,7 +1873,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         if (ts.isIdentifier(node)) {
           const declaration = variable(node) ?? evaluator.symbol(node)?.valueDeclaration;
           if (!declaration) return node.text === 'undefined' ? undefined : unresolvedValue;
-          const testsTruthOnly = truthTest(node, truthOnly && expression ? motionExpression(expression) : undefined);
+          const testsTruthOnly = truthTest(node, truthOnly && expression ? unwrapExpression(expression) : undefined);
           const binding = bindings.get(declaration);
           if (binding !== undefined) {
             // A truth test groups false, null and undefined. A value read (e.g.
@@ -1910,12 +1910,12 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     }
     function read(node: ts.Expression, key: string, fieldsOnly = false, point = node): Write | undefined {
       if (--remaining < 0) return uncertain;
-      node = motionExpression(node);
+      node = unwrapExpression(node);
       if (ts.isIdentifier(node)) {
         const declaration = variable(node);
         if (declaration?.initializer && !(checker.getTypeAtLocation(node).flags & ts.TypeFlags.NumberLike)) {
           if (!(declaration.parent.flags & ts.NodeFlags.Const)) return uncertain;
-          const initializer = motionExpression(declaration.initializer);
+          const initializer = unwrapExpression(declaration.initializer);
           if (ts.isIdentifier(initializer)) return read(initializer, key, fieldsOnly, point);
           const last = writesAt(declaration, point, false);
           if (!last) return uncertain;
@@ -1950,10 +1950,10 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         return result;
       }
       if (choice(node)) {
-        const left = motionExpression(node.left);
+        const left = unwrapExpression(node.left);
         const binding = ts.isIdentifier(left) ? variable(left) : undefined;
         const initial = binding?.initializer && binding.parent.flags & ts.NodeFlags.Const
-          ? motionExpression(binding.initializer) : left;
+          ? unwrapExpression(binding.initializer) : left;
         if (ts.isObjectLiteralExpression(initial)) return read(left, key, fieldsOnly, point);
       }
       if (ts.isObjectLiteralExpression(node)) {
@@ -1985,7 +1985,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       // Without strict null checks even a required boolean parameter can be
       // null. A default only handles undefined.
       if (ts.isParameter(node) || !node.initializer) return false;
-      const initial = motionExpression(node.initializer);
+      const initial = unwrapExpression(node.initializer);
       return initial.kind === ts.SyntaxKind.TrueKeyword || initial.kind === ts.SyntaxKind.FalseKeyword ||
         ts.isPrefixUnaryExpression(initial) && initial.operator === ts.SyntaxKind.ExclamationToken;
     }
@@ -3236,11 +3236,11 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         'Verify save and approval outcomes independently of animation completion, cancellation and reduced motion.'));
     }
     function reviewFinishedPromise(node: ts.Node, promise: ts.Expression, callback?: ts.Expression) {
-      const member = staticMember(motionExpression(promise), checker);
+      const member = staticMember(unwrapExpression(promise), checker);
       if (member?.name === 'finished') reviewAnimationCompletion(node, member.receiver, callback);
     }
     function reviewMotionCall(node: ts.CallExpression) {
-      const callee = motionExpression(node.expression);
+      const callee = unwrapExpression(node.expression);
       const member = staticMember(callee, checker);
       if (!member) return;
       const { name: method, receiver } = member;
@@ -3252,13 +3252,36 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         inspectAnimationTiming(node.arguments[1], loc(file, text, node.getStart()));
       }
     }
+    // These reducers have no side effects. Resolve the actual declaration so
+    // a local method or a function with the same signature stays out of scope.
+    function reviewExecutionStatement(statement: ts.ExpressionStatement) {
+      let call = unwrapExpression(statement.expression);
+      while (ts.isVoidExpression(call) || ts.isAwaitExpression(call)) call = unwrapExpression(call.expression);
+      if (!ts.isCallExpression(call)) return;
+      const callee = unwrapExpression(call.expression);
+      const reference = ts.isPropertyAccessExpression(callee) ? callee.name : callee;
+      if (!ts.isIdentifier(reference)) return;
+      let symbol = checker.getSymbolAtLocation(reference);
+      if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+      const declaration = symbol?.valueDeclaration;
+      if (!declaration || !ts.isFunctionDeclaration(declaration)) return;
+      const name = declaration.name?.text;
+      if ((name !== 'requestExecution' && name !== 'receiveExecution') ||
+          fileKey(declaration.getSourceFile().fileName) !== fileKey(path.join(angularOutput, 'execution-model.ts'))) return;
+      checked++;
+      emit(diagnostic(loc(file, text, call.getStart()), 'unresolved', 'warning',
+        `The execution state returned by ${name} is discarded. This function does not update the job in place.`,
+        name === 'requestExecution' ? 'Check for a changed state and publish it before sending the request.'
+          : 'Apply only accepted updates to the current job. Ignore duplicate or stale responses.'));
+    }
     function visit(node: ts.Node, classes = globalClasses) {
+      if (ts.isExpressionStatement(node)) reviewExecutionStatement(node);
       if (ts.isClassDeclaration(node)) classes = componentClasses.get(node) ?? globalClasses;
       if (ts.isAwaitExpression(node)) reviewFinishedPromise(node, node.expression);
       if (ts.isCallExpression(node)) reviewMotionCall(node);
       if (ts.isBinaryExpression(node) && [ts.SyntaxKind.EqualsToken, ts.SyntaxKind.QuestionQuestionEqualsToken,
         ts.SyntaxKind.BarBarEqualsToken, ts.SyntaxKind.AmpersandAmpersandEqualsToken].includes(node.operatorToken.kind)) {
-        const target = staticMember(motionExpression(node.left), checker);
+        const target = staticMember(unwrapExpression(node.left), checker);
         if (target?.name === 'onfinish') reviewAnimationCompletion(node, target.receiver, node.right);
       }
       const write = styleWrite(node);

@@ -11,6 +11,7 @@ const repository=fileURLToPath(new URL('../../',import.meta.url));
 
 test('suite selection is explicit, preserves Playwright filters and rejects ambiguous input',()=>{
  assert.deepEqual(parseCrossBrowserOptions([]),{suite:'runtime',filters:[]});
+ assert.deepEqual(parseCrossBrowserOptions(['--suite=operations']),{suite:'operations',filters:[]});
  assert.deepEqual(parseCrossBrowserOptions(['--suite=motion']),{suite:'motion',filters:[]});
  assert.deepEqual(parseCrossBrowserOptions(['--grep','native Tab','--suite=virtual-radio']),{suite:'virtual-radio',filters:['--grep','native Tab']});
  assert.deepEqual(parseCrossBrowserOptions(['--suite','runtime','--project=webkit']),{suite:'runtime',filters:['--project=webkit']});
@@ -32,6 +33,9 @@ test('config keeps runtime default and scopes keyboard launcher to macOS radio W
  const runtime=config(undefined,'darwin');assert.equal(runtime.status,0,runtime.stderr);
  const original=JSON.parse(runtime.stdout);assert.equal(original.testDir,'./tests/cross-browser');assert.equal(original.testMatch,'runtime-cross-browser.spec.ts');assert.equal(original.timeout,45_000);
  assert.equal(original.projects.find(project=>project.name==='webkit').use.launchOptions,undefined);
+ const operations=config('operations','darwin');assert.equal(operations.status,0,operations.stderr);
+ const focused=JSON.parse(operations.stdout);assert.equal(focused.testDir,'./tests/ui');assert.deepEqual(focused.testMatch,['interaction.spec.ts','execution.spec.ts']);
+ assert.deepEqual(focused.projects,original.projects);
  const motion=config('motion','darwin');assert.equal(motion.status,0,motion.stderr);
  const chosen=JSON.parse(motion.stdout);assert.equal(chosen.testDir,'./tests/ui');assert.deepEqual(chosen.testMatch,['motion.spec.ts']);
  assert.deepEqual(chosen.projects,original.projects);

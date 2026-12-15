@@ -1,0 +1,337 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Locator, Page } from '@playwright/test';
+import { expect, test } from './catalog-test';
+
+const open = async (page: Page) => {
+  await page.goto('/catalog/interaction');
+  await expect(page.getByRole('separator')).toHaveAttribute('aria-valuenow', '50');
+};
+const box = async (target: Locator) => (await target.boundingBox())!;
+const center = async (target: Locator) => {
+  await target.scrollIntoViewIfNeeded();
+  const rect = await box(target);
+  return {x: Math.round(rect.x + rect.width / 2), y: Math.round(rect.y + rect.height / 2)};
+};
+const moveBy = async (handle: Locator, dx: number, dy: number) => {
+  const page = handle.page();
+  const {x, y} = await center(handle);
+  const press = await handle.evaluateHandle(element => {
+    const sample = {id: -1};
+    element.addEventListener('pointerdown', event => sample.id = (event as PointerEvent).pointerId, {once: true});
+    return sample;
+  });
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  await expect(handle).toHaveAttribute('data-interaction', 'pointer');
+  const {id} = await press.jsonValue();
+  await press.dispose();
+  expect(id).toBeGreaterThanOrEqual(0);
+  await page.mouse.move(x + dx, y + dy, {steps: 4});
+  return {id, x: x + dx, y: y + dy};
+};
+const preview = async (handle: Locator, key: string) => {
+  await handle.press('Space');
+  await expect(handle).toHaveAttribute('data-interaction', 'keyboard');
+  await handle.press(key);
+};
+const settled = async (handle: Locator) => expect(handle).not.toHaveAttribute('data-interaction', /.+/);
+
+for (const kind of ['move', 'resize'] as const) {
+  test(kind + ' previews the same geometry with keys and pointer, and stores each change once', async ({page}) => {
+    await open(page);
+    await page.locator('#open').click();
+    const draft = page.locator('#draft');
+    await expect(draft).toBeFocused();
+    await draft.fill('復路の金額を確認');
+    const handle = page.locator('#' + kind);
+    const memo = page.locator('#memo');
+    const count = page.locator('#positions');
+    const before = await box(memo);
+    await preview(handle, 'ArrowRight');
+    await expect(memo.locator('.preview-help')).toBeVisible();
+    await handle.press('ArrowDown');
+    const byKeys = await box(memo);
+    const dx = kind === 'move' ? byKeys.x - before.x : byKeys.width - before.width;
+    const dy = kind === 'move' ? byKeys.y - before.y : byKeys.height - before.height;
+    expect(dx).toBeGreaterThan(0);
+    expect(dy).toBeGreaterThan(0);
+    await expect(count).toHaveText('0');
+    await handle.press('Escape');
+    await settled(handle);
+    await expect(handle).toBeFocused();
+    await expect(memo.locator('.preview-help')).toBeHidden();
+    expect(await box(memo)).toEqual(before);
+    const {id} = await moveBy(handle, dx, dy);
+    expect(await box(memo)).toEqual(byKeys);
+    await handle.dispatchEvent('pointerup', {pointerId: id + 1});
+    await handle.dispatchEvent('pointercancel', {pointerId: id + 1});
+    await handle.dispatchEvent('lostpointercapture', {pointerId: id + 1});
+    await expect(handle).toHaveAttribute('data-interaction', 'pointer');
+    await expect(count).toHaveText('0');
+    await page.mouse.up();
+    await handle.dispatchEvent('pointerup', {pointerId: id});
+    await settled(handle);
+    await expect(count).toHaveText('1');
+    expect(await box(memo)).toEqual(byKeys);
+    await preview(handle, 'ArrowLeft');
+    await handle.press('ArrowUp');
+    await expect(count).toHaveText('1');
+    await handle.press('Enter');
+    await settled(handle);
+    await expect(count).toHaveText('2');
+    expect(await box(memo)).toEqual(before);
+    await handle.press('Space');
+    await handle.press('Enter');
+    await expect(count).toHaveText('2');
+    await handle.press('ArrowRight');
+    await expect(count).toHaveText('3');
+    const stored = await box(memo);
+    await preview(handle, 'ArrowDown');
+    await draft.focus();
+    await settled(handle);
+    expect(await box(memo)).toEqual(stored);
+    await expect(draft).toBeFocused();
+    await page.locator('#close').click();
+    await expect(page.locator('#open')).toBeFocused();
+    await page.locator('#open').press('Enter');
+    await expect(draft).toHaveValue('復路の金額を確認');
+    expect(await box(memo)).toEqual(stored);
+    await expect(count).toHaveText('3');
+  });
+}
+
+for (const target of ['#move', '#resize', '[role=separator]']) {
+  test(target + ' rolls back on capture loss, pointercancel, Escape and disabled state', async ({page}) => {
+    await open(page);
+    const panel = target.startsWith('#');
+    if (panel) await page.locator('#open').click();
+    const handle = page.locator(target);
+    const count = page.locator(panel ? '#positions' : '#ratios');
+    const geometry = async () => panel ? box(page.locator('#memo')) : handle.getAttribute('aria-valuenow');
+    const initial = await geometry();
+    for (const reason of ['lost', 'cancel', 'escape', 'disabled']) {
+      const {id, x, y} = await moveBy(handle, 36, 25);
+      expect(await geometry()).not.toEqual(initial);
+      if (reason === 'lost') {
+        await handle.evaluate((element, pointer) => element.releasePointerCapture(pointer), id);
+        await page.mouse.move(x + 1, y);
+      } else if (reason === 'cancel') {
+        await handle.dispatchEvent('pointercancel', {pointerId: id});
+      } else if (reason === 'escape') {
+        await page.keyboard.press('Escape');
+      } else {
+        await page.locator('#lock').dispatchEvent('click');
+      }
+      await settled(handle);
+      await page.mouse.move(x + 40, y + 10);
+      await page.mouse.up();
+      await expect.poll(geometry).toEqual(initial);
+      await expect(count).toHaveText('0');
+      if (reason === 'disabled') await page.locator('#lock').dispatchEvent('click');
+    }
+    await handle.press('ArrowRight');
+    await expect(count).toHaveText('1');
+    expect(await geometry()).not.toEqual(initial);
+  });
+}
+
+test('a removed memo cannot commit the pending pointer gesture when reopened', async ({page}) => {
+  await open(page);
+  await page.locator('#open').click();
+  const memo = page.locator('#memo');
+  const initial = await box(memo);
+  await moveBy(page.locator('#move'), 80, 50);
+  expect((await box(memo)).x).toBeGreaterThan(initial.x);
+  await page.locator('#close').dispatchEvent('click');
+  await expect(memo).toHaveCount(0);
+  await page.mouse.up();
+  await page.locator('#open').click();
+  await expect(page.locator('#draft')).toBeFocused();
+  await expect(page.locator('#positions')).toHaveText('0');
+  expect(await box(memo)).toEqual(initial);
+});
+
+test('Escape cancels the nested handle before the enclosing modal', async ({page}) => {
+  await page.goto('/catalog');
+  const opener = page.getByRole('button', {name: '編集Dialogを開く', exact: true});
+  // Dialog returns to the element focused at entry. A WebKit mouse click alone need not focus a button.
+  await opener.press('Enter');
+  const dialog = page.getByRole('dialog', {name: '申請の編集'});
+  const handle = dialog.getByRole('button', {name: 'ダイアログを移動', exact: true});
+  const draft = dialog.getByRole('textbox', {name: 'Dialogの入力'});
+  await draft.fill('修正中');
+  const original = await box(dialog);
+  await preview(handle, 'ArrowRight');
+  expect((await box(dialog)).x).toBeGreaterThan(original.x);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeVisible();
+  await expect(handle).toBeFocused();
+  await expect(draft).toHaveValue('修正中');
+  expect((await box(dialog)).x).toBeCloseTo(original.x, 0);
+  await page.keyboard.press('Escape');
+  await expect(dialog).toBeHidden();
+  await expect(opener).toBeFocused();
+});
+
+for (const mode of ['horizontal', 'rtl', 'vertical']) {
+  test('controlled ' + mode + ' splitter delivers the same ratio by pointer, keyboard and button', async ({page}) => {
+    if (mode === 'vertical') await page.setViewportSize({width: 390, height: 844});
+    await open(page);
+    if (mode !== 'horizontal') await page.locator('#dense').click();
+    if (mode === 'rtl') await page.locator('#rtl').click();
+    const field = page.locator('#reference');
+    await field.fill('出張-12');
+    const handle = page.getByRole('separator');
+    const count = page.locator('#ratios');
+    const confirmed = page.locator('#confirmed');
+    const pane = page.getByRole('region', {name: '申請内容', exact: true});
+    const vertical = mode === 'vertical';
+    const dimension = vertical ? 'height' : 'width';
+    const direction = mode === 'rtl' ? 'ArrowLeft' : vertical ? 'ArrowDown' : 'ArrowRight';
+    const initial = (await box(pane))[dimension];
+    await preview(handle, direction);
+    await expect(handle).toHaveAttribute('aria-valuenow', '55');
+    const delta = (await box(pane))[dimension] - initial;
+    expect(delta).toBeGreaterThan(0);
+    await expect(confirmed).toHaveText('50');
+    await handle.press('Escape');
+    await expect(handle).toBeFocused();
+    await expect(handle).toHaveAttribute('aria-valuenow', '50');
+    await expect(count).toHaveText('0');
+    await preview(handle, direction);
+    await field.focus();
+    await expect(handle).toHaveAttribute('aria-valuenow', '50');
+    await expect(field).toBeFocused();
+    await expect(count).toHaveText('0');
+    await preview(handle, direction);
+    await handle.press('Enter');
+    await expect(confirmed).toHaveText('55');
+    await expect(count).toHaveText('1');
+    await page.locator('#reset').click();
+    await expect(handle).toHaveAttribute('aria-valuenow', '50');
+    const travel = Math.round(delta);
+    const {id} = await moveBy(handle, vertical ? 0 : mode === 'rtl' ? -travel : travel, vertical ? travel : 0);
+    await handle.dispatchEvent('pointerup', {pointerId: id + 1});
+    await expect(handle).toHaveAttribute('data-interaction', 'pointer');
+    await expect(confirmed).toHaveText('50');
+    await expect(count).toHaveText('1');
+    await page.mouse.up();
+    await settled(handle);
+    await expect(count).toHaveText('2');
+    expect(Math.abs(Number(await confirmed.textContent()) - 55)).toBeLessThan(.3);
+    expect(Math.abs((await box(pane))[dimension] - initial - delta)).toBeLessThan(1);
+    await page.locator('#reset').click();
+    await page.getByRole('button', {name: '申請内容を拡大', exact: true}).click();
+    await expect(confirmed).toHaveText('55');
+    await expect(count).toHaveText('3');
+    await expect(field).toHaveValue('出張-12');
+  });
+}
+
+test('parent reset supersedes a stale preview even after all pointer events arrive', async ({page}) => {
+  await open(page);
+  const handle = page.getByRole('separator');
+  await handle.press('End');
+  await expect(handle).toHaveAttribute('aria-valuenow', '75');
+  const {x, y} = await moveBy(handle, -70, 0);
+  await expect(handle).not.toHaveAttribute('aria-valuenow', '75');
+  await page.locator('#reset').dispatchEvent('click');
+  await expect(handle).toHaveAttribute('aria-valuenow', '50');
+  await page.mouse.move(x + 30, y);
+  await page.mouse.up();
+  await expect(handle).toHaveAttribute('aria-valuenow', '50');
+  await expect(page.locator('#ratios')).toHaveText('1');
+  await expect(page.locator('#confirmed')).toHaveText('50');
+});
+
+for (const dense of [false, true]) {
+  test((dense ? 'dense' : 'guided') + ' wraps in narrow RTL and preserves the active draft on profile changes', async ({page}) => {
+    await page.setViewportSize({width: 320, height: 860});
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await open(page);
+    await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+    await page.locator('#open').click();
+    const draft = page.locator('#draft');
+    await draft.fill('チェック中');
+    await draft.evaluate((node: HTMLTextAreaElement) => node.setSelectionRange(2, 4));
+    await page.locator('#rtl').dispatchEvent('click');
+    await page.locator('#dense').dispatchEvent('click');
+    if (!dense) await page.locator('#dense').dispatchEvent('click');
+    await expect(page.locator('main')).toHaveAttribute('data-ui-profile', dense ? 'dense' : 'guided');
+    await expect(page.locator('main')).toHaveAttribute('dir', 'rtl');
+    await expect(draft).toBeFocused();
+    await expect(draft).toHaveValue('チェック中');
+    expect(await draft.evaluate((node: HTMLTextAreaElement) => [node.selectionStart, node.selectionEnd])).toEqual([2, 4]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
+    expect(await page.locator('#memo').evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+    expect((await new AxeBuilder({page}).include('main').analyze()).violations).toEqual([]);
+    await page.locator('#close').click();
+    await expect(page.locator('#open')).toBeFocused();
+    expect((await new AxeBuilder({page}).include('main').analyze()).violations).toEqual([]);
+  });
+}
+
+test.describe('touch input', () => {
+  test.use({hasTouch: true, viewport: {width: 390, height: 760}});
+  test('taps keep the draft, and emulated touch scrolls outside the drag handle', async ({page, browserName}) => {
+    await open(page);
+    await page.locator('#open').tap();
+    await page.locator('#draft').fill('領収書を照合');
+    await page.locator('#close').tap();
+    await page.getByRole('button', {name: '申請内容を拡大', exact: true}).tap();
+    await expect(page.locator('#confirmed')).toHaveText('55');
+    await page.locator('#open').tap();
+    await expect(page.locator('#draft')).toHaveValue('領収書を照合');
+    await page.locator('#close').tap();
+    if (browserName !== 'chromium') return;
+    // CDP adds touch drags and cancellation in Chromium. The other engines cover taps.
+    const cdp = await page.context().newCDPSession(page);
+    try {
+      const handle = page.getByRole('separator');
+      for (const finish of ['touchCancel', 'touchEnd'] as const) {
+        const {x, y} = await center(handle);
+        const startScroll = await page.evaluate(() => scrollY);
+        await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x, y}]});
+        for (let step = 1; step <= 4; step++) {
+          await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x, y: y - step * 12}]});
+        }
+        await expect(handle).not.toHaveAttribute('aria-valuenow', '55');
+        await expect(page.locator('#ratios')).toHaveText('1');
+        await cdp.send('Input.dispatchTouchEvent', {type: finish, touchPoints: []});
+        await settled(handle);
+        expect(await page.evaluate(() => scrollY)).toBe(startScroll);
+        if (finish === 'touchCancel') {
+          await expect(handle).toHaveAttribute('aria-valuenow', '55');
+          await expect(page.locator('#ratios')).toHaveText('1');
+        } else {
+          await expect(page.locator('#ratios')).toHaveText('2');
+        }
+      }
+      await page.evaluate(() => scrollTo(0, 0));
+      const {x, y} = await center(page.locator('header p').last());
+      await cdp.send('Input.dispatchTouchEvent', {type: 'touchStart', touchPoints: [{x, y}]});
+      for (let step = 1; step <= 5; step++) {
+        await cdp.send('Input.dispatchTouchEvent', {type: 'touchMove', touchPoints: [{x, y: y - step * 12}]});
+      }
+      await cdp.send('Input.dispatchTouchEvent', {type: 'touchEnd', touchPoints: []});
+      await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
+      await expect(page.locator('#ratios')).toHaveText('2');
+    } finally { await cdp.detach(); }
+  });
+});
+
+
+test('restoring a collapsed splitter observes the last commit before the next render', async ({page}) => {
+  await page.goto('/catalog/layout');
+  await page.getByRole('button', {name: '0から100の境界を使用'}).click();
+  const handle = page.locator('ui-splitter').getByRole('separator');
+  await expect(handle).toHaveAttribute('aria-valuemax', '100');
+  await handle.focus();
+  await handle.evaluate(element => {
+    for (const key of ['ArrowRight', 'Home', 'Enter']) {
+      element.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}));
+    }
+  });
+  await expect(handle).toHaveAttribute('aria-valuenow', '50');
+  await expect(page.getByTestId('split-state')).toContainText('比率: 50');
+});

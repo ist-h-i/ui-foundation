@@ -125,7 +125,7 @@
       "sha256": "dd9e390c617c284994ccca7d029049fc37753cd72c0926a87fd6e5a2c745b219"
     },
     ".ui/generated/angular/component-messages.ts": {
-      "sha256": "6e3ae9f412d95bc35c93ed84ef1d4fa71b55e809deeb99c1f405719ae70f878a"
+      "sha256": "556470abb3334483b6a88068972fe30d53edd949640976b534423a2092bee282"
     },
     ".ui/generated/angular/containers.ts": {
       "sha256": "b427423310c41aef711c810756a02261c666d1c78ffa5ab58dd2e82d59d3cf93"
@@ -222,6 +222,12 @@
     },
     ".ui/generated/angular/engines/qrcode.mjs": {
       "sha256": "4321f04f28a88c5ffbdfe2ff278971e07c1f36aefa6c1ab40db31c2fd1895d64"
+    },
+    ".ui/generated/angular/execution-model.ts": {
+      "sha256": "3c517ac11f2a620bcbaf7bcedabf5b6f323ad20a6190abe3b6419d39b11173c5"
+    },
+    ".ui/generated/angular/execution.ts": {
+      "sha256": "bb285e373d23980e31686dbb8b4ba5e346022a290377aae94a5b7e12c149a3ab"
     },
     ".ui/generated/angular/feature-models.ts": {
       "sha256": "a7349b9476bb62c020892e417074642b361859a00b30a395b764ed4a440416bb"
@@ -353,13 +359,22 @@
       "sha256": "8ed61946a25131f439551529cae0ea77c8150e5edd5001d194f046b09d9b6c4f"
     },
     ".ui/generated/angular/index.ts": {
-      "sha256": "6171a8d992457d4ef1546ed3e1252105fd659668ba2b8d793d505199b3485c83"
+      "sha256": "0a030781b26c566da3f02a897ba5edd50cb693e5019020e55347455cb5083596"
     },
     ".ui/generated/angular/infinite-scroll.ts": {
       "sha256": "7abec110fc0701ecbe8be3a9e576c80f6dc11a53a22d356d0f0613a25f2b7264"
     },
     ".ui/generated/angular/inline-edit.ts": {
       "sha256": "d3cdf347912b8ced6e4f2cde82d8858dd79d6bbf6e0ca92a1f08387b51dbea09"
+    },
+    ".ui/generated/angular/interaction-model.ts": {
+      "sha256": "47cc26fbd6fc0bb147f8adc9511e09bd47a58d67b969a8cf845373a0a93e88c4"
+    },
+    ".ui/generated/angular/interaction-runtime.ts": {
+      "sha256": "4990b98076834a0d7ea4b7d72b2fee831a880051b0cddaa718b572ea7c0ff0a2"
+    },
+    ".ui/generated/angular/interaction.ts": {
+      "sha256": "4ca40321e0439b23457b868e4dd570a038057cbede92c49f0aaa5b9476eb80f6"
     },
     ".ui/generated/angular/json-model.ts": {
       "sha256": "c667b58e79ddacda21f375e84c396cd3061981b68b9641859fb83020ea297dff"
@@ -482,7 +497,7 @@
       "sha256": "ab8ddb95323edf37b8fd9f01c6192abd57db91bc9afb204e721b15d80a7a5181"
     },
     ".ui/generated/angular/panel-handle.ts": {
-      "sha256": "6c9f8619b5ce2122e07daa864dae620b1a5da352ff78fb9060aeae6134286f5a"
+      "sha256": "cf8d5a5f0154bb3c6e65105bfe5ef96fd4c574d6b86d14439ac920bde0055df5"
     },
     ".ui/generated/angular/panels.ts": {
       "sha256": "72c5dd17322a20bd6e910b515273b5b06a0e39d924067428c568b0c1853d3e03"
@@ -557,13 +572,13 @@
       "sha256": "964588880994ab3bfb9724ddcaa4f2442e0243d201ae3867dcbd38fe29ae5704"
     },
     ".ui/generated/angular/splitter.ts": {
-      "sha256": "cb292192ca620c899a917d530a45828951f49bc15b8d6a6eac6ee02881fcf020"
+      "sha256": "5cc277f039bc4860d0171995b313d50f590d3653b50413edaa5a4ca6efbedac0"
     },
     ".ui/generated/angular/spreadsheet.ts": {
       "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a"
     },
     ".ui/generated/angular/stable-messages.ts": {
-      "sha256": "1578020c3e0902c96151fbf4598966df18825760298e51e793fadc4be12e7cd0"
+      "sha256": "259c7b62c4660bfc596838b32788299a88fab4d5719fe726fb3bec5fac2c5c07"
     },
     ".ui/generated/angular/step-navigation-model.ts": {
       "sha256": "fde2078a976b9530842117c092ba6e9090892427c80af544de39a81e6d7f80a3"
@@ -710,7 +725,7 @@
       "sha256": "97f8a336431d1345ffc4eb90190eed037108ecddd95e6ffba3e5a5971a7e1b1f"
     },
     ".ui/generated/checker/scanner.cjs": {
-      "sha256": "8d805b77b29923557d8b1db93f166c84c01f5bd063b767e7793468698a25d91c"
+      "sha256": "4c63864e8e49412a652d6962b85ff2542e98a184d65fcbb7072a2c24bc61ec1f"
     },
     ".ui/generated/checker/styles.cjs": {
       "sha256": "2eab66128df6e2d9785409e633517d634d4c5893249cddf931595a0a9224abe6"
@@ -734,7 +749,7 @@
       "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
     },
     ".ui/generated/policy.json": {
-      "sha256": "4004552b8e9cf30915a1be5ca8c77c2988da40902b88af67cc3b5f6c9251ffbd"
+      "sha256": "46b75486d307e380fb88887eb78dff6c2c188d72b85d9b92a2b3fd80a2680f6a"
     },
     ".ui/generated/profiles.ts": {
       "sha256": "16792c5a22ad0b58e4de24915de0a8ac9e82481160aa7e3628a21344742b4613"

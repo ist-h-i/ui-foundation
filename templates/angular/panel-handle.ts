@@ -1,62 +1,127 @@
-import { booleanAttribute, DestroyRef, Directive, ElementRef, inject, input, output } from '@angular/core';
+import { booleanAttribute, Directive, effect, ElementRef, inject, input, output, untracked } from '@angular/core';
+import type { InteractionCommit } from './interaction-model';
+import { HandleInteraction } from './interaction-runtime';
+import { injectUiMessage } from './locale';
+
 export interface PanelRect {
-    left: number;
-    top: number;
-    width: number;
-    height: number;
+  left: number;
+  top: number;
+  width: number;
+  height: number;
 }
+
+interface PanelContext {
+  target: HTMLElement;
+  viewportWidth: number;
+  viewportHeight: number;
+  minWidth: number;
+  maxWidth: number;
+  minHeight: number;
+  maxHeight: number;
+}
+
+function pixels(value: string, fallback: number): number {
+  return value.endsWith('px') && Number.isFinite(parseFloat(value)) ? parseFloat(value) : fallback;
+}
+
 @Directive({ standalone: true })
 abstract class PanelHandle {
-    readonly target = input.required<HTMLElement>();
-    readonly uiHandleDisabled = input(false, { transform: booleanAttribute });
-    readonly rectChange = output<PanelRect>();
-    protected abstract readonly operation: 'move' | 'resize';
-    private readonly handle = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
-    private drag: {
-        pointer: number;
-        x: number;
-        y: number;
-        rect: PanelRect;
-    } | null = null;
-    constructor() { inject(DestroyRef).onDestroy(() => this.release()); }
-    private rect(): PanelRect { const box = this.target().getBoundingClientRect(); return { left: box.left, top: box.top, width: box.width, height: box.height }; }
-    protected start(event: PointerEvent): void { if (this.uiHandleDisabled() || event.button !== 0)
-        return; event.preventDefault(); this.handle.focus(); this.drag = { pointer: event.pointerId, x: event.clientX, y: event.clientY, rect: this.rect() }; this.handle.setPointerCapture(event.pointerId); }
-    protected move(event: PointerEvent): void { if (!this.drag || this.drag.pointer !== event.pointerId)
-        return; if (this.uiHandleDisabled()) {
-        this.release();
-        return;
-    } this.adjust(this.drag.rect, event.clientX - this.drag.x, event.clientY - this.drag.y); }
-    protected release(): void { if (this.drag && this.handle.hasPointerCapture(this.drag.pointer))
-        this.handle.releasePointerCapture(this.drag.pointer); this.drag = null; }
-    protected key(event: KeyboardEvent): void {
-        if (this.uiHandleDisabled())
-            return;
-        const style = this.handle.ownerDocument.defaultView?.getComputedStyle(this.handle);
-        const step = (parseFloat(style?.paddingInlineStart ?? '') || 1) * (event.shiftKey ? 4 : 1);
-        const x = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0, y = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0;
-        if (!x && !y)
-            return;
-        event.preventDefault();
-        this.adjust(this.rect(), x, y);
-    }
-    private adjust(rect: PanelRect, x: number, y: number): void {
-        const element = this.target(), view = element.ownerDocument.defaultView;
-        if (!view)
-            return;
-        const style = view.getComputedStyle(element);
-        const maxWidth = view.innerWidth, maxHeight = view.innerHeight, minWidth = Math.min(maxWidth, parseFloat(style.minWidth) || 0), minHeight = Math.min(maxHeight, parseFloat(style.minHeight) || 0);
-        const width = this.operation === 'resize' ? Math.max(minWidth, Math.min(rect.width + x, maxWidth - rect.left)) : rect.width;
-        const height = this.operation === 'resize' ? Math.max(minHeight, Math.min(rect.height + y, maxHeight - rect.top)) : rect.height;
-        this.rectChange.emit({ left: Math.max(0, Math.min(rect.left + (this.operation === 'move' ? x : 0), maxWidth - width)), top: Math.max(0, Math.min(rect.top + (this.operation === 'move' ? y : 0), maxHeight - height)), width, height });
-    }
+  readonly target = input.required<HTMLElement>();
+  readonly uiHandleDisabled = input(false, {transform: booleanAttribute});
+  readonly rectChange = output<PanelRect>();
+  readonly rectCommitted = output<InteractionCommit<PanelRect>>();
+  protected abstract readonly operation: 'move' | 'resize';
+  protected readonly message = injectUiMessage();
+  private readonly handle = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
+  protected readonly interaction = new HandleInteraction<PanelRect, PanelContext>({
+    snapshot: () => {
+      const target = this.target(), view = target.ownerDocument.defaultView;
+      if (!view || !target.isConnected || this.blocked()) return null;
+      const {left, top, width, height} = target.getBoundingClientRect();
+      const style = view.getComputedStyle(target);
+      return {
+        initial: {left, top, width, height},
+        context: {
+          target, viewportWidth: view.innerWidth, viewportHeight: view.innerHeight,
+          minWidth: pixels(style.minWidth, 0), minHeight: pixels(style.minHeight, 0),
+          maxWidth: pixels(style.maxWidth, view.innerWidth), maxHeight: pixels(style.maxHeight, view.innerHeight),
+        },
+      };
+    },
+    invalidated: context => {
+      const view = context.target.ownerDocument.defaultView;
+      if (context.target !== this.target() || !context.target.isConnected ||
+          view?.innerWidth !== context.viewportWidth || view.innerHeight !== context.viewportHeight) return 'replaced';
+      return this.blocked() ? 'disabled' : null;
+    },
+    offset: (rect, context, x, y) => this.adjust(rect, context, x, y),
+    equal: (a, b) => a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height,
+    change: rect => this.rectChange.emit({...rect}),
+    commit: change => this.rectCommitted.emit(change),
+  });
+
+  constructor() {
+    effect(() => {
+      this.target();
+      this.uiHandleDisabled();
+      untracked(() => this.interaction.check());
+    });
+  }
+
+  private blocked(): boolean {
+    return this.uiHandleDisabled() || this.handle.matches(':disabled,[aria-disabled="true"]');
+  }
+
+  protected start(event: PointerEvent): void {
+    if (!this.blocked()) this.interaction.start(event);
+  }
+
+  protected key(event: KeyboardEvent): void {
+    if (!this.interaction.acceptsKey(event) || this.blocked()) return;
+    const style = this.handle.ownerDocument.defaultView?.getComputedStyle(this.handle);
+    const step = (parseFloat(style?.paddingInlineStart ?? '') || 1) * (event.shiftKey ? 4 : 1);
+    const x = event.key === 'ArrowLeft' ? -step : event.key === 'ArrowRight' ? step : 0;
+    const y = event.key === 'ArrowUp' ? -step : event.key === 'ArrowDown' ? step : 0;
+    if (!x && !y) return;
+    event.preventDefault();
+    this.interaction.adjust('keyboard', (rect, context) => this.adjust(rect, context, x, y));
+  }
+
+  private adjust(rect: PanelRect, bounds: PanelContext, x: number, y: number): PanelRect {
+    const {viewportWidth, viewportHeight} = bounds;
+    const move = this.operation === 'move';
+    const width = move ? rect.width : Math.max(Math.min(bounds.minWidth, viewportWidth),
+      Math.min(rect.width + x, viewportWidth - rect.left, bounds.maxWidth));
+    const height = move ? rect.height : Math.max(Math.min(bounds.minHeight, viewportHeight),
+      Math.min(rect.height + y, viewportHeight - rect.top, bounds.maxHeight));
+    return {
+      left: Math.max(0, Math.min(rect.left + (move ? x : 0), viewportWidth - width)),
+      top: Math.max(0, Math.min(rect.top + (move ? y : 0), viewportHeight - height)),
+      width, height,
+    };
+  }
 }
-const events = { '(pointerdown)': 'start($event)', '(pointermove)': 'move($event)', '(pointerup)': 'release()', '(pointercancel)': 'release()', '(lostpointercapture)': 'release()', '(keydown)': 'key($event)', '[style.touch-action]': '"none"' };
-@Directive({ selector: 'button[uiMoveHandle]', standalone: true, host: events })
+
+const events = {
+  '(pointerdown)': 'start($event)',
+  '(pointermove)': 'interaction.track($event)',
+  '(pointerup)': 'interaction.track($event)',
+  '(pointercancel)': 'interaction.track($event)',
+  '(lostpointercapture)': 'interaction.track($event)',
+  '(keydown)': 'key($event)',
+  '[style.touch-action]': '"none"',
+  '[attr.data-interaction]': 'interaction.source()',
+  '[attr.aria-pressed]': 'interaction.source() === "keyboard"',
+  '[attr.aria-description]': 'interaction.source() === "keyboard" ? message({id: "uiFoundation.interaction.previewInstructions"}) : null',
+  '[style.box-shadow]': 'interaction.source() === "keyboard" ? "inset 0 0 0 var(--ui-border-focus) currentColor" : null',
+};
+
+@Directive({selector: 'button[uiMoveHandle]', standalone: true, host: events})
 export class MoveHandle extends PanelHandle {
-    protected readonly operation = 'move';
+  protected readonly operation = 'move';
 }
-@Directive({ selector: 'button[uiResizeHandle]', standalone: true, host: events })
+
+@Directive({selector: 'button[uiResizeHandle]', standalone: true, host: events})
 export class ResizeHandle extends PanelHandle {
-    protected readonly operation = 'resize';
+  protected readonly operation = 'resize';
 }

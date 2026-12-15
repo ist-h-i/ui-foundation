@@ -970,11 +970,11 @@ test('icon entries are public individually and the optional Lucide entry follows
 
 test('feature entries are public while their implementation modules remain internal', async t => {
   const entries = [
-    'page-frame', 'navigation', 'feedback', 'data-table', 'selection', 'display', 'file-upload', 'sortable-list', 'motion',
+    'page-frame', 'navigation', 'feedback', 'data-table', 'selection', 'display', 'file-upload', 'sortable-list', 'motion', 'async-region', 'interaction', 'execution',
     'map', 'chart', 'gantt', 'pdf-viewer', 'spreadsheet', 'diagram', 'scheduler', 'agenda',
     'code-editor', 'rich-text-editor', 'markdown-editor', 'diff-viewer', 'json-viewer', 'qr-code', 'barcode',
   ];
-  const internals = ['selection-input', 'pdf-adapter', 'motion-model', 'motion-runtime'];
+  const internals = ['selection-input', 'pdf-adapter', 'motion-model', 'motion-runtime', 'execution-model', 'interaction-model', 'interaction-runtime'];
   const names = [...entries, ...internals];
   const { scan } = await fixture(t, {
     'app/use.ts': names.map(name => `import '../.ui/generated/angular/${name}';`).join('\n'),
@@ -1765,4 +1765,33 @@ export class Screen { current = 'current'; }`,
   assert.deepEqual((await scan()).diagnostics.map(item => [item.rule, item.component?.name]), [
     ['unchecked-local-component', 'SvgMark'],
   ]);
+});
+
+test('discarded execution transitions are reviewed by declaration, including aliases and namespace imports', async t => {
+  const {scan} = await fixture(t, {
+    '.ui/generated/angular/execution-model.ts': `
+      export function requestExecution(state: number) { return state + 1; }
+      export function receiveExecution(state: number) { return state + 1; }
+    `,
+    '.ui/generated/angular/execution.ts': "export {requestExecution, receiveExecution} from './execution-model';",
+    'app/check.ts': [
+      "import {requestExecution as ask} from '../.ui/generated/angular/execution';",
+      "import * as execution from '../.ui/generated/angular/execution';",
+      'let state = 0;',
+      'ask(state);',
+      'void (execution.receiveExecution(state));',
+      'state = ask(state);',
+      'const update = (n: number) => execution.receiveExecution(n);',
+      'function requestExecution(_: number) {}',
+      'requestExecution(state);',
+      'const unrelated = {receiveExecution: (n: number) => n};',
+      'unrelated.receiveExecution(state);',
+      'const local: typeof ask = n => n;',
+      'local(state);',
+    ].join('\n'),
+  });
+  const findings = warnings(await scan()).filter(item => item.message.includes('execution state'));
+  assert.deepEqual(findings.map(item => item.line), [4, 5]);
+  assert.match(findings[0].suggestion, /before sending/);
+  assert.match(findings[1].suggestion, /stale/);
 });

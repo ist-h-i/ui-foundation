@@ -2925,6 +2925,12 @@
         "selector": "dialog[uiDrawer]"
       },
       {
+        "file": ".ui/generated/angular/execution.ts",
+        "kind": "component",
+        "name": "ExecutionStatus",
+        "selector": "ui-execution-status"
+      },
+      {
         "file": ".ui/generated/angular/feedback.ts",
         "kind": "component",
         "name": "Alert",
