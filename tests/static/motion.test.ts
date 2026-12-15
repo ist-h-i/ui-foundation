@@ -12,7 +12,7 @@ import { compilerWorkspace } from './compiler-workspace.ts';
 
 const example = await readFile(new URL('../../examples/ui.config.example.yaml', import.meta.url), 'utf8');
 
-async function scan(t: TestContext, files: Record<string, string>) {
+async function scan(t: TestContext, files: Record<string, string>, strictNullChecks?: boolean) {
   const root = await compilerWorkspace(t);
   const input = parseConfig(example);
   input.output = 'foundation';
@@ -21,7 +21,7 @@ async function scan(t: TestContext, files: Record<string, string>) {
   const policy = createSourcePolicy(config);
   await mkdir(resolve(root, 'app'));
   await writeFile(resolve(root, 'tsconfig.json'), JSON.stringify({
-    compilerOptions: { paths: { 'motion/local': ['./app/local.ts'] } },
+    compilerOptions: { strictNullChecks, paths: { 'motion/local': ['./app/local.ts'] } },
   }));
   for (const [name, source] of Object.entries(files)) {
     await writeFile(resolve(root, 'app', name + '.ts'), source + "\nthrow new Error('Do not execute app code');");
@@ -647,4 +647,28 @@ test('split expensive alternatives before small optional timing overrides', asyn
     [4,'literal-token','animation-duration:218ms'], [6,'literal-token','animation-delay:219ms'],
     [7,'literal-token','animation-delay:220ms'],
   ]);
+});
+
+test('optional timing controls can be absent without strict null checking', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement, a:boolean, b:boolean, c:boolean, d:boolean;
+      const p0={id:'x'}, p1={...p0,...p0}, p2={...p1,...p1}, p3={...p2,...p2};
+      const x={...p3,...p2,...p1,...p0}, y={...x,...p0}, z={...x,...p0,iterations:1};
+      function run(flag?: boolean) {
+        el.animate([], {duration:((flag ?? true) && !flag) ? 220 : 0, ...(a && {duration:0}), ...(b && {duration:0}),
+          ...(c && {duration:0}), ...(d && {duration:0}), ...(flag ? y : z)});
+        const copy = flag;
+        el.animate([], {duration:((copy ?? true) && !copy) ? 221 : 0, delay:170});
+      }
+      run();
+      type Toggle = boolean | null;
+      declare const maybe: Toggle;
+      el.animate([], ((maybe ?? true) && !maybe) ? 222 : 0);
+      function known(flag: boolean) {
+        el.animate([], ((flag ?? true) && !flag) ? 223 : 0);
+      }`,
+  }, false);
+  assert.deepEqual(at('page').filter(d => d.rule === 'unresolved').map(d => d.line), [5, 8, 13]);
+  assert.deepEqual(at('page').filter(d => d.rule === 'literal-token').map(d => [d.line, d.source]),
+    [[8,'animation-delay:170ms']]);
 });

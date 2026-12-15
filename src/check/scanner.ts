@@ -1950,6 +1950,19 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       if (fieldsOnly) return uncertain;
       return key === 'duration' ? { definite: true, value: valueAt(node) } : undefined;
     }
+    function booleanInput(node: ts.VariableDeclaration | ts.ParameterDeclaration): boolean {
+      if (!ts.isIdentifier(node.name)) return false;
+      if (ts.isParameter(node) && node.questionToken) return false;
+      // A use site can be narrowed. Check the declaration, and account for
+      // TypeScript erasing undefined and null from types in non-strict code.
+      if (!checker.isTypeAssignableTo(checker.getUndefinedType(), checker.getBooleanType())) {
+        return !!(checker.getTypeAtLocation(node.name).flags & ts.TypeFlags.BooleanLike);
+      }
+      if (!node.initializer) return node.type?.kind === ts.SyntaxKind.BooleanKeyword;
+      const initial = motionExpression(node.initializer);
+      return initial.kind === ts.SyntaxKind.TrueKeyword || initial.kind === ts.SyntaxKind.FalseKeyword ||
+        ts.isPrefixUnaryExpression(initial) && initial.operator === ts.SyntaxKind.ExclamationToken;
+    }
     // Split repeated boolean inputs to avoid combining incompatible branches.
     // If the initial search was too large, an observed boolean may also
     // bring each of its branches back within the per-evaluation budget.
@@ -1970,7 +1983,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         ? [...new Set([...seen, ...savings.keys()])].sort((a, b) => (savings.get(b) ?? 0) - (savings.get(a) ?? 0))
         : [...repeated];
       const flag = candidates.find(node => (ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
-        !evaluator.references(node).some(reference => evaluator.written(evaluator.accessUse(reference))));
+        booleanInput(node) && !evaluator.references(node).some(reference => evaluator.written(evaluator.accessUse(reference))));
       if (!flag || bindings.size >= 4) return uncertain;
       bindings.set(flag, true);
       const yes = consistentRead(key);
