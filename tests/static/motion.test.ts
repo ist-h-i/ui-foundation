@@ -613,3 +613,18 @@ test('a large spread without timing keys can still split the search by its boole
     [4,'literal-token','animation-duration:212ms'], [6,'literal-token','animation-delay:213ms'],
   ]);
 });
+
+test('unrelated flags cannot consume the split budget before a spread that overflows it', async t => {
+  const other = ['a','b','c','d'].map(name => `...(${name} && {id:'${name}'})`).join(', ');
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement, flag:boolean, a:boolean, b:boolean, c:boolean, d:boolean;
+      const p0={id:'x'}, p1={...p0,...p0}, p2={...p1,...p1};
+      const p3={...p2,...p2}, p4={...p3,...p3}, q4={...p3,...p3,iterations:1};
+      el.animate([], {duration:218, ...(flag ? p4 : q4), ${other}});
+      el.animate([], {duration:0, ...(flag ? p4 : q4), ${other}});
+      el.animate([], {delay:219, ...(flag ? p4 : q4), ${other}});`,
+  });
+  assert.deepEqual(at('page').map(d => [d.line,d.rule,d.source]), [
+    [4,'literal-token','animation-duration:218ms'], [6,'literal-token','animation-delay:219ms'],
+  ]);
+});

@@ -804,18 +804,38 @@ test('the control below the list keeps keyboard focus when the panel opens above
   await open(page);
   await page.setViewportSize({width: 1050, height: 540});
   const control = page.locator('#external');
+  const starts = await page.locator(panel).evaluateHandle(node => {
+    const animate = node.animate.bind(node);
+    const runs: boolean[] = [];
+    node.animate = (...args) => {
+      runs.push(node.closest('details')!.open);
+      return animate(...args);
+    };
+    return runs;
+  });
   await control.scrollIntoViewIfNeeded();
+  await expect(page.locator('summary')).not.toBeInViewport();
   await control.press('Enter');
   await expect(page.locator('details')).toHaveAttribute('open');
   await idle(page);
   await expect(control).toBeFocused();
+  await expect(control).toBeInViewport();
   await expect(page.locator('#note')).toBeVisible();
   await control.press('Enter');
   await expect(page.locator('details')).not.toHaveAttribute('open');
   await idle(page);
   await expect(control).toBeFocused();
+  await expect(control).toBeInViewport();
   await expect(page.locator('#note')).toBeHidden();
   await expect(page.locator('#toggles')).toHaveText('2');
+  expect(await starts.jsonValue()).toEqual([]);
+  // The same panel should still animate once the user scrolls back to it.
+  const summary = page.locator('summary');
+  await summary.scrollIntoViewIfNeeded();
+  await summary.press('Enter');
+  await expect.poll(() => starts.jsonValue()).toEqual([true]);
+  await idle(page);
+  await expect(summary).toBeFocused();
 });
 
 test('a reordered drag source reconciles after release and the next button moves the correct row', async ({page}) => {

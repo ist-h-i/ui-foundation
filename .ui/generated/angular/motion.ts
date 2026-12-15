@@ -57,7 +57,8 @@ export class DisclosureMotion {
         this.run.stop('replaced');
         details.setAttribute('data-ui-reveal', '');
         guard(!open);
-        const natural = content.getBoundingClientRect().height;
+        const bounds = content.getBoundingClientRect();
+        const natural = bounds.height;
         const from = current ?? (open ? 0 : natural);
         const to = open ? natural : 0;
         const resize = view.ResizeObserver && new view.ResizeObserver(() => {
@@ -66,6 +67,9 @@ export class DisclosureMotion {
         resize?.observe(content);
         this.run.play(this.host, mode, progress => {
           if (natural <= 0 || from === to) return [];
+          // Repeatedly resizing a panel above the visible page can exhaust
+          // the browser's scroll anchoring while a lower control has focus.
+          if (bounds.bottom <= 0 || bounds.top >= view.innerHeight) return [];
           const frames = revealHeights(progress, from, to, view.innerHeight).map(height => ({height: height + 'px'}));
           return [{element: viewport, frames}];
         }, () => {

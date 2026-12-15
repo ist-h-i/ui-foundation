@@ -1024,17 +1024,17 @@ D,P,W)}if(e.default.isObjectLiteralExpression(M)){let I;for(let K=M.properties.l
 N.expression,D,!0,N.expression);else{let H=e.default.isComputedPropertyName(N.name)?He(N.name.expression,R):ce(N.name);H===void 0?k=y:H===D&&(k={definite:!0,value:$(
 e.default.isPropertyAssignment(N)?N.initializer:e.default.isShorthandPropertyAssignment(N)?N.name:void 0)})}if(k&&(I=I?{definite:k.definite,value:$e([k.value,I.
 value])}:k,I.definite))break}return I}return P?y:D==="duration"?{definite:!0,value:$(M)}:void 0}function G(M){w=128,L.length=0,C.clear();let D=Y(t,M),P=new Set,
-W=new Set;for(let H of L)P.has(H)&&W.add(H),P.add(H);if(w>=0&&(!D||!W.size))return D;let K=[...w<0?C:W].find(H=>(e.default.isVariableDeclaration(H)||e.default.isParameter(
-H))&&!j.references(H).some(le=>j.written(j.accessUse(le))));if(!K||x.size>=4)return y;x.set(K,!0);let N=G(M);x.set(K,!1);let k=G(M);return x.delete(K),F([N,k])}
-for(let M of a.keys()){let D=G(M);D&&p(M,D.value)}o&&T(Ge(n,"unresolved","warning","Cannot fully resolve Element.animate timing. Known literal branches were ins\
-pected.","Check the timing against the active motion tokens and the reduced-motion preference."))}function _e(t,n,a=0){if(!t||a>40)return{values:[],dynamic:!0};
-let o=p=>_e(p,n,a+1);switch(Mo.get(t.constructor)){case"ASTWithSource":return o(t.ast);case"PrefixNot":{let p=o(t.expression);return{values:Pe(p.values).filter(
-l=>l!==Ee).map(l=>!l),dynamic:p.dynamic}}case"LiteralPrimitive":return{values:[t.value],dynamic:!1};case"LiteralArray":{let p=t.expressions.map(o),l=p.flatMap(y=>y.
-values);return li.set(l,$e(p)),{values:[l],dynamic:p.some(y=>y.dynamic),fragments:p.some(y=>y.fragments)}}case"LiteralMap":{let p={},l=!1,y=!1;return t.keys.forEach(
-(F,S)=>{let E=o(t.values[S]);p[F.key]=Wo(E),l||=E.dynamic,y||=!!E.fragments}),{values:[p],dynamic:l,fragments:y}}case"Conditional":return ci(o(t.condition),()=>o(
-t.trueExp),()=>o(t.falseExp));case"Call":{let p=t.receiver;if(p instanceof te.PropertyRead&&(p.receiver instanceof te.ImplicitReceiver||p.receiver instanceof te.ThisReceiver)){
-let l=n.get(p.name);if(l&&e.default.isPropertyDeclaration(l.parent)&&!t.args.length)return j.computedMemberValue(l.parent);if(l&&e.default.isMethodDeclaration(l.
-parent))return j.methodValue(l.parent,t.args.map(o))}return{values:[],dynamic:!0}}case"Binary":{let p=o(t.left);if(["||","??","&&"].includes(t.operation))return An(
+W=new Set;for(let H of L)P.has(H)&&W.add(H),P.add(H);if(w>=0&&(!D||!W.size))return D;let K=[...w<0?new Set([...P,...C]):W].find(H=>(e.default.isVariableDeclaration(
+H)||e.default.isParameter(H))&&!j.references(H).some(le=>j.written(j.accessUse(le))));if(!K||x.size>=4)return y;x.set(K,!0);let N=G(M);x.set(K,!1);let k=G(M);return x.
+delete(K),F([N,k])}for(let M of a.keys()){let D=G(M);D&&p(M,D.value)}o&&T(Ge(n,"unresolved","warning","Cannot fully resolve Element.animate timing. Known litera\
+l branches were inspected.","Check the timing against the active motion tokens and the reduced-motion preference."))}function _e(t,n,a=0){if(!t||a>40)return{values:[],
+dynamic:!0};let o=p=>_e(p,n,a+1);switch(Mo.get(t.constructor)){case"ASTWithSource":return o(t.ast);case"PrefixNot":{let p=o(t.expression);return{values:Pe(p.values).
+filter(l=>l!==Ee).map(l=>!l),dynamic:p.dynamic}}case"LiteralPrimitive":return{values:[t.value],dynamic:!1};case"LiteralArray":{let p=t.expressions.map(o),l=p.flatMap(
+y=>y.values);return li.set(l,$e(p)),{values:[l],dynamic:p.some(y=>y.dynamic),fragments:p.some(y=>y.fragments)}}case"LiteralMap":{let p={},l=!1,y=!1;return t.keys.
+forEach((F,S)=>{let E=o(t.values[S]);p[F.key]=Wo(E),l||=E.dynamic,y||=!!E.fragments}),{values:[p],dynamic:l,fragments:y}}case"Conditional":return ci(o(t.condition),
+()=>o(t.trueExp),()=>o(t.falseExp));case"Call":{let p=t.receiver;if(p instanceof te.PropertyRead&&(p.receiver instanceof te.ImplicitReceiver||p.receiver instanceof
+te.ThisReceiver)){let l=n.get(p.name);if(l&&e.default.isPropertyDeclaration(l.parent)&&!t.args.length)return j.computedMemberValue(l.parent);if(l&&e.default.isMethodDeclaration(
+l.parent))return j.methodValue(l.parent,t.args.map(o))}return{values:[],dynamic:!0}}case"Binary":{let p=o(t.left);if(["||","??","&&"].includes(t.operation))return An(
 p,()=>o(t.right),t.operation);let l=o(t.right);return t.operation==="+"?di(p,l):{values:[],dynamic:!0}}case"PropertyRead":if((t.receiver instanceof te.ImplicitReceiver||
 t.receiver instanceof te.ThisReceiver)&&n.has(t.name)){let p=n.get(t.name);return e.default.isPropertyDeclaration(p.parent)?j.declarationValue(p.parent):j.evaluate(
 p)}return{values:[],dynamic:!0};case"Interpolation":{let p=t.expressions.map(o);return{values:[...t.strings.filter(l=>l.trim()),...p.flatMap(l=>l.values)],dynamic:!0,

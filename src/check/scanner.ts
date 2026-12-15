@@ -1958,7 +1958,9 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         seen.add(node);
       }
       if (remaining >= 0 && (!result || !repeated.size)) return result;
-      const candidates = remaining < 0 ? searchInputs : repeated;
+      // Split the branches still contributing to this field first. Only fall
+      // back to discarded conditions if none of those inputs can be fixed.
+      const candidates = remaining < 0 ? new Set([...seen, ...searchInputs]) : repeated;
       const flag = [...candidates].find(node => (ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
         !evaluator.references(node).some(reference => evaluator.written(evaluator.accessUse(reference))));
       if (!flag || bindings.size >= 4) return uncertain;
