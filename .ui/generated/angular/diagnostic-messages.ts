@@ -771,28 +771,28 @@ export const diagnosticMessages = {
   },
   "uiFoundation.sortableList.moveUpLabel": {
     "ja": "{label}を上へ",
-    "en": "Move {label} up",
+    "en": "Move up ({label})",
     "parameters": {
       "label": "string"
     }
   },
   "uiFoundation.sortableList.moveEarlierLabel": {
     "ja": "{label}を前へ",
-    "en": "Move {label} earlier",
+    "en": "Move earlier ({label})",
     "parameters": {
       "label": "string"
     }
   },
   "uiFoundation.sortableList.moveDownLabel": {
     "ja": "{label}を下へ",
-    "en": "Move {label} down",
+    "en": "Move down ({label})",
     "parameters": {
       "label": "string"
     }
   },
   "uiFoundation.sortableList.moveBackwardLabel": {
     "ja": "{label}を後ろへ",
-    "en": "Move {label} later",
+    "en": "Move later ({label})",
     "parameters": {
       "label": "string"
     }

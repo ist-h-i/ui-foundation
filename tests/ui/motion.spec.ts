@@ -1403,6 +1403,7 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await page.evaluate(() => window.scrollTo(0, 0));
     // The draft can start and finish within one frame, before any view sees it.
     await handle.evaluate(button => {
+      if (!(button instanceof HTMLButtonElement)) throw new Error('Expected the move handle to be a button');
       button.click();
       for (const key of ['End', 'Enter']) {
         button.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}));
@@ -1416,3 +1417,75 @@ for (const reducedMotion of ['no-preference', 'reduce'] as const) {
     await expect(item).toBeInViewport({ratio: .99});
   });
 }
+
+for (const handler of ['update', 'moved'] as const) {
+  test('a keyboard move may unmount the list synchronously in ' + handler, async ({page}) => {
+    await open(page);
+    const removed = await page.evaluateHandle(name => {
+      type Fixture = {shown: {set(shown: boolean): void}; update(event: unknown): void; moved(event: unknown): void};
+      const {ng} = globalThis as unknown as {
+        ng: {getComponent(el: Element): Fixture; applyChanges(instance: Fixture): void};
+      };
+      const app = ng.getComponent(document.querySelector('fixture-app')!);
+      const accept = app[name].bind(app);
+      const result = {synchronous: false};
+      app[name] = event => {
+        accept(event);
+        app.shown.set(false);
+        ng.applyChanges(app);
+        result.synchronous = !document.querySelector('ui-sortable-list');
+        app[name] = accept;
+      };
+      return result;
+    }, handler);
+    const down = page.locator(row(1)).locator('button').last();
+    await down.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('ui-sortable-list')).toHaveCount(0);
+    expect(await removed.jsonValue()).toEqual({synchronous: true});
+    const commits = handler === 'moved' ? '1' : '0';
+    const counters = page.locator('#changes, #moves, #requests');
+    await expect(counters).toHaveText(['1', commits, commits]);
+    await change(page, 'mount');
+    await expect(page.locator('#order')).toHaveText('2,1,3');
+    await frames(page);
+    await idle(page);
+    await expect(counters).toHaveText(['1', commits, commits]);
+    if (handler === 'moved') await movedOnce(page);
+    await expect(down).toBeEnabled();
+  });
+}
+
+test('a tall spring close still has visible travel after two 30 Hz frame intervals', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await open(page);
+  await slow(page);
+  await change(page, 'physical');
+  await page.addStyleTag({content: '.ui-disclosure-content { min-block-size: 3662px; }'});
+  await frames(page);
+  const summary = page.locator('summary');
+  const viewport = page.locator(panel);
+  await summary.press('Enter');
+  await sample(viewport, .5);
+  await viewport.evaluate(el => el.getAnimations()[0].finish());
+  await idle(page);
+  const height = await viewport.evaluate(el => el.getBoundingClientRect().height);
+  expect(height).toBeGreaterThanOrEqual(3662);
+  await summary.press('Enter');
+  // Use the same fraction as two 30 Hz intervals on a 180 ms profile.
+  // Pausing and sampling removes host scheduling from this geometry check.
+  const mid = await sample(viewport, (2000 / 30) / 180);
+  expect(mid.height).toBeGreaterThan(height * .05);
+  expect(mid.height).toBeLessThan(height * .5);
+  await expect(viewport).toHaveAttribute('inert', '');
+  await expect(summary).toBeFocused();
+  const later = await sample(viewport, .5);
+  expect(later.height).toBeGreaterThan(0);
+  expect(later.height).toBeLessThan(mid.height);
+  await summary.press('Enter');
+  const reopened = await sample(viewport, 0);
+  expect(Math.abs(reopened.height - later.height)).toBeLessThan(1);
+  await expect(viewport).not.toHaveAttribute('inert');
+  await expect(page.locator('#toggles')).toHaveText('3');
+  await expect(page.locator('#requests')).toHaveText('0');
+});

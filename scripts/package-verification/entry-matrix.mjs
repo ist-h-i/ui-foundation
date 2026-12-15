@@ -155,7 +155,7 @@ async function sort(page, animated = false) {
     for (const child of list.children) child.style.setProperty('--ui-motion-duration', duration);
     list.style.setProperty('--ui-motion-duration', '30s');
   });
-  const handle = page.getByRole('button', { name: 'Review: Choose new position', exact: true });
+  const handle = page.getByRole('button', { name: 'Move Review to a new position', exact: true });
   const result = page.locator('#result');
   const tasks = page.locator('[data-task]');
   const preview = async () => {

@@ -87,3 +87,22 @@ test('JSON hierarchy diagnostics are stable and the visible localized root is se
  assert.equal(visible[0]?.parentId,null);
  assert.equal(jsonRows('['.repeat(10_000)+'0'+']'.repeat(10_000)).request?.id,'uiFoundation.jsonViewer.treeLimit');
 });
+
+test('sortable controls name the visible action and the row in both languages', () => {
+  for (const locale of ['ja-JP', 'en-US']) {
+    const text = uiMessageText(() => locale);
+    const label = 'North';
+    const controls = [
+      [text('uiFoundation.sortableList.move'), text('uiFoundation.sortableList.chooseNewPositionForLabel', {label})],
+      [text('uiFoundation.sortableList.moveUpForSortableList'), text('uiFoundation.sortableList.moveUpLabel', {label})],
+      [text('uiFoundation.sortableList.moveDownForSortableList'), text('uiFoundation.sortableList.moveDownLabel', {label})],
+      [text('uiFoundation.sortableList.previous'), text('uiFoundation.sortableList.moveEarlierLabel', {label})],
+      [text('uiFoundation.sortableList.moveBack'), text('uiFoundation.sortableList.moveBackwardLabel', {label})],
+    ];
+    for (const [action, name] of controls) {
+      assert.ok(name.includes(action), name);
+      assert.ok(name.includes(label), name);
+    }
+    assert.equal(new Set(controls.map(([, name]) => name)).size, controls.length);
+  }
+});

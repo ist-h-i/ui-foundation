@@ -10141,7 +10141,7 @@
       "category": "runtime-input",
       "detail": "computed-motion-timing",
       "disposition": "retained-warning",
-      "source_sha256": "8de90833eaef436e8e224fe8979d148132d63fa538e733aa20a68f52e86a5c99",
+      "source_sha256": "ebae07cb3a47250df9fabe1fe055572d3cd41444b98b5c54430f4ca5d83e1d9e",
       "producer": "MotionRun.play が要素のプロファイルから --ui-motion-duration と --ui-motion-easing を読み取る。通常は両方を使い、ばねと慣性は同じ時間内で補間点を指定する。無効な時間やゼロ、動き低減では即時表示する。",
       "reason": "実行時のカスケードとブラウザーが採用するタイミング指定を静的に確定できない。生成時に固定値へ置き換えるとプロファイルと利用者の設定を無視してしまう。",
       "remaining_scope": "全ての利用アプリの CSS 上書きや Web Animations 実装差、実端末の描画間隔は保証しない。",
@@ -10160,13 +10160,13 @@
         {
           "file": "tests/model/motion.test.ts",
           "anchor": "motion accepts finite token durations",
-          "sha256": "123857e80413acde16b0c50843df9e9de365e2774ea489b0e56f6fea29432246",
+          "sha256": "2ddf91cd62e11724126071b9be42b57816bd8e233c400512f88c148a978e749e",
           "scope": "時間の変換と異常値を検査する。"
         },
         {
           "file": "tests/ui/motion.spec.ts",
           "anchor": "invalid or zero timing and a partially rejected effect batch",
-          "sha256": "e0e94a8e0cc32194e891b5c374b9e6294825227660d5383f0ee9813dd9aa12c2",
+          "sha256": "27a0e446ed1b3b9567441c446bcd07c42d92a72c2c9293ed0252846df4740356",
           "scope": "動きを完了できない場合に入力や順序を失わないことを確認する。"
         }
       ],
@@ -10188,7 +10188,7 @@
       "category": "dom-state",
       "detail": "animation-cleanup",
       "disposition": "retained-warning",
-      "source_sha256": "8de90833eaef436e8e224fe8979d148132d63fa538e733aa20a68f52e86a5c99",
+      "source_sha256": "ebae07cb3a47250df9fabe1fe055572d3cd41444b98b5c54430f4ca5d83e1d9e",
       "producer": "MotionRun.play が自分で開始した効果の完了を数える。最後の完了時は実行中のグループが一致する場合だけハンドラー、効果、描画用の一時属性を解放する。開閉・並べ替えの通知やアプリの保存処理はこのコールバックから呼ばない。",
       "reason": "表示の後片付けは必要だが、検査器は完了後の業務処理の意味や外部 I/O の成否を確定できない。",
       "remaining_scope": "アプリが別に登録する処理、間接参照した Promise、実際の保存先での取消し・復旧を保証しない。",
@@ -10207,19 +10207,19 @@
         {
           "file": "templates/angular/motion.ts",
           "anchor": "resize?.disconnect();",
-          "sha256": "72d287c28a064c5d254136a2adeacc62eb696fb2cf7bc973a105e90918f9733e",
+          "sha256": "88b99737f1891ef36b8ddffdcc7afc9a46727e62c795faec90d2c6cf5e04ae5b",
           "scope": "表示の解放と入力の有効化だけを行う。"
         },
         {
           "file": "tests/ui/motion.spec.ts",
           "anchor": "a keyboard preview can return or commit once",
-          "sha256": "e0e94a8e0cc32194e891b5c374b9e6294825227660d5383f0ee9813dd9aa12c2",
+          "sha256": "27a0e446ed1b3b9567441c446bcd07c42d92a72c2c9293ed0252846df4740356",
           "scope": "確定の通知回数と処理中の要求を確認する。"
         },
         {
           "file": "tests/ui/motion.spec.ts",
           "anchor": "row removal, explicit disable and destruction",
-          "sha256": "e0e94a8e0cc32194e891b5c374b9e6294825227660d5383f0ee9813dd9aa12c2",
+          "sha256": "27a0e446ed1b3b9567441c446bcd07c42d92a72c2c9293ed0252846df4740356",
           "scope": "破棄後のエフェクトと二重確定を検査する。"
         }
       ],

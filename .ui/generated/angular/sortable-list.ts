@@ -69,7 +69,7 @@ export class SortableList<T extends object> implements OnChanges {
 
  private moveKey(key: CollectionKey, offset: -1 | 1, origin: HTMLElement | null): void {
   const index = this.indices().get(key) ?? -1;
-  if (!this.move(index, index + offset, 'button') || !origin) return;
+  if (!this.move(index, index + offset, 'button') || !origin || this.destroy.destroyed) return;
   afterNextRender(() => {
    if (this.problem() || this.indices().get(key) === index) return;
    this.showMovedRow(origin);
@@ -163,7 +163,18 @@ export class SortableList<T extends object> implements OnChanges {
  protected allowed(items:readonly T[],fromIndex:number,toIndex:number):boolean{if(fromIndex<0||toIndex<0||fromIndex>=items.length||toIndex>=items.length||fromIndex===toIndex)return false;try{return this.canMove()===null||this.canMove()!({item:items[fromIndex],fromIndex,toIndex,items})===true;}catch{return false;}}
  readonly sortPredicate=(index:number,drag:CdkDrag<T>):boolean=>!this.blocked()&&this.allowed(this.items(),this.items().findIndex(item=>this.key(item)===this.key(drag.data)),index);
  protected move(fromIndex:number,toIndex:number,reason:'button'|'pointer'):boolean{if(this.destroy.destroyed||this.blocked()||!this.allowed(this.items(),fromIndex,toIndex))return false;this.rememberFocus();const source=this.items(),next=moveCollection(source,fromIndex,toIndex);this.publish(source,next,fromIndex,toIndex,reason);return next!==source;}
- private publish(source:readonly T[],next:readonly T[],fromIndex:number,toIndex:number,reason:CollectionMove<T>['reason']):void{if(next===source)return;this.awaitOrder();const label=String(this.itemLabel(source[fromIndex]));this.status.setMessage([()=>this.uiRuntimeText_SortableList("uiFoundation.sortableList.movedToPosition",{label,position:toIndex+1})]);this.itemsChange.emit(next);this.moved.emit({item:source[fromIndex],fromIndex,toIndex,items:next,reason});}
+ private publish(source: readonly T[], next: readonly T[], fromIndex: number, toIndex: number,
+                 reason: CollectionMove<T>['reason']): void {
+  if (next === source) return;
+  this.awaitOrder();
+  const label = String(this.itemLabel(source[fromIndex]));
+  this.status.setMessage([() => this.uiRuntimeText_SortableList(
+   'uiFoundation.sortableList.movedToPosition', {label, position: toIndex + 1})]);
+  // Either output can synchronously tear down the list. Never emit from a
+  // destroyed view or register another render callback after it is gone.
+  this.itemsChange.emit(next);
+  if (!this.destroy.destroyed) this.moved.emit({item: source[fromIndex], fromIndex, toIndex, items: next, reason});
+ }
  private startOperation():void{this.stopOperation();this.operationStop=this.overlays.register({kind:'operation',element:this.element,anchor:this.element,dismiss:reason=>{if(this.pointerActive){this.pointerCancelled=true;this.status.setMessage(reason === 'escape' ? [() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.moveCanceledLiftYourFingerToFinish")] : [() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.moveCanceledAfterLeavingTheViewport")]);}if(this.keyboardMove())this.cancelKeyboard();this.stopOperation();}});}
  private stopOperation():void{this.operationStop?.();this.operationStop=null;}
  protected startPointer(event: CdkDragStart<T>): void {

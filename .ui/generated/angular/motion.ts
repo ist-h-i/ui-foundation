@@ -65,7 +65,8 @@ export class DisclosureMotion {
           if (Math.abs(content.getBoundingClientRect().height - natural) > 0.5) this.run.stop('cancelled');
         });
         resize?.observe(content);
-        this.run.play(this.host, mode, progress => {
+        const curve = mode === 'spring' && !open ? 'spring-close' : mode;
+        this.run.play(this.host, curve, progress => {
           if (natural <= 0 || from === to) return [];
           // Repeatedly resizing a panel above the visible page can exhaust
           // the browser's scroll anchoring while a lower control has focus.

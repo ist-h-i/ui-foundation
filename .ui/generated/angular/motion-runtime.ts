@@ -1,6 +1,6 @@
 import { durationMs, samples } from './motion-model';
 
-type MotionMode = 'none' | 'standard' | 'spring' | 'inertia';
+type MotionMode = 'none' | 'standard' | 'spring' | 'spring-close' | 'inertia';
 type Stop = 'finished' | 'replaced' | 'cancelled' | 'reduced' | 'hidden' | 'disposed' | 'skipped';
 type Effect = { element: HTMLElement; frames: Keyframe[] };
 

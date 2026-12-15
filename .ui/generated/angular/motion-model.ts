@@ -1,5 +1,5 @@
 /** Endpoint-relative curves for panel height and bounded list movement only. */
-type Curve = 'spring' | 'inertia';
+type Curve = 'spring' | 'spring-close' | 'inertia';
 
 export function durationMs(text: string): number | null {
   const match = /^(\d*\.?\d+)(ms|s)$/.exec(text.trim());
@@ -10,9 +10,11 @@ export function durationMs(text: string): number | null {
 
 // Unit step response with zero initial velocity. Constants describe the shape,
 // not a second duration. The profile supplies the entire time scale.
+const frequency = 9;
+const peak = Math.PI / frequency;
+
 function spring(t: number): number {
   const decay = 8.5;
-  const frequency = 9;
   const phase = frequency * t;
   return 1 - Math.exp(-decay * t) * (Math.cos(phase) + decay / frequency * Math.sin(phase));
 }
@@ -23,6 +25,13 @@ export function interpolate(curve: Curve, elapsed: number, duration: number): nu
   }
   if (elapsed >= duration) return 1;
   const t = elapsed / duration;
+  if (curve === 'spring-close') {
+    // Clipping the opening curve at zero cuts visible motion to a quarter of
+    // the duration. Stretch the first monotone half-wave over two thirds and
+    // stop at its stationary point. A closed panel has no room to rebound.
+    const travel = t * 1.5;
+    return travel >= 1 ? 1 : spring(travel * peak) / spring(peak);
+  }
   // Normalize at the actual endpoint, avoiding a snap at the last sample.
   return curve === 'spring' ? spring(t) / spring(1) : Math.expm1(-5 * t) / Math.expm1(-5);
 }

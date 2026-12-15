@@ -31,7 +31,7 @@ test('inertia travels between the supplied positions and slows down in either di
   }
 });
 test('absolute progress after a long suspension and sampled endpoints are exact',()=>{
-  for(const kind of ['spring','inertia'] as const){
+  for(const kind of ['spring','spring-close','inertia'] as const){
     assert.equal(interpolate(kind,Number.MAX_SAFE_INTEGER,180),1);
     assert.equal(interpolate(kind,0,0),1);
     assert.equal(interpolate(kind,90,180),interpolate(kind,300,600));
@@ -59,11 +59,11 @@ test('travel beyond a viewport does not magnify the residual bounce or the last 
     assert.equal(opening[0], 0);
     assert.equal(opening.at(-1), height);
     assert.ok(Math.abs(opening.at(-2)! - height) < .05);
-    const closing = revealHeights(positions, height, 0, 844);
+    const closing = revealHeights(samples('spring-close'), height, 0, 844);
     assert.equal(closing[0], height);
     assert.equal(closing.at(-1), 0);
     assert.ok(closing.every((v, i) => v >= 0 && (!i || v <= closing[i-1])));
-    const reversed = revealHeights(positions, opening[6], 0, 844);
+    const reversed = revealHeights(samples('spring-close'), opening[6], 0, 844);
     assert.equal(reversed[0], opening[6]);
     assert.ok(reversed[1] < reversed[0]);
   }
@@ -74,4 +74,22 @@ test('travel beyond a viewport does not magnify the residual bounce or the last 
     assert.throws(() => revealHeights(positions, 0, bad, 80), RangeError);
     assert.throws(() => revealHeights(positions, 0, 100, bad), RangeError);
   }
+});
+
+test('spring closing decelerates to rest while retaining visible travel on a slow frame', () => {
+  const steps = samples('spring-close');
+  assert.equal(steps.length, 49);
+  assert.equal(steps[0], 0);
+  assert.ok(steps.every((n, i) => n >= 0 && n <= 1 && (!i || steps[i - 1] <= n)));
+  for (const height of [120, 844, 3662, 12000]) {
+    const values = revealHeights(steps, height, 0, 844);
+    assert.equal(values[0], height);
+    assert.ok(values[18] > height * .05 && values[18] < height * .5);
+    assert.ok(values[24] > 0);
+    assert.ok(values[31] > 0 && values[31] < height * .001);
+    assert.ok(values.slice(32).every(value => value === 0));
+  }
+  assert.equal(interpolate('spring-close', Number.MAX_SAFE_INTEGER, 180), 1);
+  assert.equal(interpolate('spring-close', 0, 0), 1);
+  assert.throws(() => interpolate('spring-close', NaN, 180), RangeError);
 });
