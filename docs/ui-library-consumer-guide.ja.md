@@ -4,7 +4,7 @@
 
 生成した Angular の公開入口を利用アプリへ組み込み、必要な画面だけで部品を使うためのガイドです。要求カタログの全部品を一つの業務画面に配置する必要はありません。ツリーの選択、予定、一覧編集、添付、専門エディターなどを用途ごとの画面に分け、利用者の目的、欠損の影響、失敗時に保持する入力、復旧経路を先に決めます。
 
-設定項目は [日本語の設定例](../examples/ui.config.example.yaml) を参照してください。設定の正本は、そのアプリの `ui.config.yaml` です。[部品契約](ui-components.md)、[トークンと生成契約](design.md)、[CLIコマンド](commands.ja.md)と併せて読みます。生成した `.ui/generated/` は手編集せず、設定やパッケージ版を変更してCLIで同期・検査します。
+設定項目は [日本語の設定例](../examples/ui.config.example.yaml) を参照してください。設定の正本はアプリの設定本体と、そこから明示的に参照するYAMLです。[部品契約](ui-components.md)、[トークンと生成契約](design.md)、[CLIコマンド](commands.ja.md)と併せて読みます。生成した `.ui/generated/` は手編集せず、設定やパッケージ版を変更してCLIで同期・検査します。
 
 ## 導入から画面を作るまで
 
@@ -30,11 +30,11 @@ CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 
 
 npm install後は`node_modules/@hiroshi.inoue/ui-foundation/docs/`で、導入した版の利用者文書を読めます。`sync`すると同じ文書が`.agents/skills/project-ui/references/docs/`へコピーされ、アプリ用のSkillと`project-context.md`も生成されます。開発元の計画・ADR・要求マトリクス・監査・検証履歴は配布せず、導入時の必須入力にはしません。
 
-`init`は`ui.config.yaml`のひな形だけを作ります。既存設定は上書きしないので、導入済みなら`init`を繰り返さず既存YAMLを編集します。以下のCLIコマンドはすべてアプリのルートから実行します。
+通常の `init` は `ui.config.yaml` のひな形を作ります。既存設定は上書きしないので、導入済みなら`init`を繰り返さず既存YAMLを編集します。以下のCLIコマンドはすべてアプリのルートから実行します。
 
 ### 目的と見た目を設定する
 
-最初の画面を作る前に、生成された`ui.config.yaml`を編集します。開発中に見た目を変える場合も、このファイルを変更します。
+最初の画面を作る前に、生成された`ui.config.yaml`を編集します。分割した場合は、設定本体の `sources` から該当するファイルをたどって編集します。
 
 | 項目 | 設定する内容 |
 | --- | --- |
@@ -61,6 +61,41 @@ default_profile: guided
 ```
 
 `default_profile`はルート直下へ置く項目です。`dense`の設定を使うならこの値を`dense`に変更します。完全な構造と参照の条件は[設定例](../examples/ui.config.example.yaml)と[設計](design.md#設定の正本)を参照してください。
+
+## 設定の分割と復元
+
+設定を一緒にレビューできる場合は、バージョン1の単一ファイルを使い続けられます。例外一覧が長くてトークンの変更を追いにくい場合や、プロファイルごとに担当者が違う場合は分割を検討してください。自動分割は対象項目をすべて移します。例外だけを移す場合は[一部を別ファイルに移す手順](design.md#設定の一部を別ファイルに移す)を参照してください。
+
+公開版の0.6.0では移行コマンドを使えません。更新後に `./node_modules/.bin/ui-foundation --help` で `migrate` が表示されることを確認します。新規導入で最初から分割する場合は、通常の初期化の代わりに `init --split --language ja` を使います。
+
+既存アプリでは初期化を省き、移行前の状態をGitに保存します。デザインの変更は別の作業に分けます。以下の `ui.config.yml` は実際の設定パスに置き換えてください。既定のファイル名は `ui.config.yaml` です。
+
+最初に同期予定を確認し、検査器を更新します。検査でエラーが出たら移行前に解消します。次に分割予定を確認し、問題がなければ設定を分割します。
+
+```sh
+./node_modules/.bin/ui-foundation sync --dry-run --config ui.config.yml
+./node_modules/.bin/ui-foundation sync --config ui.config.yml
+./node_modules/.bin/ui-foundation check --config ui.config.yml
+./node_modules/.bin/ui-foundation migrate --split --dry-run --config ui.config.yml
+./node_modules/.bin/ui-foundation migrate --split --config ui.config.yml
+./node_modules/.bin/ui-foundation diff --config ui.config.yml --format json
+./node_modules/.bin/ui-foundation check --config ui.config.yml
+```
+
+分割後は、設定ファイルと同じ階層の `ui/` にある各ファイルを、バージョン2の設定本体から参照します。分割先に同じ内容のファイルがあれば再利用し、内容が異なる場合は停止します。
+
+移行だけなら `diff` は `changed: false` となり、検査結果も移行前と一致します。違いがあれば再同期する前にGitの差分を調べてください。コメント、承認内容、例外の理由を確認し、設定本体と参照先をまとめてコミットします。CIには引き続き設定本体のパスを指定します。
+
+単一ファイルに戻す場合も、最初のコマンドで変更予定を確認してから復元します。
+
+```sh
+./node_modules/.bin/ui-foundation migrate --flatten --dry-run --config ui.config.yml
+./node_modules/.bin/ui-foundation migrate --flatten --config ui.config.yml
+./node_modules/.bin/ui-foundation diff --config ui.config.yml --format json
+./node_modules/.bin/ui-foundation check --config ui.config.yml
+```
+
+元の分割ファイルは残ります。他の設定から参照されていないか確認してから整理してください。バージョン1だけに対応する旧版へ戻す場合は、先に設定を復元します。
 
 ## 静的検査の導入と更新
 
@@ -135,7 +170,7 @@ node .ui/generated/check-ui.cjs --config ui.config.yaml --format json
 | --- | --- |
 | `.agents/skills/project-ui/SKILL.md` | UI設計・部品利用・設定変更・検証の手順 |
 | `.agents/skills/project-ui/project-context.md` | アプリの目的・制約・プロファイル・解決済みのデザイン設定 |
-| `ui.config.yaml` | アプリが管理する設定の正本。別名で管理する場合は実際のパスを使う |
+| `ui.config.yaml` | アプリが管理する設定の正本。実際の設定パスと、必要な項目の参照先を確認します。 |
 | `.agents/skills/project-ui/references/docs/` | 部品API、利用ガイド、設計・依存の資料。収録文書は導入したパッケージ版に従う |
 
 Skillの生成先は固定です。YAMLの`output`を変更しても`.agents/skills/project-ui/`は変わりません。部品とCSSは、`project-context.md`と正本YAMLにある実際の`output`を参照します。利用先アプリのルートに開発元の`docs/`があるとは仮定せず、同梱された`references/docs/`を使います。

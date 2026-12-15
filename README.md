@@ -2,7 +2,7 @@
 
 [English](README.md) · [日本語](README.ja.md)
 
-Angular UI components and a configurable design foundation, generated from one YAML file. Build forms, tables, navigation, dialogs, schedules, media viewers and editors with working interactions, state and events.
+Angular UI components and a configurable design foundation, generated from YAML settings. Build forms, tables, navigation, dialogs, schedules, media viewers and editors with working interactions, state and events.
 
 Define colors, typography, spacing, dimensions and shapes once. Generate Angular source, two-layer design tokens, a Tailwind theme, AI development guidance and a source checker together.
 
@@ -24,6 +24,12 @@ Follow the [English installation and integration guide](docs/ui-library-consumer
 The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.6.0` is Node.js 26.14.0, Angular/CDK 22.3.2, and TypeScript 6.0.3 on macOS arm64. The package distributes a CLI and source templates. Your app compiles the generated Angular code and installs its dependencies.
 
 When source checks are enabled, the CLI and generated checker load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Install the app’s development dependencies in CI before checking sources.
+
+### Keep or split the configuration
+
+Keep a single YAML file when the same people review settings together. Consider splitting if long exception lists obscure token changes or separate teams own profiles. Existing apps can keep their file and skip initialization.
+
+The published 0.6.0 CLI lacks migration commands. Check `./node_modules/.bin/ui-foundation --help` after upgrading. On a supporting version, use `init --split` for a new app or preview an existing file with `migrate --split --dry-run --config ui.config.yml`. Use `migrate --flatten` to return to one file. [Migration and verification](docs/ui-library-consumer-guide.en.md#split-or-restore-yaml)
 
 ## Build with components
 
@@ -74,7 +80,7 @@ Edit YAML, preview `sync --dry-run`, run `sync`, then `check`. Keep generated fi
 
 ## 日本語の概要
 
-一つのYAMLから、AngularのUI部品、デザイントークン、Tailwindテーマ、AI向けの開発指針と検査器を生成します。標準の文書と新規アプリの部品文言は英語です。`ui-foundation init --language ja` で日本語の設定と部品の既定値を選べます。言語項目のない既存設定は、更新・再同期しても日本語を維持します。
+YAMLの設定から、AngularのUI部品、デザイントークン、Tailwindテーマ、AI向けの開発指針と検査器を生成します。標準の文書と新規アプリの部品文言は英語です。`ui-foundation init --language ja` で日本語の設定と部品の既定値を選べます。言語項目のない既存設定は、更新・再同期しても日本語を維持します。
 
 npmから導入したパッケージには、全文の `README.ja.md` と日本語の導入ガイドを同梱しています。利用アプリで依存関係・CSS・workerや資産を組み込み、生成後に実際の操作を検証してください。詳細は[日本語README](README.ja.md)と[日本語の導入ガイド](docs/ui-library-consumer-guide.ja.md)を参照できます。
 

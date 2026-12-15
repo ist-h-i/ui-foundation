@@ -23,6 +23,14 @@ Start with the installed CLI's `ui-foundation inspect overview` and `ui-foundati
 
 After sync, the generated Skill and its references are available under `.agents/skills/project-ui/` in the app.
 
+## Migrate configuration only when requested
+
+Keep the existing layout during UI work. A single v1 file suits settings reviewed together. Split when long exception lists obscure token changes or profiles have separate owners. Read the relevant v2 `sources` relative to the root YAML directory. Pass the root YAML path to the CLI.
+
+1. Check the installed CLI's `--help` for `migrate`. Use `init --split` only for a new project. For existing projects, save a recovery point, preview sync, sync the checker and run `check` before migration.
+2. Run `migrate --split --dry-run` or `migrate --flatten --dry-run`. Use the same `--config` path throughout. Review planned paths and conflicts, then repeat without `--dry-run`. Splitting a v2 project is a no-op. For just one section use the [design contract](../../../docs/design.en.md).
+3. Expect `diff --format json` to report `changed: false` and `check` to match the baseline. If either differs, stop before another sync. Review the root, referenced files, comments and exception reasons together. Keep former sources after flattening until other references are ruled out. [Migration guide](../../../docs/ui-library-consumer-guide.en.md#split-or-restore-yaml)
+
 ## Design and synchronize
 
 When planning a screen, changing a workflow or selecting components, read the [screen design and component selection guide](references/screen-design.md). For a localized implementation fix, read only the relevant existing contracts and checks. Confirm that the installed version exposes the APIs used in the design.
