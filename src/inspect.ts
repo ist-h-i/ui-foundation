@@ -103,7 +103,7 @@ export async function diffProject(options: ProjectOptions) {
 export function explainRule(rule: string) {
   if (rule !== 'generated-internal-import') throw new Error(`Unknown rule explanation: ${rule}`);
   return { rule, cause: 'The import uses an internal generated module or a non-public export.',
-    action: 'Run ui-foundation inspect component <name>. Use its named export from the feature entry relative to your source file.',
+    action: 'Follow the suggestion from check for this import, including renamed types and imports split across features. Use ui-foundation inspect component <name> only for components and directives.',
     dialog_exports: entries.named.dialog,
     caution: 'The aggregate index also resolves specialist engines. Keep generated files and check rules intact.' };
 }

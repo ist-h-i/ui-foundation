@@ -69,6 +69,8 @@ ui-foundation check --config ui.config.yml
 
 Both directions support `--dry-run`. Migration uses the sync lock and compares the validated settings and every resolved profile in a temporary workspace before publishing the root last. Conflicting destination files stop migration. Comments are retained, but formatting and comment positions may change. Generated files stay untouched. If the project was in sync, expect `changed: false` from `diff`.
 
+Avoid editing settings during migration. The command briefly moves the root to `.ui-migrate-<id>.previous` in the same directory, verifies its contents again and installs the new root. The root path is briefly absent. If another save prevents restoration, the command keeps both files and the lock. Confirm the writer has stopped, preserve the backup, current settings, source files and lock, then restore a consistent set of files.
+
 ## Initialize
 
 ```sh

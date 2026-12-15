@@ -176,6 +176,7 @@ test('component metadata follows public entries, keeping private exports out', a
   assert.ok('kind' in template && template.kind === 'Directive');
   await assert.rejects(inspectProject(options, 'component', 'DIALOG_TEMPLATE'), /Unknown public component/);
   assert.ok(explainRule('generated-internal-import').dialog_exports.includes('Dialog'));
+  assert.match(explainRule('generated-internal-import').action, /suggestion from check.*only for components and directives/);
   assert.throws(() => explainRule('other'), /Unknown rule/);
 });
 

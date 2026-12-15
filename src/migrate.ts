@@ -5,7 +5,7 @@ import { dirname, posix, resolve } from 'node:path';
 import { Document, isMap, isNode, isScalar, parseDocument, visit, YAMLMap, type Node } from 'yaml';
 import { literalYamlOptions } from './config-sources.ts';
 import { acquireSyncLock, syncLockName } from './sync-lock.ts';
-import { initProject, readProjectSettings, stableJSON, type InitOptions } from './sync.ts';
+import { initProject, readProjectSettings, stableJSON, validateOutput, type InitOptions } from './sync.ts';
 
 type Options = InitOptions & { mode: 'split' | 'flatten' | 'init'; dryRun?: boolean };
 type Files = Map<string, string>;
@@ -106,7 +106,7 @@ async function flatten(doc: Document, inputs: Files, root: string, name: string)
   doc.set('schema_version', 1);
 }
 
-async function readRegular(root: string, name: string): Promise<string | undefined> {
+async function readRegular(root: string, name: string, seen?: Set<string>): Promise<string | undefined> {
   const parts = name.split('/');
   if (!/\.ya?ml$/i.test(name) || /[\\:\u0000-\u001f]/.test(name)
       || parts.some(p => !p || p === '.' || p === '..' || ['.git', 'node_modules', syncLockName].includes(p.toLowerCase()))) {
@@ -116,8 +116,13 @@ async function readRegular(root: string, name: string): Promise<string | undefin
   try {
     for (const [index, part] of parts.entries()) {
       path = resolve(path, part);
-      const stat = await lstat(path);
+      const stat = await lstat(path, { bigint: true });
       if (index === parts.length - 1 ? !stat.isFile() : !stat.isDirectory()) throw new Error(`Unsafe file or symlink: ${name}`);
+      if (seen && stat.isFile()) {
+        const id = `${stat.dev}:${stat.ino}`;
+        if (seen.has(id)) throw new Error(`Duplicate configuration source: ${name}`);
+        seen.add(id);
+      }
     }
     return await readFile(path, 'utf8');
   } catch (error) {
@@ -126,12 +131,14 @@ async function readRegular(root: string, name: string): Promise<string | undefin
   }
 }
 
-async function verifyInput(root: string, file: string, text: string) {
-  if (await readRegular(root, file) !== text) throw new Error(`Configuration changed during migration: ${file}`);
-}
-
-async function verifyInputs(root: string, inputs: Files, except?: string) {
-  for (const [file, text] of inputs) if (file !== except) await verifyInput(root, file, text);
+async function verifyInputs(root: string, inputs: Files, last?: string) {
+  // Staging copies hide hard links between otherwise identical sections.
+  const seen = new Set<string>();
+  const verify = async (file: string, text: string) => {
+    if (await readRegular(root, file, seen) !== text) throw new Error(`Configuration changed during migration: ${file}`);
+  };
+  for (const [file, text] of inputs) if (file !== last) await verify(file, text);
+  if (last && inputs.has(last)) await verify(last, inputs.get(last)!);
 }
 
 export async function migrateProject(options: Options) {
@@ -173,6 +180,7 @@ export async function migrateProject(options: Options) {
           before_sha256: file === name && !init ? hash(text) : null, after_sha256: hash(value) });
       }
       const after = await readProjectSettings(staged);
+      if (init) await validateOutput(root, after.config.output);
       if (stableJSON(before.input) !== stableJSON(after.input) || stableJSON(before.config) !== stableJSON(after.config)) {
         throw new Error('Migration would change configuration or effective profile values.');
       }
@@ -194,6 +202,8 @@ async function publish(root: string, name: string, paths: string[], outputs: Fil
   const created: Files = new Map();
   const dirs: string[] = [];
   const mode = inputs.has(name) ? (await lstat(resolve(root, name))).mode & 0o777 : 0o600;
+  let previous: string | undefined;
+  let committed = false;
   try {
     for (const file of paths) {
       const path = resolve(root, file);
@@ -209,25 +219,41 @@ async function publish(root: string, name: string, paths: string[], outputs: Fil
       }
       await readRegular(root, file);
       const tmp = resolve(dirname(path), '.ui-migrate-' + randomUUID());
-      let moved = false;
       try {
         await writeFile(tmp, value, { flag: 'wx', mode });
-        if (file === name) {
-          await verifyInputs(root, inputs, name);
-          await verifyInputs(root, created);
-        }
+        if (file === name) await verifyInputs(root, new Map([...inputs, ...created]), name);
         if (file === name && inputs.has(name)) {
-          // Editors do not take the sync lock. Check the only file we replace last.
-          await verifyInput(root, name, inputs.get(name)!);
-          await fs.rename(tmp, path);
-          moved = true;
-        } else {
-          await link(tmp, path);
-          created.set(file, value);
+          // Capture the actual file at publication time. An editor can save
+          // between the last read and rename, or recreate the path afterward.
+          const backup = tmp + '.previous';
+          await fs.rename(path, backup);
+          previous = backup;
+          if (!(await lstat(backup)).isFile() || await readFile(backup, 'utf8') !== inputs.get(name)) {
+            throw new Error(`Configuration changed during migration: ${name}`);
+          }
         }
-      } finally { if (!moved) await rm(tmp, { force: true }); }
+        await link(tmp, path);
+        if (file === name) committed = true;
+        else created.set(file, value);
+      } finally { await rm(tmp, { force: true }); }
     }
+    if (previous) await unlink(previous);
   } catch (error) {
+    // After the root is visible, its sources must remain available even if
+    // cleanup fails. Never replace a concurrent save during recovery.
+    if (committed) {
+      await lock.retainForRecovery();
+      throw new Error(`Configuration saved. Cleanup requires recovery in ${dirname(resolve(root, name))}.`, { cause: error });
+    }
+    if (previous) {
+      try {
+        await link(previous, resolve(root, name));
+        await unlink(previous);
+      } catch (restoreError) {
+        await lock.retainForRecovery();
+        throw new Error(`Migration rollback incomplete. Inspect ${name}, ${previous} and the sync lock.`, { cause: restoreError });
+      }
+    }
     const failed: string[] = [];
     for (const [file, text] of [...created].reverse()) {
       try {

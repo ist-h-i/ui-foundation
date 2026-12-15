@@ -137,6 +137,64 @@ test('conflicting files, unsafe paths, a held lock and invalid settings fail bef
   assert.deepEqual(await readdir(resolve(root, 'ui')), ['context.yml']);
 });
 
+test('split and init refuse to reuse linked copies of identical check lists', async t => {
+  const { root, options, read, original, name } = await fixture(t);
+  await mkdir(resolve(root, 'ui/checks'), { recursive: true });
+  await writeFile(resolve(root, 'ui/checks/approved-components.yml'), '[]\n');
+  await fs.link(resolve(root, 'ui/checks/approved-components.yml'), resolve(root, 'ui/checks/exceptions.yml'));
+  for (const mode of ['split', 'init'] as const) {
+    const configPath = mode === 'split' ? name : 'new.yml';
+    for (const dryRun of [true, false]) {
+      await assert.rejects(migrateProject({ ...options, mode, configPath, dryRun }), /Duplicate configuration source/);
+    }
+  }
+  assert.equal(await read(), original);
+  assert.deepEqual((await readdir(root)).sort(), ['ui', name]);
+  assert.deepEqual(await readdir(resolve(root, 'ui')), ['checks']);
+});
+
+test('split init checks the actual output directory before creating any settings', async t => {
+  const { root, name } = await fixture(t);
+  await symlink(root, resolve(root, '.ui'), 'dir');
+  await assert.rejects(migrateProject({ root, configPath: 'new.yml', mode: 'init' }), /Symlink/);
+  assert.deepEqual((await readdir(root)).sort(), ['.ui', name]);
+});
+
+for (const mode of ['split', 'flatten'] as const) {
+  test(`${mode} restores a save that reaches disk just before the root is moved`, async t => {
+    const { root, name, read, options } = await fixture(t);
+    if (mode === 'flatten') await migrateProject({ ...options, mode: 'split' });
+    const edited = (await read()).replace('default_profile: guided', 'default_profile: dense');
+    const files = await readdir(root);
+    const move = fs.rename;
+    t.mock.method(fs, 'rename', async (...args: Parameters<typeof move>) => {
+      await writeFile(resolve(root, 'editor.tmp'), edited);
+      await move(resolve(root, 'editor.tmp'), resolve(root, name));
+      await move(...args);
+    });
+    await assert.rejects(migrateProject({ ...options, mode }), /Configuration changed during migration/);
+    assert.equal(await read(), edited);
+    assert.deepEqual(await readdir(root), files);
+  });
+}
+
+test('a save after the root moves keeps both versions and the recovery marker', async t => {
+  const { root, name, read, original, options } = await fixture(t);
+  const edited = original.replace('default_profile: guided', 'default_profile: dense');
+  const move = fs.rename;
+  t.mock.method(fs, 'rename', async (...args: Parameters<typeof move>) => {
+    await move(...args);
+    await writeFile(resolve(root, name), edited, { flag: 'wx' });
+  });
+  await assert.rejects(migrateProject({ ...options, mode: 'split' }), /recovery|rollback incomplete/);
+  assert.equal(await read(), edited);
+  const backup = (await readdir(root)).find(file => file.endsWith('.previous'));
+  assert.ok(backup);
+  assert.equal(await read(backup), original);
+  assert.equal(JSON.parse(await read('.ui-foundation-sync.lock')).phase, 'rollback_failed');
+  await assert.rejects(migrateProject({ ...options, mode: 'split', dryRun: true }), /Sync lock/);
+});
+
 test('a failed final rename rolls back all newly created sections and directories', async t => {
   const { root, options, name, original, read } = await fixture(t);
   t.mock.method(fs, 'rename', async () => { throw new Error('simulated rename failure'); });

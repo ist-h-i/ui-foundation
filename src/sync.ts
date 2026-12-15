@@ -180,7 +180,7 @@ async function loadProject(options: ProjectOptions) {
   return { root, config, files: await generatedFiles(config, root === resolve(toolRoot)), manifestPath: `${config.output}/manifest.json` };
 }
 
-async function validateOutput(root: string, name: string): Promise<void> {
+export async function validateOutput(root: string, name: string): Promise<void> {
   const output = containedPath(root, name);
   const skill = containedPath(root, skillDirectory);
   const outputScope = output.toLowerCase();
