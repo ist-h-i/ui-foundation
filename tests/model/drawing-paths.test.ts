@@ -120,3 +120,19 @@ test('touch selects a connector beside a rotated handle without stealing direct 
     assert.equal(handle.targets[0].id,left.id);
   }
 });
+
+test('a visible resize handle corner takes precedence over a nearby connection',()=>{
+  const top={...a,id:'top',x:55,y:-200},bottom={...b,id:'bottom',x:55,y:200};
+  const edge=makeDrawingConnection(top.id,bottom.id,layer,{route:'line',start:'bottom',end:'top'});
+  const doc={...page,objects:[a,top,bottom],connections:[edge]};
+  const viewport={x:0,y:0,zoom:1};
+  const state={...createDrawingState({version:1,pages:[doc]}),viewport,selection:{ids:[a.id],primary:a.id}};
+  const scene=new DrawingSceneCache().get(doc);
+  const point={x:105.5,y:105.5};
+  assert.equal(scene.pick(point,3)?.id,edge.id);
+  const gesture=new DrawingGesture(state,scene,
+    {pointerId:1,pointerType:'touch',button:0,timeStamp:0} as PointerEvent,point,
+    handlesFor([a],viewport,44*.8),undefined,undefined,false,44);
+  assert.equal(gesture.selection,undefined);
+  assert.equal(gesture.targets[0].id,a.id);
+});

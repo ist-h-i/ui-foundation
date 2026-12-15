@@ -79,8 +79,8 @@ export class DrawingGesture {
     // A rotated handle's extended touch target can cover an entire connector
     // at low zoom. Preserve the visible handle and favour a direct line hit
     // over the extra touch padding around it.
-    const nearLine=this.touch && handle && distance(handle,start)>controlSize/6
-      ? scene.pick(this.world,3/state.viewport.zoom) : undefined;
+    const onHandle=handle && Math.max(Math.abs(handle.x-start.x),Math.abs(handle.y-start.y))<=controlSize/6;
+    const nearLine=this.touch && handle && !onHandle ? scene.pick(this.world,3/state.viewport.zoom) : undefined;
     this.handle=nearLine?.edge ? undefined : handle;
     const item=this.handle ? undefined : nearLine?.edge ? nearLine : scene.pick(this.world,this.range);
     const toggle=event.shiftKey || event.ctrlKey || event.metaKey;
