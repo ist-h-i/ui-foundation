@@ -1,4 +1,4 @@
-import { afterNextRender, inject, Injector, ChangeDetectionStrategy, Component, computed, input, output, signal, type Signal } from '@angular/core';
+import { afterNextRender, inject, Injector, ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked, type Signal } from '@angular/core';
 import type { DrawingPageDelta, DrawingState } from './drawing-types';
 import { formatColor, parseColor } from './choice-model';
 import { injectUiMessageText } from './locale';
@@ -85,6 +85,7 @@ interface Draft {
 
 class DraftSet {
   private readonly entries = signal(new Map<string, Draft>());
+  readonly deferred: Array<(state: DrawingState) => void> = [];
 
   get(key: string) {
     return this.entries().get(key);
@@ -110,7 +111,17 @@ export class DrawingDrafts {
     return drafts;
   });
 
-  constructor(readonly state: Signal<DrawingState>) {}
+  constructor(readonly state: Signal<DrawingState>) {
+    // A blur and a document switch can occur in the same render. Resolve that
+    // edit only when the owning document is next available, including acceptance
+    // of a relative transform which must never be applied a second time.
+    effect(() => {
+      const session = this.session();
+      untracked(() => {
+        for (const resolve of session.deferred.splice(0)) resolve(state());
+      });
+    });
+  }
 }
 
 function changedTarget(before: DrawingState, after: DrawingState, field: string): boolean {
@@ -288,7 +299,14 @@ export class DrawingValue {
     const state = this.drafts.state();
     const field = this.field();
     afterNextRender(() => {
-      if (session.get(key) !== pending || this.drafts.session() !== session) return;
+      if (session.get(key) !== pending) return;
+      if (this.drafts.session() !== session) {
+        session.deferred.push(current => {
+          if (session.get(key) !== pending) return;
+          session.set(key, changedTarget(state, current, field) ? undefined : {text, phase: 'rejected'});
+        });
+        return;
+      }
       // A blur can change selection, destroy this field or replace its input with a different
       // object's value. Check the original target, never the newly displayed value.
       const accepted = field === 'zoom' || field === 'pointIndex'

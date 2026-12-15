@@ -72,6 +72,7 @@ test('長い文字と接続ラベル、再配置、ページ切替と不正デ�
   await page.locator('main > details > summary').click();
   const json=page.locator('#json');
   await page.locator('#export').click();
+  await expect(json).toHaveValue(/^\s*\{/);
   expect(JSON.parse(await json.inputValue())).toEqual(first);
   for(const raw of ['{','{"version":2}',JSON.stringify({...first,pages:[{...first.pages[0],objects:[]}]})]){
     await json.fill(raw);await page.locator('#import').click();

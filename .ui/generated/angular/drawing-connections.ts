@@ -353,7 +353,10 @@ function route(e: DrawingConnection, from: Target, to: Target, ordinal: number, 
     // adjacent nodes share a vertical or horizontal boundary.
     const along=start.direction, normal=along.x?sides.bottom:sides.right;
     const far=(box:DrawingBox)=>along.x?box.y+box.height-p.y:box.x+box.width-p.x;
-    const reach=Math.max(0,far(from.bounds),far(to.bounds))+radius;
+    // At 25% zoom a 44px control can extend the node hit area by almost
+    // 59 document units. Keep a touch target clear of that area and both strokes.
+    const outside=(node:Target)=>far(node.bounds)+node.object.strokeWidth/2;
+    const reach=Math.max(0,outside(from),outside(to))+64+ordinal*16;
     const first=offset(p,along,radius),last=offset(q,along,-radius);
     // The cubic reaches 3/4 of the control offset at t=1/2.
     if(e.route==='curve')return cubic(p,offset(first,normal,reach*4/3),offset(last,normal,reach*4/3),q);

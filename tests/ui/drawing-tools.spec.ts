@@ -311,3 +311,27 @@ test('a rejected draft survives the first drag selection and switching open docu
   await name.press('Escape');
   await expect(name).toHaveValue('ルーター');
 });
+
+test('an edit and a document switch in one turn preserve the original acknowledgement',async({page})=>{
+  for(const reject of [true,false]){
+    await page.goto('/catalog/drawing?probe=1'+(reject?'&reject=once':''));
+    await item(page,'router').click();
+    const name=field(inspector(page),'name');
+    await name.fill('Edited before switching');
+    await name.evaluate(element=>{
+      element.blur();
+      const other=document.querySelector<HTMLSelectElement>('#example')!;
+      other.value='board';
+      other.dispatchEvent(new Event('change',{bubbles:true}));
+    });
+    await expect(item(page,'router')).toHaveCount(0);
+    await page.locator('#example').selectOption('network');
+    await expect(name).toHaveValue('Edited before switching');
+    const main=page.locator('main');
+    await expect(main).toHaveAttribute('data-revision',reject?'0':'1');
+    await name.press('Enter');
+    await expect(main).toHaveAttribute('data-revision','1');
+    await name.press('Escape');
+    await expect(name).toHaveValue('Edited before switching');
+  }
+});
