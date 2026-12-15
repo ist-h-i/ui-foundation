@@ -45,6 +45,9 @@ export class DisclosureMotion {
         this.run.stop('replaced');
         details.setAttribute('data-ui-reveal', '');
         viewport.inert = !open;
+        // Some role-based clients still expose inert controls while the
+        // closing animation keeps the native details content visible.
+        if (!open) viewport.setAttribute('aria-hidden', 'true');
         const natural = content.getBoundingClientRect().height;
         const from = current ?? (open ? 0 : natural);
         const to = open ? natural : 0;
@@ -59,6 +62,7 @@ export class DisclosureMotion {
         }, () => {
           resize?.disconnect();
           details.removeAttribute('data-ui-reveal');
+          viewport.removeAttribute('aria-hidden');
           viewport.inert = false;
         });
       };

@@ -7394,7 +7394,7 @@
     },
     {
       "path": "templates/angular/disclosure.ts",
-      "sha256": "b1563adbf966626494d59a113e31f53a666f45998dd8d60836e1c23bb6f7763c",
+      "sha256": "a53a97414b6846700f1253239049d0b9a0aa80f1aa0a386358e5634abca9137a",
       "declarations": [
         {
           "name": "Disclosure",
@@ -15050,7 +15050,7 @@
     },
     {
       "path": "templates/angular/motion.ts",
-      "sha256": "6a11c19b518f813ba1f0318da3d285b5e65c06b07745b7d15d2ad90d96b69727",
+      "sha256": "d7e2971f630120f2189279da1d82e3175c5487f7f35f48fcc327c6577e4651a1",
       "declarations": [
         {
           "names": [
@@ -17972,7 +17972,7 @@
     },
     {
       "path": "templates/angular/sortable-list.ts",
-      "sha256": "59cb93ce8364fc95823648f16d8b79163ae4bff0371872beb7f593ca981ef73a",
+      "sha256": "9b95fec8b8eb9a721e6164aedb41c463f1052b1863f20120a8587c2cb784bf76",
       "declarations": [
         {
           "kind": "export",

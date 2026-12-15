@@ -72,9 +72,13 @@ export class Disclosure implements OnChanges {
     } else if (details.hasAttribute('data-ui-reveal') && viewport.hasAttribute('inert')) {
       // A caller may reopen and focus a field before the open observer runs.
       // Only release our closing guard. A prevented click keeps it in place.
+      viewport.removeAttribute('aria-hidden');
       viewport.removeAttribute('inert');
       queueMicrotask(() => {
-        if (!details.open && details.hasAttribute('data-ui-reveal')) viewport.setAttribute('inert', '');
+        if (!details.open && details.hasAttribute('data-ui-reveal')) {
+          viewport.setAttribute('inert', '');
+          viewport.setAttribute('aria-hidden', 'true');
+        }
       });
     }
   }

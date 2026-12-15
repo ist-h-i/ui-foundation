@@ -1749,29 +1749,15 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     }
     // A key may be present on every path even if its value, or another
     // property such as id, is unknown. Only definite writes replace prior ones.
-    type Writes = Map<string, { definite: boolean; value: Evaluated }>;
-    const timingKeys = [...properties.keys()];
+    type Write = { definite: boolean; value: Evaluated };
     const unresolvedValue: Evaluated = { values: [], dynamic: true };
-    function unknownWrites(keys: string[]): Writes {
-      return new Map(keys.map(key => [key, { definite: false, value: unresolvedValue }]));
-    }
-    function alternatives(branches: Writes[]): Writes {
-      const output: Writes = new Map();
-      for (const key of new Set(branches.flatMap(branch => [...branch.keys()]))) {
-        const writes = branches.flatMap(branch => branch.get(key) ?? []);
-        if (writes.length) output.set(key, {
-          definite: writes.length === branches.length && writes.every(write => write.definite),
-          value: combine(writes.map(write => write.value)),
-        });
-      }
-      return output;
-    }
-    function spread(target: Writes, source: Writes) {
-      for (const [key, write] of source) {
-        const prior = target.get(key);
-        target.set(key, !prior || write.definite ? write :
-          { definite: prior.definite, value: combine([prior.value, write.value]) });
-      }
+    const uncertain: Write = { definite: false, value: unresolvedValue };
+    function alternatives(branches: (Write | undefined)[]): Write | undefined {
+      const writes = branches.filter(write => write !== undefined);
+      if (writes.length) return {
+        definite: writes.length === branches.length && writes.every(write => write.definite),
+        value: combine(writes.map(write => write.value)),
+      };
     }
     // Only plain assignments in the same statement list have a known order.
     // A spread reads its source at copy time, while a const alias shares the object.
@@ -1894,27 +1880,24 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         const member = staticMember(node, checker);
         if (!member) return;
         if (member.name === undefined) return unresolvedValue;
-        const field = read(member.receiver, true, node, [member.name]).get(member.name);
+        const field = read(member.receiver, member.name, true, node);
         if (!field) return evaluatedMember(undefined);
         return field.definite ? field.value : combine([field.value, evaluatedMember(undefined)]);
       });
     }
-    function read(node: ts.Expression, fieldsOnly = false, point = node, keys = timingKeys): Writes {
-      if (--remaining < 0) return unknownWrites(keys);
+    function read(node: ts.Expression, key: string, fieldsOnly = false, point = node): Write | undefined {
+      if (--remaining < 0) return uncertain;
       node = motionExpression(node);
       if (ts.isIdentifier(node)) {
         const declaration = variable(node);
         if (declaration?.initializer && !(checker.getTypeAtLocation(node).flags & ts.TypeFlags.NumberLike)) {
-          if (!(declaration.parent.flags & ts.NodeFlags.Const)) return unknownWrites(keys);
+          if (!(declaration.parent.flags & ts.NodeFlags.Const)) return uncertain;
           const initializer = motionExpression(declaration.initializer);
-          if (ts.isIdentifier(initializer)) return read(initializer, fieldsOnly, point, keys);
+          if (ts.isIdentifier(initializer)) return read(initializer, key, fieldsOnly, point);
           const last = writesAt(declaration, point, false);
-          if (!last) return unknownWrites(keys);
-          const entries = read(initializer, fieldsOnly, point, keys);
-          for (const [key, expression] of last) {
-            if (keys.includes(key)) entries.set(key, { definite: true, value: valueAt(expression) });
-          }
-          return entries;
+          if (!last) return uncertain;
+          const assigned = last.get(key);
+          return assigned ? { definite: true, value: valueAt(assigned) } : read(initializer, key, fieldsOnly, point);
         }
       }
       if (ts.isConditionalExpression(node) || choice(node) && node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
@@ -1922,9 +1905,9 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           ? [node.condition, node.whenTrue, node.whenFalse] : [node.left, node.right, undefined];
         const condition = conditionAt(test);
         const values = expanded(condition.values);
-        const branches: Writes[] = [];
-        if (condition.dynamic || values.some(Boolean)) branches.push(read(yes, fieldsOnly, point, keys));
-        if (condition.dynamic || values.some(value => !value)) branches.push(no ? read(no, fieldsOnly, point, keys) : new Map());
+        const branches: (Write | undefined)[] = [];
+        if (condition.dynamic || values.some(Boolean)) branches.push(read(yes, key, fieldsOnly, point));
+        if (condition.dynamic || values.some(value => !value)) branches.push(no ? read(no, key, fieldsOnly, point) : undefined);
         return alternatives(branches);
       }
       if (choice(node)) {
@@ -1932,47 +1915,56 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         const binding = ts.isIdentifier(left) ? variable(left) : undefined;
         const initial = binding?.initializer && binding.parent.flags & ts.NodeFlags.Const
           ? motionExpression(binding.initializer) : left;
-        if (ts.isObjectLiteralExpression(initial)) {
-          return read(left, fieldsOnly, point, keys);
-        }
+        if (ts.isObjectLiteralExpression(initial)) return read(left, key, fieldsOnly, point);
       }
       if (ts.isObjectLiteralExpression(node)) {
-        const entries: Writes = new Map();
-        for (const member of node.properties) {
-          if (ts.isSpreadAssignment(member)) {
-            spread(entries, read(member.expression, true, member.expression, keys));
-            continue;
+        // Walk backwards. A definite write shadows everything before it, so
+        // discarded expressions cannot consume this field's branch budget.
+        let later: Write | undefined;
+        for (let i = node.properties.length - 1; i >= 0; i--) {
+          const member = node.properties[i];
+          let write: Write | undefined;
+          if (ts.isSpreadAssignment(member)) write = read(member.expression, key, true, member.expression);
+          else {
+            const name = ts.isComputedPropertyName(member.name) ? constantString(member.name.expression, checker) : propertyName(member.name);
+            if (name === undefined) write = uncertain;
+            else if (name === key) write = { definite: true, value: valueAt(
+              ts.isPropertyAssignment(member) ? member.initializer : ts.isShorthandPropertyAssignment(member) ? member.name : undefined) };
           }
-          const key = ts.isComputedPropertyName(member.name) ? constantString(member.name.expression, checker) : propertyName(member.name);
-          if (key === undefined) spread(entries, unknownWrites(keys));
-          else if (keys.includes(key)) entries.set(key, { definite: true, value: valueAt(
-            ts.isPropertyAssignment(member) ? member.initializer : ts.isShorthandPropertyAssignment(member) ? member.name : undefined) });
+          if (!write) continue;
+          later = later ? { definite: write.definite, value: combine([write.value, later.value]) } : write;
+          if (later.definite) break;
         }
-        return entries;
+        return later;
       }
-      if (fieldsOnly) return unknownWrites(keys);
-      return new Map([['duration', { definite: true, value: valueAt(node) }]]);
+      if (fieldsOnly) return uncertain;
+      return key === 'duration' ? { definite: true, value: valueAt(node) } : undefined;
     }
-    // Re-evaluate only repeated, immutable boolean inputs. Combining the
-    // alternatives independently would mix incompatible sides of the same test.
-    function consistentRead(): Writes {
+    // Split repeated boolean inputs to avoid combining incompatible branches.
+    // If the initial search was too large, an observed boolean may also
+    // bring each of its branches back within the per-evaluation budget.
+    function consistentRead(key: string): Write | undefined {
       remaining = 128;
       seen.clear();
       repeated.clear();
-      const result = read(options);
-      if (remaining < 0) return unknownWrites(timingKeys);
-      if (!repeated.size) return result;
-      const flag = [...repeated].find(node => (ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
+      const result = read(options, key);
+      if (remaining >= 0 && (!result || !repeated.size)) return result;
+      const candidates = remaining < 0 ? seen : repeated;
+      const flag = [...candidates].find(node => (ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
         !evaluator.references(node).some(reference => evaluator.written(evaluator.accessUse(reference))));
-      if (!flag || bindings.size >= 4) return unknownWrites(timingKeys);
+      if (!flag || bindings.size >= 4) return uncertain;
       bindings.set(flag, true);
-      const yes = consistentRead();
+      const yes = consistentRead(key);
       bindings.set(flag, false);
-      const no = consistentRead();
+      const no = consistentRead(key);
       bindings.delete(flag);
       return alternatives([yes, no]);
     }
-    for (const [key, write] of consistentRead()) timing(key, write.value);
+    // An unresolved delay must never hide an independently known duration.
+    for (const key of properties.keys()) {
+      const write = consistentRead(key);
+      if (write) timing(key, write.value);
+    }
     if (dynamic) emit(diagnostic(location, 'unresolved', 'warning',
       'Cannot fully resolve Element.animate timing. Known literal branches were inspected.',
       'Check the timing against the active motion tokens and the reduced-motion preference.'));

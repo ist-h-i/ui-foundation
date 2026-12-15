@@ -534,3 +534,46 @@ test('standalone checker reports the same animation errors and warnings as the s
   assert.deepEqual(diagnostics.map(d => d.rule).sort(), ['literal-token', 'unresolved', 'unresolved']);
   assert.deepEqual(JSON.parse(result.stdout).diagnostics, JSON.parse(JSON.stringify(diagnostics)));
 });
+
+test('uncertainty in one timing field never masks other fields or a definite overwrite', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement; declare function visible(): boolean;
+      const n = visible() ? 60 : 80;
+      el.animate([], {duration:150, delay:n, endDelay:n});
+      el.animate([], {duration:160, delay:n-n, easing:'ease-in'});
+      el.animate([], {duration:191, ...{delay:n-n}, delay:0});
+      el.animate([], {...{duration:n-n}, ...{duration:192}});
+      const opts = {duration:n-n}; opts.duration = 193;
+      el.animate([], opts);
+      el.animate([], {...{duration:n-n}, duration:0});
+      el.animate([], {duration:0, delay:n-n});
+      declare const a:boolean, b:boolean, c:boolean, d:boolean, e:boolean;
+      const x=(a?1:0)+(b?1:0)+(c?1:0)+(d?1:0)+(e?1:0);
+      el.animate([], {duration:x-x, delay:175});`,
+  });
+  assert.deepEqual(at('page').filter(d => d.rule === 'literal-token').map(d => [d.line, d.source]), [
+    [3,'animation-duration:150ms'], [3,'animation-delay:60ms'], [3,'animation-delay:80ms'],
+    [4,'animation-duration:160ms'], [4,'animation-timing-function:ease-in'],
+    [5,'animation-duration:191ms'], [6,'animation-duration:192ms'], [8,'animation-duration:193ms'],
+    [13,'animation-delay:175ms'],
+  ]);
+  assert.deepEqual(at('page').filter(d => d.rule === 'unresolved').map(d => d.line), [4,10,13]);
+});
+
+test('timing search can split known booleans even if initial exploration exceeds the read budget', async t => {
+  const arm = (n: number) => '{duration:' + n + ', ' + '...{},'.repeat(63) + '}';
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement, flag:boolean;
+      const a=flag?20:10, b=a+a, c=b+b, d=c+c, e=d+d;
+      el.animate([], e+d);
+      el.animate([], flag ? ${arm(130)} : ${arm(160)});
+      el.animate([], {duration:210, ${'...{},'.repeat(126)}});
+      el.animate([], {duration:220, ${'...{},'.repeat(127)}});`,
+  });
+  assert.deepEqual(at('page').filter(d => d.rule === 'literal-token').map(d => [d.line,d.source]), [
+    [3,'animation-duration:240ms'], [3,'animation-duration:480ms'],
+    [4,'animation-duration:130ms'], [4,'animation-duration:160ms'],
+    [5,'animation-duration:210ms'],
+  ]);
+  assert.deepEqual(at('page').filter(d => d.rule === 'unresolved').map(d => d.line), [6]);
+});

@@ -36,26 +36,14 @@ export class SortableList<T extends object> implements OnChanges {
  private pointerId: number | null = null;
  private draggedRow: CdkDrag<T> | null = null;
  private finishPress?: () => void;
- private readonly held = signal<{source: readonly T[]; key: CollectionKey} | null>(null);
+ private readonly held = signal<{source: readonly T[]; key: CollectionKey; rows: readonly T[]} | null>(null);
 
  // Removing and re-inserting a pressed node can suppress its click. CDK
  // likewise puts its live source back at a marker when the drag ends.
  // Keep the retained rows in place with current data and permissions. Insert
  // new rows after release: CDK's mixed strategy restores the original siblings
  // and would otherwise leave the DOM out of sync with Angular's keyed views.
- protected readonly displayed = computed(() => {
-  const draft = this.keyboardMove();
-  if (draft) return draft.draft;
-  const items = this.items(), held = this.held();
-  if (!held || held.source === items) return items;
-  const current = new Map(items.map(item => [this.key(item), item]));
-  const rows: T[] = [];
-  for (const item of held.source) {
-   const retained = current.get(this.key(item));
-   if (retained) rows.push(retained);
-  }
-  return rows;
- });
+ protected readonly displayed = computed(() => this.keyboardMove()?.draft ?? this.held()?.rows ?? this.items());
 
  // Actions must always address the same key in the latest accepted order.
  private readonly indices = computed(() => new Map(this.items().map((item, i) => [this.key(item), i])));
@@ -98,8 +86,21 @@ export class SortableList<T extends object> implements OnChanges {
 
  ngOnChanges(changes: SimpleChanges): void {
   const items = changes['items'];
-  if (!items || items.firstChange || this.pointerActive || this.keyboardMove()) return;
-  if (!this.held()) this.captureOrder();
+  if (!items || items.firstChange) return;
+  const held = this.held();
+  if (held) {
+   // A key which disappeared and came back has a new view, even if the
+   // parent supplied the original array again. Only shrink the retained set.
+   const current = this.items(), indices = this.indices();
+   const rows: T[] = [];
+   for (const row of held.rows) {
+    const index = indices.get(this.key(row));
+    if (index !== undefined) rows.push(current[index]);
+   }
+   this.held.set({...held, rows});
+  }
+  if (this.pointerActive || this.keyboardMove()) return;
+  if (!held) this.captureOrder();
   this.rememberFocus();
  }
 
@@ -138,9 +139,10 @@ export class SortableList<T extends object> implements OnChanges {
   this.pointerEpoch++;
   this.pointerActive = true;
   this.finishPress?.();
-  this.pointerSource = this.held()?.source ?? this.items();
+  const held = this.held();
+  this.pointerSource = held?.source ?? this.items();
   this.pointerKey = this.key(event.source.data);
-  this.held.set({source:this.pointerSource, key:this.pointerKey});
+  this.held.set({source:this.pointerSource, key:this.pointerKey, rows:held?.rows ?? this.items()});
   this.pointerCancelled = this.pointerSource !== this.items();
   this.pointerMoved = false;
   if (this.pointerCancelled) {
@@ -170,7 +172,7 @@ export class SortableList<T extends object> implements OnChanges {
  private beginPress(document: Document, pointerId: number, item: T): void {
   if (this.finishPress || this.keyboardMove()) return;
   const source = this.items();
-  this.held.set({source, key:this.key(item)});
+  this.held.set({source, key:this.key(item), rows:source});
   const resume = this.presentation?.pause();
   const view = document.defaultView;
   let timer: number | undefined;

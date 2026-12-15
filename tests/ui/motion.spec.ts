@@ -59,6 +59,10 @@ test('native disclosure reverses at the painted height and returns focus before 
   await expect(page.locator('details')).not.toHaveAttribute('open');
   await expect(viewport).toHaveAttribute('inert', '');
   const closing = await sample(viewport, .25);
+  // Pixels remain visible during closing. A role-based client should already
+  // see the same controls as a keyboard user can reach.
+  const field = page.getByRole('textbox', {name: /担当者への補足/});
+  await expect(field).toHaveCount(0);
   expect(Math.abs(parseFloat(String(closing.start)) - first.height)).toBeLessThan(1);
   expect(closing.height).toBeLessThan(first.height);
   expect(closing.height).toBeGreaterThan(0);
@@ -67,6 +71,7 @@ test('native disclosure reverses at the painted height and returns focus before 
   const resumed = await sample(viewport, .25);
   expect(Math.abs(parseFloat(String(resumed.start)) - closing.height)).toBeLessThan(1);
   await expect(page.locator('#toggles')).toHaveText('3');
+  await expect(field).toHaveCount(1);
   await note.focus();
   await idle(page);
   await note.fill('金額を確認中');
@@ -78,6 +83,7 @@ test('native disclosure reverses at the painted height and returns focus before 
   await expect(note).toBeHidden();
   await expect(page.locator('details')).not.toHaveAttribute('data-ui-reveal');
   await expect(viewport).not.toHaveAttribute('inert');
+  await expect(viewport).not.toHaveAttribute('aria-hidden');
   await summary.press('Enter');
   await expect(note).toHaveValue('金額を確認中');
   await expect(page.locator('#toggles')).toHaveText('5');
@@ -664,6 +670,7 @@ test('reopening mid-close accepts synchronous focus through both native and inpu
       (button as HTMLElement).click();
     });
     await expect(viewport).toHaveAttribute('inert', '');
+    await expect(viewport).toHaveAttribute('aria-hidden', 'true');
     expect(await page.evaluate(input => {
       if (input) {
         type Fixture = {expanded: {set(open: boolean): void}};
@@ -674,7 +681,7 @@ test('reopening mid-close accepts synchronous focus through both native and inpu
       } else document.querySelector('summary')!.click();
       const field = document.getElementById('note')!;
       field.focus();
-      return document.activeElement === field;
+      return document.activeElement === field && !field.closest('[aria-hidden="true"]');
     }, viaInput)).toBe(true);
     await idle(page);
     await expect(note).toBeFocused();
@@ -971,3 +978,43 @@ test('consecutive button commands recheck the boundary and keep later valid move
   await expect(page.locator('#order')).toHaveText('1,2,3');
   expect(await renderedOrder(page)).toBe('1,2,3');
 });
+
+for (const horizontal of [false, true]) {
+  test('a removed key returning before ' + (horizontal ? 'mixed' : 'vertical') + ' drag release waits for CDK', async ({page}) => {
+    await page.setViewportSize({width: 1600, height: 1100});
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await open(page);
+    if (horizontal) await change(page, 'horizontal');
+    await frames(page);
+    const kept = page.locator(row(3)).locator('input');
+    await kept.fill('保留の理由');
+    const start = (await page.locator(row(2)).locator('button').first().boundingBox())!;
+    const target = (await page.locator(row(3)).boundingBox())!;
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+    await page.mouse.down();
+    try {
+      await page.mouse.move(target.x + target.width / 2, target.y + target.height / 2, {steps: 14});
+      await expect(page.locator('.cdk-drag-preview')).toHaveCount(1);
+      await page.evaluate(() => {
+        document.getElementById('rotate')!.click();
+        document.getElementById('remove')!.click();
+      });
+      await expect(page.locator('#order')).toHaveText('2,3');
+      await expect(page.locator(row(1))).toHaveCount(0);
+      await change(page, 'reset');
+      await frames(page);
+      // Even if the parent supplies the original array again, CDK still
+      // owns row 2. Angular cannot use that row as an insertion anchor.
+      await expect(page.locator(row(1))).toHaveCount(0);
+    } finally { await page.mouse.up(); }
+    await expect(page.locator('.cdk-drag-preview')).toHaveCount(0);
+    await expect(page.locator('#order')).toHaveText('1,2,3');
+    await frames(page);
+    expect(await renderedOrder(page)).toBe('1,2,3');
+    await expect(kept).toHaveValue('保留の理由');
+    await expect(page.locator('#changes, #moves, #requests')).toHaveText(['0', '0', '0']);
+    await page.locator(row(1)).locator('button').last().press('Enter');
+    await expect(page.locator('#order')).toHaveText('2,1,3');
+    await movedOnce(page);
+  });
+}
