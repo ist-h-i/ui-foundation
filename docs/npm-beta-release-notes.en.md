@@ -2,7 +2,14 @@
 
 [Japanese](npm-beta-release-notes.ja.md)
 
-Consumer changes through `@hiroshi.inoue/ui-foundation@0.6.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+Consumer changes through `@hiroshi.inoue/ui-foundation@0.7.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+
+## 0.7.0
+
+- Use named imports from `angular/dialog` and `angular/dialog-variants` or choose from 18 other new feature entry points. The checker suggests public names and paths for internal imports. Existing full-catalog imports still work.
+- Use `inspect` to find component entry points and token definitions, `diff` to compare settings against the last sync, and `explain` to look up checker rules.
+- Existing single-file settings still work. To split them, sync the original settings after upgrading, then preview with `migrate --split --dry-run` as described in the [migration guide](commands.en.md). Avoid editing settings during migration. Returning to one file with `migrate --flatten` keeps the source files.
+- Save the configuration, lockfile, generated output and Skill before upgrading. After installing 0.7.0, remove only the `generated-internal-import` exceptions for newly public imports. Then run `sync --dry-run`, `sync`, `check` and the app build. If copying the checker, keep `check-ui.cjs` together with its sibling `checker/` directory. To roll back to 0.6.0, revert imports that use new entries and restore 0.6.0 together with the saved single-file configuration, lockfile, output and Skill.
 
 ## 0.6.0
 

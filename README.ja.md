@@ -64,13 +64,13 @@ README、利用ガイド、設計・API資料は日英で用意します。AI向
 
 ## 使い始める
 
-Angular アプリのルートで `0.6.0` を導入します。設定の初期化、部品の生成、依存関係の設定は導入ガイドに従ってください。 [導入ガイド](docs/ui-library-consumer-guide.ja.md)
+Angular アプリのルートで `0.7.0` を導入します。設定の初期化、部品の生成、依存関係の設定は導入ガイドに従ってください。 [導入ガイド](docs/ui-library-consumer-guide.ja.md)
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.6.0
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.7.0
 ```
 
-CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.6.0` の検証環境は Node.js 26.14.0、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。対応範囲と更新・復旧の手順は利用契約を参照してください。 [利用契約](docs/npm-beta-readiness.ja.md)
+CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.7.0` の検証環境は Node.js 26.14.0、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。対応範囲と更新・復旧の手順は利用契約を参照してください。 [利用契約](docs/npm-beta-readiness.ja.md)
 
 ソース検査を有効にすると、CLI と生成した検査ツールはアプリまたは上位ワークスペースの `@angular/compiler` 22 系と `typescript` 6.0 系（または 21 系と 5.9 系）を読み込みます。CI でも検査前にアプリの開発用依存関係をインストールしてください。
 
@@ -87,7 +87,7 @@ CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 
 
 設定をまとめてレビューできる場合は、単一のYAMLを使い続けられます。例外一覧が長くてトークンの変更を追いにくい場合や、プロファイルごとに担当者が違う場合は分割が便利です。
 
-公開版の0.6.0では移行コマンドを使えません。更新後に `./node_modules/.bin/ui-foundation --help` で対応を確認してください。新規導入時は `init --split` で分割できます。既存の設定には `init` を実行せず、`migrate --split --dry-run --config ui.config.yml` で変更予定を確認します。単一ファイルに戻すには `migrate --flatten` を使います。[移行と確認の手順](docs/ui-library-consumer-guide.ja.md#設定の分割と復元)
+移行コマンドは 0.7.0 から使えます。更新後に `./node_modules/.bin/ui-foundation --help` で対応を確認してください。新規導入時は `init --split` で分割できます。既存の設定には `init` を実行せず、`migrate --split --dry-run --config ui.config.yml` で変更予定を確認します。単一ファイルに戻すには `migrate --flatten` を使います。[移行と確認の手順](docs/ui-library-consumer-guide.ja.md#設定の分割と復元)
 
 ## 生成物をGitで管理する場合
 

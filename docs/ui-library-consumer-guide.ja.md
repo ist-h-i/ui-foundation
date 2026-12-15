@@ -21,12 +21,12 @@
 アプリのルートでパッケージの版を指定してインストールし、設定を初期化します。`package.json` と `package-lock.json` を一緒に Git へ登録すると、開発環境や CI で `npm ci` を使って同じ版を導入できます。
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.6.0
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.7.0
 ./node_modules/.bin/ui-foundation --help
 ./node_modules/.bin/ui-foundation init --language ja
 ```
 
-CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.6.0` の検証環境は Node.js 26.14.0、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。**生成 UI に必要な依存関係は、アプリ側で導入します。** 全件入口を使う場合は、画面で使う部品の数にかかわらず、専門部品のエンジンまで型解決できる必要があります。 [依存関係](#依存関係) · [利用契約](npm-beta-readiness.ja.md)
+CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.7.0` の検証環境は Node.js 26.14.0、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。**生成 UI に必要な依存関係は、アプリ側で導入します。** 全件入口を使う場合は、画面で使う部品の数にかかわらず、専門部品のエンジンまで型解決できる必要があります。 [依存関係](#依存関係) · [利用契約](npm-beta-readiness.ja.md)
 
 npm install後は`node_modules/@hiroshi.inoue/ui-foundation/docs/`で、導入した版の利用者文書を読めます。`sync`すると同じ文書が`.agents/skills/project-ui/references/docs/`へコピーされ、アプリ用のSkillと`project-context.md`も生成されます。開発元の計画・ADR・要求マトリクス・監査・検証履歴は配布せず、導入時の必須入力にはしません。
 
@@ -66,7 +66,7 @@ default_profile: guided
 
 設定を一緒にレビューできる場合は、バージョン1の単一ファイルを使い続けられます。例外一覧が長くてトークンの変更を追いにくい場合や、プロファイルごとに担当者が違う場合は分割を検討してください。自動分割は対象項目をすべて移します。例外だけを移す場合は[一部を別ファイルに移す手順](design.md#設定の一部を別ファイルに移す)を参照してください。
 
-公開版の0.6.0では移行コマンドを使えません。更新後に `./node_modules/.bin/ui-foundation --help` で `migrate` が表示されることを確認します。新規導入で最初から分割する場合は、通常の初期化の代わりに `init --split --language ja` を使います。
+移行コマンドは 0.7.0 から使えます。更新後に `./node_modules/.bin/ui-foundation --help` で `migrate` が表示されることを確認します。新規導入で最初から分割する場合は、通常の初期化の代わりに `init --split --language ja` を使います。
 
 既存アプリでは初期化を省き、移行前の状態をGitに保存します。デザインの変更は別の作業に分けます。以下の `ui.config.yml` は実際の設定パスに置き換えてください。既定のファイル名は `ui.config.yaml` です。
 
@@ -267,7 +267,7 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 
 ## 公開入口と Angular のビルド
 
-利用する部品に応じて、生成先の公開入口を選びます。以下は開発版の一覧です。公開済みの 0.6.0 では `angular/dialog` と `angular/dialog-variants` は内部実装として扱われます。導入済みの版に同梱された利用ガイドで、対応する入口を確認してください。
+利用する部品に応じて、生成先の公開入口を選びます。以下は 0.7.0 の一覧です。0.6.0 では `angular/dialog` と `angular/dialog-variants` は内部実装として扱われます。導入済みの版に同梱された利用ガイドで、対応する入口を確認してください。
 
 | 公開入口 | 用途 |
 | --- | --- |
@@ -318,7 +318,7 @@ import { Select, MultiSelect, Listbox } from '../.ui/generated/angular/selection
 
 ダイアログだけを使う場合は、上の例の先頭行だけで部品と結果の型を読み込めます。`angular/dialog` からは、表にある6つのうち必要なものを名前付きで読み込みます。別名や型だけの指定にも対応しています。テンプレート文字列、スタイル、初期フォーカス用の内部定数は対象外です。確認画面や動的ダイアログには `angular/dialog-variants` を使います。どちらも ECharts や PDF.js は不要です。
 
-0.6.0 からの更新時は、これらの入口に対応した版で `sync` を実行します。既に `Dialog` を `angular/dialog` から名前付きで読み込んでいる場合、パスの変更は不要です。該当する `generated-internal-import` の例外だけを削除し、`check` とアプリのビルドを実行してください。未使用の専門部品で解決エラーが出たら、ほかのファイルや再エクスポートに残った全件入口と、型検査の対象範囲を確認します。`ChartSeries` などのモデルは `angular/feature-models` から取得できます。
+0.6.0 から更新する際、既に `Dialog` を `angular/dialog` から名前付きで読み込んでいる場合、パスの変更は不要です。新たに公開された参照に対する `generated-internal-import` の例外だけを削除し、0.7.0 で `sync --dry-run`、`sync`、`check`、アプリのビルドを順に実行してください。未使用の専門部品で解決エラーが出たら、ほかのファイルや再エクスポートに残った全件入口と、型検査の対象範囲を確認します。`ChartSeries` などのモデルは `angular/feature-models` から取得できます。
 
 `action-control`、`layout`、`disclosure` が実行時に参照する Angular パッケージは `@angular/core` です。共通の生成トークンと部品用 CSS を読み込んでください。
 
@@ -453,7 +453,7 @@ import { shape as search } from '../.ui/generated/angular/icons/search';
 
 ## 依存関係
 
-`0.6.0` の検証構成は Angular/CDK `22.3.2`、RxJS `7.8.2`、TypeScript `6.0.3` を使用します。Node の要求版は `package.json` の `engines` に従います。Tailwindを使う場合の検証版は`tailwindcss@4.3.0`です。リポジトリ上の `devDependencies` 分類だけを見て生成部品の runtime engine を省かないでください。利用する生成ソースをアプリで解決できる依存と、再現可能な lockfile が必要です。
+`0.7.0` の検証構成は Angular/CDK `22.3.2`、RxJS `7.8.2`、TypeScript `6.0.3` を使用します。Node の要求版は `package.json` の `engines` に従います。Tailwindを使う場合の検証版は`tailwindcss@4.3.0`です。リポジトリ上の `devDependencies` 分類だけを見て生成部品の runtime engine を省かないでください。利用する生成ソースをアプリで解決できる依存と、再現可能な lockfile が必要です。
 
 ### 専門機能ごとの追加依存
 
