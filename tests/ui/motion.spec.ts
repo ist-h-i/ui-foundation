@@ -249,7 +249,7 @@ test('invalid or zero timing and a partially rejected effect batch leave the com
   await expect(page.locator('#request')).toHaveCount(0);
 });
 
-async function drag(page: Page, interruption?: 'escape' | 'capture' | 'cancel') {
+async function drag(page: Page, interruption?: 'escape' | 'capture' | 'cancel' | 'reorder') {
   const handle = page.locator(row(1)).locator('button').first();
   await handle.scrollIntoViewIfNeeded();
   const start = (await handle.boundingBox())!;
@@ -264,6 +264,11 @@ async function drag(page: Page, interruption?: 'escape' | 'capture' | 'cancel') 
     await page.mouse.move(x, target.y + target.height * .65, {steps: 14});
     await expect(page.locator('.cdk-drag-preview')).toHaveCount(1);
     if (interruption === 'escape') await page.keyboard.press('Escape');
+    if (interruption === 'reorder') {
+      await change(page, 'rotate');
+      await expect(page.locator('#order')).toHaveText('2,3,1');
+      await frames(page);
+    }
     if (interruption === 'capture' || interruption === 'cancel') {
       // CDK uses mouse events. Reproduce a lost capture or pointer cancellation
       // during that real drag with the same pointer ID, before native mouseup.
@@ -758,11 +763,12 @@ test('cancelling a draft keeps the projected editor, selection and any outside f
   await expect(page.locator('#changes, #moves, #requests')).toHaveText(['0', '0', '0']);
 });
 
-test('a replacement order during a press keeps the original handle under the pointer', async ({page}) => {
+// The second rotation would detach row 2 and only move row 1's neighbours.
+for (const key of [1, 2]) test('a replacement order during a press keeps the handle on row ' + key, async ({page}) => {
   await open(page);
   await page.addStyleTag({content:'ui-sortable-list {--ui-motion-duration:30s;--ui-motion-easing:linear}'});
   await change(page, 'rotate');
-  const first = page.locator(row(1));
+  const first = page.locator(row(key));
   const handle = first.locator('button').first();
   await expect.poll(() => first.evaluate(e => e.getAnimations()[0]?.playState)).toBe('running');
   const box = (await handle.boundingBox())!;
@@ -803,4 +809,58 @@ test('the control below the list keeps keyboard focus when the panel opens above
   await expect(control).toBeFocused();
   await expect(page.locator('#note')).toBeHidden();
   await expect(page.locator('#toggles')).toHaveText('2');
+});
+
+test('a reordered drag source reconciles after release and the next button moves the correct row', async ({page}) => {
+  await open(page);
+  const visible = () => page.locator('#applications > li').evaluateAll(rows =>
+    rows.map(element => element.getAttribute('data-item-key')).join(','));
+  await drag(page, 'reorder');
+  await idle(page);
+  await expect(page.locator('#order')).toHaveText('2,3,1');
+  expect(await visible()).toBe('2,3,1');
+  await expect(page.locator('#changes, #moves, #requests')).toHaveText(['0', '0', '0']);
+  await page.locator(row(2)).locator('button').last().press('Enter');
+  await expect(page.locator('#order')).toHaveText('3,2,1');
+  await idle(page);
+  expect(await visible()).toBe('3,2,1');
+  await movedOnce(page);
+});
+
+test('pressing a move button before an external reorder never moves a different item', async ({page}) => {
+  await open(page);
+  // Initially row 2 has index 1. After a rotation, its move down is 0 → 1.
+  const button = page.locator(row(2)).locator('button').last();
+  await button.scrollIntoViewIfNeeded();
+  const rect = (await button.boundingBox())!;
+  await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await page.mouse.down();
+  try {
+    await change(page, 'rotate');
+    await expect(page.locator('#order')).toHaveText('2,3,1');
+    await frames(page, 4);
+  } finally { await page.mouse.up(); }
+  await expect(page.locator('#order')).toHaveText('3,2,1');
+  await idle(page);
+  await movedOnce(page);
+});
+
+test('releasing an editor after a replacement order keeps its value and caret', async ({page}) => {
+  await open(page);
+  const field = page.locator(row(1)).locator('input');
+  await field.fill('編集中の申請');
+  const rect = (await field.boundingBox())!;
+  await page.mouse.move(rect.x + rect.width / 2, rect.y + rect.height / 2);
+  await page.mouse.down();
+  try {
+    await change(page, 'rotate');
+    await expect(page.locator('#order')).toHaveText('2,3,1');
+    await expect(field).toBeFocused();
+  } finally { await page.mouse.up(); }
+  await expect(page.locator('#applications > li').last()).toHaveAttribute('data-item-key','1');
+  await idle(page);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('編集中の申請');
+  expect(await field.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd])).toEqual([6, 6]);
+  await expect(page.locator('#changes, #moves, #requests')).toHaveText(['0', '0', '0']);
 });

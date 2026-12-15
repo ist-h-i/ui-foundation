@@ -19,9 +19,9 @@ interface KeyboardMove<T>{source:readonly T[];draft:readonly T[];key:CollectionK
 /** Pointer, direct buttons and a cancelable keyboard draft share the same canMove boundary. */
 @Component({selector:'ui-sortable-list,ui-order-list',standalone:true,imports:[NgTemplateOutlet,ActionControl,CdkDrag,CdkDragHandle,CdkDropList,Dir,UiStableMessagePipe],changeDetection:ChangeDetectionStrategy.OnPush,host:{tabindex:'-1','[attr.aria-label]':'label()'},
  template:`<section [attr.aria-label]="label()" [dir]="direction()"><p [id]="controlId()+'-instructions'">{{keyboardMove()?('uiFoundation.sortableList.useTheArrowKeysToAdjustTheProposedPositionEnterToConfirmAndEscapeToCancel' | uiStableMessage):('uiFoundation.sortableList.useTheMoveButtonsToChangePositionActivateTheHandleToChooseAPreviewPositionWithTheKeyboa' | uiStableMessage)}}</p>@if(problem()){<p role="alert">{{problem()}}</p>}@else{<ul cdkDropList [id]="controlId()" [cdkDropListData]="items()" [cdkDropListDisabled]="blocked()||!!keyboardMove()" [cdkDropListOrientation]="orientation()==='horizontal'?'mixed':'vertical'" [cdkDropListSortPredicate]="sortPredicate" [attr.data-direction]="orientation()" (cdkDropListDropped)="drop($event)">
- @for(item of displayed();track key(item);let index=$index){<li cdkDrag [cdkDragData]="item" [cdkDragDisabled]="blocked()||!!keyboardMove()" [cdkDragPreviewContainer]="'parent'" [cdkDragStartDelay]="{touch:150,mouse:0}" [attr.data-item-key]="key(item)" (cdkDragStarted)="startPointer($event)" (cdkDragReleased)="releasePointer($event)" (cdkDragEnded)="endPointer()"><div class="ui-sortable-content">@if(itemTemplate()){<ng-container [ngTemplateOutlet]="itemTemplate()!.template" [ngTemplateOutletContext]="{$implicit:item,index,pageIndex:index,count:items().length,key:key(item),label:itemLabel(item)}" />}@else{<span>{{itemLabel(item)}}</span>}</div><div class="ui-sortable-actions">
+ @for(item of displayed();track key(item);let index=$index){<li cdkDrag [cdkDragData]="item" [cdkDragDisabled]="blocked()||!!keyboardMove()" [cdkDragPreviewContainer]="'parent'" [cdkDragStartDelay]="{touch:150,mouse:0}" [attr.data-item-key]="key(item)" (cdkDragStarted)="startPointer($event)" (cdkDragReleased)="releasePointer($event)" (cdkDragEnded)="endPointer()">@let at = position(item,index);<div class="ui-sortable-content">@if(itemTemplate()){<ng-container [ngTemplateOutlet]="itemTemplate()!.template" [ngTemplateOutletContext]="{$implicit:item,index,pageIndex:index,count:items().length,key:key(item),label:itemLabel(item)}" />}@else{<span>{{itemLabel(item)}}</span>}</div><div class="ui-sortable-actions">
  <button uiAction data-collection-control cdkDragHandle [disabled]="blocked()" [attr.aria-label]="('uiFoundation.sortableList.chooseNewPositionForLabel' | uiStableMessage:{label:itemLabel(item)})" [attr.aria-pressed]="keyboardMove()?.key===key(item)" [attr.aria-describedby]="controlId()+'-instructions'" (click)="activateKeyboard(item)" (keydown)="keyboardKey($event,item)">{{'uiFoundation.sortableList.move' | uiStableMessage}}</button>
- <button uiAction data-collection-control [disabled]="blocked()||!!keyboardMove()||!allowed(items(),index,index-1)" [attr.aria-label]="orientation()==='vertical'?('uiFoundation.sortableList.moveUpLabel' | uiStableMessage:{label:itemLabel(item)}):('uiFoundation.sortableList.moveEarlierLabel' | uiStableMessage:{label:itemLabel(item)})" (click)="move(index,index-1,'button')">{{orientation()==='vertical'?('uiFoundation.sortableList.moveUpForSortableList' | uiStableMessage):('uiFoundation.sortableList.previous' | uiStableMessage)}}</button><button uiAction data-collection-control [disabled]="blocked()||!!keyboardMove()||!allowed(items(),index,index+1)" [attr.aria-label]="orientation()==='vertical'?('uiFoundation.sortableList.moveDownLabel' | uiStableMessage:{label:itemLabel(item)}):('uiFoundation.sortableList.moveBackwardLabel' | uiStableMessage:{label:itemLabel(item)})" (click)="move(index,index+1,'button')">{{orientation()==='vertical'?('uiFoundation.sortableList.moveDownForSortableList' | uiStableMessage):('uiFoundation.sortableList.moveBack' | uiStableMessage)}}</button></div></li>}
+ <button uiAction data-collection-control [disabled]="blocked()||!!keyboardMove()||!allowed(items(),at,at-1)" [attr.aria-label]="orientation()==='vertical'?('uiFoundation.sortableList.moveUpLabel' | uiStableMessage:{label:itemLabel(item)}):('uiFoundation.sortableList.moveEarlierLabel' | uiStableMessage:{label:itemLabel(item)})" (click)="moveButton(item,-1)">{{orientation()==='vertical'?('uiFoundation.sortableList.moveUpForSortableList' | uiStableMessage):('uiFoundation.sortableList.previous' | uiStableMessage)}}</button><button uiAction data-collection-control [disabled]="blocked()||!!keyboardMove()||!allowed(items(),at,at+1)" [attr.aria-label]="orientation()==='vertical'?('uiFoundation.sortableList.moveDownLabel' | uiStableMessage:{label:itemLabel(item)}):('uiFoundation.sortableList.moveBackwardLabel' | uiStableMessage:{label:itemLabel(item)})" (click)="moveButton(item,1)">{{orientation()==='vertical'?('uiFoundation.sortableList.moveDownForSortableList' | uiStableMessage):('uiFoundation.sortableList.moveBack' | uiStableMessage)}}</button></div></li>}
  </ul>@if(!items().length){<p>{{uiEffective_emptyMessage()}}</p>}}<p role="status" aria-atomic="true">{{status()}}</p></section>`,
  styles:`:host{display:block;min-inline-size:0;}:host([hidden]){display:none;}:host:focus-visible{outline:var(--ui-border-focus) solid var(--ui-color-focus);outline-offset:var(--ui-border-focus-offset);}section{min-inline-size:0;max-inline-size:100%;}ul{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:var(--ui-space-control-gap);min-inline-size:0;}ul[data-direction=horizontal]{flex-direction:row;flex-wrap:wrap;}
  /* Keep the focused row on top when two translated flex items cross. */
@@ -35,11 +35,45 @@ export class SortableList<T extends object> implements OnChanges {
  private readonly presentation = inject(sortablePresentation, {self: true, optional: true});
  private pointerId: number | null = null;
  private draggedRow: CdkDrag<T> | null = null;
+ private finishPress?: () => void;
+ private readonly held = signal<{source: readonly T[]; key: CollectionKey} | null>(null);
+
+ // Removing and re-inserting a pressed node can suppress its click. CDK
+ // likewise puts its live source back at a marker when the drag ends.
+ // Keep the retained rows in place until then, with current data and permissions.
+ protected readonly displayed = computed(() => {
+  const draft = this.keyboardMove();
+  if (draft) return draft.draft;
+  const items = this.items(), held = this.held();
+  if (!held || held.source === items) return items;
+  const current = new Map(items.map(item => [this.key(item), item]));
+  if (!current.has(held.key)) return items;
+  const rows: T[] = [];
+  for (const item of held.source) {
+   const key = this.key(item), retained = current.get(key);
+   if (retained) {
+    rows.push(retained);
+    current.delete(key);
+   }
+  }
+  return rows.concat(Array.from(current.values()));
+ });
+
+ // Actions must always address the same key in the latest accepted order.
+ private readonly indices = computed(() => new Map(this.items().map((item, i) => [this.key(item), i])));
+ protected position(item: T, index: number): number {
+  return this.items()[index] === item ? index : this.indices().get(this.key(item)) ?? -1;
+ }
+
+ protected moveButton(item: T, offset: -1 | 1): void {
+  const index = this.indices().get(this.key(item)) ?? -1;
+  this.move(index, index + offset, 'button');
+ }
 
  ngOnChanges(changes: SimpleChanges): void {
   const items = changes['items'];
   if (!items || items.firstChange || this.pointerActive || this.keyboardMove()) return;
-  this.captureOrder();
+  if (!this.held()) this.captureOrder();
   this.rememberFocus();
  }
 
@@ -61,7 +95,7 @@ export class SortableList<T extends object> implements OnChanges {
  protected readonly uiText_SortableList=injectUiMessageText();
  readonly items=input.required<readonly T[]>();readonly keyField=input.required<Extract<keyof T,string>>();readonly labelField=input.required<Extract<keyof T,string>>();readonly controlId=input.required<string>();readonly label=input.required<string>();readonly orientation=input<'vertical'|'horizontal'>('vertical');readonly disabled=input(false,{transform:booleanAttribute});readonly busy=input(false,{transform:booleanAttribute});readonly readonly=input(false,{transform:booleanAttribute});readonly canMove=input<((move:Omit<CollectionMove<T>,'reason'>)=>boolean)|null>(null);readonly emptyMessage=input<string>();
  protected readonly uiEffective_emptyMessage=uiLocaleComputed(()=>this.emptyMessage()??this.uiText_SortableList("uiFoundation.sortableList.thereAreNoItemsToMove"));readonly itemsChange=output<readonly T[]>();readonly moved=output<CollectionMove<T>>();
- protected readonly itemTemplate=contentChild<CollectionItem<T>>(CollectionItem);protected readonly keyboardMove=signal<KeyboardMove<T>|null>(null);protected readonly displayed=computed(()=>this.keyboardMove()?.draft??this.items());protected readonly status=uiMessageState('');protected readonly blocked=computed(()=>this.disabled()||this.busy()||this.readonly()||!!this.problem());private readonly element=inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;private readonly destroy=inject(DestroyRef);private readonly overlays=inject(OverlayRegistry);protected readonly direction=signal<'ltr'|'rtl'>('ltr');private readonly drags=viewChildren(CdkDrag);private pendingFocus:HTMLElement|null=null;private operationStop:(()=>void)|null=null;private pointerEpoch=0;private pointerActive=false;private pointerCancelled=false;private pointerMoved=false;private pointerSource:readonly T[]|null=null;private pointerKey:CollectionKey|null=null;
+ protected readonly itemTemplate=contentChild<CollectionItem<T>>(CollectionItem);protected readonly keyboardMove=signal<KeyboardMove<T>|null>(null);protected readonly status=uiMessageState('');protected readonly blocked=computed(()=>this.disabled()||this.busy()||this.readonly()||!!this.problem());private readonly element=inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;private readonly destroy=inject(DestroyRef);private readonly overlays=inject(OverlayRegistry);protected readonly direction=signal<'ltr'|'rtl'>('ltr');private readonly drags=viewChildren(CdkDrag);private pendingFocus:HTMLElement|null=null;private operationStop:(()=>void)|null=null;private pointerEpoch=0;private pointerActive=false;private pointerCancelled=false;private pointerMoved=false;private pointerSource:readonly T[]|null=null;private pointerKey:CollectionKey|null=null;
  protected readonly problem=computed(()=>!this.controlId().trim()||/\s/.test(this.controlId())||!this.label().trim()||!this.uiEffective_emptyMessage().trim()?this.uiRuntimeText_SortableList("uiFoundation.sortableList.provideAnIDAndDescriptionForTheReorderableList"):collectionProblem(this.items(),item=>this.key(item),item=>this.itemLabel(item), this.uiDiagnostic_SortableList));
  protected key(item:T):CollectionKey{return item[this.keyField()] as CollectionKey;}protected itemLabel(item:T):string{return String(item[this.labelField()]??'');}
  protected allowed(items:readonly T[],fromIndex:number,toIndex:number):boolean{if(fromIndex<0||toIndex<0||fromIndex>=items.length||toIndex>=items.length||fromIndex===toIndex)return false;try{return this.canMove()===null||this.canMove()!({item:items[fromIndex],fromIndex,toIndex,items})===true;}catch{return false;}}
@@ -70,8 +104,27 @@ export class SortableList<T extends object> implements OnChanges {
  private publish(source:readonly T[],next:readonly T[],fromIndex:number,toIndex:number,reason:CollectionMove<T>['reason']):void{if(next===source)return;const label=String(this.itemLabel(source[fromIndex]));this.status.setMessage([()=>this.uiRuntimeText_SortableList("uiFoundation.sortableList.movedToPosition",{label,position:toIndex+1})]);this.itemsChange.emit(next);this.moved.emit({item:source[fromIndex],fromIndex,toIndex,items:next,reason});}
  private startOperation():void{this.stopOperation();this.operationStop=this.overlays.register({kind:'operation',element:this.element,anchor:this.element,dismiss:reason=>{if(this.pointerActive){this.pointerCancelled=true;this.status.setMessage(reason === 'escape' ? [() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.moveCanceledLiftYourFingerToFinish")] : [() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.moveCanceledAfterLeavingTheViewport")]);}if(this.keyboardMove())this.cancelKeyboard();this.stopOperation();}});}
  private stopOperation():void{this.operationStop?.();this.operationStop=null;}
- protected startPointer(event:CdkDragStart<T>):void{this.draggedRow=event.source;this.presentation?.cancel();this.stopOperation();this.keyboardMove.set(null);this.pointerEpoch++;this.pointerActive=true;this.pointerCancelled=false;this.pointerMoved=false;this.pointerSource=this.items();this.pointerKey=this.key(event.source.data);this.startOperation();this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.movingPressEscapeToCancelOrLiftYourFingerToFinish")]);}
- protected endPointer():void{this.draggedRow=null;this.presentation?.commit();this.pointerId=null;this.pointerActive=false;this.stopOperation();const epoch=this.pointerEpoch;queueMicrotask(()=>{if(this.destroy.destroyed||epoch!==this.pointerEpoch)return;if(this.pointerCancelled)for(const drag of this.drags())drag.reset();this.pointerSource=null;this.pointerKey=null;if(this.pointerCancelled)this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.moveCanceled")]);else if(!this.pointerMoved)this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.thePositionStayedTheSame")]);});}
+ protected startPointer(event: CdkDragStart<T>): void {
+  this.draggedRow = event.source;
+  this.presentation?.cancel();
+  this.stopOperation();
+  this.keyboardMove.set(null);
+  this.pointerEpoch++;
+  this.pointerActive = true;
+  this.finishPress?.();
+  this.pointerSource = this.held()?.source ?? this.items();
+  this.pointerKey = this.key(event.source.data);
+  this.held.set({source:this.pointerSource, key:this.pointerKey});
+  this.pointerCancelled = this.pointerSource !== this.items();
+  this.pointerMoved = false;
+  if (this.pointerCancelled) {
+   this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.theListChangedSoTheMoveWasCanceledLiftYourFingerToFinish")]);
+   return;
+  }
+  this.startOperation();
+  this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.movingPressEscapeToCancelOrLiftYourFingerToFinish")]);
+ }
+ protected endPointer():void{this.draggedRow=null;this.held.set(null);this.presentation?.commit();this.pointerId=null;this.pointerActive=false;this.stopOperation();const epoch=this.pointerEpoch;queueMicrotask(()=>{if(this.destroy.destroyed||epoch!==this.pointerEpoch)return;if(this.pointerCancelled)for(const drag of this.drags())drag.reset();this.pointerSource=null;this.pointerKey=null;if(this.pointerCancelled)this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.moveCanceled")]);else if(!this.pointerMoved)this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.thePositionStayedTheSame")]);});}
  protected drop(event:CdkDragDrop<readonly T[]>):void{if(event.previousContainer!==event.container||!event.isPointerOverContainer||this.pointerCancelled||!this.pointerSource)return;if(this.pointerSource!==this.items()||this.pointerKey!==this.key(event.item.data)||event.previousIndex<0||event.previousIndex>=this.items().length||this.pointerKey!==this.key(this.items()[event.previousIndex])){this.pointerCancelled=true;this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.theListChangedSoTheMoveWasCanceled")]);return;}this.pointerMoved=this.move(event.previousIndex,event.currentIndex,'pointer');}
  protected activateKeyboard(item:T):void{if(this.blocked()||this.pointerActive)return;const index=this.items().findIndex(row=>this.key(row)===this.key(item));if(index<0)return;const current=this.keyboardMove();if(current?.key===this.key(item)){this.finishKeyboard();return;}this.presentation?.cancel();this.rememberFocus();this.keyboardMove.set({source:this.items(),draft:[...this.items()],key:this.key(item),fromIndex:index});this.startOperation();const label=String(this.itemLabel(item));this.status.setMessage([()=>this.uiRuntimeText_SortableList("uiFoundation.sortableList.choosePositionForItem",{label})]);}
  protected keyboardKey(event:KeyboardEvent,item:T):void{const move=this.keyboardMove();if(!move||move.key!==this.key(item)||event.defaultPrevented||event.isComposing||event.keyCode===229)return;if(event.key==='Escape'){event.preventDefault();this.cancelKeyboard();return;}if(event.key==='Enter'||event.key===' '){event.preventDefault();this.finishKeyboard();return;}const index=move.draft.findIndex(row=>this.key(row)===move.key),rtl=this.element.ownerDocument.defaultView?.getComputedStyle(this.element).direction==='rtl';let target:number;
@@ -88,15 +141,58 @@ export class SortableList<T extends object> implements OnChanges {
    this.pendingFocus = active;
   }
  }
- constructor(){installCollectionFocus();this.destroy.onDestroy(()=>{this.pointerEpoch++;this.stopOperation();});
+ private beginPress(document: Document, pointerId: number, item: T): void {
+  if (this.finishPress || this.keyboardMove()) return;
+  const source = this.items();
+  this.held.set({source, key:this.key(item)});
+  const resume = this.presentation?.pause();
+  const view = document.defaultView;
+  let timer: number | undefined;
+  const finish = () => {
+   if (this.finishPress !== finish) return;
+   this.finishPress = undefined;
+   if (timer !== undefined) view?.clearTimeout(timer);
+   document.removeEventListener('pointerup', up, true);
+   document.removeEventListener('pointercancel', cancel, true);
+   document.removeEventListener('visibilitychange', visibility);
+   view?.removeEventListener('blur', finish);
+   view?.removeEventListener('pagehide', finish);
+   if (this.destroy.destroyed || this.pointerActive) return;
+   this.pointerId = null;
+   if (source !== this.items() && !this.keyboardMove()) {
+    this.captureOrder();
+    this.rememberFocus();
+   }
+   this.held.set(null);
+   resume?.();
+  };
+  const up = (event: PointerEvent) => {
+   if (event.pointerId !== pointerId) return;
+   // Keep the target attached through the native mouseup and click. Releasing
+   // outside the control may produce no click at all.
+   if (view) timer = view.setTimeout(finish, 0);
+   else finish();
+  };
+  const cancel = (event: PointerEvent) => { if (event.pointerId === pointerId) finish(); };
+  const visibility = () => { if (document.hidden) finish(); };
+  this.finishPress = finish;
+  document.addEventListener('pointerup', up, true);
+  document.addEventListener('pointercancel', cancel, true);
+  document.addEventListener('visibilitychange', visibility);
+  view?.addEventListener('blur', finish);
+  view?.addEventListener('pagehide', finish);
+ }
+
+ constructor(){installCollectionFocus();this.destroy.onDestroy(()=>{this.pointerEpoch++;this.finishPress?.();this.stopOperation();});
   const document=this.element.ownerDocument;
   const down = (event: PointerEvent) => {
    if (this.pointerActive || !event.isPrimary || event.button !== 0) return;
-   this.presentation?.press(event.pointerId);
    const target = event.target;
-   if (!(target instanceof Element) || target.closest('[data-ui-collection-scope]') !== this.element ||
-       !target.closest('[cdkDragHandle]')) return;
-   this.pointerId = event.pointerId;
+   if (!(target instanceof Element) || target.closest('[data-ui-collection-scope]') !== this.element) return;
+   const row = this.drags().find(drag => drag.element.nativeElement.contains(target));
+   if (!row) return;
+   this.beginPress(document, event.pointerId, row.data);
+   if (target.closest('[cdkDragHandle]')) this.pointerId = event.pointerId;
   };
   const lost = (event: PointerEvent) => {
    if (event.pointerId !== this.pointerId || !this.pointerActive) return;
@@ -119,7 +215,7 @@ export class SortableList<T extends object> implements OnChanges {
    document.removeEventListener('lostpointercapture', lost, true);
   });
   const focused=(event:FocusEvent)=>{if(event.target!==this.pendingFocus)this.pendingFocus=null;};const outside=(event:PointerEvent)=>{if(event.target instanceof Node&&!this.pendingFocus?.contains(event.target))this.pendingFocus=null;};document.addEventListener('focusin',focused,true);document.addEventListener('pointerdown',outside,true);this.destroy.onDestroy(()=>{this.pendingFocus=null;document.removeEventListener('focusin',focused,true);document.removeEventListener('pointerdown',outside,true);});
-  afterRenderEffect(()=>{this.items();this.keyboardMove();untracked(()=>{const target=this.pendingFocus;this.pendingFocus=null;if(target&&document.activeElement===document.body&&this.element.contains(target)&&canFocus(target))target.focus({preventScroll:true});});});
+  afterRenderEffect(()=>{this.items();this.keyboardMove();this.held();untracked(()=>{const target=this.pendingFocus;this.pendingFocus=null;if(target&&document.activeElement===document.body&&this.element.contains(target)&&canFocus(target))target.focus({preventScroll:true});});});
   afterRenderEffect(onCleanup=>{const update=()=>this.direction.set(this.element.ownerDocument.defaultView?.getComputedStyle(this.element).direction==='rtl'?'rtl':'ltr');update();const observer=new MutationObserver(update);for(let ancestor:HTMLElement|null=this.element;ancestor;ancestor=ancestor.parentElement)observer.observe(ancestor,{attributes:true,attributeFilter:['dir','class','style','data-ui-profile']});onCleanup(()=>observer.disconnect());});
   afterRenderEffect(() => {
    const source = this.items(), blocked = this.blocked(), rows = this.drags();

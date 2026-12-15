@@ -295,7 +295,8 @@ export class Review {
 
 - Both controls work immediately by default. Omit the motion import and binding on screens that need no movement. Switch to `'none'` to stop an effect. The same controls work with reduced motion or without Web Animations.
 - `'standard'` uses the profile's `--ui-motion-duration` and `--ui-motion-easing`. Disclosure's `'spring'` and the list's `'inertia'` use their own curves within the same duration. Inertia slows the row to its destination without tracking finger velocity. Changing the destination starts from the current position.
-- Keep keys stable and unique. To persist the order, send one request from `(moved)`. Match responses by request ID. Visual completion cannot confirm a write. Retain drafts across cancellation, failure and unknown results.
+- Keep keys stable and unique. Pass a new array when the order changes. Retained rows stay in place during a press. Move buttons use the latest position of the same key. A drag is cancelled if its source data changes.
+- To persist the order, send one request from `(moved)`. Match responses by request ID. Visual completion cannot confirm a write. Retain drafts across cancellation, failure and unknown results.
 
 ## Select English component messages
 

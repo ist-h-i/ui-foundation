@@ -172,6 +172,66 @@ test('timing expressions use the value at the scalar read, including member alia
   ]);
 });
 
+test('timing member reads follow conditional receivers and object copies at the point of use', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement, flag:boolean;
+      const a = {duration:100}; a.duration=0;
+      el.animate([], (flag ? a : {duration:0}).duration);
+      el.animate([], ({...a}).duration);
+      const b = {duration:0}; b.duration=150;
+      el.animate([], (flag ? b : {duration:0}).duration);
+      el.animate([], ({...b}).duration);
+      el.animate([], {duration:(flag ? b : {duration:0}).duration * 2});
+      el.animate([], ({duration:0,...b}).duration);
+      const c = {duration:0}; c.duration=80; const choice=flag ? c : {duration:0}; el.animate([],choice.duration);
+      const original={duration:120}; const copy={...original}; original.duration=0; el.animate([],copy.duration);
+      const key='duration'; el.animate([],({...(flag ? a : {duration:0})})[key]);
+      el.animate([],flag ? ({...a}).duration : 0);
+      el.animate([], (a ?? {duration:10}).duration);
+      el.animate([], (flag ? b : b).duration);
+      const off=0 as number; const t={duration:99}; t.duration=off; el.animate([],{duration:t.duration||0});
+      el.animate([], {...(flag && {duration:170})});
+      el.animate([], {duration:(flag ? a.duration : 0)*2});`,
+  });
+  assert.deepEqual(at('page').map(d => [d.line, d.source]), [
+    [6, 'animation-duration:150ms'], [7, 'animation-duration:150ms'],
+    [8, 'animation-duration:300ms'], [9, 'animation-duration:150ms'],
+    [10, 'animation-duration:80ms'], [11, 'animation-duration:120ms'],
+    [15, 'animation-duration:150ms'], [17, 'animation-duration:170ms'],
+  ]);
+});
+
+test('unsupported and escaped timing reads stay unresolved without reusing stale initializers', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement, flag:boolean; declare function update(o:{duration:number}):void;
+      const u={duration:200}; if(flag) u.duration=0; el.animate([],({...u}).duration);
+      const m={duration:30}; update(m); el.animate([],({...m}).duration);
+      const t={duration:22}; t.duration=0; el.animate([],({wrapper:t}).wrapper.duration);
+      const opt={time:30}; opt.time=0; el.animate([],[opt][0].time);
+      const pair={duration:50}; pair.duration=0; const {duration}=pair; el.animate([],duration);
+      const nested = { data: {duration:70} }; nested.data.duration=0; el.animate([],nested.data.duration);`,
+  });
+  assert.deepEqual(at('page').map(d => [d.line,d.rule]), [2,3,4,5,6,7].map(line => [line,'unresolved']));
+});
+
+test('assignment right-hand sides read the earlier timing before updating the target', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement;
+      let d=120; d=d*2; el.animate([],d);
+      const p={duration:120,delay:0}; p.duration=p.duration*2; el.animate([],p);
+      p.delay=p.duration; el.animate([],p);
+      p.duration=p.duration-p.delay; p.delay=0; el.animate([],p);
+      d=d-d; el.animate([],d);
+      const v={duration:10}; const alias=v; v.duration=alias.duration+5; el.animate([],v);
+      const tricky = {duration:55}; tricky.duration = (tricky.duration=0, tricky.duration); el.animate([],tricky);`,
+  });
+  assert.deepEqual(at('page').filter(d => d.rule === 'literal-token').map(d => [d.line, d.source]), [
+    [2,'animation-duration:240ms'], [3,'animation-duration:240ms'],
+    [4,'animation-delay:240ms'], [4,'animation-duration:240ms'], [7,'animation-duration:15ms'],
+  ]);
+  assert.deepEqual(at('page').filter(d => d.rule === 'unresolved').map(d => d.line), [8]);
+});
+
 test('uncertain scalar writes do not turn an earlier timing into a confirmed error', async t => {
   const { at } = await scan(t, {
     uncertain: `export {}; declare const el: HTMLElement, flag:boolean, unknownTime:number;
@@ -204,6 +264,25 @@ test('the native animate declaration controls timing checks and whether options 
       const q={duration:150}; delegate.animate([],q); document.body.animate([],q);`,
   });
   assert.deepEqual(at('page').map(d => [d.line,d.rule]), [[3,'literal-token'],[11,'unresolved'],[14,'unresolved']]);
+});
+
+test('structural animation lookalikes are not DOM elements and may mutate options', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement;
+      const player: Pick<Element,'animate'> = { animate(){ return new Animation(); } };
+      const api: Animatable = { animate(){ return new Animation(); }, getAnimations(){ return []; } };
+      player.animate([],150); api.animate([],175);
+      const opts={duration:240}; player.animate([],opts); el.animate([],opts);
+      const settings={duration:240}; api.animate([],settings); el.animate([],settings);
+      class Detail extends HTMLElement { override setAttribute(n:string,v:string) {} }
+      declaredElement().animate([],100); declare function declaredElement(): Detail;
+      function run<T extends Element>(target:T) { target.animate([],110); }
+      declare const both: Element & {owner:string}; both.animate([],120);
+      declare const either: HTMLElement | SVGElement; either.animate([],130);`,
+  });
+  assert.deepEqual(at('page').map(d => [d.line,d.rule]), [
+    [5,'unresolved'], [6,'unresolved'], [8,'literal-token'], [9,'literal-token'], [10,'literal-token'], [11,'literal-token'],
+  ]);
 });
 
 test('uncertain animation mutations request review without treating initial values as current', async t => {

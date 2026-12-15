@@ -148,8 +148,13 @@ async function upload(page) {
 }
 
 async function sort(page, animated = false) {
-  // Hold the return long enough to inspect the actual packed animation.
-  if (animated) await page.addStyleTag({ content: 'ui-sortable-list { --ui-motion-duration: 30s; }' });
+  // Stretch only the host's return motion. Let the controls below it keep
+  // their normal transition time so we can verify the whole document settles.
+  if (animated) await page.locator('ui-sortable-list').evaluate(list => {
+    const duration = getComputedStyle(list).getPropertyValue('--ui-motion-duration');
+    for (const child of list.children) child.style.setProperty('--ui-motion-duration', duration);
+    list.style.setProperty('--ui-motion-duration', '30s');
+  });
   const handle = page.getByRole('button', { name: 'Review: Choose new position', exact: true });
   const result = page.locator('#result');
   const tasks = page.locator('[data-task]');

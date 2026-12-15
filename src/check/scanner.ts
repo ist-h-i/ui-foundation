@@ -1698,8 +1698,27 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   }
   function nativeAnimate(receiver: ts.Expression): boolean {
     const type = checker.getNonNullableType(checker.getTypeAtLocation(receiver));
+    // Pick<Element, 'animate'> and Animatable can expose the original DOM
+    // method signature on an unrelated implementation. Check the owner too.
+    function elementOwner(candidate: ts.Type, depth = 0): boolean {
+      if (depth > 32) return false;
+      const inherits = (base: ts.Type) => elementOwner(base, depth + 1);
+      if (candidate.isUnion()) return candidate.types.every(inherits);
+      if (candidate.isIntersection()) return candidate.types.some(inherits);
+      if (candidate.flags & ts.TypeFlags.TypeParameter) {
+        const constraint = checker.getBaseConstraintOfType(candidate);
+        return !!constraint && inherits(constraint);
+      }
+      const symbol = candidate.getSymbol();
+      if (symbol?.name === 'Element' && symbol.declarations?.some(declaration => {
+        const file = declaration.getSourceFile().fileName;
+        return ts.isInterfaceDeclaration(declaration) && path.basename(file) === 'lib.dom.d.ts'
+          && libraryRoots.some(directory => within(directory, file));
+      })) return true;
+      return candidate.getBaseTypes()?.some(inherits) ?? false;
+    }
     const declarations = checker.getPropertyOfType(type, 'animate')?.declarations;
-    return !!declarations?.length && declarations.every(declaration => {
+    return !!declarations?.length && elementOwner(type) && declarations.every(declaration => {
       const file = declaration.getSourceFile().fileName;
       return ts.isMethodSignature(declaration) && path.basename(file) === 'lib.dom.d.ts'
         && libraryRoots.some(directory => within(directory, file));
@@ -1760,6 +1779,10 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       }
       return node;
     }
+    function choice(node: ts.Node): node is ts.BinaryExpression {
+      return ts.isBinaryExpression(node) && (node.operatorToken.kind === ts.SyntaxKind.QuestionQuestionToken ||
+        node.operatorToken.kind === ts.SyntaxKind.BarBarToken || node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken);
+    }
     function writesAt(owner: ts.VariableDeclaration, point: ts.Expression, scalar: boolean) {
       const readAt = statement(point);
       const block = readAt && statement(owner)?.parent === readAt.parent &&
@@ -1771,6 +1794,12 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         aliases.add(declaration);
         return evaluator.references(declaration).every(reference => {
           let use = evaluator.accessUse(reference);
+          // Once a member is selected, later operators consume the value,
+          // not the object whose writes we are tracking.
+          while (!staticMember(motionExpression(use), checker) &&
+              ((ts.isConditionalExpression(use.parent) && use.parent.condition !== use) || choice(use.parent))) {
+            use = evaluator.accessUse(use.parent);
+          }
           const site = statement(use);
           const ordered = !!readAt && !!block && site?.parent === block;
           if (ordered && site.pos >= readAt.end) return true;
@@ -1780,9 +1809,11 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
             const member = staticMember(target, checker);
             const key = scalar ? (target === reference ? 'value' : undefined)
               : member && motionExpression(member.receiver) === reference ? member.name : undefined;
-            if (!direct || !ordered || site.end > readAt.pos || !ts.isExpressionStatement(site) ||
+            if (!direct || !ordered || !ts.isExpressionStatement(site) ||
                 !ts.isBinaryExpression(assignment) || assignment.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
                 motionExpression(site.expression) !== assignment || key === undefined) return false;
+            // A plain assignment takes effect only after its RHS has been read.
+            if (site === readAt) return assignment.right.pos <= point.pos && point.end <= assignment.right.end;
             const previous = last.get(key);
             if (!previous || previous.pos < assignment.right.pos) last.set(key, assignment.right);
             return true;
@@ -1791,7 +1822,6 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           if (ts.isPropertyAccessExpression(target) || ts.isElementAccessExpression(target)) {
             return !(ts.isCallExpression(use.parent) && use.parent.expression === use);
           }
-          while (ts.isConditionalExpression(use.parent) && use.parent.condition !== use) use = evaluator.accessUse(use.parent);
           const parent = use.parent;
           if (ts.isSpreadAssignment(parent)) return true;
           if (ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name) && parent.initializer === use &&
@@ -1825,20 +1855,21 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       return evaluator.evaluate(expression, new Set(), node => {
         if (ts.isIdentifier(node)) {
           const declaration = variable(node);
-          if (!declaration) return;
+          if (!declaration) return node.text === 'undefined' ? undefined : unresolvedValue;
           if (declaration.parent.flags & ts.NodeFlags.Const) return valueAt(declaration.initializer);
           const last = writesAt(declaration, node, true);
           return last ? valueAt(last.get('value') ?? declaration.initializer) : unresolvedValue;
         }
+        // The general evaluator can recover initializer values but has no
+        // read-time mutation information for arrays, calls or nested objects.
+        if (ts.isArrayLiteralExpression(node) || ts.isObjectLiteralExpression(node) || ts.isCallExpression(node)) return unresolvedValue;
         const member = staticMember(node, checker);
         if (!member) return;
-        const receiver = motionExpression(member.receiver);
-        if (!ts.isIdentifier(receiver) || !variable(receiver)) return;
         if (member.name === undefined) return unresolvedValue;
-        return read(receiver, true, node, [member.name]).get(member.name)?.value ?? unresolvedValue;
+        return read(member.receiver, true, node, [member.name]).get(member.name)?.value ?? unresolvedValue;
       });
     }
-    function read(node: ts.Expression, isSpread = false, point = node, keys = timingKeys): Writes {
+    function read(node: ts.Expression, fieldsOnly = false, point = node, keys = timingKeys): Writes {
       if (--remaining < 0) return unknownWrites(keys);
       node = motionExpression(node);
       if (ts.isIdentifier(node)) {
@@ -1846,23 +1877,34 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         if (declaration?.initializer && !(checker.getTypeAtLocation(node).flags & ts.TypeFlags.NumberLike)) {
           if (!(declaration.parent.flags & ts.NodeFlags.Const)) return unknownWrites(keys);
           const initializer = motionExpression(declaration.initializer);
-          if (ts.isIdentifier(initializer)) return read(initializer, isSpread, point, keys);
+          if (ts.isIdentifier(initializer)) return read(initializer, fieldsOnly, point, keys);
           const last = writesAt(declaration, point, false);
           if (!last) return unknownWrites(keys);
-          const entries = read(initializer, isSpread, point, keys);
+          const entries = read(initializer, fieldsOnly, point, keys);
           for (const [key, expression] of last) {
             if (keys.includes(key)) entries.set(key, { definite: true, value: valueAt(expression) });
           }
           return entries;
         }
       }
-      if (ts.isConditionalExpression(node)) {
-        const condition = valueAt(node.condition);
+      if (ts.isConditionalExpression(node) || choice(node) && node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
+        const [test, yes, no] = ts.isConditionalExpression(node)
+          ? [node.condition, node.whenTrue, node.whenFalse] : [node.left, node.right, undefined];
+        const condition = valueAt(test);
         const values = expanded(condition.values);
         const branches: Writes[] = [];
-        if (condition.dynamic || values.some(Boolean)) branches.push(read(node.whenTrue, isSpread, point, keys));
-        if (condition.dynamic || values.some(value => !value)) branches.push(read(node.whenFalse, isSpread, point, keys));
+        if (condition.dynamic || values.some(Boolean)) branches.push(read(yes, fieldsOnly, point, keys));
+        if (condition.dynamic || values.some(value => !value)) branches.push(no ? read(no, fieldsOnly, point, keys) : new Map());
         return alternatives(branches);
+      }
+      if (choice(node)) {
+        const left = motionExpression(node.left);
+        const binding = ts.isIdentifier(left) ? variable(left) : undefined;
+        const initial = binding?.initializer && binding.parent.flags & ts.NodeFlags.Const
+          ? motionExpression(binding.initializer) : left;
+        if (ts.isObjectLiteralExpression(initial)) {
+          return read(left, fieldsOnly, point, keys);
+        }
       }
       if (ts.isObjectLiteralExpression(node)) {
         const entries: Writes = new Map();
@@ -1878,16 +1920,8 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         }
         return entries;
       }
-      const result = valueAt(node);
-      const branches = wholeValues(result).map(value => {
-        const entries: Writes = new Map();
-        if (value && typeof value === 'object' && !Array.isArray(value)) {
-          for (const key of keys) if (Object.hasOwn(value, key)) entries.set(key, { definite: true, value: evaluatedMember(value[key]) });
-        } else if (!isSpread) entries.set('duration', { definite: true, value: evaluatedMember(value) });
-        return entries;
-      });
-      if (result.dynamic) branches.push(unknownWrites(keys));
-      return alternatives(branches);
+      if (fieldsOnly) return unknownWrites(keys);
+      return new Map([['duration', { definite: true, value: valueAt(node) }]]);
     }
     for (const [key, write] of read(options)) timing(key, write.value);
     if (dynamic) emit(diagnostic(location, 'unresolved', 'warning',

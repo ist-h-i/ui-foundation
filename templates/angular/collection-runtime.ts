@@ -4,7 +4,7 @@ import {availableOverlayAnchor} from './overlay';
 
 /** Optional bridge to the screen's motion directive. The list owns every edit. */
 export interface SortablePresentation {
-  press(pointerId: number): void;
+  pause(): () => void;
   capture(rows: readonly HTMLElement[], dragging?: HTMLElement): void;
   commit(): void;
   cancel(): void;
