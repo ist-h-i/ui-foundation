@@ -295,6 +295,7 @@ export class Review {
 
 - Both controls work immediately by default. Omit the motion import and binding on screens that need no movement. Switch to `'none'` to stop an effect. The same controls work with reduced motion or without Web Animations.
 - `'standard'` uses the profile's `--ui-motion-duration` and `--ui-motion-easing`. Disclosure's `'spring'` and the list's `'inertia'` use their own curves within the same duration. Inertia slows the row to its destination without tracking finger velocity. Changing the destination starts from the current position.
+- Buttons below a disclosure can move while it opens or closes. If the next action is immediate, keep that control in a stable location such as above the disclosure, or omit the disclosure animation.
 - Keep keys stable and unique. Pass a new array when the order changes. Retained rows stay in place during a press. New rows appear on release. If the source data changes between pressing the handle and dropping the row, the list cancels that drag.
 - On consecutive button presses, the list checks the position and permissions of the same key against the order rendered by the parent. Set `[busy]` to block further moves while saving.
 - When a keyboard move would take a row out of view, the list scrolls to reveal it. If the row is too tall, the active control takes priority. Keep drafts in the application by row key if editing should survive unmounting the list.

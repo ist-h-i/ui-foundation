@@ -93,3 +93,27 @@ test('spring closing decelerates to rest while retaining visible travel on a slo
   assert.equal(interpolate('spring-close', 0, 0), 1);
   assert.throws(() => interpolate('spring-close', NaN, 180), RangeError);
 });
+
+test('closing a tall panel sheds excess travel before the visible tail of the spring', () => {
+  const steps = samples('spring-close');
+  for (const viewport of [320, 844, 1440]) {
+    const short = revealHeights(steps, 120, 0, viewport);
+    const visible = revealHeights(steps, viewport, 0, viewport);
+    for (const [i, progress] of steps.entries()) {
+      assert.ok(Math.abs(short[i] - 120 * (1 - progress)) < 1e-9);
+    }
+    for (const height of [3662.125, 12000, 100000]) {
+      const closing = revealHeights(steps, height, 0, viewport);
+      assert.equal(closing[0], height);
+      assert.ok(closing[23] > visible[23]);
+      for (let i = 24; i < steps.length; i++) {
+        assert.ok(Math.abs(closing[i] - visible[i]) < 1e-9);
+      }
+      for (const current of closing) {
+        const reversed = revealHeights(samples('spring'), current, height, viewport);
+        assert.equal(reversed[0], current);
+        assert.equal(reversed.at(-1), height);
+      }
+    }
+  }
+});

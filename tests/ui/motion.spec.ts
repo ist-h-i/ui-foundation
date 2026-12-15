@@ -1489,3 +1489,36 @@ test('a tall spring close still has visible travel after two 30 Hz frame interva
   await expect(page.locator('#toggles')).toHaveText('3');
   await expect(page.locator('#requests')).toHaveText('0');
 });
+
+test('the move button below a long panel stays under its last visible center as the spring rests', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await open(page);
+  await slow(page);
+  await change(page, 'physical');
+  await page.addStyleTag({content: '.ui-disclosure-content { min-block-size: 3662.125px; }'});
+  await frames(page);
+  const summary = page.locator('summary');
+  const viewport = page.locator(panel);
+  await summary.press('Enter');
+  await sample(viewport, .8);
+  await viewport.evaluate(el => el.getAnimations()[0].finish());
+  await idle(page);
+  await summary.press('Enter');
+  // Reproduce the 100 and 133 ms samples of a 180 ms close at about 30 Hz.
+  const before = await sample(viewport, 100 / 180);
+  expect(before.height).toBeGreaterThan(0);
+  const handle = page.locator(row(1)).locator('button').first();
+  const center = await handle.evaluate(button => {
+    const r = button.getBoundingClientRect();
+    return {x: r.x + r.width / 2, y: r.y + r.height / 2};
+  });
+  const hit = () => handle.evaluate((button, at) => button.contains(document.elementFromPoint(at.x, at.y)), center);
+  expect(await hit()).toBe(true);
+  expect((await sample(viewport, 133 / 180)).height).toBe(0);
+  expect(await hit()).toBe(true);
+  await viewport.evaluate(el => el.getAnimations()[0].finish());
+  await idle(page);
+  expect(await hit()).toBe(true);
+  await expect(summary).toBeFocused();
+  await expect(page.locator('#requests')).toHaveText('0');
+});

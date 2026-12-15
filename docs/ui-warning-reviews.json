@@ -10160,13 +10160,13 @@
         {
           "file": "tests/model/motion.test.ts",
           "anchor": "motion accepts finite token durations",
-          "sha256": "2ddf91cd62e11724126071b9be42b57816bd8e233c400512f88c148a978e749e",
+          "sha256": "2ec90d4d1463e4e2bc9045e92352a21b7fe8099f42e7c7fcee7ec0ea5f972498",
           "scope": "時間の変換と異常値を検査する。"
         },
         {
           "file": "tests/ui/motion.spec.ts",
           "anchor": "invalid or zero timing and a partially rejected effect batch",
-          "sha256": "27a0e446ed1b3b9567441c446bcd07c42d92a72c2c9293ed0252846df4740356",
+          "sha256": "9394dad7fd737909dcf95d498dbd1333cc8b243838f954bb9a36633a69ef2ebc",
           "scope": "動きを完了できない場合に入力や順序を失わないことを確認する。"
         }
       ],
@@ -10213,13 +10213,13 @@
         {
           "file": "tests/ui/motion.spec.ts",
           "anchor": "a keyboard preview can return or commit once",
-          "sha256": "27a0e446ed1b3b9567441c446bcd07c42d92a72c2c9293ed0252846df4740356",
+          "sha256": "9394dad7fd737909dcf95d498dbd1333cc8b243838f954bb9a36633a69ef2ebc",
           "scope": "確定の通知回数と処理中の要求を確認する。"
         },
         {
           "file": "tests/ui/motion.spec.ts",
           "anchor": "row removal, explicit disable and destruction",
-          "sha256": "27a0e446ed1b3b9567441c446bcd07c42d92a72c2c9293ed0252846df4740356",
+          "sha256": "9394dad7fd737909dcf95d498dbd1333cc8b243838f954bb9a36633a69ef2ebc",
           "scope": "破棄後のエフェクトと二重確定を検査する。"
         }
       ],
