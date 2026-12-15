@@ -60,7 +60,7 @@ test('通知の絞り込みは狭幅・拡大・RTLでも選択と操作対象�
   const center = page.locator('ui-notification-center');
   for (const label of ['通知の状態', '通知の分類']) {
     const select = center.getByLabel(label, { exact: true });
-    const geometry = await select.evaluate(readSelectGeometry, 'rtl');
+    const geometry = await select.evaluate(readSelectGeometry, 'rtl' as const);
     expect(geometry.height).toBeGreaterThanOrEqual(44);
     expect(geometry.left).toBeGreaterThanOrEqual(-1);
     expect(geometry.right).toBeLessThanOrEqual(321);

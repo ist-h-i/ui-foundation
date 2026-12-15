@@ -21,6 +21,11 @@ export function readSelectGeometry(element: Element, direction: 'ltr' | 'rtl') {
   // Project all four corners around the CSS transform origin. The wrapper
   // and the native control can have different inline edges.
   const matrix = new DOMMatrixReadOnly(arrow.transform);
+  // Individual transforms and margins are not included in the transform matrix.
+  if (!matrix.is2D || arrow.translate !== 'none' || arrow.rotate !== 'none' ||
+      arrow.scale !== 'none' || parseFloat(arrow.marginInlineEnd) !== 0) {
+    throw new Error('Select indicator has an unmeasured transform or inline margin');
+  }
   if (!(matrix.a > 0 && matrix.b > 0 && matrix.c < 0 && matrix.d > 0)) {
     throw new Error('Expected the bottom and right borders to point down');
   }
