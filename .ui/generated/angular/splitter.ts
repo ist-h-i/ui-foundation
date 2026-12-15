@@ -12,7 +12,7 @@ import type { InteractionCommit } from './interaction-model'; import { HandleInt
  styles:`:host{display:block;min-inline-size:0;max-inline-size:100%;font-family:var(--ui-font-body);color:var(--ui-color-text);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);}:host([hidden]),[hidden]{display:none!important;}.ui-splitter-controls{display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);margin-block-end:var(--ui-space-control-gap);}.ui-splitter-panes{display:flex;min-inline-size:0;max-inline-size:100%;overflow:hidden;border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-surface);}.ui-splitter-panes[data-orientation="vertical"]{flex-direction:column;}.ui-splitter-pane{box-sizing:border-box;min-inline-size:0;min-block-size:0;overflow:auto;overflow-wrap:anywhere;}.ui-splitter-inner{padding:var(--ui-space-control-gap);}.ui-splitter-handle{display:flex;align-items:center;justify-content:center;flex:0 0 var(--ui-size-control);min-inline-size:0;min-block-size:0;touch-action:none;user-select:none;background:var(--ui-color-background);color:var(--ui-color-text);cursor:col-resize;}[data-orientation="vertical"] .ui-splitter-handle{cursor:row-resize;}.ui-splitter-pane:focus-visible{outline:var(--ui-border-focus) solid var(--ui-color-focus);outline-offset:calc(-1*var(--ui-border-focus));}.ui-splitter-handle:focus-visible{outline:var(--ui-border-focus) solid var(--ui-color-focus);outline-offset:calc(-1*var(--ui-border-focus));}.ui-splitter-handle[aria-disabled="true"]{cursor:default;color:var(--ui-color-muted);}
  .ui-splitter-handle{flex-direction:column;}
  .ui-splitter-handle::before,.ui-splitter-handle::after{content:"";flex:1;border-inline-start:var(--ui-border-control) solid var(--ui-color-border);}
- .ui-splitter-handle span{box-sizing:border-box;display:grid;place-items:center;min-inline-size:calc(var(--ui-size-control) / 2);min-block-size:var(--ui-size-control);line-height:1;background:var(--ui-color-surface);border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-control);}
+ .ui-splitter-handle span{box-sizing:border-box;display:grid;place-items:center;min-inline-size:calc(var(--ui-size-control) / 2);min-block-size:var(--ui-size-control);line-height:var(--ui-leading-control);background:var(--ui-color-surface);border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-control);}
  [data-orientation="vertical"] .ui-splitter-handle{flex-direction:row;}
  [data-orientation="vertical"] .ui-splitter-handle::before,[data-orientation="vertical"] .ui-splitter-handle::after{border-inline-start:0;border-block-start:var(--ui-border-control) solid var(--ui-color-border);}
  [data-orientation="vertical"] .ui-splitter-handle span{min-inline-size:var(--ui-size-control);min-block-size:calc(var(--ui-size-control) / 2);}
@@ -41,7 +41,7 @@ export class Splitter {
 
   private readonly lifetime = inject(DestroyRef);
   private readonly internal = linkedSignal(() => this.ratio() ?? this.initialRatio());
-  protected readonly value = computed(() => this.bounded(this.internal()));
+  protected readonly value = computed(() => splitterBounds(this.minRatio(), this.maxRatio(), this.internal()));
   protected readonly rounded = computed(() => Math.round(this.value() * 10) / 10);
   protected readonly folded = linkedSignal(() => this.collapsible() && this.collapsed());
   protected readonly primaryHidden = computed(() => this.folded() || this.value() === 0);
@@ -79,7 +79,7 @@ export class Splitter {
       return null;
     },
     offset: (initial, {horizontal, rtl, extent}, x, y) => extent <= 0 ? initial :
-      this.bounded(initial + (horizontal ? x : y) / extent * 100 * (rtl ? -1 : 1)),
+      this.shifted(initial, (horizontal ? x : y) / extent * 100 * (rtl ? -1 : 1)),
     change: value => this.setRatio(value),
     commit: change => {
       // A second key can fold or restore the pane before the next render.
@@ -116,28 +116,31 @@ export class Splitter {
       panes.ownerDocument.defaultView?.getComputedStyle(panes).direction === 'rtl';
   }
 
-  private roundoff(): number {
-    // Keep the allowance below a real key step, even with tiny custom intervals.
-    return Math.min(this.step() / 2, (this.maxRatio() - this.minRatio()) / 4, 100 * Number.EPSILON * 8);
+  private roundoff(delta: number): number {
+    // Allow for accumulated error across many percentage additions. Never
+    // absorb a real key/pointer step or a significant part of a tiny interval.
+    return Math.min(1e-9, Math.abs(delta) / 2, (this.maxRatio() - this.minRatio()) / 4);
   }
 
-  private bounded(value: number): number {
+  private shifted(value: number, delta: number): number {
     const min = this.minRatio(), max = this.maxRatio();
-    const bounded = splitterBounds(min, max, value);
-    // A pixel-exact drag can leave a positive residual. Hidden panes must also
-    // leave the tab order, which requires exact 0 and 100 values.
-    const tolerance = this.roundoff();
-    return bounded - min <= tolerance ? min : max - bounded <= tolerance ? max : bounded;
+    const bounded = splitterBounds(min, max, value + delta);
+    // Only normalize movement toward an endpoint. Keep explicit parent values
+    // and cancelled snapshots exact. A zero-size pane must leave the tab order.
+    const tolerance = this.roundoff(delta);
+    if (delta < 0 && bounded - min <= tolerance) return min;
+    if (delta > 0 && max - bounded <= tolerance) return max;
+    return bounded;
   }
 
   private setRatio(value: number): void {
-    const next = this.bounded(value);
+    const next = splitterBounds(this.minRatio(), this.maxRatio(), value);
     this.internal.set(next);
     this.ratioChange.emit(next);
   }
 
   protected adjust(delta: number): void {
-    if (this.canResize()) this.interaction.adjust('button', value => this.bounded(value + delta));
+    if (this.canResize()) this.interaction.adjust('button', value => this.shifted(value, delta));
   }
 
   protected toggle(source: 'keyboard' | 'button' = 'button'): void {
@@ -146,7 +149,7 @@ export class Splitter {
       if (this.value() === 0) {
         const restore = this.lastExpandedRatio ?? (this.initialRatio() > 0 ? this.initialRatio() :
           (this.minRatio() + this.maxRatio()) / 2);
-        this.interaction.direct(source, 0, this.bounded(restore));
+        this.interaction.direct(source, 0, splitterBounds(this.minRatio(), this.maxRatio(), restore));
         if (this.lifetime.destroyed) return;
       }
       this.folded.set(false);
@@ -174,13 +177,13 @@ export class Splitter {
         if (!horizontal) return;
         next = (value, context) => {
           const direction = event.key === 'ArrowLeft' ? -1 : 1;
-          return this.bounded(value + this.step() * direction * (context.rtl ? -1 : 1));
+          return this.shifted(value, this.step() * direction * (context.rtl ? -1 : 1));
         };
         break;
       case 'ArrowUp':
       case 'ArrowDown':
         if (horizontal) return;
-        next = value => this.bounded(value + this.step() * (event.key === 'ArrowUp' ? -1 : 1));
+        next = value => this.shifted(value, this.step() * (event.key === 'ArrowUp' ? -1 : 1));
         break;
       default: return;
     }
@@ -189,7 +192,7 @@ export class Splitter {
       const adjusted = next(value, context);
       // Only normalize a round trip in an active preview. Exact endpoints win.
       if (value === context.initial || adjusted === context.min || adjusted === context.max) return adjusted;
-      return Math.abs(adjusted - context.initial) <= this.roundoff() ? context.initial : adjusted;
+      return Math.abs(adjusted - context.initial) <= this.roundoff(this.step()) ? context.initial : adjusted;
     });
   }
 

@@ -1775,6 +1775,16 @@ test('discarded execution transitions are reviewed by declaration, including ali
       export function stopExecutionObservation(state: number) { return state + 1; }
     `,
     '.ui/generated/angular/execution.ts': "export {requestExecution, receiveExecution, stopExecutionObservation} from './execution-model';",
+    'app/adapter.ts': `
+      import type * as execution from '../.ui/generated/angular/execution';
+      const save = (n: number) => { console.log(n); return n; };
+      const own: typeof execution = {requestExecution: save, receiveExecution: save, stopExecutionObservation: save};
+      export = own;
+    `,
+    'app/barrel.ts': [
+      "export {requestExecution as send} from '../.ui/generated/angular/execution';",
+      "export {stopExecutionObservation as done} from './adapter';",
+    ].join('\n'),
     'app/check.ts': [
       "import {requestExecution as ask} from '../.ui/generated/angular/execution';",
       "import * as execution from '../.ui/generated/angular/execution';",
@@ -1796,10 +1806,18 @@ test('discarded execution transitions are reviewed by declaration, including ali
       'own.requestExecution(state);',
       "own['requestExecution'](state);",
       'function sync(service: typeof execution) { service.receiveExecution(state); }',
+      "import * as adapter from './adapter';",
+      "import {requestExecution as store} from './adapter';",
+      "import {done, send} from './barrel';",
+      'adapter.stopExecutionObservation(state);',
+      "adapter['receiveExecution'](state);",
+      'store(state);',
+      'done(state);',
+      'send(state);',
     ].join('\n'),
   });
   const findings = warnings(await scan()).filter(item => item.message.includes('execution state'));
-  assert.deepEqual(findings.map(item => item.line), [4, 5, 6, 7, 8]);
+  assert.deepEqual(findings.map(item => item.line), [4, 5, 6, 7, 8, 28]);
   assert.match(findings[0].suggestion, /before sending/);
   assert.match(findings[1].suggestion, /stale/);
   assert.match(findings[2].suggestion, /lookup/);

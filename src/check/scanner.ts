@@ -3252,8 +3252,28 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         inspectAnimationTiming(node.arguments[1], loc(file, text, node.getStart()));
       }
     }
-    // These reducers have no side effects. Resolve the actual declaration so
-    // a local method or a function with the same signature stays out of scope.
+    // A CommonJS adapter can use typeof import(...) without implementing
+    // any of those reducers. Follow real module exports, not the object's type.
+    function executionExport(specifier: ts.Expression, name: string) {
+      const module = checker.getSymbolAtLocation(specifier);
+      return module && checker.getExportsOfModule(module).find(item => item.name === name);
+    }
+    function executionDeclaration(symbol: ts.Symbol | undefined) {
+      const seen = new Set<ts.Symbol>();
+      while (symbol && (symbol.flags & ts.SymbolFlags.Alias)) {
+        if (seen.has(symbol)) return;
+        seen.add(symbol);
+        const binding: ts.Declaration | undefined = symbol.declarations?.[0];
+        if (binding && ts.isImportSpecifier(binding) && !binding.isTypeOnly && !binding.parent.parent.isTypeOnly) {
+          symbol = executionExport(binding.parent.parent.parent.moduleSpecifier, (binding.propertyName ?? binding.name).text);
+        } else if (binding && ts.isExportSpecifier(binding) && !binding.isTypeOnly && !binding.parent.parent.isTypeOnly) {
+          const source = binding.parent.parent.moduleSpecifier;
+          symbol = source ? executionExport(source, (binding.propertyName ?? binding.name).text)
+            : checker.getExportSpecifierLocalTargetSymbol(binding);
+        } else return;
+      }
+      return symbol?.valueDeclaration;
+    }
     function reviewExecutionStatement(statement: ts.ExpressionStatement) {
       let call = unwrapExpression(statement.expression);
       while (ts.isVoidExpression(call) || ts.isAwaitExpression(call)) call = unwrapExpression(call.expression);
@@ -3267,11 +3287,12 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         const member = staticMember(callee, checker);
         if (!member?.name) return;
         const receiver = unwrapExpression(member.receiver);
-        if (!ts.isIdentifier(receiver) || !checker.getSymbolAtLocation(receiver)?.declarations?.some(ts.isNamespaceImport)) return;
-        symbol = checker.getTypeAtLocation(receiver).getProperty(member.name);
+        if (!ts.isIdentifier(receiver)) return;
+        const binding = checker.getSymbolAtLocation(receiver)?.declarations?.find(ts.isNamespaceImport);
+        if (!binding || binding.parent.isTypeOnly) return;
+        symbol = executionExport(binding.parent.parent.moduleSpecifier, member.name);
       }
-      if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
-      const declaration = symbol?.valueDeclaration;
+      const declaration = executionDeclaration(symbol);
       if (!declaration || !ts.isFunctionDeclaration(declaration)) return;
       const name = declaration.name?.text;
       if ((name !== 'requestExecution' && name !== 'receiveExecution' && name !== 'stopExecutionObservation') ||

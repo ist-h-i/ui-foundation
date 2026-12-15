@@ -18885,7 +18885,7 @@
     },
     {
       "path": "templates/angular/splitter.ts",
-      "sha256": "5478efe27f6828677d24be3274859e8801cca73af601b0ad3625c08f45558a8f",
+      "sha256": "0dc0ca19f4f37086b234f4d817d84447bce0f216fad273aca895a58bf6e5b229",
       "declarations": [
         {
           "name": "Splitter",

@@ -437,6 +437,31 @@ for (const upper of [false, true]) {
   });
 }
 
+test('a sequence of small drags cannot strand focus in an empty pane', async ({page}) => {
+  await page.setViewportSize({width: 1300, height: 900});
+  await page.goto('/catalog/layout');
+  await page.getByRole('button', {name: '0から100の境界を使用'}).click();
+  await page.getByRole('button', {name: '外部比率70へ変更'}).click();
+  const splitter = page.locator('ui-splitter');
+  const handle = splitter.getByRole('separator');
+  await expect(handle).toHaveAttribute('aria-valuenow', '70');
+  const extent = await handle.evaluate(element => element.parentElement!.clientWidth - element.getBoundingClientRect().width);
+  const increments = Array<number>(30).fill(4);
+  for (const dx of [...increments, Math.ceil(.3 * extent) - 4 * increments.length]) {
+    const {x, y} = await center(handle);
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x + dx, y);
+    await page.mouse.up();
+    await settled(handle);
+  }
+  await expect(handle).toHaveAttribute('aria-valuenow', '100');
+  const pane = splitter.locator('.ui-splitter-pane').last();
+  await expect(pane).toHaveJSProperty('hidden', true);
+  await handle.press('Tab');
+  expect(await pane.evaluate(element => element.contains(element.ownerDocument.activeElement))).toBe(false);
+});
+
 test('parent reset supersedes a stale preview even after all pointer events arrive', async ({page}) => {
   await open(page);
   const handle = page.getByRole('separator');
