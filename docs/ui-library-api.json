@@ -8302,7 +8302,7 @@
     },
     {
       "path": "templates/angular/drawing-connections.ts",
-      "sha256": "729f27cb5d8ba23c3b8a5c9a14532b274c01ccafbb3d3864ebf6f0544304f8aa",
+      "sha256": "65fb596f70f5a08ea6a9b0a1c80f528f8e43a62e554387992669530dae671dca",
       "declarations": [
         {
           "names": [
@@ -9132,7 +9132,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-controls.ts",
-      "sha256": "0c7ff9b8c0af418d374c2857b859c38d2a882c60616cea3e4d65a6149607740a",
+      "sha256": "358c2cdb2c4cc7d4f14712e4fca2039d609d7f3476fd69972f49c20d476c44b5",
       "declarations": [
         {
           "names": [

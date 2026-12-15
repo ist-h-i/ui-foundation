@@ -9850,7 +9850,7 @@
         {
           "file": "tests/ui/drawing-tools.spec.ts",
           "anchor": "await commit(field(inspector(page), 'grid'), '12')",
-          "sha256": "deba4a5b8321c01a37a7c563d09e2d72e4757b5df623704f07c5bcd042ed7908",
+          "sha256": "34db04f0290e6539828ce51e4c30bc2c52406f9ae6fd9a751213ee5b0a22e6a0",
           "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
         }
       ],
@@ -10039,7 +10039,7 @@
         {
           "file": "tests/ui/drawing-tools.spec.ts",
           "anchor": "await commit(field(inspector(page), 'grid'), '12')",
-          "sha256": "deba4a5b8321c01a37a7c563d09e2d72e4757b5df623704f07c5bcd042ed7908",
+          "sha256": "34db04f0290e6539828ce51e4c30bc2c52406f9ae6fd9a751213ee5b0a22e6a0",
           "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
         },
         {
@@ -10110,7 +10110,7 @@
         {
           "file": "tests/ui/drawing-tools.spec.ts",
           "anchor": "await commit(field(inspector(page), 'grid'), '12')",
-          "sha256": "deba4a5b8321c01a37a7c563d09e2d72e4757b5df623704f07c5bcd042ed7908",
+          "sha256": "34db04f0290e6539828ce51e4c30bc2c52406f9ae6fd9a751213ee5b0a22e6a0",
           "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
         },
         {

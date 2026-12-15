@@ -197,7 +197,7 @@
       "sha256": "c1f112b6ed75eec93969eace83fc7e446531e0f44d5b5324a494f2b9e0cf325b"
     },
     ".ui/generated/angular/drawing-connections.ts": {
-      "sha256": "729f27cb5d8ba23c3b8a5c9a14532b274c01ccafbb3d3864ebf6f0544304f8aa"
+      "sha256": "65fb596f70f5a08ea6a9b0a1c80f528f8e43a62e554387992669530dae671dca"
     },
     ".ui/generated/angular/drawing-document.ts": {
       "sha256": "d3fa17d748db4989ce7d87f82da9d18f9d737b60de15ff60d59973192b64db84"
@@ -236,7 +236,7 @@
       "sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b"
     },
     ".ui/generated/angular/drawing-tools-controls.ts": {
-      "sha256": "0c7ff9b8c0af418d374c2857b859c38d2a882c60616cea3e4d65a6149607740a"
+      "sha256": "358c2cdb2c4cc7d4f14712e4fca2039d609d7f3476fd69972f49c20d476c44b5"
     },
     ".ui/generated/angular/drawing-tools-inspector.ts": {
       "sha256": "b4d8c1edd956cb6b160751a8f5d13ccb4e88f264801c4a51fd5d004f7f2f171e"

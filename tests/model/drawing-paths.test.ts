@@ -6,8 +6,9 @@ import {
 } from '../../templates/angular/drawing-model';
 import {routeDrawingConnections} from '../../templates/angular/drawing-connections';
 import {layoutDrawing} from '../../templates/angular/drawing-layout';
-import {DrawingSceneCache} from '../../templates/angular/drawing-render';
-import {addedObject, adjustedObjects} from '../../templates/angular/drawing-surface-geometry';
+import {DrawingGesture} from '../../templates/angular/drawing-surface-gesture';
+import {DrawingSceneCache,toScreen} from '../../templates/angular/drawing-render';
+import {addedObject, adjustedObjects, handlesFor} from '../../templates/angular/drawing-surface-geometry';
 
 const page=newDrawingPage('Paths'),layer=page.layers[0].id;
 const box={x:0,y:0,width:100,height:100};
@@ -77,11 +78,22 @@ test('a short label on a horizontal or vertical arrow stays readable and partici
 });
 
 test('a loop at touching explicit ports remains selectable outside the opaque nodes',()=>{
-  for(const strokeWidth of [2,100])for(const route of ['line','orthogonal','curve'] as const){
-    const left={...a,width:148,height:112,strokeWidth},right={...b,x:148,y:0,width:148,height:112,strokeWidth};
-    const edge=makeDrawingConnection(left.id,right.id,layer,{route,start:'right',end:'left'});
-    const scene=new DrawingSceneCache().get({...page,objects:[left,right],connections:[edge]});
+  for(const vertical of [false,true])for(const strokeWidth of [2,100])for(const route of ['line','orthogonal','curve'] as const){
+    const left={...a,width:148,height:112,strokeWidth},right={...b,x:vertical?0:148,y:vertical?112:0,width:148,height:112,strokeWidth};
+    const edge=makeDrawingConnection(left.id,right.id,layer,{route,start:vertical?'bottom':'right',end:vertical?'top':'left'});
+    const doc={...page,objects:[left,right],connections:[edge]};
+    const scene=new DrawingSceneCache().get(doc);
     const path=scene.byId.get(edge.id)!.route!;
+    const viewport={x:0,y:0,zoom:.25};
+    const base=createDrawingState({version:1,pages:[doc]});
+    for(const selected of [left,right]){
+      const state={...base,viewport,selection:{ids:[selected.id],primary:selected.id}};
+      const handles=handlesFor([selected],viewport,44*.8);
+      const touch=(p:{x:number,y:number})=>new DrawingGesture(state,scene,
+        {pointerId:1,pointerType:'touch',button:0,timeStamp:0} as PointerEvent,toScreen(p,viewport),
+        handles,undefined,undefined,false,44);
+      assert.ok(path.points.some(p=>touch(p).selection?.ids[0]===edge.id),route+' with selected node');
+    }
     for(const range of [1,44/3/.25]){
       assert.ok(path.points.some(p=>scene.pick(p,range)?.id===edge.id),route+' width '+strokeWidth+' range '+range);
     }

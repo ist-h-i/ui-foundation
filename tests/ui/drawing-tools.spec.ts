@@ -312,18 +312,22 @@ test('a rejected draft survives the first drag selection and switching open docu
   await expect(name).toHaveValue('ルーター');
 });
 
+async function leaveFor(field:Locator,example:string) {
+  await field.evaluate((element,example)=>{
+    element.blur();
+    const other=document.querySelector<HTMLSelectElement>('#example')!;
+    other.value=example;
+    other.dispatchEvent(new Event('change',{bubbles:true}));
+  },example);
+}
+
 test('an edit and a document switch in one turn preserve the original acknowledgement',async({page})=>{
   for(const reject of [true,false]){
     await page.goto('/catalog/drawing?probe=1'+(reject?'&reject=once':''));
     await item(page,'router').click();
     const name=field(inspector(page),'name');
     await name.fill('Edited before switching');
-    await name.evaluate(element=>{
-      element.blur();
-      const other=document.querySelector<HTMLSelectElement>('#example')!;
-      other.value='board';
-      other.dispatchEvent(new Event('change',{bubbles:true}));
-    });
+    await leaveFor(name,'board');
     await expect(item(page,'router')).toHaveCount(0);
     await page.locator('#example').selectOption('network');
     await expect(name).toHaveValue('Edited before switching');
@@ -334,4 +338,44 @@ test('an edit and a document switch in one turn preserve the original acknowledg
     await name.press('Escape');
     await expect(name).toHaveValue('Edited before switching');
   }
+});
+
+test('a relative movement on blur is applied once when switching documents',async({page})=>{
+  await open(page);
+  await item(page,'router').click();
+  await item(page,'switch').press('Shift+Enter');
+  const delta=field(inspector(page),'deltaX');
+  const positions=async()=>(await documentOf(page)).pages[0].objects.filter(o=>['router','switch'].includes(o.id)).map(o=>o.x);
+  const original=await positions();
+  await delta.fill('10');
+  await leaveFor(delta,'board');
+  await expect(item(page,'router')).toHaveCount(0);
+  await page.locator('#example').selectOption('network');
+  await expect(delta).toHaveValue('0');
+  await delta.press('Enter');
+  await expect(page.locator('main')).toHaveAttribute('data-revision','1');
+  expect(await positions()).toEqual(original.map(x=>x+10));
+});
+
+test('point number and zoom follow the current view when switching documents on blur',async({page})=>{
+  await page.goto('/catalog/drawing?probe=1&example=board');
+  await item(page,'underline').click();
+  const index=field(inspector(page),'pointIndex');
+  await index.fill('2');
+  await leaveFor(index,'form');
+  await item(page,'rule').click();
+  await expect(index).toHaveValue('1');
+  await page.locator('#example').selectOption('board');
+  await expect(index).toHaveValue('1');
+  await expect(field(inspector(page),'pointX')).toHaveValue('0');
+  const zoom=field(tools(page),'zoom');
+  await zoom.fill('140');
+  await leaveFor(zoom,'form');
+  await expect(item(page,'rule')).toBeVisible();
+  await page.locator('#example').selectOption('board');
+  await expect(item(page,'underline')).toBeVisible();
+  await expect(page.locator('main')).toHaveAttribute('data-zoom','1.4');
+  await action(tools(page),'fit-page').click();
+  await expect(page.locator('main')).not.toHaveAttribute('data-zoom','1.4');
+  await expect.poll(async()=>Number(await zoom.inputValue())/100).toBeCloseTo(Number(await page.locator('main').getAttribute('data-zoom')),3);
 });

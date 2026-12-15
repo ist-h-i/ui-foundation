@@ -124,7 +124,13 @@ export class DrawingDrafts {
   }
 }
 
-function changedTarget(before: DrawingState, after: DrawingState, field: string): boolean {
+type EditOrigin = Pick<DrawingState, 'revision' | 'selection' | 'pageId' | 'layerId' | 'viewport'>;
+
+function changedTarget(before: EditOrigin, after: DrawingState, field: string): boolean {
+  // The point selector is local and accepted synchronously. Zoom is a view edit.
+  // Neither operation changes the document revision.
+  if (field === 'pointIndex') return true;
+  if (field === 'zoom') return before.pageId !== after.pageId || before.viewport.zoom !== after.viewport.zoom;
   if (before.revision === after.revision) return false;
   const id = before.selection.primary;
   const item = (delta: DrawingPageDelta) => {
@@ -296,23 +302,18 @@ export class DrawingValue {
     // Claim this exact edit before emitting. Enter and blur can run in the same render turn.
     const pending: Draft = {text, phase: 'pending'};
     session.set(key, pending);
-    const state = this.drafts.state();
+    const {revision, selection, pageId, layerId, viewport} = this.drafts.state();
+    const origin = {revision, selection, pageId, layerId, viewport};
     const field = this.field();
-    afterNextRender(() => {
+    // A blur can destroy this field or replace its input with a different
+    // object's value. Check the original target, never the newly displayed value.
+    const resolve = (current: DrawingState) => {
       if (session.get(key) !== pending) return;
-      if (this.drafts.session() !== session) {
-        session.deferred.push(current => {
-          if (session.get(key) !== pending) return;
-          session.set(key, changedTarget(state, current, field) ? undefined : {text, phase: 'rejected'});
-        });
-        return;
-      }
-      // A blur can change selection, destroy this field or replace its input with a different
-      // object's value. Check the original target, never the newly displayed value.
-      const accepted = field === 'zoom' || field === 'pointIndex'
-        ? this.target().key !== key || this.value() !== before
-        : changedTarget(state, this.drafts.state(), field);
-      session.set(key, accepted ? undefined : {text, phase: 'rejected'});
+      session.set(key, changedTarget(origin, current, field) ? undefined : {text, phase: 'rejected'});
+    };
+    afterNextRender(() => {
+      if (this.drafts.session() === session) resolve(this.drafts.state());
+      else session.deferred.push(resolve);
     }, {injector: this.drafts.injector});
     if (typeof next === 'number') this.measured.emit(next);
     else this.edited.emit(next);
