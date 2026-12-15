@@ -5,7 +5,7 @@ import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import ts from 'typescript';
 import entries from '../../src/angular-entries.json' with { type: 'json' };
-import { publicAngularEntries } from '../../src/check/application.ts';
+import { publicAngularEntries } from '../../src/angular-entries.ts';
 
 const repository = fileURLToPath(new URL('../../', import.meta.url));
 const angular = resolve(repository, 'templates/angular');

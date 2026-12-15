@@ -683,7 +683,7 @@
       "sha256": "2ba16510ee5419b1485575be35fbfaf3b0844432e3fd28efccc2ad57e44729c5"
     },
     ".ui/generated/checker/application.cjs": {
-      "sha256": "fd2c287366902fa5f56f33bb488b535e646c4832847c734a7d6b85c67b96108f"
+      "sha256": "9bb3fd1c67bb7b0e19139ca065d8a3fe9047e8343ece3c5e8429e41c36387c5c"
     },
     ".ui/generated/checker/config.cjs": {
       "sha256": "63b2ffe44693d59833b68cfc524d8f92961a7575742ef3671ce021d85ef9fd6d"
@@ -701,7 +701,7 @@
       "sha256": "97f8a336431d1345ffc4eb90190eed037108ecddd95e6ffba3e5a5971a7e1b1f"
     },
     ".ui/generated/checker/scanner.cjs": {
-      "sha256": "e1da08cccf78b668f125f1b85293fd22d5657d64da0fab3ad587d10bdc5b39fa"
+      "sha256": "2afd92c041f4a5c5d8d5585e8d2810e9559c52515e9190eb1e23931d0c6ad29d"
     },
     ".ui/generated/checker/styles.cjs": {
       "sha256": "2eab66128df6e2d9785409e633517d634d4c5893249cddf931595a0a9224abe6"
