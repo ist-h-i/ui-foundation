@@ -1,0 +1,535 @@
+import AxeBuilder from '@axe-core/playwright';
+import type { Locator, Page } from '@playwright/test';
+import { expect, test } from './catalog-test';
+
+const panel = 'ui-disclosure .ui-disclosure-viewport';
+const row = (id: number) => '#applications > li[data-item-key="' + id + '"]';
+const change = (page: Page, id: string) => page.locator('#' + id).dispatchEvent('click');
+const frames = (page: Page, count = 3) => page.evaluate(async n => {
+  for (let i = 0; i < n; i++) await new Promise(requestAnimationFrame);
+}, count);
+const idle = async (page: Page) => expect.poll(() => page.locator(panel + ', #applications > li')
+  .evaluateAll(nodes => nodes.reduce((n, node) => n + node.getAnimations().length, 0))).toBe(0);
+const movedOnce = async (page: Page) => {
+  await expect(page.locator('#changes')).toHaveText('1');
+  await expect(page.locator('#moves')).toHaveText('1');
+  await expect(page.locator('#request')).toContainText('要求番号 1');
+};
+const open = async (page: Page) => {
+  await page.goto('/catalog/motion');
+  await expect(page.locator('#order')).toHaveText('1,2,3');
+};
+// A long profile time allows deterministic sampling of *real* WAAPI effects.
+// Production timings and natural completion are exercised separately.
+const slow = (page: Page) => page.addStyleTag({
+  content: 'ui-disclosure, ui-sortable-list { --ui-motion-duration: 5s; --ui-motion-easing: ease-in-out; }',
+});
+async function sample(locator: Locator, fraction: number) {
+  await expect.poll(() => locator.evaluate(e => e.getAnimations().length)).toBe(1);
+  return locator.evaluate(async (e, offset) => {
+    const animation = e.getAnimations()[0];
+    animation.pause();
+    await animation.ready;
+    const effect = animation.effect as KeyframeEffect;
+    const duration = Number(effect.getTiming().duration);
+    animation.currentTime = offset * duration;
+    const rect = e.getBoundingClientRect();
+    return {height: rect.height, top: rect.top, duration, easing: effect.getTiming().easing,
+      steps: effect.getKeyframes().length, start: effect.getKeyframes()[0].height};
+  }, fraction);
+}
+
+test('native disclosure reverses at the painted height and returns focus before hiding an input', async ({page}) => {
+  await open(page);
+  await slow(page);
+  const summary = page.locator('summary');
+  const viewport = page.locator(panel);
+  const note = page.locator('#note');
+  await idle(page);
+  await summary.press('Enter');
+  const first = await sample(viewport, .4);
+  expect(first.duration).toBe(5000);
+  expect(first.easing).toBe('ease-in-out');
+  expect(first.height).toBeGreaterThan(1);
+  const natural = await page.locator('.ui-disclosure-content').evaluate(e => e.getBoundingClientRect().height);
+  expect(first.height).toBeLessThan(natural);
+  await expect(page.locator('#toggles')).toHaveText('1');
+  await summary.press('Space');
+  await expect(page.locator('details')).not.toHaveAttribute('open');
+  await expect(viewport).toHaveAttribute('inert', '');
+  const closing = await sample(viewport, .25);
+  expect(Math.abs(parseFloat(String(closing.start)) - first.height)).toBeLessThan(1);
+  expect(closing.height).toBeLessThan(first.height);
+  expect(closing.height).toBeGreaterThan(0);
+  await expect(page.locator('#toggles')).toHaveText('2');
+  await summary.press('Enter');
+  const resumed = await sample(viewport, .25);
+  expect(Math.abs(parseFloat(String(resumed.start)) - closing.height)).toBeLessThan(1);
+  await expect(page.locator('#toggles')).toHaveText('3');
+  await note.focus();
+  await idle(page);
+  await note.fill('金額を確認中');
+  await change(page, 'external');
+  await expect(summary).toBeFocused();
+  await expect(page.locator('#toggles')).toHaveText('4');
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await idle(page);
+  await expect(note).toBeHidden();
+  await expect(page.locator('details')).not.toHaveAttribute('data-ui-reveal');
+  await expect(viewport).not.toHaveAttribute('inert');
+  await summary.press('Enter');
+  await expect(note).toHaveValue('金額を確認中');
+  await expect(page.locator('#toggles')).toHaveText('5');
+  await idle(page);
+});
+
+test('spring and inertia use the profile time, settle naturally and never commit business state', async ({page}) => {
+  await open(page);
+  await change(page, 'physical');
+  await slow(page);
+  await page.locator('summary').press('Enter');
+  const spring = await sample(page.locator(panel), .35);
+  expect(spring.steps).toBeGreaterThan(2);
+  expect(spring.height).toBeGreaterThan(await page.locator('.ui-disclosure-content').evaluate(e => e.getBoundingClientRect().height));
+  await change(page, 'rotate');
+  const coast = await sample(page.locator(row(1)), .5);
+  expect(coast.steps).toBeGreaterThan(2);
+  expect(coast.duration).toBe(5000);
+  const distances = await page.locator(row(1)).evaluate(el =>
+    (el.getAnimations()[0].effect as KeyframeEffect).getKeyframes().map(k => Math.abs(parseFloat(String(k.translate).split(' ')[1] ?? '0'))));
+  expect(distances[0]).toBeGreaterThan(1);
+  expect(distances.at(-1)).toBe(0);
+  expect(distances.every((d, i) => !i || d <= distances[i - 1])).toBe(true);
+  await change(page, 'motion');
+  await idle(page);
+  await expect(page.locator('#order')).toHaveText('2,3,1');
+  await expect(page.locator('#moves')).toHaveText('0');
+  await expect(page.locator('#changes')).toHaveText('0');
+  await page.reload();
+  await change(page, 'physical');
+  await page.locator('summary').press('Enter');
+  await change(page, 'rotate');
+  await frames(page);
+  await idle(page);
+  await expect(page.locator('#note')).toBeVisible();
+  await expect(page.locator('#order')).toHaveText('2,3,1');
+  await expect(page.locator('#request')).toHaveCount(0);
+});
+
+test('a keyed reorder keeps the editor and takes over from each visible row position', async ({page}) => {
+  await open(page);
+  await slow(page);
+  const first = page.locator(row(1));
+  const field = first.locator('input');
+  await field.fill('一時保存は未確認');
+  await field.evaluate((input: HTMLInputElement) => input.setSelectionRange(2, 5));
+  const original = await first.elementHandle();
+  const before = await first.evaluate(e => e.getBoundingClientRect().top);
+  await change(page, 'rotate');
+  await expect(page.locator('#order')).toHaveText('2,3,1');
+  const inFlight = await sample(first, .4);
+  expect(inFlight.top).toBeGreaterThan(before + 1);
+  expect(await first.evaluate((current, old) => current === old, original)).toBe(true);
+  await expect(field).toBeFocused();
+  await change(page, 'reset');
+  await expect(page.locator('#order')).toHaveText('1,2,3');
+  const start = await sample(first, 0);
+  expect(Math.abs(start.top - inFlight.top)).toBeLessThan(1);
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await idle(page);
+  expect(Math.abs(await first.evaluate(e => e.getBoundingClientRect().top) - before)).toBeLessThan(1);
+  await change(page, 'rtl');
+  await change(page, 'dense');
+  await change(page, 'rotate');
+  await expect(page.locator('#order')).toHaveText('2,3,1');
+  await idle(page);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('一時保存は未確認');
+  expect(await field.evaluate((i: HTMLInputElement) => [i.selectionStart, i.selectionEnd])).toEqual([2, 5]);
+  await expect(page.locator('#moves')).toHaveText('0');
+});
+
+test('a keyboard preview can return or commit once and preserves an outstanding request', async ({page}) => {
+  await open(page);
+  await slow(page);
+  const first = page.locator(row(1));
+  const handle = first.locator('button').first();
+  await handle.press('Enter');
+  await handle.press('End');
+  await expect(handle).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.locator('#order')).toHaveText('1,2,3');
+  await handle.press('Escape');
+  await sample(first, .35);
+  await expect(page.locator('#moves')).toHaveText('0');
+  await expect(page.locator('#changes')).toHaveText('0');
+  await expect(handle).toBeFocused();
+  await handle.press('Enter');
+  await idle(page);
+  await handle.press('ArrowDown');
+  await handle.press('Enter');
+  await expect(page.locator('#order')).toHaveText('2,1,3');
+  await movedOnce(page);
+  await change(page, 'external');
+  await sample(page.locator(panel), .3);
+  await change(page, 'dense');
+  await change(page, 'rtl');
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await change(page, 'external');
+  await expect(page.locator('details')).not.toHaveAttribute('open');
+  await idle(page);
+  await movedOnce(page);
+});
+
+test('row removal, explicit disable and destruction clean pending moves without emitting', async ({page}) => {
+  await open(page);
+  await slow(page);
+  const first = page.locator(row(1));
+  await first.locator('button').last().press('Enter');
+  await expect(page.locator('#order')).toHaveText('2,1,3');
+  await sample(first, .25);
+  await movedOnce(page);
+  await change(page, 'reset');
+  await change(page, 'rotate');
+  await sample(first, .15);
+  const removed = await first.elementHandle();
+  await change(page, 'remove');
+  await expect(first).toHaveCount(0);
+  expect(await removed!.evaluate(node => node.getAnimations().length)).toBe(0);
+  await change(page, 'motion');
+  await idle(page);
+  await change(page, 'reset');
+  await change(page, 'motion');
+  await change(page, 'rotate');
+  await change(page, 'external');
+  await sample(first, .25);
+  await sample(page.locator(panel), .25);
+  const animations = await page.evaluateHandle(() => document.getAnimations());
+  await change(page, 'mount');
+  await expect(page.locator('ui-sortable-list')).toHaveCount(0);
+  await frames(page);
+  expect(await animations.evaluate(list => list.every(a => a.playState === 'idle'))).toBe(true);
+  await change(page, 'mount');
+  await expect(page.locator('#order')).toHaveText('2,3,1');
+  await idle(page);
+  await movedOnce(page);
+});
+
+test('motion is optional under disabled preferences, invalid timing or unavailable browser features', async ({page}) => {
+  await page.addInitScript(() => { Object.defineProperty(Element.prototype, 'animate', {value: undefined}); });
+  await open(page);
+  await page.locator('summary').press('Enter');
+  await expect(page.locator('#note')).toBeVisible();
+  await page.locator(row(1)).locator('button').last().press('Enter');
+  await movedOnce(page);
+  await expect(page.locator('#order')).toHaveText('2,1,3');
+  await expect(page.locator('details')).not.toHaveAttribute('data-ui-reveal');
+  await idle(page);
+});
+
+test('invalid or zero timing and a partially rejected effect batch leave the committed result usable', async ({page}) => {
+  await open(page);
+  for (const duration of ['invalid', '0ms']) {
+    const style = await page.addStyleTag({content: 'ui-disclosure,ui-sortable-list{--ui-motion-duration:'+duration+'}'});
+    await change(page, 'external');
+    await change(page, 'rotate');
+    await frames(page);
+    await idle(page);
+    await expect(page.locator('details')).not.toHaveAttribute('data-ui-reveal');
+    await style.evaluate(node => node.parentNode?.removeChild(node));
+  }
+  await slow(page);
+  await page.locator(row(2)).evaluate(node => {
+    Object.defineProperty(node, 'animate', {value: () => { throw new Error('Unsupported keyframe'); }});
+  });
+  await change(page, 'rotate');
+  await expect(page.locator('#order')).toHaveText('1,2,3');
+  await idle(page);
+  await expect(page.locator('#changes')).toHaveText('0');
+  await expect(page.locator('#request')).toHaveCount(0);
+});
+
+async function drag(page: Page, interruption?: 'escape' | 'capture' | 'cancel') {
+  const handle = page.locator(row(1)).locator('button').first();
+  await handle.scrollIntoViewIfNeeded();
+  const start = (await handle.boundingBox())!;
+  const target = (await page.locator(row(2)).boundingBox())!;
+  await handle.evaluate(e => e.addEventListener('pointerdown', (p: Event) => {
+    document.documentElement.dataset.pointerId = String((p as PointerEvent).pointerId);
+  }, {once: true}));
+  const x = start.x + start.width / 2;
+  await page.mouse.move(x, start.y + start.height / 2);
+  await page.mouse.down();
+  try {
+    await page.mouse.move(x, target.y + target.height * .65, {steps: 14});
+    await expect(page.locator('.cdk-drag-preview')).toHaveCount(1);
+    if (interruption === 'escape') await page.keyboard.press('Escape');
+    if (interruption === 'capture' || interruption === 'cancel') {
+      // CDK uses mouse events. Reproduce a lost capture or pointer cancellation
+      // during that real drag with the same pointer ID, before native mouseup.
+      await page.evaluate(type => {
+        const pointerId = Number(document.documentElement.dataset.pointerId);
+        if (!Number.isFinite(pointerId)) throw Error('Pointer did not start on the handle');
+        document.dispatchEvent(new PointerEvent(type, {pointerId, buttons: 1, bubbles: true}));
+      }, interruption === 'capture' ? 'lostpointercapture' : 'pointercancel');
+    }
+  } finally { await page.mouse.up(); }
+  await expect(page.locator('.cdk-drag-preview')).toHaveCount(0);
+  await frames(page);
+}
+
+test('Escape and loss of a pointer return the preview, then a genuine drop commits once', async ({page}) => {
+  await open(page);
+  await slow(page);
+  for (const interruption of ['escape','capture','cancel'] as const) {
+    await drag(page, interruption);
+    await expect(page.locator('#order')).toHaveText('1,2,3');
+    await expect(page.locator('#changes')).toHaveText('0');
+    await expect(page.locator('#moves')).toHaveText('0');
+    await sample(page.locator(row(1)), .5);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await idle(page);
+    await page.emulateMedia({reducedMotion:'no-preference'});
+  }
+  await drag(page);
+  await expect(page.locator('#order')).toHaveText('2,1,3');
+  await movedOnce(page);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await idle(page);
+  await movedOnce(page);
+});
+
+test('a hidden page and a later completion from the old run cannot overwrite the new order', async ({page}) => {
+  await open(page);
+  await slow(page);
+  await page.locator('#rotate').click();
+  await change(page, 'external');
+  await sample(page.locator(row(1)), .5);
+  await sample(page.locator(panel), .5);
+  const completeOld = await page.evaluateHandle(() => {
+    const handlers = Array.from(document.querySelectorAll('#applications > li')).flatMap(row =>
+      row.getAnimations().map(a => a.onfinish?.bind(a)));
+    return () => handlers.forEach(handler => handler?.(new AnimationPlaybackEvent('finish')));
+  });
+  // Dispatch the persisted-page lifecycle signal without navigating to a server.
+  await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', {persisted:true})));
+  await idle(page);
+  await expect(page.locator('#order')).toHaveText('2,3,1');
+  await expect(page.locator('#note')).toBeVisible();
+  await change(page, 'reset');
+  await sample(page.locator(row(1)), .35);
+  await completeOld.evaluate(finish => finish());
+  await expect(page.locator('ui-sortable-list')).toHaveAttribute('data-ui-moving');
+  await sample(page.locator(row(1)), .6);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await idle(page);
+  await expect(page.locator('#order')).toHaveText('1,2,3');
+  await expect(page.locator('#changes')).toHaveText('0');
+  await expect(page.locator('#toggles')).toHaveText('1');
+});
+
+test('RTL horizontal movement uses logical keys and preserves the active field after profile changes', async ({page}) => {
+  await open(page);
+  await change(page, 'horizontal');
+  await change(page, 'rtl');
+  await change(page, 'dense');
+  await frames(page);
+  const handle = page.locator(row(1)).locator('button').first();
+  await handle.press('Enter');
+  await handle.press('ArrowLeft');
+  await handle.press('Enter');
+  await expect(page.locator('#order')).toHaveText('2,1,3');
+  await expect(handle).toBeFocused();
+  await movedOnce(page);
+  const field = page.locator(row(1)).locator('input');
+  await field.fill('確認メモ');
+  await change(page, 'dense');
+  await change(page, 'rtl');
+  await frames(page);
+  await expect(field).toBeFocused();
+  await expect(field).toHaveValue('確認メモ');
+});
+
+test('closed fields are outside the focus order, and both profiles work at 320px and 200% text', async ({page}) => {
+  await page.setViewportSize({width:320,height:900});
+  await open(page);
+  await page.evaluate(() => { document.documentElement.style.fontSize='200%'; });
+  await page.emulateMedia({reducedMotion:'reduce'});
+  for (const dense of [false,true]) {
+    if (dense) { await change(page,'dense'); await change(page,'rtl'); }
+    const summary = page.locator('summary');
+    await summary.press('Enter');
+    await expect(page.locator('#note')).toBeVisible();
+    await page.locator('#note').fill('下書きを確認中');
+    await change(page,'external');
+    await expect(summary).toBeFocused();
+    await expect(page.locator('#note')).toBeHidden();
+    await summary.press('Tab');
+    expect(await page.evaluate(() => !!document.activeElement?.closest('.ui-disclosure-content'))).toBe(false);
+    await summary.press('Enter');
+    await expect(page.locator('#note')).toHaveValue('下書きを確認中');
+    await frames(page);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    const violations = (await new AxeBuilder({page}).analyze()).violations;
+    expect(violations.map(v => [v.id, v.nodes.map(n => n.target)])).toEqual([]);
+    await summary.press('Space');
+    await expect(page.locator('#note')).toBeHidden();
+  }
+});
+
+test('spring closure stops at zero, and changing the content height releases the viewport', async ({page}) => {
+  await open(page);
+  await slow(page);
+  await change(page, 'physical');
+  await frames(page);
+  const viewport = page.locator(panel);
+  await change(page, 'external');
+  await sample(viewport, .9);
+  // Change the content while the parent is still playing. A finished effect
+  // must not leave a stale pixel height or an invisible focused editor.
+  await page.locator('.ui-disclosure-content').evaluate(el => {
+    el.append(document.createTextNode('担当者からの追記'.repeat(60)));
+  });
+  await idle(page);
+  await expect(page.locator('details')).not.toHaveAttribute('data-ui-reveal');
+  const natural = await viewport.evaluate(e => e.firstElementChild!.getBoundingClientRect().height);
+  expect(Math.abs(await viewport.evaluate(e => e.getBoundingClientRect().height) - natural)).toBeLessThan(1);
+  await change(page, 'external');
+  const closed = await sample(viewport, .7);
+  expect(closed.height).toBe(0);
+  const heights = await viewport.evaluate(e =>
+    (e.getAnimations()[0].effect as KeyframeEffect).getKeyframes().map(frame => parseFloat(String(frame.height))));
+  expect(heights[0]).toBeGreaterThan(1);
+  expect(heights.at(-1)).toBe(0);
+  expect(heights.every((height, i) => height >= 0 && (!i || height <= heights[i - 1]))).toBe(true);
+  await change(page, 'motion');
+  await expect(viewport).not.toHaveAttribute('inert');
+  await expect(page.locator('#note')).toBeHidden();
+});
+
+test.describe('emulated touch', () => {
+  test.use({hasTouch: true, viewport: {width: 850, height: 980}});
+  test('touch activation can reverse a panel and reposition a retained row', async ({page, browserName}) => {
+    await open(page);
+    const summary = page.locator('summary');
+    await summary.tap();
+    await expect(page.locator('#note')).toBeVisible();
+    await page.locator('#note').fill('入力済み');
+    await summary.tap();
+    await expect(page.locator('#note')).toBeHidden();
+    await summary.tap();
+    await expect(page.locator('#note')).toHaveValue('入力済み');
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await idle(page);
+    const down = page.locator(row(1)).locator('button').last();
+    await down.tap();
+    await expect(page.locator('#order')).toHaveText('2,1,3');
+    await movedOnce(page);
+    if (browserName !== 'chromium') return;
+
+    // Chromium also supports browser-level touch injection for CDK's drag
+    // delay and touchcancel. Taps above run in every engine.
+    const cdp = await page.context().newCDPSession(page);
+    try {
+      for (const termination of ['touchCancel', 'touchEnd'] as const) {
+        const handle = page.locator(row(1)).locator('button').first();
+        await handle.scrollIntoViewIfNeeded();
+        const start = (await handle.boundingBox())!;
+        const target = (await page.locator(row(2)).boundingBox())!;
+        const x = start.x + start.width / 2;
+        const y = start.y + start.height / 2;
+        await cdp.send('Input.dispatchTouchEvent', {type:'touchStart', touchPoints:[{x,y}]});
+        // CDK intentionally ignores a gesture started during the 150ms hold.
+        await page.waitForTimeout(200);
+        for (let i = 1; i <= 8; i++) {
+          await cdp.send('Input.dispatchTouchEvent', {
+            type:'touchMove', touchPoints:[{x, y: y + (target.y + target.height * .35 - y) * i / 8}],
+          });
+        }
+        await expect(page.locator('.cdk-drag-preview')).toHaveCount(1);
+        await cdp.send('Input.dispatchTouchEvent', {type:termination, touchPoints:[]});
+        await expect(page.locator('.cdk-drag-preview')).toHaveCount(0);
+        await frames(page);
+        if (termination === 'touchCancel') {
+          await expect(page.locator('#order')).toHaveText('2,1,3');
+          await movedOnce(page);
+        } else {
+          await expect(page.locator('#order')).toHaveText('1,2,3');
+          await expect(page.locator('#changes')).toHaveText('2');
+          await expect(page.locator('#moves')).toHaveText('2');
+        }
+      }
+    } finally {
+      await cdp.detach();
+    }
+  });
+});
+
+test('the focused editor stays visible and hit-testable when two moving rows cross', async ({page}) => {
+  await open(page);
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  const first = page.locator(row(1));
+  await first.locator('button').last().press('Enter');
+  await expect(page.locator('#order')).toHaveText('2,1,3');
+  await idle(page);
+  const editor = first.locator('input');
+  await editor.fill('提出前');
+  await slow(page);
+  await page.emulateMedia({reducedMotion: 'no-preference'});
+  await change(page, 'reset');
+  await expect(page.locator('#order')).toHaveText('1,2,3');
+  await sample(first, .5);
+  await sample(page.locator(row(2)), .5);
+  await expect(editor).toBeFocused();
+  expect(await editor.evaluate(e => {
+    const box = e.getBoundingClientRect();
+    return document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2) === e;
+  })).toBe(true);
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await idle(page);
+  await expect(page.locator('ui-sortable-list')).not.toHaveAttribute('data-ui-moving');
+  await expect(editor).toHaveValue('提出前');
+  await movedOnce(page);
+});
+
+test('a tall disclosure keeps the bounce proportional to the screen and settles at the measured height', async ({page}) => {
+  await page.setViewportSize({width: 390, height: 844});
+  await open(page);
+  await slow(page);
+  await change(page, 'physical');
+  await page.addStyleTag({content: '.ui-disclosure-content { min-block-size: 3662px; }'});
+  await frames(page);
+  await page.locator('summary').press('Enter');
+  const viewport = page.locator(panel);
+  const peak = await sample(viewport, .35);
+  const full = await page.locator('.ui-disclosure-content').evaluate(e => e.getBoundingClientRect().height);
+  expect(full).toBeGreaterThanOrEqual(3662);
+  expect(peak.height).toBeGreaterThan(full);
+  expect(peak.height - full).toBeLessThan(844 * .06);
+  const penultimate = await sample(viewport, 47 / 48);
+  await viewport.evaluate(el => el.getAnimations()[0].finish());
+  await idle(page);
+  const settled = await viewport.evaluate(e => e.getBoundingClientRect().height);
+  expect(Math.abs(penultimate.height - settled)).toBeLessThan(.25);
+  expect(settled).toBe(full);
+});
+
+test('narrow vertical rows leave long projected descriptions readable above the actions', async ({page}) => {
+  await page.setViewportSize({width:390, height:844});
+  await open(page);
+  const item = page.locator(row(1));
+  const content = item.locator('.ui-sortable-content');
+  await content.evaluate(e => {
+    const text = document.createElement('span');
+    text.textContent = '入口画面で申請の説明と必要な添付書類の内容を確認してください。';
+    e.append(text);
+  });
+  for (const dense of [false,true]) {
+    if (dense) { await change(page,'dense'); await change(page,'rtl'); }
+    await frames(page);
+    const box = (await content.boundingBox())!;
+    const actions = (await item.locator('.ui-sortable-actions').boundingBox())!;
+    expect(box.y + box.height).toBeLessThanOrEqual(actions.y);
+    expect(await content.evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
+  }
+});

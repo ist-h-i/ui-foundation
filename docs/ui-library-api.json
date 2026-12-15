@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source": "templates/angular",
   "purpose": "Exact source API inventory; compiler inference, inherited inputs and application correctness require consumer validation.",
-  "source_count": 188,
+  "source_count": 191,
   "files": [
     {
       "path": "templates/angular/action-appearance.ts",
@@ -2941,8 +2941,22 @@
     },
     {
       "path": "templates/angular/collection-runtime.ts",
-      "sha256": "f4bc68041585eb5e0a06ae7094ac59f8657efeefc5f4e2660e282f0e8f18e559",
+      "sha256": "13b1cd73902a1e4f762a65a540a239f83ec66d80ad2c0842ef2d55d6000670b0",
       "declarations": [
+        {
+          "names": [
+            "SortablePresentation"
+          ],
+          "kind": "interface",
+          "declaration": "export interface SortablePresentation {\n  capture(rows: readonly HTMLElement[], dragging?: HTMLElement): void;\n  commit(): void;\n  cancel(): void;\n}"
+        },
+        {
+          "names": [
+            "sortablePresentation"
+          ],
+          "kind": "variable",
+          "declaration": "export const sortablePresentation = new InjectionToken<SortablePresentation>('SortablePresentation');"
+        },
         {
           "names": [
             "installCollectionFocus"
@@ -5902,7 +5916,7 @@
     },
     {
       "path": "templates/angular/disclosure.ts",
-      "sha256": "d46f401b764189c8974b3fb02f801587a1f5e62c4554f96a70fe8e29b5a6e982",
+      "sha256": "2e129cf91d0078cd0d1a94ad05c1908c6e49a531715980ae5820999ffdc7779e",
       "declarations": [
         {
           "name": "Disclosure",
@@ -5913,7 +5927,9 @@
               "selector": "'ui-disclosure'"
             }
           ],
-          "extends": [],
+          "extends": [
+            "implements OnChanges"
+          ],
           "members": [
             {
               "name": "title",
@@ -5932,6 +5948,11 @@
               "kind": "output",
               "declaration": "readonly openChange = output<boolean>();",
               "initializer": "output<boolean>()"
+            },
+            {
+              "name": "ngOnChanges",
+              "kind": "method",
+              "declaration": "ngOnChanges(changes: SimpleChanges): void"
             }
           ]
         }
@@ -10660,7 +10681,7 @@
     },
     {
       "path": "templates/angular/index.ts",
-      "sha256": "f0e72bcf32f7a8db83a3440c25a699602c3b0b5b65db671583f6aaba7edbcaae",
+      "sha256": "6171a8d992457d4ef1546ed3e1252105fd659668ba2b8d793d505199b3485c83",
       "declarations": [
         {
           "kind": "export",
@@ -10733,6 +10754,10 @@
         {
           "kind": "export",
           "declaration": "export { Disclosure } from './disclosure';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { DisclosureMotion, SortableListMotion, type DisclosureMotionMode, type SortableListMotionMode } from './motion';"
         },
         {
           "kind": "export",
@@ -13347,6 +13372,132 @@
           ],
           "kind": "function",
           "declaration": "export function formatUiMessagePattern(message: UiMessagePattern, request: UiMessageRequest<UiPatternMessageId>, locale: string): string"
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/motion-model.ts",
+      "sha256": "faa2f29f0ad0683f9376f629d7026eb32097039d9ed13a8eb1e6b36ba7fd3a4f",
+      "declarations": [
+        {
+          "names": [
+            "durationMs"
+          ],
+          "kind": "function",
+          "declaration": "export function durationMs(text: string): number | null"
+        },
+        {
+          "names": [
+            "interpolate"
+          ],
+          "kind": "function",
+          "declaration": "export function interpolate(curve: Curve, elapsed: number, duration: number): number"
+        },
+        {
+          "names": [
+            "samples"
+          ],
+          "kind": "function",
+          "declaration": "export function samples(mode: Curve | 'standard'): readonly number[]"
+        },
+        {
+          "names": [
+            "revealHeights"
+          ],
+          "kind": "function",
+          "declaration": "export function revealHeights(progress: readonly number[], from: number, to: number, viewport: number): number[]"
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/motion-runtime.ts",
+      "sha256": "7fcc4b42cf0f7ba46ec015440a59e8e315b1a4d57c53c6e42d47df07109c16b2",
+      "declarations": [
+        {
+          "name": "MotionRun",
+          "kind": "class",
+          "decorators": [],
+          "extends": [],
+          "members": [
+            {
+              "name": "active",
+              "kind": "getter",
+              "declaration": "get active(): boolean"
+            },
+            {
+              "name": "stop",
+              "kind": "method",
+              "declaration": "stop(reason: Stop): void"
+            },
+            {
+              "name": "canMeasure",
+              "kind": "method",
+              "declaration": "canMeasure(host: HTMLElement): boolean"
+            },
+            {
+              "name": "play",
+              "kind": "method",
+              "declaration": "play(host: HTMLElement, mode: MotionMode, effects: (progress: readonly number[]) => Effect[],\n       cleanup: (reason: Stop) => void = () => {}): void"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/motion.ts",
+      "sha256": "c3c02556dcecb006a33053340ae694f6876129568c81ea610a19298dc18d443b",
+      "declarations": [
+        {
+          "names": [
+            "DisclosureMotionMode"
+          ],
+          "kind": "type",
+          "declaration": "export type DisclosureMotionMode = 'none' | 'standard' | 'spring';"
+        },
+        {
+          "names": [
+            "SortableListMotionMode"
+          ],
+          "kind": "type",
+          "declaration": "export type SortableListMotionMode = 'none' | 'standard' | 'inertia';"
+        },
+        {
+          "name": "DisclosureMotion",
+          "kind": "class",
+          "decorators": [
+            {
+              "name": "Directive",
+              "selector": "'ui-disclosure[uiMotion]'"
+            }
+          ],
+          "extends": [],
+          "members": [
+            {
+              "name": "uiMotion",
+              "kind": "input",
+              "declaration": "readonly uiMotion = input.required<DisclosureMotionMode>();",
+              "initializer": "input.required<DisclosureMotionMode>()"
+            }
+          ]
+        },
+        {
+          "name": "SortableListMotion",
+          "kind": "class",
+          "decorators": [
+            {
+              "name": "Directive",
+              "selector": "'ui-sortable-list[uiMotion],ui-order-list[uiMotion]'"
+            }
+          ],
+          "extends": [],
+          "members": [
+            {
+              "name": "uiMotion",
+              "kind": "input",
+              "declaration": "readonly uiMotion = input.required<SortableListMotionMode>();",
+              "initializer": "input.required<SortableListMotionMode>()"
+            }
+          ]
         }
       ]
     },
@@ -16130,8 +16281,16 @@
     },
     {
       "path": "templates/angular/sortable-list.ts",
-      "sha256": "9725c1e20843da8e5887f59285303bb88d5b49b033e464ef823beb0dc4009dbe",
+      "sha256": "f754378c8eae6d0e9da3645cbc0e2b787f133dc40e4539453b09ebf037f638ca",
       "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export { CollectionItem, type CollectionItemContext } from './collection-views';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { moveCollection, type CollectionKey, type CollectionMove } from './collection-model';"
+        },
         {
           "name": "SortableList",
           "kind": "class",
@@ -16141,8 +16300,15 @@
               "selector": "'ui-sortable-list,ui-order-list'"
             }
           ],
-          "extends": [],
+          "extends": [
+            "implements OnChanges"
+          ],
           "members": [
+            {
+              "name": "ngOnChanges",
+              "kind": "method",
+              "declaration": "ngOnChanges(changes: SimpleChanges): void"
+            },
             {
               "name": "items",
               "kind": "input",

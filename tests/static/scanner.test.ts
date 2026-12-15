@@ -970,29 +970,40 @@ test('icon entries are public individually and the optional Lucide entry follows
 
 test('feature entries are public while their implementation modules remain internal', async t => {
   const entries = [
-    'page-frame', 'navigation', 'feedback', 'data-table', 'selection', 'display', 'file-upload',
+    'page-frame', 'navigation', 'feedback', 'data-table', 'selection', 'display', 'file-upload', 'sortable-list', 'motion',
     'map', 'chart', 'gantt', 'pdf-viewer', 'spreadsheet', 'diagram', 'scheduler', 'agenda',
     'code-editor', 'rich-text-editor', 'markdown-editor', 'diff-viewer', 'json-viewer', 'qr-code', 'barcode',
   ];
-  const names = [...entries, 'selection-input', 'pdf-adapter'];
+  const internals = ['selection-input', 'pdf-adapter', 'motion-model', 'motion-runtime'];
+  const names = [...entries, ...internals];
   const { scan } = await fixture(t, {
     'app/use.ts': names.map(name => `import '../.ui/generated/angular/${name}';`).join('\n'),
     ...Object.fromEntries(names.map(name => [`.ui/generated/angular/${name}.ts`, 'export {};'])),
   });
   const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
-  assert.deepEqual(findings.map(item => item.line), [entries.length + 1, entries.length + 2]);
+  assert.deepEqual(findings.map(item => item.line), internals.map((_, i) => entries.length + i + 1));
 });
 
 test('internal imports recommend the feature before the full catalog', async t => {
+  const sorting = "export { CollectionItem } from './collection-views'; export type { CollectionMove } from './collection-model';";
   const { scan } = await fixture(t, {
-    'app/use.ts': "import { Select } from '../.ui/generated/angular/selection-input';",
+    'app/use.ts': [
+      "import { Select } from '../.ui/generated/angular/selection-input';",
+      "import { CollectionItem } from '../.ui/generated/angular/collection-views';",
+      "import type { CollectionMove } from '../.ui/generated/angular/collection-model';",
+    ].join('\n'),
     '.ui/generated/angular/selection-input.ts': 'export class Select {}',
     '.ui/generated/angular/selection.ts': "export { Select } from './selection-input';",
-    '.ui/generated/angular/index.ts': "export { Select } from './selection-input';",
+    '.ui/generated/angular/collection-views.ts': 'export class CollectionItem {}',
+    '.ui/generated/angular/collection-model.ts': 'export interface CollectionMove {}',
+    '.ui/generated/angular/sortable-list.ts': sorting,
+    '.ui/generated/angular/index.ts': "export { Select } from './selection-input'; " + sorting,
   });
   const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
-  assert.equal(findings.length, 1);
+  assert.equal(findings.length, 3);
   assert.match(findings[0].suggestion, /angular\/selection'/);
+  assert.match(findings[1].suggestion, /angular\/sortable-list'/);
+  assert.match(findings[2].suggestion, /angular\/sortable-list'/);
 });
 
 test('step navigation is a public lightweight entry but its model is internal', async t => {

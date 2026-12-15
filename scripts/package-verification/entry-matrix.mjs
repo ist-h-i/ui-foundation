@@ -21,6 +21,8 @@ const code = ['@codemirror/state', '@codemirror/view', '@codemirror/commands', '
   '@codemirror/lang-javascript', '@codemirror/lang-json', '@codemirror/lang-markdown'];
 const cases = {
   basic: [],
+  'sortable-list': [],
+  motion: [],
   spreadsheet: [],
   'qr-code': [],
   barcode: [],
@@ -48,6 +50,7 @@ import { Alert } from './.ui/generated/angular/feedback';
 export { ActionControl, Card } from './.ui/generated/angular/core';
 export { TextInput } from './.ui/generated/angular/forms';
 export { Container } from './.ui/generated/angular/layout';
+export { Disclosure } from './.ui/generated/angular/disclosure';
 export { PageFrame } from './.ui/generated/angular/page-frame';
 export { Navigation, NavigationItem } from './.ui/generated/angular/navigation';
 export { Select, MultiSelect, Listbox } from './.ui/generated/angular/selection';
@@ -62,10 +65,114 @@ class App { file = 'Ready'; }
 void bootstrapApplication(App);
 `;
 
-async function smoke(files) {
+// Compile the same typed projection with and without the opt-in directives.
+function sorting(withMotion) {
+  return `
+import { Component } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import {
+  SortableList, CollectionItem, moveCollection, type CollectionItemContext, type CollectionMove, type CollectionKey,
+} from './.ui/generated/angular/sortable-list';
+${withMotion ? `import { Disclosure } from './.ui/generated/angular/disclosure';
+import {
+  DisclosureMotion, SortableListMotion, type DisclosureMotionMode, type SortableListMotionMode,
+} from './.ui/generated/angular/motion';` : ''}
+interface Task { id: CollectionKey; name: string }
+@Component({
+  selector: 'app-root', imports: [SortableList, CollectionItem${withMotion ? ', Disclosure, DisclosureMotion, SortableListMotion' : ''}],
+  template: \`
+    ${withMotion ? '<ui-disclosure title="Details" [uiMotion]="reveal"><input aria-label="Note"></ui-disclosure>' : ''}
+    <ui-sortable-list label="Queue" controlId="queue" [items]="items" keyField="id" labelField="name"
+        ${withMotion ? '[uiMotion]="reposition"' : ''} (itemsChange)="update($event)" (moved)="commit($event)">
+      <ng-template uiCollectionItem [uiCollectionItemOf]="items" let-task let-key="key">
+        <span data-task>{{ label(task, key) }}</span>
+      </ng-template>
+    </ui-sortable-list>
+    <output id="result">{{ changes }}/{{ moves }}/{{ items[0].id }}/{{ last }}</output>
+  \`,
+})
+class App {
+  ${withMotion ? `readonly reveal: DisclosureMotionMode = 'spring';
+  readonly reposition: SortableListMotionMode = 'inertia';` : ''}
+  items = moveCollection<Task>([{ id: 'b', name: 'Publish' }, { id: 'a', name: 'Review' }], 1, 0);
+  changes = 0;
+  moves = 0;
+  last = '-';
+  label(task: Task, key: CollectionItemContext<Task>['key']) { return key + ' ' + task.name; }
+  update(items: readonly Task[]) { this.items = items; this.changes++; }
+  commit(move: CollectionMove<Task>) {
+    this.moves++;
+    this.last = [move.item.id, move.fromIndex, move.toIndex, move.reason].join('/');
+  }
+}
+void bootstrapApplication(App);
+`;
+}
+
+async function upload(page) {
+  await page.getByRole('cell', { name: 'Report' }).waitFor();
+  await page.locator('input[type=file]').setInputFiles({ name: 'entry.txt', mimeType: 'text/plain', buffer: Buffer.from('OK') });
+  await page.locator('ui-alert').getByText('entry.txt', { exact: true }).waitFor();
+}
+
+async function sort(page, animated = false) {
+  // Hold the return long enough to inspect the actual packed animation.
+  if (animated) await page.addStyleTag({ content: 'ui-sortable-list { --ui-motion-duration: 30s; }' });
+  const handle = page.getByRole('button', { name: 'Review: Choose new position', exact: true });
+  const result = page.locator('#result');
+  const tasks = page.locator('[data-task]');
+  const preview = async () => {
+    await handle.press('Enter');
+    await page.keyboard.press('ArrowDown');
+    await tasks.first().filter({ hasText: 'b Publish' }).waitFor();
+    assert.equal(await result.textContent(), '0/0/a/-');
+  };
+  await preview();
+  await page.keyboard.press('Escape');
+  await tasks.first().filter({ hasText: 'a Review' }).waitFor();
+  const movingRows = () => Array.from(document.querySelectorAll('#queue > li')).filter(row =>
+    row.getAnimations().some(effect => effect.effect.getKeyframes().length > 2)).length;
+  if (animated) await page.waitForFunction(movingRows);
+  assert.equal(await page.evaluate(movingRows), animated ? 2 : 0);
+  assert.equal(await result.textContent(), '0/0/a/-');
+  await preview();
+  await page.keyboard.press('Enter');
+  await result.filter({ hasText: '1/1/b/a/0/1/keyboard' }).waitFor();
+  await page.waitForFunction(() => document.getAnimations().length === 0);
+  assert.equal(await result.textContent(), '1/1/b/a/0/1/keyboard');
+  assert.deepEqual(await tasks.allTextContents(), ['b Publish', 'a Review']);
+}
+
+async function motion(page) {
+  const toggle = page.locator('summary');
+  const note = page.getByRole('textbox', { name: 'Note' });
+  const long = await page.addStyleTag({ content: 'ui-disclosure { --ui-motion-duration: 30s; }' });
+  await toggle.press('Enter');
+  await page.waitForFunction(() => document.querySelector('ui-disclosure').getAnimations({ subtree: true })
+    .some(animation => animation.effect.getKeyframes().length > 2));
+  await long.evaluate(style => style.remove());
+  await note.focus();
+  await note.fill('Draft');
+  await toggle.press('Enter');
+  await note.waitFor({ state: 'hidden' });
+  await toggle.press('Enter');
+  await note.waitFor();
+  assert.equal(await note.inputValue(), 'Draft');
+  await sort(page, true);
+}
+
+const interactive = {
+  basic: { source: basic, exercise: upload },
+  'sortable-list': { source: sorting(false), exercise: sort },
+  motion: { source: sorting(true), exercise: motion },
+};
+
+async function smoke(app, files, exercise) {
+  const tokens = await readFile(resolve(app, '.ui/generated/tokens.css'), 'utf8');
+  const styles = await readFile(resolve(app, '.ui/generated/angular/styles.css'), 'utf8');
   const browser = await chromium.launch({ headless: true, channel: 'chromium' });
   try {
-    const page = await browser.newPage();
+    const page = await browser.newPage({ reducedMotion: 'no-preference' });
     const errors = [];
     page.on('pageerror', error => errors.push(error.message));
     page.setDefaultTimeout(8000);
@@ -73,14 +180,12 @@ async function smoke(files) {
       const url = new URL(route.request().url());
       if (url.origin !== 'http://entry.test') return route.abort();
       if (url.pathname === '/') return route.fulfill({ contentType: 'text/html',
-        body: '<app-root></app-root><script type="module" src="/main.js"></script>' });
+        body: `<!doctype html><style>${tokens}\n${styles}</style><app-root></app-root><script type="module" src="/main.js"></script>` });
       const file = files.find(item => item.path.endsWith('/dist' + url.pathname));
       return file ? route.fulfill({ contentType: 'text/javascript', body: Buffer.from(file.contents) }) : route.abort();
     });
     await page.goto('http://entry.test/');
-    await page.getByRole('cell', { name: 'Report' }).waitFor().catch(error => { throw new Error(errors.join('\n') || error.message); });
-    await page.locator('input[type=file]').setInputFiles({ name: 'entry.txt', mimeType: 'text/plain', buffer: Buffer.from('OK') });
-    await page.locator('ui-alert').getByText('entry.txt', { exact: true }).waitFor();
+    await exercise(page).catch(error => { throw errors.length ? new Error(errors.join('\n'), { cause: error }) : error; });
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 }
@@ -113,7 +218,8 @@ async function verify(app, candidate, name, packages) {
   }
 
   const worker = name === 'spreadsheet';
-  await writeFile(resolve(app, 'main.ts'), name === 'basic' ? basic : `export * from './.ui/generated/angular/${name}';\n`);
+  const scenario = interactive[name];
+  await writeFile(resolve(app, 'main.ts'), scenario?.source ?? `export * from './.ui/generated/angular/${name}';\n`);
   await writeFile(resolve(app, 'tsconfig.json'), JSON.stringify({
     compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', lib: ['ES2022', 'DOM'],
       strict: true, experimentalDecorators: true, skipLibCheck: true, noEmitOnError: true, rootDir: '.', outDir: 'compiled' },
@@ -132,8 +238,15 @@ async function verify(app, candidate, name, packages) {
   assert.deepEqual(inputs.filter(path => path.includes('/angular/engines/')),
     engines[name] ? [`compiled/.ui/generated/angular/engines/${engines[name]}.mjs`] : [], name);
   if (packages.length) assert.ok(inputs.some(path => path.includes(`node_modules/${packages[0]}/`)), `missing engine for ${name}`);
-  if (name === 'basic') await smoke(bundle.outputFiles);
-  console.log(`${name}: ngc + bundle (${inputs.length} inputs)${name === 'basic' ? ' + Chromium upload' : ''}`);
+  // Check all chunks, including lazy ones. A type-only import contributes no bytes.
+  const outputs = Object.values(bundle.metafile.outputs);
+  const motionBytes = outputs.flatMap(output => Object.entries(output.inputs))
+    .filter(([path]) => /\/angular\/motion(?:-[^/]+)?\.js$/.test(path))
+    .reduce((total, [, info]) => total + info.bytesInOutput, 0);
+  assert.equal(motionBytes > 0, name === 'motion', `unexpected motion delivery for ${name}`);
+  if (scenario) await smoke(app, bundle.outputFiles, scenario.exercise);
+  console.log(`${name}: ngc + bundle (${inputs.length} inputs)${scenario ? ' + Chromium ' + scenario.exercise.name : ''}`);
+  console.log(`  All chunks: ${outputs.reduce((total, file) => total + file.bytes, 0)} bytes, motion modules: ${motionBytes} bytes`);
 }
 
 const app = await mkdtemp(resolve(tmpdir(), 'ui-entries-'));

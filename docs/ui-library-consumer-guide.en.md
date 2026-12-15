@@ -133,6 +133,8 @@ Choose the generated public entry point for your app.
 | `angular/forms.ts` | Text inputs, text areas, and labeled native form fields. |
 | `angular/layout.ts` | Layout components such as `Stack` and their layout types. |
 | `angular/disclosure.ts` | Expand and collapse content with `Disclosure`. |
+| `angular/sortable-list.ts` | Reorder rows with `SortableList`, its row template, types and helper. |
+| `angular/motion.ts` | Opt in to `DisclosureMotion` or `SortableListMotion`. |
 | `angular/step-navigation.ts` | Controlled procedure progress through an individual entry when the installed version generates it. |
 | `angular/page-frame.ts` | PageFrame |
 | `angular/navigation.ts` | Navigation, NavigationItem, Breadcrumb |
@@ -201,6 +203,42 @@ export class App {
 Connect controls to app-owned data and use the value type documented for each component. Verify nullable resets, disabled and read-only states, and invalid drafts with real input. Where a component provides a typed template directive, pass typed data through its public input so Angular can check the projected context. The app owns routing, unsaved-change handling, authorization, requests, and persistence.
 
 Keep `strictTemplates` and `strictInjectionParameters` enabled. The Angular builder applies the linker to partial-compiled dependencies. For a custom pipeline, bundle the AOT output and use the Angular Babel linker from `@angular/compiler-cli/linker/babel` for partial-compiled dependencies. Preserve browser ESM and dynamic imports, and build standalone module workers where needed.
+
+### Animate disclosure and reordering
+
+Use these entries when available after sync. Import each directive on the screen that needs it. This example keeps the note mounted and applies the review order locally.
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Disclosure } from '../.ui/generated/angular/disclosure';
+import { SortableList } from '../.ui/generated/angular/sortable-list';
+import { DisclosureMotion, SortableListMotion } from '../.ui/generated/angular/motion';
+
+@Component({
+  selector: 'app-review',
+  standalone: true,
+  imports: [Disclosure, DisclosureMotion, SortableList, SortableListMotion],
+  template: `
+    <ui-disclosure title="Note" [open]="expanded()" (openChange)="expanded.set($event)"
+      [uiMotion]="'standard'">
+      <label>Review notes <textarea class="ui-field-control"></textarea></label>
+    </ui-disclosure>
+    <ui-sortable-list controlId="review-order" label="Review order"
+      keyField="id" labelField="name" [items]="queue()" (itemsChange)="queue.set($event)"
+      [uiMotion]="'inertia'" />
+  `,
+})
+export class Review {
+  readonly expanded = signal(false);
+  readonly queue = signal<readonly { id: number; name: string }[]>([
+    { id: 1, name: 'Equipment' }, { id: 2, name: 'Travel' },
+  ]);
+}
+```
+
+- Both controls work immediately by default. Omit the motion import and binding on screens that need no movement. Switch to `'none'` to stop an effect. The same controls work with reduced motion or without Web Animations.
+- `'standard'` uses the profile's `--ui-motion-duration` and `--ui-motion-easing`. Disclosure's `'spring'` and the list's `'inertia'` use their own curves within the same duration. Inertia slows the row to its destination without tracking finger velocity. Changing the destination starts from the current position.
+- Keep keys stable and unique. To persist the order, send one request from `(moved)`. Match responses by request ID. Visual completion cannot confirm a write. Retain drafts across cancellation, failure and unknown results.
 
 ## Select English component messages
 

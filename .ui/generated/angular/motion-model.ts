@@ -1,0 +1,54 @@
+/** Endpoint-relative curves for panel height and bounded list movement only. */
+type Curve = 'spring' | 'inertia';
+
+export function durationMs(text: string): number | null {
+  const match = /^(\d*\.?\d+)(ms|s)$/.exec(text.trim());
+  if (!match) return null;
+  const ms = Number(match[1]) * (match[2] === 's' ? 1000 : 1);
+  return Number.isFinite(ms) && ms <= Number.MAX_SAFE_INTEGER ? ms : null;
+}
+
+// Unit step response with zero initial velocity. Constants describe the shape,
+// not a second duration. The profile supplies the entire time scale.
+function spring(t: number): number {
+  const decay = 8.5;
+  const frequency = 9;
+  const phase = frequency * t;
+  return 1 - Math.exp(-decay * t) * (Math.cos(phase) + decay / frequency * Math.sin(phase));
+}
+
+export function interpolate(curve: Curve, elapsed: number, duration: number): number {
+  if (!Number.isFinite(elapsed) || !Number.isFinite(duration) || elapsed < 0 || duration < 0) {
+    throw new RangeError('Motion time must be finite and nonnegative');
+  }
+  if (elapsed >= duration) return 1;
+  const t = elapsed / duration;
+  // Normalize at the actual endpoint, avoiding a snap at the last sample.
+  return curve === 'spring' ? spring(t) / spring(1) : Math.expm1(-5 * t) / Math.expm1(-5);
+}
+
+export function samples(mode: Curve | 'standard'): readonly number[] {
+  if (mode === 'standard') return [0, 1];
+  const intervals = 48;
+  return Array.from({length: intervals + 1}, (_, i) => interpolate(mode, i, intervals));
+}
+
+/**
+ * Follow the full travel to the target, then scale residual oscillations
+ * to at most one visible screen. A closing panel rests at zero height.
+ */
+export function revealHeights(progress: readonly number[], from: number, to: number, viewport: number): number[] {
+  if (![from, to, viewport].every(value => Number.isFinite(value) && value >= 0 && value <= Number.MAX_SAFE_INTEGER)) {
+    throw new RangeError('Motion geometry must be finite, nonnegative and within the safe range');
+  }
+  const travel = to - from;
+  const remaining = Math.sign(travel) * Math.min(Math.abs(travel), viewport);
+  let reached = false;
+  return progress.map(t => {
+    // A damped unit step from rest cannot travel more than twice its span.
+    if (!Number.isFinite(t) || t < 0 || t > 2) throw new RangeError('Invalid reveal progress');
+    reached ||= t >= 1;
+    if (!reached) return from + travel * t;
+    return to === 0 ? 0 : Math.max(0, to + remaining * (t - 1));
+  });
+}

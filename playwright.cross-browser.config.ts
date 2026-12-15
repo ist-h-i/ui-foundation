@@ -2,7 +2,7 @@ import {defineConfig,devices,webkit} from '@playwright/test';
 import {fileURLToPath} from 'node:url';
 type Engine='chromium'|'firefox'|'webkit';
 const suite=process.env.UI_CROSS_BROWSER_SUITE??'runtime';
-if(suite!=='runtime'&&suite!=='virtual-radio')throw new Error('UI_CROSS_BROWSER_SUITE must be runtime or virtual-radio.');
+if(!['runtime','virtual-radio','motion'].includes(suite))throw new Error('UI_CROSS_BROWSER_SUITE must be runtime, virtual-radio or motion.');
 const radio=suite==='virtual-radio';
 const requested=(process.env.UI_CROSS_BROWSER_ENGINES??'chromium,firefox,webkit').split(',');
 const supported:readonly Engine[]=['chromium','firefox','webkit'];
@@ -19,7 +19,7 @@ const radioWebKitLaunch=radio&&process.platform==='darwin'?{
  env:{...process.env,UI_RADIO_WEBKIT_EXECUTABLE:webkit.executablePath()},
 }:undefined;
 export default defineConfig({
- testDir:radio?'./tests/ui':'./tests/cross-browser',testMatch:radio?['virtual-radio.spec.ts','virtual-sparse-tab.spec.ts','virtual-fast-tab.spec.ts']:'runtime-cross-browser.spec.ts',
+ testDir:suite==='runtime'?'./tests/cross-browser':'./tests/ui',testMatch:suite==='motion'?['motion.spec.ts']:radio?['virtual-radio.spec.ts','virtual-sparse-tab.spec.ts','virtual-fast-tab.spec.ts']:'runtime-cross-browser.spec.ts',
  fullyParallel:false,workers:1,forbidOnly:true,retries:0,timeout:radio?90_000:45_000,
  outputDir:output+'/artifacts',
  reporter:[['list'],['json',{outputFile:output+'/results.json'}]],

@@ -145,6 +145,12 @@ TypeScriptとAngularの構文を読み、inline/外部template・styles、host m
 
 DOM styleの論理代入は書込み得る右辺を検査します。`+=`は既存値を未確認とし、既知断片だけを検査します。断片を完全なCSS供給値に昇格させません。その他の未解決な複合代入とstorageを更新する`++`/`--`は警告を残します。数値の単項`+`・`-`・`~`は演算結果を使い、非ゼロの値をゼロとして許可しません。
 
+DOMの `Element.animate()` を直接呼ぶとき、第2引数の数値と、オプションの `duration`・`delay`・`endDelay`・`easing` をCSSのモーショントークンと同じ規則で検査します。時間の数値はミリ秒として扱い、ゼロと自動の再生時間は許可します。時間やイージングを確定できない式は `unresolved` 警告になります。実行時のプロファイルと動き低減時の挙動を確認してください。キーフレームのデータや、別の用途の同名メソッドは対象外です。
+
+`motion`・`motion-dom`・`framer-motion`・`animejs`・`ola`・`shifty`・`tweenjs` とそのサブパスから値を直接import、再exportした場合や、文字列リテラルで動的importした場合は、確認を促す警告を出します。型専用と明示した参照と、ローカルの実装に解決できた名前は除きます。一致する名前の解決先が不明な場合も警告します。必要な操作に対応している場合は生成された `angular/motion` を使い、専門機能の依存は `approved_components` と分けて判断してください。
+
+DOMの `Animation` に対する `await animation.finished`、`animation.finished.then(handler)`、`onfinish` へのハンドラー代入、`addEventListener('finish', handler)` は `unresolved` 警告になります。表示の後片付けにも使うため、この警告だけで誤用とは判定できません。保存や承認の成功は、アニメーションが中断・省略された場合も含め、業務処理の結果を根拠にしているか確認してください。ハンドラーの解除、`finished()` のようなシグナル呼び出しは対象外です。別の変数に移したPromiseや関数間の制御フロー、`transitionend`・`animationend` は追跡しません。
+
 CSSはPostCSS、SCSSは[postcss-scssの仕様](https://github.com/postcss/postcss-scss)に従って構文解析します。Sassのコンパイル、変数計算、mixin展開は実行しません。解決できない変数・mixin等は未確認として報告します。
 
 | 対象 | 検査する内容 |

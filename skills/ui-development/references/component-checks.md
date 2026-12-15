@@ -9,6 +9,12 @@ Read this only for the controls used by the app. Confirm exact inputs and output
 - Use NotificationHost for concurrency, FIFO, and deduplication. A notification with actions inside a modal needs an internal host and `uiNotificationScope`. Connect notice actions, more results, and cancellation to the app's operations. Test stale, partially available, and unknown feedback separately. Check Spinner delay, indeterminate progress, Skeleton reduced motion, and the exact region made inert. Tour targets an actual HTMLElement, may outlive a lost target, and must restore its owned focus.
 - ReadMore must measure overflow again when text, width, or max lines change. Alerts and controls whose own button disappears need an in-component focus destination. Leave outside focus untouched.
 
+## Optional motion
+
+- Keep `Disclosure` from `angular/disclosure` and `SortableList` from `angular/sortable-list` usable on their own. When the installed version generates `angular/motion`, import the matching directive in the component's `imports` and bind `[uiMotion]`. Both support `'none'` and `'standard'`. Only DisclosureMotion supports `'spring'`, and only SortableListMotion supports `'inertia'`. The directives use the current profile's motion tokens and clean up their own effects. Avoid private files, fixed durations, direct engine imports and duplicate transition handlers.
+- Keep projected fields mounted. Connect `[open]` and `(openChange)` to app state. Check closing from an input, reopening mid-transition and focus returning to the summary. Use unique, stable keys and a new array for each reorder. Adopt `itemsChange` and handle a user commit once through `moved`. Escape discards the preview. Do not send writes from both outputs, from `animation.finished` or from `transitionend`. Match actual responses to the pending request. Preserve drafts and unknown outcomes.
+- Check both directions and profiles. Toggle reduced motion during a move, reorder twice, hide the page, remove a row and destroy the view. Verify the last order, focus, field value, selection and request count after old effects would have ended. Static checks cannot establish those outcomes.
+
 ## Text, numeric and form controls
 
 - Put Typography on native headings and emphasis, retaining their document hierarchy. Pair semantic foregrounds with their intended surfaces. Test local scrolling for no-wrap text and app-specified tab order.

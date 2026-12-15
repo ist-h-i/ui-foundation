@@ -16,6 +16,7 @@ export { DataTableView, TableTemplate, type TableDataState, type TableRowAction,
 export { createTableState, type TableColumn, type TableState, type TableKey, type TableSort, type TableFilter, type TableConstraint, type TableOperator } from './table-model';
 export { Pagination } from './pagination';
 export { Disclosure } from './disclosure';
+export { DisclosureMotion, SortableListMotion, type DisclosureMotionMode, type SortableListMotionMode } from './motion';
 export { Dialog, DialogTemplate, DialogCloseRequest, type DialogCloseReason, type DialogResult, type DialogContext } from './dialog';
 export { Tabs, TabPanel } from './tabs';
 export { TextInput, Textarea, type TextInputMode } from './text-controls';

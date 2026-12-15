@@ -1,6 +1,14 @@
-import {DestroyRef, ElementRef, inject} from '@angular/core';
+import {DestroyRef, ElementRef, inject, InjectionToken} from '@angular/core';
 import {canFocus} from './focus';
 import {availableOverlayAnchor} from './overlay';
+
+/** Optional bridge to the screen's motion directive. The list owns every edit. */
+export interface SortablePresentation {
+  capture(rows: readonly HTMLElement[], dragging?: HTMLElement): void;
+  commit(): void;
+  cancel(): void;
+}
+export const sortablePresentation = new InjectionToken<SortablePresentation>('SortablePresentation');
 
 /** Own controls may disappear or become natively disabled after an app update.
  * Preserve only their focus, and leave projected controls and external focus alone.

@@ -1339,7 +1339,17 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     }
     return publicExports;
   }
-  function inspectGeneratedReferences(source: ts.SourceFile) {
+  function inspectModuleReferences(source: ts.SourceFile) {
+    function reviewMotionEngine(module: ts.StringLiteralLike) {
+      if (!/^(motion|motion-dom|framer-motion|animejs|ola|shifty|tweenjs)(?:\/|$)/.test(module.text)) return;
+      const target = resolveModule(module.text, source, module);
+      if (target && !target.isExternalLibraryImport) return; // A local paths mapping can use the same name.
+      checked++;
+      emit(diagnostic(loc(source.fileName, source.text, module.getStart(source)), 'unresolved', 'warning',
+        `Review the direct motion engine reference to '${module.text}'. Angular component approvals do not cover this API.`,
+        'Prefer the generated motion entry. Check dependency approval and reduced motion for specialist integrations.',
+        module.getText(source)));
+    }
     function inspectReference(module: ts.StringLiteralLike, names: readonly string[] = []) {
       const resolved = resolveImport(module, source);
       if (!resolved || !within(angularOutput, resolved)) return;
@@ -1364,11 +1374,17 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     function visit(node: ts.Node): void {
       if (ts.isImportDeclaration(node) && ts.isStringLiteralLike(node.moduleSpecifier)) {
         const bindings = node.importClause?.namedBindings;
+        const typeOnly = node.importClause?.isTypeOnly || !node.importClause?.name && bindings &&
+          ts.isNamedImports(bindings) && bindings.elements.length > 0 && bindings.elements.every(e => e.isTypeOnly);
+        if (!typeOnly) reviewMotionEngine(node.moduleSpecifier);
         inspectReference(node.moduleSpecifier, bindings && ts.isNamedImports(bindings) && !node.importClause?.name
           ? bindings.elements.map(element => (element.propertyName ?? element.name).text) : []);
       }
       if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteralLike(node.moduleSpecifier)) {
         const clause = node.exportClause;
+        const typeOnly = node.isTypeOnly || clause && ts.isNamedExports(clause) &&
+          clause.elements.length > 0 && clause.elements.every(e => e.isTypeOnly);
+        if (!typeOnly) reviewMotionEngine(node.moduleSpecifier);
         inspectReference(node.moduleSpecifier, clause && ts.isNamedExports(clause) ? clause.elements.map(element => (element.propertyName ?? element.name).text) : []);
       }
       if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteralLike(node.argument.literal)) {
@@ -1377,10 +1393,12 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         inspectReference(node.argument.literal, exported ? [exported.text] : []);
       }
       if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
+        reviewMotionEngine(node.arguments[0]);
         inspectReference(node.arguments[0]);
       }
       if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)
           && node.moduleReference.expression && ts.isStringLiteralLike(node.moduleReference.expression)) {
+        if (!node.isTypeOnly) reviewMotionEngine(node.moduleReference.expression);
         inspectReference(node.moduleReference.expression);
       }
       ts.forEachChild(node, visit);
@@ -1388,7 +1406,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     visit(source);
   }
   for (const source of program.getSourceFiles()) {
-    if (isInspected(source.fileName)) inspectGeneratedReferences(source);
+    if (isInspected(source.fileName)) inspectModuleReferences(source);
   }
   function assignedValue(node: ts.BinaryExpression): Evaluated {
     const right = evaluator.evaluate(node.right);
@@ -1757,6 +1775,64 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     }
     const classProved = mode === 'class' && result.classDomain && proveClassDomain(result.classDomain, { utilities: context.utilities, resolveComputed: call => evaluator.computedCallBody(call), isTrustedInputRead: expression => evaluator.trustedInputRead(expression), intrinsicRegExpTestIntact: evaluator.classGuardIntact() });
     if (result.dynamic && !classProved) context.emit(diagnostic(location, 'unresolved', 'warning', `Cannot fully resolve ${mode === 'class' ? 'class list' : 'style value'} statically. Known literal branches were inspected.`, 'Use semantic tokens and review unresolved runtime values.'));
+  }
+  // Only the second argument controls the effect timing. Keyframes can
+  // contain document coordinates, offsets and other non-theme data.
+  function inspectAnimationTiming(options: ts.Expression, location: SourceLocation) {
+    checked++;
+    const properties = new Map([
+      ['duration', 'animation-duration'], ['delay', 'animation-delay'],
+      ['endDelay', 'animation-delay'], ['easing', 'animation-timing-function'],
+    ]);
+    let dynamic = false;
+    function timing(key: string, result: Evaluated) {
+      const property = properties.get(key);
+      if (!property) return;
+      dynamic ||= result.dynamic;
+      for (const value of wholeValues(result)) {
+        if (value == null || key === 'duration' && value === 'auto') continue;
+        if (typeof value === 'number' && key !== 'easing') checkStyle(property, value + 'ms', location, ctx);
+        else if (typeof value === 'string') checkStyle(property, value, location, ctx);
+        else dynamic = true;
+      }
+    }
+    if (ts.isObjectLiteralExpression(options)) {
+      // A later assignment replaces the earlier candidates for that key.
+      // A spread replaces them only if every branch supplies the key.
+      const entries = new Map<string, Evaluated[]>();
+      for (const member of options.properties) {
+        if (ts.isSpreadAssignment(member)) {
+          const spread = evaluator.evaluate(member.expression);
+          const branches = expanded(spread.values);
+          dynamic ||= spread.dynamic;
+          for (const key of properties.keys()) {
+            const writes = branches.flatMap(value =>
+              value && typeof value === 'object' && !Array.isArray(value) && Object.hasOwn(value, key)
+                ? [evaluatedMember(value[key])] : []);
+            if (!writes.length) continue;
+            const prior = !spread.dynamic && writes.length === branches.length ? [] : entries.get(key) ?? [];
+            entries.set(key, [...prior, ...writes]);
+          }
+          continue;
+        }
+        const key = ts.isComputedPropertyName(member.name) ? constantString(member.name.expression, checker) : propertyName(member.name);
+        if (key === undefined) dynamic = true;
+        else if (properties.has(key)) entries.set(key, [evaluator.evaluate(ts.isPropertyAssignment(member) ? member.initializer :
+          ts.isShorthandPropertyAssignment(member) ? member.name : undefined)]);
+      }
+      for (const [key, candidates] of entries) for (const candidate of candidates) timing(key, candidate);
+    } else {
+      const result = evaluator.evaluate(options);
+      dynamic = result.dynamic;
+      for (const value of wholeValues(result)) {
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+          for (const [key, item] of Object.entries(value)) timing(key, evaluatedMember(item));
+        } else timing('duration', evaluatedMember(value));
+      }
+    }
+    if (dynamic) emit(diagnostic(location, 'unresolved', 'warning',
+      'Cannot fully resolve Element.animate timing. Known literal branches were inspected.',
+      'Check the timing against the active motion tokens and the reduced-motion preference.'));
   }
   function angularValue(ast: any, members: Map<string, ts.Expression>, depth = 0): Evaluated {
     if (!ast || depth > 40) return { values: [], dynamic: true };
@@ -2947,8 +3023,26 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       if (attribute.dynamic) unresolved(file, text, node.getStart(), 'Dynamic DOM attribute name may write class/style/presentation values and requires manual review.');
     }
     function unresolvedStyleReceiver(expression: ts.Expression): boolean { return ts.isPropertyAccessExpression(expression) && expression.name.text === 'style' && !!(checker.getTypeAtLocation(expression).flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)); }
+    // The checker can identify a DOM completion hook, not the meaning of a callback.
+    function reviewAnimationCompletion(node: ts.Node, receiver: ts.Expression, callback?: ts.Expression) {
+      if (!nativeDOMObject(receiver, ['Animation', 'CSSAnimation', 'CSSTransition'])) return;
+      if (callback && checker.getTypeAtLocation(callback).flags & (ts.TypeFlags.Null | ts.TypeFlags.Undefined)) return;
+      checked++;
+      emit(diagnostic(loc(file, text, node.getStart()), 'unresolved', 'warning',
+        'Review how DOM animation completion is used. The callback or following code may only update presentation.',
+        'Verify save and approval outcomes independently of animation completion, cancellation and reduced motion.'));
+    }
+    function reviewFinishedPromise(node: ts.Node, promise: ts.Expression, callback?: ts.Expression) {
+      const member = staticMember(unwrapAngularExpression(promise), checker);
+      if (member?.name === 'finished') reviewAnimationCompletion(node, member.receiver, callback);
+    }
     function visit(node: ts.Node, classes = globalClasses) {
       if (ts.isClassDeclaration(node)) classes = componentClasses.get(node) ?? globalClasses;
+      if (ts.isAwaitExpression(node)) reviewFinishedPromise(node, node.expression);
+      if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+        const target = staticMember(node.left, checker);
+        if (target?.name === 'onfinish') reviewAnimationCompletion(node, target.receiver, node.right);
+      }
       const write = styleWrite(node);
       if (write) {
         const left = write.target, value = write.value;
@@ -2962,6 +3056,17 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       }
       if (ts.isCallExpression(node) && staticMember(node.expression,checker)) {
         const access=staticMember(node.expression,checker)!,receiver=access.receiver,method=access.name;
+        if (method === 'then' && node.arguments[0]) reviewFinishedPromise(node, receiver, node.arguments[0]);
+        if (method === 'addEventListener' && node.arguments[0] && node.arguments[1] && constantString(node.arguments[0], checker) === 'finish') {
+          reviewAnimationCompletion(node, receiver, node.arguments[1]);
+        }
+        if (method === 'animate' && node.arguments[1] && domElement(receiver)) {
+          const declaration = checker.getResolvedSignature(node)?.declaration;
+          const origin = declaration?.getSourceFile().fileName;
+          if (!origin || path.basename(origin) === 'lib.dom.d.ts' && libraryRoots.some(directory => within(directory, origin))) {
+            inspectAnimationTiming(node.arguments[1], loc(file, text, node.getStart()));
+          }
+        }
         const assignments=styleAssignment(node);
         if(assignments)for(const entry of assignments)inspectValue(evaluator.evaluate(entry.value),entry.name==='cssText'?'css':'style',entry.name.replace(/[A-Z]/g,c=>'-'+c.toLowerCase()),loc(file,text,node.getStart()));
         if(method&&['insertRule','replaceSync','replace'].includes(method)&&nativeDOMObject(receiver))inspectValue(evaluator.evaluate(node.arguments[0]),'css','style',loc(file,text,node.getStart()));

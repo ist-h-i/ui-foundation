@@ -114,6 +114,8 @@ TabPanelの`closable`（既定false）とTabsの`closeRequested: string`はDelet
 
 `<ui-disclosure title="詳細条件" [open]="expanded()" (openChange)="expanded.set($event)">…</ui-disclosure>`。native details/summaryを使う。title必須、openは既定false。開閉状態の所有者はアプリ。HTML標準のキーボード操作を維持する。
 
+内容にフォーカスがある状態で閉じると、非表示にする前に `summary` にフォーカスを戻す。投影されたフォームを開閉のたびに作り直さない。`angular/motion` の `DisclosureMotion` を読み込むと `[uiMotion]` に `'standard'`、`'spring'`、`'none'` を指定できる。再指定時は表示中の高さから動かす。開く途中に内容へフォーカスが移ると、入力をすぐに操作できるよう全体を表示する。ばねの揺れ幅は最大でも画面の高さを基準とし、閉じ切った後に再び開かない。
+
 TabsとDisclosureのhostに `[hidden]="true"` を指定すると、表示とキーボードのタブ順から外れる。再表示しても入力値と選択・開閉状態を保持する。
 
 ### SideNav / NavigationRail / BottomNavigation / Dock
@@ -441,7 +443,9 @@ VirtualListとVirtualDataTableの投影操作は、Tab/Shift+Tabの標準動作�
 
 この契約はgroupの外部member/別viewport共有、正のtabindex、shadow DOM/別documentを含めない。member記述と実DOMのname/form/value/無効・非表示状態をappが一致させる。これらの追加構成は個別の検証が必要。同期探索のコストは最大データ件数に比例し、metadataも全member分を保持する。極端な件数・高コストな投影の性能は保証しない。
 
-SortableList/ui-sortable-listとOrderList/ui-order-listは`items/keyField/labelField/controlId/label/orientation/disabled/busy/readonly/canMove/emptyMessage`、`itemsChange/moved`を持つ。候補更新はappがitemsChangeを受けて接続。`moved {item,fromIndex,toIndex,items,reason}`のreasonはbutton/pointer/keyboard。canMove例外は拒否。公開CDKのhandle/touch-delay、native位置変更button、ハンドルclick→矢印/Home/Endの仮配置→Enter確定/Escape取消を使う。pointer開始sourceが差替わった場合は旧dropを拒否。指を離す前の取消は更新を公開せず、pointer releaseの説明を残す。実Undo/サーバー更新の成功ではない。
+`SortableList`（`ui-sortable-list`、別名 `ui-order-list`）は`items/keyField/labelField/controlId/label/orientation/disabled/busy/readonly/canMove/emptyMessage`、`itemsChange/moved`を持つ。候補更新はappがitemsChangeを受けて接続。`moved {item,fromIndex,toIndex,items,reason}`のreasonはbutton/pointer/keyboard。canMove例外は拒否。公開CDKのhandle/touch-delay、native位置変更button、ハンドルclick→矢印/Home/Endの仮配置→Enter確定/Escape取消を使う。pointer開始sourceが差替わった場合は旧dropを拒否。指を離す前の取消は更新を公開せず、pointer releaseの説明を残す。実Undo/サーバー更新の成功ではない。
+
+個別入口 `angular/sortable-list` から `SortableList`、`CollectionItem`、`CollectionItemContext`、`CollectionKey`、`CollectionMove`、`moveCollection` を読み込める。行のキーを一意に保ち、変更時は新しい配列を渡す。`angular/motion` の `SortableListMotion` と `[uiMotion]` を使うと、更新後も残る行の移動と取消し時の復帰に `'standard'`、`'inertia'`、`'none'` を指定できる。仮配置はすぐ反映する。保存要求は `moved` を起点に一度だけ送り、応答はアプリで照合する。[利用例と動き低減](ui-library-consumer-guide.ja.md#開閉と並べ替えに動きを付ける)を参照。
 
 InfiniteScrollは`label/loading/finished/error/disabled/autoLoad/observerRoot/rootMargin/resetKey/contentVersion/loadingMessage/endMessage`、`loadRequested {id,reason}`、`completeLoad(id)/failLoad(id,message)/invalidatePending()`を持つ。reasonはbutton/intersection/retry。初期versionで自動要求は一度、アプリの実追加/カーソル進行でversionを更新するとvisible sentinelでも次を取得できる。空応答でversionを進めない。manual/retryは同一versionでも要求できる。明示invalidateはUIの待機を失効して自動監視を再登録し、通信をabortしない。アプリはcallbackに元のhostをcaptureし、再作成した別hostへ古いidを渡さない。
 

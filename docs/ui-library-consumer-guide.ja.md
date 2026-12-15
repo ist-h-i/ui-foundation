@@ -241,6 +241,8 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 | `angular/forms.ts` | テキスト入力、複数行入力、ラベル付きのネイティブ入力欄を使う。 |
 | `angular/layout.ts` | `Stack` などの配置部品とレイアウト用の型を使う。 |
 | `angular/disclosure.ts` | `Disclosure` で内容を開閉する。 |
+| `angular/sortable-list.ts` | `SortableList`、行テンプレート、並べ替えの型と関数を使う。 |
+| `angular/motion.ts` | 開閉用の `DisclosureMotion` と並べ替え用の `SortableListMotion` を必要に応じて使う。 |
 | `angular/step-navigation.ts` | 導入した版にこの入口がある場合、個別に読み込んで手続きの進行状況を表示できる。 |
 | `angular/page-frame.ts` | PageFrame |
 | `angular/navigation.ts` | Navigation, NavigationItem, Breadcrumb |
@@ -367,6 +369,42 @@ export class DepartmentScreen {
 ```
 
 アプリ側の Angular builder を使う場合はその標準 linker を使用します。esbuildなどで独自にビルドする場合は、`ngc`の出力をbundleし、partial-compiledなAngular依存を`@angular/compiler-cli/linker/babel`でlinkする構成が必要です。ブラウザー向けESM、code splitting、productionの`ngDevMode: false`を適切に設定してください。生成した TypeScript をリンクなしにそのまま配信する構成にはしません。
+
+### 開閉と並べ替えに動きを付ける
+
+同期後にこの2つの入口がある版で使えます。必要な画面だけでディレクティブを読み込みます。次の例では、メモを閉じても入力を保持し、確認順の変更を画面内に反映します。
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Disclosure } from '../.ui/generated/angular/disclosure';
+import { SortableList } from '../.ui/generated/angular/sortable-list';
+import { DisclosureMotion, SortableListMotion } from '../.ui/generated/angular/motion';
+
+@Component({
+  selector: 'app-review',
+  standalone: true,
+  imports: [Disclosure, DisclosureMotion, SortableList, SortableListMotion],
+  template: `
+    <ui-disclosure title="メモ" [open]="expanded()" (openChange)="expanded.set($event)"
+      [uiMotion]="'standard'">
+      <label>確認事項 <textarea class="ui-field-control"></textarea></label>
+    </ui-disclosure>
+    <ui-sortable-list controlId="review-order" label="確認する順番"
+      keyField="id" labelField="name" [items]="queue()" (itemsChange)="queue.set($event)"
+      [uiMotion]="'inertia'" />
+  `,
+})
+export class Review {
+  readonly expanded = signal(false);
+  readonly queue = signal<readonly { id: number; name: string }[]>([
+    { id: 1, name: '備品の購入' }, { id: 2, name: '出張の精算' },
+  ]);
+}
+```
+
+- 既定ではどちらの部品もすぐに切り替わります。動きを使わない画面では `angular/motion` と `[uiMotion]` を省けます。利用中に止めるには `'none'` に切り替えます。動き低減の指定時や Web Animations を利用できない環境でも同じ操作ができます。
+- `'standard'` はプロファイルの `--ui-motion-duration` と `--ui-motion-easing` を使います。開閉用の `'spring'` と行移動用の `'inertia'` は同じ時間内で専用の曲線を使います。慣性は確定位置までの減速です。指の速度は使いません。途中で行き先を変えると表示中の位置から動き直します。
+- 行のキーは一意に保ちます。保存する場合は `(moved)` で一度だけ要求を送り、要求 ID ごとに応答を照合します。表示の終了から保存結果を推測しないでください。取消し、通信の失敗、結果不明の場合も編集中の内容を保護します。
 
 ### ページ遷移はアプリ側で組み込む
 
