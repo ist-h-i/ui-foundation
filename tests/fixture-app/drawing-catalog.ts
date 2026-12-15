@@ -47,6 +47,7 @@ export class DrawingCatalog {
   readonly transfer=signal('');
   readonly fault=signal('ok');
   readonly panel=signal('stage');
+  readonly expanded=signal(false);
   readonly blocked=computed(()=>this.busy()||this.disabled()||this.readonly());
   readonly pending=computed(()=>this.session().pending()&&this.phase()!=='unknown');
   readonly changed=computed(()=>this.session().dirty());
@@ -84,6 +85,10 @@ export class DrawingCatalog {
   }
   handle(intent:DrawingIntent){
     const session=this.session(),before=session.state();
+    if(this.probe && query.has('reject') && intent.type==='update'){
+      this.notice.set(this.t('変更を拒否しました。','Change rejected.'));
+      return;
+    }
     const result=applyDrawingIntent(before,intent);
     if(!result.accepted){
       this.notice.set(result.reason==='history-capacity'?this.t('編集が履歴の上限を超えます。対象を減らしてください。','Edit exceeds undo capacity. Select fewer objects.'):

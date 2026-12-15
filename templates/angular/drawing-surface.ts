@@ -1,6 +1,6 @@
 import {
   afterNextRender, afterRenderEffect, booleanAttribute, ChangeDetectionStrategy, Component, computed,
-  DestroyRef, ElementRef, inject, input, NgZone, output, signal, untracked, viewChild,
+  DestroyRef, ElementRef, inject, Injector, input, NgZone, output, signal, untracked, viewChild,
 } from '@angular/core';
 import {InteractionSession, type InteractionCancelReason} from './interaction-model';
 import {injectUiMessageText} from './locale';
@@ -9,13 +9,21 @@ import {currentPage, drawingLocked, makeDrawingObject} from './drawing-model';
 import {drawingIndex} from './drawing-selection';
 import {
   DrawingSceneCache, drawingTextMetrics, toScreen, unionBox,
-  type DrawingCanvasFactory, type DrawingFrame, type DrawingPainter, type DrawingSize,
+  type DrawingCanvasFactory, type DrawingFrame, type DrawingItem, type DrawingPainter, type DrawingSize,
 } from './drawing-render';
 import {drawingSvg} from './drawing-svg';
-import {DrawingGesture, type ConnectionStart} from './drawing-surface-gesture';
+import {DrawingGesture, isFieldCommit, sameEditingState, type ConnectionStart} from './drawing-surface-gesture';
 import {hitHandle, movedObjects, zoomAbout, type Adjustment, type Handle} from './drawing-surface-geometry';
 import {drawOverlay} from './drawing-surface-overlay';
 import type {DrawingBox, DrawingIntent, DrawingObject, DrawingPoint, DrawingState, DrawingViewport} from './drawing-types';
+
+interface FieldPress {
+  readonly event: PointerEvent;
+  readonly state: DrawingState;
+  readonly readonly: boolean;
+  readonly moves: PointerEvent[];
+  up?: PointerEvent;
+}
 
 let nextSurface=0;
 const directions: Record<string,DrawingPoint> = {
@@ -110,6 +118,8 @@ export class DrawingSurface {
     return this.text('uiFoundation.drawing.surfaceSelection',{name});
   });
 
+  private readonly injector=inject(Injector);
+  private readonly editing=computed(()=>this.state(),{equal:sameEditingState});
   private readonly host=inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly surface=viewChild.required<ElementRef<HTMLElement>>('surface');
   private readonly paper=viewChild.required<ElementRef<SVGRectElement>>('paper');
@@ -121,6 +131,7 @@ export class DrawingSurface {
   private readonly overlay=viewChild.required<ElementRef<SVGGElement>>('overlay');
   private readonly session=new InteractionSession<Adjustment|null>();
   private gesture?: DrawingGesture;
+  private fieldPress?: FieldPress;
   private captured?: HTMLElement;
   private keyboardTargets: DrawingObject[]=[];
   private handles: Handle[]=[];
@@ -157,10 +168,14 @@ export class DrawingSurface {
       };
     }));
     afterRenderEffect(()=>{
-      const state=this.state(),factory=this.canvas();
-      this.raster(); this.blocked(); this.readonly();
+      const state=this.editing(),factory=this.canvas(),readOnly=this.readonly();
+      this.raster(); this.blocked();
       untracked(()=>{
-        this.cancel(this.blocked()?'disabled':'replaced',false);
+        const press=this.fieldPress;
+        if (!press || this.blocked() || press.readonly!==readOnly || this.factory!==factory ||
+          (press.state!==state && !isFieldCommit(press.state,state))) {
+          this.cancel(this.blocked()?'disabled':'replaced',false);
+        }
         this.rendered=state;
         if (this.factory!==factory) {
           this.painter?.destroy();
@@ -190,28 +205,41 @@ export class DrawingSurface {
     const rect=this.surface().nativeElement.getBoundingClientRect();
     return {width:rect.width,height:rect.height};
   }
-  fit(): void {
-    const page=currentPage(this.state());
-    this.fitBounds({x:0,y:0,width:page.width,height:page.height});
-  }
-  fitSelection(): void {
-    const scene=this.cache.get(currentPage(this.state()));
-    let box: DrawingBox|undefined;
-    for (const id of this.state().selection.ids) {
-      const b=scene.byId.get(id)?.bounds;
-      if (b) box=box?unionBox(box,b):b;
-    }
-    if (box) this.fitBounds(box);
+  fit(): void { this.requestFit(false); }
+  fitSelection(): void { this.requestFit(true); }
+  private requestFit(selection: boolean) {
+    // A host can request a fit in the same event that applies a layout or changes pages.
+    // Read the new inputs and the actual panel size after Angular has rendered them.
+    afterNextRender({read:()=>{
+      if (this.disposed || this.blocked()) return;
+      const state=this.state(),page=currentPage(state),scene=this.cache.get(page);
+      let box: DrawingBox|undefined;
+      if (selection) {
+        for (const id of state.selection.ids) {
+          const b=scene.byId.get(id)?.bounds;
+          if (b) box=box?unionBox(box,b):b;
+        }
+      } else {
+        box={x:0,y:0,width:page.width,height:page.height};
+        for (const item of scene.items) box=unionBox(box,item.bounds);
+      }
+      if (box) {
+        this.fitBounds(box);
+        if (selection) this.fitted=undefined;
+      }
+    }},{injector:this.injector});
   }
   zoomAt(zoom: number): void {
     const {width,height}=this.contentSize();
     if (Number.isFinite(zoom)) this.view(zoomAbout(this.state().viewport,zoom,{x:width/2,y:height/2}));
   }
+  private fitted?: DrawingViewport;
   private fitBounds(b: DrawingBox) {
     const {width,height}=this.contentSize(),pad=this.theme?.gap??0;
     if (width<=2*pad || height<=2*pad) return;
     const zoom=Math.max(.25,Math.min(4,(width-pad*2)/b.width,(height-pad*2)/b.height));
-    this.view({zoom,x:(width-b.width*zoom)/2-b.x*zoom,y:(height-b.height*zoom)/2-b.y*zoom});
+    this.fitted={zoom,x:(width-b.width*zoom)/2-b.x*zoom,y:(height-b.height*zoom)/2-b.y*zoom};
+    this.view(this.fitted);
   }
   private view(viewport: DrawingViewport) {
     if (!this.blocked()) {
@@ -223,10 +251,16 @@ export class DrawingSurface {
   private refresh() {
     if (this.disposed) return;
     const el=this.surface().nativeElement;
+    const previous=this.size;
     this.size=this.contentSize();
     this.theme=readSpecialistTheme(el);
     this.cache=new DrawingSceneCache(drawingTextMetrics(el.ownerDocument,this.theme.font));
     if (!this.size.width || !this.size.height) this.cancel('blur',false);
+    else if (this.fitted && !this.session.active &&
+      (this.size.width!==previous.width || this.size.height!==previous.height)) {
+      const v=this.state().viewport;
+      if (v.x===this.fitted.x && v.y===this.fitted.y && v.zoom===this.fitted.zoom) this.fit();
+    }
     this.paint();
   }
 
@@ -304,7 +338,7 @@ export class DrawingSurface {
   }
   protected cancel(reason: InteractionCancelReason, repaint=true) {
     const active=this.session.active;
-    if (!active && !this.pending()) return;
+    if (!active && !this.pending() && !this.fieldPress) return;
     if (active) this.session.cancel(active.id,reason);
     this.pending.set(undefined);
     this.finish();
@@ -313,7 +347,8 @@ export class DrawingSurface {
   private finish() {
     if (this.frame) cancelAnimationFrame(this.frame);
     this.frame=0;
-    const gesture=this.gesture;
+    const gesture=this.gesture, press=this.fieldPress;
+    this.fieldPress=undefined;
     this.gesture=undefined;
     this.previewing.set(false);
     this.keyboard.set(null);
@@ -321,6 +356,7 @@ export class DrawingSurface {
     const el=this.captured;
     this.captured=undefined;
     if (!el) return;
+    if (press && el.hasPointerCapture(press.event.pointerId)) el.releasePointerCapture(press.event.pointerId);
     for (const contact of gesture?.contacts??[]) {
       if (el.hasPointerCapture(contact.id)) el.releasePointerCapture(contact.id);
     }
@@ -334,32 +370,52 @@ export class DrawingSurface {
     return makeDrawingObject(tool,layerId,{x:0,y:0,width,height},{name,text});
   }
 
-  protected down(event: PointerEvent) {
-    if (this.blocked() || this.disposed || !this.theme || event.button>1 || this.rendered!==this.state()) return;
-    if (this.gesture && !this.gesture.touch) return;
-    const el=this.surface().nativeElement;
-    const rect=el.getBoundingClientRect();
+  private beginGesture(event: PointerEvent) {
+    if (!this.theme || this.session.begin('pointer',null)===null) return;
+    const el=this.surface().nativeElement, rect=el.getBoundingClientRect();
     const start={x:event.clientX-rect.left,y:event.clientY-rect.top};
-    if (this.gesture) {
-      if (!this.gesture.pinchWith(event,start)) return;
-    } else {
-      if (this.frame) { cancelAnimationFrame(this.frame); this.frame=0; }
-      if (this.keyboard()) this.cancel('replaced');
-      if (this.session.begin('pointer',null)===null) return;
-      const state=this.state(),scene=this.cache.get(currentPage(state));
-      this.gesture=new DrawingGesture(state,scene,event,start,this.handles,this.startObject(),
-        this.pending(),this.readonly(),this.theme.controlSize);
-    }
-    event.preventDefault();
-    this.focus();
-    try { el.setPointerCapture(event.pointerId); this.captured=el; }
-    catch { this.cancel('capture-lost'); return; }
+    const state=this.editing(),scene=this.cache.get(currentPage(state));
+    this.gesture=new DrawingGesture(state,scene,event,start,this.handles,this.startObject(),
+      this.pending(),this.readonly(),this.theme.controlSize);
     this.previewing.set(true);
     el.style.cursor=this.cursor();
   }
 
+  protected down(event: PointerEvent) {
+    if (this.blocked() || this.disposed || !this.theme || event.button>1 || this.rendered!==this.editing() || this.fieldPress) return;
+    const el=this.surface().nativeElement;
+    if (this.gesture) {
+      const rect=el.getBoundingClientRect();
+      if (!this.gesture.pinchWith(event,{x:event.clientX-rect.left,y:event.clientY-rect.top})) return;
+    } else {
+      if (this.frame) { cancelAnimationFrame(this.frame); this.frame=0; }
+      if (this.keyboard()) this.cancel('replaced');
+      if (el.ownerDocument.activeElement?.matches('input,textarea,[contenteditable]')) {
+        // Capture now, but hit-test after the owner has rendered the field's blur commit.
+        const press: FieldPress={event,state:this.editing(),readonly:this.readonly(),moves:[]};
+        this.fieldPress=press;
+        afterNextRender({read:()=>{
+          if (this.disposed || this.fieldPress!==press) return;
+          this.fieldPress=undefined;
+          this.beginGesture(event);
+          for (const move of press.moves) this.move(move);
+          if (press.up) this.up(press.up);
+        }},{injector:this.injector});
+      } else this.beginGesture(event);
+    }
+    event.preventDefault();
+    this.focus();
+    if (this.disposed || !el.matches(':focus')) { this.cancel('blur'); return; }
+    try { el.setPointerCapture(event.pointerId); this.captured=el; }
+    catch { this.cancel('capture-lost'); }
+  }
+
   private move(event: PointerEvent) {
     if (this.blocked() || !this.theme || this.disposed) return;
+    if (this.fieldPress) {
+      if (!this.fieldPress.up && event.pointerId===this.fieldPress.event.pointerId) this.fieldPress.moves.push(event);
+      return;
+    }
     const el=this.surface().nativeElement;
     if (!this.gesture && !this.handles.length) return;
     const rect=el.getBoundingClientRect();
@@ -379,30 +435,36 @@ export class DrawingSurface {
     if (!this.frame) this.frame=requestAnimationFrame(()=>{
       this.frame=0;
       if (this.disposed || this.gesture!==gesture || this.session.active?.id!==active.id) return;
-      if (gesture.state!==this.state() || this.blocked()) { this.cancel('replaced');return; }
+      if (gesture.state!==this.editing() || this.blocked()) { this.cancel('replaced');return; }
       this.session.preview(active.id,gesture.preview());
       this.paint();
     });
   }
 
   protected up(event: PointerEvent) {
+    if (this.fieldPress && this.fieldPress.event.pointerId===event.pointerId) {
+      this.fieldPress.up=event;
+      return;
+    }
     const gesture=this.gesture, active=this.session.active;
     if (!active || !gesture?.matches(event)) return;
-    if (gesture.state!==this.state() || this.blocked()) { this.cancel('replaced');return; }
+    if (gesture.state!==this.editing() || this.blocked()) { this.cancel('replaced');return; }
     const rect=this.surface().nativeElement.getBoundingClientRect();
     gesture.sample(event,{x:event.clientX-rect.left,y:event.clientY-rect.top});
     this.session.preview(active.id,gesture.preview(true));
     const edit=this.session.commit(active.id)?.value?.intent;
     this.finish();
     this.pending.set(gesture.pending);
-    // Selection is controlled too. Absolute updates never depend on a parent applying a command synchronously.
-    if (edit?.type==='update' && gesture.selection) this.intent.emit(gesture.selection);
+    // Commit the selection before the guarded move. A declined selection cannot move the previous target.
+    if (edit?.type==='move' && gesture.selection) this.intent.emit(gesture.selection);
     if (edit && !this.disposed) this.intent.emit(edit);
     this.restoreIfUnchanged();
   }
 
   protected abort(event: PointerEvent, reason: InteractionCancelReason) {
-    if (this.gesture?.matches(event)) this.cancel(reason);
+    if (this.gesture?.matches(event) || (this.fieldPress?.event.pointerId===event.pointerId && !this.fieldPress.up)) {
+      this.cancel(reason);
+    }
   }
 
   private restoreIfUnchanged() {
@@ -425,19 +487,19 @@ export class DrawingSurface {
   protected key(event: KeyboardEvent) {
     if (event.defaultPrevented || event.isComposing || event.keyCode===229 || this.blocked() ||
       event.altKey || event.target!==this.surface().nativeElement) return;
-    const state=this.state(), key=event.key, command=event.ctrlKey||event.metaKey;
+    const state=this.editing(), key=event.key, command=event.ctrlKey||event.metaKey;
     const edit=(intent: DrawingIntent)=>{
       event.preventDefault();
       if (!this.readonly() || intent.type==='select' || intent.type==='copy' || intent.type==='viewport') this.intent.emit(intent);
     };
     if (key==='Escape') {
       event.preventDefault();
-      if (this.session.active || this.pending()) this.cancel('escape');
+      if (this.session.active || this.pending() || this.fieldPress) this.cancel('escape');
       else if (state.tool!=='select' && !this.readonly()) edit({type:'tool',tool:'select'});
       else edit({type:'select',ids:[]});
       return;
     }
-    if (this.gesture || this.pending() || this.rendered!==state) return;
+    if (this.gesture || this.pending() || this.fieldPress || this.rendered!==state) return;
     const direction=directions[key];
     const step=event.shiftKey?10:1;
     const delta=this.keyboard();
@@ -482,12 +544,24 @@ export class DrawingSurface {
     }
     if (['Home','End','PageDown','PageUp'].includes(key)) {
       const scene=this.cache.get(page);
-      const items=scene.items.filter(item=>!scene.locked.has(item.id));
-      if (!items.length) return;
-      const current=items.findIndex(item=>item.id===state.selection.primary);
-      const next=key==='Home'?0:key==='End'?items.length-1:
-        Math.max(0,Math.min(items.length-1,current+(key==='PageDown'?1:-1)));
-      const item=items[next];
+      const index=drawingIndex(page);
+      const unit=(id:string)=>{
+        const group=index.objects.get(id)?.groupId;
+        return group?index.root(group):id;
+      };
+      // A selected group's primary is its last child even when traversal entered at its first child.
+      const items=new Map<string,DrawingItem>();
+      for (const item of scene.items) {
+        if (scene.locked.has(item.id)) continue;
+        const id=unit(item.id);
+        if (!items.has(id)) items.set(id,item);
+      }
+      if (!items.size) return;
+      const order=[...items.keys()];
+      const current=state.selection.primary?order.indexOf(unit(state.selection.primary)):-1;
+      const next=key==='Home'?0:key==='End'?items.size-1:
+        Math.max(0,Math.min(items.size-1,current+(key==='PageDown'?1:-1)));
+      const item=items.get(order[next])!;
       edit({type:'select',ids:[item.id],toggle:event.shiftKey});
       const center=toScreen({x:item.bounds.x+item.bounds.width/2,y:item.bounds.y+item.bounds.height/2},state.viewport);
       const {width,height}=this.size;

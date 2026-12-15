@@ -1,4 +1,4 @@
-import {checkedDocument,checkedPage,checkedObject,checkedConnection,drawingId,drawingKinds,newDrawingPage,requireDrawing} from './drawing-document';
+import {checkedDocument,checkedPage,checkedObject,checkedConnection,drawingId,drawingKinds,newDrawingPage,requireDrawing,withOpacity} from './drawing-document';
 import {commitDrawing,replayDrawing} from './drawing-history';
 import {drawingIndex,drawingLocked,selectDrawing,selectedGroups,selectionOf} from './drawing-selection';
 import {orderDrawing,transformDrawing} from './drawing-transform';
@@ -39,7 +39,9 @@ function updateObjects(page:DrawingPage,changes:readonly DrawingObjectChange[]){
     requireDrawing(o&&!replacements.has(o.id),'object');
     const unlocking=change.changes.locked===false&&Object.keys(change.changes).length===1;
     requireDrawing(enabled(o.layerId)&&(!o.locked||unlocking),'locked');
-    const next=checkedObject(merge<DrawingObject>(o,change.changes,['id','groupId','kind']));
+    const next=Object.keys(change.changes).length===1 && Object.hasOwn(change.changes,'opacity')
+      ? withOpacity(o,change.changes.opacity!)
+      : checkedObject(merge<DrawingObject>(o,change.changes,['id','groupId','kind']));
     requireDrawing(enabled(next.layerId),'layer');
     replacements.set(o.id,next);
   }
@@ -137,7 +139,8 @@ function edit(state:DrawingState,intent:DrawingIntent):DrawingState {
       const old=intent.type==='edge'?index.connections.get(intent.id):undefined;
       requireDrawing(intent.type==='connect'||old&&!drawingLocked(page,old.id),'connection');
       const e=checkedConnection(intent.type==='connect'?intent.connection:merge(old!,intent.changes));
-      requireDrawing(index.enabled(e.layerId)&&index.selectable(e.from)&&index.selectable(e.to),'connection');
+      requireDrawing(index.enabled(e.layerId)&&(old?.from===e.from||index.selectable(e.from))&&
+        (old?.to===e.to||index.selectable(e.to)),'connection');
       return old?commit({connections:page.connections.map(c=>c===old?e:c)}):
         commit({connections:page.connections.concat(e)},[e.id],e.layerId);
     }
@@ -181,6 +184,11 @@ function edit(state:DrawingState,intent:DrawingIntent):DrawingState {
     }
     case 'move':case 'rotate':case 'scale':case 'align':{
       requireDrawing(objects.length,'selection');
+      if(intent.type==='move' && intent.targets!==undefined){
+        // The parent can reject, defer or replace the selection sent at pointer release.
+        const targets=new Set(intent.targets);
+        requireDrawing(targets.size===objects.length && objects.every(o=>targets.has(o.id)),'selection');
+      }
       return commit({objects:updateObjects(page,transformDrawing(page,objects,intent))});
     }
     default:throw new RangeError('intent');

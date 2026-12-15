@@ -276,3 +276,88 @@ test.describe('タッチと高解像度表示',()=>{
     expect(sample).toEqual({scaled:true,rgba:[223,235,255,255]});
   });
 });
+
+for (const mode of ['ドラッグ','キー調整']) {
+  test('保存応答が'+mode+'中に届いても仮調整を維持し、確定後の変更を未保存にする',async ({page})=>{
+    const el=surface(page);
+    const router=await center(object(page,'router'));
+    await page.mouse.click(router.x,router.y);
+    await expect(main(page)).toHaveAttribute('data-selected','router');
+    await el.press('ArrowRight');
+    await expect(main(page)).toHaveAttribute('data-dirty','true');
+    const saved=await snapshot(page);
+    let release!: ()=>void;
+    const held=new Promise<void>(resolve=>{release=resolve;});
+    await page.route('**/fixture/drawing/**',async route=>{
+      const response=await route.fetch();
+      await held;
+      await route.fulfill({response});
+    },{times:1});
+    const status=page.locator('#save-status');
+    try {
+      await page.locator('#save').click();
+      await expect(status).toHaveAttribute('data-phase','running');
+      await el.scrollIntoViewIfNeeded();
+      if (mode==='ドラッグ') {
+        const p=await center(object(page,'router'));
+        await page.mouse.move(p.x,p.y);
+        await page.mouse.down();
+        await page.mouse.move(p.x+40,p.y,{steps:4});
+      } else {
+        await el.press('Space');
+        await page.keyboard.press('Shift+ArrowRight');
+      }
+      await expect(el).toHaveAttribute('data-preview','true');
+    } finally { release(); }
+    await expect(status).toHaveAttribute('data-phase','succeeded');
+    await expect(main(page)).toHaveAttribute('data-dirty','false');
+    await expect(el).toHaveAttribute('data-preview','true');
+    expect(await snapshot(page)).toEqual(saved);
+    if (mode==='ドラッグ') await page.mouse.up();
+    else await page.keyboard.press('Enter');
+    await expect(main(page)).toHaveAttribute('data-dirty','true');
+    expect((await snapshot(page)).objects.find(o=>o.id==='router')!.x).toBeGreaterThan(131);
+    await page.keyboard.press('Control+z');
+    await expect.poll(()=>snapshot(page)).toEqual(saved);
+    await expect(main(page)).toHaveAttribute('data-dirty','false');
+  });
+}
+
+test('属性入力のフォーカスを図面に移したクリックで、入力確定と次の選択を両立する',async ({page})=>{
+  const name=page.locator('ui-drawing-inspector input[data-field="name"]');
+  const select=async (id:string)=>{
+    const point=await center(object(page,id));
+    await page.mouse.click(point.x,point.y);
+    await expect(main(page)).toHaveAttribute('data-selected',id);
+  };
+  await select('router');
+  await name.fill('本社ルーター');
+  const p=await center(object(page,'switch'));
+  await page.mouse.move(p.x,p.y);
+  await page.mouse.down();
+  await page.evaluate(()=>new Promise<void>(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  await page.mouse.up();
+  await expect(main(page)).toHaveAttribute('data-selected','switch');
+  expect((await snapshot(page)).objects.find(o=>o.id==='router')?.name).toBe('本社ルーター');
+  // A quick click may release the capture before Angular has rendered the blur commit.
+  await name.fill('本社スイッチ');
+  await select('router');
+  expect((await snapshot(page)).objects.find(o=>o.id==='switch')?.name).toBe('本社スイッチ');
+});
+
+test('PageUpとPageDownはグループを一つの対象として両方向に移動する',async ({page})=>{
+  const item=(id:string)=>page.locator('ui-drawing-object-list button[data-object-id="'+id+'"]');
+  const el=surface(page);
+  await item('router').press('Enter');
+  await item('switch').press('Shift+Enter');
+  await expect(main(page)).toHaveAttribute('data-selected','router,switch');
+  await el.press('Control+g');
+  await expect.poll(async()=>(await snapshot(page)).groups.length).toBe(1);
+  await item('server').press('Enter');
+  await expect(main(page)).toHaveAttribute('data-selected','server');
+  for(const [key,selection] of [['PageUp','router,switch'],['PageUp','region'],
+    ['PageDown','router,switch'],['PageDown','server']]) {
+    await el.press(key);
+    await expect(main(page)).toHaveAttribute('data-selected',selection);
+  }
+});

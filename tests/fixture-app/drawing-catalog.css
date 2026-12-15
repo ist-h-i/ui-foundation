@@ -16,7 +16,7 @@ select.ui-field-control {inline-size:auto;max-inline-size:100%}
 nav {display:none;grid-row:3}
 #notice {grid-row:4}
 #notice:not(:empty) {padding:var(--ui-space-control-y) var(--ui-space-field);background:var(--ui-color-warning-surface);color:var(--ui-color-warning)}
-.workspace {grid-row:5;display:grid;grid-template-columns:minmax(var(--ui-size-sidebar),21%) minmax(0,1fr) minmax(var(--ui-size-sidebar),22%)}
+.workspace {grid-row:5;display:grid;grid-template-columns:minmax(var(--ui-size-sidebar),1fr) minmax(0,3fr) minmax(var(--ui-size-sidebar),1fr)}
 section,aside {min-inline-size:0;min-block-size:0}
 section {display:grid;grid-template-rows:minmax(var(--ui-size-visualization-viewport),1fr) auto;background:var(--ui-color-background);
   border-inline:var(--ui-border-control) solid var(--ui-color-border)}
@@ -28,7 +28,14 @@ footer .row {margin-inline-start:auto}
 details {grid-row:6;border-block-start:var(--ui-border-control) solid var(--ui-color-border)}
 summary {cursor:pointer;font-weight:var(--ui-weight-heading)}
 details[open] summary, textarea {margin-block:var(--ui-space-control-gap)}
+#show-tools {display:none}
 @media (max-width:64rem){
+  #show-tools {display:inline-flex}
+  main:not(.expanded) #display-options,main:not(.expanded) ui-drawing-toolbar {display:none}
+  header .row {min-inline-size:0}
+  h1 {font-size:var(--ui-text-body)}
+  header,nav,footer,aside,ui-drawing-toolbar,details {padding-inline:var(--ui-space-control-gap)}
+  nav button {flex:1 1 auto}
   nav {display:flex}
   .workspace {grid-template-columns:minmax(0,1fr)}
   .inactive {display:none}

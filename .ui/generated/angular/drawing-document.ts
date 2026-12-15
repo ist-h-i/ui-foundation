@@ -56,6 +56,7 @@ export function checkedObject(o:DrawingObject):DrawingObject {
   requireDrawing(o.locked===undefined||typeof o.locked==='boolean');
   if(o.groupId!==undefined)id(o.groupId);
   num(o.x);num(o.y);num(o.width,0.001);num(o.height,0.001);num(o.rotation);
+  requireDrawing(o.kind!=='circle'||o.width===o.height,'circle');
   num(o.opacity,0,1);num(o.strokeWidth,0);num(o.fontSize,0.001);
   const item={...o,rotation:((o.rotation%360)+360)%360,fill:color(o.fill),stroke:color(o.stroke)};
   if(o.points!==undefined){
@@ -69,6 +70,16 @@ export function checkedObject(o:DrawingObject):DrawingObject {
   }
   validated.add(item);
   return Object.freeze(item);
+}
+
+// Unchanged immutable fields (especially long point sequences) do not need a second parse.
+export function withOpacity(object:DrawingObject,opacity:number):DrawingObject {
+  num(opacity,0,1);
+  if(!validated.has(object))return checkedObject({...object,opacity});
+  if(object.opacity===opacity)return object;
+  const item=Object.freeze({...object,opacity});
+  validated.add(item);
+  return item;
 }
 
 const validatedEdges=new WeakSet<object>();

@@ -35,7 +35,7 @@ type Command = typeof editGroups[number]['items'][number];
     <div class="bar" role="group" [attr.aria-label]="t('toolbar')" [attr.aria-busy]="busy()">
       <div class="row">
         <select #tool class="ui-field-control" data-drawing-tool [attr.aria-label]="t('tool')"
-                [disabled]="blocked()" (change)="pickTool(tool.value)">
+                [disabled]="blocked()" (change)="pickTool(tool)">
           @for (group of tools; track group.label) {
             <optgroup [label]="t(group.label)">
               @for (kind of group.items; track kind) {
@@ -119,8 +119,9 @@ export class DrawingToolbar {
 
   protected kindName(tool: DrawingTool) { return this.t(`kind${tool}`); }
 
-  protected pickTool(value: string) {
-    const tool = value as DrawingTool;
+  protected pickTool(select: HTMLSelectElement) {
+    const tool = select.value as DrawingTool;
+    select.value=this.state().tool;
     if (!this.blocked() && this.available(tool)) this.intent.emit({type: 'tool', tool});
   }
 

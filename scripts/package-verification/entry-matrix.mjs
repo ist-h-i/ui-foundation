@@ -333,7 +333,35 @@ async function draw(page,mode) {
   await page.locator('[data-field=pageName]').waitFor();
   assert.equal(await page.locator('output').last().textContent(),'0');
 }
+const arrangement = `
+import {Component,signal} from '@angular/core';
+import {bootstrapApplication} from '@angular/platform-browser';
+import {createDrawingState,applyDrawingIntent,currentPage,makeDrawingObject,makeDrawingConnection,newDrawingPage} from './.ui/generated/angular/drawing-model';
+import {layoutDrawing} from './.ui/generated/angular/drawing-layout';
+const sheet=newDrawingPage('Path'), layer=sheet.layers[0].id;
+const objects=['a','b'].map(id=>makeDrawingObject('node',layer,{x:0,y:0,width:120,height:60},{id}));
+const connections=[makeDrawingConnection('a','b',layer)];
+@Component({selector:'app-root',template:'<button (click)="arrange()">Layout</button><output>{{separated()}}</output>'})
+class App {
+  state=signal(createDrawingState({version:1,pages:[{...sheet,objects,connections}]}));
+  separated(){
+    const [a,b]=currentPage(this.state()).objects;
+    return b.x >= a.x + a.width;
+  }
+  arrange(){
+    const result=applyDrawingIntent(this.state(),layoutDrawing(this.state(),'LR'));
+    if(!result.accepted)throw Error(result.reason);
+    this.state.set(result.state);
+  }
+}
+void bootstrapApplication(App);
+`;
 const interactive = {
+  'drawing-layout':{source:arrangement,exercise:async function arrange(page){
+    await page.getByText('false',{exact:true}).waitFor();
+    await page.getByRole('button',{name:'Layout'}).click();
+    await page.getByText('true',{exact:true}).waitFor();
+  }},
   drawing:{source:drawing(false),exercise:async function drawSvg(page){await draw(page,'svg');}},
   'drawing-canvas':{source:drawing(true),exercise:async function drawCanvas(page){await draw(page,'canvas');}},
   dialog: { source: dialog, exercise: openDialog },
@@ -427,12 +455,14 @@ async function verify(app, candidate, name, packages) {
   const executionBytes = bytes(/\/angular\/execution(?:-[^/]+)?\.js$/);
   const interactionBytes = bytes(/\/angular\/interaction-model\.js$/);
   const usesRegion = name === 'async-region' || name === 'basic';
-  const usesDrawing = name==='drawing'||name==='drawing-canvas';
+  const usesSurface = name==='drawing'||name==='drawing-canvas';
+  const usesDrawing = usesSurface||name==='drawing-layout';
   const drawingBytes=bytes(/\/angular\/drawing(?:-[^/]+)?\.js$/);
   const canvasBytes=bytes(/\/angular\/drawing-canvas\.js$/);
   assert.equal(drawingBytes>0,usesDrawing,'unexpected drawing delivery for '+name);
   assert.equal(canvasBytes>0,name==='drawing-canvas','unexpected Canvas delivery for '+name);
-  const usesInteraction = usesDrawing||['dialog', 'basic', 'interaction'].includes(name);
+  assert.equal(bytes(/\/angular\/drawing-layout\.js$/)>0,name==='drawing-layout','unexpected layout delivery for '+name);
+  const usesInteraction = usesSurface||['dialog', 'basic', 'interaction'].includes(name);
   assert.equal(motionBytes > 0, name === 'motion', `unexpected motion delivery for ${name}`);
   assert.equal(regionBytes > 0, usesRegion, `unexpected async region delivery for ${name}`);
   assert.equal(executionBytes > 0, name === 'execution', `unexpected execution delivery for ${name}`);
@@ -440,9 +470,10 @@ async function verify(app, candidate, name, packages) {
   if (scenario) {
     const excluded = ['index', ...entries.specialist];
     if (name !== 'motion') excluded.push('motion', 'motion-model', 'motion-runtime');
-    if(!usesDrawing)excluded.push('drawing','drawing-tools','drawing-model','drawing-surface');
+    if(!usesDrawing)excluded.push('drawing-model');
+    if(!usesSurface)excluded.push('drawing','drawing-tools','drawing-surface');
     if(name!=='drawing-canvas')excluded.push('drawing-canvas');
-    excluded.push('drawing-layout');
+    if(name!=='drawing-layout')excluded.push('drawing-layout');
     if (!usesRegion) excluded.push('async-region');
     if (name !== 'execution') excluded.push('execution', 'execution-model');
     if (!usesInteraction) excluded.push('interaction', 'interaction-model');

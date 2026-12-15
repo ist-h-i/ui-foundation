@@ -95,7 +95,8 @@ function edit(objects: readonly DrawingObject[], changes: readonly DrawingObject
 export function movedObjects(page: DrawingPage,objects: readonly DrawingObject[],dx: number, dy: number,
   snap: boolean, zoom: number): Adjustment {
   const delta=snap ? snapDrawing(page,objects.map(o=>o.id),dx,dy,zoom) : {dx,dy};
-  return {...edit(objects,transformDrawing(page,objects,{type:'move',dx:delta.dx,dy:delta.dy})),
+  const intent={type:'move' as const,dx:delta.dx,dy:delta.dy,targets:objects.map(o=>o.id)};
+  return {intent,objects:objects.map(o=>({...o,x:o.x+delta.dx,y:o.y+delta.dy})),
     guideX:delta.guideX,guideY:delta.guideY};
 }
 

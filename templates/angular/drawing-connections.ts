@@ -1,4 +1,4 @@
-import {boxCenter as center, drawingBounds, drawingPoints, drawingRadius, rotatePoint} from './drawing-geometry';
+import {boxCenter as center, drawingBounds, drawingOutline, drawingPoints, drawingRadius, rotatePoint} from './drawing-geometry';
 import type {
   DrawingBox, DrawingConnection, DrawingMarker, DrawingObject, DrawingPage, DrawingPoint, DrawingPort,
 } from './drawing-types';
@@ -79,7 +79,8 @@ export function measuredDrawingPage(page: DrawingPage, measure: MeasureText = ap
   if (!cache) measuredObjects.set(measure, cache = new WeakMap());
   let objects: DrawingObject[] | undefined;
   page.objects.forEach((o, i) => {
-    if (!o.text) return;
+    // Only text containers grow. A label must not stretch a circle, a path or its control points.
+    if (!o.text || !['node','note','text'].includes(o.kind)) return;
     let item = cache.get(o);
     if (!item) {
       const rows = wrapDrawingText(o.text, o.width - padding * 2, o.fontSize, measure).length;
@@ -116,11 +117,28 @@ function cardinal(p: DrawingPoint): DrawingPoint {
   return Math.abs(p.x) > Math.abs(p.y) ? (p.x > 0 ? sides.right : sides.left) : (p.y > 0 ? sides.bottom : sides.top);
 }
 
+function nearestOnPath(o: DrawingObject, target: DrawingPoint, closed=false) {
+  const points=drawingOutline(o);
+  let best=points[0], gap=distance(target,best);
+  for(let i=closed?0:1;i<points.length;i++){
+    const a=points[i===0?points.length-1:i-1],b=points[i];
+    const dx=b.x-a.x,dy=b.y-a.y;
+    const t=((target.x-a.x)*dx+(target.y-a.y)*dy)/(dx*dx+dy*dy||1);
+    const p=between(a,b,Math.min(1,Math.max(0,t)));
+    const d=distance(target,p);
+    if(d<gap){best=p;gap=d;}
+  }
+  return best;
+}
+
 // Intersect a centre ray with the local outline, then return it to document space.
 function boundary(o: DrawingObject, ray: DrawingPoint): DrawingPoint {
   const a = o.width / 2, b = o.height / 2;
   const {x, y} = rotate(ray, -o.rotation);
   let length = 1 / Math.max(Math.abs(x) / a, Math.abs(y) / b);
+  if (['line','arrow','freehand','polyline','bezier'].includes(o.kind)) {
+    return nearestOnPath(o,offset(center(o),ray,length));
+  }
   if (o.kind === 'circle' || o.kind === 'ellipse') {
     length = 1 / Math.hypot(x / a, y / b);
   } else if (o.kind === 'triangle' || o.kind === 'polygon') {
@@ -135,7 +153,8 @@ function boundary(o: DrawingObject, ray: DrawingPoint): DrawingPoint {
       const t = (ax * dy - ay * dx) / det, u = (ax * y - ay * x) / det;
       if (t >= 0 && u >= 0 && u <= 1) hit = Math.min(hit, t);
     }
-    if (Number.isFinite(hit)) length = hit;
+    if (!Number.isFinite(hit)) return nearestOnPath(o,offset(center(o),ray,length),true);
+    length=hit;
   } else {
     const r = drawingRadius(o);
     if (r && Math.abs(x) * length > a - r && Math.abs(y) * length > b - r) {
@@ -279,7 +298,10 @@ function avoidObjects(points: DrawingPoint[], from: Target, to: Target, horizont
     if (!blocker(alternative)) return alternative;
   }
   let shortest = Infinity, best = points;
-  for (const direction of horizontal ? [sides.top, sides.bottom] : [sides.left, sides.right]) {
+  // On equal length routes, use opposite sides of the rank for forward and return paths.
+  const directions = horizontal ? [sides.top, sides.bottom] : [sides.left, sides.right];
+  if (horizontal ? a.x>b.x : a.y>b.y) directions.reverse();
+  for (const direction of directions) {
     const p = boundary(from.object, direction), q = boundary(to.object, direction);
     const axis = horizontal ? 'y' : 'x', sign = direction[axis];
     const outer = (box: DrawingBox) => sign * box[axis] + (sign > 0 ? horizontal ? box.height : box.width : 0);
@@ -350,29 +372,59 @@ function route(e: DrawingConnection, from: Target, to: Target, ordinal: number, 
   return {path: 'M' + points.map(coordinates).join(' L'), points};
 }
 
+type Placement = {
+  x:number; y:number; width:number; height:number; margin:number;
+  left:number; top:number; right:number; bottom:number;
+  result:DrawingBox; count:number; fallback?:number;
+};
+
+/** Compare probes with the previous scene only. Insertions, removals and
+ * reordered obstacles invalidate every affected search, including prior labels. */
+export class DrawingLabelCache {
+  boxes:DrawingBox[]=[];
+  labels=new Map<string,Placement>();
+}
+
 /** Bucket ordinary bounds; cap work on very large labels and atypical page sizes. */
 class Occupied {
-  private readonly cells = new Map<string, DrawingBox[]>();
+  private readonly cells = new Map<number, DrawingBox[]>();
   private readonly large: DrawingBox[] = [];
   private readonly all: DrawingBox[] = [];
   private bottom = 0;
+  private readonly changed:DrawingBox[]=[];
+  private readonly priorBoxes:DrawingBox[];
+  private readonly priorLabels:Map<string,Placement>;
 
-  private keys(box: DrawingBox): string[] {
-    const left = Math.floor(box.x / 128), right = Math.floor((box.x + box.width) / 128);
-    const top = Math.floor(box.y / 128), bottom = Math.floor((box.y + box.height) / 128);
-    const keys: string[] = [];
-    if ([left,top,right,bottom].every(Number.isSafeInteger) && (right - left + 1) * (bottom - top + 1) <= 64) {
-      for (let i = left; i <= right; i++) for (let j = top; j <= bottom; j++) keys.push(i + '/' + j);
+  constructor(private cache?:DrawingLabelCache){
+    this.priorBoxes=cache?.boxes??[];
+    this.priorLabels=cache?.labels??new Map();
+    if(cache){
+      cache.boxes=this.all;
+      cache.labels=new Map();
     }
-    return keys;
+  }
+
+  // Pack signed cell coordinates into a single safe integer. Keep very large
+  // bounds on the fallback path without allocating arrays for every probe.
+  private keyRange(left:number,top:number,right:number,bottom:number) {
+    return left>=-33554432 && right<33554432 && top>=-33554432 && bottom<33554432 &&
+      (right-left+1)*(bottom-top+1)<=64;
   }
 
   add(box: DrawingBox) {
     this.bottom = Math.max(this.bottom, box.y + box.height);
+    const prior=this.priorBoxes[this.all.length];
+    if(prior && this.changed.length<=32 && (prior.x!==box.x || prior.y!==box.y ||
+        prior.width!==box.width || prior.height!==box.height))this.changed.push(prior,box);
     this.all.push(box);
-    const keys = this.keys(box);
-    if (!keys.length) this.large.push(box);
-    for (const key of keys) {
+    const left=Math.floor(box.x/128), right=Math.floor((box.x+box.width)/128);
+    const top=Math.floor(box.y/128), bottom=Math.floor((box.y+box.height)/128);
+    if (!this.keyRange(left,top,right,bottom)) {
+      this.large.push(box);
+      return;
+    }
+    for(let i=left;i<=right;i++)for(let j=top;j<=bottom;j++){
+      const key=i*67108864+j;
       let list = this.cells.get(key);
       if (!list) this.cells.set(key, list = []);
       list.push(box);
@@ -381,52 +433,76 @@ class Occupied {
 
   conflict(box: DrawingBox, from?: DrawingBox, to?: DrawingBox) {
     const x = box.x - clearance, y = box.y - clearance;
-    const width = box.width + 2 * clearance, height = box.height + 2 * clearance;
-    const overlaps = (b: DrawingBox) => b !== from && b !== to && x < b.x + b.width && x + width > b.x && y < b.y + b.height && y + height > b.y;
-    const keys = this.keys({x, y, width, height});
-    if (!keys.length) return this.all.find(overlaps);
-    for (const key of keys) {
-      const hit = this.cells.get(key)?.find(overlaps);
-      if (hit) return hit;
+    const r=x+box.width+2*clearance, b=y+box.height+2*clearance;
+    const left=Math.floor(x/128), right=Math.floor(r/128), top=Math.floor(y/128), bottom=Math.floor(b/128);
+    const overlaps = (o: DrawingBox) => o!==from && o!==to && x<o.x+o.width && r>o.x && y<o.y+o.height && b>o.y;
+    if(!this.keyRange(left,top,right,bottom))return this.all.find(overlaps);
+    for(let i=left;i<=right;i++)for(let j=top;j<=bottom;j++){
+      const candidates=this.cells.get(i*67108864+j);
+      if (candidates) for(const candidate of candidates)if(overlaps(candidate))return candidate;
     }
     return this.large.find(overlaps);
   }
 
-  place(origin: DrawingPoint, size: Size, page: DrawingPage): DrawingBox {
+  place(id:string, origin: DrawingPoint, size: Size, page: DrawingPage): DrawingBox {
     const {width, height} = size;
     const x = origin.x - width / 2, y = origin.y - height / 2;
-    const candidates: DrawingBox[] = [];
-    const seen = new Set<string>();
-    const propose = (left: number, top: number) => {
-      const box = {x: origin.x >= 0 ? Math.max(page.margin, left) : left,
-                   y: origin.y >= 0 ? Math.max(page.margin, top) : top, width, height};
-      const key = coordinates(box);
-      if (seen.has(key)) return;
-      seen.add(key);
-      candidates.push(box);
+    const previous=this.priorLabels.get(id);
+    // The same query with identical obstacles in all previously examined regions
+    // takes the same decisions in the same order. Keep the comparison bounded.
+    if (previous && previous.x===x && previous.y===y && previous.width===width && previous.height===height &&
+        previous.margin===page.margin && previous.count===this.all.length &&
+        (previous.fallback===undefined || previous.fallback===this.bottom) &&
+        this.changed.length<=32 && !this.changed.some(b=>b.x<=previous.right && b.y<=previous.bottom &&
+          b.x+b.width>=previous.left && b.y+b.height>=previous.top)){
+      this.cache!.labels.set(id,previous);
+      return previous.result;
+    }
+    let left=Infinity,top=Infinity,right=-Infinity,bottom=-Infinity;
+    const remember=(result:DrawingBox,fallback?:number)=>{
+      this.cache?.labels.set(id,{x,y,width,height,margin:page.margin,count:this.all.length,
+        left,top,right,bottom,result,fallback});
+      return result;
     };
-    const cost = (box: DrawingBox) => Math.hypot(box.x - x, box.y - y);
+    // Pop the nearest proposal. The queue is bounded by the twenty trials below.
+    // Score positions once instead of sorting the entire queue on each collision.
+    const candidates: {box:DrawingBox; cost:number}[] = [];
+    const visited: DrawingBox[] = [];
+    const propose = (left: number, top: number) => {
+      const px = origin.x >= 0 ? Math.max(page.margin, left) : left;
+      const py = origin.y >= 0 ? Math.max(page.margin, top) : top;
+      for (const p of visited) if(p.x===px && p.y===py)return;
+      const box={x:px,y:py,width,height};
+      visited.push(box);
+      candidates.push({box,cost:(px-x)**2+(py-y)**2});
+    };
     propose(x, y);
     for (let trial = 0; trial < 20 && candidates.length; trial++) {
-      candidates.sort((a,b) => cost(b) - cost(a));
-      const box = candidates.pop()!, hit = this.conflict(box);
-      if (!hit) return box;
+      let nearest=0;
+      for(let i=1;i<candidates.length;i++) if(candidates[i].cost<=candidates[nearest].cost)nearest=i;
+      const {box}=candidates.splice(nearest,1)[0];
+      left=Math.min(left,box.x-clearance);
+      top=Math.min(top,box.y-clearance);
+      right=Math.max(right,box.x+width+clearance);
+      bottom=Math.max(bottom,box.y+height+clearance);
+      const hit=this.conflict(box);
+      if (!hit) return remember(box);
       propose(box.x, hit.y - clearance - height);
       propose(box.x, hit.y + hit.height + clearance);
       propose(hit.x - clearance - width, box.y);
       propose(hit.x + hit.width + clearance, box.y);
     }
     // A densely occupied neighbourhood must still produce a readable label.
-    return {x: Math.max(page.margin, x), y: this.bottom + clearance, width, height};
+    return remember({x: Math.max(page.margin, x), y: this.bottom + clearance, width, height},this.bottom);
   }
 }
 
-/** Pass measuredDrawingPage(page, measure) to keep route and renderer bounds identical. */
-export function routeDrawingConnections(page: DrawingPage, measure?: MeasureText): DrawingRoute[] {
+/** Route against the exact boxes used by the editor. Only explicit layout can enlarge text containers. */
+export function routeDrawingConnections(page: DrawingPage, measure?: MeasureText, cache?:DrawingLabelCache): DrawingRoute[] {
   if (!page.connections.length) return [];
   const layers = new Set(page.layers.filter(l => l.visible).map(l => l.id));
   const nodes = new Map<string, Target>();
-  const occupied = new Occupied();
+  const occupied = new Occupied(cache);
   for (const object of page.objects) if (layers.has(object.layerId)) {
     const bounds = drawingBounds([object]);
     nodes.set(object.id, {object, bounds});
@@ -457,7 +533,7 @@ export function routeDrawingConnections(page: DrawingPage, measure?: MeasureText
     let label: DrawingBox = {x: 0, y: 0, width: 0, height: 0};
     if (edge.label) {
       const origin = middle(points);
-      label = occupied.place(origin, connectionLabelSize(edge.label, measure), page);
+      label = occupied.place(edge.id, origin, connectionLabelSize(edge.label, measure), page);
       occupied.add(label);
       const x = Math.max(label.x, Math.min(label.x + label.width, origin.x));
       const y = Math.max(label.y, Math.min(label.y + label.height, origin.y));

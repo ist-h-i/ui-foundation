@@ -1,5 +1,5 @@
 import {drawingBounds, drawingHit, drawingPoints, drawingRadius, worldPoint} from './drawing-geometry';
-import {measuredDrawingPage, routeDrawingConnections, wrapDrawingText, type DrawingRoute, type MeasureText} from './drawing-connections';
+import {DrawingLabelCache, routeDrawingConnections, wrapDrawingText, type DrawingRoute, type MeasureText} from './drawing-connections';
 import type {DrawingBox, DrawingConnection, DrawingObject, DrawingPage, DrawingPoint, DrawingViewport} from './drawing-types';
 
 export type DrawingSize = Pick<DrawingBox,'width'|'height'>;
@@ -63,8 +63,15 @@ export function linePath(points: readonly DrawingPoint[], close=false): string {
 }
 
 function caption(text: string, b: DrawingBox, fontSize: number, align: DrawingObject['align'], measure?: MeasureText) {
-  const lines=text ? wrapDrawingText(text,b.width-8,fontSize,measure) : [];
-  const x=align==='left'? b.x+4 : align==='right'? b.x+b.width-4 : b.x+b.width/2;
+  const padding=Math.min(4,b.width/4),width=b.width-2*padding;
+  const lines=text ? wrapDrawingText(text,width,fontSize,measure) : [];
+  // Wrapping keeps graphemes intact. Even one glyph can be wider than a narrow text frame.
+  if(lines.length){
+    let longest=0;
+    for(const line of lines)longest=Math.max(longest,measure?.(line,fontSize)??line.length*fontSize);
+    fontSize=Math.min(fontSize,b.height/(1.25*lines.length),longest?fontSize*width/longest:fontSize);
+  }
+  const x=align==='left'? b.x+padding : align==='right'? b.x+b.width-padding : b.x+b.width/2;
   // Explicit baselines keep both engines aligned, including blank lines.
   const y=b.y+b.height/2-(lines.length-1)*fontSize*1.25/2+fontSize*.35;
   return {lines,fontSize,align,textOrigin:{x,y}};
@@ -198,8 +205,8 @@ export class DrawingScene {
     const region=pad({...toWorld({x:0,y:0},v),width:size.width/v.zoom,height:size.height/v.zoom},2/v.zoom);
     const visible=this.index.query(region);
     if (!overrides.length) return visible;
-    const page=measuredDrawingPage({...this.page,objects:overrides},this.measure);
-    const changed=new Map(page.objects.map(o=>[o.id,objectItem(o,this.measure)]));
+    const page=this.page;
+    const changed=new Map(overrides.map(o=>[o.id,objectItem(o,this.measure)]));
     // Re-route affected edges for feedback, then settle all labels on commit.
     const connections=this.page.connections.filter(e=>changed.has(e.from)||changed.has(e.to));
     if (connections.length) {
@@ -215,7 +222,20 @@ export class DrawingScene {
   }
 }
 
+function sameOutline(a:DrawingObject,b:DrawingObject) {
+  return a===b || a.id===b.id && a.kind===b.kind && a.layerId===b.layerId && a.x===b.x && a.y===b.y &&
+    a.width===b.width && a.height===b.height && a.rotation===b.rotation && a.points===b.points;
+}
+
+function sameRouting(a:DrawingPage,b:DrawingPage){
+  return a.margin===b.margin && a.layers.length===b.layers.length && a.layers.every((l,i)=>l===b.layers[i]) &&
+    a.connections.length===b.connections.length && a.connections.every((e,i)=>e===b.connections[i]) &&
+    a.objects.length===b.objects.length && a.objects.every((o,i)=>sameOutline(o,b.objects[i]));
+}
+
 export class DrawingSceneCache {
+  private labels=new DrawingLabelCache();
+  private routes:DrawingRoute[]=[];
   private objects=new WeakMap<DrawingObject,DrawingItem>();
   private edges=new WeakMap<DrawingConnection,DrawingItem>();
   private source?: DrawingPage;
@@ -225,10 +245,11 @@ export class DrawingSceneCache {
 
   get(source: DrawingPage): DrawingScene {
     if (source===this.source && this.scene) return this.scene;
-    const page=measuredDrawingPage(source,this.measure);
+    const page=source;
     const layers=new Map(page.layers.filter(l=>l.visible).map(l=>[l.id,[] as DrawingItem[]]));
     const edges=new Map(page.connections.map(edge=>[edge.id,edge]));
-    for (const route of routeDrawingConnections(page,this.measure)) {
+    if(!this.source||!sameRouting(page,this.source))this.routes=routeDrawingConnections(page,this.measure,this.labels);
+    for (const route of this.routes) {
       const edge=edges.get(route.id)!;
       let item=this.edges.get(edge);
       const prev=item?.route;
@@ -244,7 +265,11 @@ export class DrawingSceneCache {
       if (!layer) continue;
       let item=this.objects.get(o);
       if (!item) {
-        item=objectItem(o,this.measure);
+        const prior=this.scene?.byId.get(o.id),old=prior?.object;
+        if(prior && old && sameOutline(o,old) && o.fontSize===old.fontSize && o.text===old.text &&
+           o.align===old.align && o.fill===old.fill && o.stroke===old.stroke && o.strokeWidth===old.strokeWidth){
+          item={...prior,object:o,ink:{...prior.ink,opacity:o.opacity}};
+        }else item=objectItem(o,this.measure);
         this.objects.set(o,item);
       }
       layer.push(item);

@@ -61,7 +61,13 @@ export function drawingSvg(layer: SVGGElement): DrawingPainter {
         if (theme || entry?.item!==item) {
           group.removeAttribute(item.object?'data-edge':'data-object');
           group.setAttribute(item.object?'data-object':'data-edge',item.id);
-          draw(group,item,frame);
+          if(!theme && entry && item.object && entry.item.ink.lines===item.ink.lines) {
+            // An opacity-only update reuses the measured text and path geometry.
+            const alpha=String(item.ink.opacity);
+            group.firstElementChild!.setAttribute('fill-opacity',alpha);
+            group.firstElementChild!.setAttribute('stroke-opacity',alpha);
+            for(let i=1;i<group.children.length;i++)group.children[i].setAttribute('opacity',alpha);
+          }else draw(group,item,frame);
           previous.set(item.id,{item,group});
         }
         if (group!==cursor && cursor) layer.insertBefore(group,cursor);

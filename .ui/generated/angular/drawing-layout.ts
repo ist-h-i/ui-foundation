@@ -234,16 +234,22 @@ function position(group: Vertex[], horizontal: boolean) {
 }
 
 function pack(vertices: Vertex[], page: DrawingPage, horizontal: boolean) {
-  let x = 0, y = 0, width = 0, bottom = 0;
+  let x = 0, y = 0, width = 0, bottom = 0, start = 0, rowEnd = 0;
   for (const group of connected(vertices)) {
     const size = position(group, horizontal);
-    if (x && x + size.width > page.width - page.margin * 2) {
-      x = 0;
-      y = bottom + rankGap;
+    if (x > start && x + size.width > start + page.width - page.margin * 2) {
+      x = start;
+      y = rowEnd + rankGap;
+    }
+    // A narrow sheet with many disconnected components can exhaust the y budget.
+    if (y && y + size.height > bandLimit) {
+      start = x = width + rankGap;
+      rowEnd = y = 0;
     }
     for (const v of group) { v.x += x; v.y += y; }
     width = Math.max(width, x + size.width);
-    bottom = Math.max(bottom, y + size.height);
+    rowEnd = Math.max(rowEnd, y + size.height);
+    bottom = Math.max(bottom, rowEnd);
     x += size.width + rankGap;
   }
   return {x:page.margin, y:page.margin, width, height:bottom};

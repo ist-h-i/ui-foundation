@@ -145,3 +145,59 @@ test('invalid ports, unsupported data and attempts to mutate identity leave the 
     assert.equal(result.accepted,false);assert.equal(result.state,s);
   }
 });
+
+test('raising the first of ten thousand items and lowering the last are single-item patches',()=>{
+  const p=currentPage(graph());
+  const objects=Array.from({length:10000},(_,i)=>({...p.objects[0],id:'s'+i,name:'名'.repeat(200)}));
+  const initial=createDrawingState({version:1,pages:[{...p,objects,connections:[]}]});
+  for(const mode of ['front','back'] as const){
+    const id=mode==='front'?'s0':'s9999';
+    const s=apply(initial,select(id),{type:'order',mode});
+    const patch=s.history.past[0];
+    assert.equal(patch.before.objects?.length,1);
+    assert.equal(patch.after.objects?.length,1);
+    assert.equal(currentPage(s).objects.at(mode==='front'?-1:0)?.id,id);
+    assert.deepEqual(apply(s,undo).document,initial.document);
+    assert.deepEqual(apply(s,undo,redo).document,s.document);
+  }
+});
+
+test('circle dimensions stay equal across imports, transforms and property edits',()=>{
+  const s=graph();
+  const circle=makeDrawingObject('circle',s.layerId,{x:230,y:180,width:70,height:70});
+  const added=apply(s,{type:'add',object:circle},{type:'scale',factor:1.125});
+  const invalid=applyDrawingIntent(added,{type:'update',changes:[{id:circle.id,changes:{height:80}}]});
+  assert.equal(invalid.state,added);
+  assert.throws(()=>parseDrawing(JSON.stringify({version:1,pages:[{...currentPage(s),connections:[],objects:[{...circle,width:1}]}]})));
+});
+
+test('a locked endpoint does not prevent editing an independent link layer',()=>{
+  const s=graph(),withLayer=apply(s,{type:'addLayer',name:'Links'});
+  const locked=apply(withLayer,{type:'edge',id:'d',changes:{layerId:withLayer.layerId}},
+    {type:'layer',id:s.layerId,changes:{locked:true}});
+  const edited=apply(locked,{type:'edge',id:'d',changes:{label:'Info',route:'curve'}});
+  assert.equal(currentPage(edited).connections[0].label,'Info');
+  assert.equal(applyDrawingIntent(edited,{type:'edge',id:'d',changes:{from:'c'}}).accepted,false);
+  assert.deepEqual(apply(edited,undo).document,locked.document);
+});
+
+test('picking a large cubic at maximum zoom uses the curve between the original samples',()=>{
+  const o=makeDrawingObject('bezier','base',{x:0,y:0,width:5000,height:5000});
+  for(let i=0;i<48;i++){
+    const t=(i+.5)/48,u=1-t;
+    assert.ok(drawingHit(o,{x:5000*(3*u*u*t*.25+3*u*t*t*.75+t**3),
+      y:5000*(.75*u**3-1.5*u*u*t+4.5*u*t*t+.25*t**3)},5/4));
+  }
+});
+
+test('a drag cannot move unrelated objects if the owner declined or replaced its selection',()=>{
+  const selected=apply(graph(),select('a','b'));
+  const drag:DrawingIntent={type:'move',targets:['b','a'],dx:10,dy:20};
+  for(const ids of [['b'],['a','c'],['a','b','c']]){
+    const original=apply(selected,select(...ids));
+    const result=applyDrawingIntent(original,drag);
+    assert.equal(result.accepted,false);
+    assert.equal(result.state,original);
+  }
+  assert.deepEqual(currentPage(apply(selected,drag)).objects.map(o=>o.x),[10,110,200]);
+});

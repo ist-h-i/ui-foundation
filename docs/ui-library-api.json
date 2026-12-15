@@ -8306,7 +8306,7 @@
     },
     {
       "path": "templates/angular/drawing-connections.ts",
-      "sha256": "f8f028d3aae938284c339e1525d408863b6e9481ad7c16201f982babbb99ab4e",
+      "sha256": "5695f0c2a7806dc5566f7235df952cbc80d8685c076df533dcd0af0f51105c28",
       "declarations": [
         {
           "names": [
@@ -8344,17 +8344,37 @@
           "declaration": "export function connectionLabelSize(label: string, measure: MeasureText = approximate): Size"
         },
         {
+          "name": "DrawingLabelCache",
+          "kind": "class",
+          "decorators": [],
+          "extends": [],
+          "members": [
+            {
+              "name": "boxes",
+              "kind": "property",
+              "declaration": "boxes:DrawingBox[]=[];",
+              "initializer": "[]"
+            },
+            {
+              "name": "labels",
+              "kind": "property",
+              "declaration": "labels=new Map<string,Placement>();",
+              "initializer": "new Map<string,Placement>()"
+            }
+          ]
+        },
+        {
           "names": [
             "routeDrawingConnections"
           ],
           "kind": "function",
-          "declaration": "export function routeDrawingConnections(page: DrawingPage, measure?: MeasureText): DrawingRoute[]"
+          "declaration": "export function routeDrawingConnections(page: DrawingPage, measure?: MeasureText, cache?:DrawingLabelCache): DrawingRoute[]"
         }
       ]
     },
     {
       "path": "templates/angular/drawing-document.ts",
-      "sha256": "09417bb2c1a480e1b993e7159a2fbdab060c1ff95248bf8ca627aec82d09a4a7",
+      "sha256": "d3fa17d748db4989ce7d87f82da9d18f9d737b60de15ff60d59973192b64db84",
       "declarations": [
         {
           "names": [
@@ -8407,6 +8427,13 @@
         },
         {
           "names": [
+            "withOpacity"
+          ],
+          "kind": "function",
+          "declaration": "export function withOpacity(object:DrawingObject,opacity:number):DrawingObject"
+        },
+        {
+          "names": [
             "checkedConnection"
           ],
           "kind": "function",
@@ -8444,7 +8471,7 @@
     },
     {
       "path": "templates/angular/drawing-geometry.ts",
-      "sha256": "a141e0df9183a63e164b37fc8dbb695d1c5b00bfa2f2355f045c4b249a6549fa",
+      "sha256": "a4fbaa4c81797db81b71745bec19544b02a7d2e5294f86618fde5e208cdc7fd1",
       "declarations": [
         {
           "names": [
@@ -8504,6 +8531,13 @@
         },
         {
           "names": [
+            "drawingOutline"
+          ],
+          "kind": "function",
+          "declaration": "export function drawingOutline(o:DrawingObject)"
+        },
+        {
+          "names": [
             "drawingHit"
           ],
           "kind": "function",
@@ -8520,7 +8554,7 @@
     },
     {
       "path": "templates/angular/drawing-history.ts",
-      "sha256": "3edfc164cc05f7e921b64bddf588322015336173defe039b5f62aad0d1d15f05",
+      "sha256": "2af78da19161b791dbece9b7cb82b33c6f7a573c59b8ff31ca2642bef9f7086b",
       "declarations": [
         {
           "names": [
@@ -8540,7 +8574,7 @@
     },
     {
       "path": "templates/angular/drawing-layout.ts",
-      "sha256": "5574a90e5013e94dc5e14660135d1619c0336a3cc41923077ce3e7a0f866e697",
+      "sha256": "88042f9f2fc8e9216226c798a4a761917f171553fd11025c001a5e820b7226d9",
       "declarations": [
         {
           "names": [
@@ -8553,7 +8587,7 @@
     },
     {
       "path": "templates/angular/drawing-model.ts",
-      "sha256": "2b625e358dfc2fbffe6d5a0f52b8856256bfb9840ead1ed2ace1f56be6c2974d",
+      "sha256": "1b1e92e489194bc6bbabc35dd91f4648d22b8059c2a9b1546430c9afa99d2b38",
       "declarations": [
         {
           "kind": "export",
@@ -8603,7 +8637,7 @@
     },
     {
       "path": "templates/angular/drawing-render.ts",
-      "sha256": "c2abcca0a5b8a99d1a899552022c13962f2fd38af94dbb95d69ba86e037b1680",
+      "sha256": "ef40c198838882950687c71aa793fd64a7073c5dd708b03e3bbce83e0e417cb4",
       "declarations": [
         {
           "names": [
@@ -8806,7 +8840,7 @@
     },
     {
       "path": "templates/angular/drawing-surface-geometry.ts",
-      "sha256": "61f2b5b59d3c288119b79d6c466f94f28eb78d2f31a7b219c7a5a83603de4c20",
+      "sha256": "856ff87b484e20bdec25bbef2987b42fcd2a57e06b44979cff15e4a9859cd346",
       "declarations": [
         {
           "names": [
@@ -8875,8 +8909,22 @@
     },
     {
       "path": "templates/angular/drawing-surface-gesture.ts",
-      "sha256": "25592238dc8532e9ba27cc04515237f541e71a1752f203a732f8eb9c9012f127",
+      "sha256": "7fcd1e101b9358b817eed35ef9c8b42eb84e886b1529e3484476f36379d76c1c",
       "declarations": [
+        {
+          "names": [
+            "sameEditingState"
+          ],
+          "kind": "function",
+          "declaration": "export function sameEditingState(a: DrawingState,b: DrawingState)"
+        },
+        {
+          "names": [
+            "isFieldCommit"
+          ],
+          "kind": "function",
+          "declaration": "export function isFieldCommit(before: DrawingState,after: DrawingState)"
+        },
         {
           "names": [
             "ConnectionStart"
@@ -8969,7 +9017,7 @@
     },
     {
       "path": "templates/angular/drawing-surface.ts",
-      "sha256": "6c7c6a2d7f950a01a15eb36f1cde41e9232ba3b2c2ee9fec14c39d0ef3300c60",
+      "sha256": "28ac61e1deaa78bef59e1f7f9414b59f1bd9213898ee6545f0c0e6882b65e2e8",
       "declarations": [
         {
           "name": "DrawingSurface",
@@ -9061,7 +9109,7 @@
     },
     {
       "path": "templates/angular/drawing-svg.ts",
-      "sha256": "005f6ffaf8c169b695d09d153c7f2687c2fcb3c48dcb6dade12ad0191a0b5da2",
+      "sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b",
       "declarations": [
         {
           "names": [
@@ -9081,7 +9129,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-controls.ts",
-      "sha256": "d00c4cd41d6ae7fe68c0207c16e4d22374ecac40fe98e95a58aa28a757f95830",
+      "sha256": "a07bf684f19a38cfd927088b1367837cb3c4db1c353fc61b2fca5a0a30d37422",
       "declarations": [
         {
           "names": [
@@ -9243,6 +9291,12 @@
               "kind": "output",
               "declaration": "readonly measured = output<number>();",
               "initializer": "output<number>()"
+            },
+            {
+              "name": "revision",
+              "kind": "input",
+              "declaration": "readonly revision = input(0);",
+              "initializer": "input(0)"
             }
           ]
         }
@@ -9250,7 +9304,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-inspector.ts",
-      "sha256": "f9ac76cb709c2fa9ea76897c376e943ca18f2b6db88809dbac82543deec97900",
+      "sha256": "701ae4ac77c3ee38cb32e2121c2fb3a5c24e16ae1d8ca9c13c445c183e2718cb",
       "declarations": [
         {
           "name": "DrawingInspector",
@@ -9319,7 +9373,7 @@
     },
     {
       "path": "templates/angular/drawing-tools.ts",
-      "sha256": "66562dce7b4f5bf60d617e1dacf16632c78e93ee13e941d491a92cbfd4693d96",
+      "sha256": "625c15d73fd402f113fe95e84d0aa87beb831488287c1c4ab48292e861d8e23a",
       "declarations": [
         {
           "kind": "export",
@@ -9484,7 +9538,7 @@
     },
     {
       "path": "templates/angular/drawing-types.ts",
-      "sha256": "b87dd7b89e068b90c774c41df0eaf97c3b92b9e1cc65e723140e5c1eba1e70a6",
+      "sha256": "cd91a24b8ae473c1b686694a5b2a999a1af63964442bea4e2813bec480920121",
       "declarations": [
         {
           "names": [
@@ -9596,7 +9650,7 @@
             "DrawingIntent"
           ],
           "kind": "type",
-          "declaration": "export type DrawingIntent =\n  | {type: 'select'; ids: readonly string[]; toggle?: boolean}\n  | {type: 'tool'; tool: DrawingTool}\n  | {type: 'viewport'; viewport: DrawingViewport}\n  | {type: 'snap'; enabled: boolean}\n  | {type: 'add'; object: DrawingObject}\n  | {type: 'update'; changes: readonly DrawingObjectChange[]}\n  | {type: 'move'; dx: number; dy: number}\n  | {type: 'rotate'; degrees: number}\n  | {type: 'scale'; factor: number}\n  | {type: 'align'; mode: 'left'|'right'|'top'|'bottom'|'centerX'|'centerY'|'distributeX'|'distributeY'}\n  | {type: 'order'; mode: 'front'|'back'|'forward'|'backward'}\n  | {type: 'delete'|'copy'|'paste'|'duplicate'|'undo'|'redo'|'group'|'ungroup'}\n  | {type: 'connect'; connection: DrawingConnection}\n  | {type: 'edge'; id: string; changes: Partial<Omit<DrawingConnection,'id'>>}\n  | {type: 'layer'; id: string; changes: Partial<Omit<DrawingLayer,'id'>>}\n  | {type: 'addLayer'|'addPage'; name: string}\n  | {type: 'orderLayer'; id: string; delta: 1|-1}\n  | {type: 'selectLayer'|'selectPage'; id: string}\n  | {type: 'page'; changes: Partial<Pick<DrawingPage,'name'|'width'|'height'|'margin'|'grid'>>};"
+          "declaration": "export type DrawingIntent =\n  | {type: 'select'; ids: readonly string[]; toggle?: boolean}\n  | {type: 'tool'; tool: DrawingTool}\n  | {type: 'viewport'; viewport: DrawingViewport}\n  | {type: 'snap'; enabled: boolean}\n  | {type: 'add'; object: DrawingObject}\n  | {type: 'update'; changes: readonly DrawingObjectChange[]}\n  | {type: 'move'; dx: number; dy: number; targets?: readonly string[]}\n  | {type: 'rotate'; degrees: number}\n  | {type: 'scale'; factor: number}\n  | {type: 'align'; mode: 'left'|'right'|'top'|'bottom'|'centerX'|'centerY'|'distributeX'|'distributeY'}\n  | {type: 'order'; mode: 'front'|'back'|'forward'|'backward'}\n  | {type: 'delete'|'copy'|'paste'|'duplicate'|'undo'|'redo'|'group'|'ungroup'}\n  | {type: 'connect'; connection: DrawingConnection}\n  | {type: 'edge'; id: string; changes: Partial<Omit<DrawingConnection,'id'>>}\n  | {type: 'layer'; id: string; changes: Partial<Omit<DrawingLayer,'id'>>}\n  | {type: 'addLayer'|'addPage'; name: string}\n  | {type: 'orderLayer'; id: string; delta: 1|-1}\n  | {type: 'selectLayer'|'selectPage'; id: string}\n  | {type: 'page'; changes: Partial<Pick<DrawingPage,'name'|'width'|'height'|'margin'|'grid'>>};"
         },
         {
           "names": [

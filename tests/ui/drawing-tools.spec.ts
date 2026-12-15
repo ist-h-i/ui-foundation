@@ -72,11 +72,16 @@ test('inspector rejects empty names and invalid measures, converts units once an
   expect((await router()).name).toBe('ルーター');
   await name.press('Escape');
   await expect(name).toHaveValue('ルーター');
-  await name.dispatchEvent('compositionstart');
-  await name.fill('接続機器');
+  // Firefox's fill() sends its own compositionend before Enter. Keep this composition open explicitly.
+  await name.evaluate((input: HTMLInputElement) => {
+    input.dispatchEvent(new CompositionEvent('compositionstart', {bubbles:true}));
+    input.value = '接続機器';
+    input.dispatchEvent(new InputEvent('input',{data:input.value,inputType:'insertCompositionText',isComposing:true,bubbles:true}));
+  });
   await name.press('Enter');
+  await name.evaluate(()=>new Promise<void>(resolve=>requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
   expect((await router()).name).toBe('ルーター');
-  await name.dispatchEvent('compositionend');
+  await name.evaluate((input:HTMLInputElement)=>input.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true,data:input.value})));
   await name.press('Tab');
   await expect.poll(async () => (await router()).name).toBe('接続機器');
   await field(inspector(page), 'unit').selectOption('mm');
@@ -168,4 +173,20 @@ test('path handles and colours are editable without a pointer', async ({page}) =
   await commit(field(inspector(page), 'stroke'), '#008877');
   expect((await shape()).points![1].x).toBeCloseTo(.45);
   await expect.poll(async () => (await shape()).stroke).toBe('#008877');
+});
+
+test('rejected text stays editable and a rejected choice keeps the last accepted alignment',async({page})=>{
+  await page.goto('/catalog/drawing?probe=1&reject=1');
+  await item(page,'router').click();
+  const original=await documentOf(page);
+  const name=field(inspector(page),'name'), align=field(inspector(page),'align');
+  const before=await name.inputValue();
+  await commit(name,'Proposed name');
+  await expect(page.locator('#notice')).toContainText('拒否');
+  await expect(name).toHaveValue('Proposed name');
+  await name.press('Escape');
+  await expect(name).toHaveValue(before);
+  await align.selectOption('left');
+  await expect(align).toHaveValue('center');
+  expect(await documentOf(page)).toEqual(original);
 });

@@ -9,14 +9,27 @@ function settings({id,name,width,height,margin,grid}: DrawingPage) {
 function slots<T>(first:readonly T[],second:readonly T[]):[DrawingSlot<T>[],DrawingSlot<T>[]] {
   const before:DrawingSlot<T>[]=[],after:DrawingSlot<T>[]=[];
   if(first===second)return [before,after];
-  const indices=new Map(second.map((v,i)=>[v,i]));
-  const retained=new Set<T>();
-  let last=-1;
-  first.forEach((value,index)=>{
-    const next=indices.get(value);
-    if(next!==undefined&&next>last){retained.add(value);last=next;}
-    else before.push({index,value});
+  // Common object references are unique within one collection. A longest increasing
+  // subsequence of their new positions gives the largest unchanged subsequence.
+  const indices=new Map(second.map((value,i)=>[value,i]));
+  const previous=new Int32Array(first.length);
+  const tails:number[]=[],ends:number[]=[];
+  first.forEach((value,i)=>{
+    const pos=indices.get(value);
+    if(pos===undefined)return;
+    let lo=0,hi=tails.length;
+    if(!hi||pos>tails[hi-1])lo=hi;
+    while(lo<hi){
+      const mid=(lo+hi)>>>1;
+      if(tails[mid]<pos)lo=mid+1;else hi=mid;
+    }
+    previous[i]=lo?ends[lo-1]:-1;
+    tails[lo]=pos;
+    ends[lo]=i;
   });
+  const retained=new Set<T>();
+  for(let i=ends.at(-1)??-1;i>=0;i=previous[i])retained.add(first[i]);
+  first.forEach((value,index)=>{if(!retained.has(value))before.push({index,value});});
   second.forEach((value,index)=>{if(!retained.has(value))after.push({index,value});});
   return [before,after];
 }

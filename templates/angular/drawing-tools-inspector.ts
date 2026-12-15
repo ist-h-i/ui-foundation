@@ -69,13 +69,13 @@ const pixelsPerMillimeter = 96 / 25.4;
           </div>
         } @else {
           <div class="pair">
-            <ui-drawing-value field="deltaX" [label]="measureLabel('deltaX')" [scope]="measureScope()"
+            <ui-drawing-value field="deltaX" [revision]="state().revision" [label]="measureLabel('deltaX')" [scope]="measureScope()"
               [value]="0" [disabled]="off" (measured)="intent.emit({type: 'move', dx: $event * ratio(), dy: 0})" />
-            <ui-drawing-value field="deltaY" [label]="measureLabel('deltaY')" [scope]="measureScope()"
+            <ui-drawing-value field="deltaY" [revision]="state().revision" [label]="measureLabel('deltaY')" [scope]="measureScope()"
               [value]="0" [disabled]="off" (measured)="intent.emit({type: 'move', dx: 0, dy: $event * ratio()})" />
-            <ui-drawing-value field="angle" [label]="t('angle')" [scope]="scope()"
+            <ui-drawing-value field="angle" [revision]="state().revision" [label]="t('angle')" [scope]="scope()"
               [value]="0" [disabled]="off" (measured)="intent.emit({type: 'rotate', degrees: $event})" />
-            <ui-drawing-value field="scale" [label]="t('scale')" [scope]="scope()" [min]="0.001"
+            <ui-drawing-value field="scale" [revision]="state().revision" [label]="t('scale')" [scope]="scope()" [min]="0.001"
               [value]="100" [disabled]="off" (measured)="intent.emit({type: 'scale', factor: $event / 100})" />
           </div>
         }

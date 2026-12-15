@@ -122,3 +122,18 @@ test('unbalanced trees reserve a whole subtree and retain facing ports on distan
     assert.equal(middle(2),middle(8));
   }
 });
+
+test('ten thousand disconnected nodes can be laid out on a narrow page and undone',()=>{
+  const p=graph(10000,[]);
+  const state=createDrawingState({version:1,pages:[{...p,objects:p.objects.map(o=>({...o,width:450,height:78}))}]});
+  for(const dir of ['LR','TB'] as const){
+    const after=applyDrawingIntent(state,layoutDrawing(state,dir));
+    assert.ok(after.accepted,after.reason);
+    const nodes=currentPage(after.state).objects;
+    assert.equal(new Set(nodes.map(o=>o.x+'/'+o.y)).size,10000);
+    assert.ok(nodes.every(o=>o.x>=p.margin&&o.x<1e6&&o.y>=p.margin&&o.y<1e6));
+    const undo=applyDrawingIntent(after.state,{type:'undo'});
+    assert.ok(undo.accepted);
+    assert.deepEqual(undo.state.document,state.document);
+  }
+});

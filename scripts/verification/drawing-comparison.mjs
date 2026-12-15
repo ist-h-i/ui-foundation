@@ -70,6 +70,76 @@ export function summarizeDrawing(rounds) {
     byOperation:Object.fromEntries(operations.map(op=>[op,describe(samples.filter(s=>s.operation===op))]))};
 }
 
+// Full frames and dirty clips can rasterize the same antialiased boundary differently.
+// Report every byte-level difference. Only alpha boundaries may vary by up to 1/8. Never permit an empty or opaque pixel to change coverage class.
+export function compareDrawingPixels(frame,fresh) {
+  if (frame.width!==fresh.width || frame.height!==fresh.height) throw new Error('Repaint dimensions changed');
+  const {width,height}=frame;
+  const actual=frame.data, expected=fresh.data;
+  if (!width || !height || actual.length!==width*height*4 || expected.length!==actual.length) throw new Error('Incomplete raster');
+  let pixels=0,rawDifferences=0,edgeDifferences=0,maxDelta=0,firstMismatch;
+  for (let i=0;i<actual.length;i+=4) {
+    const a=actual[i+3], b=expected[i+3];
+    if (a) pixels++;
+    if (a===b && actual[i]===expected[i] && actual[i+1]===expected[i+1] && actual[i+2]===expected[i+2]) continue;
+    rawDifferences++;
+    let delta=Math.abs(a-b);
+    for (let k=i;k<i+3;k++) delta=Math.max(delta,Math.abs(actual[k]*a-expected[k]*b)/255);
+    maxDelta=Math.max(maxDelta,delta);
+    if (a>0 && b>0 && (a===255)===(b===255) && delta<=255/8) {
+      const x=(i/4)%width;
+      if ((x && expected[i-4+3]!==b) || (x<width-1 && expected[i+4+3]!==b) ||
+          (i>=width*4 && expected[i-width*4+3]!==b) || (i+width*4<expected.length && expected[i+width*4+3]!==b)) {
+        edgeDifferences++;
+        continue;
+      }
+    }
+    firstMismatch??={x:i/4%width,y:Math.floor(i/4/width),
+      actual:Array.from(actual.slice(i,i+4)),expected:Array.from(expected.slice(i,i+4)),
+      neighbours:[-width,-1,1,width].map(d=>Array.from(expected.slice(i+d*4,i+d*4+4)))};
+  }
+  return {pixels,rawDifferences,edgeDifferences,maxDelta,changedPixels:rawDifferences-edgeDifferences,
+    ...(firstMismatch?{firstMismatch}:{})};
+}
+
+// A changing document alone cannot prove the renderer caught up. Keep pixel reads outside timed rounds.
+export function verifyDrawingPaint({renderer,initial,outcome,paint}) {
+  assert.deepEqual(paint.map(p=>p.phase),['timed','initial','moved','batch','undoBatch','undoMove']);
+  const summary={checkpoints:paint.length,svgObjects:0,repaints:0,rawDifferences:0,edgeDifferences:0,maxDelta:0,changedPixels:0};
+  const [timed,first,moved,batch,undoBatch,undoMove]=paint;
+  assert.equal(timed.document,outcome.document,'Unexpected timed document');
+  assert.equal(first.document,initial.document,'Initial document not restored');
+  assert.equal(first.svg.centres,initial.visibleCentres,'Initial visible objects changed');
+  for (const {phase,target,svg,raster} of paint) {
+    assert.equal(target.id,initial.ids[0],phase+' target');
+    assert.ok(svg.digest && svg.centres>=3 && svg.checked===svg.centres,phase+' missing visible objects');
+    for (const key of ['missing','badTransforms','badGeometry','badOpacity']) assert.equal(svg[key],0,phase+' SVG '+key);
+    summary.svgObjects+=svg.checked;
+    if (renderer!=='svg') {
+      assert.ok(raster?.digest && raster.fullDigest && raster.pixels>0,phase+' blank raster');
+      assert.equal(raster.rawDifferences,raster.edgeDifferences+raster.changedPixels,phase+' inconsistent pixel counts');
+      assert.equal(raster.changedPixels,0,phase+' incremental pixels differ from a fresh repaint');
+      summary.repaints++;
+      summary.rawDifferences+=raster.rawDifferences;
+      summary.edgeDifferences+=raster.edgeDifferences;
+      summary.maxDelta=Math.max(summary.maxDelta,raster.maxDelta);
+      summary.changedPixels+=raster.changedPixels;
+    }
+  }
+  assert.deepEqual(moved.target,{...first.target,x:first.target.x+4,y:first.target.y+2},'Incorrect move');
+  assert.deepEqual(batch.target,{...moved.target,opacity:.75},'Incorrect batch');
+  for (const key of renderer==='svg'?['svg']:['svg','raster']) {
+    assert.notEqual(first[key].digest,moved[key].digest,key+' unchanged after move');
+    assert.notEqual(moved[key].digest,batch[key].digest,key+' unchanged after batch');
+    const field=key==='svg'?'digest':'fullDigest';
+    assert.equal(undoBatch[key][field],moved[key][field],key+' undoBatch failed');
+    assert.equal(undoMove[key][field],first[key][field],key+' undoMove failed');
+  }
+  assert.equal(undoBatch.document,moved.document,'undoBatch did not restore the document');
+  assert.equal(undoMove.document,first.document,'undoMove did not restore the document');
+  return summary;
+}
+
 async function loadKonva(path) {
   const bytes = await readFile(path);
   const {name,version} = JSON.parse(await readFile(resolve(dirname(path),'package.json'),'utf8'));
@@ -273,15 +343,93 @@ async function prepare(task) {
     return {document:await digest(app.page()),viewport:state.viewport,selected:state.selection.ids,revision:state.revision};
   }
   // Pixel readback is deliberately after the last timed sample to avoid changing Canvas acceleration mid-run.
+  function raster() {
+    const canvas=surface.querySelector(konva?'[data-reference=konva] canvas':':scope > canvas');
+    if (!canvas || !canvas.width || !canvas.height || canvas.hidden) throw new Error('Missing raster');
+    // Read through a separate canvas so repeated reads cannot change acceleration on the tested one.
+    const copy=document.createElement('canvas');
+    copy.width=canvas.width;
+    copy.height=canvas.height;
+    const ctx=copy.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(canvas,0,0);
+    return ctx.getImageData(0,0,copy.width,copy.height);
+  }
   function ink() {
     if (renderer==='svg') return {visible:surface.querySelectorAll('g[data-object],g[data-edge]').length};
-    const canvas=konva?konva.querySelector('canvas'):surface.querySelector(':scope > canvas');
-    const bytes=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+    const bytes=raster().data;
     let pixels=0;
     for (let i=3;i<bytes.length;i+=4) if (bytes[i]) pixels++;
     return {pixels,visible:konva ? Number(konva.dataset.visible) : undefined};
   }
-  window.__drawingProbe={reset,measure,outcome,ink};
+  // Collect uninterrupted incremental edits first. A fresh renderer must not repair the frame being tested.
+  async function checkPaint(comparePixels) {
+    const records=[];
+    const hash=async bytes=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',bytes)),
+      b=>b.toString(16).padStart(2,'0')).join('');
+    async function svgProof(page,view) {
+      const groups=Array.from(surface.querySelectorAll('g[data-object]'));
+      const byId=new Map(groups.map(g=>[g.dataset.object,g]));
+      const result={centres:0,checked:0,missing:groups.length-byId.size,badTransforms:0,badGeometry:0,badOpacity:0};
+      for (const o of page.objects) {
+        if (!near(o,view).visible) continue;
+        result.centres++;
+        const path=byId.get(o.id)?.querySelector('path');
+        if (!path) { result.missing++; continue; }
+        result.checked++;
+        const matrix=path.getCTM(), theta=o.rotation*Math.PI/180;
+        const cx=o.x+o.width/2, cy=o.y+o.height/2;
+        const centre=new DOMPoint(cx,cy).matrixTransform(matrix);
+        if (Math.abs(centre.x-(cx*view.zoom+view.x))>.02 || Math.abs(centre.y-(cy*view.zoom+view.y))>.02 ||
+          !close(matrix.a,Math.cos(theta)*view.zoom) || !close(matrix.b,Math.sin(theta)*view.zoom) ||
+          !close(matrix.c,-matrix.b) || !close(matrix.d,matrix.a)) result.badTransforms++;
+        if (['node','rect','roundRect','ellipse','note','text'].includes(o.kind)) {
+          const b=path.getBBox();
+          if (['x','y','width','height'].some(k=>Math.abs(b[k]-o[k])>.02)) result.badGeometry++;
+        }
+        if (Number(path.getAttribute('fill-opacity'))!==o.opacity || Number(path.getAttribute('stroke-opacity'))!==o.opacity)
+          result.badOpacity++;
+      }
+      const rendered=Array.from(surface.querySelectorAll('g[data-object],g[data-edge]'),g=>g.outerHTML);
+      return {...result,digest:await hash(new TextEncoder().encode(JSON.stringify(rendered)))};
+    }
+    async function capture(phase) {
+      await tick(); await tick();
+      const state=app.state(),page=app.page();
+      if (!done(state) || app.notice()) throw new Error('Unsettled drawing after '+phase);
+      const {id,x,y,opacity}=page.objects[targets[0]];
+      const proof={phase,document:await digest(page),target:{id,x,y,opacity}};
+      if (renderer==='svg') proof.svg=await svgProof(page,state.viewport);
+      records.push({proof,state,frame:renderer==='svg'?null:raster()});
+    }
+    await capture('timed');
+    await reset();
+    await capture('initial');
+    app.handle({type:'select',ids:[ids[0]]});
+    app.handle({type:'move',dx:4,dy:2});
+    await capture('moved');
+    app.handle({type:'update',changes:app.page().objects.map(o=>({id:o.id,changes:{opacity:.75}}))});
+    await capture('batch');
+    app.handle({type:'undo'});
+    await capture('undoBatch');
+    app.handle({type:'undo'});
+    await capture('undoMove');
+    for (const {proof,state,frame} of records) {
+      if (!frame) continue;
+      // Revisit exactly this state in SVG, then instantiate a new raster painter for the same viewport.
+      app.canvasMode.set(false);
+      app.session().state.set(state);
+      await tick(); await tick();
+      if (surface.dataset.renderer!=='svg' || app.surface().state()!==state) throw new Error('Missing SVG reference');
+      proof.svg=await svgProof(app.page(),state.viewport);
+      app.canvasMode.set(true);
+      await tick(); await tick();
+      if (!done(state) || app.notice()) throw new Error('Failed to repaint '+proof.phase);
+      const fresh=raster();
+      proof.raster={...comparePixels(frame,fresh),digest:await hash(frame.data),fullDigest:await hash(fresh.data)};
+    }
+    return records.map(record=>record.proof);
+  }
+  window.__drawingProbe={reset,measure,outcome,ink,checkPaint};
   return {document:await digest(initial),viewport:original.viewport,box,ids,visibleCentres:candidates.length};
 }
 
@@ -347,10 +495,13 @@ async function run(browser,url,task,external,quick) {
     task.ink=await page.evaluate(()=>window.__drawingProbe.ink());
     assert.ok(task.renderer==='svg' || task.ink.pixels>0,'No painted pixels');
     assert.ok(task.renderer==='canvas' || task.ink.visible>=3,'No visible display list');
+    // Serialize only the local, unit-tested pixel comparison. Frame buffers remain inside the browser.
+    task.paint=await bounded(page.evaluate('window.__drawingProbe.checkPaint('+compareDrawingPixels.toString()+')'),90_000);
+    const paint=verifyDrawingPaint(task);
     const files=(await Promise.all(assets)).sort((a,b)=>a.pathname.localeCompare(b.pathname));
     assert.ok(files.some(f=>f.pathname==='/main.js') && files.some(f=>f.pathname==='/styles.css'));
     task.assetHash=sha(JSON.stringify(files));
-    if (!quick) task.summary=summarizeDrawing(task.results);
+    task.summary=quick ? {paint} : {...summarizeDrawing(task.results),paint};
     return files;
   } catch (error) {
     errors.push(error.message);
@@ -375,6 +526,7 @@ async function main() {
   const report={
     scope:'Synthetic catalog intents. A cycle selects one visible object, moves it, selects and moves three, scales and rotates three, zooms, pans and changes opacity on all objects.',
     protocol:'One page per case. Original state restored between rounds. Measurements include the application and model. Only the reference page receives Konva. Its retained groups, paths and label painter consume the same culled display list.',
+    paintCheck:'Outside timing, check the last timed state, initial state, move, opacity batch and two undos. Inspect visible SVG IDs, transforms, primitive bounds and opacity. Compare incremental Canvas and Konva pixels with fresh repaints of each state. Record every pixel difference. Require exact solid interiors and ink coverage. Allow at most 1/8 premultiplied RGBA difference next to an alpha boundary, retaining transparent, partial or opaque coverage.',
     units:'ms, nearest rank. response = dispatch to first rAF observing synchronized model and surface. frame = interval between actual rAF callbacks. rafTimestamp = interval between browser-supplied frame timestamps. updatedFrame = elapsed between synchronized callbacks. Heap is in bytes.',
     limitations:'No hardware input, compositor completion or GPU memory. DevTools heap usage is sampled without forcing GC. On large pages the minimum zoom clips offscreen objects. Host load and browser scheduling can vary.',
     kind:values.quick?'quick':tasks.some(t=>t.steps<40 || t.rounds<5)?'reduced':'comparison',
@@ -397,7 +549,7 @@ async function main() {
         report.assets??=files;
         if (task.assetHash!==sha(JSON.stringify(report.assets))) task.errors.push('Different fixture bundle');
         const key=task.scene+'/'+task.count;
-        const fingerprint=JSON.stringify([task.initial,task.outcome]);
+        const fingerprint=JSON.stringify([task.initial,task.outcome,task.paint.map(p=>p.svg.digest)]);
         if (pairs.has(key) && pairs.get(key)!==fingerprint) task.errors.push('Unmatched input or output across renderers');
         pairs.set(key,fingerprint);
       }

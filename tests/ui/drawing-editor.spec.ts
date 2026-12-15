@@ -112,6 +112,8 @@ test('320px と200%でパネル切替後も未確定入力を維持し、言語�
   await page.emulateMedia({reducedMotion:'reduce'});
   await open(page);
   const nav=page.locator('nav button');
+  await expect(page.locator('#show-tools')).toHaveAttribute('aria-expanded','false');
+  expect((await stage(page).boundingBox())!.y).toBeLessThan(360);
   await noOverflow(page);
   await nav.nth(0).click();
   await item(page,'router').click();
@@ -119,6 +121,7 @@ test('320px と200%でパネル切替後も未確定入力を維持し、言語�
   const field=page.locator('[data-field=name]');
   await field.fill('   ');await field.press('Tab');
   await expect(field).toHaveAttribute('aria-invalid','true');
+  await page.locator('#show-tools').click();
   await page.locator('#lang').click();await page.locator('#rtl').click();await page.locator('#dense').click();
   await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
   for(const index of [0,1,2]){
@@ -152,4 +155,50 @@ test('操作を制限した状態では文書を変更しない。SVGとCanvas�
     await info.attach('axe-'+mode,{contentType:'application/json',body:JSON.stringify(result.violations)});
     expect(result.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
   }
+});
+
+test('細い文字の削除後はCanvasに描き残しがなく、復元後は元の図形を表示する',async({page})=>{
+  await open(page);
+  const initial=await read(page), p=initial.pages[0];
+  const label={...p.objects[0],x:370,y:180,width:14,height:96,fontSize:64,text:'W',kind:'text',id:'narrow'};
+  await page.locator('main > details > summary').click();
+  await page.locator('#json').fill(JSON.stringify({...initial,pages:[{...p,objects:[label],connections:[]}]}));
+  await page.locator('#import').click();
+  await item(page,'narrow').click();
+  await page.locator('#canvas-toggle').click();
+  const ink=()=>stage(page).locator('canvas').evaluate((canvas:HTMLCanvasElement)=>{
+    const copy=document.createElement('canvas');
+    copy.width=canvas.width;
+    copy.height=canvas.height;
+    const ctx=copy.getContext('2d',{willReadFrequently:true})!;
+    ctx.drawImage(canvas,0,0);
+    const data=ctx.getImageData(0,0,copy.width,copy.height).data;
+    let count=0;
+    for(let i=3;i<data.length;i+=4)if(data[i])count++;
+    return count;
+  });
+  await expect.poll(ink).toBeGreaterThan(0);
+  const original=await ink();
+  await changeKey(page,'Delete');
+  await expect.poll(ink).toBe(0);
+  await changeKey(page,'Control+z');
+  await expect.poll(ink).toBe(original);
+});
+
+test('全体表示は用紙の外の図形、線、ラベルまで含める',async({page})=>{
+  await open(page);
+  const doc=await read(page),p=doc.pages[0];
+  await page.locator('main > details > summary').click();
+  await page.locator('#json').fill(JSON.stringify({...doc,pages:[{...p,width:550,
+    objects:p.objects.map(o=>o.id==='server'?{...o,y:-90}:o)}]}));
+  await page.locator('#import').click();
+  await expect(page.locator('main')).toHaveAttribute('data-count',String(p.objects.length));
+  await page.locator('[data-action=fit-page]').click();
+  const stageBox=(await stage(page).boundingBox())!;
+  const object=stage(page).locator('[data-object=server]');
+  await expect.poll(async()=>{
+    const box=await object.boundingBox();
+    return !!box && box.y>=stageBox.y && box.x+box.width<=stageBox.x+stageBox.width;
+  }).toBe(true);
+  expect((await read(page)).pages[0].width).toBe(550);
 });

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
-import {measuredDrawingPage, routeDrawingConnections, wrapDrawingText} from '../../templates/angular/drawing-connections';
+import {DrawingLabelCache, measuredDrawingPage, routeDrawingConnections, wrapDrawingText} from '../../templates/angular/drawing-connections';
 import type {DrawingBox, DrawingConnection, DrawingObject, DrawingPage, DrawingPoint} from '../../templates/angular/drawing-types';
 
 function node(id: string, x: number, props: Partial<DrawingObject> = {}): DrawingObject {
@@ -141,4 +141,38 @@ test('same-side ports retain an exterior route on both ends', () => {
   assert.ok(r.points[1].x>120 && r.points[1].x<300);
   assert.ok(r.points.at(-2)!.x>400);
   assert.ok(r.points.some(p=>p.y>80));
+});
+
+test('long captions do not reshape circles and open paths, whose ports touch the path',()=>{
+  const b=node('b',0,{y:320});
+  for(const kind of ['circle','line','arrow','polyline','freehand','bezier'] as const){
+    const a=node('a',0,{kind,height:100,text:'あ'.repeat(50)});
+    const measured=measuredDrawingPage(page([a,b],{start:'bottom'}));
+    assert.equal(measured.objects[0].height,100);
+    const {points}=routeDrawingConnections(measured)[0];
+    if(kind==='line'||kind==='arrow')assert.deepEqual(points[0],{x:50,y:70});
+    if(kind==='circle')assert.deepEqual(points[0],{x:50,y:120});
+  }
+});
+
+test('moving obstacles invalidate the exact label search, including previous labels and crowded fallbacks',()=>{
+  const cache=new DrawingLabelCache();
+  for(let step=0;step<70;step++){
+    const objects=[node('a',20),node('b',700),node('c',355,{y:step%5===0?310:step*3})];
+    if(step%4)objects.push(node('d',210,{height:210}));
+    for(let i=0;i<40;i++)objects.push(node('o'+i,110+i*10,{y:step%6===1?step*12:90}));
+    const sheet=page(objects,...Array.from({length:12},(_,i)=>({
+      label:'Label '+(i===0?step:i),to:i%4?'b':'c',layerId:step%7===0 && i===1?'hidden':'base'
+    })));
+    const input={...sheet,margin:step%6<3?12:8};
+    assert.deepEqual(routeDrawingConnections(input,undefined,cache),routeDrawingConnections(input),'step '+step);
+  }
+});
+
+test('forward and feedback tracks can clear the same obstacle on opposite sides',()=>{
+  const p=page([node('a',16),node('b',212),node('c',646),node('d',436)],
+    {from:'b',to:'c',label:'Approved'},{from:'d',to:'a',label:'Return'});
+  const [forward,feedback]=routeDrawingConnections(p);
+  assert.ok(forward.label.y+forward.label.height < 20);
+  assert.ok(feedback.label.y > 80);
 });

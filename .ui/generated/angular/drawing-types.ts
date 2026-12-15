@@ -71,7 +71,7 @@ export type DrawingIntent =
   | {type: 'snap'; enabled: boolean}
   | {type: 'add'; object: DrawingObject}
   | {type: 'update'; changes: readonly DrawingObjectChange[]}
-  | {type: 'move'; dx: number; dy: number}
+  | {type: 'move'; dx: number; dy: number; targets?: readonly string[]}
   | {type: 'rotate'; degrees: number}
   | {type: 'scale'; factor: number}
   | {type: 'align'; mode: 'left'|'right'|'top'|'bottom'|'centerX'|'centerY'|'distributeX'|'distributeY'}

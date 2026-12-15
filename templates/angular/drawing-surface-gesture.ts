@@ -5,6 +5,23 @@ import {addedObject, adjustedObjects, hitHandle, movedObjects, nearestPort, zoom
   type Adjustment, type Handle} from './drawing-surface-geometry';
 import type {DrawingIntent, DrawingObject, DrawingPoint, DrawingPort, DrawingState} from './drawing-types';
 
+/** A save acknowledgement changes savedId only. Keep the immutable editing snapshot in that case. */
+export function sameEditingState(a: DrawingState,b: DrawingState) {
+  return a===b || (a.document===b.document && a.pageId===b.pageId && a.layerId===b.layerId &&
+    a.selection===b.selection && a.viewport===b.viewport && a.tool===b.tool && a.snap===b.snap &&
+    a.revision===b.revision && a.contentId===b.contentId && a.history===b.history && a.clipboard===b.clipboard);
+}
+
+/** A blur commit must be the next local edit of the same selection, never a replacement document. */
+export function isFieldCommit(before: DrawingState,after: DrawingState) {
+  const patch=after.history.past.at(-1);
+  return patch?.beforeSelection===before.selection && patch.beforeId===before.contentId &&
+    patch.afterId===after.contentId && after.revision===before.revision+1 &&
+    after.pageId===before.pageId && after.layerId===before.layerId && after.viewport===before.viewport &&
+    after.tool===before.tool && after.snap===before.snap && after.selection.ids.length===before.selection.ids.length &&
+    after.selection.ids.every((id,i)=>id===before.selection.ids[i]);
+}
+
 export interface ConnectionStart {
   id: string;
   point: DrawingPoint;

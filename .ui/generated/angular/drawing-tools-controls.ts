@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
+import { afterNextRender, inject, Injector, ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { formatColor, parseColor } from './choice-model';
 import { injectUiMessageText } from './locale';
 import type { UiStaticMessageId } from './stable-messages';
@@ -51,7 +51,7 @@ export interface DrawingOption {
     <label>
       {{ label() }}
       <select #select class="ui-field-control" [attr.data-field]="field()" [disabled]="disabled()"
-              (change)="picked.emit(select.value)">
+              (change)="pick(select)">
         @for (option of options(); track option.value) {
           <option [value]="option.value" [disabled]="option.disabled" [selected]="option.value === value()">
             {{ option.label }}
@@ -68,6 +68,13 @@ export class DrawingChoice {
   readonly value = input.required<string>();
   readonly disabled = input(false);
   readonly picked = output<string>();
+
+  protected pick(control:HTMLSelectElement) {
+    const choice=control.value;
+    // The native select changed before the event. Only the owner can accept that choice.
+    control.value=this.value();
+    this.picked.emit(choice);
+  }
 }
 
 /** A draft belongs to a specific item and unit. Unrelated view or locale changes
@@ -120,6 +127,8 @@ export class DrawingValue {
   readonly measured = output<number>();
 
   protected readonly t = injectDrawingText();
+  readonly revision = input(0);
+  private readonly injector=inject(Injector);
   private readonly draft = linkedSignal<string | null>(() => { this.scope(); return null; });
   private readonly invalid = signal(false);
   private composing = false;
@@ -193,11 +202,18 @@ export class DrawingValue {
       this.invalid.set(true);
       return;
     }
-    if (this.kind() === 'number') {
-      if (Number(draft) !== Number(decimal(Number(this.value())))) this.measured.emit(Number(draft));
-    } else if (draft !== this.value()) {
-      this.edited.emit(this.kind() === 'color' ? formatColor(parseColor(draft)!, 'hex') : draft);
+    const before=this.value(),revision=this.revision();
+    const next=this.kind() === 'number' ? Number(draft)
+      : this.kind() === 'color' ? formatColor(parseColor(draft)!, 'hex') : draft;
+    if (next === (typeof before==='number'?Number(decimal(before)):before)) {
+      this.draft.set(null);
+      return;
     }
-    this.draft.set(null);
+    // Leave a rejected value editable. Delta controls reset after an accepted document revision.
+    afterNextRender(()=>{
+      if(this.draft()===draft && (this.value()!==before || this.revision()!==revision))this.draft.set(null);
+    },{injector:this.injector});
+    if(typeof next==='number')this.measured.emit(next);
+    else this.edited.emit(next);
   }
 }

@@ -1,4 +1,4 @@
-<main [attr.data-ui-profile]="dense()?'dense':'guided'" [dir]="rtl()?'rtl':'ltr'" [attr.lang]="english()?'en':'ja'"
+<main [class.expanded]="expanded()" [attr.data-ui-profile]="dense()?'dense':'guided'" [dir]="rtl()?'rtl':'ltr'" [attr.lang]="english()?'en':'ja'"
   [uiLocale]="{locale:english()?'en-US':'ja-JP'}" [attr.data-selected]="selected()" [attr.data-count]="page().objects.length"
   [attr.data-revision]="state().revision" [attr.data-zoom]="state().viewport.zoom" [attr.data-dirty]="changed()">
   <header>
@@ -16,13 +16,17 @@
           {{phase()==='unknown'?t('結果を照会','Check result'):phase()==='failed'?t('再試行','Retry'):t('保存','Save')}}
         </button>
       }
+      <button uiAction id="show-tools" [attr.aria-expanded]="expanded()" aria-controls="tools display-options"
+        (click)="expanded.set(!expanded())">{{expanded()?t('ツールを閉じる','Hide tools'):t('ツール','Tools')}}</button>
+    </div>
+    <div class="row" id="display-options">
       <button uiAction id="canvas-toggle" [attr.aria-pressed]="canvasMode()" (click)="canvasMode.set(!canvasMode())">Canvas</button>
       <button uiAction id="dense" [attr.aria-pressed]="dense()" (click)="dense.set(!dense())">{{t('コンパクト','Compact')}}</button>
       <button uiAction id="lang" (click)="english.set(!english())">{{t('English','日本語')}}</button>
       <button uiAction id="rtl" [attr.aria-pressed]="rtl()" (click)="rtl.set(!rtl())">RTL</button>
     </div>
   </header>
-  <ui-drawing-toolbar [state]="state()" (intent)="handle($event)" [readonly]="readonly()" [busy]="busy()" [disabled]="disabled()" (fitRequested)="$event==='selection'?surface().fitSelection():surface().fit()" />
+  <ui-drawing-toolbar id="tools" [state]="state()" (intent)="handle($event)" [readonly]="readonly()" [busy]="busy()" [disabled]="disabled()" (fitRequested)="$event==='selection'?surface().fitSelection():surface().fit()" />
   <nav [attr.aria-label]="t('作業領域','Workspace')">
     <button uiAction [attr.aria-pressed]="panel()==='list'" (click)="panel.set('list')">{{t('一覧','List')}}</button>
     <button uiAction [attr.aria-pressed]="panel()==='stage'" (click)="panel.set('stage')">{{t('図面','Page')}}</button>
