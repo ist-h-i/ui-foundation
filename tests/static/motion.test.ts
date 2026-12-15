@@ -67,6 +67,54 @@ test('Web Animations timing values use the motion token rules on real DOM elemen
   assert.deepEqual(at('dynamic').filter(d => d.severity === 'warning').map(d => d.line).sort(), [3,4,5]);
 });
 
+test('animation options retain conditional writes through type wrappers, constants and nested spreads', async t => {
+  const { at } = await scan(t, {
+    wrapped: `export {}; declare const el: Element; declare const flag: boolean;
+      el.animate([], {...(flag ? {duration:100} : {duration:0})} satisfies KeyframeAnimationOptions);
+      el.animate([], ({...(flag ? {duration:110} : {duration:0})}));
+      el.animate([], {...{...(flag ? {duration:120} : {duration:0})}});
+      const options = {...(flag ? {duration:130} : {duration:0})} as const;
+      el.animate([], options);
+      el.animate([], {...options, delay: 140, ...(flag ? {delay: 0} : {})});
+      el.animate([], <KeyframeAnimationOptions>{...(flag ? {duration:150} : {duration:0})});
+      el.animate([], ({...(flag ? {duration:160} : {duration:0})})!);`,
+    cycle: `export {}; declare const el: Element;
+      const options: KeyframeAnimationOptions = {...options};
+      el.animate([], options);`,
+  });
+  assert.deepEqual(at('wrapped').filter(d => d.rule === 'literal-token').map(d => d.source).sort(),
+    ['animation-delay:140ms', ...[100, 110, 120, 130, 130, 150, 160].map(n => 'animation-duration:' + n + 'ms')]);
+  assert.deepEqual(at('cycle').map(d => d.rule), ['unresolved']);
+});
+
+test('animation options separate definite timing writes from unrelated dynamic properties', async t => {
+  const { at } = await scan(t, {
+    ok: `export {}; declare const el: Element; declare const id: string; declare const flag: boolean;
+      const from = {duration:100}, override = {duration:0,id};
+      el.animate([], {...from, ...override});
+      el.animate([], {duration:0, ...{id}});
+      el.animate([], {...from, ...(flag ? override : {duration:0})});
+      el.animate([], {...from, ...{...override}});
+      el.animate([], override);
+      el.animate([], {duration:0, ...(false ? {duration:250} : {id})});
+      const base = {duration:0,id};
+      const alias = (base satisfies KeyframeAnimationOptions);
+      el.animate([], {...from, ...alias});`,
+    mixed: `export {}; declare const el: Element; declare const id: string; declare const flag: boolean;
+      declare const duration: number;
+      el.animate([], {duration:80, delay:35, ...(flag ? {duration:0, delay:0, id} : {duration:0})});
+      el.animate([], {duration:100, ...{duration,id}});
+      const mutable = { duration: 0 }; mutable.duration = duration;
+      el.animate([], mutable);
+      const base = {duration:0}, alias = base;
+      alias.duration = duration;
+      el.animate([], base);`,
+  });
+  assert.deepEqual(at('ok'), []);
+  assert.deepEqual(at('mixed').filter(d => d.rule === 'literal-token').map(d => d.source), ['animation-delay:35ms']);
+  assert.deepEqual(at('mixed').filter(d => d.rule === 'unresolved').map(d => d.line), [4,6,9]);
+});
+
 test('DOM Animation completion needs review even when callback intent is unknown', async t => {
   const { at, valid } = await scan(t, {
     save: `export {}; const animation = document.body.animate([], 0);
@@ -115,6 +163,33 @@ test('DOM Animation completion needs review even when callback intent is unknown
       assert.match(diagnostic.suggestion, /save|approval/i);
     }
   }
+});
+
+test('Animation completion follows inherited DOM declarations and logical handler assignments', async t => {
+  const hooks = `await animation.finished;
+    animation.finished.then(handler);
+    animation.onfinish = handler;
+    animation.addEventListener('finish', handler);`;
+  const { at } = await scan(t, {
+    inherited: `export {}; interface Custom extends Animation {owner: string}
+      declare function handler(): void;
+      async function generic<T extends Animation>(animation: T) { ${hooks} }
+      async function owned(animation: Animation & {owner: string}) { ${hooks} }
+      async function custom(animation: Custom) { ${hooks} }`,
+    logical: `export {}; declare const animation: Animation; declare function handler(): void;
+      animation.onfinish ??= handler;
+      animation.onfinish ||= handler;
+      animation.onfinish &&= handler;
+      animation.onfinish &&= null;
+      animation.onfinish = null;`,
+    local: `export {}; interface Animation { onfinish: (() => void) | null; finished: Promise<void>;
+      addEventListener(event: string, handler: () => void): void; }
+      declare function handler(): void;
+      async function generic<T extends Animation>(animation: T) { ${hooks} animation.onfinish ??= handler; }`,
+  });
+  assert.deepEqual(at('local'), []);
+  assert.deepEqual(at('inherited').map(d => d.rule), Array(12).fill('unresolved'));
+  assert.deepEqual(at('logical').map(d => d.line), [2,3,4]);
 });
 
 test('engine imports request review, excluding types and locally resolved names', async t => {

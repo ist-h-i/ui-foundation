@@ -32,7 +32,10 @@ export class DisclosureMotion {
         if (open === details.open) return;
         open = details.open;
         const canExpose = view.CSS?.supports('selector(details::details-content)') && 'inert' in viewport;
-        if ((!open && !canExpose) || !this.run.canMeasure(this.host)) {
+        // A caller can focus a field in the same task as opening. That
+        // focusin happened before this mutation observer ran.
+        const focused = open && viewport.contains(viewport.ownerDocument.activeElement);
+        if (focused || (!open && !canExpose) || !this.run.canMeasure(this.host)) {
           this.run.stop('cancelled');
           return;
         }
@@ -92,7 +95,7 @@ export class SortableListMotion {
 class RowMotion implements SortablePresentation {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
-  private readonly run = new MotionRun();
+  private readonly run = new MotionRun({pauseOnPress: true});
   private readonly positions = new Map<HTMLElement, Position>();
   private pending?: AfterRenderRef;
 

@@ -13,6 +13,7 @@ const idle = async (page: Page) => expect.poll(() => page.locator(panel + ', #ap
 const movedOnce = async (page: Page) => {
   await expect(page.locator('#changes')).toHaveText('1');
   await expect(page.locator('#moves')).toHaveText('1');
+  await expect(page.locator('#requests')).toHaveText('1');
   await expect(page.locator('#request')).toContainText('要求番号 1');
 };
 const open = async (page: Page) => {
@@ -230,8 +231,8 @@ test('invalid or zero timing and a partially rejected effect batch leave the com
   await open(page);
   for (const duration of ['invalid', '0ms']) {
     const style = await page.addStyleTag({content: 'ui-disclosure,ui-sortable-list{--ui-motion-duration:'+duration+'}'});
-    await change(page, 'external');
-    await change(page, 'rotate');
+    await page.locator('summary').press('Enter');
+    await page.locator('#rotate').press('Enter');
     await frames(page);
     await idle(page);
     await expect(page.locator('details')).not.toHaveAttribute('data-ui-reveal');
@@ -324,14 +325,16 @@ test('a hidden page and a later completion from the old run cannot overwrite the
   await idle(page);
   await expect(page.locator('#order')).toHaveText('1,2,3');
   await expect(page.locator('#changes')).toHaveText('0');
+  await expect(page.locator('#moves')).toHaveText('0');
+  await expect(page.locator('#requests')).toHaveText('0');
   await expect(page.locator('#toggles')).toHaveText('1');
 });
 
 test('RTL horizontal movement uses logical keys and preserves the active field after profile changes', async ({page}) => {
   await open(page);
-  await change(page, 'horizontal');
-  await change(page, 'rtl');
-  await change(page, 'dense');
+  await page.locator('#horizontal').press('Enter');
+  await page.locator('#rtl').press('Enter');
+  await page.locator('#dense').press('Enter');
   await frames(page);
   const handle = page.locator(row(1)).locator('button').first();
   await handle.press('Enter');
@@ -352,11 +355,19 @@ test('RTL horizontal movement uses logical keys and preserves the active field a
 test('closed fields are outside the focus order, and both profiles work at 320px and 200% text', async ({page}) => {
   await page.setViewportSize({width:320,height:900});
   await open(page);
-  await page.evaluate(() => { document.documentElement.style.fontSize='200%'; });
   await page.emulateMedia({reducedMotion:'reduce'});
   for (const dense of [false,true]) {
     if (dense) { await change(page,'dense'); await change(page,'rtl'); }
+    await frames(page);
     const summary = page.locator('summary');
+    const ratio = await summary.evaluate(e => {
+      const root = document.documentElement;
+      root.style.fontSize = '';
+      const before = parseFloat(getComputedStyle(e).fontSize);
+      root.style.fontSize = '200%';
+      return parseFloat(getComputedStyle(e).fontSize) / before;
+    });
+    expect(ratio).toBeCloseTo(2, 2);
     await summary.press('Enter');
     await expect(page.locator('#note')).toBeVisible();
     await page.locator('#note').fill('下書きを確認中');
@@ -379,7 +390,7 @@ test('closed fields are outside the focus order, and both profiles work at 320px
 test('spring closure stops at zero, and changing the content height releases the viewport', async ({page}) => {
   await open(page);
   await slow(page);
-  await change(page, 'physical');
+  await page.locator('#physical').press('Enter');
   await frames(page);
   const viewport = page.locator(panel);
   await change(page, 'external');
@@ -524,7 +535,7 @@ test('narrow vertical rows leave long projected descriptions readable above the 
     e.append(text);
   });
   for (const dense of [false,true]) {
-    if (dense) { await change(page,'dense'); await change(page,'rtl'); }
+    if (dense) { await page.locator('#dense').press('Enter'); await page.locator('#rtl').press('Enter'); }
     await frames(page);
     const box = (await content.boundingBox())!;
     const actions = (await item.locator('.ui-sortable-actions').boundingBox())!;
@@ -532,4 +543,95 @@ test('narrow vertical rows leave long projected descriptions readable above the 
     expect(await content.evaluate(e => e.scrollWidth <= e.clientWidth)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
   }
+});
+
+test('a field focused in the opening task is immediately reachable', async ({page}) => {
+  await open(page);
+  await slow(page);
+  await page.evaluate(() => {
+    document.querySelector('summary')!.click();
+    document.getElementById('note')!.focus();
+  });
+  await frames(page);
+  const note = page.locator('#note');
+  await expect(note).toBeFocused();
+  const bounds = (await page.locator(panel).boundingBox())!;
+  const input = (await note.boundingBox())!;
+  expect(input.y + input.height).toBeLessThanOrEqual(bounds.y + bounds.height);
+  await expect(page.locator('details')).not.toHaveAttribute('data-ui-reveal');
+  await idle(page);
+});
+
+test('removing the dragged row frees keyboard and button operations on the surviving list', async ({page}) => {
+  await open(page);
+  const handle = page.locator(row(3)).locator('button').first();
+  await handle.scrollIntoViewIfNeeded();
+  const start = (await handle.boundingBox())!;
+  const target = (await page.locator(row(2)).boundingBox())!;
+  const x = start.x + start.width / 2;
+  await page.mouse.move(x, start.y + start.height / 2);
+  await page.mouse.down();
+  try {
+    await page.mouse.move(x, target.y + target.height * .3, {steps: 12});
+    await expect(page.locator('.cdk-drag-preview')).toHaveCount(1);
+    await change(page, 'remove');
+    await expect(page.locator('.cdk-drag-preview')).toHaveCount(0);
+  } finally { await page.mouse.up(); }
+  await expect(page.locator('#order')).toHaveText('1,2');
+  await expect(page.locator('#moves')).toHaveText('0');
+  await expect(page.locator('#requests')).toHaveText('0');
+  const survivor = page.locator(row(1)).locator('button').first();
+  await survivor.press('Enter');
+  await expect(survivor).toHaveAttribute('aria-pressed', 'true');
+  await survivor.press('ArrowDown');
+  await survivor.press('Enter');
+  await expect(page.locator('#order')).toHaveText('2,1');
+  await movedOnce(page);
+  await slow(page);
+  await page.locator(row(2)).locator('button').last().press('Enter');
+  await sample(page.locator(row(2)), .4);
+  await expect(page.locator('#order')).toHaveText('1,2');
+  await expect(page.locator('#moves')).toHaveText('2');
+  await expect(page.locator('#requests')).toHaveText('2');
+});
+
+test('a press on a moving handle holds its painted position until the click starts a draft', async ({page}) => {
+  await open(page);
+  await slow(page);
+  await change(page, 'rotate');
+  await expect(page.locator('#order')).toHaveText('2,3,1');
+  const first = page.locator(row(1));
+  const handle = first.locator('button').first();
+  // Freeze playback near its start so that a premature reset puts a
+  // different row at the pointer coordinates regardless of machine load.
+  for (const id of [1, 2, 3]) await sample(page.locator(row(id)), .02);
+  const position = (await handle.boundingBox())!;
+  await page.mouse.click(position.x + position.width / 2, position.y + position.height / 2);
+  await expect(handle).toHaveAttribute('aria-pressed', 'true');
+  await idle(page);
+  await handle.press('Escape');
+  await expect(page.locator('#moves')).toHaveText('0');
+  await expect(page.locator('#requests')).toHaveText('0');
+});
+
+test('pressing a running row holds motion only during contact and releases it on pointerup', async ({page}) => {
+  await open(page);
+  await page.addStyleTag({content:'ui-sortable-list {--ui-motion-duration:30s;--ui-motion-easing:linear}'});
+  await change(page, 'rotate');
+  const first = page.locator(row(1));
+  await expect.poll(() => first.evaluate(e => e.getAnimations()[0]?.playState)).toBe('running');
+  const box = (await first.locator('input').boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  try {
+    await expect.poll(() => first.evaluate(e => e.getAnimations()[0]?.playState)).toBe('paused');
+    const start = (await first.boundingBox())!;
+    await frames(page, 4);
+    expect(Math.abs((await first.boundingBox())!.y - start.y)).toBeLessThan(1);
+  } finally { await page.mouse.up(); }
+  await expect.poll(() => first.evaluate(e => e.getAnimations()[0]?.playState)).toBe('running');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await idle(page);
+  await expect(page.locator('#moves')).toHaveText('0');
+  await expect(page.locator('#requests')).toHaveText('0');
 });

@@ -147,6 +147,7 @@ async function measure({mode, moves, durationMs, windowMs, timeoutMs}) {
   return {
     initial, samples, changes: document.querySelector('#changes').textContent,
     notifications: document.querySelector('#moves').textContent,
+    requests: document.querySelector('#requests').textContent,
   };
 }
 
@@ -205,6 +206,7 @@ async function run(browser, files, external, task) {
     assert.equal(result.initial.easing, 'ease-out');
     assert.equal(result.changes, '0');
     assert.equal(result.notifications, '0');
+    assert.equal(result.requests, '0');
     let prior = result.initial.keys;
     for (const move of result.samples) {
       assert.deepEqual(move.before, prior);

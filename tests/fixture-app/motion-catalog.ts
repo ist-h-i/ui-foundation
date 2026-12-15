@@ -67,7 +67,8 @@ type Application = typeof applications[number];
         <p><bdi>申請番号の並び <bdi id="order" dir="ltr">{{ order() || 'なし' }}</bdi>。
           開閉の通知 <span id="toggles">{{ toggles() }}</span> 回、
           順序の更新 <span id="changes">{{ changes() }}</span> 回、
-          移動の確定 <span id="moves">{{ request() }}</span> 回。</bdi></p>
+          移動の確定 <span id="moves">{{ moves() }}</span> 回、
+          保存要求 <span id="requests">{{ request() }}</span> 回。</bdi></p>
       </section>
     </main>
   `,
@@ -98,6 +99,7 @@ export class MotionCatalog {
   protected readonly rtl = signal(false);
   protected readonly changes = signal(0);
   protected readonly toggles = signal(0);
+  protected readonly moves = signal(0);
   protected readonly request = signal(0);
 
   protected toggle(open: boolean): void {
@@ -109,6 +111,7 @@ export class MotionCatalog {
     this.changes.update(n => n + 1);
   }
   protected moved(event: CollectionMove<Application>): void {
+    this.moves.update(n => n + 1);
     if (event.items === this.items()) this.request.update(n => n + 1);
   }
   protected rotate(): void {

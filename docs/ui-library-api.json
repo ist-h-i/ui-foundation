@@ -13411,7 +13411,7 @@
     },
     {
       "path": "templates/angular/motion-runtime.ts",
-      "sha256": "7fcc4b42cf0f7ba46ec015440a59e8e315b1a4d57c53c6e42d47df07109c16b2",
+      "sha256": "64a0fe796984a9bdfd556b65e2d0a9283bd9b3f7193c1ad3612e64d2b5d46711",
       "declarations": [
         {
           "name": "MotionRun",
@@ -13445,7 +13445,7 @@
     },
     {
       "path": "templates/angular/motion.ts",
-      "sha256": "c3c02556dcecb006a33053340ae694f6876129568c81ea610a19298dc18d443b",
+      "sha256": "9173f908afe1fe398a45f2a675c10af0791d8132db30d93b3fa08842283bbfc7",
       "declarations": [
         {
           "names": [
@@ -16281,7 +16281,7 @@
     },
     {
       "path": "templates/angular/sortable-list.ts",
-      "sha256": "f754378c8eae6d0e9da3645cbc0e2b787f133dc40e4539453b09ebf037f638ca",
+      "sha256": "2cbd90d04a4f5b20b230c038acebd7374c390b6b9c8220053a2030d9ddb894d5",
       "declarations": [
         {
           "kind": "export",

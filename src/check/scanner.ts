@@ -1796,40 +1796,104 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         else dynamic = true;
       }
     }
-    if (ts.isObjectLiteralExpression(options)) {
-      // A later assignment replaces the earlier candidates for that key.
-      // A spread replaces them only if every branch supplies the key.
-      const entries = new Map<string, Evaluated[]>();
-      for (const member of options.properties) {
-        if (ts.isSpreadAssignment(member)) {
-          const spread = evaluator.evaluate(member.expression);
-          const branches = expanded(spread.values);
-          dynamic ||= spread.dynamic;
-          for (const key of properties.keys()) {
-            const writes = branches.flatMap(value =>
-              value && typeof value === 'object' && !Array.isArray(value) && Object.hasOwn(value, key)
-                ? [evaluatedMember(value[key])] : []);
-            if (!writes.length) continue;
-            const prior = !spread.dynamic && writes.length === branches.length ? [] : entries.get(key) ?? [];
-            entries.set(key, [...prior, ...writes]);
-          }
-          continue;
-        }
-        const key = ts.isComputedPropertyName(member.name) ? constantString(member.name.expression, checker) : propertyName(member.name);
-        if (key === undefined) dynamic = true;
-        else if (properties.has(key)) entries.set(key, [evaluator.evaluate(ts.isPropertyAssignment(member) ? member.initializer :
-          ts.isShorthandPropertyAssignment(member) ? member.name : undefined)]);
+    // A key may be present on every path even if its value, or another
+    // property such as id, is unknown. Only definite writes replace prior ones.
+    type Writes = Map<string, { definite: boolean; value: Evaluated }>;
+    function unknownWrites(): Writes {
+      return new Map([...properties.keys()].map(key => [key, { definite: false, value: { values: [], dynamic: true } }]));
+    }
+    function alternatives(branches: Writes[]): Writes {
+      const output: Writes = new Map();
+      for (const key of properties.keys()) {
+        const writes = branches.flatMap(branch => branch.get(key) ?? []);
+        if (writes.length) output.set(key, {
+          definite: writes.length === branches.length && writes.every(write => write.definite),
+          value: combine(writes.map(write => write.value)),
+        });
       }
-      for (const [key, candidates] of entries) for (const candidate of candidates) timing(key, candidate);
-    } else {
-      const result = evaluator.evaluate(options);
-      dynamic = result.dynamic;
-      for (const value of wholeValues(result)) {
-        if (value && typeof value === 'object' && !Array.isArray(value)) {
-          for (const [key, item] of Object.entries(value)) timing(key, evaluatedMember(item));
-        } else timing('duration', evaluatedMember(value));
+      return output;
+    }
+    function spread(target: Writes, source: Writes) {
+      for (const [key, write] of source) {
+        const prior = target.get(key);
+        target.set(key, !prior || write.definite ? write :
+          { definite: prior.definite, value: combine([prior.value, write.value]) });
       }
     }
+    // A const binding can still be mutated or passed to application code.
+    const escapeCache = new Map<ts.VariableDeclaration, boolean>();
+    function escapes(declaration: ts.VariableDeclaration): boolean {
+      const cached = escapeCache.get(declaration);
+      if (cached !== undefined) return cached;
+      if (escapeCache.size >= 128) return true;
+      escapeCache.set(declaration, true); // Treat circular aliases as unresolved.
+      const unsafe = evaluator.exported(declaration) || evaluator.references(declaration).some(reference => {
+        let use = evaluator.accessUse(reference);
+        if (evaluator.written(use)) return true;
+        if (ts.isPropertyAccessExpression(use) || ts.isElementAccessExpression(use)) return false;
+        while (ts.isConditionalExpression(use.parent) && use.parent.condition !== use) use = evaluator.accessUse(use.parent);
+        const parent = use.parent;
+        if (ts.isSpreadAssignment(parent)) return false;
+        if (ts.isVariableDeclaration(parent) && ts.isIdentifier(parent.name) && parent.initializer === use &&
+            ts.isVariableDeclarationList(parent.parent) && parent.parent.flags & ts.NodeFlags.Const) return escapes(parent);
+        if (!ts.isCallExpression(parent) || parent.arguments[1] !== use) return true;
+        const method = staticMember(parent.expression, checker);
+        return method?.name !== 'animate' || !domElement(method.receiver);
+      });
+      escapeCache.set(declaration, unsafe);
+      return unsafe;
+    }
+    // Bound cycles and repeated branching through const aliases.
+    let remaining = 128;
+    function read(node: ts.Expression, isSpread = false): Writes {
+      if (--remaining < 0) return unknownWrites();
+      while (ts.isParenthesizedExpression(node) || ts.isAsExpression(node) || ts.isTypeAssertionExpression(node)
+        || ts.isNonNullExpression(node) || ts.isSatisfiesExpression(node)) node = node.expression;
+      if (ts.isIdentifier(node)) {
+        let symbol = evaluator.symbol(node);
+        if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+        const declaration = symbol?.valueDeclaration;
+        if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer &&
+            ts.isVariableDeclarationList(declaration.parent) && declaration.parent.flags & ts.NodeFlags.Const &&
+            !(checker.getTypeAtLocation(node).flags & ts.TypeFlags.NumberLike)) {
+          const initial = read(declaration.initializer, isSpread);
+          return escapes(declaration) ? alternatives([initial, unknownWrites()]) : initial;
+        }
+      }
+      if (ts.isConditionalExpression(node)) {
+        const condition = evaluator.evaluate(node.condition);
+        const values = expanded(condition.values);
+        const branches: Writes[] = [];
+        if (condition.dynamic || values.some(Boolean)) branches.push(read(node.whenTrue, isSpread));
+        if (condition.dynamic || values.some(value => !value)) branches.push(read(node.whenFalse, isSpread));
+        return alternatives(branches);
+      }
+      if (ts.isObjectLiteralExpression(node)) {
+        const entries: Writes = new Map();
+        for (const member of node.properties) {
+          if (ts.isSpreadAssignment(member)) {
+            spread(entries, read(member.expression, true));
+            continue;
+          }
+          const key = ts.isComputedPropertyName(member.name) ? constantString(member.name.expression, checker) : propertyName(member.name);
+          if (key === undefined) spread(entries, unknownWrites());
+          else if (properties.has(key)) entries.set(key, { definite: true, value: evaluator.evaluate(
+            ts.isPropertyAssignment(member) ? member.initializer : ts.isShorthandPropertyAssignment(member) ? member.name : undefined) });
+        }
+        return entries;
+      }
+      const result = evaluator.evaluate(node);
+      const branches = wholeValues(result).map(value => {
+        const entries: Writes = new Map();
+        if (value && typeof value === 'object' && !Array.isArray(value)) {
+          for (const key of properties.keys()) if (Object.hasOwn(value, key)) entries.set(key, { definite: true, value: evaluatedMember(value[key]) });
+        } else if (!isSpread) entries.set('duration', { definite: true, value: evaluatedMember(value) });
+        return entries;
+      });
+      if (result.dynamic) branches.push(unknownWrites());
+      return alternatives(branches);
+    }
+    for (const [key, write] of read(options)) timing(key, write.value);
     if (dynamic) emit(diagnostic(location, 'unresolved', 'warning',
       'Cannot fully resolve Element.animate timing. Known literal branches were inspected.',
       'Check the timing against the active motion tokens and the reduced-motion preference.'));
@@ -3025,7 +3089,13 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     function unresolvedStyleReceiver(expression: ts.Expression): boolean { return ts.isPropertyAccessExpression(expression) && expression.name.text === 'style' && !!(checker.getTypeAtLocation(expression).flags & (ts.TypeFlags.Any | ts.TypeFlags.Unknown)); }
     // The checker can identify a DOM completion hook, not the meaning of a callback.
     function reviewAnimationCompletion(node: ts.Node, receiver: ts.Expression, callback?: ts.Expression) {
-      if (!nativeDOMObject(receiver, ['Animation', 'CSSAnimation', 'CSSTransition'])) return;
+      const type = checker.getNonNullableType(checker.getTypeAtLocation(receiver));
+      const finished = checker.getPropertyOfType(type, 'finished');
+      if (!finished?.declarations?.some(declaration => {
+        const file = declaration.getSourceFile().fileName;
+        return ts.isInterfaceDeclaration(declaration.parent) && declaration.parent.name.text === 'Animation'
+          && path.basename(file) === 'lib.dom.d.ts' && libraryRoots.some(directory => within(directory, file));
+      })) return;
       if (callback && checker.getTypeAtLocation(callback).flags & (ts.TypeFlags.Null | ts.TypeFlags.Undefined)) return;
       checked++;
       emit(diagnostic(loc(file, text, node.getStart()), 'unresolved', 'warning',
@@ -3039,7 +3109,8 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     function visit(node: ts.Node, classes = globalClasses) {
       if (ts.isClassDeclaration(node)) classes = componentClasses.get(node) ?? globalClasses;
       if (ts.isAwaitExpression(node)) reviewFinishedPromise(node, node.expression);
-      if (ts.isBinaryExpression(node) && node.operatorToken.kind === ts.SyntaxKind.EqualsToken) {
+      if (ts.isBinaryExpression(node) && [ts.SyntaxKind.EqualsToken, ts.SyntaxKind.QuestionQuestionEqualsToken,
+        ts.SyntaxKind.BarBarEqualsToken, ts.SyntaxKind.AmpersandAmpersandEqualsToken].includes(node.operatorToken.kind)) {
         const target = staticMember(node.left, checker);
         if (target?.name === 'onfinish') reviewAnimationCompletion(node, target.receiver, node.right);
       }

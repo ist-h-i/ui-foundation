@@ -34,6 +34,7 @@ interface KeyboardMove<T>{source:readonly T[];draft:readonly T[];key:CollectionK
 export class SortableList<T extends object> implements OnChanges {
  private readonly presentation = inject(sortablePresentation, {self: true, optional: true});
  private pointerId: number | null = null;
+ private draggedRow: CdkDrag<T> | null = null;
 
  ngOnChanges(changes: SimpleChanges): void {
   const items = changes['items'];
@@ -73,8 +74,8 @@ export class SortableList<T extends object> implements OnChanges {
  private publish(source:readonly T[],next:readonly T[],fromIndex:number,toIndex:number,reason:CollectionMove<T>['reason']):void{if(next===source)return;const label=String(this.itemLabel(source[fromIndex]));this.status.setMessage([()=>this.uiRuntimeText_SortableList("uiFoundation.sortableList.movedToPosition",{label,position:toIndex+1})]);this.itemsChange.emit(next);this.moved.emit({item:source[fromIndex],fromIndex,toIndex,items:next,reason});}
  private startOperation():void{this.stopOperation();this.operationStop=this.overlays.register({kind:'operation',element:this.element,anchor:this.element,dismiss:reason=>{if(this.pointerActive){this.pointerCancelled=true;this.status.setMessage(reason === 'escape' ? [() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.moveCanceledLiftYourFingerToFinish")] : [() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.moveCanceledAfterLeavingTheViewport")]);}if(this.keyboardMove())this.cancelKeyboard();this.stopOperation();}});}
  private stopOperation():void{this.operationStop?.();this.operationStop=null;}
- protected startPointer(event:CdkDragStart<T>):void{this.presentation?.cancel();this.stopOperation();this.keyboardMove.set(null);this.pointerEpoch++;this.pointerActive=true;this.pointerCancelled=false;this.pointerMoved=false;this.pointerSource=this.items();this.pointerKey=this.key(event.source.data);this.startOperation();this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.movingPressEscapeToCancelOrLiftYourFingerToFinish")]);}
- protected endPointer():void{this.presentation?.commit();this.pointerId=null;this.pointerActive=false;this.stopOperation();const epoch=this.pointerEpoch;queueMicrotask(()=>{if(this.destroy.destroyed||epoch!==this.pointerEpoch)return;if(this.pointerCancelled)for(const drag of this.drags())drag.reset();this.pointerSource=null;this.pointerKey=null;if(this.pointerCancelled)this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.moveCanceled")]);else if(!this.pointerMoved)this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.thePositionStayedTheSame")]);});}
+ protected startPointer(event:CdkDragStart<T>):void{this.draggedRow=event.source;this.presentation?.cancel();this.stopOperation();this.keyboardMove.set(null);this.pointerEpoch++;this.pointerActive=true;this.pointerCancelled=false;this.pointerMoved=false;this.pointerSource=this.items();this.pointerKey=this.key(event.source.data);this.startOperation();this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.movingPressEscapeToCancelOrLiftYourFingerToFinish")]);}
+ protected endPointer():void{this.draggedRow=null;this.presentation?.commit();this.pointerId=null;this.pointerActive=false;this.stopOperation();const epoch=this.pointerEpoch;queueMicrotask(()=>{if(this.destroy.destroyed||epoch!==this.pointerEpoch)return;if(this.pointerCancelled)for(const drag of this.drags())drag.reset();this.pointerSource=null;this.pointerKey=null;if(this.pointerCancelled)this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.moveCanceled")]);else if(!this.pointerMoved)this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.thePositionStayedTheSame")]);});}
  protected drop(event:CdkDragDrop<readonly T[]>):void{if(event.previousContainer!==event.container||!event.isPointerOverContainer||this.pointerCancelled||!this.pointerSource)return;if(this.pointerSource!==this.items()||this.pointerKey!==this.key(event.item.data)||event.previousIndex<0||event.previousIndex>=this.items().length||this.pointerKey!==this.key(this.items()[event.previousIndex])){this.pointerCancelled=true;this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.theListChangedSoTheMoveWasCanceled")]);return;}this.pointerMoved=this.move(event.previousIndex,event.currentIndex,'pointer');}
  protected activateKeyboard(item:T):void{if(this.blocked()||this.pointerActive)return;const index=this.items().findIndex(row=>this.key(row)===this.key(item));if(index<0)return;const current=this.keyboardMove();if(current?.key===this.key(item)){this.finishKeyboard();return;}this.presentation?.cancel();this.rememberFocus();this.keyboardMove.set({source:this.items(),draft:[...this.items()],key:this.key(item),fromIndex:index});this.startOperation();const label=String(this.itemLabel(item));this.status.setMessage([()=>this.uiRuntimeText_SortableList("uiFoundation.sortableList.choosePositionForItem",{label})]);}
  protected keyboardKey(event:KeyboardEvent,item:T):void{const move=this.keyboardMove();if(!move||move.key!==this.key(item)||event.defaultPrevented||event.isComposing||event.keyCode===229)return;if(event.key==='Escape'){event.preventDefault();this.cancelKeyboard();return;}if(event.key==='Enter'||event.key===' '){event.preventDefault();this.finishKeyboard();return;}const index=move.draft.findIndex(row=>this.key(row)===move.key),rtl=this.element.ownerDocument.defaultView?.getComputedStyle(this.element).direction==='rtl';let target:number;
@@ -92,7 +93,6 @@ export class SortableList<T extends object> implements OnChanges {
    if (!(target instanceof Element) || target.closest('[data-ui-collection-scope]') !== this.element ||
        !target.closest('[cdkDragHandle]')) return;
    this.pointerId = event.pointerId;
-   this.presentation?.cancel();
   };
   const lost = (event: PointerEvent) => {
    if (event.pointerId !== this.pointerId || !this.pointerActive) return;
@@ -117,5 +117,27 @@ export class SortableList<T extends object> implements OnChanges {
   const focused=(event:FocusEvent)=>{if(event.target!==this.pendingFocus)this.pendingFocus=null;};const outside=(event:PointerEvent)=>{if(event.target instanceof Node&&!this.pendingFocus?.contains(event.target))this.pendingFocus=null;};document.addEventListener('focusin',focused,true);document.addEventListener('pointerdown',outside,true);this.destroy.onDestroy(()=>{this.pendingFocus=null;document.removeEventListener('focusin',focused,true);document.removeEventListener('pointerdown',outside,true);});
   afterRenderEffect(()=>{this.items();this.keyboardMove();untracked(()=>{const target=this.pendingFocus;this.pendingFocus=null;if(target&&document.activeElement===document.body&&this.element.contains(target)&&canFocus(target))target.focus({preventScroll:true});});});
   afterRenderEffect(onCleanup=>{const update=()=>this.direction.set(this.element.ownerDocument.defaultView?.getComputedStyle(this.element).direction==='rtl'?'rtl':'ltr');update();const observer=new MutationObserver(update);for(let ancestor:HTMLElement|null=this.element;ancestor;ancestor=ancestor.parentElement)observer.observe(ancestor,{attributes:true,attributeFilter:['dir','class','style','data-ui-profile']});onCleanup(()=>observer.disconnect());});
-  afterRenderEffect(()=>{const source=this.items();this.blocked();untracked(()=>{if(this.keyboardMove()&&(this.keyboardMove()!.source!==source||this.blocked())){this.cancelKeyboard();this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.theListChangedSoTheMoveWasCanceledForSortableList")]);}if(this.pointerActive&&(this.pointerSource!==source||this.blocked())){this.pointerCancelled=true;this.stopOperation();this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.theListChangedSoTheMoveWasCanceledLiftYourFingerToFinish")]);}});});}
+  afterRenderEffect(() => {
+   const source = this.items(), blocked = this.blocked(), rows = this.drags();
+   untracked(() => {
+    const draft = this.keyboardMove();
+    if (draft && (draft.source !== source || blocked)) {
+     this.cancelKeyboard();
+     this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.theListChangedSoTheMoveWasCanceledForSortableList")]);
+    }
+    if (!this.pointerActive) return;
+    if (this.draggedRow && !rows.includes(this.draggedRow)) {
+     // Disposing a CDK drag source completes its streams without an ended event.
+     // The directive query still contains a reparented, live preview's source.
+     this.pointerCancelled = true;
+     this.presentation?.cancel();
+     this.endPointer();
+    } else if (this.pointerSource !== source || blocked) {
+     this.pointerCancelled = true;
+     this.stopOperation();
+     this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.theListChangedSoTheMoveWasCanceledLiftYourFingerToFinish")]);
+    }
+   });
+  });
+ }
 }
