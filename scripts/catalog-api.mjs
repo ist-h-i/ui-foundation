@@ -1,4 +1,6 @@
 import ts from 'typescript';
+import entries from '../src/angular-entries.json' with { type: 'json' };
+import { relative, sep } from 'node:path';
 import { createHash } from 'node:crypto';
 import { readdir, readFile, writeFile } from 'node:fs/promises';
 
@@ -42,5 +44,38 @@ for (const name of (await readdir(directory, { recursive: true })).filter(name =
   }
   records.push({ path, sha256: digest(text), declarations });
 }
-await writeFile('docs/ui-library-api.json', JSON.stringify({ schema_version: 1, source: directory, purpose: 'Exact source API inventory; compiler inference, inherited inputs and application correctness require consumer validation.', source_count: records.length, files: records }, null, 2) + '\n');
+// Derive the preferred public route from the same entry order as the checker.
+// Resolve aliases and re-exports by identity while TypeScript is available here.
+const features = [...entries.basic, ...entries.specialist];
+const program = ts.createProgram({
+  rootNames: [...features, 'index'].map(name => directory + '/' + name + '.ts'),
+  options: { module: ts.ModuleKind.ESNext, moduleResolution: ts.ModuleResolutionKind.Bundler,
+    target: ts.ScriptTarget.ES2022, types: [], skipLibCheck: true },
+});
+const checker = program.getTypeChecker();
+function exportsOf(entry) {
+  const file = program.getSourceFile(directory + '/' + entry + '.ts');
+  const result = new Map();
+  for (const symbol of checker.getExportsOfModule(checker.getSymbolAtLocation(file))) {
+    if (entries.named[entry] && !entries.named[entry].includes(symbol.name)) continue;
+    if (symbol.declarations?.some(node => ts.isExportSpecifier(node) && (node.isTypeOnly || node.parent.parent.isTypeOnly))) continue;
+    result.set(symbol.name, symbol.flags & ts.SymbolFlags.Alias ? checker.getAliasedSymbol(symbol) : symbol);
+  }
+  return result;
+}
+const routes = features.map(entry => [entry, exportsOf(entry)]);
+const public_components = Object.create(null);
+for (const [name, symbol] of exportsOf('index')) {
+  const node = symbol.valueDeclaration;
+  if (!node || !ts.isClassDeclaration(node) || !node.name) continue;
+  const decorator = ts.getDecorators(node)?.find(d => ts.isCallExpression(d.expression)
+    && ['Component', 'Directive'].includes(d.expression.expression.getText()));
+  if (!decorator) continue;
+  const route = routes.find(([, api]) => api.get(name) === symbol);
+  if (!route) throw new Error(`Missing public entry for ${name}`);
+  const entry = route[0];
+  public_components[name] = { entry, tier: entries.basic.includes(entry) ? 'basic' : 'specialist',
+    path: relative('.', node.getSourceFile().fileName).split(sep).join('/'), declaration: node.name.text };
+}
+await writeFile('docs/ui-library-api.json', JSON.stringify({ schema_version: 1, source: directory, purpose: 'Exact source API inventory; compiler inference, inherited inputs and application correctness require consumer validation.', source_count: records.length, public_components, files: records }, null, 2) + '\n');
 console.log(`Recorded ${records.length} source files in docs/ui-library-api.json`);

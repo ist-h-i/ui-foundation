@@ -55,7 +55,10 @@ test('SVG consumer preparation preserves all canonical check inputs and public c
   });
   await t.test('every configured source and exception anchor is copied and inventoried',async()=>{
     assert.ok(config.checks.source_roots.length>0);
-    const expected=new Set(config.checks.exceptions.map(exception=>exception.file));
+    const exceptionPath=join('examples',config.sources.checks.exceptions);
+    await exactInput(exceptionPath);
+    const exceptions=parseYaml(await readFile(join(repository,exceptionPath),'utf8'));
+    const expected=new Set(exceptions.map(exception=>exception.file));
     for(const root of config.checks.source_roots){
       const files=await filesBelow(join(repository,root));
       assert.ok(files.length>0,'Canonical source root '+root);

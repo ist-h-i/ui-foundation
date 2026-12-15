@@ -168,6 +168,24 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   await rm(local, { recursive: true });
   const valid = JSON.parse(cli('check', '--format', 'json'));
   assert.equal(valid.valid, true);
+  const inspect = (...args) => JSON.parse(cli('inspect', ...args, '--format', 'json'));
+  assert.equal(inspect('component', 'Dialog').entry, '.ui/generated/angular/dialog');
+  assert.equal(inspect('component', 'Chart').tier, 'specialist');
+  assert.equal(inspect('overview').default_profile, 'guided');
+  assert.equal(inspect('token', 'color.action').profiles.find(item => item.id === 'dense').reference, 'green');
+  assert.ok(inspect('primitive', 'blue').profiles.find(item => item.id === 'guided').roles.includes('color.action'));
+  assert.equal(inspect('profile', 'dense').id, 'dense');
+  assert.equal(JSON.parse(cli('explain', 'generated-internal-import', '--format', 'json')).rule, 'generated-internal-import');
+  const { checks, ...base } = parse(await readFile(resolve(consumer, 'ui.config.yaml'), 'utf8'));
+  await writeFile(resolve(consumer, 'exceptions.yaml'), stringify(checks.exceptions));
+  delete checks.exceptions;
+  await writeFile(resolve(consumer, 'split.yaml'), stringify({ ...base, schema_version: 2, checks,
+    sources: { checks: { exceptions: 'exceptions.yaml' } } }));
+  const split = ['--config', 'split.yaml', '--format', 'json'];
+  assert.equal(JSON.parse(cli('diff', ...split)).changed, false);
+  assert.deepEqual(JSON.parse(cli('check', ...split)), valid);
+  assert.deepEqual(JSON.parse(run(process.execPath, ['.ui/generated/check-ui.cjs', ...split], consumer)), valid.source);
+
   assert.ok(!valid.source.diagnostics.some(item => /standard libraries are unavailable/.test(item.message)));
   const generated = resolve(consumer, '.ui/generated');
   const owned = JSON.parse(await readFile(resolve(generated, 'manifest.json'), 'utf8')).files;

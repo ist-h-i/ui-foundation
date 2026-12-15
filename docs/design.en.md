@@ -10,9 +10,26 @@ Two-layer tokens and profiles are the initial structure. There is no compatibili
 
 ## Source configuration
 
-The app owns `ui.config.yaml` as its sole configuration source. Bundled `examples/ui.config.example.yaml` and its English counterpart are starter schemas.
+The app owns `ui.config.yaml` and any explicitly referenced YAML sections. Use the single-file v1 starter unless separate ownership or review makes splitting useful.
 
-- `schema_version: 1`: initial schema.
+### Optional sources
+
+To move just the exception list, change the root version, remove `checks.exceptions` and add the following `sources` section. Keep the existing `checks.source_roots` and other required fields. The referenced file holds the list itself, starting with `- file:`, or `[]` for an empty list.
+
+```yaml
+schema_version: 2
+sources:
+  checks:
+    exceptions: checks/exceptions.yaml
+```
+
+Each entry maps a whole section to a file relative to the root YAML directory. Check targets and output paths stay project-relative. Supported keys are `context`, `primitives`, `semantic`, `profiles.<id>`, `checks.policy` (check settings excluding approvals and exceptions), `checks.approved_components` and `checks.exceptions`. A profile file holds that profile's mapping, including its `semantic` overrides. Keep the other fields inline. Use normalized descendant paths ending in `.yaml` or `.yml`. Symlinks, generated directories, repeated sources, duplicate definitions, aliases and nested source directives are rejected.
+
+V2 changes file layout only. Values still live in primitives. Semantic roles refer to primitives directly. A profile may override a role and optional defaults follow the effective reference. The CLI and generated checker use the same loader. Equivalent inputs yield the same resolved configuration and policy. Update the CLI and sync the checker before switching formats. To revert, inline each section, remove `sources` and restore version 1. Verify with [diff and check](commands.en.md).
+
+### Configuration fields
+
+- `schema_version: 1` for a single file, `schema_version: 2` with explicit sources.
 - `context`: product/goals/constraints, used as AI decision context.
 - `output`: project-local dedicated generated directory.
 - `default_profile`: default profile ID.

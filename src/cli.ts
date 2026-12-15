@@ -1,12 +1,18 @@
 import { checkProject, initProject, syncProject } from './sync.ts';
+import { diffProject, explainRule, inspectProject } from './inspect.ts';
 import { formatSourceReport } from './check/report.ts';
 import type { SourceCheckMode } from './check/types.ts';
 
-const usage = 'Usage: ui-foundation <init|sync|check> [--config ui.config.yaml] [--language en|ja (init only)] [--dry-run (sync only)] [--from-output previous/path (sync only)] [--format text|json (check only)] [--require-source-checks (check only)] [--baseline path (check only)]';
+const usage = 'Usage: ui-foundation <init|sync|check|inspect|diff|explain> [--config ui.config.yaml] [--language en|ja (init only)] [--dry-run (sync only)] [--from-output previous/path (sync only)] [--format text|json (check, inspect, diff, explain)] [--require-source-checks (check only)] [--baseline path (check only)]'
+  + '\n  inspect overview | inspect <component|token|primitive|profile> <name>'
+  + '\n  diff  (compare resolved settings with the last sync)'
+  + '\n  explain generated-internal-import';
 async function main(args: string[]): Promise<void> {
   if (args.length === 0 || (args.length === 1 && ['--help', '-h'].includes(args[0]))) { console.log(usage); return; }
   const command = args.shift();
-  if (!['init', 'sync', 'check'].includes(command ?? '')) throw new Error(usage);
+  if (!['init', 'sync', 'check', 'inspect', 'diff', 'explain'].includes(command ?? '')) throw new Error(usage);
+  const subject = command === 'inspect' || command === 'explain' ? args.shift() : undefined;
+  const name = command === 'inspect' && subject !== 'overview' ? args.shift() : undefined;
   let configPath = 'ui.config.yaml';
   let dryRun = false;
   let language: 'en' | 'ja' = 'en';
@@ -18,7 +24,7 @@ async function main(args: string[]): Promise<void> {
     const flag = args.shift()!;
     if (seen.has(flag)) throw new Error(`Duplicate option: ${flag}`);
     seen.add(flag);
-    if (flag === '--config') {
+    if (flag === '--config' && command !== 'explain') {
       const value = args.shift();
       if (!value || value.startsWith('--')) throw new Error('--config requires a project-relative YAML path.');
       configPath = value;
@@ -36,7 +42,7 @@ async function main(args: string[]): Promise<void> {
       const value = args.shift();
       if (!value || value.startsWith('--')) throw new Error('--baseline requires a project-relative JSON report path.');
       sourceMode.baselinePath = value;
-    } else if (flag === '--format' && command === 'check') {
+    } else if (flag === '--format' && command !== 'sync' && command !== 'init') {
       const value = args.shift();
       if (!value || !['text', 'json'].includes(value)) throw new Error('--format requires text or json.');
       json = value === 'json';
@@ -44,7 +50,11 @@ async function main(args: string[]): Promise<void> {
     else throw new Error(`Unknown option: ${flag}\n${usage}`);
   }
   const options = { root: process.cwd(), configPath };
-  if (command === 'init') console.log(`Created ${await initProject({ ...options, language })}`);
+  if (command === 'inspect' || command === 'diff' || command === 'explain') {
+    const result = command === 'inspect' ? await inspectProject(options, subject ?? '', name)
+      : command === 'explain' ? explainRule(subject ?? '') : await diffProject(options);
+    console.log(JSON.stringify(result, null, json ? undefined : 2));
+  } else if (command === 'init') console.log(`Created ${await initProject({ ...options, language })}`);
   else if (command === 'sync') {
     const report = await syncProject({ ...options, dryRun, fromOutput });
     for (const change of report.changes) console.log(`${change.kind}: ${change.path}`);

@@ -16,6 +16,10 @@
 ui-foundation init [--config ui.config.yaml] [--language en|ja]
 ui-foundation sync [--config ui.config.yaml] [--dry-run] [--from-output previous/path]
 ui-foundation check [--config ui.config.yaml] [--format text|json] [--require-source-checks] [--baseline PATH]
+ui-foundation inspect overview [--config ui.config.yaml] [--format text|json]
+ui-foundation inspect <component|profile|token|primitive> <name> [--config ui.config.yaml] [--format text|json]
+ui-foundation diff [--config ui.config.yaml] [--format text|json]
+ui-foundation explain generated-internal-import [--format text|json]
 ui-foundation --help
 ui-foundation -h
 ```
@@ -24,12 +28,12 @@ ui-foundation -h
 
 | オプション | 対象 | 意味・既定値 |
 | --- | --- | --- |
-| `--config PATH` | `init` / `sync` / `check` | アプリrootからの相対パス。既定は`ui.config.yaml`。`init`では作成先、それ以外では読込み元 |
+| `--config PATH` | `explain` 以外 | アプリrootからの相対パス。既定は`ui.config.yaml`。`init`では作成先、それ以外では読込み元 |
 | `--language en\|ja` | `init`のみ | ひな形の説明文と生成部品の既定言語。既定は英語。日本語は`ja`。YAMLへ`default_language`を保存する |
 | `--dry-run` | `sync`のみ | 同期予定を検査・表示し、生成物とSkillを変更しない。排他lockは取得する |
 | `--from-output PATH` | `sync`のみ | 従来v1の生成先を明示する移行用指定。[限定条件](#生成先の変更と--from-output)を参照 |
-| `--format text` | `check`のみ | 人が読むテキスト。省略時もこの形式 |
-| `--format json` | `check`のみ | JSONを標準出力へ出す |
+| `--format text` | `check` / `inspect` / `diff` / `explain` | 人が読むテキスト。省略時もこの形式 |
+| `--format json` | `check` / `inspect` / `diff` / `explain` | JSONを標準出力へ出す |
 | `--require-source-checks` | `check`のみ | ソース検査が設定されていなければエラーにする |
 | `--baseline PATH` | `check`のみ | 確認済みのソース検査結果と比較する。JSONはアプリルートからの相対パスで指定する |
 | `--help` / `-h` | 単独指定のみ | usageを表示する。無引数でも同じ表示 |
@@ -39,6 +43,26 @@ ui-foundation -h
 無引数・単独の`--help`・`-h`は設定を読み書きせず、usageを標準出力へ表示して終了コード0で終わります。
 
 設定・生成先・旧生成先はプロジェクト内のパスです。絶対パス、`./`や`..`のパス要素、バックスラッシュ、`.git`や`node_modules`内のパス、管理対象のsymlinkは拒否します。生成先を`.agents/skills/project-ui/`と重ねることもできません。例の`.ui/generated/`はひな形の生成先であり、実際の出力はYAMLの`output`で決まります。
+
+## 設定と変更の影響を調べる
+
+次のコマンドはファイルを書き換えません。オプションは調査対象の後ろに指定します。同期時と同じ `--config` を使います。既定では結果を整形して表示します。`--format json` を指定すると、結果を1行のJSONで受け取れます。
+
+| コマンド | 確認できる内容 |
+| --- | --- |
+| `ui-foundation inspect overview` | 目的、制約、生成先、プロファイルの候補、承認と例外の件数 |
+| `ui-foundation inspect profile dense` | 対象者、設計指針、そのプロファイルで明示的に上書きする項目 |
+| `ui-foundation inspect token color.action` | CSS変数、Tailwind変数、各プロファイルで参照するプリミティブ名、値、定義位置 |
+| `ui-foundation inspect primitive blue` | 各プロファイルでこの値を使う用途の一覧。既定の参照先を使う用途も含む |
+| `ui-foundation inspect component Dialog` | プロジェクトルートからの公開入口、基本部品と専門部品の区分、セレクター、直接宣言した入出力 |
+| `ui-foundation explain generated-internal-import` | 内部参照を検出する理由と、公開入口の選び方 |
+| `ui-foundation diff --format json` | 前回の同期から変わった設定、検査項目、プリミティブ、プロファイル、用途別の値と参照先 |
+
+YAMLを編集したら、同期前に `diff` を実行します。前回の `resolved.json` とマニフェストのハッシュを照合し、現在の設定を解決した結果と比較します。値が同じでも参照先の変更は表示します。比較元が見つからない場合や、比較元を編集した場合はエラーになります。
+
+設定を別ファイルに移しても、解決結果が同じなら差分はありません。コメント、承認内容、例外の理由は元ファイルの差分で確認します。生成物の一致とアプリのソース検査には `check` を使います。
+
+部品の案内には、導入済みのバージョンのカタログを使います。同じバージョンで同期し、利用するファイルからの相対パスに調整します。継承した入力、別名、実行時の依存関係は[部品ガイド](ui-components.md)とアプリのビルドで確認します。設定の分割方法は[設計ガイド](design.md)を参照してください。
 
 ## `init`：設定のひな形を作成する
 

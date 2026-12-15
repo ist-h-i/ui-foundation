@@ -5,7 +5,7 @@ import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { stringify } from 'yaml';
 import { isProjectChild } from './project-path.ts';
-import { parseConfig, resolveConfig, type ResolvedConfig } from './config.ts';
+import { parseConfig, readConfigFile, resolveConfig, type ResolvedConfig } from './config.ts';
 import { lucideInteropEntry } from './icon-catalog.ts';
 import { renderTailwind, renderTokens } from './tokens.ts';
 import { stableJSON } from './check/canonical.ts';
@@ -165,12 +165,18 @@ export async function generatedFiles(config: ResolvedConfig, repository = false)
   return files;
 }
 
-async function loadProject(options: ProjectOptions): Promise<{ root: string; config: ResolvedConfig; files: Map<string, string>; manifestPath: string }> {
+export async function readProjectSettings(options: ProjectOptions) {
   const root = resolve(options.root);
   const configPath = containedPath(root, options.configPath ?? 'ui.config.yaml');
   await rejectSymlinks(root, configPath);
-  const config = resolveConfig(parseConfig(await readFile(configPath, 'utf8')));
+  const input = await readConfigFile(root, configPath);
+  const config = resolveConfig(input);
   await validateOutput(root, config.output);
+  return { root, input, config };
+}
+
+async function loadProject(options: ProjectOptions) {
+  const { root, config } = await readProjectSettings(options);
   return { root, config, files: await generatedFiles(config, root === resolve(toolRoot)), manifestPath: `${config.output}/manifest.json` };
 }
 
@@ -259,6 +265,24 @@ async function previousOwnership(root: string, output: string, fromOutput?: stri
   }
   return { output: previousOutput, path, manifest };
 }
+
+/** Read only the last owned snapshot. A missing or edited baseline is not an empty diff. */
+export async function lastSyncedConfig(root: string, output: string): Promise<ResolvedConfig> {
+  const previous = await previousOwnership(root, output);
+  if (!previous.manifest) throw new SyncConflictError(['No synced configuration found. Run sync once before diff.']);
+  const name = `${previous.output}/resolved.json`;
+  const path = containedPath(root, name);
+  await rejectSymlinks(root, path);
+  const text = await optionalText(path);
+  if (text === undefined || digest(text) !== previous.manifest.files[name]?.sha256
+      || digest(text) !== previous.manifest.configuration_hash) {
+    throw new SyncConflictError([`Synced configuration is missing or does not match the manifest: ${name}`]);
+  }
+  const config = JSON.parse(text);
+  if (config.schema_version !== 1 || config.output !== previous.output) throw new SyncConflictError([`Invalid snapshot: ${name}`]);
+  return config;
+}
+
 
 async function atomicWrite(path: string, content: string): Promise<void> {
   await mkdir(dirname(path), { recursive: true });

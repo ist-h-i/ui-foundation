@@ -9,7 +9,11 @@ Use these English instructions and English references for AI-assisted UI design,
 
 ## Read the app context
 
-After sync, read the generated Skill's adjacent `project-context.md` and the app's source YAML. Identify the user goal, usage constraints, active profile, and generated output path. Use the profile's `guidance` as design context. Make concrete token changes in the app's YAML.
+Start with the installed CLI's `ui-foundation inspect overview` and `ui-foundation inspect profile <id>`. Pass the app's `--config` path if needed. Identify the user goal, constraints, active profile, guidance and output path. With no CLI, read the adjacent `project-context.md` after sync. Confirm the active profile in the app.
+
+- Use `inspect component Dialog` (or another public name) for the feature entry, selector and declared bindings. Check the installed version and sync before relying on the generated path.
+- For token work, use `inspect token color.action` and `inspect primitive blue` to trace roles, references and affected profiles. Read the indicated YAML sections before editing. Keep literal values in primitives and role overrides in profile semantics.
+- Review `diff --format json` before sync. Check changes to source files separately, including exception reasons and approvals. Never accept new exceptions automatically.
 
 - Follow the integration steps for dependencies, assets, translations, and updates. [English consumer guide](../../docs/ui-library-consumer-guide.en.md)
 - Check token roles and generated-file ownership before changing configuration. [Design contract](../../docs/design.en.md)
