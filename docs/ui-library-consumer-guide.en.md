@@ -9,12 +9,12 @@ UI Foundation generates Angular components, design tokens, a Tailwind theme, a p
 From the app root, install the exact package version and initialize the configuration. Commit `package.json` and `package-lock.json` together so teammates and CI can install the same version with `npm ci`.
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.6.0
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.7.0
 ./node_modules/.bin/ui-foundation --help
 ./node_modules/.bin/ui-foundation init
 ```
 
-The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.6.0` is Node.js 26.14.0, Angular and CDK 22.3.2, and TypeScript 6.0.3. Install the required dependencies before compiling the generated Angular code. [Application dependencies](#application-dependencies) · [Compatibility and recovery](npm-beta-readiness.en.md)
+The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.7.0` is Node.js 26.14.0, Angular and CDK 22.3.2, and TypeScript 6.0.3. Install the required dependencies before compiling the generated Angular code. [Application dependencies](#application-dependencies) · [Compatibility and recovery](npm-beta-readiness.en.md)
 
 `init` creates `ui.config.yaml` and refuses to overwrite an existing configuration. Edit the YAML before generating. English is the default configuration language. Use `init --language ja` for Japanese. `init` stores `default_language: en` (or `ja` with `--language ja`), selecting both starter prose and the generated built-in language/Intl defaults. New English apps need no locale provider for English built-in text. Existing YAML remains unchanged by sync; if it omits this setting, generated defaults stay Japanese. Use the bundled examples as schema references. [English example](../examples/ui.config.example.en.yaml) · [日本語の例](../examples/ui.config.example.yaml)
 
@@ -43,7 +43,7 @@ Track the configuration, full output directory, and `.agents/skills/project-ui/`
 
 A single v1 file remains supported. Keep it for settings reviewed together. Consider v2 when different teams own profiles or long exception lists hide token changes. To move just one section, see [optional sources](design.en.md#optional-sources). Automatic splitting moves all supported sections.
 
-The published 0.6.0 package lacks these commands. Upgrade to a version whose `./node_modules/.bin/ui-foundation --help` lists `migrate`. For a new app, choose `init --split` in place of plain `init`. For an existing app, skip initialization. Save a clean Git checkpoint and keep design changes separate from the migration.
+After upgrading to 0.7.0, confirm that `./node_modules/.bin/ui-foundation --help` lists `migrate`. For a new app, choose `init --split` in place of plain `init`. For an existing app, skip initialization. Save a clean Git checkpoint and keep design changes separate from the migration.
 
 Run from the app root. Replace `ui.config.yml` throughout with your actual path (default `ui.config.yaml`). Review the sync preview before updating the checker. Resolve any check errors before migrating, then review the migration preview before writing.
 
@@ -155,7 +155,7 @@ The generated TypeScript contains inline templates, so include it in Tailwind's 
 
 ## Import generated components
 
-Choose the generated public entry point for your app. This table describes the development version. The published 0.6.0 release treats `angular/dialog` and `angular/dialog-variants` as internal. Check the guide shipped with the installed version for supported paths.
+Choose the generated public entry point for your app. This table covers 0.7.0. Version 0.6.0 treats `angular/dialog` and `angular/dialog-variants` as internal. Check the guide shipped with the installed version for supported paths.
 
 | Entry point | When to use it |
 | --- | --- |
@@ -206,7 +206,7 @@ import { Select, MultiSelect, Listbox } from '../.ui/generated/angular/selection
 
 For a dialog alone, use just the first import above. Select the named exports you need from the six listed for `angular/dialog`, including aliases and type-only imports. Rendering strings, styles and the initial focus token are internal. Use `angular/dialog-variants` for confirmations and dynamic dialogs. Neither entry needs ECharts or PDF.js.
 
-When upgrading from 0.6.0, run `sync` with a version supporting these entries. Keep existing named imports of `Dialog` from `angular/dialog`. Remove only the corresponding `generated-internal-import` exceptions and run `check` and the app build. If an unused engine still fails to resolve, check other imports and re-exports of the full catalog and the TypeScript project roots. Use `angular/feature-models` for models such as `ChartSeries` without a chart renderer.
+When upgrading from 0.6.0, run `sync` with 0.7.0. Keep existing named imports of `Dialog` from `angular/dialog`. Remove only the corresponding `generated-internal-import` exceptions and run `check` and the app build. If an unused engine still fails to resolve, check other imports and re-exports of the full catalog and the TypeScript project roots. Use `angular/feature-models` for models such as `ChartSeries` without a chart renderer.
 
 `action-control`, `layout`, and `disclosure` use `@angular/core` at runtime. Load the shared generated tokens and component styles.
 
@@ -291,7 +291,7 @@ At the application root, combining plain `selected(...)` with an empty `provideL
 
 ## Application dependencies
 
-The npm package installs the CLI. Install the dependencies for the generated code in the consuming app and record the exact versions in its lockfile. The `0.6.0` verification setup uses Angular and CDK `22.3.2`, RxJS `7.8.2`, `@lucide/angular@1.52.0`, TypeScript `6.0.3`, and, when Tailwind is used, `tailwindcss@4.3.0`. Use your Angular compiler and builder to compile the app.
+The npm package installs the CLI. Install the dependencies for the generated code in the consuming app and record the exact versions in its lockfile. The `0.7.0` verification setup uses Angular and CDK `22.3.2`, RxJS `7.8.2`, `@lucide/angular@1.52.0`, TypeScript `6.0.3`, and, when Tailwind is used, `tailwindcss@4.3.0`. Use your Angular compiler and builder to compile the app.
 
 ### Specialist dependencies by entry point
 
