@@ -2925,6 +2925,12 @@
         "selector": "dialog[uiDrawer]"
       },
       {
+        "file": ".ui/generated/angular/execution.ts",
+        "kind": "component",
+        "name": "ExecutionStatus",
+        "selector": "ui-execution-status"
+      },
+      {
         "file": ".ui/generated/angular/feedback.ts",
         "kind": "component",
         "name": "Alert",
@@ -3289,6 +3295,18 @@
         "kind": "component",
         "name": "Menubar",
         "selector": "ui-menubar"
+      },
+      {
+        "file": ".ui/generated/angular/motion.ts",
+        "kind": "directive",
+        "name": "DisclosureMotion",
+        "selector": "ui-disclosure[uiMotion]"
+      },
+      {
+        "file": ".ui/generated/angular/motion.ts",
+        "kind": "directive",
+        "name": "SortableListMotion",
+        "selector": "ui-sortable-list[uiMotion],ui-order-list[uiMotion]"
       },
       {
         "file": ".ui/generated/angular/navigation-tree.ts",

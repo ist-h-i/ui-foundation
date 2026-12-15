@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "templates/angular/splitter.ts": {
+      "prior_sha256": "cb292192ca620c899a917d530a45828951f49bc15b8d6a6eac6ee02881fcf020",
+      "current_sha256": "0dc0ca19f4f37086b234f4d817d84447bce0f216fad273aca895a58bf6e5b229",
+      "judgment": "D134 retains the viewport token or a positive finite height. R163 and R164 still bind complementary flex factors through splitterBounds, including preview, restoration and cancellation. Near the endpoints, movement is normalized within a fraction of the delta and interval so that empty panes leave the tab order. External values and cancellation snapshots are not rounded. All three sites retain their original expressions and positions."
+    }
+  }
+}

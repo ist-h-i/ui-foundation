@@ -201,7 +201,8 @@ for(const profile of ['guided','dense'] as const){
  test(profile+': native condition save retains pending focus, returns owned failure to Save and preserves external focus and stale-result ownership',async({page})=>{
   await page.goto('/catalog/choices');await page.getByRole('combobox',{name:'表示設定',exact:true}).selectOption(profile);await narrow(page);
   await page.locator('#restore-nested').click();
-  const builder=page.locator('ui-filter-builder'),save=builder.getByRole('button',{name:'条件を保存',exact:true}),status=builder.locator('[data-filter-status]'),model=page.locator('#filter-model'),requests=page.locator('#filter-request-count'),result=page.locator('#filter-result');
+  const builder=page.getByRole('region',{name:'入れ子の条件',exact:true}).locator('ui-filter-builder');
+  const save=builder.getByRole('button',{name:'条件を保存',exact:true}),status=builder.locator('[data-filter-status]'),model=page.locator('#filter-model'),requests=page.locator('#filter-request-count'),result=page.locator('#filter-result');
   const editor=builder.locator('#filter-word-value');
   // The restore event can finish before the OnPush view renders its new model.
   await expect(model).toContainText('"id": "nested"');await expect(editor).toHaveValue('申請');

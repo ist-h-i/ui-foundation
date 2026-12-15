@@ -14,6 +14,7 @@ interface ImportCheckContext {
   within(root: string, file: string): boolean;
   projectPath(file: string): string;
   resolveModule(specifier: string, source: ts.SourceFile, original: ts.StringLiteralLike): ts.ResolvedModuleFull | undefined;
+  reviewValueImport(source: ts.SourceFile, module: ts.StringLiteralLike, target: ts.ResolvedModuleFull | undefined): void;
   warn(source: ts.SourceFile, module: ts.StringLiteralLike, message: string, suggestion: string): void;
 }
 
@@ -113,8 +114,10 @@ export function createGeneratedImportCheck(context: ImportCheckContext) {
   }
 
   return function inspectGeneratedReferences(source: ts.SourceFile) {
-    function inspectReference(module: ts.StringLiteralLike, names: readonly string[] = []) {
-      const resolved = resolveImport(module, source);
+    function inspectReference(module: ts.StringLiteralLike, names: readonly string[] = [], typeOnly = false) {
+      const target = resolveModule(module.text, source, module);
+      if (!typeOnly) context.reviewValueImport(source, module, target);
+      const resolved = target?.resolvedFileName;
       if (!resolved || !within(angularOutput, resolved)) return;
       const resolvedKey = fileKey(resolved);
       if (entryKeys.has(resolvedKey)) {
@@ -172,24 +175,27 @@ export function createGeneratedImportCheck(context: ImportCheckContext) {
     function visit(node: ts.Node): void {
       if (ts.isImportDeclaration(node) && ts.isStringLiteralLike(node.moduleSpecifier)) {
         const bindings = node.importClause?.namedBindings;
-        inspectReference(node.moduleSpecifier, bindings && ts.isNamedImports(bindings) && !node.importClause?.name
-          ? bindings.elements.map(element => (element.propertyName ?? element.name).text) : []);
+        const named = bindings && ts.isNamedImports(bindings) && !node.importClause?.name ? bindings.elements : undefined;
+        const typeOnly = node.importClause?.isTypeOnly || !!named?.length && named.every(e => e.isTypeOnly);
+        inspectReference(node.moduleSpecifier, named?.map(element => (element.propertyName ?? element.name).text), typeOnly);
       }
       if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteralLike(node.moduleSpecifier)) {
         const clause = node.exportClause;
-        inspectReference(node.moduleSpecifier, clause && ts.isNamedExports(clause) ? clause.elements.map(element => (element.propertyName ?? element.name).text) : []);
+        const named = clause && ts.isNamedExports(clause) ? clause.elements : undefined;
+        const typeOnly = node.isTypeOnly || !!named?.length && named.every(e => e.isTypeOnly);
+        inspectReference(node.moduleSpecifier, named?.map(element => (element.propertyName ?? element.name).text), typeOnly);
       }
       if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteralLike(node.argument.literal)) {
         let exported = node.qualifier;
         while (exported && ts.isQualifiedName(exported)) exported = exported.left;
-        inspectReference(node.argument.literal, exported ? [exported.text] : []);
+        inspectReference(node.argument.literal, exported ? [exported.text] : [], true);
       }
       if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
         inspectReference(node.arguments[0]);
       }
       if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)
           && node.moduleReference.expression && ts.isStringLiteralLike(node.moduleReference.expression)) {
-        inspectReference(node.moduleReference.expression);
+        inspectReference(node.moduleReference.expression, [], node.isTypeOnly);
       }
       ts.forEachChild(node, visit);
     }

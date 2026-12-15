@@ -51,7 +51,16 @@ test('SVG consumer preparation preserves all canonical check inputs and public c
   });
   await t.test('the generator has its license and all packaged documentation',async()=>{
     const manifest=JSON.parse(await readFile(join(repository,'package.json'),'utf8'));
-    for(const path of ['LICENSE',...manifest.files.filter(path=>path.startsWith('docs/'))]) await exactInput(path);
+    for(const path of ['LICENSE','assets/third-party/LUCIDE-LICENSE.txt','assets/third-party/THIRD-PARTY-NOTICES.txt',...manifest.files.filter(path=>path.startsWith('docs/'))]) await exactInput(path);
+  });
+  await t.test('the checker build scripts are exact and canonical sync preserves bundled notices',async()=>{
+    for(const path of ['scripts/build-checker.mjs','scripts/compiler-plugin.mjs'])await exactInput(path);
+    const result=run(process.execPath,['--import','tsx','src/cli.ts','sync','--config',configPath],work);
+    assert.equal(result.status,0,result.stderr);
+    const notice=join(config.output,'CHECKER-NOTICE.txt');
+    const expected=await readFile(join(repository,notice));
+    assert.match(expected.toString(),/^yaml@/m);
+    assert.equal(hash(await readFile(join(work,notice))),hash(expected),'Exact checker notices');
   });
   await t.test('every configured source and exception anchor is copied and inventoried',async()=>{
     assert.ok(config.checks.source_roots.length>0);
@@ -72,6 +81,28 @@ test('SVG consumer preparation preserves all canonical check inputs and public c
     assert.ok(files.length>0);
     for(const path of files)assert.deepEqual(await readFile(join(work,path)),await readFile(join(fixtures,path)),'Exact public consumer fixture '+path);
   });
+});
+
+test('the bundled CLI retains the YAML license and version with linked dependencies', async t => {
+  const work = await mkdtemp(join(tmpdir(), 'ui-linked-cli-'));
+  t.after(() => rm(work, {recursive: true, force: true}));
+  for (const file of ['package.json', 'tsconfig.json', 'src', 'templates/angular', 'docs/ui-message-arguments.json',
+    'scripts/build-checker.mjs', 'scripts/compiler-plugin.mjs', 'scripts/build-package.ts']) {
+    await cp(join(repository, file), join(work, file), {recursive: true});
+  }
+  await symlink(join(repository, 'node_modules'), join(work, 'node_modules'), 'dir');
+  const result = run(process.execPath, ['--import', 'tsx', 'scripts/build-package.ts'], work);
+  assert.equal(result.status, 0, result.stderr);
+  const yaml = join(work, 'node_modules/yaml');
+  const {version} = JSON.parse(await readFile(join(yaml, 'package.json'), 'utf8'));
+  const license = await readFile(join(yaml, 'LICENSE'));
+  const inventory = JSON.parse(await readFile(join(work, 'dist/CLI-DEPENDENCIES.json'), 'utf8'));
+  const entry = inventory.dependencies.find(item => item.name === 'yaml');
+  assert.equal(entry?.version, version);
+  assert.equal(entry.licenseFiles.find(file => file.path === 'LICENSE')?.sha256, hash(license));
+  const notice = await readFile(join(work, 'dist/CLI-NOTICE.txt'));
+  assert.ok(notice.includes('yaml@' + version + '\n'));
+  assert.ok(notice.includes(license));
 });
 
 test('portable evidence tools verify exact historical payloads and reject invalid transfers',async t=>{

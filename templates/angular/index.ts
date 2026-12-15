@@ -1,6 +1,7 @@
 export { PageFrame } from './page-frame';
 export { ActionControl, ActionLink, type ActionVariant, type ActionSize, type ActionEmphasis, type ActionTone } from './action-control';
 export { FormField, FieldControl, type FieldHintPosition, type FieldPresentation, type FieldRequirementDisplay } from './form-field';
+export * from './execution';
 export { AsyncRegion, type AsyncRegionState } from './async-region';
 export { ActionFeedback, type ActionFeedbackState } from './action-feedback';
 export { RadioGroup, RadioOption } from './radio-group';
@@ -16,6 +17,7 @@ export { DataTableView, TableTemplate, type TableDataState, type TableRowAction,
 export { createTableState, type TableColumn, type TableState, type TableKey, type TableSort, type TableFilter, type TableConstraint, type TableOperator } from './table-model';
 export { Pagination } from './pagination';
 export { Disclosure } from './disclosure';
+export { DisclosureMotion, SortableListMotion, type DisclosureMotionMode, type SortableListMotionMode } from './motion';
 export { Dialog, DialogTemplate, DialogCloseRequest, type DialogCloseReason, type DialogResult, type DialogContext } from './dialog';
 export { Tabs, TabPanel } from './tabs';
 export { TextInput, Textarea, type TextInputMode } from './text-controls';
@@ -46,7 +48,7 @@ export {createCollectionView,collectionPage,collectionProblem,moveCollection,cha
 export { Card, CardHeader, CardBody, CardFooter, CardMedia, CardActions, CardTemplate, type CardArea, type CardContext } from './card';
 export { Menu, type MenuItem, type MenuSelection, type MenuRootNavigation } from './menu';
 export { OverlayHost, OverlayRegistry, type OverlayPlacement, type OverlayCloseReason } from './overlay';
-export { MoveHandle, ResizeHandle, type PanelRect } from './panel-handle';
+export * from './interaction';
 export { Snackbar, NotificationHost, NotificationService, NotificationScope, type NotificationOptions, type ScopedNotificationRecord } from './notifications';
 export { type NotificationRequest, type NotificationRecord, type NotificationSeverity, type NotificationPosition, type NotificationDismissReason, type NotificationDedup } from './notification-model';
 
@@ -55,7 +57,6 @@ export { ConfirmDialog, AlertDialog, FormDialog, DynamicDialogHost, DynamicDialo
 export {Container, Stack, Grid, GridCell, Divider, Spacer, ScrollArea, StickyRegion, AspectRatio, ResponsiveVisibility, type ScrollPosition} from './layout';
 export {type LayoutSpace, type LayoutBreakpoint, type GridPlacement} from './layout-model';
 export {Panel, Accordion, AccordionItem} from './panels';
-export {Splitter} from './splitter';
 
 export {IconButton, ButtonGroup, ToggleButton, SegmentedControl, SplitButton, FloatingActionButton, CopyButton, type SegmentOption, type SegmentValue} from './actions';
 export {UI_CLIPBOARD_WRITER, type ClipboardWriter} from './clipboard';

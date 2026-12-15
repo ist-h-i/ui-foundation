@@ -80,6 +80,47 @@ For data that users can inspect without editing, use text or Descriptions. When 
 
 AsyncRegionState is ready or loading|empty|error|refreshing|partial|stale with message:string. Loading/empty/error hide body; ready/refreshing/partial/stale retain it. Body instances/drafts survive. Partial is incomplete data; stale retains old results after refresh failure. Explain missing information/impact in message. RetryAvailable/retryBusy default false; retryLabel uses the shared Retry message; retry emits intent. The app separates independent healthy regions. Rendering-exception isolation is not guaranteed.
 
+### ExecutionStatus
+
+Use the development entry `angular/execution` for work that can progress, need a decision or require recovery. Render one status per independent job. For read-only data use `AsyncRegion` from `angular/async-region` or its existing `angular/notices` entry. For a single action result use `ActionFeedback`.
+
+```html
+<ui-execution-status [state]="job()" label="Travel expenses" [message]="explanation()"
+  [allowed]="permissions()" (intent)="decide($event)">
+  <p>Tokyo to Shin-Osaka · Round trip JPY 28,900</p>
+  <label>Handover notes <input class="ui-field-control"></label>
+</ui-execution-status>
+```
+
+Supply `state`, a nonempty `label` identifying the job and a nonempty `message` describing evidence, consequences, missing information or recovery. Localize business text in the app. A positive completed count is shown. Projected fields stay mounted as the state changes. If a focused action disappears, focus goes to that job's status. The app handles focus when removing a projected control or leaving the screen.
+
+| Phase | Actions available through `allowed` | Meaning |
+| --- | --- | --- |
+| `running`, `retrying` | None | Await progress or the outcome. Keep completed work across retries. |
+| `review` | `approve`, `return` | Request approval or return for changes. |
+| `approving`, `returning` | None | Await confirmation. A confirmed rejection with no write can return to `review`. |
+| `failed`, `partial` | `retry` | Retry only the confirmed failures that are safe to repeat. |
+| `unknown` | `inspect` | Look up the original operation. |
+| `checking` | None | Return to `unknown` if still inconclusive. |
+| `succeeded`, `returned` | None | Confirmed completion or return. Later responses cannot overwrite it. |
+
+- Start with `beginExecution(key, requestId)`. Use a nonblank key and strictly increasing nonnegative safe integer IDs per key, including across remounts.
+- `executionActions(state, allowed)` intersects the phase's actions with app permissions. The component input `allowed` defaults to an empty list. Always pass the array to the function. Each `intent` carries `{key, requestId, sequence, action}`. Call `requestExecution(state, intent, allowed, nextRequestId)` with current state and permissions. If the reference is unchanged, send nothing. Otherwise publish the new state before I/O. The service must also authorize and deduplicate commands.
+- Pass validated snapshots `{key, requestId, sequence, phase, completed}` to `receiveExecution(state, update)`. Sequence numbers increase from one within each request. The completed count is cumulative across retries. Convert deltas into full snapshots first. A mismatched request, duplicate, out-of-order event, regressing count or illegal transition returns the same reference. A `running` progress update during retry preserves `retrying`.
+- On disconnection use `stopExecutionObservation(state, {key, requestId})` to mark only a matching pending operation as `unknown`. It preserves settled results, the server sequence and completed work. The app handles stream disposal and any actual request to cancel.
+- A lookup has a fresh `requestId` and retains the original `operationId` and `operation`. Check for `succeeded` when approving and `returned` when returning. Losing the connection or leaving the screen cannot confirm success, failure or cancellation.
+
+### InteractionSession
+
+The development entry `angular/interaction` exports `MoveHandle`, `ResizeHandle`, `PanelRect`, `Splitter`, the session and related types. Existing component imports remain supported.
+
+- On a button, `uiMoveHandle` and `uiResizeHandle` measure the `[target]` rectangle in viewport CSS pixels. Apply `rectChange` immediately for live previews and restoration. Use `ratioChange` for equivalent divider updates.
+- To preserve automatic placement, render the handle's read-only `previewRect()` signal and fall back to committed geometry or CSS when it is null. Change `[uiHandleRevision]` on an external layout reset, even if the same element returns to identical coordinates. Keep it stable during previews.
+- Arrow keys commit one step. Shift increases a panel step. Home and End move the divider to its bounds. Space starts a preview, Enter commits and Escape cancels. Enter outside a preview still toggles a collapsible splitter.
+- Releasing the original pointer commits a drag. Escape, lost capture, `pointercancel`, loss of focus or disabling the control restore the initial value. An external replacement takes precedence. Changing splitter orientation keeps the displayed ratio. Disposal emits neither a commit nor a rollback. Keep settled values separate from live previews across remounts.
+- Only a changed value emits `rectCommitted` or `ratioCommitted`, once, with `{phase: 'commit', id, source, initial, value}`. Use this event for storage. Sources are `pointer`, `keyboard` and `button`. Use `collapsedChange` for folding.
+- For custom editors, pass immutable values to `new InteractionSession<T>(equal?)`. Equality defaults to `Object.is`. Call `begin(source, initial)`, `preview(id, value)` and finally `commit(id)` or `cancel(id, reason)`. Read `active` for the current preview and use `initial` as the rollback point. A refused start or unchanged commit returns `null`. Stale IDs return `false` on preview and `null` on finish. A disposed session cannot restart. Keep local interaction IDs separate from persistence request IDs.
+
 ### ActionFeedback
 
 `<ui-action-feedback [state]="feedback()" recoveryLabel="Undo" (recover)="undo()" />`.
@@ -113,6 +154,8 @@ Selected text/underline use color.tab-selected over surface; verify text contras
 ### Disclosure
 
 `<ui-disclosure title="Detailed conditions" [open]="expanded()" (openChange)="expanded.set($event)">…</ui-disclosure>` uses native details/summary, required title and default open=false. App owns openness; retain native keys. Host hidden=true on Tabs/Disclosure removes display/tab-order while preserving inputs/selection/open state for reappearance.
+
+Closing while focus is inside the body returns focus to the summary before hiding the field. Keep projected forms mounted. To enable motion, import `DisclosureMotion` from `angular/motion` and bind `[uiMotion]` to `'standard'`, `'spring'` or `'none'`. A reversal starts at the displayed height. Moving focus into the opening content immediately reveals the field. The spring scales its overshoot to at most one viewport of travel and rests at zero when closing.
 
 ### SideNav / NavigationRail / BottomNavigation / Dock
 
@@ -440,7 +483,9 @@ Example: app computed groups contain name:decision/value:decision()/members[{key
 
 Excluded: external members/shared groups across viewports/positive tabindex/shadow DOM/other documents. App keeps metadata name/form/value/disabled/hidden aligned with actual DOM. Extra configurations need verification. Synchronous cost scales with total data and metadata holds all members; extreme-count/high-cost projection performance is not guaranteed.
 
-SortableList/ui-sortable-list and OrderList/ui-order-list take items/keyField/labelField/controlId/label/orientation/disabled/busy/readonly/canMove/emptyMessage and emit itemsChange/moved. App adopts itemsChange. Moved contains item/fromIndex/toIndex/items/reason:button|pointer|keyboard; canMove exceptions reject. Public CDK handles/touch delay, native position buttons and handle-click→arrows-Home-End draft→Enter confirm/Escape cancel provide alternatives. Changed pointer-start sources invalidate old drops. Cancel-before-release publishes no update and explains pointer release. This is not actual undo/server success.
+`SortableList` (`ui-sortable-list`, also `ui-order-list`) takes items/keyField/labelField/controlId/label/orientation/disabled/busy/readonly/canMove/emptyMessage and emits itemsChange/moved. App adopts itemsChange. Moved contains item/fromIndex/toIndex/items/reason:button|pointer|keyboard; canMove exceptions reject. Public CDK handles/touch delay, native position buttons and handle-click→arrows-Home-End draft→Enter confirm/Escape cancel provide alternatives. Changed pointer-start sources invalidate old drops. Cancel-before-release publishes no update and explains pointer release. This is not actual undo/server success.
+
+The `angular/sortable-list` entry provides `SortableList`, `CollectionItem`, `CollectionItemContext`, `CollectionKey`, `CollectionMove` and `moveCollection`. Keep keys unique and stable. Pass a new array when the order changes. Import `SortableListMotion` from `angular/motion` and bind `[uiMotion]` to select `'standard'`, `'inertia'` or `'none'` for retained rows and cancelled moves. Keyboard previews update immediately. Send a save once through `moved` and match the response in the app. See [optional motion and reduced motion](ui-library-consumer-guide.en.md#animate-disclosure-and-reordering).
 
 InfiniteScroll has label/loading/finished/error/disabled/autoLoad/observerRoot/rootMargin/resetKey/contentVersion/loadingMessage/endMessage, loadRequested:{id,reason}, completeLoad(id)/failLoad(id,message)/invalidatePending(). Reasons button/intersection/retry. Auto-request once per initial version; app increments version only after actual append/cursor advancement, allowing next request even with visible sentinel. Empty replies do not advance version. Manual/retry may request same version. Explicit invalidation clears UI waiting/re-registers observation, not network abort. Capture original host in callbacks; do not acknowledge an old ID on a recreated host.
 

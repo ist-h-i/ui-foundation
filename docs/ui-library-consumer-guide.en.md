@@ -155,7 +155,7 @@ The generated TypeScript contains inline templates, so include it in Tailwind's 
 
 ## Import generated components
 
-Choose the generated public entry point for your app. This table covers 0.7.0. Version 0.6.0 treats `angular/dialog` and `angular/dialog-variants` as internal. Check the guide shipped with the installed version for supported paths.
+Choose the generated public entry point for your app. This table describes the development version. In 0.7.0, import `SortableList` from `angular/collections`. Versions 0.6.0 and 0.7.0 treat `angular/sortable-list` as internal and have no `angular/motion` entry. The `angular/dialog` and `angular/dialog-variants` entries are public from 0.7.0 onward. Check the guide shipped with your installed version for supported paths.
 
 | Entry point | When to use it |
 | --- | --- |
@@ -164,6 +164,11 @@ Choose the generated public entry point for your app. This table covers 0.7.0. V
 | `angular/forms.ts` | Text inputs, text areas, and labeled native form fields. |
 | `angular/layout.ts` | Layout components such as `Stack` and their layout types. |
 | `angular/disclosure.ts` | Expand and collapse content with `Disclosure`. |
+| `angular/interaction.ts` | `Splitter`, `MoveHandle`, `ResizeHandle` and `InteractionSession`. |
+| `angular/async-region.ts` | Read-only data display with `AsyncRegion` and `AsyncRegionState`. |
+| `angular/execution.ts` | `ExecutionStatus` and state transitions for requests and snapshots. |
+| `angular/sortable-list.ts` | Reorder rows with `SortableList`, its row template, types and helper. |
+| `angular/motion.ts` | Opt in to `DisclosureMotion` or `SortableListMotion`. |
 | `angular/step-navigation.ts` | Controlled procedure progress through an individual entry when the installed version generates it. |
 | `angular/page-frame.ts` | PageFrame |
 | `angular/navigation.ts` | Navigation, NavigationItem, Breadcrumb |
@@ -258,6 +263,90 @@ export class App {
 Connect controls to app-owned data and use the value type documented for each component. Verify nullable resets, disabled and read-only states, and invalid drafts with real input. Where a component provides a typed template directive, pass typed data through its public input so Angular can check the projected context. The app owns routing, unsaved-change handling, authorization, requests, and persistence.
 
 Keep `strictTemplates` and `strictInjectionParameters` enabled. The Angular builder applies the linker to partial-compiled dependencies. For a custom pipeline, bundle the AOT output and use the Angular Babel linker from `@angular/compiler-cli/linker/babel` for partial-compiled dependencies. Preserve browser ESM and dynamic imports, and build standalone module workers where needed.
+
+### Commit a layout change and check an operation
+
+These entries describe the development version. In 0.7.0 use `angular/containers` for `Splitter`, `angular/overlays` for the handles and `angular/notices` for `AsyncRegion`. Use the commit outputs and execution API below only when your generator supports them.
+
+Keep the settled ratio in the parent and let the splitter display intermediate values. Arrows commit a step. After Space, press Enter to commit or Escape to cancel. The [panel handles](ui-components.en.md#interactionsession) follow the same convention.
+
+```html
+<ui-splitter splitterId="review" primaryLabel="Claim" secondaryLabel="Receipts"
+  [ratio]="savedRatio()" (ratioCommitted)="savedRatio.set($event.value)">
+  <section uiSplitPrimary>Claim</section>
+  <section>Receipts</section>
+</ui-splitter>
+```
+
+For independent jobs such as approving a claim and verifying receipts, store state per key. When [ExecutionStatus](ui-components.en.md#executionstatus) emits an intent, recheck permissions and publish the new state before I/O. Ignore an unchanged reference.
+
+```ts
+import type { WritableSignal } from '@angular/core';
+import {
+  receiveExecution, requestExecution, stopExecutionObservation, type ExecutionAction, type ExecutionIntent,
+  type ExecutionState, type ExecutionUpdate,
+} from '../.ui/generated/angular/execution';
+
+export function decide(job: WritableSignal<ExecutionState>, intent: ExecutionIntent,
+    allowed: readonly ExecutionAction[],
+    send: (action: ExecutionAction, state: ExecutionState) => void) {
+  const before = job();
+  const next = requestExecution(before, intent, allowed, before.requestId + 1);
+  if (next === before) return;
+  job.set(next);
+  send(intent.action, next);
+}
+
+export function accept(job: WritableSignal<ExecutionState>, snapshot: ExecutionUpdate) {
+  job.update(current => receiveExecution(current, snapshot));
+}
+
+export function disconnected(job: WritableSignal<ExecutionState>, request: ExecutionState) {
+  job.update(current => stopExecutionObservation(current, request));
+}
+```
+
+The app supplies `send`. For inspection, read the original `operationId`. If a response is missing or the connection drops, call `disconnected` with the original request and allow another lookup. Never relabel a stale event with the current ID or restore decision controls without a fresh permission check. When leaving, stop observation and retain the draft and operation identity. Actual cancellation requires service confirmation.
+
+### Animate disclosure and reordering
+
+This example requires the development version with public `angular/motion` and `angular/sortable-list` entries. Import each directive on the screen that needs it. This example keeps the note mounted and applies the review order locally.
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Disclosure } from '../.ui/generated/angular/disclosure';
+import { SortableList } from '../.ui/generated/angular/sortable-list';
+import { DisclosureMotion, SortableListMotion } from '../.ui/generated/angular/motion';
+
+@Component({
+  selector: 'app-review',
+  standalone: true,
+  imports: [Disclosure, DisclosureMotion, SortableList, SortableListMotion],
+  template: `
+    <ui-disclosure title="Note" [open]="expanded()" (openChange)="expanded.set($event)"
+      [uiMotion]="'standard'">
+      <label>Review notes <textarea class="ui-field-control"></textarea></label>
+    </ui-disclosure>
+    <ui-sortable-list controlId="review-order" label="Review order"
+      keyField="id" labelField="name" [items]="queue()" (itemsChange)="queue.set($event)"
+      [uiMotion]="'inertia'" />
+  `,
+})
+export class Review {
+  readonly expanded = signal(false);
+  readonly queue = signal<readonly { id: number; name: string }[]>([
+    { id: 1, name: 'Equipment' }, { id: 2, name: 'Travel' },
+  ]);
+}
+```
+
+- Both controls work immediately by default. Omit the motion import and binding on screens that need no movement. Switch to `'none'` to stop an effect. The same controls work with reduced motion or without Web Animations.
+- `'standard'` uses the profile's `--ui-motion-duration` and `--ui-motion-easing`. Disclosure's `'spring'` and the list's `'inertia'` use their own curves within the same duration. Inertia slows the row to its destination without tracking finger velocity. Changing the destination starts from the current position.
+- Buttons below a disclosure can move while it opens or closes. If the next action is immediate, keep that control in a stable location such as above the disclosure, or omit the disclosure animation.
+- Keep keys stable and unique. Pass a new array when the order changes. Retained rows stay in place during a press. New rows appear on release. If the source data changes between pressing the handle and dropping the row, the list cancels that drag.
+- On consecutive button presses, the list checks the position and permissions of the same key against the order rendered by the parent. Set `[busy]` to block further moves while saving.
+- When a keyboard move would take a row out of view, the list scrolls to reveal it. If the row is too tall, the active control takes priority. Keep drafts in the application by row key if editing should survive unmounting the list.
+- Apply the new order in `(itemsChange)`. To persist it, send one request from the following `(moved)` handler. Keep the list mounted until that handler runs. Destroying it synchronously in `(itemsChange)` prevents the second notification. Match responses by request ID. Visual completion cannot confirm a write. Retain drafts across cancellation, failure and unknown results.
 
 ## Select English component messages
 

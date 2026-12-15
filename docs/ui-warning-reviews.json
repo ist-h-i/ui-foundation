@@ -17,7 +17,7 @@
     "src/check/entry.ts": "f37cd4736cb614296f18fa87e537918278a9c265ab7b5f0af6bb70230edc1594",
     "src/check/policy.ts": "9c87e8daa422850b09058aa5440645106d8a1c5fcf631953717587c7d03eedbd",
     "src/check/report.ts": "6ca8415ea40e96beb4c4ae7aec0f4c89898ccf86e285342bed3469791a2c8e17",
-    "src/check/scanner.ts": "908c17578d0a306695846fe69c0cdd4840d8b98ef4c7efa3538f2a32b21ccba5",
+    "src/check/scanner.ts": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
     "src/check/styles.ts": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
     "src/check/tailwind.ts": "7d4147bee78cc6a70abed1f149297139909c684b459603670b3a0f79b8696802",
     "src/check/types.ts": "99dfc828f2a1b8e4428457f4121f406942ffac375e933fee87da9f3f802e2016",
@@ -28,7 +28,7 @@
     "tests/static/write-sinks-portable.test.ts": "6c05914858e1775974f35b17502d32b27dfb84f4c1beb4011637bfae03375105",
     "src/sync-lock.ts": "6145864d21dc441d7477284c46d69b944679382fe04e1fec10d65882a885b3f0",
     "src/skill-docs.ts": "53eb743dcad10e719de1ebbe9f4763d3401e8c48bd64a53ce45fa2a86301f099",
-    "scripts/build-package.ts": "91e55c16bc3972a276454b9c94a952da6e4db520f7fc402d9a6453fb64624607",
+    "scripts/build-package.ts": "6b3c4d1cf5668076323495f7686842f2e3a925bab3a3280c0bdb4c1a0e089a40",
     "src/check/i18n.ts": "da8f7f189f719fb1933c8bc13ac71ba5afe791de60dc9b1851d981f8c0e6010a",
     "src/icon-catalog.ts": "3277ca01966a896f728023565aeeaf09e74a981ff2d38e06ec0d9156bcb38fd7",
     "src/check/runtime.ts": "e7c529136eb8689d4b2299c3d254783207692ff7899c23c27cad6788ae69b782",
@@ -36,10 +36,10 @@
     "src/check/declarations.ts": "ae1767762381cf1a90450697c58ad6ecf7e9c01b7869338b18a4df2d1d782d98",
     "scripts/compiler-plugin.mjs": "5908da442871b83af0629e85164ce2cf2a3f475234914556393334f8b9dce4f8",
     "tests/static/compiler-workspace.ts": "5150ec8aefad25ac7c9424f782d91e069f192f8e6c729b4c7e5d423a2afa73e4",
-    "scripts/build-checker.mjs": "a396055be85c886527978e44d324f86902fc8455da34f6018990d51bca53c845",
-    "src/angular-entries.json": "e2bf503c06d03c5998739208fcc4ffe77d7e53f11d8d8886edaef502c777e7b6",
+    "scripts/build-checker.mjs": "0d8f40c84c387b62d243ad6cf0bd611da47d11b2701ec365ac5cf53ffe05b94c",
+    "src/angular-entries.json": "9522e10a20063d1d8b863e4f7859d819fbccf6d60f26dc9afe4d03f0689de873",
     "src/angular-entries.ts": "78b48230a49003e5f666200ba808148f99864ee414783e85542dceb945cd7b54",
-    "src/check/generated-imports.ts": "be515af42e75ea0a7a0cbb02cd2f615a28e68bed57b425840280379847288089",
+    "src/check/generated-imports.ts": "61525765ce6945d31d9ea16d0d0e9322fb906c882d184535be5a52b94cea6ebc",
     "examples/checks/exceptions.yaml": "059ca057a8aa9326df3778b1c1a5a2c4dc33df13c470087871c25d808f77a0b1",
     "src/config-sources.ts": "6269fc1767994738bae3eacd14a2521b9c6fbf656e1f4000fdccd65e4fafd101"
   },
@@ -181,7 +181,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "908c17578d0a306695846fe69c0cdd4840d8b98ef4c7efa3538f2a32b21ccba5",
+          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -295,7 +295,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "908c17578d0a306695846fe69c0cdd4840d8b98ef4c7efa3538f2a32b21ccba5",
+          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -427,7 +427,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "908c17578d0a306695846fe69c0cdd4840d8b98ef4c7efa3538f2a32b21ccba5",
+          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -4764,7 +4764,7 @@
         {
           "file": "tests/ui/static-runtime-reassessment-virtual.spec.ts",
           "anchor": "reassessment virtual listbox",
-          "sha256": "605d73952658a7f92e42cb48c3f6663a475ecbaadf5dbf38c39bb149fb07d947",
+          "sha256": "fc6ee8b613d7fb29412ae527b7631e9c109ff0ac602c39481679be92e24dfa5d",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4962,7 +4962,7 @@
         {
           "file": "tests/ui/static-runtime-reassessment-virtual.spec.ts",
           "anchor": "reassessment virtual listbox",
-          "sha256": "605d73952658a7f92e42cb48c3f6663a475ecbaadf5dbf38c39bb149fb07d947",
+          "sha256": "fc6ee8b613d7fb29412ae527b7631e9c109ff0ac602c39481679be92e24dfa5d",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7209,7 +7209,7 @@
         {
           "file": "tests/ui/static-runtime-reassessment-virtual.spec.ts",
           "anchor": "reassessment virtual ${kind}",
-          "sha256": "605d73952658a7f92e42cb48c3f6663a475ecbaadf5dbf38c39bb149fb07d947",
+          "sha256": "fc6ee8b613d7fb29412ae527b7631e9c109ff0ac602c39481679be92e24dfa5d",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -7485,7 +7485,7 @@
         {
           "file": "tests/ui/static-runtime-reassessment-virtual.spec.ts",
           "anchor": "reassessment virtual ${kind}",
-          "sha256": "605d73952658a7f92e42cb48c3f6663a475ecbaadf5dbf38c39bb149fb07d947",
+          "sha256": "fc6ee8b613d7fb29412ae527b7631e9c109ff0ac602c39481679be92e24dfa5d",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -8279,7 +8279,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "908c17578d0a306695846fe69c0cdd4840d8b98ef4c7efa3538f2a32b21ccba5",
+          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8381,7 +8381,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "908c17578d0a306695846fe69c0cdd4840d8b98ef4c7efa3538f2a32b21ccba5",
+          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8483,7 +8483,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "908c17578d0a306695846fe69c0cdd4840d8b98ef4c7efa3538f2a32b21ccba5",
+          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8597,7 +8597,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "908c17578d0a306695846fe69c0cdd4840d8b98ef4c7efa3538f2a32b21ccba5",
+          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8711,7 +8711,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "908c17578d0a306695846fe69c0cdd4840d8b98ef4c7efa3538f2a32b21ccba5",
+          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8819,7 +8819,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "908c17578d0a306695846fe69c0cdd4840d8b98ef4c7efa3538f2a32b21ccba5",
+          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8903,7 +8903,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "908c17578d0a306695846fe69c0cdd4840d8b98ef4c7efa3538f2a32b21ccba5",
+          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8999,7 +8999,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "908c17578d0a306695846fe69c0cdd4840d8b98ef4c7efa3538f2a32b21ccba5",
+          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9095,7 +9095,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "908c17578d0a306695846fe69c0cdd4840d8b98ef4c7efa3538f2a32b21ccba5",
+          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9191,7 +9191,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "908c17578d0a306695846fe69c0cdd4840d8b98ef4c7efa3538f2a32b21ccba5",
+          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -10121,6 +10121,147 @@
           "anchor": "row actions use keyboard overflow and typed cell actions work in a virtual table",
           "sha256": "3041ed427e7f15c3adb1746b6ca9bac5b7f52decf8ec3cd0195f9970126f598a",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "M001",
+      "diagnostic": {
+        "file": "templates/angular/motion-runtime.ts",
+        "line": 105,
+        "column": 27,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve Element.animate timing. Known literal branches were inspected.",
+        "suggestion": "Check the timing against the active motion tokens and the reduced-motion preference.",
+        "source": "element.animate(frames, timing);"
+      },
+      "category": "runtime-input",
+      "detail": "computed-motion-timing",
+      "disposition": "retained-warning",
+      "source_sha256": "ebae07cb3a47250df9fabe1fe055572d3cd41444b98b5c54430f4ca5d83e1d9e",
+      "producer": "MotionRun.play が要素のプロファイルから --ui-motion-duration と --ui-motion-easing を読み取る。通常は両方を使い、ばねと慣性は同じ時間内で補間点を指定する。無効な時間やゼロ、動き低減では即時表示する。",
+      "reason": "実行時のカスケードとブラウザーが採用するタイミング指定を静的に確定できない。生成時に固定値へ置き換えるとプロファイルと利用者の設定を無視してしまう。",
+      "remaining_scope": "全ての利用アプリの CSS 上書きや Web Animations 実装差、実端末の描画間隔は保証しない。",
+      "recheck_when": [
+        "モーションのトークン、補間、時間の検証、CSS の適用範囲を変更したとき",
+        "Web Animations のタイミング検査または対応ブラウザーを変更したとき"
+      ],
+      "verified_scope": "単位の変換、非有限値と負数の拒否、補間の端点、指定した時間とイージングの反映、低減への切替、要素ごとの起動失敗時の解放を試験対象とする。",
+      "evidence": [
+        {
+          "file": "tests/static/motion.test.ts",
+          "anchor": "Web Animations timing values use the motion token rules",
+          "sha256": "19c045f34e5196f7b80d8618172a21ba808fe6a4d3c98eaa7d372062785b899e",
+          "scope": "固定値と未解決の指定を区別する。"
+        },
+        {
+          "file": "tests/model/motion.test.ts",
+          "anchor": "motion accepts finite token durations",
+          "sha256": "2ec90d4d1463e4e2bc9045e92352a21b7fe8099f42e7c7fcee7ec0ea5f972498",
+          "scope": "時間の変換と異常値を検査する。"
+        },
+        {
+          "file": "tests/ui/motion.spec.ts",
+          "anchor": "invalid or zero timing and a partially rejected effect batch",
+          "sha256": "9394dad7fd737909dcf95d498dbd1333cc8b243838f954bb9a36633a69ef2ebc",
+          "scope": "動きを完了できない場合に入力や順序を失わないことを確認する。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "M002",
+      "diagnostic": {
+        "file": "templates/angular/motion-runtime.ts",
+        "line": 107,
+        "column": 9,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Review how DOM animation completion is used. The callback or following code may only update presentation.",
+        "suggestion": "Verify save and approval outcomes independently of animation completion, cancellation and reduced motion.",
+        "source": "animation.onfinish = () => { if (--remaining === 0) end('finished'); };"
+      },
+      "category": "dom-state",
+      "detail": "animation-cleanup",
+      "disposition": "retained-warning",
+      "source_sha256": "ebae07cb3a47250df9fabe1fe055572d3cd41444b98b5c54430f4ca5d83e1d9e",
+      "producer": "MotionRun.play が自分で開始した効果の完了を数える。最後の完了時は実行中のグループが一致する場合だけハンドラー、効果、描画用の一時属性を解放する。開閉・並べ替えの通知やアプリの保存処理はこのコールバックから呼ばない。",
+      "reason": "表示の後片付けは必要だが、検査器は完了後の業務処理の意味や外部 I/O の成否を確定できない。",
+      "remaining_scope": "アプリが別に登録する処理、間接参照した Promise、実際の保存先での取消し・復旧を保証しない。",
+      "recheck_when": [
+        "MotionRun の停止条件、コールバックまたは UI の状態所有者を変更したとき",
+        "完了を扱う検査範囲または確認する操作を変更したとき"
+      ],
+      "verified_scope": "表示の完了、中断、置換、破棄、低減への切替、非表示時に再通知を行わず、仮配置の取消しと確定を区別することを試験対象とする。",
+      "evidence": [
+        {
+          "file": "tests/static/motion.test.ts",
+          "anchor": "DOM Animation completion needs review",
+          "sha256": "19c045f34e5196f7b80d8618172a21ba808fe6a4d3c98eaa7d372062785b899e",
+          "scope": "DOM の完了利用と同名の別 API を区別する。"
+        },
+        {
+          "file": "templates/angular/motion.ts",
+          "anchor": "resize?.disconnect();",
+          "sha256": "88b99737f1891ef36b8ddffdcc7afc9a46727e62c795faec90d2c6cf5e04ae5b",
+          "scope": "表示の解放と入力の有効化だけを行う。"
+        },
+        {
+          "file": "tests/ui/motion.spec.ts",
+          "anchor": "a keyboard preview can return or commit once",
+          "sha256": "9394dad7fd737909dcf95d498dbd1333cc8b243838f954bb9a36633a69ef2ebc",
+          "scope": "確定の通知回数と処理中の要求を確認する。"
+        },
+        {
+          "file": "tests/ui/motion.spec.ts",
+          "anchor": "row removal, explicit disable and destruction",
+          "sha256": "9394dad7fd737909dcf95d498dbd1333cc8b243838f954bb9a36633a69ef2ebc",
+          "scope": "破棄後のエフェクトと二重確定を検査する。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "P001",
+      "diagnostic": {
+        "file": "tests/fixture-app/interaction-catalog.ts",
+        "line": 151,
+        "column": 5,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
+        "suggestion": "Use semantic tokens and review unresolved runtime values.",
+        "source": "Object.assign(note.style, {"
+      },
+      "category": "layout-measurement",
+      "detail": "panel-viewport-geometry",
+      "disposition": "retained-warning",
+      "source_sha256": "52f0ff58a2cdefe54bf4b426dd71475eb318f3a6ada68376b6f8600fa7ccee01",
+      "producer": "InteractionCatalog.place は移動とサイズ変更の rectChange、または確定済みの PanelRect から、表示領域に対するメモの左上座標と幅・高さを反映する。",
+      "reason": "ドラッグの開始位置、要素の実測寸法、矢印キーの方向と移動量は実行時に決まる。基準の余白、初期寸法、操作領域にはセマンティックトークンを使う。",
+      "verified_scope": "同じ移動量をポインターとキーから指定し、実寸、取消し後の位置と一回の確定を確認する。閉じて再表示したときは確定済みの矩形だけを復元する。",
+      "remaining_scope": "画面外から渡す任意の座標、独自 CSS の変形、実機の表示領域変更後の寸法までは静的に確定しない。",
+      "recheck_when": [
+        "ハンドルの座標系、値の供給元、反映先または復元方法を変更したとき",
+        "動的な CSS 書き込みの検査や操作試験を変更したとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/panel-handle.ts",
+          "anchor": "private adjust(rect: PanelRect",
+          "sha256": "6ee55b17bb47e08e52a6ebb2246a1b06dc946c18f05b298b21401236313a8062",
+          "scope": "移動とサイズ変更を表示領域と対象要素の制約に合わせる。"
+        },
+        {
+          "file": "tests/ui/interaction.spec.ts",
+          "anchor": "previews the same geometry with keys and pointer",
+          "sha256": "f13ccb1dda035cc75030ec53091a4b80b206f9becddadb4ec56ff02ebf814ed8",
+          "scope": "実ブラウザーで位置と寸法の復元と確定を比較する。"
         }
       ],
       "producer_static_status": "Unknown",
