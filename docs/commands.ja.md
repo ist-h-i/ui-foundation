@@ -13,7 +13,8 @@
 ## 構文とオプション
 
 ```text
-ui-foundation init [--config ui.config.yaml] [--language en|ja]
+ui-foundation init [--split] [--config ui.config.yaml] [--language en|ja]
+ui-foundation migrate (--split | --flatten) [--dry-run] [--config ui.config.yaml]
 ui-foundation sync [--config ui.config.yaml] [--dry-run] [--from-output previous/path]
 ui-foundation check [--config ui.config.yaml] [--format text|json] [--require-source-checks] [--baseline PATH]
 ui-foundation inspect overview [--config ui.config.yaml] [--format text|json]
@@ -30,7 +31,9 @@ ui-foundation -h
 | --- | --- | --- |
 | `--config PATH` | `explain` 以外 | アプリrootからの相対パス。既定は`ui.config.yaml`。`init`では作成先、それ以外では読込み元 |
 | `--language en\|ja` | `init`のみ | ひな形の説明文と生成部品の既定言語。既定は英語。日本語は`ja`。YAMLへ`default_language`を保存する |
-| `--dry-run` | `sync`のみ | 同期予定を検査・表示し、生成物とSkillを変更しない。排他lockは取得する |
+| `--split` | `init` / `migrate` | 設定を分割する |
+| `--flatten` | `migrate` | 設定を単一ファイルに戻す |
+| `--dry-run` | `sync` / `migrate` | 同期予定を検査・表示し、生成物とSkillを変更しない。排他lockは取得する |
 | `--from-output PATH` | `sync`のみ | 従来v1の生成先を明示する移行用指定。[限定条件](#生成先の変更と--from-output)を参照 |
 | `--format text` | `check` / `inspect` / `diff` / `explain` | 人が読むテキスト。省略時もこの形式 |
 | `--format json` | `check` / `inspect` / `diff` / `explain` | JSONを標準出力へ出す |
@@ -63,6 +66,23 @@ YAMLを編集したら、同期前に `diff` を実行します。前回の `res
 設定を別ファイルに移しても、解決結果が同じなら差分はありません。コメント、承認内容、例外の理由は元ファイルの差分で確認します。生成物の一致とアプリのソース検査には `check` を使います。
 
 部品の案内には、導入済みのバージョンのカタログを使います。同じバージョンで同期し、利用するファイルからの相対パスに調整します。継承した入力、別名、実行時の依存関係は[部品ガイド](ui-components.md)とアプリのビルドで確認します。設定の分割方法は[設計ガイド](design.md)を参照してください。
+
+## 既存設定の分割と復元
+
+対応版に更新したら、まず既存の設定で `sync` を実行して検査器を更新します。既存ファイルが `ui.config.yml` の場合は次のように指定します。
+
+```sh
+ui-foundation migrate --split --dry-run --config ui.config.yml
+ui-foundation migrate --split --config ui.config.yml
+ui-foundation diff --config ui.config.yml --format json
+ui-foundation check --config ui.config.yml
+```
+
+`--split` はバージョン1の設定をバージョン2に変換します。設定ファイルと同じ階層の `ui/` に、利用目的、プリミティブ、用途別の参照、各プロファイル、検査設定、承認、例外を分けて保存します。拡張子は元の設定に合わせます。新しいアプリでは `ui-foundation init --split --language ja` で同じ構成を作れます。
+
+`ui-foundation migrate --flatten --config ui.config.yml` は参照先を読み込み、バージョン1の単一ファイルに戻します。元の分割ファイルは残ります。他の設定から参照されていないことを確認してから整理してください。すでに指定した形式の場合は変更しません。一部だけを分割した設定もバージョン2として扱います。
+
+両方向とも `--dry-run` で変更予定を確認できます。移行時は同期と共通のロックを取得し、一時領域で変換前後の設定と全プロファイルの解決結果を照合します。分割先にあるファイルと内容が異なる場合は処理を中止します。コメントは保持します。位置や書式は変わることがあります。生成物は変更しません。分割だけを行った場合、直前の同期結果に対する `diff` は `changed: false` になります。
 
 ## `init`：設定のひな形を作成する
 

@@ -1,0 +1,109 @@
+import assert from 'node:assert/strict';
+import fs, { copyFile, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { resolve } from 'node:path';
+import { test, type TestContext } from 'node:test';
+import { Document, parse } from 'yaml';
+import { migrateProject } from '../../src/migrate.ts';
+import { readProjectSettings, syncProject } from '../../src/sync.ts';
+import { acquireSyncLock } from '../../src/sync-lock.ts';
+
+async function fixture(t: TestContext) {
+  const root = await mkdtemp(resolve(tmpdir(), 'ui-migration-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const name = 'ui.config.yml';
+  const original = (await readFile(new URL('../../examples/ui.config.example.yaml', import.meta.url), 'utf8'))
+    .replace('primitives:', '# Palette notes\nprimitives:').replace('color.action: blue', 'color.action: blue # primary role');
+  await writeFile(resolve(root, name), original);
+  const read = (path = name) => readFile(resolve(root, path), 'utf8');
+  return { root, name, original, read, options: { root, configPath: name } };
+}
+
+test('split and flatten preserve v1 settings, comments and the last sync, including .yml extensions', async t => {
+  const { root, options, read, original, name } = await fixture(t);
+  const before = await readProjectSettings(options);
+  const split = { ...options, mode: 'split' as const };
+  const dry = await migrateProject({ ...split, dryRun: true });
+  assert.deepEqual(await readdir(root), [name]);
+  assert.equal(await read(), original);
+  await syncProject(options);
+  assert.deepEqual(await migrateProject(split), dry);
+  assert.deepEqual(await migrateProject(split), []);
+  assert.equal(parse(await read()).sources.semantic, 'ui/tokens/semantic.yml');
+  const roles = await read('ui/tokens/semantic.yml');
+  assert.match(roles, /# primary role/);
+  assert.deepEqual((await readProjectSettings(options)).input, before.input);
+  assert.deepEqual((await syncProject(options)).changes, []);
+  const previous = await read();
+  await migrateProject({ ...options, mode: 'flatten', dryRun: true });
+  assert.equal(await read(), previous);
+  await migrateProject({ ...options, mode: 'flatten' });
+  assert.deepEqual(await migrateProject({ ...options, mode: 'flatten' }), []);
+  assert.equal(parse(await read()).schema_version, 1);
+  assert.match(await read(), /# Palette notes/);
+  assert.match(await read(), /# primary role/);
+  assert.equal(await read('ui/tokens/semantic.yml'), roles);
+  assert.deepEqual((await syncProject(options)).changes, []);
+  assert.equal((await migrateProject(split)).length, 1);
+});
+
+test('flatten handles partial v2 settings and preserves all repository exceptions and their reasons', async t => {
+  const { root, options, name } = await fixture(t);
+  await mkdir(resolve(root, 'checks'));
+  await copyFile(new URL('../../examples/ui.config.repository.yaml', import.meta.url), resolve(root, name));
+  await copyFile(new URL('../../examples/checks/exceptions.yaml', import.meta.url), resolve(root, 'checks/exceptions.yaml'));
+  const before = await readProjectSettings(options);
+  assert.ok(before.input.checks!.exceptions.length > 0);
+  for (const mode of ['flatten', 'split', 'flatten'] as const) {
+    await migrateProject({ ...options, mode });
+    assert.deepEqual((await readProjectSettings(options)).input, before.input);
+  }
+});
+
+test('init creates a nested split starter and refuses to replace it', async t => {
+  const { root } = await fixture(t);
+  const options = { root, configPath: 'config/app.yaml', mode: 'init', language: 'ja' } as const;
+  await migrateProject(options);
+  const settings = await readProjectSettings(options);
+  assert.equal(settings.input.default_language, 'ja');
+  assert.deepEqual(settings.config.checks?.source_roots, ['src']);
+  await assert.rejects(migrateProject(options), /already exists/);
+});
+
+test('conflicting files, unsafe paths, a held lock and invalid settings fail before publication', async t => {
+  const { root, options, name, original, read } = await fixture(t);
+  const split = { ...options, mode: 'split' as const };
+  const lock = await acquireSyncLock(root);
+  try { await assert.rejects(migrateProject(split), /Sync lock/); } finally { await lock.release(); }
+  await assert.rejects(migrateProject({ ...split, configPath: '../app.yml' }), /Unsafe/);
+  await symlink(root, resolve(root, 'ui'), 'dir');
+  await assert.rejects(migrateProject(split), /symlink/);
+  await rm(resolve(root, 'ui'));
+  await mkdir(resolve(root, 'ui'));
+  await writeFile(resolve(root, 'ui/context.yml'), 'manual: edit\n');
+  for (const dryRun of [true, false]) await assert.rejects(migrateProject({ ...split, dryRun }), /overwrite/);
+  assert.equal(await read('ui/context.yml'), 'manual: edit\n');
+  assert.equal(await read(), original);
+  await writeFile(resolve(root, name), original.replace('color.action: blue', 'color.action: missing'));
+  await assert.rejects(migrateProject(split), /Unknown primitive/);
+  assert.deepEqual(await readdir(resolve(root, 'ui')), ['context.yml']);
+});
+
+test('a failed final rename rolls back all newly created sections and directories', async t => {
+  const { root, options, name, original, read } = await fixture(t);
+  t.mock.method(fs, 'rename', async () => { throw new Error('simulated rename failure'); });
+  await assert.rejects(migrateProject({ ...options, mode: 'split' }), /simulated rename failure/);
+  assert.deepEqual(await readdir(root), [name]);
+  assert.equal(await read(), original);
+});
+
+test('a valid but different reference generated during conversion is rejected before writes', async t => {
+  const { options, root, name, original, read } = await fixture(t);
+  const render = Document.prototype.toString;
+  t.mock.method(Document.prototype, 'toString', function(this: Document) {
+    return render.call(this).replace('color.action: blue', 'color.action: green');
+  });
+  await assert.rejects(migrateProject({ ...options, mode: 'split' }), /Migration would change/);
+  assert.deepEqual(await readdir(root), [name]);
+  assert.equal(await read(), original);
+});
