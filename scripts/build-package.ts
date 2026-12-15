@@ -26,7 +26,8 @@ for (const [name, content] of checkerFiles) {
 // these exact build-time assets instead, without esbuild or node_modules paths.
 const declarations = angularDeclarations(await sourceFiles(resolve(root, 'templates/angular')));
 const result = await build({
-  absWorkingDir: root, entryPoints: ['src/cli.ts'], outfile: resolve(output, 'cli.js'),
+  // Keep bundled dependencies under node_modules/ in the license inventory even when it is a link.
+  absWorkingDir: root, preserveSymlinks: true, entryPoints: ['src/cli.ts'], outfile: resolve(output, 'cli.js'),
   bundle: true, external: ['./check-ui.cjs'], platform: 'node', target: 'node22', format: 'esm', minify: true,
   legalComments: 'none', metafile: true, logLevel: 'silent',
   banner: { js: '#!/usr/bin/env node\nimport {createRequire as packageRequire} from "node:module";\nimport {fileURLToPath as packageFilePath} from "node:url";\nimport {dirname as packageDirname} from "node:path";\nconst require=packageRequire(import.meta.url); const __filename=packageFilePath(import.meta.url); const __dirname=packageDirname(__filename);' },

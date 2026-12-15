@@ -83,6 +83,28 @@ test('SVG consumer preparation preserves all canonical check inputs and public c
   });
 });
 
+test('the bundled CLI retains the YAML license and version with linked dependencies', async t => {
+  const work = await mkdtemp(join(tmpdir(), 'ui-linked-cli-'));
+  t.after(() => rm(work, {recursive: true, force: true}));
+  for (const file of ['package.json', 'tsconfig.json', 'src', 'templates/angular', 'docs/ui-message-arguments.json',
+    'scripts/build-checker.mjs', 'scripts/compiler-plugin.mjs', 'scripts/build-package.ts']) {
+    await cp(join(repository, file), join(work, file), {recursive: true});
+  }
+  await symlink(join(repository, 'node_modules'), join(work, 'node_modules'), 'dir');
+  const result = run(process.execPath, ['--import', 'tsx', 'scripts/build-package.ts'], work);
+  assert.equal(result.status, 0, result.stderr);
+  const yaml = join(work, 'node_modules/yaml');
+  const {version} = JSON.parse(await readFile(join(yaml, 'package.json'), 'utf8'));
+  const license = await readFile(join(yaml, 'LICENSE'));
+  const inventory = JSON.parse(await readFile(join(work, 'dist/CLI-DEPENDENCIES.json'), 'utf8'));
+  const entry = inventory.dependencies.find(item => item.name === 'yaml');
+  assert.equal(entry?.version, version);
+  assert.equal(entry.licenseFiles.find(file => file.path === 'LICENSE')?.sha256, hash(license));
+  const notice = await readFile(join(work, 'dist/CLI-NOTICE.txt'));
+  assert.ok(notice.includes('yaml@' + version + '\n'));
+  assert.ok(notice.includes(license));
+});
+
 test('portable evidence tools verify exact historical payloads and reject invalid transfers',async t=>{
   const temporary=await mkdtemp(join(tmpdir(),'ui-verification-transfer-'));
   t.after(()=>rm(temporary,{recursive:true,force:true}));
