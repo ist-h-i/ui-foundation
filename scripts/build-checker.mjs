@@ -67,7 +67,8 @@ export async function buildChecker(root) {
     };
     const entry = file === 'check-ui.cjs';
     const result = await build({
-      absWorkingDir: root, bundle: true, plugins: [linkModules, compilerPlugin],
+      // Keep node_modules/ paths in the notice inventory when a consumer links its dependencies.
+      absWorkingDir: root, bundle: true, preserveSymlinks: true, plugins: [linkModules, compilerPlugin],
       ...(source === 'css-parsers' ? { stdin: {
         resolveDir: root, contents: `module.exports = { postcss: require('postcss'), 'postcss-scss': require('postcss-scss') };`,
       } } : { entryPoints: [source] }),

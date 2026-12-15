@@ -51,7 +51,16 @@ test('SVG consumer preparation preserves all canonical check inputs and public c
   });
   await t.test('the generator has its license and all packaged documentation',async()=>{
     const manifest=JSON.parse(await readFile(join(repository,'package.json'),'utf8'));
-    for(const path of ['LICENSE',...manifest.files.filter(path=>path.startsWith('docs/'))]) await exactInput(path);
+    for(const path of ['LICENSE','assets/third-party/LUCIDE-LICENSE.txt','assets/third-party/THIRD-PARTY-NOTICES.txt',...manifest.files.filter(path=>path.startsWith('docs/'))]) await exactInput(path);
+  });
+  await t.test('the checker build scripts are exact and canonical sync preserves bundled notices',async()=>{
+    for(const path of ['scripts/build-checker.mjs','scripts/compiler-plugin.mjs'])await exactInput(path);
+    const result=run(process.execPath,['--import','tsx','src/cli.ts','sync','--config',configPath],work);
+    assert.equal(result.status,0,result.stderr);
+    const notice=join(config.output,'CHECKER-NOTICE.txt');
+    const expected=await readFile(join(repository,notice));
+    assert.match(expected.toString(),/^yaml@/m);
+    assert.equal(hash(await readFile(join(work,notice))),hash(expected),'Exact checker notices');
   });
   await t.test('every configured source and exception anchor is copied and inventoried',async()=>{
     assert.ok(config.checks.source_roots.length>0);
