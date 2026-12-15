@@ -4764,7 +4764,7 @@
         {
           "file": "tests/ui/static-runtime-reassessment-virtual.spec.ts",
           "anchor": "reassessment virtual listbox",
-          "sha256": "605d73952658a7f92e42cb48c3f6663a475ecbaadf5dbf38c39bb149fb07d947",
+          "sha256": "fc6ee8b613d7fb29412ae527b7631e9c109ff0ac602c39481679be92e24dfa5d",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4962,7 +4962,7 @@
         {
           "file": "tests/ui/static-runtime-reassessment-virtual.spec.ts",
           "anchor": "reassessment virtual listbox",
-          "sha256": "605d73952658a7f92e42cb48c3f6663a475ecbaadf5dbf38c39bb149fb07d947",
+          "sha256": "fc6ee8b613d7fb29412ae527b7631e9c109ff0ac602c39481679be92e24dfa5d",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7209,7 +7209,7 @@
         {
           "file": "tests/ui/static-runtime-reassessment-virtual.spec.ts",
           "anchor": "reassessment virtual ${kind}",
-          "sha256": "605d73952658a7f92e42cb48c3f6663a475ecbaadf5dbf38c39bb149fb07d947",
+          "sha256": "fc6ee8b613d7fb29412ae527b7631e9c109ff0ac602c39481679be92e24dfa5d",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -7485,7 +7485,7 @@
         {
           "file": "tests/ui/static-runtime-reassessment-virtual.spec.ts",
           "anchor": "reassessment virtual ${kind}",
-          "sha256": "605d73952658a7f92e42cb48c3f6663a475ecbaadf5dbf38c39bb149fb07d947",
+          "sha256": "fc6ee8b613d7fb29412ae527b7631e9c109ff0ac602c39481679be92e24dfa5d",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
