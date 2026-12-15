@@ -1848,6 +1848,20 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       return declaration && ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent)
         ? declaration : undefined;
     }
+    // In a condition, && and || preserve truthiness. Stop at operators such
+    // as ?? that distinguish a missing operand from an explicit false.
+    function truthTest(node: ts.Expression, condition: ts.Expression | undefined): boolean {
+      while (node !== condition) {
+        const use = evaluator.accessUse(node);
+        if (motionExpression(use) !== node) return false;
+        const parent = use.parent;
+        if (ts.isPrefixUnaryExpression(parent)) return parent.operator === ts.SyntaxKind.ExclamationToken;
+        if (!ts.isBinaryExpression(parent) || (parent.operatorToken.kind !== ts.SyntaxKind.AmpersandAmpersandToken &&
+            parent.operatorToken.kind !== ts.SyntaxKind.BarBarToken)) return false;
+        node = parent;
+      }
+      return true;
+    }
     // Preserve the original read location when folding arithmetic and conditional
     // expressions. Capturing a number is a copy, unlike aliasing an options object.
     function valueAt(expression: ts.Expression | undefined, truthOnly = false): Evaluated {
@@ -1859,14 +1873,15 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         if (ts.isIdentifier(node)) {
           const declaration = variable(node) ?? evaluator.symbol(node)?.valueDeclaration;
           if (!declaration) return node.text === 'undefined' ? undefined : unresolvedValue;
-          const use = evaluator.accessUse(node);
-          const testsTruthOnly = (truthOnly && expression && motionExpression(expression) === node) ||
-            (ts.isPrefixUnaryExpression(use.parent) && use.parent.operator === ts.SyntaxKind.ExclamationToken && motionExpression(use) === node);
+          const testsTruthOnly = truthTest(node, truthOnly && expression ? motionExpression(expression) : undefined);
           const binding = bindings.get(declaration);
           if (binding !== undefined) {
             // A truth test groups false, null and undefined. A value read (e.g.
             // the left side of ??) can distinguish them, even after a split.
-            if (binding === 'falsy' && !testsTruthOnly) ambiguousValue = true;
+            if (binding === 'falsy' && !testsTruthOnly) {
+              ambiguousValue = true;
+              return unresolvedValue;
+            }
             return evaluatedMember(binding === true);
           }
           let result = unresolvedValue;
@@ -1912,6 +1927,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         const [test, yes, no] = ts.isConditionalExpression(node)
           ? [node.condition, node.whenTrue, node.whenFalse] : [node.left, node.right, undefined];
         const checkpoint = observed.length;
+        const previousAmbiguity = ambiguousValue;
         const condition = conditionAt(test);
         const inputs = new Set(observed.slice(checkpoint));
         const values = expanded(condition.values);
@@ -1927,7 +1943,10 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         const result = alternatives(branches);
         // A spread that never supplies this key imposes no constraints on
         // its value. Keep observations from the surrounding expression.
-        if (!result) observed.length = checkpoint;
+        if (!result) {
+          observed.length = checkpoint;
+          ambiguousValue = previousAmbiguity;
+        }
         return result;
       }
       if (choice(node)) {

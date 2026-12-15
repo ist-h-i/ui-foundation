@@ -1152,3 +1152,40 @@ test('queued moves forget a removed key even if it returns before its turn', asy
   await expect(page.locator('#order')).toHaveText('1,3,2');
   await idle(page);
 });
+
+test('a row with an unreadable key clears queued operations and allows recovery', async ({page}) => {
+  await open(page);
+  const restore = await page.evaluateHandle(() => {
+    type Fixture = {
+      items: {(): readonly {id:number}[]; set(rows: readonly {id:number}[]): void};
+      order(): string;
+      added(): boolean;
+    };
+    const {ng} = globalThis as unknown as {ng: {getComponent(element: Element): Fixture}};
+    const app = ng.getComponent(document.querySelector('fixture-app')!);
+    const {order, added} = app;
+    const initial = app.items();
+    const controls = document.querySelectorAll<HTMLButtonElement>('#applications > li[data-item-key="2"] button');
+    controls[2].click();
+    controls[1].click();
+    // Remove the catalog's own reads of the broken key. Only the real list
+    // should evaluate it, using its ordinary input validation.
+    app.order = () => '';
+    app.added = () => false;
+    app.items.set([{get id(): number {throw new Error('key unavailable');}}]);
+    return () => {
+      app.order = order;
+      app.added = added;
+      app.items.set(initial);
+    };
+  });
+  await expect(page.locator('ui-sortable-list [role=alert]')).toBeVisible();
+  await movedOnce(page);
+  await restore.evaluate(reset => reset());
+  await expect(page.locator('#order')).toHaveText('1,2,3');
+  await frames(page);
+  await movedOnce(page);
+  await page.locator(row(1)).locator('button').last().press('Enter');
+  await expect(page.locator('#order')).toHaveText('2,1,3');
+  await expect(page.locator('#requests')).toHaveText('2');
+});

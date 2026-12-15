@@ -88,6 +88,12 @@ export class SortableList<T extends object> implements OnChanges {
   const items = changes['items'];
   if (changes['keyField']) this.queued.length = 0;
   if (!items || items.firstChange) return;
+  // Validate before building the index for either a press or a queued move.
+  // The normal error view must also handle rows whose key cannot be read.
+  if (this.problem()) {
+   this.queued.length = 0;
+   return;
+  }
   // A move can wait through several accepted orders. Forget every removed
   // target now, before a later render can reuse its key for a different row.
   if (this.queued.length) {

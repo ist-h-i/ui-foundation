@@ -715,3 +715,26 @@ test('repeated truth tests correlate stable booleans without strict null checkin
     [6,'literal-token','animation-duration:180ms'], [9,'literal-token','animation-duration:220ms'],
   ]);
 });
+
+test('uncertainty in a conditional spread is limited to fields the spread may supply', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement;
+      function run(flag: boolean) {
+        const duration = (!flag ? 80 : 0) + (!flag ? 80 : 0);
+        el.animate([], {duration, ...((flag ?? true) && {id:'a'})});
+        el.animate([], {duration, ...((flag ?? true) && {delay:20})});
+        el.animate([], {duration:0, ...(((flag ?? true) && !flag) && {duration:180}), delay:60});
+        el.animate([], (flag && flag) ? 0 : 181);
+        el.animate([], (flag || flag) ? 0 : 182);
+        el.animate([], !(flag && flag) ? 183 : 0);
+        el.animate([], (flag || !flag) ? 0 : 184);
+      }
+      run(false); run(null);`,
+  }, false);
+  assert.deepEqual(at('page').filter(d => d.rule === 'unresolved').map(d => d.line), [6]);
+  assert.deepEqual(at('page').filter(d => d.rule === 'literal-token').map(d => [d.line, d.source]), [
+    [4,'animation-duration:160ms'], [5,'animation-duration:160ms'], [5,'animation-delay:20ms'],
+    [6,'animation-delay:60ms'], [7,'animation-duration:181ms'], [8,'animation-duration:182ms'],
+    [9,'animation-duration:183ms'],
+  ]);
+});
