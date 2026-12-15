@@ -243,6 +243,50 @@ test('closing before the service receives approval still sends it once and requi
   expect(await summary()).toMatchObject({decisions: 1, inspections: 2});
 });
 
+for (const action of ['approve', 'return'] as const) {
+  test('a review line cannot replace the outcome of ' + action + ' or permit another decision', async ({page}) => {
+    const {base, travel, summary, memo} = await open(page);
+    const approve = action === 'approve';
+    const outcome = approve ? 'succeeded' : 'returned';
+    await memo.fill('処理済みか照会');
+    const requests: string[] = [];
+    page.on('request', request => {
+      if (request.url().startsWith(base + 'travel?')) requests.push(request.method() + ' ' + new URL(request.url()).search);
+    });
+    await page.route(base + 'travel?action=' + action + '*', async route => {
+      const response = await route.fetch();
+      const confirmed = JSON.parse((await response.text()).trim());
+      expect(confirmed.phase).toBe(outcome);
+      const lines = [{...confirmed, phase: 'review', permitted: true, rejected: !approve}, {...confirmed, sequence: 2}];
+      await route.fulfill({response, body: lines.map(line => JSON.stringify(line)).join('\n') + '\n'});
+    }, {times: 1});
+    await travel.getByRole('button', {name: approve ? /承認する/ : /差し戻す/}).press('Enter');
+    await expect(travel).toHaveAttribute('data-phase', 'unknown');
+    await expect(travel.getByRole('button')).toHaveCount(1);
+    const lookup = travel.getByRole('button', {name: /結果を照会/});
+    // A lookup must identify this operation and confirm that it was rejected.
+    // A new request ID alone proves neither.
+    await page.route(base + 'travel?action=inspect*', async route => {
+      const response = await route.fetch();
+      const confirmed = JSON.parse((await response.text()).trim().split('\n').at(-1)!);
+      const event = {...confirmed, phase: 'review', permitted: true, rejected: !approve, operationId: approve ? 2 : 1};
+      await route.fulfill({response, body: JSON.stringify(event) + '\n'});
+    }, {times: 1});
+    await lookup.press('Enter');
+    await expect(travel).toHaveAttribute('data-phase', 'unknown');
+    await expect(travel.getByRole('button')).toHaveCount(1);
+    await lookup.press('Enter');
+    await expect(travel).toHaveAttribute('data-phase', outcome);
+    expect(requests).toEqual([
+      'POST ?action=' + action + '&request=2&operation=2',
+      'GET ?action=inspect&request=3&operation=2',
+      'GET ?action=inspect&request=4&operation=2',
+    ]);
+    expect(await summary()).toMatchObject({decisions: 1, inspections: 2, travel: {operation: 2, phase: outcome}});
+    await expect(memo).toHaveValue('処理済みか照会');
+  });
+}
+
 for (const missing of [false, true]) {
   test('a lost rejection keeps decisions blocked when lookup permissions are ' + (missing ? 'missing' : 'revoked'), async ({page}) => {
     const {base, travel, summary, memo} = await open(page);
@@ -310,7 +354,8 @@ for (const stale of [true, false]) {
       const response = await route.fetch();
       expect(response.ok()).toBe(true);
       await route.fulfill({status: 403, json: {
-        key: 'travel', requestId: stale ? 1 : 2, sequence: 1, phase: 'review', completed: 2, permitted: !stale,
+        key: 'travel', requestId: stale ? 1 : 2, operationId: 2, sequence: 1, phase: 'review',
+        completed: 2, permitted: !stale, rejected: true,
       }});
     }, {times: 1});
     await travel.getByRole('button', {name: /承認する/}).press('Enter');
