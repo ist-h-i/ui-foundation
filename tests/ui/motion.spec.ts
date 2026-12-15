@@ -1018,3 +1018,78 @@ for (const horizontal of [false, true]) {
     await movedOnce(page);
   });
 }
+
+for (const horizontal of [false, true]) {
+  test('a changed press cannot start a valid ' + (horizontal ? 'mixed' : 'vertical') + ' drop on a partial list', async ({page}) => {
+    await page.setViewportSize({width: 1600, height: 1100});
+    await page.emulateMedia({reducedMotion: 'reduce'});
+    await open(page);
+    if (horizontal) await change(page, 'horizontal');
+    await frames(page);
+    const handle = page.locator(row(1)).locator('button').first();
+    const start = (await handle.boundingBox())!;
+    await page.mouse.move(start.x + start.width / 2, start.y + start.height / 2);
+    await page.mouse.down();
+    try {
+      // Remove row 2 and restore the original array before crossing CDK's
+      // drag threshold. Visible indices now differ from the input indices.
+      await page.evaluate(() => {
+        for (const id of ['rotate', 'rotate', 'remove']) document.getElementById(id)!.click();
+      });
+      await expect(page.locator('#order')).toHaveText('3,1');
+      await expect(page.locator(row(2))).toHaveCount(0);
+      await change(page, 'reset');
+      await expect(page.locator('#order')).toHaveText('1,2,3');
+      expect(await renderedOrder(page)).toBe('1,3');
+      const target = (await page.locator(row(3)).boundingBox())!;
+      await page.mouse.move(target.x + target.width / 2, target.y + target.height * .7, {steps: 16});
+      await expect(page.locator('.cdk-drag-preview')).toHaveCount(1);
+    } finally { await page.mouse.up(); }
+    await expect(page.locator('.cdk-drag-preview')).toHaveCount(0);
+    await frames(page);
+    expect(await renderedOrder(page)).toBe('1,2,3');
+    await expect(page.locator('#order')).toHaveText('1,2,3');
+    await expect(page.locator('#changes, #moves, #requests')).toHaveText(['0', '0', '0']);
+    await page.locator(row(1)).locator('button').last().press('Enter');
+    await expect(page.locator('#order')).toHaveText('2,1,3');
+    await movedOnce(page);
+  });
+}
+
+test('early microtask draining during a click cannot prevent focus on immediate reopen', async ({page}) => {
+  await open(page);
+  await slow(page);
+  const note = page.locator('#note');
+  await page.locator('summary').press('Enter');
+  await note.fill('金額を照会中');
+  await change(page, 'external');
+  await expect(page.locator(panel)).toHaveAttribute('inert', '');
+  await sample(page.locator(panel), .25);
+  const focused = await page.evaluate(() => {
+    const summary = document.querySelector('summary')!;
+    const field = document.getElementById('note')!;
+    // A patched event loop can drain the click handler's queued work
+    // before the native details activation runs. Limit this to one click.
+    const original = window.queueMicrotask;
+    const tasks: VoidFunction[] = [];
+    const drain = () => {
+      window.queueMicrotask = original;
+      for (const task of tasks) task();
+    };
+    summary.addEventListener('click', drain, {once: true});
+    try {
+      window.queueMicrotask = task => tasks.push(task);
+      summary.click();
+      field.focus();
+      return document.activeElement === field && !field.closest('[aria-hidden="true"],[inert]');
+    } finally {
+      window.queueMicrotask = original;
+      summary.removeEventListener('click', drain);
+    }
+  });
+  expect(focused).toBe(true);
+  await idle(page);
+  await expect(note).toBeFocused();
+  await expect(note).toHaveValue('金額を照会中');
+  await expect(page.locator('#toggles')).toHaveText('3');
+});

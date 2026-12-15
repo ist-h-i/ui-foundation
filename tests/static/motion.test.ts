@@ -577,3 +577,25 @@ test('timing search can split known booleans even if initial exploration exceeds
   ]);
   assert.deepEqual(at('page').filter(d => d.rule === 'unresolved').map(d => d.line), [6]);
 });
+
+test('a conditional spread observes flags only for timing fields it can supply', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement; declare function visible(): boolean;
+      const n = visible() ? 20 : 0;
+      el.animate([], {duration:151, ...(n ? {delay:1} : {}), ...(n ? {endDelay:2} : {})});
+      el.animate([], {duration:152, ...(n && {id:'a'}), ...(n && {iterations:2})});
+      const size = document.hidden ? 0 : 10;
+      el.animate([], {duration:157, ...(size ? {delay:3} : {}), ...(size ? {endDelay:4} : {})});
+      el.animate([], {duration:0, ...(size && {id:'b'}), ...(size && {iterations:1})});
+      const other = {...(size ? {id:'a'} : {}), ...(size ? {iterations:1} : {})};
+      el.animate([], {duration:159, ...other});
+      el.animate([], {duration:n-n, ...(n && {id:'a'}), ...(n && {iterations:2})});`,
+  });
+  assert.deepEqual(at('page').filter(d => d.rule === 'literal-token').map(d => [d.line,d.source]), [
+    [3,'animation-duration:151ms'], [3,'animation-delay:1ms'], [3,'animation-delay:2ms'],
+    [4,'animation-duration:152ms'],
+    [6,'animation-duration:157ms'], [6,'animation-delay:3ms'], [6,'animation-delay:4ms'],
+    [9,'animation-duration:159ms'],
+  ]);
+  assert.deepEqual(at('page').filter(d => d.rule === 'unresolved').map(d => d.line), [10]);
+});

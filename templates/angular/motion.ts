@@ -27,9 +27,21 @@ export class DisclosureMotion {
       if (!details || !viewport || !content || !view?.MutationObserver ||
           (mode !== 'standard' && mode !== 'spring')) return;
 
+      // Some role-based clients still expose inert fields while closing.
+      const guard = (closing: boolean) => {
+        viewport.inert = closing;
+        if (closing) viewport.setAttribute('aria-hidden', 'true');
+        else viewport.removeAttribute('aria-hidden');
+      };
       let open = details.open;
       const reveal = () => {
-        if (open === details.open) return;
+        if (open === details.open) {
+          // The summary allowed synchronous focus during activation. Check
+          // the resulting DOM here: a patched queueMicrotask can run inside
+          // the click handler, before the native default action.
+          if (!open && this.run.active && !viewport.inert) guard(true);
+          return;
+        }
         open = details.open;
         const canExpose = view.CSS?.supports('selector(details::details-content)') && 'inert' in viewport;
         // A caller can focus a field in the same task as opening. That
@@ -44,10 +56,7 @@ export class DisclosureMotion {
         const current = this.run.active ? viewport.getBoundingClientRect().height : null;
         this.run.stop('replaced');
         details.setAttribute('data-ui-reveal', '');
-        viewport.inert = !open;
-        // Some role-based clients still expose inert controls while the
-        // closing animation keeps the native details content visible.
-        if (!open) viewport.setAttribute('aria-hidden', 'true');
+        guard(!open);
         const natural = content.getBoundingClientRect().height;
         const from = current ?? (open ? 0 : natural);
         const to = open ? natural : 0;
@@ -62,12 +71,12 @@ export class DisclosureMotion {
         }, () => {
           resize?.disconnect();
           details.removeAttribute('data-ui-reveal');
-          viewport.removeAttribute('aria-hidden');
-          viewport.inert = false;
+          guard(false);
         });
       };
       const observer = new view.MutationObserver(reveal);
       observer.observe(details, {attributes: true, attributeFilter: ['open']});
+      observer.observe(viewport, {attributes: true, attributeFilter: ['inert']});
       // Keyboard navigation must never leave the focused field clipped.
       const focus = () => this.run.stop('cancelled');
       viewport.addEventListener('focusin', focus);

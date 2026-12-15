@@ -1831,15 +1831,10 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     // Bound cycles and repeated branching through const aliases.
     let remaining = 128;
     const bindings = new Map<ts.Node, boolean>();
-    const seen = new Set<ts.Node>();
-    const repeated = new Set<ts.Node>();
-    function observe(node: ts.Node) {
-      if (seen.has(node)) repeated.add(node);
-      seen.add(node);
-    }
+    const observed: ts.Node[] = [];
     function conditionAt(test: ts.Expression) {
       const result = valueAt(test);
-      if (result.dynamic) observe(test);
+      if (result.dynamic) observed.push(test);
       return result;
     }
     function variable(node: ts.Identifier) {
@@ -1870,7 +1865,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
             }
           }
           if ((result.dynamic || result.values.length > 1) && checker.getTypeAtLocation(node).flags & ts.TypeFlags.BooleanLike) {
-            observe(declaration);
+            observed.push(declaration);
           }
           return result;
         }
@@ -1903,12 +1898,17 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       if (ts.isConditionalExpression(node) || choice(node) && node.operatorToken.kind === ts.SyntaxKind.AmpersandAmpersandToken) {
         const [test, yes, no] = ts.isConditionalExpression(node)
           ? [node.condition, node.whenTrue, node.whenFalse] : [node.left, node.right, undefined];
+        const checkpoint = observed.length;
         const condition = conditionAt(test);
         const values = expanded(condition.values);
         const branches: (Write | undefined)[] = [];
         if (condition.dynamic || values.some(Boolean)) branches.push(read(yes, key, fieldsOnly, point));
         if (condition.dynamic || values.some(value => !value)) branches.push(no ? read(no, key, fieldsOnly, point) : undefined);
-        return alternatives(branches);
+        const result = alternatives(branches);
+        // A spread that never supplies this key imposes no constraints on
+        // its value. Keep observations from the surrounding expression.
+        if (!result) observed.length = checkpoint;
+        return result;
       }
       if (choice(node)) {
         const left = motionExpression(node.left);
@@ -1945,9 +1945,13 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     // bring each of its branches back within the per-evaluation budget.
     function consistentRead(key: string): Write | undefined {
       remaining = 128;
-      seen.clear();
-      repeated.clear();
+      observed.length = 0;
       const result = read(options, key);
+      const seen = new Set<ts.Node>(), repeated = new Set<ts.Node>();
+      for (const node of observed) {
+        if (seen.has(node)) repeated.add(node);
+        seen.add(node);
+      }
       if (remaining >= 0 && (!result || !repeated.size)) return result;
       const candidates = remaining < 0 ? seen : repeated;
       const flag = [...candidates].find(node => (ts.isVariableDeclaration(node) || ts.isParameter(node)) &&

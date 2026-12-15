@@ -36,7 +36,7 @@ export class SortableList<T extends object> implements OnChanges {
  private pointerId: number | null = null;
  private draggedRow: CdkDrag<T> | null = null;
  private finishPress?: () => void;
- private readonly held = signal<{source: readonly T[]; key: CollectionKey; rows: readonly T[]} | null>(null);
+ private readonly held = signal<{key: CollectionKey; rows: readonly T[]} | null>(null);
 
  // Removing and re-inserting a pressed node can suppress its click. CDK
  // likewise puts its live source back at a marker when the drag ends.
@@ -139,10 +139,11 @@ export class SortableList<T extends object> implements OnChanges {
   this.pointerEpoch++;
   this.pointerActive = true;
   this.finishPress?.();
-  const held = this.held();
-  this.pointerSource = held?.source ?? this.items();
+  // CDK indices refer to the displayed rows. Reconciliation during a press
+  // leaves a distinct view even if the parent later restores the same array.
+  this.pointerSource = this.held()?.rows ?? this.items();
   this.pointerKey = this.key(event.source.data);
-  this.held.set({source:this.pointerSource, key:this.pointerKey, rows:held?.rows ?? this.items()});
+  this.held.set({key:this.pointerKey, rows:this.pointerSource});
   this.pointerCancelled = this.pointerSource !== this.items();
   this.pointerMoved = false;
   if (this.pointerCancelled) {
@@ -172,7 +173,7 @@ export class SortableList<T extends object> implements OnChanges {
  private beginPress(document: Document, pointerId: number, item: T): void {
   if (this.finishPress || this.keyboardMove()) return;
   const source = this.items();
-  this.held.set({source, key:this.key(item), rows:source});
+  this.held.set({key:this.key(item), rows:source});
   const resume = this.presentation?.pause();
   const view = document.defaultView;
   let timer: number | undefined;
