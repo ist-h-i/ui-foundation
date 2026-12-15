@@ -38,3 +38,5 @@
 - 専用部品での実行詳細と判断の集約を参考にした。Angular の入力、出力、投影、既存の ActionControl とブラウザーの標準機能でこの範囲を実装できる。React、affectUI、外部のジェスチャー処理や状態管理を標準経路に加えない。外部との機能同等性や性能の優位は主張しない。
 - 生成 Skill では確定時の保存と結果の照会を案内する。[静的検査](../static-checks.ja.md) は状態遷移の戻り値の破棄を警告する。サービスの認可、業務上の安全な再試行、複数端末での一意性や永続化を保証しない。
 - [直接操作](../../tests/ui/interaction.spec.ts) と [非同期処理](../../tests/ui/execution.spec.ts) は `npm run test:cross-browser -- --suite=operations`、専門依存を入れていない導入先は `npm run test:entries` で確認する。[試験用 HTTP サービス](../../scripts/verification/execution-fixture.mjs) は実際に要求を受けるが、業務データはメモリー内に限定する。実サービス固有の認可・永続化、支援技術の実際の読み上げ、物理端末での確認は別に扱う。
+
+[第3段階の検証記録](../verification/interaction-execution-2026-12-16.ja.md) に、取消しと再操作、処理結果の照会、状態ごとの読みやすさ、既存画面の配信量への影響と再検証の手順をまとめた。
