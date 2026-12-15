@@ -80,6 +80,46 @@ FormFieldのhostへ `[hidden]="true"` を指定すると、チェックボック
 
 `AsyncRegionState` は `{kind: 'ready'}` または `{kind: 'loading' | 'empty' | 'error' | 'refreshing' | 'partial' | 'stale'; message: string}`。loading/empty/errorでは本文をhiddenにし、ready/refreshing/partial/staleでは本文を残す。本文のインスタンスは作り直さず入力を維持する。partialは一部欠損、staleは既存結果を残した更新失敗。messageで欠損や影響を説明する。`retryAvailable`（既定false）、`retryBusy`（既定false）、`retryLabel`（既定「再試行」）、`retry` output。正常な独立領域をアプリが分ける。描画例外の隔離は保証しない。
 
+### ExecutionStatus
+
+開発版の `angular/execution` から読み込みます。並行する処理を独立した単位に分け、処理ごとに一つの表示を置きます。読み取りだけの領域には `angular/async-region` の `AsyncRegion`、単発の保存結果には `ActionFeedback` を使えます。既存の `angular/notices` も使えます。
+
+```html
+<ui-execution-status [state]="job()" label="出張精算" [message]="explanation()"
+  [allowed]="permissions()" (intent)="decide($event)">
+  <p>東京から新大阪までの往復　28,900 円</p>
+  <label>引き継ぎメモ <input class="ui-field-control"></label>
+</ui-execution-status>
+```
+
+`state`、`label`、`message` は必須です。ラベルは操作対象、説明は判断の根拠、操作の影響、欠損や復旧方法を伝えます。業務文言はアプリ側で翻訳します。処理済み件数が正の場合はその件数も表示します。表示の切替で投影した入力欄を作り直しません。部品自身の操作ボタンがフォーカスを持ったまま消える場合は、その処理の状態表示へ戻します。投影した部品の削除や画面遷移時の復帰先はアプリ側で指定します。
+
+| 状態 | `allowed` で許可できる操作 | 次の判断 |
+| --- | --- | --- |
+| `running`、`retrying` | なし | 進捗や結果を待つ。再試行中も処理済みの内容を残す |
+| `review` | `approve`、`return` | 承認または差し戻しの意図を通知する |
+| `approving`、`returning` | なし | 回答の確定を待つ。未処理のまま拒否されたと確認できた場合は `review` に戻せる |
+| `failed`、`partial` | `retry` | 失敗が確定し、安全に再実行できる範囲だけ再試行する |
+| `unknown` | `inspect` | 元の処理の結果を照会する |
+| `checking` | なし | 照会で確定できなければ `unknown` に戻す |
+| `succeeded`、`returned` | なし | 完了、または差し戻しが確定した。後着の応答で変更しない |
+
+- `beginExecution(key, requestId)` は処理中の初期状態を返します。キーは空白だけの文字列を避け、要求番号はキーごとに単調増加する非負の安全な整数を使います。画面に戻ったときも古い番号を再利用しません。
+- `executionActions(state, allowed)` は上表とアプリが許可した操作の共通部分を返します。`allowed` の既定は空です。`intent` は `{key, requestId, sequence, action}`。アプリは受信時の最新状態と権限で `requestExecution(state, intent, allowed, nextRequestId)` を呼び、同じ参照が返れば送信しません。異なる場合は通信の前に新しい状態を反映します。処理先でも認可と重複防止が必要です。
+- `receiveExecution(state, update)` に `{key, requestId, sequence, phase, completed}` を渡します。`sequence` は要求内で 1 から増える通番、`completed` は再試行をまたぐ累計です。差分を扱う場合はアプリで完全なスナップショットに変換します。別の要求、重複、逆順、件数の減少、許可されない遷移では同じ参照を返します。進捗を示す `running` は再試行中の表示を維持します。
+- 照会用の `requestId` を更新しても、対象の `operationId` と `operation` は維持されます。承認の結果は `succeeded`、差し戻しの結果は `returned` を照合します。通信の中断や画面を閉じたことから成功・失敗・取消しを推測しません。
+
+### InteractionSession
+
+開発版の `angular/interaction` は `MoveHandle`、`ResizeHandle`、`PanelRect`、`Splitter` と操作セッションの型・実装を公開します。既存の入口も利用できます。
+
+- ボタンの `uiMoveHandle` と `uiResizeHandle` は `[target]` で指定した要素の矩形を、表示領域を基準に CSS ピクセルで扱います。`rectChange` でプレビューと取消しの復元を即時反映します。分割領域は同じ目的で `ratioChange` を使います。
+- 自動配置と確定済みの矩形を区別したい場合は、ハンドルの読み取り専用シグナル `previewRect()` を表示に使い、`null` の間は確定済みの値または CSS の自動配置に戻します。親から配置を初期化するときは `[uiHandleRevision]` の値を更新すると、同じ要素が同じ座標に戻る場合でも前の操作を無効にできます。プレビューのたびには更新しません。
+- 矢印キーはその都度確定します。ハンドルでは Shift で移動量が増えます。分割領域は Home と End で両端に移動できます。Space の後は仮調整になり、Enter で確定、Escape で取消しです。仮調整中以外の分割領域の Enter は従来どおり折り畳み・展開に使います。
+- ドラッグは同じポインターを離したときに確定します。Escape、捕捉の喪失、`pointercancel`、フォーカス喪失、操作の無効化で元の値に戻します。外部からの差し替えを上書きしません。分割方向の変更時は表示中の比率を保ちます。破棄時に復元や確定の出力はないため、画面をまたぐ値はアプリで確定済みの値と分けて保持します。
+- 開始値と異なる場合だけ `rectCommitted` または `ratioCommitted` で `{phase: 'commit', id, source, initial, value}` を一度通知します。保存が必要な場合はここからのみ要求します。`source` は `pointer`、`keyboard`、`button`。折り畳みの変更は `collapsedChange` で受けます。
+- 独自の編集では `new InteractionSession<T>(equal?)` に不変の値を渡します。比較の既定は `Object.is`。開始は `begin(source, initial)`、変更は `preview(id, value)`、終了は `commit(id)` または `cancel(id, reason)` です。`active` で暫定値を読めます。取消し時の `initial` が復元先です。開始できない場合と確定する差分がない場合は `null`、古い ID の変更は `false`、終了は `null` です。`dispose()` 後は再開できません。操作 ID は画面内の識別用で、保存の要求番号とは別に管理します。
+
 ### ActionFeedback
 
 `<ui-action-feedback [state]="feedback()" recoveryLabel="元に戻す" (recover)="undo()" />`。

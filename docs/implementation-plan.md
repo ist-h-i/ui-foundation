@@ -38,6 +38,8 @@ fixtureは生成した部品をコンパイルし、Tailwind CLIでCSSを作る�
 
 設定・生成元を変更したら`npm run ui:sync`で同期する。通常の`npm test`は、`ui:check:warnings`による設定・生成一致・静的検査と台帳照合、型検査、設定・生成・静的検査・純モデル・UI操作・SVG実描画の回帰を実行する。検証ツール自体は`npm run test:verification`、重点操作の複数エンジンでの検証は`npm run test:cross-browser`、仮想化したradioの追加回帰は`npm run test:ui:radio:cross-browser`で確認する。`npm run build`も生成物の未同期を拒否する。試験の成功は、実行した対象・条件・ソースのハッシュと結び付けて記録する。
 
+直接操作の確定と取消し、実行結果と権限の再確認は `npm run test:cross-browser -- --suite=operations` で検証する。[直接操作と非同期実行の設計](adr/0010-interaction-and-execution.md) に従い、入力の中断、画面の破棄と業務処理の結果を分ける。試験サーバーはループバック内の一時的な業務データだけを扱う。
+
 開閉と並べ替えの中断・再指定・動き低減は `npm run test:cross-browser -- --suite=motion` で確認する。個別入口、配布物の検証、同一の一覧での性能比較は [開閉と並べ替えの設計](adr/0009-optional-motion.md) を参照する。順序の更新直後に行を押す場合と WebKit のキーボード移動は [操作条件を変えた検証](verification/optional-motion-input-2026-12-15.ja.md) に記録した。
 
 実装後は正確なbase/headと実際のdiffを、実装過程の会話を引き継がない独立レビュー担当へ渡す。未コミット変更を含む場合は対象ファイルとハッシュを固定する。主担当が指摘をソース・試験・実行結果で確認し、重要な追加修正は別の新しいレビュー担当で再確認する。指定ソースのAST検査や対象を限定した複数エンジンでの試験が成功しても、Skillの自動選択、任意の実行時処理やCSSの供給、実スクリーンリーダー、実サービスの復元、実利用での有効性まで確認済みとは扱わない。

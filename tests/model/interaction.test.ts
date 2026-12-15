@@ -84,6 +84,16 @@ test('a comparison cannot revive a discarded session during teardown', () => {
   assert.equal(session.commit(id), null);
   assert.equal(session.begin('keyboard', 'next'), null);
 
+  let calls = 0;
+  const committing: InteractionSession<number> = new InteractionSession<number>((a, b) => {
+    if (++calls === 2) committing.dispose();
+    return a === b;
+  });
+  const active = committing.begin('pointer', 0)!;
+  assert.equal(committing.preview(active, 1), true);
+  assert.equal(committing.commit(active), null);
+  assert.equal(committing.begin('keyboard', 0), null);
+
   const removed = new InteractionSession<number>();
   const pointer = removed.begin('pointer', 1)!;
   assert.equal(removed.cancel(pointer, 'disposed')?.reason, 'disposed');

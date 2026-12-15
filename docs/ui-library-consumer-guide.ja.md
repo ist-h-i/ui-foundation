@@ -276,6 +276,9 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 | `angular/forms.ts` | テキスト入力、複数行入力、ラベル付きのネイティブ入力欄を使う。 |
 | `angular/layout.ts` | `Stack` などの配置部品とレイアウト用の型を使う。 |
 | `angular/disclosure.ts` | `Disclosure` で内容を開閉する。 |
+| `angular/interaction.ts` | `Splitter`、`MoveHandle`、`ResizeHandle` と `InteractionSession` を使う。 |
+| `angular/async-region.ts` | `AsyncRegion` と `AsyncRegionState` を単独で読み込む。 |
+| `angular/execution.ts` | `ExecutionStatus` と要求・応答の状態遷移を使う。 |
 | `angular/sortable-list.ts` | `SortableList`、行テンプレート、並べ替えの型と関数を使う。 |
 | `angular/motion.ts` | 開閉用の `DisclosureMotion` と並べ替え用の `SortableListMotion` を必要に応じて使う。 |
 | `angular/step-navigation.ts` | 導入した版にこの入口がある場合、個別に読み込んで手続きの進行状況を表示できる。 |
@@ -430,6 +433,46 @@ export class DepartmentScreen {
 ```
 
 アプリ側の Angular builder を使う場合はその標準 linker を使用します。esbuildなどで独自にビルドする場合は、`ngc`の出力をbundleし、partial-compiledなAngular依存を`@angular/compiler-cli/linker/babel`でlinkする構成が必要です。ブラウザー向けESM、code splitting、productionの`ngDevMode: false`を適切に設定してください。生成した TypeScript をリンクなしにそのまま配信する構成にはしません。
+
+### 配置を確定する、処理の結果を照会する
+
+開発版で使える入口です。0.7.0 では `Splitter` は `angular/containers`、`MoveHandle` と `ResizeHandle` は `angular/overlays`、`AsyncRegion` は `angular/notices` から読み込みます。ここで紹介する確定通知と実行状態は、生成した版が対応している場合に使ってください。
+
+分割領域では、親が確定済みの比率を持ち、変更を確定したときだけ更新します。操作中の比率は部品が表示します。矢印キーで一段階ずつ変更できます。Space の後は Enter で確定、Escape で取消しです。[移動とサイズ変更の契約](ui-components.md#interactionsession) も同じです。
+
+```html
+<ui-splitter splitterId="review" primaryLabel="申請内容" secondaryLabel="領収書"
+  [ratio]="savedRatio()" (ratioCommitted)="savedRatio.set($event.value)">
+  <section uiSplitPrimary>申請内容</section>
+  <section>領収書</section>
+</ui-splitter>
+```
+
+承認と領収書の照合のように、別々に進む処理はキーごとに状態を保持します。[実行表示](ui-components.md#executionstatus) の `intent` に対して、最新の権限で処理できるかを調べ、通信を始める前に画面の状態を更新します。状態が変わらなければ要求を送りません。
+
+```ts
+import type { WritableSignal } from '@angular/core';
+import {
+  receiveExecution, requestExecution, type ExecutionAction, type ExecutionIntent,
+  type ExecutionState, type ExecutionUpdate,
+} from '../.ui/generated/angular/execution';
+
+export function decide(job: WritableSignal<ExecutionState>, intent: ExecutionIntent,
+    allowed: readonly ExecutionAction[],
+    send: (action: ExecutionAction, state: ExecutionState) => void) {
+  const before = job();
+  const next = requestExecution(before, intent, allowed, before.requestId + 1);
+  if (next === before) return;
+  job.set(next);
+  send(intent.action, next);
+}
+
+export function accept(job: WritableSignal<ExecutionState>, snapshot: ExecutionUpdate) {
+  job.update(current => receiveExecution(current, snapshot));
+}
+```
+
+`send` はアプリ側で用意します。照会では元の `operationId` に対して読み取りを行います。未着や通信切断で結果が確定しないときは、対象の要求番号と次の通番で `unknown` を記録し、再照会できるようにします。別の要求への応答を現在の番号に付け替えたり、権限が確認できないまま操作を再表示したりしないでください。画面を閉じるときは購読を終了し、下書きと要求の対応を保持します。実処理の取消しにはサービス側の応答が必要です。
 
 ### 開閉と並べ替えに動きを付ける
 

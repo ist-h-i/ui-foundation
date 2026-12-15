@@ -127,7 +127,11 @@ for (const target of ['#move', '#resize', '[role=separator]']) {
       await page.mouse.up();
       await expect.poll(geometry).toEqual(initial);
       await expect(count).toHaveText('0');
-      if (reason === 'disabled') await page.locator('#lock').dispatchEvent('click');
+      if (reason === 'disabled') {
+        await page.locator('#lock').dispatchEvent('click');
+        if (panel) await expect(handle).toBeEnabled();
+        else await expect(handle).toHaveAttribute('aria-disabled', 'false');
+      }
     }
     await handle.press('ArrowRight');
     await expect(count).toHaveText('1');
@@ -168,10 +172,80 @@ test('Escape cancels the nested handle before the enclosing modal', async ({page
   await expect(handle).toBeFocused();
   await expect(draft).toHaveValue('修正中');
   expect((await box(dialog)).x).toBeCloseTo(original.x, 0);
+  expect(await dialog.evaluate(element => element.style.left)).toBe('');
+  await page.setViewportSize({width: 360, height: 800});
+  await expect.poll(async () => {
+    const {x, width} = await box(dialog);
+    return x >= 0 && x + width <= 361;
+  }).toBe(true);
   await page.keyboard.press('Escape');
   await expect(dialog).toBeHidden();
   await expect(opener).toBeFocused();
 });
+
+test('removing just the move handle discards a preview but keeps the last settled dialog placement', async ({page}) => {
+  await page.goto('/catalog');
+  await page.getByRole('button', {name: '編集Dialogを開く', exact: true}).press('Enter');
+  const dialog = page.getByRole('dialog', {name: '申請の編集'});
+  const handle = dialog.getByRole('button', {name: 'ダイアログを移動', exact: true});
+  const toggle = page.getByLabel('Dialog移動可', {exact: true});
+  for (const committed of [false, true]) {
+    if (committed) {
+      await toggle.dispatchEvent('click');
+      await handle.press('ArrowRight');
+    }
+    const original = await box(dialog);
+    await preview(handle, 'ArrowRight');
+    await expect.poll(async () => (await box(dialog)).x).toBeGreaterThan(original.x);
+    await toggle.dispatchEvent('click');
+    await expect(handle).toHaveCount(0);
+    await expect.poll(() => box(dialog)).toEqual(original);
+    expect(await dialog.evaluate(element => !!element.style.left)).toBe(committed);
+  }
+});
+
+test('a new placement supersedes the active preview of the same dialog', async ({page}) => {
+  await page.goto('/catalog');
+  await page.getByRole('button', {name: '編集Dialogを開く', exact: true}).press('Enter');
+  const dialog = page.getByRole('dialog', {name: '申請の編集'});
+  const handle = dialog.getByRole('button', {name: 'ダイアログを移動', exact: true});
+  await preview(handle, 'ArrowRight');
+  await page.locator('#dialog-position').evaluate(element => {
+    (element as HTMLSelectElement).value = 'top';
+    element.dispatchEvent(new Event('change', {bubbles: true}));
+  });
+  await settled(handle);
+  await handle.press('Enter');
+  expect(await dialog.evaluate(element => element.style.left)).toBe('');
+});
+
+for (const kind of ['move', 'resize']) {
+  test(kind + ' respects a parent reset and a replacement rectangle on the same target', async ({page}) => {
+    await open(page);
+    await page.locator('#open').click();
+    const memo = page.locator('#memo');
+    const handle = page.locator('#' + kind);
+    const initial = await box(memo);
+    await preview(handle, 'ArrowRight');
+    await page.locator('#reset').dispatchEvent('click');
+    await settled(handle);
+    await handle.press('Enter');
+    await expect(page.locator('#positions')).toHaveText('0');
+    expect(await box(memo)).toEqual(initial);
+    await handle.press('ArrowRight');
+    await preview(handle, 'ArrowDown');
+    await page.locator('#reset').dispatchEvent('click');
+    await settled(handle);
+    expect(await box(memo)).toEqual(initial);
+    const {x, y} = await moveBy(handle, 54, 32);
+    await memo.evaluate(element => { element.style.left = '99px'; });
+    await page.mouse.move(x + 10, y);
+    await page.mouse.up();
+    await settled(handle);
+    await expect(page.locator('#positions')).toHaveText('1');
+    expect((await box(memo)).x).toBeCloseTo(99);
+  });
+}
 
 for (const mode of ['horizontal', 'rtl', 'vertical']) {
   test('controlled ' + mode + ' splitter delivers the same ratio by pointer, keyboard and button', async ({page}) => {

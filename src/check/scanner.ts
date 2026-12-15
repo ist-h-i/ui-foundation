@@ -3259,6 +3259,11 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       while (ts.isVoidExpression(call) || ts.isAwaitExpression(call)) call = unwrapExpression(call.expression);
       if (!ts.isCallExpression(call)) return;
       const callee = unwrapExpression(call.expression);
+      if (ts.isPropertyAccessExpression(callee)) {
+        // A local adapter can have the module's type while replacing its implementations.
+        const receiver = unwrapExpression(callee.expression);
+        if (!ts.isIdentifier(receiver) || !checker.getSymbolAtLocation(receiver)?.declarations?.some(ts.isNamespaceImport)) return;
+      }
       const reference = ts.isPropertyAccessExpression(callee) ? callee.name : callee;
       if (!ts.isIdentifier(reference)) return;
       let symbol = checker.getSymbolAtLocation(reference);

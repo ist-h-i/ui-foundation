@@ -12,6 +12,8 @@ export interface PanelRect {
 
 interface PanelContext {
   target: HTMLElement;
+  revision: unknown;
+  rendered: PanelRect;
   viewportWidth: number;
   viewportHeight: number;
   minWidth: number;
@@ -24,9 +26,17 @@ function pixels(value: string, fallback: number): number {
   return value.endsWith('px') && Number.isFinite(parseFloat(value)) ? parseFloat(value) : fallback;
 }
 
+// A browser may round a requested CSS rectangle to fractional layout pixels.
+function matches(actual: PanelRect, expected: PanelRect): boolean {
+  return Math.abs(actual.left - expected.left) < .5 && Math.abs(actual.top - expected.top) < .5 &&
+    Math.abs(actual.width - expected.width) < .5 && Math.abs(actual.height - expected.height) < .5;
+}
+
 @Directive({ standalone: true })
 abstract class PanelHandle {
   readonly target = input.required<HTMLElement>();
+  /** Change this input when replacing the layout even if the measured bounds coincide. */
+  readonly uiHandleRevision = input<unknown>();
   readonly uiHandleDisabled = input(false, {transform: booleanAttribute});
   readonly rectChange = output<PanelRect>();
   readonly rectCommitted = output<InteractionCommit<PanelRect>>();
@@ -42,27 +52,39 @@ abstract class PanelHandle {
       return {
         initial: {left, top, width, height},
         context: {
-          target, viewportWidth: view.innerWidth, viewportHeight: view.innerHeight,
+          target, revision: this.uiHandleRevision(), rendered: {left, top, width, height},
+          viewportWidth: view.innerWidth, viewportHeight: view.innerHeight,
           minWidth: pixels(style.minWidth, 0), minHeight: pixels(style.minHeight, 0),
           maxWidth: pixels(style.maxWidth, view.innerWidth), maxHeight: pixels(style.maxHeight, view.innerHeight),
         },
       };
     },
-    invalidated: context => {
+    invalidated: (context, value) => {
       const view = context.target.ownerDocument.defaultView;
-      if (context.target !== this.target() || !context.target.isConnected ||
+      if (context.target !== this.target() || !Object.is(context.revision, this.uiHandleRevision()) || !context.target.isConnected ||
           view?.innerWidth !== context.viewportWidth || view.innerHeight !== context.viewportHeight) return 'replaced';
+      // Accept both a synchronous preview and the previous layout until Angular renders.
+      const actual = context.target.getBoundingClientRect();
+      if (matches(actual, value)) context.rendered = actual;
+      else if (!matches(actual, context.rendered)) return 'replaced';
       return this.blocked() ? 'disabled' : null;
     },
     offset: (rect, context, x, y) => this.adjust(rect, context, x, y),
     equal: (a, b) => a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height,
-    change: rect => this.rectChange.emit({...rect}),
+    change: rect => {
+      this.rectChange.emit({...rect});
+      this.interaction.check();
+    },
     commit: change => this.rectCommitted.emit(change),
   });
+
+  /** Read-only temporary layout. A removed handle cannot leave a preview here. */
+  readonly previewRect = this.interaction.previewValue;
 
   constructor() {
     effect(() => {
       this.target();
+      this.uiHandleRevision();
       this.uiHandleDisabled();
       untracked(() => this.interaction.check());
     });

@@ -64,10 +64,10 @@ import {
         <section #memo id="memo" aria-labelledby="memo-title" (keydown.escape)="toggleMemo()">
           <h2 id="memo-title">照合メモ</h2>
           <div class="fixture-actions">
-            <button uiAction uiMoveHandle id="move" [target]="memo" aria-describedby="instructions"
+            <button uiAction uiMoveHandle id="move" [target]="memo" [uiHandleRevision]="revision()" aria-describedby="instructions"
               [uiHandleDisabled]="locked()" [disabled]="locked()" (rectChange)="place(memo, $event)"
               (rectCommitted)="commitRect($event)">移動</button>
-            <button uiAction uiResizeHandle id="resize" [target]="memo" aria-describedby="instructions"
+            <button uiAction uiResizeHandle id="resize" [target]="memo" [uiHandleRevision]="revision()" aria-describedby="instructions"
               [uiHandleDisabled]="locked()" [disabled]="locked()" (rectChange)="place(memo, $event)"
               (rectCommitted)="commitRect($event)">サイズ変更</button>
           </div>
@@ -121,6 +121,7 @@ export class InteractionCatalog {
   protected readonly confirmedRatio = signal(50);
   protected readonly ratios = signal(0);
   protected readonly positions = signal(0);
+  protected readonly revision = signal(0);
   private readonly opener = viewChild.required('opener', {read: ElementRef});
   private readonly note = viewChild<ElementRef<HTMLElement>>('memo');
   private confirmedRect: PanelRect | null = null;
@@ -164,6 +165,7 @@ export class InteractionCatalog {
     this.resetNote();
   }
   private resetNote(): void {
+    this.revision.update(value => value + 1);
     this.confirmedRect = null;
     const note = this.note()?.nativeElement;
     for (const property of ['width', 'height', 'top', 'left']) note?.style.removeProperty(property);

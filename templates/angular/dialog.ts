@@ -1,7 +1,7 @@
 import {computed as uiLocaleComputed} from '@angular/core';
 import {injectUiMessage,UiStableMessagePipe} from './locale';
 import { NgTemplateOutlet } from '@angular/common';
-import { afterRenderEffect, booleanAttribute, ChangeDetectionStrategy, Component, contentChildren, DestroyRef, Directive, ElementRef, inject, InjectionToken, input, output, signal, TemplateRef, untracked, } from '@angular/core';
+import { afterRenderEffect, booleanAttribute, ChangeDetectionStrategy, Component, computed, contentChildren, DestroyRef, Directive, ElementRef, inject, InjectionToken, input, output, signal, TemplateRef, untracked, viewChildren } from '@angular/core';
 import { ActionControl } from './action-control';
 import { restoreFocus, tabbableElements } from './focus';
 import { OverlayRegistry } from './overlay';
@@ -46,13 +46,13 @@ export const DIALOG_HEADER_TEMPLATE = `
         @else { <ng-content select="[uiDialogHeader]" /><h2>{{ title() || label() }}</h2> }
       </div>
       <div class="ui-dialog__handles">
-        @if (draggable()) { <button uiAction uiMoveHandle [target]="element" [uiHandleDisabled]="busy() || maximized()" [disabled]="busy() || maximized()" (rectChange)="setRect($event)" [attr.aria-label]="'uiFoundation.dialog.moveLabel' | uiStableMessage" [attr.title]="'uiFoundation.dialog.moveInstructions' | uiStableMessage">{{'uiFoundation.dialog.moveAction' | uiStableMessage}}</button> }
+        @if (draggable()) { <button uiAction uiMoveHandle [target]="element" [uiHandleDisabled]="busy() || maximized()" [disabled]="busy() || maximized()" [uiHandleRevision]="geometryRevision()" (rectCommitted)="setRect($event.value)" [attr.aria-label]="'uiFoundation.dialog.moveLabel' | uiStableMessage" [attr.title]="'uiFoundation.dialog.moveInstructions' | uiStableMessage">{{'uiFoundation.dialog.moveAction' | uiStableMessage}}</button> }
         @if (maximizable()) { <button uiAction [disabled]="busy()" [attr.aria-pressed]="maximized()" (click)="toggleMaximized()">{{ maximized() ? ('uiFoundation.dialog.restoreSize' | uiStableMessage) : ('uiFoundation.dialog.maximize' | uiStableMessage) }}</button> }
         @if (closable()) { <button uiAction class="ui-dialog__close" [disabled]="busy()" (click)="finish('close-button')" [attr.aria-label]="'uiFoundation.dialog.closeLabel' | uiStableMessage">{{'uiFoundation.dialog.closeAction' | uiStableMessage}}</button> }
       </div>
     </header>
     @if (!showHeader() && (draggable() || maximizable() || closable())) { <div class="ui-dialog__handles ui-dialog__standalone-handles">
-      @if (draggable()) { <button uiAction uiMoveHandle [target]="element" [uiHandleDisabled]="busy() || maximized()" [disabled]="busy() || maximized()" (rectChange)="setRect($event)" [attr.aria-label]="'uiFoundation.dialog.moveLabel' | uiStableMessage" [attr.title]="'uiFoundation.dialog.moveInstructions' | uiStableMessage">{{'uiFoundation.dialog.moveAction' | uiStableMessage}}</button> }
+      @if (draggable()) { <button uiAction uiMoveHandle [target]="element" [uiHandleDisabled]="busy() || maximized()" [disabled]="busy() || maximized()" [uiHandleRevision]="geometryRevision()" (rectCommitted)="setRect($event.value)" [attr.aria-label]="'uiFoundation.dialog.moveLabel' | uiStableMessage" [attr.title]="'uiFoundation.dialog.moveInstructions' | uiStableMessage">{{'uiFoundation.dialog.moveAction' | uiStableMessage}}</button> }
       @if (maximizable()) { <button uiAction [disabled]="busy()" [attr.aria-pressed]="maximized()" (click)="toggleMaximized()">{{ maximized() ? ('uiFoundation.dialog.restoreSize' | uiStableMessage) : ('uiFoundation.dialog.maximize' | uiStableMessage) }}</button> }
       @if (closable()) { <button uiAction class="ui-dialog__close" [disabled]="busy()" (click)="finish('close-button')" [attr.aria-label]="'uiFoundation.dialog.closeLabel' | uiStableMessage">{{'uiFoundation.dialog.closeAction' | uiStableMessage}}</button> }
     </div> }
@@ -68,7 +68,7 @@ export const DIALOG_FOOTER_TEMPLATE = `
       @if (template('footer'); as footer) { <ng-container [ngTemplateOutlet]="footer.template" [ngTemplateOutletContext]="{$implicit:context()}" /> }
       @else { <ng-content select="[uiDialogFooter]" /> }
     </footer>
-    @if (resizable()) { <div class="ui-dialog__handles"><button uiAction uiResizeHandle [target]="element" [uiHandleDisabled]="busy() || maximized()" [disabled]="busy() || maximized()" (rectChange)="setRect($event)" [attr.aria-label]="'uiFoundation.dialog.resizeLabel' | uiStableMessage" [attr.title]="'uiFoundation.dialog.resizeInstructions' | uiStableMessage">{{'uiFoundation.dialog.resizeAction' | uiStableMessage}}</button></div> }
+    @if (resizable()) { <div class="ui-dialog__handles"><button uiAction uiResizeHandle [target]="element" [uiHandleDisabled]="busy() || maximized()" [disabled]="busy() || maximized()" [uiHandleRevision]="geometryRevision()" (rectCommitted)="setRect($event.value)" [attr.aria-label]="'uiFoundation.dialog.resizeLabel' | uiStableMessage" [attr.title]="'uiFoundation.dialog.resizeInstructions' | uiStableMessage">{{'uiFoundation.dialog.resizeAction' | uiStableMessage}}</button></div> }
     <p role="status" aria-atomic="true" class="ui-dialog__status">{{ busy() ? uiEffective_busyLabel() : '' }}</p>
   `;
 export const DIALOG_TEMPLATE = DIALOG_HEADER_TEMPLATE + DIALOG_BODY_TEMPLATE + DIALOG_FOOTER_TEMPLATE;
@@ -148,7 +148,7 @@ export class Dialog {
     constructor() {
         afterRenderEffect(() => {
             const wanted = this.open(), modal = this.modal(), size = this.size(), position = this.position();
-            let rect = this.rectangle();
+            let rect = this.previewRectangle() ?? this.rectangle();
             const max = this.maximized();
             if (!this.label().trim())
                 throw new Error('uiDialog label must be nonempty.');
@@ -263,7 +263,7 @@ export class Dialog {
         // Apply each native key intent before a following key reads the target bounds.
         this.layout(this.maximized() ? null : rect, this.size(), this.position(), this.maximized());
     }
-    protected resetGeometry(): void { this.rectangle.set(null); }
+    protected resetGeometry(): void { this.rectangle.set(null); this.geometryReset.update(value => value + 1); }
     protected toggleMaximized(): void { if (!this.busy())
         this.maximized.update(value => !value); }
     private layout(rect: PanelRect | null, _size: string, _position: string, max: boolean): void {
@@ -273,5 +273,20 @@ export class Dialog {
         if (rect && !max) {
             Object.assign(this.element.style, { position: 'fixed', left: rect.left + 'px', top: rect.top + 'px', right: 'auto', bottom: 'auto', margin: '0', width: rect.width + 'px', height: rect.height + 'px' });
         }
+    }
+
+    // Keep token placement (null) and any saved position separate from a live
+    // drag. Removing the handle must have the same effect as discarding it.
+    private readonly moveHandles = viewChildren(MoveHandle);
+    private readonly resizeHandles = viewChildren(ResizeHandle);
+    private readonly geometryReset = signal(0);
+    protected readonly geometryRevision = computed(() =>
+        [this.geometryReset(), this.size(), this.position(), this.modal(), this.open()]);
+    private previewRectangle(): PanelRect | null {
+        for (const handle of [...this.moveHandles(), ...this.resizeHandles()]) {
+            const rect = handle.previewRect();
+            if (rect) return rect;
+        }
+        return null;
     }
 }

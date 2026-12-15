@@ -23,7 +23,7 @@ import {ExecutionReview} from './execution-review';
           <ui-execution-status id="travel" [label]="travelLabel()" [state]="review.travel()" [message]="travelMessage()"
             [allowed]="review.allowed()" (intent)="review.act($event)">
             <p #evidence tabindex="-1" class="evidence"><bdi>{{ t('東京 → 新大阪　往復 28,900 円', 'Tokyo to Shin-Osaka · Round trip JPY 28,900') }}</bdi></p>
-            @if (!review.canDecide()) {
+            @if (review.travel().phase === 'review' && !review.canDecide()) {
               <p>{{ review.accessUnknown() ? t('現在の権限を確認できません。', 'Unable to check current permissions.')
                 : t('承認と差し戻しの権限がありません。', 'You cannot approve or return this request.') }}</p>
               <button #recheck uiAction [busy]="review.busy()" [retainFocusWhileBusy]="true" (click)="review.refreshAccess()">

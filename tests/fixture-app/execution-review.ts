@@ -5,10 +5,11 @@ import {
 } from '../../.ui/generated/angular/execution';
 
 type Key = 'travel' | 'receipts';
+type Snapshot = ExecutionUpdate & {readonly permitted?: boolean};
 const decisions: readonly ExecutionAction[] = ['approve', 'return', 'inspect'];
 const recovery: readonly ExecutionAction[] = ['retry', 'inspect'];
 
-function snapshot(line: string, request: ExecutionState): ExecutionUpdate {
+function snapshot(line: string, request: ExecutionState): Snapshot {
   const data: unknown = JSON.parse(line);
   if (!data || typeof data !== 'object' || !('key' in data) || data.key !== request.key ||
       !('requestId' in data) || typeof data.requestId !== 'number' || !Number.isSafeInteger(data.requestId) ||
@@ -18,14 +19,15 @@ function snapshot(line: string, request: ExecutionState): ExecutionUpdate {
   const {key, requestId, sequence, completed, phase} = data;
   switch (phase) {
     case 'running': case 'review': case 'partial': case 'unknown': case 'failed': case 'succeeded': case 'returned':
-      return {key, requestId, sequence, completed, phase};
+      return {key, requestId, sequence, completed, phase,
+        permitted: 'permitted' in data && typeof data.permitted === 'boolean' ? data.permitted : undefined};
     default: throw new Error('Invalid phase');
   }
 }
 
-async function readSnapshots(response: Response, request: ExecutionState, apply: (event: ExecutionUpdate) => void) {
+async function readSnapshots(response: Response, request: ExecutionState, signal: AbortSignal, apply: (event: Snapshot) => void) {
   if (!response.ok || !response.body) return;
-  const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+  const reader = response.body.pipeThrough(new TextDecoderStream(), {signal}).getReader();
   try {
     let buffer = '';
     while (true) {
@@ -48,10 +50,11 @@ async function readSnapshots(response: Response, request: ExecutionState, apply:
 /** The example app owns its requests and drafts. The generated view never sends a request. */
 export class ExecutionReview {
   private readonly url = '/fixture/execution/' + crypto.randomUUID() + '/';
-  private readonly requests = new Set<AbortController>();
-  private readonly permitted = signal(true);
-  readonly canDecide = this.permitted.asReadonly();
-  readonly allowed = computed(() => this.permitted() ? decisions : ['inspect'] as const);
+  private readonly observers = new Set<AbortController>();
+  private readonly permitted = signal<boolean | undefined>(undefined);
+  readonly canDecide = computed(() => this.permitted() === true);
+  readonly accessUnknown = computed(() => this.permitted() === undefined);
+  readonly allowed = computed(() => this.canDecide() ? decisions : ['inspect'] as const);
   readonly recovery = recovery;
   private readonly jobs = {
     travel: signal(beginExecution('travel', 1)), receipts: signal(beginExecution('receipts', 1)),
@@ -64,8 +67,6 @@ export class ExecutionReview {
   readonly visible = this.watching.asReadonly();
   private readonly refreshing = signal(false);
   readonly busy = this.refreshing.asReadonly();
-  private readonly unavailable = signal(false);
-  readonly accessUnknown = this.unavailable.asReadonly();
 
   constructor() {
     void this.observe('travel', this.travel(), 'run');
@@ -87,10 +88,12 @@ export class ExecutionReview {
     this.events.update(events => [...events.slice(-19), state]);
   }
 
-  private apply(key: Key, update: ExecutionUpdate): void {
+  private apply(key: Key, update: Snapshot): void {
     const current = this.jobs[key]();
     const next = receiveExecution(current, update);
     if (current === next) return;
+    // A fresh review needs its own grant. Ignore permissions from stale snapshots.
+    if (key === 'travel' && next.phase === 'review') this.permitted.set(update.permitted);
     this.jobs[key].set(next);
     this.record(next);
   }
@@ -105,61 +108,61 @@ export class ExecutionReview {
 
   private async observe(key: Key, state: ExecutionState, action: ExecutionAction | 'run'): Promise<void> {
     const controller = new AbortController();
-    this.requests.add(controller);
+    this.observers.add(controller);
     const {requestId, operationId} = state;
     const query = new URLSearchParams({action, request: String(requestId), operation: String(operationId)});
     try {
-      const response = await fetch(this.url + key + '?' + query, {
-        method: action === 'inspect' ? 'GET' : 'POST', signal: controller.signal,
-      });
-      if (controller.signal.aborted || this.jobs[key]().requestId !== requestId) return;
+      // A view owns its reads and stream subscription. Closing it must not
+      // withdraw a submitted command before the service has received it.
+      const response = await fetch(this.url + key + '?' + query,
+        action === 'inspect' ? {signal: controller.signal} : {method: 'POST'});
+      if (controller.signal.aborted || this.jobs[key]().requestId !== requestId) {
+        await response.body?.cancel();
+        return;
+      }
       if (response.status === 403 && (action === 'approve' || action === 'return')) {
         // Only this endpoint explicitly confirms a rejected decision with no write.
         const result: unknown = await response.json();
         if (!controller.signal.aborted && this.jobs[key]().requestId === requestId &&
             result && typeof result === 'object' && 'phase' in result && result.phase === 'review') {
-          this.permitted.set(false);
-          this.apply(key, {...state, sequence: 1, phase: 'review'});
+          this.apply(key, {...state, sequence: 1, phase: 'review', permitted: false});
         }
         return;
       }
-      await readSnapshots(response, state, event => {
+      await readSnapshots(response, state, controller.signal, event => {
         if (!controller.signal.aborted) this.apply(key, event);
       });
     } catch {
       // Same recovery path as an incomplete stream.
     } finally {
-      this.requests.delete(controller);
+      this.observers.delete(controller);
       if (!controller.signal.aborted) this.disconnect(key, requestId);
     }
   }
 
   async refreshAccess(): Promise<void> {
-    if (!this.visible() || this.busy() || this.permitted()) return;
+    if (!this.visible() || this.travel().phase !== 'review' || this.busy() || this.canDecide()) return;
     const controller = new AbortController();
-    this.requests.add(controller);
+    this.observers.add(controller);
     this.refreshing.set(true);
     try {
       const response = await fetch(this.url + 'summary', {signal: controller.signal});
       const result: unknown = await response.json();
       if (!response.ok || !result || typeof result !== 'object' || !('permitted' in result) ||
           typeof result.permitted !== 'boolean') throw new Error('Missing permissions');
-      if (!controller.signal.aborted) {
-        this.permitted.set(result.permitted);
-        this.unavailable.set(false);
-      }
+      if (!controller.signal.aborted) this.permitted.set(result.permitted);
     } catch {
-      if (!controller.signal.aborted) this.unavailable.set(true);
+      if (!controller.signal.aborted) this.permitted.set(undefined);
     } finally {
-      this.requests.delete(controller);
+      this.observers.delete(controller);
       if (!controller.signal.aborted) this.refreshing.set(false);
     }
   }
 
   leave(): void {
     this.watching.set(false);
-    for (const controller of this.requests) controller.abort();
-    this.requests.clear();
+    for (const controller of this.observers) controller.abort();
+    this.observers.clear();
     this.refreshing.set(false);
     this.disconnect('travel', this.travel().requestId);
     this.disconnect('receipts', this.receipts().requestId);

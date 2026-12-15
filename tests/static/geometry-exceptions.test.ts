@@ -53,6 +53,9 @@ const {geometry: compositionReview, layout_literals: layoutReview}: {
     retired: Pick<CheckException, 'file' | 'rule' | 'source'>;
   };
 } = JSON.parse(await readFile(resolve(directory, 'component-composition-reaudit.json'), 'utf8'));
+const interactionReview: Pick<GeometryReview, 'dependencies'> = JSON.parse(
+  await readFile(resolve(directory, 'interaction-reaudit.json'), 'utf8'),
+);
 const originalApprovals: Approval[] = audit.eligible;
 const approvedIds = new Set(originalApprovals.map(item => item.id));
 const positions = {...actionAppearanceReview.positions, ...anchorReview.geometry_positions, ...palettePaddingReview.positions, ...compositionReview.positions};
@@ -86,10 +89,12 @@ assert.equal(typographyReview.dependencies[dialogFile].current_sha256, mergedDia
 assert.equal(dependencies.get(dialogFile), mergedDialog.prior_sha256);
 assert.ok(mergedDialog.judgment.trim());
 dependencies.set(dialogFile, mergedDialog.current_sha256);
-for (const [file, review] of Object.entries(compositionReview.dependencies)) {
-  assert.equal(dependencies.get(file), review.prior_sha256, `${file}: composition review must start at the last reviewed proof`);
-  assert.ok(review.judgment.trim(), `${file}: missing geometry purpose review`);
-  dependencies.set(file, review.current_sha256);
+for (const audit of [compositionReview, interactionReview]) {
+  for (const [file, review] of Object.entries(audit.dependencies)) {
+    assert.equal(dependencies.get(file), review.prior_sha256, `${file}: geometry review must start at the last reviewed proof`);
+    assert.ok(review.judgment.trim(), `${file}: missing geometry purpose review`);
+    dependencies.set(file, review.current_sha256);
+  }
 }
 async function validateDependencies(directory:string){for(const[file,hash]of dependencies)assert.equal(digest(await readFile(resolve(directory,file))),hash,`${file}: audited producer/helper changed`);}
 const matches=(d:Diagnostic,e:Exception)=>d.file===e.file&&d.rule===e.rule&&d.line===e.line&&d.column===e.column&&d.source.includes(e.source);

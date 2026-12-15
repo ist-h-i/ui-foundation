@@ -57,7 +57,8 @@ export class InteractionSession<T> {
     const state = this.current;
     if (!state || state.id !== id) return null;
     this.current = null;
-    return this.equal(state.initial, state.value) ? null : {...state, phase: 'commit'};
+    if (this.equal(state.initial, state.value) || this.disposed || this.current) return null;
+    return {...state, phase: 'commit'};
   }
 
   /** initial is the restoration point, value the discarded preview. */

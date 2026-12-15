@@ -1788,6 +1788,9 @@ test('discarded execution transitions are reviewed by declaration, including ali
       'unrelated.receiveExecution(state);',
       'const local: typeof ask = n => n;',
       'local(state);',
+      'const own: typeof execution = {...execution, requestExecution: local};',
+      'own.requestExecution(state);',
+      'function sync(service: typeof execution) { service.receiveExecution(state); }',
     ].join('\n'),
   });
   const findings = warnings(await scan()).filter(item => item.message.includes('execution state'));

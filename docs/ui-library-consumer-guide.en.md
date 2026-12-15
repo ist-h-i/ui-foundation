@@ -164,6 +164,9 @@ Choose the generated public entry point for your app. This table describes the d
 | `angular/forms.ts` | Text inputs, text areas, and labeled native form fields. |
 | `angular/layout.ts` | Layout components such as `Stack` and their layout types. |
 | `angular/disclosure.ts` | Expand and collapse content with `Disclosure`. |
+| `angular/interaction.ts` | `Splitter`, `MoveHandle`, `ResizeHandle` and `InteractionSession`. |
+| `angular/async-region.ts` | Read-only data display with `AsyncRegion` and `AsyncRegionState`. |
+| `angular/execution.ts` | `ExecutionStatus` and state transitions for requests and snapshots. |
 | `angular/sortable-list.ts` | Reorder rows with `SortableList`, its row template, types and helper. |
 | `angular/motion.ts` | Opt in to `DisclosureMotion` or `SortableListMotion`. |
 | `angular/step-navigation.ts` | Controlled procedure progress through an individual entry when the installed version generates it. |
@@ -260,6 +263,46 @@ export class App {
 Connect controls to app-owned data and use the value type documented for each component. Verify nullable resets, disabled and read-only states, and invalid drafts with real input. Where a component provides a typed template directive, pass typed data through its public input so Angular can check the projected context. The app owns routing, unsaved-change handling, authorization, requests, and persistence.
 
 Keep `strictTemplates` and `strictInjectionParameters` enabled. The Angular builder applies the linker to partial-compiled dependencies. For a custom pipeline, bundle the AOT output and use the Angular Babel linker from `@angular/compiler-cli/linker/babel` for partial-compiled dependencies. Preserve browser ESM and dynamic imports, and build standalone module workers where needed.
+
+### Commit a layout change and check an operation
+
+These entries describe the development version. In 0.7.0 use `angular/containers` for `Splitter`, `angular/overlays` for the handles and `angular/notices` for `AsyncRegion`. Use the commit outputs and execution API below only when your generator supports them.
+
+Keep the settled ratio in the parent and let the splitter display intermediate values. Arrows commit a step. After Space, press Enter to commit or Escape to cancel. The [panel handles](ui-components.en.md#interactionsession) follow the same convention.
+
+```html
+<ui-splitter splitterId="review" primaryLabel="Claim" secondaryLabel="Receipts"
+  [ratio]="savedRatio()" (ratioCommitted)="savedRatio.set($event.value)">
+  <section uiSplitPrimary>Claim</section>
+  <section>Receipts</section>
+</ui-splitter>
+```
+
+For independent jobs such as approving a claim and verifying receipts, store state per key. When [ExecutionStatus](ui-components.en.md#executionstatus) emits an intent, recheck permissions and publish the new state before I/O. Ignore an unchanged reference.
+
+```ts
+import type { WritableSignal } from '@angular/core';
+import {
+  receiveExecution, requestExecution, type ExecutionAction, type ExecutionIntent,
+  type ExecutionState, type ExecutionUpdate,
+} from '../.ui/generated/angular/execution';
+
+export function decide(job: WritableSignal<ExecutionState>, intent: ExecutionIntent,
+    allowed: readonly ExecutionAction[],
+    send: (action: ExecutionAction, state: ExecutionState) => void) {
+  const before = job();
+  const next = requestExecution(before, intent, allowed, before.requestId + 1);
+  if (next === before) return;
+  job.set(next);
+  send(intent.action, next);
+}
+
+export function accept(job: WritableSignal<ExecutionState>, snapshot: ExecutionUpdate) {
+  job.update(current => receiveExecution(current, snapshot));
+}
+```
+
+The app supplies `send`. For inspection, read the original `operationId`. If a response is missing or the connection drops, record an `unknown` snapshot for that request with the next sequence number and allow another lookup. Never relabel a stale event with the current ID or restore decision controls without a fresh permission check. When leaving, stop observation and retain the draft and operation identity. Actual cancellation requires service confirmation.
 
 ### Animate disclosure and reordering
 

@@ -40,6 +40,9 @@ export async function serveExecution(request, response) {
     sessions.set(id, {permitted: true, decisions: 0, retries: 0, inspections: 0, travel: null, receipts: null});
   }
   const session = sessions.get(id);
+  const inspecting = (key === 'travel' || key === 'receipts') && action === 'inspect' && request.method === 'GET';
+  // The lookup can arrive before the command. No result yet implies no safe retry.
+  if (!session && inspecting) return response.writeHead(204).end();
   if (!session) return json(404, {});
   const gate = barriers.get(session);
   if (key === 'summary' && request.method === 'GET') {
@@ -62,11 +65,12 @@ export async function serveExecution(request, response) {
 
   const current = session[key];
   const send = (sequence, completed, phase) => {
-    if (!response.destroyed) response.write(JSON.stringify({key, requestId, sequence, completed, phase}) + '\n');
+    const permitted = key === 'travel' && phase === 'review' ? session.permitted : undefined;
+    if (!response.destroyed) response.write(JSON.stringify({key, requestId, sequence, completed, phase, permitted}) + '\n');
   };
-  if (action === 'inspect' && request.method === 'GET') {
-    if (current?.operation !== operation) return json(404, {});
+  if (inspecting) {
     session.inspections++;
+    if (current?.operation !== operation || current.phase === 'running') return response.writeHead(204).end();
     await waitForDelivery(session, action, response);
     // The stream also carries an old result from the preceding request.
     response.write(JSON.stringify({key, requestId: requestId - 1, sequence: 99, completed: 999, phase: 'succeeded'}) + '\n');
@@ -93,7 +97,7 @@ export async function serveExecution(request, response) {
   if (key === 'travel' && current?.phase === 'review' && (action === 'approve' || action === 'return')) {
     if (!session.permitted) {
       session[key] = {...current, operation};
-      return json(403, {phase: 'review'});
+      return json(403, {phase: 'review', permitted: false});
     }
     session.decisions++;
     session[key] = {operation, completed: 2, phase: action === 'approve' ? 'succeeded' : 'returned'};

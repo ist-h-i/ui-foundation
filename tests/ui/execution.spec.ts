@@ -118,6 +118,97 @@ test('leaving ends observation without cancelling a decision or silently repeati
   expect(await summary()).toMatchObject({decisions: 1, inspections: 1, retries: 0});
 });
 
+test('closing before the service receives approval still sends it once and requires a lookup on return', async ({page}) => {
+  const {base, travel, summary, memo} = await open(page);
+  await memo.fill('申請者の追記を確認');
+  const pending = Promise.withResolvers<void>();
+  const release = Promise.withResolvers<void>();
+  const requests: string[] = [];
+  page.on('request', request => {
+    if (request.url().startsWith(base + 'travel?')) requests.push(request.method() + ' ' + new URL(request.url()).search);
+  });
+  // Pause before delivery, unlike hold(), which pauses after the service has committed.
+  await page.route(base + 'travel?action=approve*', async route => {
+    pending.resolve();
+    await release.promise;
+    await route.continue();
+  });
+  await travel.getByRole('button', {name: /承認する/}).click();
+  await pending.promise;
+  try {
+    await page.locator('#view').click();
+    await expect(travel).toHaveCount(0);
+    expect(await summary()).toMatchObject({decisions: 0, travel: {phase: 'review'}});
+    await page.locator('#view').click();
+    await expect(travel).toHaveAttribute('data-phase', 'unknown');
+    const early = page.waitForResponse(base + 'travel?action=inspect*');
+    await travel.getByRole('button', {name: /結果を照会/}).click();
+    expect((await early).status()).toBe(204);
+    await expect(travel).toHaveAttribute('data-phase', 'unknown');
+    await expect(travel.getByRole('button')).toHaveCount(1);
+  } finally {
+    release.resolve();
+  }
+  await expect.poll(summary).toMatchObject({decisions: 1, inspections: 1, travel: {phase: 'succeeded'}});
+  await expect(travel).toHaveAttribute('data-phase', 'unknown');
+  await expect(travel.getByRole('button')).toHaveCount(1);
+  await expect(memo).toHaveValue('申請者の追記を確認');
+  await travel.getByRole('button', {name: /結果を照会/}).click();
+  await expect(travel).toHaveAttribute('data-phase', 'succeeded');
+  expect(requests).toEqual([
+    'POST ?action=approve&request=2&operation=2',
+    'GET ?action=inspect&request=3&operation=2',
+    'GET ?action=inspect&request=4&operation=2',
+  ]);
+  expect(await summary()).toMatchObject({decisions: 1, inspections: 2});
+});
+
+for (const missing of [false, true]) {
+  test('a lost rejection keeps decisions blocked when lookup permissions are ' + (missing ? 'missing' : 'revoked'), async ({page}) => {
+    const {base, travel, summary, memo} = await open(page);
+    await memo.fill('担当者の確認待ち');
+    expect((await page.request.put(base + 'revoke')).ok()).toBe(true);
+    // Send the original decision to the service, then drop its rejection before the app can observe it.
+    let status: number | undefined;
+    await page.route(base + 'travel?action=approve*', async route => {
+      status = (await route.fetch()).status();
+      await route.fulfill({status: 204});
+    }, {times: 1});
+    await travel.getByRole('button', {name: /承認する/}).click();
+    await expect(travel).toHaveAttribute('data-phase', 'unknown');
+    expect(status).toBe(403);
+    await expect(travel.getByRole('button')).toHaveCount(1);
+    if (missing) {
+      await page.route(base + 'travel?action=inspect*', async route => {
+        const response = await route.fetch();
+        const lines = (await response.text()).trim().split('\n').map(line => {
+          const event = JSON.parse(line);
+          delete event.permitted;
+          return JSON.stringify(event);
+        });
+        await route.fulfill({response, body: lines.join('\n') + '\n'});
+      }, {times: 1});
+    }
+    await travel.getByRole('button', {name: /結果を照会/}).press('Enter');
+    await expect(travel).toHaveAttribute('data-phase', 'review');
+    await expect(travel).toContainText(missing ? '権限を確認できません' : '権限がありません');
+    await expect(travel.getByRole('button')).toHaveCount(1);
+    const recheck = travel.getByRole('button', {name: '権限を再確認'});
+    const permission = page.waitForResponse(base + 'summary');
+    await recheck.press('Enter');
+    expect(await (await permission).json()).toMatchObject({permitted: false});
+    await expect(recheck).toBeEnabled();
+    await expect(travel).toContainText('権限がありません');
+    await expect(travel.getByRole('button')).toHaveCount(1);
+    expect((await page.request.put(base + 'grant')).ok()).toBe(true);
+    await recheck.press('Enter');
+    await expect(travel.getByRole('button', {name: /承認する/})).toBeVisible();
+    await expect(travel.getByRole('button', {name: /差し戻す/})).toBeVisible();
+    await expect(memo).toHaveValue('担当者の確認待ち');
+    expect(await summary()).toMatchObject({decisions: 0, inspections: 1});
+  });
+}
+
 // The application has a real HTTP 403 to handle. Retain all other runtime diagnostics.
 native('a revoked decision is rejected by the service and recovery requires explicit authorization', async ({page}) => {
   const errors: string[] = [];

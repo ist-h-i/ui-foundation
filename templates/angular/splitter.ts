@@ -122,7 +122,7 @@ export class Splitter {
   }
 
   protected toggle(source: 'keyboard' | 'button' = 'button'): void {
-    if (this.disabled() || !this.collapsible() || this.interaction.source()) return;
+    if (this.interaction.emitting || this.disabled() || !this.collapsible() || this.interaction.source()) return;
     if (this.primaryHidden()) {
       if (this.value() === 0) {
         const restore = this.lastExpandedRatio ?? (this.initialRatio() > 0 ? this.initialRatio() :

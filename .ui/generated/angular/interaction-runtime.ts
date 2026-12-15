@@ -27,7 +27,12 @@ export class HandleInteraction<T, C> {
   private readonly lifetime = inject(DestroyRef);
   private readonly session: InteractionSession<T>;
   private capture: Capture<C> | null = null;
+  private notifying = false;
+  private readonly provisional = signal<T | null>(null);
+  readonly previewValue = this.provisional.asReadonly();
   readonly source = signal<InteractionSource | null>(null);
+
+  get emitting(): boolean { return this.notifying; }
 
   constructor(private readonly options: HandleOptions<T, C>) {
     this.session = new InteractionSession(options.equal);
@@ -46,7 +51,7 @@ export class HandleInteraction<T, C> {
   }
 
   start(event: PointerEvent): void {
-    if (event.defaultPrevented || event.button !== 0 || !event.isPrimary || this.lifetime.destroyed) return;
+    if (this.notifying || event.defaultPrevented || event.button !== 0 || !event.isPrimary || this.lifetime.destroyed) return;
     const handle = event.currentTarget as HTMLElement;
     if (this.session.active) {
       event.preventDefault();
@@ -67,6 +72,7 @@ export class HandleInteraction<T, C> {
       return;
     }
     if (event.type === 'pointercancel') return this.end(state.id, 'pointercancel');
+    if (this.notifying) return;
     this.check();
     if (this.session.active?.id !== state.id) return;
     const x = event.clientX - start.clientX, y = event.clientY - start.clientY;
@@ -78,7 +84,7 @@ export class HandleInteraction<T, C> {
 
   /** Return true only for an unconsumed, non-composing component key. */
   acceptsKey(event: KeyboardEvent): boolean {
-    if (this.lifetime.destroyed || event.defaultPrevented || event.isComposing || event.keyCode === 229) return false;
+    if (this.notifying || this.lifetime.destroyed || event.defaultPrevented || event.isComposing || event.keyCode === 229) return false;
     const state = this.session.active;
     if (state && !this.capture) return false; // A direct action is already notifying the app.
     if (event.key === 'Escape' && state) {
@@ -109,6 +115,7 @@ export class HandleInteraction<T, C> {
 
   /** A direct key or button is a single edit. Space starts a longer preview. */
   adjust(source: 'keyboard' | 'button', next: (value: T, context: C) => T): void {
+    if (this.notifying) return;
     const state = this.session.active;
     if (state) {
       const capture = this.capture;
@@ -123,7 +130,7 @@ export class HandleInteraction<T, C> {
   }
 
   direct(source: 'keyboard' | 'button', initial: T, value: T, context?: C): void {
-    if (this.lifetime.destroyed) return;
+    if (this.notifying || this.lifetime.destroyed) return;
     const id = this.session.begin(source, initial);
     if (id === null) return;
     this.preview(id, value);
@@ -170,7 +177,17 @@ export class HandleInteraction<T, C> {
   }
 
   private preview(id: InteractionId, value: T): void {
-    if (this.session.preview(id, value)) this.options.change(value);
+    if (!this.session.preview(id, value)) return;
+    if (this.capture) this.provisional.set(value);
+    this.notify(() => this.options.change(value));
+  }
+
+  /** Synchronous output handlers may release or destroy the handle, but cannot
+   * start another edit or confirm the current preview on the same stack. */
+  private notify(emit: () => void): void {
+    const previous = this.notifying;
+    this.notifying = true;
+    try { emit(); } finally { this.notifying = previous; }
   }
 
   private end(id: InteractionId, reason?: InteractionCancelReason, context = this.capture?.context): void {
@@ -180,15 +197,16 @@ export class HandleInteraction<T, C> {
     const result = reason ? this.session.cancel(id, reason) : this.session.commit(id);
     this.release();
     if (!result || this.lifetime.destroyed) return;
-    if (result.phase === 'commit') this.options.commit(result);
+    if (result.phase === 'commit') this.notify(() => this.options.commit(result));
     else if (result.reason !== 'replaced' && !(this.options.equal ?? Object.is)(result.initial, result.value)) {
-      this.options.change(result.initial);
+      this.notify(() => this.options.change(result.initial));
     }
   }
 
   private release(): void {
     const capture = this.capture;
     this.capture = null;
+    this.provisional.set(null);
     this.source.set(null);
     capture?.release();
   }
