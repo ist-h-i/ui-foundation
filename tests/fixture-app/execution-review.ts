@@ -147,11 +147,12 @@ export class ExecutionReview {
         return;
       }
       if (response.status === 403 && (action === 'approve' || action === 'return')) {
-        // Only this endpoint explicitly confirms a rejected decision with no write.
-        const result: unknown = await response.json();
-        if (!controller.signal.aborted && this.jobs[key]().requestId === requestId &&
-            result && typeof result === 'object' && 'phase' in result && result.phase === 'review') {
-          this.apply(key, {...state, sequence: 1, phase: 'review', permitted: false});
+        // Only a matching, explicit denial confirms no write. Preserve its
+        // version so the model can reject stale or duplicate responses.
+        const result = snapshot(await response.text());
+        if (!controller.signal.aborted && result.key === key && result.requestId === requestId &&
+            result.phase === 'review' && result.permitted === false && consistent(state, result)) {
+          this.apply(key, result);
         }
         return;
       }

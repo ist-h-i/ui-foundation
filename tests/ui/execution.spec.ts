@@ -289,14 +289,43 @@ for (const missing of [false, true]) {
   });
 }
 
-// The application has a real HTTP 403 to handle. Retain all other runtime diagnostics.
-native('a revoked decision is rejected by the service and recovery requires explicit authorization', async ({page}) => {
+// These tests deliver HTTP 403 to the browser. Retain all other runtime diagnostics.
+function watchDecisionErrors(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   page.on('console', entry => {
     if ((entry.type() === 'error' || entry.type() === 'warning') &&
         !(entry.text().includes('403') && entry.location().url.includes('/travel?action=approve'))) errors.push(entry.text());
   });
+  return errors;
+}
+
+for (const stale of [true, false]) {
+  native('a ' + (stale ? 'stale' : 'contradictory') + ' rejection cannot reopen a completed approval', async ({page}) => {
+    const errors = watchDecisionErrors(page);
+    const {base, travel, summary, memo} = await open(page);
+    await memo.fill('処理結果を照会');
+    await page.route(base + 'travel?action=approve*', async route => {
+      // The actual service accepted the decision. Only the response reaching the view is wrong.
+      const response = await route.fetch();
+      expect(response.ok()).toBe(true);
+      await route.fulfill({status: 403, json: {
+        key: 'travel', requestId: stale ? 1 : 2, sequence: 1, phase: 'review', completed: 2, permitted: !stale,
+      }});
+    }, {times: 1});
+    await travel.getByRole('button', {name: /承認する/}).press('Enter');
+    await expect(travel).toHaveAttribute('data-phase', 'unknown');
+    await expect(travel.getByRole('button')).toHaveCount(1);
+    await travel.getByRole('button', {name: /結果を照会/}).press('Enter');
+    await expect(travel).toHaveAttribute('data-phase', 'succeeded');
+    await expect(memo).toHaveValue('処理結果を照会');
+    expect(await summary()).toMatchObject({decisions: 1, inspections: 1});
+    expect(errors).toEqual([]);
+  });
+}
+
+native('a revoked decision is rejected by the service and recovery requires explicit authorization', async ({page}) => {
+  const errors = watchDecisionErrors(page);
   const {base, travel, summary, memo} = await open(page);
   await memo.fill('承認に必要な証憑');
   expect((await page.request.put(base + 'revoke')).ok()).toBe(true);

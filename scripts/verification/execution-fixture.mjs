@@ -97,7 +97,7 @@ export async function serveExecution(request, response) {
   if (key === 'travel' && current?.phase === 'review' && (action === 'approve' || action === 'return')) {
     if (!session.permitted) {
       session[key] = {...current, operation};
-      return json(403, {phase: 'review', permitted: false});
+      return json(403, {key, requestId, sequence: 1, completed: current.completed, phase: 'review', permitted: false});
     }
     session.decisions++;
     session[key] = {operation, completed: 2, phase: action === 'approve' ? 'succeeded' : 'returned'};
