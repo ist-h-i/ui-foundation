@@ -590,7 +590,7 @@ export const componentMessages = {
   "uiFoundation.sortableList.thePositionStayedTheSame": {"ja":"位置は変わりませんでした。","en":"The position stayed the same.","parameters":{}},
   "uiFoundation.sortableList.thereAreNoItemsToMove": {"ja":"移動する項目はありません。","en":"There are no items to move.","parameters":{}},
   "uiFoundation.sortableList.useTheArrowKeysToAdjustTheProposedPositionEnterToConfirmAndEscapeToCancel": {"ja":"矢印キーで仮の位置を変更し、Enterで確定、Escapeで取り消します。","en":"Use the Arrow keys to adjust the proposed position, Enter to confirm, and Escape to cancel.","parameters":{}},
-  "uiFoundation.sortableList.useTheMoveButtonsToChangePositionActivateTheHandleToChooseAPreviewPositionWithTheKeyboa": {"ja":"移動ボタンで位置を変えられます。ハンドルを押すとキーボードで仮の位置を選べます。","en":"Use the move buttons to change position. Activate the handle to choose a preview position with the keyboard.","parameters":{}},
+  "uiFoundation.sortableList.useTheMoveButtonsToChangePositionActivateTheHandleToChooseAPreviewPositionWithTheKeyboa": {"ja":"「移動」を押すと、矢印キーで仮の位置を選べます。隣のボタンで1つずつ移動することもできます。","en":"Select Move and use the arrow keys to preview a position, or use the adjacent buttons to move one place at a time.","parameters":{}},
   "uiFoundation.sparkline.compactTrendChart": {"ja":"小型の推移","en":"Compact trend chart","parameters":{}},
   "uiFoundation.sparkline.comparisonUnavailable": {"ja":"比較できません","en":"Comparison unavailable","parameters":{}},
   "uiFoundation.sparkline.legend": {"ja":"凡例","en":"Legend","parameters":{}},

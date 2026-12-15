@@ -1189,3 +1189,230 @@ test('a row with an unreadable key clears queued operations and allows recovery'
   await expect(page.locator('#order')).toHaveText('2,1,3');
   await expect(page.locator('#requests')).toHaveText('2');
 });
+
+test('the five comparison buttons show the mode that they announce', async ({page}) => {
+  await open(page);
+  for (const id of ['motion', 'physical', 'dense', 'rtl', 'horizontal']) {
+    const button = page.locator('#' + id);
+    for (const checked of [id === 'motion', id !== 'motion']) {
+      await expect(button).toHaveAttribute('aria-pressed', String(checked));
+      await expect(button.getByText(checked ? 'オン' : 'オフ', {exact: true})).toBeVisible();
+      await button.press('Enter');
+    }
+  }
+  await expect(page.locator('#requests')).toHaveText('0');
+});
+
+test('RTL keeps Japanese list instructions, position and punctuation together during a keyboard move', async ({page}) => {
+  await page.setViewportSize({width: 1440, height: 1000});
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await open(page);
+  await change(page, 'rtl');
+  await change(page, 'dense');
+  await frames(page);
+  const handle = page.locator(row(1)).locator('button').first();
+  const status = page.locator('ui-sortable-list [role="status"]');
+  const instructions = page.locator('#applications-instructions');
+  const checkEnding = async (line: Locator) => {
+    await expect(line).toHaveText(/。$/);
+    // The Japanese full stop must follow the last character, even in an RTL container.
+    const end = await line.evaluate(el => {
+      const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode() as Text;
+      const glyph = (at: number) => {
+        const range = document.createRange();
+        range.setStart(text, at);
+        range.setEnd(text, at + 1);
+        return range.getBoundingClientRect().left;
+      };
+      return [glyph(text.length - 2), glyph(text.length - 1)];
+    });
+    expect.soft(end[1]).toBeGreaterThan(end[0]);
+  };
+  await expect(instructions).toHaveCSS('direction', 'rtl');
+  await checkEnding(instructions);
+  await handle.press('Enter');
+  await expect(handle).toHaveAttribute('aria-pressed', 'true');
+  expect.soft(await handle.evaluate(el => getComputedStyle(el).boxShadow)).toContain('inset');
+  await checkEnding(instructions);
+  await handle.press('ArrowDown');
+  await handle.press('Enter');
+  await expect(handle).toHaveAttribute('aria-pressed', 'false');
+  await expect(status).toContainText('2番目');
+  await checkEnding(status);
+  await movedOnce(page);
+});
+
+test('horizontal rows wrap buttons before hiding projected text, in both directions', async ({page}) => {
+  await open(page);
+  await change(page, 'horizontal');
+  const field = page.locator(row(1)).locator('input');
+  await field.fill('納品日を確認');
+  for (const dense of [false, true]) {
+    if (dense) { await change(page, 'dense'); await change(page, 'rtl'); }
+    for (const width of [320, 375, 400, 430, 480, 640, 1280]) {
+      await page.setViewportSize({width, height: 860});
+      await frames(page, 1);
+      const metrics = await field.evaluate(input => {
+        const style = getComputedStyle(input);
+        const usable = input.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        const item = input.closest('li')!;
+        const content = item.querySelector('.ui-sortable-content')!.getBoundingClientRect();
+        const overlap = Array.from(item.querySelectorAll('button')).some(button => {
+          const rect = button.getBoundingClientRect();
+          return rect.right > content.left && rect.left < content.right &&
+            rect.top < content.bottom && rect.bottom > content.top;
+        });
+        return {characters: usable / parseFloat(style.fontSize), overlap, page: document.documentElement.scrollWidth};
+      });
+      expect.soft(metrics.characters, 'readable input at ' + width).toBeGreaterThan(3);
+      expect.soft(metrics.overlap, 'separate actions at ' + width).toBe(false);
+      expect(metrics.page).toBeLessThanOrEqual(width);
+    }
+    await expect(field).toHaveValue('納品日を確認');
+  }
+  // Wide, compact rows can still sit side by side.
+  const first = (await page.locator(row(1)).boundingBox())!;
+  const second = (await page.locator(row(2)).boundingBox())!;
+  expect(first.y).toBeCloseTo(second.y, 0);
+  expect(first.x).toBeGreaterThan(second.x);
+});
+
+for (const mixed of [false, true]) {
+  test('keyboard movement keeps the focused handle in view in a ' + (mixed ? 'wrapped RTL list' : 'vertical list'), async ({page}) => {
+    await page.setViewportSize({width: 360, height: 540});
+    await open(page);
+    if (mixed) {
+      await change(page, 'horizontal');
+      await change(page, 'rtl');
+      await change(page, 'dense');
+      await page.emulateMedia({reducedMotion: 'reduce'});
+      await page.locator('ui-sortable-list').evaluate(list => {
+        list.style.maxBlockSize = '220px';
+        list.style.overflow = 'auto';
+      });
+    }
+    await frames(page);
+    const handle = page.locator(row(1)).locator('button').first();
+    await handle.focus();
+    const key = async (key: string) => {
+      await page.keyboard.press(key);
+      await frames(page);
+      await expect(handle).toBeFocused();
+      await expect(handle).toBeInViewport({ratio: .99});
+    };
+    await key('Enter');
+    await key('End');
+    await expect(page.locator('#applications > li').last()).toHaveAttribute('data-item-key', '1');
+    await key('Escape');
+    await idle(page);
+    await expect(handle).toBeInViewport({ratio: .99});
+    await expect(page.locator('#requests')).toHaveText('0');
+    await key('Enter');
+    await key(mixed ? 'ArrowLeft' : 'ArrowDown');
+    await key(mixed ? 'ArrowLeft' : 'ArrowDown');
+    await key('Enter');
+    await expect(page.locator('#order')).toHaveText('2,3,1');
+    await movedOnce(page);
+  });
+}
+
+test('confirming the same keyboard position ends the draft without requesting a save', async ({page}) => {
+  await open(page);
+  const handle = page.locator(row(1)).locator('button').first();
+  await handle.press('Enter');
+  await handle.press('Enter');
+  await expect(handle).toHaveAttribute('aria-pressed', 'false');
+  await expect(page.locator('ui-sortable-list [role="status"]')).toHaveText('位置は変わりませんでした。');
+  await expect(page.locator('#changes, #moves, #requests')).toHaveText(['0', '0', '0']);
+  await expect(page.locator('#order')).toHaveText('1,2,3');
+});
+
+test('the example preserves each application draft across removal and remounting', async ({page}) => {
+  await open(page);
+  const field = (id: number) => page.locator(row(id)).locator('input');
+  for (const id of [1, 2, 3]) await field(id).fill('下書き' + id);
+  await change(page, 'rotate');
+  await expect(page.locator('#order')).toHaveText('2,3,1');
+  await change(page, 'mount');
+  await expect(page.locator('#applications')).toHaveCount(0);
+  await change(page, 'mount');
+  await expect(page.locator('#order')).toHaveText('2,3,1');
+  for (const id of [1, 2, 3]) await expect(field(id)).toHaveValue('下書き' + id);
+  await change(page, 'remove');
+  await expect(field(1)).toHaveCount(0);
+  await change(page, 'add');
+  await expect(field(4)).toHaveValue('');
+  await change(page, 'reset');
+  await expect(field(1)).toHaveValue('下書き1');
+  await expect(page.locator('#requests')).toHaveText('0');
+});
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test('keyboard buttons and Home reveal the moved row only for local actions with ' + reducedMotion, async ({page}) => {
+    await page.setViewportSize({width: 360, height: 640});
+    await page.emulateMedia({reducedMotion});
+    await open(page);
+    const item = page.locator(row(1));
+    const down = item.locator('button').last();
+    const handle = item.locator('button').first();
+    await down.focus();
+    await down.evaluate(button => button.scrollIntoView({block: 'end'}));
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#order')).toHaveText('2,1,3');
+    await idle(page);
+    await expect(down).toBeFocused();
+    await expect(item).toBeInViewport({ratio: .99});
+    await movedOnce(page);
+
+    await handle.focus();
+    for (const key of ['Enter', 'End', 'Home', 'Escape']) {
+      await page.keyboard.press(key);
+      await frames(page);
+      await idle(page);
+      await expect(handle).toBeFocused();
+      await expect(item).toBeInViewport({ratio: .99});
+    }
+    await movedOnce(page);
+    await down.focus();
+    await page.keyboard.press('Enter');
+    await expect(page.locator('#order')).toHaveText('2,3,1');
+    await idle(page);
+    await expect(item).toBeInViewport({ratio: .99});
+    await expect(down).toBeDisabled();
+    await expect(page.locator('#requests')).toHaveText('2');
+
+    // A later update from the parent must not pull the viewport back.
+    await handle.focus();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await change(page, 'rotate');
+    await expect(page.locator('#order')).toHaveText('3,1,2');
+    await idle(page);
+    await expect(handle).toBeFocused();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+  });
+}
+
+for (const reducedMotion of ['no-preference', 'reduce'] as const) {
+  test('a complete keyboard move before the next render reveals the committed row with ' + reducedMotion, async ({page}) => {
+    await page.setViewportSize({width: 360, height: 640});
+    await page.emulateMedia({reducedMotion});
+    await open(page);
+    const item = page.locator(row(1));
+    const handle = item.locator('button').first();
+    await handle.focus();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    // The draft can start and finish within one frame, before any view sees it.
+    await handle.evaluate(button => {
+      button.click();
+      for (const key of ['End', 'Enter']) {
+        button.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}));
+      }
+    });
+    await expect(page.locator('#order')).toHaveText('2,3,1');
+    await frames(page);
+    await idle(page);
+    await expect(handle).toBeFocused();
+    await movedOnce(page);
+    await expect(item).toBeInViewport({ratio: .99});
+  });
+}

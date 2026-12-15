@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { ActionControl } from '../../.ui/generated/angular/action-control';
+import { ToggleButton } from '../../.ui/generated/angular/action-tools';
 import { Disclosure } from '../../.ui/generated/angular/disclosure';
 import { FieldControl, FormField } from '../../.ui/generated/angular/forms';
 import { DisclosureMotion, SortableListMotion } from '../../.ui/generated/angular/motion';
@@ -14,14 +15,14 @@ type Application = typeof applications[number];
 
 @Component({
   selector: 'fixture-app', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ActionControl, Disclosure, FieldControl, FormField, DisclosureMotion, SortableListMotion,
+  imports: [ActionControl, ToggleButton, Disclosure, FieldControl, FormField, DisclosureMotion, SortableListMotion,
     SortableList, CollectionItem],
   template: `
     <main class="fixture-main" [attr.data-ui-profile]="dense() ? 'dense' : 'guided'" [dir]="rtl() ? 'rtl' : 'ltr'">
       <header>
         <p class="eyebrow">申請管理　／　確認待ち</p>
         <h1>確認する順番を決める</h1>
-        <p><bdi>先に確認する申請を上に移動してください。確認中のメモは開閉しても残ります。</bdi></p>
+        <p><bdi>先に確認する申請から順に並べてください。各申請の確認事項や引き継ぎメモは、作業画面を閉じても残ります。</bdi></p>
       </header>
       @if (shown()) {
         <ui-disclosure title="引き継ぎメモ" [open]="expanded()" (openChange)="toggle($event)"
@@ -39,7 +40,8 @@ type Application = typeof applications[number];
             (itemsChange)="update($event)" (moved)="moved($event)">
             <ng-template uiCollectionItem [uiCollectionItemOf]="items()" let-application let-i="index">
               <label class="application"><bdi>{{ i + 1 }}. {{ application.name }}</bdi>
-                <input class="ui-field-control" [attr.aria-label]="application.name + 'の確認事項'">
+                <input class="ui-field-control" [attr.aria-label]="application.name + 'の確認事項'"
+                  [value]="drafts()[application.id] ?? ''" (input)="edit(application.id, $event)">
               </label>
             </ng-template>
           </ui-sortable-list>
@@ -51,11 +53,12 @@ type Application = typeof applications[number];
       <section class="controls" aria-labelledby="display-title">
         <h2 id="display-title">表示と操作の比較</h2>
         <div class="fixture-actions">
-          <button uiAction id="motion" [attr.aria-pressed]="!off()" (click)="off.set(!off())">動きを付ける</button>
-          <button uiAction id="physical" [attr.aria-pressed]="physical()" (click)="physical.set(!physical())">ばねと慣性</button>
-          <button uiAction id="dense" [attr.aria-pressed]="dense()" (click)="dense.set(!dense())">高密度表示</button>
-          <button uiAction id="rtl" [attr.aria-pressed]="rtl()" (click)="rtl.set(!rtl())">右から左</button>
-          <button uiAction id="horizontal" [attr.aria-pressed]="horizontal()" (click)="horizontal.set(!horizontal())">横並び</button>
+          <button uiToggleButton id="motion" label="動きを付ける" onLabel="オン" offLabel="オフ"
+            [checked]="!off()" (checkedChange)="off.set(!$event)"></button>
+          <button uiToggleButton id="physical" label="ばねと慣性" onLabel="オン" offLabel="オフ" [(checked)]="physical"></button>
+          <button uiToggleButton id="dense" label="高密度表示" onLabel="オン" offLabel="オフ" [(checked)]="dense"></button>
+          <button uiToggleButton id="rtl" label="右から左" onLabel="オン" offLabel="オフ" [(checked)]="rtl"></button>
+          <button uiToggleButton id="horizontal" label="横並び" onLabel="オン" offLabel="オフ" [(checked)]="horizontal"></button>
         </div>
         <div class="fixture-actions">
           <button uiAction id="external" (click)="expanded.set(!expanded())">外部から開閉</button>
@@ -92,6 +95,7 @@ export class MotionCatalog {
   protected readonly order = computed(() => this.items().map(item => item.id).join(','));
   protected readonly added = computed(() => this.items().some(item => item.id === 4));
   protected readonly note = signal('');
+  protected readonly drafts = signal<Readonly<Partial<Record<number, string>>>>({});
   protected readonly expanded = signal(false);
   protected readonly shown = signal(true);
   protected readonly off = signal(false);
@@ -124,5 +128,9 @@ export class MotionCatalog {
     if (!this.added()) this.items.update(items => [...items, {id: 4, name: '書籍の購入'}]);
   }
   protected reset(): void { this.items.set(applications); }
+  protected edit(id: number, event: Event): void {
+    const value = this.read(event);
+    this.drafts.update(previous => ({...previous, [id]: value}));
+  }
   protected read(event: Event): string { return (event.target as HTMLInputElement).value; }
 }
