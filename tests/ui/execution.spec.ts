@@ -100,11 +100,12 @@ test('a contradictory success snapshot keeps the two verified receipts available
   await expect(receipts).toHaveAttribute('data-phase', 'unknown');
   await page.route(base + 'receipts?action=inspect*', async route => {
     const response = await route.fetch();
-    const lines = (await response.text()).trim().split('\n').map(line => {
-      const event = JSON.parse(line);
-      return JSON.stringify({...event, completed: 2});
-    });
-    await route.fulfill({response, body: lines.join('\n') + '\n'});
+    const event = JSON.parse((await response.text()).trim().split('\n').at(-1)!);
+    const lines = [
+      {...event, sequence: 2, completed: 2},
+      {...event, sequence: 1, completed: 2, phase: 'partial'},
+    ];
+    await route.fulfill({response, body: lines.map(item => JSON.stringify(item)).join('\n') + '\n'});
   }, {times: 1});
   const lookup = receipts.getByRole('button', {name: /結果を照会/});
   await lookup.press('Enter');
@@ -117,6 +118,25 @@ test('a contradictory success snapshot keeps the two verified receipts available
   await expect(receipts.getByRole('listitem')).toHaveText(['往路', '復路', '宿泊費']);
   await expect(memo).toHaveValue('宿泊費の照合待ち');
   expect(await summary()).toMatchObject({decisions: 0, retries: 1, inspections: 2});
+});
+
+test('inconsistent progress cannot add a missing receipt or prevent later recovery', async ({page}) => {
+  await page.route('**/receipts?action=run*', async route => {
+    const response = await route.fetch();
+    const body = (await response.text()).trim().split('\n').map(line => {
+      const event = JSON.parse(line);
+      if (event.sequence === 4) return JSON.stringify({...event, phase: 'running', completed: 3});
+      return line;
+    }).join('\n') + '\n';
+    await route.fulfill({response, body});
+  });
+  await page.goto('/catalog/execution');
+  const receipts = page.locator('#receipts');
+  await expect(receipts).toHaveAttribute('data-phase', 'unknown');
+  await expect(receipts.getByRole('listitem')).toHaveText(['往路', '復路']);
+  await receipts.getByRole('button', {name: /結果を照会/}).press('Enter');
+  await expect(receipts).toHaveAttribute('data-phase', 'partial');
+  await expect(receipts.getByRole('button', {name: /再試行/})).toBeVisible();
 });
 
 test('leaving ends observation without cancelling a decision or silently repeating the job', async ({page}) => {

@@ -453,7 +453,7 @@ export class DepartmentScreen {
 ```ts
 import type { WritableSignal } from '@angular/core';
 import {
-  receiveExecution, requestExecution, type ExecutionAction, type ExecutionIntent,
+  receiveExecution, requestExecution, stopExecutionObservation, type ExecutionAction, type ExecutionIntent,
   type ExecutionState, type ExecutionUpdate,
 } from '../.ui/generated/angular/execution';
 
@@ -470,9 +470,13 @@ export function decide(job: WritableSignal<ExecutionState>, intent: ExecutionInt
 export function accept(job: WritableSignal<ExecutionState>, snapshot: ExecutionUpdate) {
   job.update(current => receiveExecution(current, snapshot));
 }
+
+export function disconnected(job: WritableSignal<ExecutionState>, request: ExecutionState) {
+  job.update(current => stopExecutionObservation(current, request));
+}
 ```
 
-`send` はアプリ側で用意します。照会では元の `operationId` に対して読み取りを行います。未着や通信切断で結果が確定しないときは、対象の要求番号と次の通番で `unknown` を記録し、再照会できるようにします。別の要求への応答を現在の番号に付け替えたり、権限が確認できないまま操作を再表示したりしないでください。画面を閉じるときは購読を終了し、下書きと要求の対応を保持します。実処理の取消しにはサービス側の応答が必要です。
+`send` はアプリ側で用意します。照会では元の `operationId` に対して読み取りを行います。未着や通信切断で結果が確定しないときは、切断した要求に対して `disconnected` を呼び、再照会できるようにします。別の要求への応答を現在の番号に付け替えたり、権限が確認できないまま操作を再表示したりしないでください。画面を閉じるときは購読を終了し、下書きと要求の対応を保持します。実処理の取消しにはサービス側の応答が必要です。
 
 ### 開閉と並べ替えに動きを付ける
 

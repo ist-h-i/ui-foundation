@@ -26,6 +26,16 @@ function pixels(value: string, fallback: number): number {
   return value.endsWith('px') && Number.isFinite(parseFloat(value)) ? parseFloat(value) : fallback;
 }
 
+function limits(min: string, max: string, frame: number, borderBox: boolean, available: number) {
+  // A border box can never shrink below its padding and borders, even if
+  // min-height is smaller. Both input and output use getBoundingClientRect.
+  const offset = borderBox ? 0 : frame;
+  return {
+    min: Math.max(frame, pixels(min, 0) + offset),
+    max: Math.min(available, pixels(max, available) + offset),
+  };
+}
+
 // A browser may round a requested CSS rectangle to fractional layout pixels.
 function matches(actual: PanelRect, expected: PanelRect): boolean {
   return Math.abs(actual.left - expected.left) < .5 && Math.abs(actual.top - expected.top) < .5 &&
@@ -49,13 +59,18 @@ abstract class PanelHandle {
       if (!view || !target.isConnected || this.blocked()) return null;
       const {left, top, width, height} = target.getBoundingClientRect();
       const style = view.getComputedStyle(target);
+      const borderBox = style.boxSizing === 'border-box';
+      const horizontal = limits(style.minWidth, style.maxWidth, pixels(style.paddingLeft, 0) + pixels(style.paddingRight, 0)
+        + pixels(style.borderLeftWidth, 0) + pixels(style.borderRightWidth, 0), borderBox, view.innerWidth);
+      const vertical = limits(style.minHeight, style.maxHeight, pixels(style.paddingTop, 0) + pixels(style.paddingBottom, 0)
+        + pixels(style.borderTopWidth, 0) + pixels(style.borderBottomWidth, 0), borderBox, view.innerHeight);
       return {
         initial: {left, top, width, height},
         context: {
           target, revision: this.uiHandleRevision(), rendered: {left, top, width, height},
           viewportWidth: view.innerWidth, viewportHeight: view.innerHeight,
-          minWidth: pixels(style.minWidth, 0), minHeight: pixels(style.minHeight, 0),
-          maxWidth: pixels(style.maxWidth, view.innerWidth), maxHeight: pixels(style.maxHeight, view.innerHeight),
+          minWidth: horizontal.min, minHeight: vertical.min,
+          maxWidth: horizontal.max, maxHeight: vertical.max,
         },
       };
     },

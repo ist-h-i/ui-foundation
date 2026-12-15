@@ -2,13 +2,13 @@
   "dependencies": {
     "templates/angular/dialog.ts": {
       "prior_sha256": "dad354d4caf59a5d4ff8399800d11f5cd313e19dc0dce16e7b71c162aa4b2a0d",
-      "current_sha256": "4fe62af75234e8f962142a13876626526f6631635a4e16e4bc3662b7c2c84ed0",
-      "judgment": "N004 still writes only the measured and bounded viewport rectangle at the same Object.assign site. Both header handles and the footer supply previewRect while active. Only rectCommitted replaces the saved rectangle. Cancellation and handle removal restore the prior rectangle or token placement."
+      "current_sha256": "baa158065e168f331cdbf9b1b291016dd1c3fb3119ca82e3ba9a75255a804106",
+      "judgment": "N004 still writes only the measured and bounded viewport rectangle at the same Object.assign site. Both header handles and the footer supply previewRect while active. Only rectCommitted replaces the saved rectangle. Cancellation synchronously restores prior geometry before another handle can measure. Removing a handle discards the preview and restores the prior rectangle or token placement."
     },
     "templates/angular/panel-handle.ts": {
       "prior_sha256": "6c9f8619b5ce2122e07daa864dae620b1a5da352ff78fb9060aeae6134286f5a",
-      "current_sha256": "5fce481e31407854077152d7d6accc80d07f507ee916d5c9fb85f0f3e09e7cf3",
-      "judgment": "N004 measures the target on entry and uses computed size bounds, viewport and pointer or keyboard deltas for adjustment. Session and layout replacement checks reject stale values before commit. No appearance input is accepted as a CSS length."
+      "current_sha256": "6ee55b17bb47e08e52a6ebb2246a1b06dc946c18f05b298b21401236313a8062",
+      "judgment": "N004 measures the target on entry and uses computed size bounds including border and padding, viewport and pointer or keyboard deltas for adjustment. Session and layout replacement checks reject stale values before commit. No appearance input is accepted as a CSS length."
     }
   }
 }

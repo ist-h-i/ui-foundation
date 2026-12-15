@@ -6,7 +6,7 @@ import { executionActions, type ExecutionAction, type ExecutionIntent, type Exec
 import { injectUiMessageText, UiStableMessagePipe } from './locale';
 
 export {
-  beginExecution, executionActions, receiveExecution, requestExecution,
+  beginExecution, executionActions, receiveExecution, requestExecution, stopExecutionObservation,
   type ExecutionAction, type ExecutionIntent, type ExecutionPhase, type ExecutionState, type ExecutionUpdate,
 } from './execution-model';
 

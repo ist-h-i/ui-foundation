@@ -1,6 +1,6 @@
 import {computed, signal} from '@angular/core';
 import {
-  beginExecution, receiveExecution, requestExecution, type ExecutionAction, type ExecutionIntent,
+  beginExecution, receiveExecution, requestExecution, stopExecutionObservation, type ExecutionAction, type ExecutionIntent,
   type ExecutionState, type ExecutionUpdate,
 } from '../../.ui/generated/angular/execution';
 
@@ -17,7 +17,8 @@ function consistent(request: ExecutionState, event: Snapshot): boolean {
   const total = travel ? 2 : 3;
   if (completed < 0 || completed > total) return false;
   switch (phase) {
-    case 'running': case 'unknown': return true;
+    // Only the final confirmation can add the hotel receipt.
+    case 'running': case 'unknown': return completed <= 2;
     case 'review': return travel && completed === total;
     case 'returned': return travel && request.operation === 'return' && completed === total;
     case 'succeeded': return (!travel || request.operation === 'approve') && completed === total;
@@ -47,6 +48,7 @@ async function readSnapshots(response: Response, request: ExecutionState, signal
   const reader = response.body.pipeThrough(new TextDecoderStream(), {signal}).getReader();
   try {
     let buffer = '';
+    let {sequence, completed} = request;
     while (true) {
       const {value, done} = await reader.read();
       if (done) break;
@@ -55,8 +57,13 @@ async function readSnapshots(response: Response, request: ExecutionState, signal
       buffer = lines.pop()!;
       for (const line of lines) {
         const event = snapshot(line);
-        if (event.key !== request.key || event.requestId !== request.requestId) continue;
-        if (consistent(request, event)) apply(event);
+        if (event.key !== request.key || event.requestId !== request.requestId || event.sequence <= sequence) continue;
+        // A contradiction in a new snapshot ends observation. A subsequent older
+        // failure must never restore retry for an operation that may have succeeded.
+        if (!consistent(request, event) || event.completed < completed) throw new Error('Inconsistent execution response');
+        sequence = event.sequence;
+        completed = event.completed;
+        apply(event);
       }
     }
   } finally {
@@ -119,9 +126,10 @@ export class ExecutionReview {
   // EOF, malformed data and navigation cannot confirm the outcome.
   private disconnect(key: Key, requestId: number): void {
     const current = this.jobs[key]();
-    if (current.requestId === requestId) {
-      this.apply(key, {...current, sequence: current.sequence + 1, phase: 'unknown'});
-    }
+    const next = stopExecutionObservation(current, {key, requestId});
+    if (next === current) return;
+    this.jobs[key].set(next);
+    this.record(next);
   }
 
   private async observe(key: Key, state: ExecutionState, action: ExecutionAction | 'run'): Promise<void> {

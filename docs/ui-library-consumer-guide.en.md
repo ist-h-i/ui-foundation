@@ -283,7 +283,7 @@ For independent jobs such as approving a claim and verifying receipts, store sta
 ```ts
 import type { WritableSignal } from '@angular/core';
 import {
-  receiveExecution, requestExecution, type ExecutionAction, type ExecutionIntent,
+  receiveExecution, requestExecution, stopExecutionObservation, type ExecutionAction, type ExecutionIntent,
   type ExecutionState, type ExecutionUpdate,
 } from '../.ui/generated/angular/execution';
 
@@ -300,9 +300,13 @@ export function decide(job: WritableSignal<ExecutionState>, intent: ExecutionInt
 export function accept(job: WritableSignal<ExecutionState>, snapshot: ExecutionUpdate) {
   job.update(current => receiveExecution(current, snapshot));
 }
+
+export function disconnected(job: WritableSignal<ExecutionState>, request: ExecutionState) {
+  job.update(current => stopExecutionObservation(current, request));
+}
 ```
 
-The app supplies `send`. For inspection, read the original `operationId`. If a response is missing or the connection drops, record an `unknown` snapshot for that request with the next sequence number and allow another lookup. Never relabel a stale event with the current ID or restore decision controls without a fresh permission check. When leaving, stop observation and retain the draft and operation identity. Actual cancellation requires service confirmation.
+The app supplies `send`. For inspection, read the original `operationId`. If a response is missing or the connection drops, call `disconnected` with the original request and allow another lookup. Never relabel a stale event with the current ID or restore decision controls without a fresh permission check. When leaving, stop observation and retain the draft and operation identity. Actual cancellation requires service confirmation.
 
 ### Animate disclosure and reordering
 

@@ -74,7 +74,7 @@ import {
               [uiHandleDisabled]="locked()" [disabled]="locked()" (rectChange)="place(memo, $event)"
               (rectCommitted)="commitRect($event)">サイズ変更</button>
           </div>
-          <p class="preview-help">仮調整中。Enter で確定、Esc で取り消します。</p>
+          <p class="preview-help">仮調整中　Enter で確定、Esc で取消し</p>
           <p class="fixture-secondary">この画面ではメモを閉じても入力が残ります。</p>
           <ui-form-field controlId="draft" label="申請者への確認事項">
             <textarea uiFieldControl rows="3" [value]="draft()" (input)="edit($event)"></textarea>

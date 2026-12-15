@@ -2,7 +2,7 @@
   "dependencies": {
     "templates/angular/splitter.ts": {
       "prior_sha256": "cb292192ca620c899a917d530a45828951f49bc15b8d6a6eac6ee02881fcf020",
-      "current_sha256": "7e2d9cf60c58c08eb90b2fe125c552a3fef23958379b9e5bf8d280afc2fab2eb",
+      "current_sha256": "ad8cfcc7d27f1a0b669bcd41d538f6308640428c2d9ac9b950c8e566a861f6d4",
       "judgment": "D134 retains the viewport token or a positive finite height. R163 and R164 still bind complementary flex factors through splitterBounds, including preview, restoration and cancellation. All three sites retain their original expressions and positions."
     }
   }

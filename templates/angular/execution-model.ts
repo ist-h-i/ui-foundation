@@ -84,6 +84,16 @@ function accepts(state: ExecutionState, phase: ExecutionUpdate['phase']): boolea
     (phase === 'running' && state.phase !== 'checking');
 }
 
+/**
+ * Local observation ended without confirmation. Do not invent a server sequence
+ * number, cancel the operation or open a retry. A settled outcome always wins.
+ */
+export function stopExecutionObservation(state: ExecutionState,
+    request: Pick<ExecutionVersion, 'key' | 'requestId'>): ExecutionState {
+  if (request.key !== state.key || request.requestId !== state.requestId || !accepts(state, 'unknown')) return state;
+  return {...state, phase: 'unknown'};
+}
+
 /** Accept increasing snapshots only. A new request is required to leave a settled state. */
 export function receiveExecution(state: ExecutionState, update: ExecutionUpdate): ExecutionState {
   const {key, requestId, sequence, completed, phase} = update;

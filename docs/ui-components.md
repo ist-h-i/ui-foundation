@@ -105,8 +105,9 @@ FormFieldのhostへ `[hidden]="true"` を指定すると、チェックボック
 | `succeeded`、`returned` | なし | 完了、または差し戻しが確定した。後着の応答で変更しない |
 
 - `beginExecution(key, requestId)` は処理中の初期状態を返します。キーは空白だけの文字列を避け、要求番号はキーごとに単調増加する非負の安全な整数を使います。画面に戻ったときも古い番号を再利用しません。
-- `executionActions(state, allowed)` は上表とアプリが許可した操作の共通部分を返します。`allowed` の既定は空です。`intent` は `{key, requestId, sequence, action}`。アプリは受信時の最新状態と権限で `requestExecution(state, intent, allowed, nextRequestId)` を呼び、同じ参照が返れば送信しません。異なる場合は通信の前に新しい状態を反映します。処理先でも認可と重複防止が必要です。
+- `executionActions(state, allowed)` は上表とアプリが許可した操作の共通部分を返します。`ExecutionStatus` の入力 `allowed` の既定は空です。関数には必ず配列を渡します。`intent` は `{key, requestId, sequence, action}`。アプリは受信時の最新状態と権限で `requestExecution(state, intent, allowed, nextRequestId)` を呼び、同じ参照が返れば送信しません。異なる場合は通信の前に新しい状態を反映します。処理先でも認可と重複防止が必要です。
 - `receiveExecution(state, update)` に `{key, requestId, sequence, phase, completed}` を渡します。`sequence` は要求内で 1 から増える通番、`completed` は再試行をまたぐ累計です。差分を扱う場合はアプリで完全なスナップショットに変換します。別の要求、重複、逆順、件数の減少、許可されない遷移では同じ参照を返します。進捗を示す `running` は再試行中の表示を維持します。
+- 通信が切れたときは `stopExecutionObservation(state, {key, requestId})` で、その要求が処理中の場合だけ `unknown` に移します。確定済みの結果、サーバーが発行した通番、成功分は保持されます。関数自体は通信に触れません。購読の終了と処理先での取消しはアプリが扱います。
 - 照会用の `requestId` を更新しても、対象の `operationId` と `operation` は維持されます。承認の結果は `succeeded`、差し戻しの結果は `returned` を照合します。通信の中断や画面を閉じたことから成功・失敗・取消しを推測しません。
 
 ### InteractionSession

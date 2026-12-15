@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {
-  beginExecution, executionActions, receiveExecution, requestExecution,
+  beginExecution, executionActions, receiveExecution, requestExecution, stopExecutionObservation,
   type ExecutionAction, type ExecutionState, type ExecutionUpdate,
 } from '../../templates/angular/execution-model.ts';
 
@@ -80,6 +80,29 @@ test('retry keeps completed work, inspection never replaces the operation being 
     assert.equal(receiveExecution(again, {...checking, phase: 'succeeded', sequence: 99}), again);
     assert.equal(update(again, 'succeeded', 3).phase, 'succeeded');
     assert.equal(update(again, failure).phase, failure);
+  }
+});
+
+test('ending observation consumes no server sequence and never revives a settled operation', () => {
+  const progress = receiveExecution(running, {...running, phase: 'running', sequence: Number.MAX_SAFE_INTEGER, completed: 2});
+  const review = update(running, 'review', 2);
+  const partial = update(running, 'partial', 2);
+  const pending = [progress, request(review, 'approve'), request(review, 'return'), request(partial, 'retry')];
+  for (const state of pending) {
+    assert.equal(stopExecutionObservation(state, {...state, key: 'other'}), state);
+    assert.equal(stopExecutionObservation(state, {...state, requestId: state.requestId - 1}), state);
+    const unknown = stopExecutionObservation(state, state);
+    assert.deepEqual(unknown, {...state, phase: 'unknown'});
+    assert.deepEqual(executionActions(unknown, all), ['inspect']);
+    const checking = request(unknown, 'inspect');
+    assert.equal(checking.operationId, state.operationId);
+    assert.equal(checking.sequence, 0);
+    assert.equal(stopExecutionObservation(checking, state), checking);
+    assert.deepEqual(stopExecutionObservation(checking, checking), {...checking, phase: 'unknown'});
+  }
+  for (const settled of [review, partial, update(running, 'failed'), update(running, 'succeeded'),
+    update(request(review, 'return'), 'returned'), update(running, 'unknown')]) {
+    assert.equal(stopExecutionObservation(settled, settled), settled);
   }
 });
 

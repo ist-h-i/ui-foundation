@@ -6991,7 +6991,7 @@
     },
     {
       "path": "templates/angular/dialog.ts",
-      "sha256": "4fe62af75234e8f962142a13876626526f6631635a4e16e4bc3662b7c2c84ed0",
+      "sha256": "baa158065e168f331cdbf9b1b291016dd1c3fb3119ca82e3ba9a75255a804106",
       "declarations": [
         {
           "names": [
@@ -7081,7 +7081,7 @@
             "DIALOG_HEADER_TEMPLATE"
           ],
           "kind": "variable",
-          "declaration": "export const DIALOG_HEADER_TEMPLATE = `\n    <header [hidden]=\"!showHeader()\" class=\"ui-dialog__header\">\n      <div class=\"ui-dialog__title\">\n        @if (template('header'); as header) { <ng-container [ngTemplateOutlet]=\"header.template\" [ngTemplateOutletContext]=\"{$implicit:context()}\" /> }\n        @else { <ng-content select=\"[uiDialogHeader]\" /><h2>{{ title() || label() }}</h2> }\n      </div>\n      <div class=\"ui-dialog__handles\">\n        @if (draggable()) { <button uiAction uiMoveHandle [target]=\"element\" [uiHandleDisabled]=\"busy() || maximized()\" [disabled]=\"busy() || maximized()\" [uiHandleRevision]=\"geometryRevision()\" (rectCommitted)=\"setRect($event.value)\" [attr.aria-label]=\"'uiFoundation.dialog.moveLabel' | uiStableMessage\" [attr.title]=\"'uiFoundation.dialog.moveInstructions' | uiStableMessage\">{{'uiFoundation.dialog.moveAction' | uiStableMessage}}</button> }\n        @if (maximizable()) { <button uiAction [disabled]=\"busy()\" [attr.aria-pressed]=\"maximized()\" (click)=\"toggleMaximized()\">{{ maximized() ? ('uiFoundation.dialog.restoreSize' | uiStableMessage) : ('uiFoundation.dialog.maximize' | uiStableMessage) }}</button> }\n        @if (closable()) { <button uiAction class=\"ui-dialog__close\" [disabled]=\"busy()\" (click)=\"finish('close-button')\" [attr.aria-label]=\"'uiFoundation.dialog.closeLabel' | uiStableMessage\">{{'uiFoundation.dialog.closeAction' | uiStableMessage}}</button> }\n      </div>\n    </header>\n    @if (!showHeader() && (draggable() || maximizable() || closable())) { <div class=\"ui-dialog__handles ui-dialog__standalone-handles\">\n      @if (draggable()) { <button uiAction uiMoveHandle [target]=\"element\" [uiHandleDisabled]=\"busy() || maximized()\" [disabled]=\"busy() || maximized()\" [uiHandleRevision]=\"geometryRevision()\" (rectCommitted)=\"setRect($event.value)\" [attr.aria-label]=\"'uiFoundation.dialog.moveLabel' | uiStableMessage\" [attr.title]=\"'uiFoundation.dialog.moveInstructions' | uiStableMessage\">{{'uiFoundation.dialog.moveAction' | uiStableMessage}}</button> }\n      @if (maximizable()) { <button uiAction [disabled]=\"busy()\" [attr.aria-pressed]=\"maximized()\" (click)=\"toggleMaximized()\">{{ maximized() ? ('uiFoundation.dialog.restoreSize' | uiStableMessage) : ('uiFoundation.dialog.maximize' | uiStableMessage) }}</button> }\n      @if (closable()) { <button uiAction class=\"ui-dialog__close\" [disabled]=\"busy()\" (click)=\"finish('close-button')\" [attr.aria-label]=\"'uiFoundation.dialog.closeLabel' | uiStableMessage\">{{'uiFoundation.dialog.closeAction' | uiStableMessage}}</button> }\n    </div> }\n  `;"
+          "declaration": "export const DIALOG_HEADER_TEMPLATE = `\n    <header [hidden]=\"!showHeader()\" class=\"ui-dialog__header\">\n      <div class=\"ui-dialog__title\">\n        @if (template('header'); as header) { <ng-container [ngTemplateOutlet]=\"header.template\" [ngTemplateOutletContext]=\"{$implicit:context()}\" /> }\n        @else { <ng-content select=\"[uiDialogHeader]\" /><h2>{{ title() || label() }}</h2> }\n      </div>\n      <div class=\"ui-dialog__handles\">\n        @if (draggable()) { <button uiAction uiMoveHandle [target]=\"element\" [uiHandleDisabled]=\"busy() || maximized()\" [disabled]=\"busy() || maximized()\" [uiHandleRevision]=\"geometryRevision()\" (rectChange)=\"reflectPreview()\" (rectCommitted)=\"setRect($event.value)\" [attr.aria-label]=\"'uiFoundation.dialog.moveLabel' | uiStableMessage\" [attr.title]=\"'uiFoundation.dialog.moveInstructions' | uiStableMessage\">{{'uiFoundation.dialog.moveAction' | uiStableMessage}}</button> }\n        @if (maximizable()) { <button uiAction [disabled]=\"busy()\" [attr.aria-pressed]=\"maximized()\" (click)=\"toggleMaximized()\">{{ maximized() ? ('uiFoundation.dialog.restoreSize' | uiStableMessage) : ('uiFoundation.dialog.maximize' | uiStableMessage) }}</button> }\n        @if (closable()) { <button uiAction class=\"ui-dialog__close\" [disabled]=\"busy()\" (click)=\"finish('close-button')\" [attr.aria-label]=\"'uiFoundation.dialog.closeLabel' | uiStableMessage\">{{'uiFoundation.dialog.closeAction' | uiStableMessage}}</button> }\n      </div>\n    </header>\n    @if (!showHeader() && (draggable() || maximizable() || closable())) { <div class=\"ui-dialog__handles ui-dialog__standalone-handles\">\n      @if (draggable()) { <button uiAction uiMoveHandle [target]=\"element\" [uiHandleDisabled]=\"busy() || maximized()\" [disabled]=\"busy() || maximized()\" [uiHandleRevision]=\"geometryRevision()\" (rectChange)=\"reflectPreview()\" (rectCommitted)=\"setRect($event.value)\" [attr.aria-label]=\"'uiFoundation.dialog.moveLabel' | uiStableMessage\" [attr.title]=\"'uiFoundation.dialog.moveInstructions' | uiStableMessage\">{{'uiFoundation.dialog.moveAction' | uiStableMessage}}</button> }\n      @if (maximizable()) { <button uiAction [disabled]=\"busy()\" [attr.aria-pressed]=\"maximized()\" (click)=\"toggleMaximized()\">{{ maximized() ? ('uiFoundation.dialog.restoreSize' | uiStableMessage) : ('uiFoundation.dialog.maximize' | uiStableMessage) }}</button> }\n      @if (closable()) { <button uiAction class=\"ui-dialog__close\" [disabled]=\"busy()\" (click)=\"finish('close-button')\" [attr.aria-label]=\"'uiFoundation.dialog.closeLabel' | uiStableMessage\">{{'uiFoundation.dialog.closeAction' | uiStableMessage}}</button> }\n    </div> }\n  `;"
         },
         {
           "names": [
@@ -7095,7 +7095,7 @@
             "DIALOG_FOOTER_TEMPLATE"
           ],
           "kind": "variable",
-          "declaration": "export const DIALOG_FOOTER_TEMPLATE = `\n    <footer [hidden]=\"!showFooter()\" class=\"ui-dialog__footer\">\n      @if (template('footer'); as footer) { <ng-container [ngTemplateOutlet]=\"footer.template\" [ngTemplateOutletContext]=\"{$implicit:context()}\" /> }\n      @else { <ng-content select=\"[uiDialogFooter]\" /> }\n    </footer>\n    @if (resizable()) { <div class=\"ui-dialog__handles\"><button uiAction uiResizeHandle [target]=\"element\" [uiHandleDisabled]=\"busy() || maximized()\" [disabled]=\"busy() || maximized()\" [uiHandleRevision]=\"geometryRevision()\" (rectCommitted)=\"setRect($event.value)\" [attr.aria-label]=\"'uiFoundation.dialog.resizeLabel' | uiStableMessage\" [attr.title]=\"'uiFoundation.dialog.resizeInstructions' | uiStableMessage\">{{'uiFoundation.dialog.resizeAction' | uiStableMessage}}</button></div> }\n    <p role=\"status\" aria-atomic=\"true\" class=\"ui-dialog__status\">{{ busy() ? uiEffective_busyLabel() : '' }}</p>\n  `;"
+          "declaration": "export const DIALOG_FOOTER_TEMPLATE = `\n    <footer [hidden]=\"!showFooter()\" class=\"ui-dialog__footer\">\n      @if (template('footer'); as footer) { <ng-container [ngTemplateOutlet]=\"footer.template\" [ngTemplateOutletContext]=\"{$implicit:context()}\" /> }\n      @else { <ng-content select=\"[uiDialogFooter]\" /> }\n    </footer>\n    @if (resizable()) { <div class=\"ui-dialog__handles\"><button uiAction uiResizeHandle [target]=\"element\" [uiHandleDisabled]=\"busy() || maximized()\" [disabled]=\"busy() || maximized()\" [uiHandleRevision]=\"geometryRevision()\" (rectChange)=\"reflectPreview()\" (rectCommitted)=\"setRect($event.value)\" [attr.aria-label]=\"'uiFoundation.dialog.resizeLabel' | uiStableMessage\" [attr.title]=\"'uiFoundation.dialog.resizeInstructions' | uiStableMessage\">{{'uiFoundation.dialog.resizeAction' | uiStableMessage}}</button></div> }\n    <p role=\"status\" aria-atomic=\"true\" class=\"ui-dialog__status\">{{ busy() ? uiEffective_busyLabel() : '' }}</p>\n  `;"
         },
         {
           "names": [
@@ -8682,7 +8682,7 @@
     },
     {
       "path": "templates/angular/execution-model.ts",
-      "sha256": "3c517ac11f2a620bcbaf7bcedabf5b6f323ad20a6190abe3b6419d39b11173c5",
+      "sha256": "acf8a82291e10007f64c245c6a9122cecf1e996357a1350d70d87e9a63e57f56",
       "declarations": [
         {
           "names": [
@@ -8742,6 +8742,13 @@
         },
         {
           "names": [
+            "stopExecutionObservation"
+          ],
+          "kind": "function",
+          "declaration": "export function stopExecutionObservation(state: ExecutionState,\n    request: Pick<ExecutionVersion, 'key' | 'requestId'>): ExecutionState"
+        },
+        {
+          "names": [
             "receiveExecution"
           ],
           "kind": "function",
@@ -8751,11 +8758,11 @@
     },
     {
       "path": "templates/angular/execution.ts",
-      "sha256": "bb285e373d23980e31686dbb8b4ba5e346022a290377aae94a5b7e12c149a3ab",
+      "sha256": "e5f53b041613a8bb557176cc973a190507aa2a30d9543c8356ee39c23c96520e",
       "declarations": [
         {
           "kind": "export",
-          "declaration": "export {\n  beginExecution, executionActions, receiveExecution, requestExecution,\n  type ExecutionAction, type ExecutionIntent, type ExecutionPhase, type ExecutionState, type ExecutionUpdate,\n} from './execution-model';"
+          "declaration": "export {\n  beginExecution, executionActions, receiveExecution, requestExecution, stopExecutionObservation,\n  type ExecutionAction, type ExecutionIntent, type ExecutionPhase, type ExecutionState, type ExecutionUpdate,\n} from './execution-model';"
         },
         {
           "name": "ExecutionStatus",
@@ -16652,7 +16659,7 @@
     },
     {
       "path": "templates/angular/panel-handle.ts",
-      "sha256": "5fce481e31407854077152d7d6accc80d07f507ee916d5c9fb85f0f3e09e7cf3",
+      "sha256": "6ee55b17bb47e08e52a6ebb2246a1b06dc946c18f05b298b21401236313a8062",
       "declarations": [
         {
           "names": [
@@ -18878,7 +18885,7 @@
     },
     {
       "path": "templates/angular/splitter.ts",
-      "sha256": "7e2d9cf60c58c08eb90b2fe125c552a3fef23958379b9e5bf8d280afc2fab2eb",
+      "sha256": "ad8cfcc7d27f1a0b669bcd41d538f6308640428c2d9ac9b950c8e566a861f6d4",
       "declarations": [
         {
           "name": "Splitter",

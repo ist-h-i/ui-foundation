@@ -3259,24 +3259,28 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       while (ts.isVoidExpression(call) || ts.isAwaitExpression(call)) call = unwrapExpression(call.expression);
       if (!ts.isCallExpression(call)) return;
       const callee = unwrapExpression(call.expression);
-      if (ts.isPropertyAccessExpression(callee)) {
+      let symbol: ts.Symbol | undefined;
+      if (ts.isIdentifier(callee)) {
+        symbol = checker.getSymbolAtLocation(callee);
+      } else {
         // A local adapter can have the module's type while replacing its implementations.
-        const receiver = unwrapExpression(callee.expression);
+        const member = staticMember(callee, checker);
+        if (!member?.name) return;
+        const receiver = unwrapExpression(member.receiver);
         if (!ts.isIdentifier(receiver) || !checker.getSymbolAtLocation(receiver)?.declarations?.some(ts.isNamespaceImport)) return;
+        symbol = checker.getTypeAtLocation(receiver).getProperty(member.name);
       }
-      const reference = ts.isPropertyAccessExpression(callee) ? callee.name : callee;
-      if (!ts.isIdentifier(reference)) return;
-      let symbol = checker.getSymbolAtLocation(reference);
       if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
       const declaration = symbol?.valueDeclaration;
       if (!declaration || !ts.isFunctionDeclaration(declaration)) return;
       const name = declaration.name?.text;
-      if ((name !== 'requestExecution' && name !== 'receiveExecution') ||
+      if ((name !== 'requestExecution' && name !== 'receiveExecution' && name !== 'stopExecutionObservation') ||
           fileKey(declaration.getSourceFile().fileName) !== fileKey(path.join(angularOutput, 'execution-model.ts'))) return;
       checked++;
       emit(diagnostic(loc(file, text, call.getStart()), 'unresolved', 'warning',
         `The execution state returned by ${name} is discarded. This function does not update the job in place.`,
         name === 'requestExecution' ? 'Check for a changed state and publish it before sending the request.'
+          : name === 'stopExecutionObservation' ? 'Keep the unknown outcome available for a lookup of the original operation.'
           : 'Apply only accepted updates to the current job. Ignore duplicate or stale responses.'));
     }
     function visit(node: ts.Node, classes = globalClasses) {

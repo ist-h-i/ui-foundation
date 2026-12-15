@@ -187,6 +187,65 @@ test('Escape cancels the nested handle before the enclosing modal', async ({page
   await expect(opener).toBeFocused();
 });
 
+test('cancelling a dialog preview restores placement before a new key or a different handle takes over', async ({page}) => {
+  await page.setViewportSize({width: 1300, height: 900});
+  await page.goto('/catalog');
+  await page.getByRole('button', {name: '編集Dialogを開く', exact: true}).press('Enter');
+  const dialog = page.getByRole('dialog', {name: '申請の編集'});
+  const move = dialog.getByRole('button', {name: 'ダイアログを移動', exact: true});
+  const resize = dialog.getByRole('button', {name: 'ダイアログのサイズを変更', exact: true});
+  const initial = await box(dialog);
+  await preview(move, 'ArrowRight');
+  await expect.poll(async () => (await box(dialog)).x).toBeGreaterThan(initial.x);
+  await move.evaluate(element => {
+    for (const key of ['Escape', 'ArrowDown']) {
+      element.dispatchEvent(new KeyboardEvent('keydown', {key, bubbles: true, cancelable: true}));
+    }
+  });
+  const down = await box(dialog);
+  expect(down.x).toBeCloseTo(initial.x, 0);
+  expect(down.y).toBeGreaterThan(initial.y);
+  await preview(move, 'ArrowRight');
+  await expect.poll(async () => (await box(dialog)).x).toBeGreaterThan(down.x);
+  await moveBy(resize, 45, 0);
+  await page.mouse.up();
+  await settled(resize);
+  await expect.poll(async () => (await box(dialog)).width).toBeCloseTo(down.width + 45, 0);
+  expect((await box(dialog)).x).toBeCloseTo(down.x, 0);
+});
+
+test('dialog resize stays in preview at the border-box minimum until cancelled or committed', async ({page}) => {
+  await page.setViewportSize({width: 1300, height: 900});
+  await page.goto('/catalog');
+  await page.getByRole('button', {name: '編集Dialogを開く', exact: true}).press('Enter');
+  const dialog = page.getByRole('dialog', {name: '申請の編集'});
+  const resize = dialog.getByRole('button', {name: 'ダイアログのサイズを変更', exact: true});
+  const initial = await box(dialog);
+  const minimum = await dialog.evaluate(element => {
+    const style = getComputedStyle(element);
+    return Math.max(parseFloat(style.minHeight), parseFloat(style.paddingTop) + parseFloat(style.paddingBottom) +
+      parseFloat(style.borderTopWidth) + parseFloat(style.borderBottomWidth));
+  });
+  await resize.press('Space');
+  for (let i = 0; i < 10; i++) await page.keyboard.press('Shift+ArrowUp');
+  await expect(resize).toHaveAttribute('data-interaction', 'keyboard');
+  await expect.poll(async () => (await box(dialog)).height).toBeCloseTo(minimum, 0);
+  await page.keyboard.press('Escape');
+  await settled(resize);
+  await expect.poll(async () => (await box(dialog)).height).toBeCloseTo(initial.height, 0);
+  await moveBy(resize, 0, -initial.height);
+  await expect(resize).toHaveAttribute('data-interaction', 'pointer');
+  await expect.poll(async () => (await box(dialog)).height).toBeCloseTo(minimum, 0);
+  await page.keyboard.press('Escape');
+  await page.mouse.up();
+  await expect.poll(async () => (await box(dialog)).height).toBeCloseTo(initial.height, 0);
+  await resize.press('Space');
+  for (let i = 0; i < 10; i++) await page.keyboard.press('Shift+ArrowUp');
+  await page.keyboard.press('Enter');
+  await settled(resize);
+  await expect.poll(async () => (await box(dialog)).height).toBeCloseTo(minimum, 0);
+});
+
 test('removing just the move handle discards a preview but keeps the last settled dialog placement', async ({page}) => {
   await page.goto('/catalog');
   await page.getByRole('button', {name: '編集Dialogを開く', exact: true}).press('Enter');
@@ -305,6 +364,23 @@ for (const mode of ['horizontal', 'rtl', 'vertical']) {
     await expect(field).toHaveValue('出張-12');
   });
 }
+
+test('a keyboard round trip after a fractional drag is not an extra splitter commit', async ({page}) => {
+  await page.setViewportSize({width: 1300, height: 900});
+  await open(page);
+  const handle = page.getByRole('separator');
+  await moveBy(handle, 96, 0);
+  await page.mouse.up();
+  await expect(page.locator('#ratios')).toHaveText('1');
+  const fraction = await handle.getAttribute('aria-valuenow');
+  expect(Number.isInteger(Number(fraction))).toBe(false);
+  await preview(handle, 'ArrowRight');
+  await handle.press('ArrowLeft');
+  await handle.press('Enter');
+  await settled(handle);
+  await expect(handle).toHaveAttribute('aria-valuenow', fraction!);
+  await expect(page.locator('#ratios')).toHaveText('1');
+});
 
 test('parent reset supersedes a stale preview even after all pointer events arrive', async ({page}) => {
   await open(page);

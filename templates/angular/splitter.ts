@@ -10,6 +10,13 @@ import type { InteractionCommit } from './interaction-model'; import { HandleInt
  <div #handle class="ui-splitter-handle" role="separator" [attr.tabindex]="disabled()?-1:0" [attr.aria-disabled]="disabled()" [attr.aria-orientation]="orientation()==='horizontal'?'vertical':'horizontal'" [attr.aria-label]="primaryLabel()" [attr.aria-controls]="splitterId()+'-primary'" [attr.aria-valuemin]="collapsible()?0:minRatio()" [attr.aria-valuemax]="maxRatio()" [attr.aria-valuenow]="folded()?0:value()" [attr.aria-valuetext]="primaryHidden()?('uiFoundation.splitter.collapsed' | uiStableMessage):rounded()+'%'" [attr.data-interaction]="interaction.source()" [attr.aria-describedby]="interaction.source()==='keyboard'?splitterId()+'-preview':null" (keydown)="key($event)" (pointerdown)="start($event)" (pointermove)="interaction.track($event)" (pointerup)="interaction.track($event)" (pointercancel)="interaction.track($event)" (lostpointercapture)="interaction.track($event)"><span aria-hidden="true">{{orientation()==='horizontal'?'⋮':'⋯'}}</span></div>
  <section #secondary tabindex="0" class="ui-splitter-pane" [attr.aria-label]="secondaryLabel()" [hidden]="secondaryHidden()" [style.flex]="(folded()?100:(100-value()))+' 1 0%'"><div class="ui-splitter-inner"><ng-content /></div></section></div>`,
  styles:`:host{display:block;min-inline-size:0;max-inline-size:100%;font-family:var(--ui-font-body);color:var(--ui-color-text);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);}:host([hidden]),[hidden]{display:none!important;}.ui-splitter-controls{display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);margin-block-end:var(--ui-space-control-gap);}.ui-splitter-panes{display:flex;min-inline-size:0;max-inline-size:100%;overflow:hidden;border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-surface);}.ui-splitter-panes[data-orientation="vertical"]{flex-direction:column;}.ui-splitter-pane{box-sizing:border-box;min-inline-size:0;min-block-size:0;overflow:auto;overflow-wrap:anywhere;}.ui-splitter-inner{padding:var(--ui-space-control-gap);}.ui-splitter-handle{display:flex;align-items:center;justify-content:center;flex:0 0 var(--ui-size-control);min-inline-size:0;min-block-size:0;touch-action:none;user-select:none;background:var(--ui-color-background);color:var(--ui-color-text);cursor:col-resize;}[data-orientation="vertical"] .ui-splitter-handle{cursor:row-resize;}.ui-splitter-pane:focus-visible{outline:var(--ui-border-focus) solid var(--ui-color-focus);outline-offset:calc(-1*var(--ui-border-focus));}.ui-splitter-handle:focus-visible{outline:var(--ui-border-focus) solid var(--ui-color-focus);outline-offset:calc(-1*var(--ui-border-focus));}.ui-splitter-handle[aria-disabled="true"]{cursor:default;color:var(--ui-color-muted);}
+ .ui-splitter-handle{flex-direction:column;}
+ .ui-splitter-handle::before,.ui-splitter-handle::after{content:"";flex:1;border-inline-start:var(--ui-border-control) solid var(--ui-color-border);}
+ .ui-splitter-handle span{box-sizing:border-box;display:grid;place-items:center;min-inline-size:calc(var(--ui-size-control) / 2);min-block-size:var(--ui-size-control);line-height:1;background:var(--ui-color-surface);border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-control);}
+ [data-orientation="vertical"] .ui-splitter-handle{flex-direction:row;}
+ [data-orientation="vertical"] .ui-splitter-handle::before,[data-orientation="vertical"] .ui-splitter-handle::after{border-inline-start:0;border-block-start:var(--ui-border-control) solid var(--ui-color-border);}
+ [data-orientation="vertical"] .ui-splitter-handle span{min-inline-size:var(--ui-size-control);min-block-size:calc(var(--ui-size-control) / 2);}
+ .ui-splitter-handle[data-interaction] span{background:var(--ui-color-action);color:var(--ui-color-on-action);border-color:var(--ui-color-action);}
  .ui-splitter-handle[data-interaction="keyboard"]{box-shadow:inset 0 0 0 var(--ui-border-focus) currentColor;}
  .ui-splitter-preview:not(:empty){margin-block-end:var(--ui-space-field);overflow-wrap:anywhere;}
 `})
@@ -59,7 +66,7 @@ export class Splitter {
       const horizontal = this.orientation() === 'horizontal';
       const extent = horizontal ? panes.clientWidth - handle.getBoundingClientRect().width
         : panes.clientHeight - handle.getBoundingClientRect().height;
-      const context = {horizontal, extent, rtl: this.rtl(), key: this.splitterId(), min: this.minRatio(), max: this.maxRatio()};
+      const context = {initial: this.value(), horizontal, extent, rtl: this.rtl(), key: this.splitterId(), min: this.minRatio(), max: this.maxRatio()};
       return {initial: this.value(), context};
     },
     invalidated: (context, value) => {
@@ -166,7 +173,13 @@ export class Splitter {
       default: return;
     }
     event.preventDefault();
-    this.interaction.adjust('keyboard', next);
+    this.interaction.adjust('keyboard', (value, context) => {
+      const adjusted = next(value, context);
+      // A fractional drag followed by +step and -step can differ by a few ulps.
+      // Restore the exact starting ratio without masking an intentional small step.
+      const tolerance = Math.min(this.step() / 2, 100 * Number.EPSILON * 8);
+      return Math.abs(adjusted - context.initial) <= tolerance ? context.initial : adjusted;
+    });
   }
 
   protected start(event: PointerEvent): void {
@@ -175,6 +188,7 @@ export class Splitter {
 }
 
 interface SplitContext {
+  initial: number;
   horizontal: boolean;
   rtl: boolean;
   extent: number;

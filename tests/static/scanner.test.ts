@@ -1772,14 +1772,18 @@ test('discarded execution transitions are reviewed by declaration, including ali
     '.ui/generated/angular/execution-model.ts': `
       export function requestExecution(state: number) { return state + 1; }
       export function receiveExecution(state: number) { return state + 1; }
+      export function stopExecutionObservation(state: number) { return state + 1; }
     `,
-    '.ui/generated/angular/execution.ts': "export {requestExecution, receiveExecution} from './execution-model';",
+    '.ui/generated/angular/execution.ts': "export {requestExecution, receiveExecution, stopExecutionObservation} from './execution-model';",
     'app/check.ts': [
       "import {requestExecution as ask} from '../.ui/generated/angular/execution';",
       "import * as execution from '../.ui/generated/angular/execution';",
       'let state = 0;',
       'ask(state);',
       'void (execution.receiveExecution(state));',
+      'execution.stopExecutionObservation(state);',
+      "execution['receiveExecution'](state);",
+      "void execution['requestExecution'](state);",
       'state = ask(state);',
       'const update = (n: number) => execution.receiveExecution(n);',
       'function requestExecution(_: number) {}',
@@ -1790,11 +1794,13 @@ test('discarded execution transitions are reviewed by declaration, including ali
       'local(state);',
       'const own: typeof execution = {...execution, requestExecution: local};',
       'own.requestExecution(state);',
+      "own['requestExecution'](state);",
       'function sync(service: typeof execution) { service.receiveExecution(state); }',
     ].join('\n'),
   });
   const findings = warnings(await scan()).filter(item => item.message.includes('execution state'));
-  assert.deepEqual(findings.map(item => item.line), [4, 5]);
+  assert.deepEqual(findings.map(item => item.line), [4, 5, 6, 7, 8]);
   assert.match(findings[0].suggestion, /before sending/);
   assert.match(findings[1].suggestion, /stale/);
+  assert.match(findings[2].suggestion, /lookup/);
 });
