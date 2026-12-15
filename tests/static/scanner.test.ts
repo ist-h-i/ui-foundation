@@ -1040,6 +1040,48 @@ test('model imports prefer engine-free entries and mixed imports can be split wi
   assert.doesNotMatch(findings[1].suggestion, /index/);
 });
 
+test('generated internal imports next to the default output get a relative feature path', async t => {
+  const { scan } = await fixture(t, {
+    'main.ts': "import { Select } from './.ui/generated/angular/selection-input';",
+    '.ui/generated/angular/selection-input.ts': 'export class Select {}',
+    '.ui/generated/angular/selection.ts': "export { Select } from './selection-input';",
+  }, { ...checks(), source_roots: ['main.ts'] });
+  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.equal(findings.length, 1);
+  assert.ok(findings[0].suggestion.includes("'./.ui/generated/angular/selection'"), findings[0].suggestion);
+});
+
+test('generated internal imports distinguish a renamed table type from the layout component', async t => {
+  const { scan } = await fixture(t, {
+    'app/use.ts': "import type { GridCell as Cell, GridRange } from '../.ui/generated/angular/table-advanced-model';",
+    '.ui/generated/angular/table-advanced-model.ts': 'export interface GridCell {} export interface GridRange {}',
+    '.ui/generated/angular/advanced-table.ts': "export type { GridCell as TableGridCell, GridRange } from './table-advanced-model';",
+    '.ui/generated/angular/layout.ts': 'export class GridCell {}',
+  });
+  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.equal(findings.length, 1);
+  assert.match(findings[0].suggestion, /TableGridCell/);
+  assert.match(findings[0].suggestion, /GridRange/);
+  assert.match(findings[0].suggestion, /angular\/advanced-table'/);
+  assert.doesNotMatch(findings[0].suggestion, /same names|layout/);
+});
+
+test('generated internal imports follow the selected menu exports without exposing private helpers', async t => {
+  const { scan } = await fixture(t, {
+    'app/use.ts': [
+      "import type { MenuItem, MenuSelection } from '../.ui/generated/angular/menu-model';",
+      "import { menuCommands } from '../.ui/generated/angular/menu-model';",
+    ].join('\n'),
+    '.ui/generated/angular/menu-model.ts': 'export interface MenuItem {} export interface MenuSelection {} export function menuCommands() {}',
+    '.ui/generated/angular/menu.ts': "export * from './menu-model';",
+    '.ui/generated/angular/navigation-menus.ts': "export type { MenuItem, MenuSelection } from './menu';",
+  });
+  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.equal(findings.length, 2);
+  assert.match(findings[0].suggestion, /angular\/navigation-menus'/);
+  assert.doesNotMatch(findings[1].suggestion, /navigation-menus/);
+});
+
 test('step navigation is a public lightweight entry but its model is internal', async t => {
   const { scan } = await fixture(t, {
     'app/use.ts': [

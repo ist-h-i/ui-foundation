@@ -39,7 +39,7 @@
     "scripts/build-checker.mjs": "a396055be85c886527978e44d324f86902fc8455da34f6018990d51bca53c845",
     "src/angular-entries.json": "e2bf503c06d03c5998739208fcc4ffe77d7e53f11d8d8886edaef502c777e7b6",
     "src/angular-entries.ts": "78b48230a49003e5f666200ba808148f99864ee414783e85542dceb945cd7b54",
-    "src/check/generated-imports.ts": "d8f3bbe1921d0746b309134f2c85416936aab334eec574446eeee71559c24f6d"
+    "src/check/generated-imports.ts": "2cb03dad1354c13912a49c555bde0a67821e73224d612db5e7998159fe69fc72"
   },
   "reviews": [
     {

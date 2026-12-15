@@ -36,29 +36,56 @@ export function createGeneratedImportCheck(context: ImportCheckContext) {
 
   // Parse entry declarations only after the first internal named import. Adding
   // the entire catalog to the compiler program would resolve unused engines.
-  let publicExports: Map<string, Map<string, Set<string>>> | undefined;
+  type ExportNames = Map<string, string>;
+  type Reexport = { target: string; names?: ExportNames };
+  let publicExports: Map<string, Map<string, ExportNames>> | undefined;
   function exportsByEntry() {
     if (publicExports) return publicExports;
     publicExports = new Map();
-    for (const entry of entryFiles) {
-      if (!compilerHost.fileExists(entry)) continue;
-      const text = compilerHost.readFile(entry);
-      if (text === undefined) continue;
-      const source = ts.createSourceFile(entry, text, {
+    const cache = new Map<string, Reexport[]>();
+    function reexports(file: string) {
+      const key = fileKey(file);
+      const cached = cache.get(key);
+      if (cached) return cached;
+      const links: Reexport[] = [];
+      cache.set(key, links);
+      if (!compilerHost.fileExists(file)) return links;
+      const text = compilerHost.readFile(file);
+      if (text === undefined) return links;
+      const source = ts.createSourceFile(file, text, {
         languageVersion: ts.ScriptTarget.Latest,
-        impliedNodeFormat: ts.getImpliedNodeFormatForFile(entry, resolutionCache.getPackageJsonInfoCache(), compilerHost, compilerOptions),
+        impliedNodeFormat: ts.getImpliedNodeFormatForFile(file, resolutionCache.getPackageJsonInfoCache(), compilerHost, compilerOptions),
       }, true);
-      const exportsForFile = new Map<string, Set<string>>();
       for (const statement of source.statements) {
         if (!ts.isExportDeclaration(statement) || !statement.moduleSpecifier || !ts.isStringLiteralLike(statement.moduleSpecifier)
-          || !statement.exportClause || !ts.isNamedExports(statement.exportClause)) continue;
+          || (statement.exportClause && !ts.isNamedExports(statement.exportClause))) continue;
         const target = resolveImport(statement.moduleSpecifier, source);
-        if (!target) continue;
-        const targetKey = fileKey(target);
-        let names = exportsForFile.get(targetKey);
-        if (!names) { names = new Set(); exportsForFile.set(targetKey, names); }
-        for (const element of statement.exportClause.elements) {
-          if (!element.propertyName || element.propertyName.text === element.name.text) names.add(element.name.text);
+        if (!target || !within(angularOutput, target)) continue;
+        links.push({ target, names: statement.exportClause && new Map(statement.exportClause.elements.map(element =>
+          [element.name.text, (element.propertyName ?? element.name).text])) });
+      }
+      return links;
+    }
+    for (const entry of entryFiles) {
+      const exportsForFile = new Map<string, ExportNames>();
+      const allowed = namedEntries.get(fileKey(entry));
+      function record(target: string, original: string, exposed: string) {
+        const key = fileKey(target);
+        let names = exportsForFile.get(key);
+        if (!names) { names = new Map(); exportsForFile.set(key, names); }
+        if (original === exposed || !names.has(original)) names.set(original, exposed);
+      }
+      for (const { target, names } of reexports(entry)) {
+        if (!names) continue;
+        for (const [exposed, original] of names) {
+          if (allowed && !allowed.has(exposed)) continue;
+          record(target, original, exposed);
+          // A feature can select names from a component that forwards its model.
+          // Never widen that selection to all names in the model.
+          for (const model of reexports(target)) {
+            const upstream = model.names ? model.names.get(original) : original;
+            if (upstream) record(model.target, upstream, exposed);
+          }
         }
       }
       publicExports.set(entry, exportsForFile);
@@ -80,13 +107,13 @@ export function createGeneratedImportCheck(context: ImportCheckContext) {
       }
       let suggestion = 'Use a public API where available, or request a public export for this dependency.';
       if (names.length) {
-        const choices = new Map<string, Set<string>>();
+        const choices = new Map<string, ExportNames>();
         let catalog: string | undefined;
         for (const [entry, files] of exportsByEntry()) {
           const available = files.get(resolvedKey);
           if (!available || !names.some(name => available.has(name))) continue;
           const candidate = path.relative(path.dirname(source.fileName), entry).split(path.sep).join('/').replace(/\.ts$/, '');
-          const relativeEntry = candidate.startsWith('.') ? candidate : './' + candidate;
+          const relativeEntry = candidate.startsWith('../') ? candidate : './' + candidate;
           const specifiers = module.text.endsWith('.js') ? [relativeEntry + '.js', relativeEntry] : [relativeEntry, relativeEntry + '.js'];
           const entryKey = fileKey(entry);
           const specifier = specifiers.find(value => {
@@ -99,10 +126,16 @@ export function createGeneratedImportCheck(context: ImportCheckContext) {
         }
         // A mixed import can span multiple feature entries (e.g. upload and image types).
         const single = [...choices].find(([, available]) => names.every(name => available.has(name)));
-        const parts = names.map(name => [...choices].find(([, available]) => available.has(name))?.[0]);
-        if (single) suggestion = `Import the same names from '${single[0]}' instead.`;
-        else if (parts.every(Boolean)) {
-          suggestion = 'Split the import by feature: ' + names.map((name, i) => `${name} from '${parts[i]}'`).join(', ') + '.';
+        const parts = names.map(name => [...choices].find(([, available]) => available.has(name)));
+        if (single) {
+          const [entry, available] = single;
+          const published = names.map(name => available.get(name) === name ? name : `${available.get(name)} as ${name}`);
+          suggestion = names.every(name => available.get(name) === name)
+            ? `Import the same names from '${entry}' instead.`
+            : `Use the public exports { ${published.join(', ')} } from '${entry}'. Keep your local aliases.`;
+        } else if (parts.every(part => part !== undefined)) {
+          suggestion = 'Split the import by feature: ' + parts.map(([entry, available], i) =>
+            `${available.get(names[i])} from '${entry}'`).join(', ') + '.';
         } else if (catalog) {
           suggestion = `Use '${catalog}' only if the app resolves all specialist dependencies. Otherwise request a feature entry.`;
         }
