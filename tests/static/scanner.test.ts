@@ -1814,10 +1814,14 @@ test('discarded execution transitions are reviewed by declaration, including ali
       'store(state);',
       'done(state);',
       'send(state);',
+      'async function apply() {',
+      "  await execution['receiveExecution'](state);",
+      '  state = await ask(state);',
+      '}',
     ].join('\n'),
   });
   const findings = warnings(await scan()).filter(item => item.message.includes('execution state'));
-  assert.deepEqual(findings.map(item => item.line), [4, 5, 6, 7, 8, 28]);
+  assert.deepEqual(findings.map(item => item.line), [4, 5, 6, 7, 8, 28, 30]);
   assert.match(findings[0].suggestion, /before sending/);
   assert.match(findings[1].suggestion, /stale/);
   assert.match(findings[2].suggestion, /lookup/);
