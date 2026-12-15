@@ -995,6 +995,51 @@ test('internal imports recommend the feature before the full catalog', async t =
   assert.match(findings[0].suggestion, /angular\/selection'/);
 });
 
+test('dialog imports use the public named API without exposing renderer or focus internals', async t => {
+  const { scan } = await fixture(t, {
+    'app/use.ts': [
+      "import { Dialog as Panel, type DialogResult } from '@dialog';",
+      "export { DialogTemplate, type DialogContext } from '@dialog';",
+      "export type Result = import('@dialog').DialogResult;",
+      "export { ConfirmDialog, DynamicDialogService } from '../.ui/generated/angular/dialog-variants';",
+      "import { Dialog, DIALOG_STYLES as styles } from '@dialog';",
+      "export { DIALOG_INITIAL_FOCUS } from '@dialog';",
+      "export * from '@dialog';",
+    ].join('\n'),
+    '.ui/generated/angular/dialog.ts': 'export class Dialog {} export class DialogTemplate {} export interface DialogResult {} '
+      + 'export interface DialogContext {} export const DIALOG_INITIAL_FOCUS = 0, DIALOG_STYLES = "";',
+    '.ui/generated/angular/dialog-variants.ts': 'export class ConfirmDialog {} export class DynamicDialogService {}',
+    'tsconfig.json': JSON.stringify({ compilerOptions: {
+      module: 'ESNext', moduleResolution: 'Bundler', paths: { '@dialog': ['./.ui/generated/angular/dialog.ts'] },
+    } }),
+  }, { ...checks(), tsconfig: 'tsconfig.json' });
+  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.deepEqual(findings.map(item => item.line), [5, 6, 7]);
+  for (const finding of findings) assert.doesNotMatch(finding.suggestion, /index|DIALOG_/);
+});
+
+test('model imports prefer engine-free entries and mixed imports can be split without the catalog', async t => {
+  const { scan } = await fixture(t, {
+    'app/use.ts': [
+      "import type { ChartKind as Kind } from '../.ui/generated/angular/specialist-model';",
+      "export type { MediaImage, UploadRequest } from '../.ui/generated/angular/media-model';",
+    ].join('\n'),
+    '.ui/generated/angular/specialist-model.ts': 'export type ChartKind = string;',
+    '.ui/generated/angular/media-model.ts': 'export interface MediaImage {} export interface UploadRequest {}',
+    '.ui/generated/angular/feature-models.ts': "export type { ChartKind } from './specialist-model';",
+    '.ui/generated/angular/chart.ts': "export type { ChartKind } from './specialist-model';",
+    '.ui/generated/angular/media.ts': "export type { MediaImage } from './media-model';",
+    '.ui/generated/angular/file-upload.ts': "export type { UploadRequest } from './media-model';",
+    '.ui/generated/angular/index.ts': "export type { MediaImage, UploadRequest } from './media-model';",
+  });
+  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.equal(findings.length, 2);
+  assert.match(findings[0].suggestion, /angular\/feature-models'/);
+  assert.match(findings[1].suggestion, /MediaImage from '.*\/media'/);
+  assert.match(findings[1].suggestion, /UploadRequest from '.*\/file-upload'/);
+  assert.doesNotMatch(findings[1].suggestion, /index/);
+});
+
 test('step navigation is a public lightweight entry but its model is internal', async t => {
   const { scan } = await fixture(t, {
     'app/use.ts': [
@@ -1030,6 +1075,7 @@ test('generated internal imports follow TypeScript aliases and recommend the pub
   const findings = warnings(report).filter(item => item.rule === 'generated-internal-import');
   assert.equal(findings.length, 2);
   assert.match(findings[0].suggestion, /\.ui\/generated\/angular\/index/);
+  assert.match(findings[0].suggestion, /only if the app resolves all specialist dependencies/);
   assert.doesNotMatch(findings[1].suggestion, /\.ui\/generated\/angular\/index/);
 });
 

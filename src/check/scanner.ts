@@ -11,7 +11,7 @@ import { proveClassDomain } from './class-domain.ts';
 import { documentProperties, type DocumentStyles } from './document-root.ts';
 import { propertyWarnings } from './report.ts';
 import { boundedSearch } from './bounded-search.ts';
-import { fingerprint, isExceptableRule, publicAngularEntries, readBaseline, templateOpeningContext, typescriptBaselineContext, withBaselineContext, withBaselineSubject, workspaceSourceRoots } from './application.ts';
+import { fingerprint, isExceptableRule, namedAngularEntries, publicAngularEntries, readBaseline, templateOpeningContext, typescriptBaselineContext, withBaselineContext, withBaselineSubject, workspaceSourceRoots } from './application.ts';
 import libraryMessageArguments from '../../docs/ui-message-arguments.json' with { type: 'json' };
 import { createMessageChecks, readMessageDictionary, type I18nFinding, type MessageDictionary } from './i18n.ts';
 import type { AngularDeclaration, CheckSourcesOptions, SourceDiagnostic, SourceLocation, SourceReport, StyleContext, ScopedCustomProperty, CustomPropertyOrigin, CustomPropertyResolver } from './types.ts';
@@ -1292,6 +1292,9 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   const angularOutput = path.join(output, 'angular');
   const entryFiles = publicAngularEntries(options.config).map(name => path.join(angularOutput, name));
   const entryKeys = new Set(entryFiles.map(fileKey));
+  const catalogKey = fileKey(path.join(angularOutput, 'index.ts'));
+  const namedEntries = new Map(Object.entries(namedAngularEntries).map(([name, names]) =>
+    [fileKey(path.join(angularOutput, name + '.ts')), new Set(names)] as const));
   const generatedAngularImport = (specifier: ts.StringLiteralLike): boolean =>
     (specifier.text.startsWith('.') && within(angularOutput, path.resolve(path.dirname(specifier.getSourceFile().fileName), specifier.text)))
     || (checker.getSymbolAtLocation(specifier)?.declarations?.some(declaration =>
@@ -1344,19 +1347,42 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       const resolved = resolveImport(module, source);
       if (!resolved || !within(angularOutput, resolved)) return;
       const resolvedKey = fileKey(resolved);
-      if (entryKeys.has(resolvedKey)) return;
-      const preferred = names.length ? [...exportsByEntry()].find(([, files]) => names.every(name => files.get(resolvedKey)?.has(name))) : undefined;
+      if (entryKeys.has(resolvedKey)) {
+        const allowed = namedEntries.get(resolvedKey);
+        if (!allowed || (names.length && names.every(name => allowed.has(name)))) return;
+        emit(diagnostic(loc(source.fileName, source.text, module.getStart(source)), 'generated-internal-import', 'warning',
+          `Only named public exports are supported from ${relative(root, resolved)}.`,
+          `Use named imports or re-exports of: ${[...allowed].join(', ')}.`, module.getText(source)));
+        return;
+      }
       let suggestion = 'Use a public API where available, or request a public export for this dependency.';
-      if (preferred) {
-        const candidate = relative(path.dirname(source.fileName), preferred[0]).replace(/\.ts$/, '');
-        const relativeEntry = candidate.startsWith('.') ? candidate : './' + candidate;
-        const specifiers = module.text.endsWith('.js') ? [relativeEntry + '.js', relativeEntry] : [relativeEntry, relativeEntry + '.js'];
-        const entryKey = fileKey(preferred[0]);
-        const specifier = specifiers.find(value => {
-          const target = resolveSpecifier(value, source, module);
-          return target !== undefined && fileKey(target) === entryKey;
-        });
-        if (specifier) suggestion = `Import the same names from '${specifier}' instead.`;
+      if (names.length) {
+        const choices = new Map<string, Set<string>>();
+        let catalog: string | undefined;
+        for (const [entry, files] of exportsByEntry()) {
+          const available = files.get(resolvedKey);
+          if (!available || !names.some(name => available.has(name))) continue;
+          const candidate = relative(path.dirname(source.fileName), entry).replace(/\.ts$/, '');
+          const relativeEntry = candidate.startsWith('.') ? candidate : './' + candidate;
+          const specifiers = module.text.endsWith('.js') ? [relativeEntry + '.js', relativeEntry] : [relativeEntry, relativeEntry + '.js'];
+          const entryKey = fileKey(entry);
+          const specifier = specifiers.find(value => {
+            const target = resolveSpecifier(value, source, module);
+            return target !== undefined && fileKey(target) === entryKey;
+          });
+          if (!specifier) continue;
+          if (entryKey !== catalogKey) choices.set(specifier, available);
+          else if (names.every(name => available.has(name))) catalog = specifier;
+        }
+        // A mixed import can span multiple feature entries (e.g. upload and image types).
+        const single = [...choices].find(([, available]) => names.every(name => available.has(name)));
+        const parts = names.map(name => [...choices].find(([, available]) => available.has(name))?.[0]);
+        if (single) suggestion = `Import the same names from '${single[0]}' instead.`;
+        else if (parts.every(Boolean)) {
+          suggestion = 'Split the import by feature: ' + names.map((name, i) => `${name} from '${parts[i]}'`).join(', ') + '.';
+        } else if (catalog) {
+          suggestion = `Use '${catalog}' only if the app resolves all specialist dependencies. Otherwise request a feature entry.`;
+        }
       }
       emit(diagnostic(loc(source.fileName, source.text, module.getStart(source)), 'generated-internal-import', 'warning',
         `Import resolves to internal generated file ${relative(root, resolved)}.`, suggestion, module.getText(source)));

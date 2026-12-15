@@ -89,7 +89,7 @@ checks:
 node .ui/generated/check-ui.cjs --require-source-checks
 ```
 
-生成一致も検査する場合は1行目、同期済みの方針でソースだけを検査する場合は2行目を使います。既存違反を段階的に直す場合は確認済みの JSON 基準を `--baseline ui-check-baseline.json` で指定します。新規違反は修正し、警告は個別に確認します。公開入口を案内する警告は、該当する import を公開入口へ変更します。意図した例外には理由と再確認条件を残します。 [検査範囲・差分判定と例外](static-checks.ja.md)
+生成物の一致も検査するには1行目のコマンドを使います。同期済みの設定でソースだけを検査するには2行目を使います。既存違反を段階的に直す場合は確認済みの JSON 基準を `--baseline ui-check-baseline.json` で指定します。新規違反は修正し、警告は個別に確認します。内部参照の警告が出たら、必要な名前を公開している機能別の入口に変更します。意図した例外には理由と再確認条件を残します。 [検査範囲・差分判定と例外](static-checks.ja.md)
 
 安定メッセージ ID を使うアプリは、表示や読み上げの翻訳漏れと、辞書の ID・引数を検査できます。[翻訳漏れの検査を有効にする](static-checks.ja.md#翻訳漏れの検査)
 
@@ -232,7 +232,7 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 
 ## 公開入口と Angular のビルド
 
-利用する部品に応じて、生成先の公開入口を選びます。
+利用する部品に応じて、生成先の公開入口を選びます。以下は開発版の一覧です。公開済みの 0.6.0 では `angular/dialog` と `angular/dialog-variants` は内部実装として扱われます。導入済みの版に同梱された利用ガイドで、対応する入口を確認してください。
 
 | 公開入口 | 用途 |
 | --- | --- |
@@ -249,15 +249,41 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 | `angular/selection.ts` | Select, MultiSelect, Listbox, ListChoiceTemplate, Combobox, Checkbox, Switch |
 | `angular/display.ts` | Descriptions, DescriptionTemplate, Typography, Badge, Tag, Avatar, Statistic, Meter |
 | `angular/file-upload.ts` | FileUpload, UploadList, selectFiles, uploadProgress |
+| `angular/dialog.ts` | Dialog, DialogTemplate, DialogCloseRequest, DialogCloseReason, DialogResult, DialogContext |
+| `angular/dialog-variants.ts` | ConfirmDialog, AlertDialog, FormDialog, DynamicDialogHost, DynamicDialogService, DynamicDialogRef |
+| `angular/action-tools.ts` | IconButton, SplitButton, CopyButton, Toolbar |
+| `angular/navigation-menus.ts` | SideNav, AnchorNavigation, Menu, Menubar, MegaMenu, CommandPalette |
+| `angular/containers.ts` | Tabs, TabPanel, Panel, Accordion, Splitter |
+| `angular/overlays.ts` | OverlayHost, OverlayRegistry, Drawer, BottomSheet, Popover, Tooltip, MoveHandle |
+| `angular/notices.ts` | AsyncRegion, ActionFeedback, Snackbar, NotificationService, NotificationCenter, Tour |
+| `angular/content.ts` | ReadMore, CodeBlock, InlineCode, Watermark, Timeline |
+| `angular/form-controls.ts` | RadioGroup, NumberInput, PasswordInput, SearchInput, OTPInput, Slider, InlineEdit |
+| `angular/date-controls.ts` | Calendar, DatePicker, TimePicker, DateRangePicker, DateInputFormat |
+| `angular/form-workflow.ts` | FormLayout, FormGroup, FormErrorSummary, Wizard, WizardStep |
+| `angular/filters.ts` | FilterBuilder, FilterField, FilterRule, compileFilter |
+| `angular/collections.ts` | GridList, List, DataView, VirtualList, SortableList, InfiniteScroll, TransferList |
+| `angular/trees.ts` | Tree, TreeSelect, Cascader, OrganizationChart, TreeNode |
+| `angular/advanced-table.ts` | DataTableView, Pagination, DataGrid, TreeGrid, VirtualDataTable, CellEditor, TableGridCell |
+| `angular/media.ts` | Image, ImageViewer, Lightbox, Gallery, Carousel, ImageCropper, MediaPlayer |
+| `angular/boards.ts` | Kanban, KanbanCardTemplate, BoardColumn, BoardCard |
+| `angular/file-browser.ts` | FileExplorer, FileExplorerItemTemplate, ExplorerNode |
+| `angular/messaging.ts` | Chat, MessageList, MessageComposer, ChatMessage |
+| `angular/feature-models.ts` | ChartSeries, MapMarker, SheetModel, DiagramModel, CodeLanguage, checkedRichDocument |
 | `angular/index.ts` | すべての専門機能の依存を解決できるアプリ向けの全件入口。 |
 
 `sync` は引き続き全ソースを生成します。上記の個別入口は Angular、CDK、RxJS の基本構成で利用できます。生成ディレクトリ全体を `tsconfig` の `include` に追加すると、未使用のエンジンも型検査の対象になります。アプリのソースを起点にし、型も含めて使う入口から読み込んでください。次の例では、表計算や PDF プレビュー用の依存・ワーカーは不要です。
 
 ```ts
+import { Dialog, type DialogResult } from '../.ui/generated/angular/dialog';
+import { ConfirmDialog } from '../.ui/generated/angular/dialog-variants';
 import { DataTable, TableContainer, type TableColumn } from '../.ui/generated/angular/data-table';
 import { FileUpload } from '../.ui/generated/angular/file-upload';
 import { Select, MultiSelect, Listbox } from '../.ui/generated/angular/selection';
 ```
+
+ダイアログだけを使う場合は、上の例の先頭行だけで部品と結果の型を読み込めます。`angular/dialog` からは、表にある6つのうち必要なものを名前付きで読み込みます。別名や型だけの指定にも対応しています。テンプレート文字列、スタイル、初期フォーカス用の内部定数は対象外です。確認画面や動的ダイアログには `angular/dialog-variants` を使います。どちらも ECharts や PDF.js は不要です。
+
+0.6.0 からの更新時は、これらの入口に対応した版で `sync` を実行します。既に `Dialog` を `angular/dialog` から名前付きで読み込んでいる場合、パスの変更は不要です。該当する `generated-internal-import` の例外だけを削除し、`check` とアプリのビルドを実行してください。未使用の専門部品で解決エラーが出たら、ほかのファイルや再エクスポートに残った全件入口と、型検査の対象範囲を確認します。`ChartSeries` などのモデルは `angular/feature-models` から取得できます。
 
 `action-control`、`layout`、`disclosure` が実行時に参照する Angular パッケージは `@angular/core` です。共通の生成トークンと部品用 CSS を読み込んでください。
 

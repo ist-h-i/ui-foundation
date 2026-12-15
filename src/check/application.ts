@@ -4,18 +4,21 @@ import ts from 'typescript';
 import type { FoundationConfig } from '../config.ts';
 import { iconDataNames, lucideInteropEntry } from '../icon-catalog.ts';
 import type { SourceDiagnostic } from './types.ts';
+import entries from '../angular-entries.json' with { type: 'json' };
+
+// Some components share rendering details with other generated files.
+// Only their listed named exports are consumer APIs.
+export const namedAngularEntries = entries.named;
 
 export function publicAngularEntries(config: Pick<FoundationConfig, 'icons'>): string[] {
   return [
     'icons.ts', 'icons/defaults.ts', ...iconDataNames.map(name => `icons/${name}.ts`),
-    'action-control.ts', 'core.ts', 'forms.ts', 'layout.ts', 'disclosure.ts', 'step-navigation.ts',
-    'page-frame.ts', 'navigation.ts', 'feedback.ts', 'data-table.ts', 'selection.ts', 'display.ts', 'file-upload.ts',
-    'map.ts', 'chart.ts', 'gantt.ts', 'pdf-viewer.ts', 'spreadsheet.ts', 'diagram.ts', 'scheduler.ts', 'agenda.ts',
-    'code-editor.ts', 'rich-text-editor.ts', 'markdown-editor.ts', 'diff-viewer.ts', 'json-viewer.ts',
-    'qr-code.ts', 'barcode.ts',
-    // Suggestions use the first matching export. Prefer a feature over the full catalog.
-    'index.ts',
+    // The scanner prefers the first matching entry. Keep engine-free APIs
+    // ahead of specialists that re-export the same models.
+    ...entries.basic.map(name => name + '.ts'),
     ...(config.icons?.lucide_interop ? [lucideInteropEntry] : []),
+    ...entries.specialist.map(name => name + '.ts'),
+    'index.ts',
   ];
 }
 

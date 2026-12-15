@@ -14,13 +14,13 @@ import { chromium } from '@playwright/test';
 import { prepareCandidate } from './candidate.mjs';
 import { run } from './run.mjs';
 import { createHash } from 'node:crypto';
+import entries from '../../src/angular-entries.json' with { type: 'json' };
 
 const repository = fileURLToPath(new URL('../../', import.meta.url));
 const foundation = ['@angular/core', '@angular/common', '@angular/cdk', '@angular/forms', '@angular/platform-browser', 'rxjs'];
 const code = ['@codemirror/state', '@codemirror/view', '@codemirror/commands', '@codemirror/autocomplete',
   '@codemirror/lang-javascript', '@codemirror/lang-json', '@codemirror/lang-markdown'];
-const cases = {
-  basic: [],
+const specialists = {
   spreadsheet: [],
   'qr-code': [],
   barcode: [],
@@ -39,12 +39,36 @@ const cases = {
   agenda: ['temporal-polyfill'],
 };
 const engines = { spreadsheet: 'fast-formula-parser', 'qr-code': 'qrcode', barcode: 'jsbarcode' };
+assert.deepEqual(Object.keys(specialists).sort(), [...entries.specialist].sort());
+const cases = { dialog: [], basic: [], ...specialists };
+
+// Reproduce the consumer import before testing the broader catalog. Keep the
+// standalone dialog independent of the full index, even in type-only imports.
+const dialog = `
+import { Component } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { Dialog, type DialogResult } from './.ui/generated/angular/dialog';
+import { ConfirmDialog } from './.ui/generated/angular/dialog-variants';
+@Component({
+  selector: 'app-root', imports: [Dialog, ConfirmDialog],
+  template: '<button (click)="open=true">Review</button>'
+    + '<dialog uiDialog label="Details" [(open)]="open" (completed)="result=$event">Draft</dialog>'
+    + '<ui-confirm-dialog label="Confirm" message="Save draft?" />',
+})
+class App { open = false; result?: DialogResult; }
+void bootstrapApplication(App);
+`;
+
+// Keep all basic entries reachable from the packed app, without a source glob
+// or export-name collisions. Named-only entries are exercised by the dialog app.
 const basic = `
 import { Component } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { DataTable, TableContainer, type TableColumn } from './.ui/generated/angular/data-table';
 import { FileUpload } from './.ui/generated/angular/file-upload';
 import { Alert } from './.ui/generated/angular/feedback';
+${entries.basic.filter(name => !Object.hasOwn(entries.named, name)).map((name, i) =>
+    `export * as feature${i} from './.ui/generated/angular/${name}';`).join('\n')}
 export { ActionControl, Card } from './.ui/generated/angular/core';
 export { TextInput } from './.ui/generated/angular/forms';
 export { Container } from './.ui/generated/angular/layout';
@@ -62,7 +86,7 @@ class App { file = 'Ready'; }
 void bootstrapApplication(App);
 `;
 
-async function smoke(files) {
+async function smoke(files, name) {
   const browser = await chromium.launch({ headless: true, channel: 'chromium' });
   try {
     const page = await browser.newPage();
@@ -78,9 +102,17 @@ async function smoke(files) {
       return file ? route.fulfill({ contentType: 'text/javascript', body: Buffer.from(file.contents) }) : route.abort();
     });
     await page.goto('http://entry.test/');
-    await page.getByRole('cell', { name: 'Report' }).waitFor().catch(error => { throw new Error(errors.join('\n') || error.message); });
-    await page.locator('input[type=file]').setInputFiles({ name: 'entry.txt', mimeType: 'text/plain', buffer: Buffer.from('OK') });
-    await page.locator('ui-alert').getByText('entry.txt', { exact: true }).waitFor();
+    if (name === 'dialog') {
+      await page.getByRole('button', { name: 'Review' }).click();
+      const details = page.getByRole('dialog', { name: 'Details' });
+      await details.waitFor();
+      await page.keyboard.press('Escape');
+      await details.waitFor({ state: 'hidden' });
+    } else {
+      await page.getByRole('cell', { name: 'Report' }).waitFor().catch(error => { throw new Error(errors.join('\n') || error.message); });
+      await page.locator('input[type=file]').setInputFiles({ name: 'entry.txt', mimeType: 'text/plain', buffer: Buffer.from('OK') });
+      await page.locator('ui-alert').getByText('entry.txt', { exact: true }).waitFor();
+    }
     assert.deepEqual(errors, []);
   } finally { await browser.close(); }
 }
@@ -113,7 +145,7 @@ async function verify(app, candidate, name, packages) {
   }
 
   const worker = name === 'spreadsheet';
-  await writeFile(resolve(app, 'main.ts'), name === 'basic' ? basic : `export * from './.ui/generated/angular/${name}';\n`);
+  await writeFile(resolve(app, 'main.ts'), name === 'dialog' ? dialog : name === 'basic' ? basic : `export * from './.ui/generated/angular/${name}';\n`);
   await writeFile(resolve(app, 'tsconfig.json'), JSON.stringify({
     compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', lib: ['ES2022', 'DOM'],
       strict: true, experimentalDecorators: true, skipLibCheck: true, noEmitOnError: true, rootDir: '.', outDir: 'compiled' },
@@ -132,8 +164,14 @@ async function verify(app, candidate, name, packages) {
   assert.deepEqual(inputs.filter(path => path.includes('/angular/engines/')),
     engines[name] ? [`compiled/.ui/generated/angular/engines/${engines[name]}.mjs`] : [], name);
   if (packages.length) assert.ok(inputs.some(path => path.includes(`node_modules/${packages[0]}/`)), `missing engine for ${name}`);
-  if (name === 'basic') await smoke(bundle.outputFiles);
-  console.log(`${name}: ngc + bundle (${inputs.length} inputs)${name === 'basic' ? ' + Chromium upload' : ''}`);
+  const browserCase = name === 'basic' || name === 'dialog';
+  if (browserCase) {
+    for (const module of ['index', ...entries.specialist]) {
+      await assert.rejects(readFile(resolve(app, 'compiled/.ui/generated/angular', module + '.js')), { code: 'ENOENT' });
+    }
+    await smoke(bundle.outputFiles, name);
+  }
+  console.log(`${name}: ngc + bundle (${inputs.length} inputs)${browserCase ? ' + Chromium' : ''}`);
 }
 
 const app = await mkdtemp(resolve(tmpdir(), 'ui-entries-'));
