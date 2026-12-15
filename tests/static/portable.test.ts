@@ -106,6 +106,11 @@ test('distributed checker distinguishes public imports and suggests portable wor
     "import { StepNavigation } from '../foundation/angular/step-navigation';",
     "import { PageFrame } from '../foundation/angular/index';",
     "import { Card as InternalCard } from '../foundation/angular/card';",
+    "import { Dialog, type DialogResult } from '../foundation/angular/dialog';",
+    "export { DynamicDialogService, ConfirmDialog } from '../foundation/angular/dialog-variants';",
+    "export { Dialog as Modal } from '../foundation/angular/dialog';",
+    "export { DIALOG_TEMPLATE } from '../foundation/angular/dialog';",
+    "import type { ChartSeries } from '../foundation/angular/specialist-model';",
   ].join('\n'));
   await writeFile(resolve(root, 'angular.json'), JSON.stringify({
     projects: { admin: { sourceRoot: 'projects/admin/src' } },
@@ -114,7 +119,9 @@ test('distributed checker distinguishes public imports and suggests portable wor
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const report = JSON.parse(result.stdout);
   const imports = report.diagnostics.filter((item: { rule: string }) => item.rule === 'generated-internal-import');
-  assert.deepEqual(imports.map((item: { line: number }) => item.line), [7]);
+  assert.deepEqual(imports.map((item: { line: number }) => item.line), [7, 11, 12]);
+  assert.match(imports[1].suggestion, /named imports/);
+  assert.match(imports[2].suggestion, /angular\/feature-models'/);
   assert.ok(imports[0].suggestion.includes("'../foundation/angular/core'"));
   const uncovered = report.diagnostics.find((item: { rule: string }) => item.rule === 'uncovered-project');
   assert.ok(uncovered.suggestion.includes('"projects/admin/src"'));

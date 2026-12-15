@@ -1,24 +1,7 @@
 import path from 'node:path';
 import { documentStyles, type DocumentStyles } from './document-root.ts';
 import ts from 'typescript';
-import type { FoundationConfig } from '../config.ts';
-import { iconDataNames, lucideInteropEntry } from '../icon-catalog.ts';
 import type { SourceDiagnostic } from './types.ts';
-
-export function publicAngularEntries(config: Pick<FoundationConfig, 'icons'>): string[] {
-  return [
-    'icons.ts', 'icons/defaults.ts', ...iconDataNames.map(name => `icons/${name}.ts`),
-    'action-control.ts', 'core.ts', 'forms.ts', 'layout.ts', 'disclosure.ts', 'step-navigation.ts',
-    'page-frame.ts', 'navigation.ts', 'feedback.ts', 'data-table.ts', 'selection.ts', 'display.ts', 'file-upload.ts',
-    'map.ts', 'chart.ts', 'gantt.ts', 'pdf-viewer.ts', 'spreadsheet.ts', 'diagram.ts', 'scheduler.ts', 'agenda.ts',
-    'code-editor.ts', 'rich-text-editor.ts', 'markdown-editor.ts', 'diff-viewer.ts', 'json-viewer.ts',
-    'qr-code.ts', 'barcode.ts',
-    // Suggestions use the first matching export. Prefer a feature over the full catalog.
-    'index.ts',
-    ...(config.icons?.lucide_interop ? [lucideInteropEntry] : []),
-  ];
-}
-
 import { isExceptableRule } from './rules.ts';
 export { isExceptableRule, exceptableRules } from './rules.ts';
 

@@ -10,8 +10,9 @@ import { createUtilityResolver } from './tailwind.ts';
 import { proveClassDomain } from './class-domain.ts';
 import { documentProperties, type DocumentStyles } from './document-root.ts';
 import { propertyWarnings } from './report.ts';
+import { createGeneratedImportCheck } from './generated-imports.ts';
 import { boundedSearch } from './bounded-search.ts';
-import { fingerprint, isExceptableRule, publicAngularEntries, readBaseline, templateOpeningContext, typescriptBaselineContext, withBaselineContext, withBaselineSubject, workspaceSourceRoots } from './application.ts';
+import { fingerprint, isExceptableRule, readBaseline, templateOpeningContext, typescriptBaselineContext, withBaselineContext, withBaselineSubject, workspaceSourceRoots } from './application.ts';
 import libraryMessageArguments from '../../docs/ui-message-arguments.json' with { type: 'json' };
 import { createMessageChecks, readMessageDictionary, type I18nFinding, type MessageDictionary } from './i18n.ts';
 import type { AngularDeclaration, CheckSourcesOptions, SourceDiagnostic, SourceLocation, SourceReport, StyleContext, ScopedCustomProperty, CustomPropertyOrigin, CustomPropertyResolver } from './types.ts';
@@ -1290,103 +1291,24 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
   if (libraryRoot) for (const library of compilerOptions.lib ?? []) if (!fileAllowed(path.join(libraryRoot, library))) problem(path.join(libraryRoot, library), 'source-error', 'Requested TypeScript standard library is unavailable; DOM type coverage cannot be established.');
   const program = ts.createProgram([...all.keys()].filter(f => f.endsWith('.ts')), compilerOptions, compilerHost), checker = program.getTypeChecker(), evaluator = new Evaluator(checker, libraryRoots, undefined, undefined, program.getSourceFiles().filter(source => !source.isDeclarationFile && !within(targetDependencies, source.fileName)));
   const angularOutput = path.join(output, 'angular');
-  const entryFiles = publicAngularEntries(options.config).map(name => path.join(angularOutput, name));
-  const entryKeys = new Set(entryFiles.map(fileKey));
   const generatedAngularImport = (specifier: ts.StringLiteralLike): boolean =>
     (specifier.text.startsWith('.') && within(angularOutput, path.resolve(path.dirname(specifier.getSourceFile().fileName), specifier.text)))
     || (checker.getSymbolAtLocation(specifier)?.declarations?.some(declaration =>
       within(angularOutput, path.resolve(declaration.getSourceFile().fileName))) ?? false);
 
   const resolutionCache = ts.createModuleResolutionCache(root, compilerHost.getCanonicalFileName, compilerOptions);
-  function resolveImport(module: ts.StringLiteralLike, source: ts.SourceFile) {
-    return resolveSpecifier(module.text, source, module);
-  }
-  function resolveSpecifier(specifier: string, source: ts.SourceFile, original: ts.StringLiteralLike) {
-    return resolveModule(specifier, source, original)?.resolvedFileName;
-  }
   function resolveModule(specifier: string, source: ts.SourceFile, original: ts.StringLiteralLike) {
     return ts.resolveModuleName(specifier, source.fileName, compilerOptions, compilerHost, resolutionCache, undefined,
       ts.getModeForUsageLocation(source, original, compilerOptions)).resolvedModule;
   }
-  // Read only the entry points required to recommend a replacement. Adding the
-  // entire barrel to the compiler program would also resolve specialist engines.
-  let publicExports: Map<string, Map<string, Set<string>>> | undefined;
-  function exportsByEntry() {
-    if (publicExports) return publicExports;
-    publicExports = new Map();
-    for (const entry of entryFiles) {
-      if (!fileAllowed(entry)) continue;
-      const text = readAllowed(entry);
-      if (text === undefined) continue;
-      const source = ts.createSourceFile(entry, text, {
-        languageVersion: ts.ScriptTarget.Latest,
-        impliedNodeFormat: ts.getImpliedNodeFormatForFile(entry, resolutionCache.getPackageJsonInfoCache(), compilerHost, compilerOptions),
-      }, true);
-      const exportsForFile = new Map<string, Set<string>>();
-      for (const statement of source.statements) {
-        if (!ts.isExportDeclaration(statement) || !statement.moduleSpecifier || !ts.isStringLiteralLike(statement.moduleSpecifier)
-          || !statement.exportClause || !ts.isNamedExports(statement.exportClause)) continue;
-        const target = resolveImport(statement.moduleSpecifier, source);
-        if (!target) continue;
-        const targetKey = fileKey(target);
-        let names = exportsForFile.get(targetKey);
-        if (!names) { names = new Set(); exportsForFile.set(targetKey, names); }
-        for (const element of statement.exportClause.elements) {
-          if (!element.propertyName || element.propertyName.text === element.name.text) names.add(element.name.text);
-        }
-      }
-      publicExports.set(entry, exportsForFile);
-    }
-    return publicExports;
-  }
-  function inspectGeneratedReferences(source: ts.SourceFile) {
-    function inspectReference(module: ts.StringLiteralLike, names: readonly string[] = []) {
-      const resolved = resolveImport(module, source);
-      if (!resolved || !within(angularOutput, resolved)) return;
-      const resolvedKey = fileKey(resolved);
-      if (entryKeys.has(resolvedKey)) return;
-      const preferred = names.length ? [...exportsByEntry()].find(([, files]) => names.every(name => files.get(resolvedKey)?.has(name))) : undefined;
-      let suggestion = 'Use a public API where available, or request a public export for this dependency.';
-      if (preferred) {
-        const candidate = relative(path.dirname(source.fileName), preferred[0]).replace(/\.ts$/, '');
-        const relativeEntry = candidate.startsWith('.') ? candidate : './' + candidate;
-        const specifiers = module.text.endsWith('.js') ? [relativeEntry + '.js', relativeEntry] : [relativeEntry, relativeEntry + '.js'];
-        const entryKey = fileKey(preferred[0]);
-        const specifier = specifiers.find(value => {
-          const target = resolveSpecifier(value, source, module);
-          return target !== undefined && fileKey(target) === entryKey;
-        });
-        if (specifier) suggestion = `Import the same names from '${specifier}' instead.`;
-      }
+  const inspectGeneratedReferences = createGeneratedImportCheck({
+    angularOutput, config: options.config, compilerHost, compilerOptions, resolutionCache, checker,
+    fileKey, within, resolveModule, projectPath: file => relative(root, file),
+    warn(source, module, message, suggestion) {
       emit(diagnostic(loc(source.fileName, source.text, module.getStart(source)), 'generated-internal-import', 'warning',
-        `Import resolves to internal generated file ${relative(root, resolved)}.`, suggestion, module.getText(source)));
-    }
-    function visit(node: ts.Node): void {
-      if (ts.isImportDeclaration(node) && ts.isStringLiteralLike(node.moduleSpecifier)) {
-        const bindings = node.importClause?.namedBindings;
-        inspectReference(node.moduleSpecifier, bindings && ts.isNamedImports(bindings) && !node.importClause?.name
-          ? bindings.elements.map(element => (element.propertyName ?? element.name).text) : []);
-      }
-      if (ts.isExportDeclaration(node) && node.moduleSpecifier && ts.isStringLiteralLike(node.moduleSpecifier)) {
-        const clause = node.exportClause;
-        inspectReference(node.moduleSpecifier, clause && ts.isNamedExports(clause) ? clause.elements.map(element => (element.propertyName ?? element.name).text) : []);
-      }
-      if (ts.isImportTypeNode(node) && ts.isLiteralTypeNode(node.argument) && ts.isStringLiteralLike(node.argument.literal)) {
-        let exported = node.qualifier;
-        while (exported && ts.isQualifiedName(exported)) exported = exported.left;
-        inspectReference(node.argument.literal, exported ? [exported.text] : []);
-      }
-      if (ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword && node.arguments[0] && ts.isStringLiteralLike(node.arguments[0])) {
-        inspectReference(node.arguments[0]);
-      }
-      if (ts.isImportEqualsDeclaration(node) && ts.isExternalModuleReference(node.moduleReference)
-          && node.moduleReference.expression && ts.isStringLiteralLike(node.moduleReference.expression)) {
-        inspectReference(node.moduleReference.expression);
-      }
-      ts.forEachChild(node, visit);
-    }
-    visit(source);
-  }
+        message, suggestion, module.getText(source)));
+    },
+  });
   for (const source of program.getSourceFiles()) {
     if (isInspected(source.fileName)) inspectGeneratedReferences(source);
   }
