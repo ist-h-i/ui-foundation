@@ -40,11 +40,7 @@ export class SortableList<T extends object> implements OnChanges {
   const items = changes['items'];
   if (!items || items.firstChange || this.pointerActive || this.keyboardMove()) return;
   this.captureOrder();
-  // A DOM move can blur a projected input even when its keyed view survives.
-  const active = this.element.ownerDocument.activeElement;
-  if (active instanceof HTMLElement && active.closest('[data-ui-collection-scope]') === this.element) {
-   this.pendingFocus = active;
-  }
+  this.rememberFocus();
  }
 
  private captureOrder(): void {
@@ -84,11 +80,19 @@ export class SortableList<T extends object> implements OnChanges {
  }
  private finishKeyboard():void{const move=this.keyboardMove();if(!move)return;this.rememberFocus();this.keyboardMove.set(null);this.stopOperation();if(this.blocked()||move.source!==this.items()){this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.theListChangedSoTheMoveWasCanceled")]);return;}const target=move.draft.findIndex(item=>this.key(item)===move.key);if(!this.allowed(move.source,move.fromIndex,target))return;this.publish(move.source,move.draft,move.fromIndex,target,'keyboard');}
  cancelKeyboard():void{if(this.keyboardMove())this.captureOrder();this.rememberFocus();this.keyboardMove.set(null);this.stopOperation();this.status.setMessage([() => this.uiRuntimeText_SortableList("uiFoundation.sortableList.moveCanceled")]);}
- private rememberFocus():void{const active=this.element.ownerDocument.activeElement;this.pendingFocus=active instanceof HTMLElement&&active.matches('[data-collection-control]')&&active.closest('[data-ui-collection-scope]')===this.element?active:null;}
+ // Reconciliation can detach a projected editor even when its keyed view
+ // survives. Remember it before both accepted moves and draft cancellation.
+ private rememberFocus(): void {
+  const active = this.element.ownerDocument.activeElement;
+  if (active instanceof HTMLElement && active.closest('[data-ui-collection-scope]') === this.element) {
+   this.pendingFocus = active;
+  }
+ }
  constructor(){installCollectionFocus();this.destroy.onDestroy(()=>{this.pointerEpoch++;this.stopOperation();});
   const document=this.element.ownerDocument;
   const down = (event: PointerEvent) => {
    if (this.pointerActive || !event.isPrimary || event.button !== 0) return;
+   this.presentation?.press(event.pointerId);
    const target = event.target;
    if (!(target instanceof Element) || target.closest('[data-ui-collection-scope]') !== this.element ||
        !target.closest('[cdkDragHandle]')) return;

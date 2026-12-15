@@ -4323,14 +4323,14 @@
     },
     {
       "path": "templates/angular/collection-runtime.ts",
-      "sha256": "13b1cd73902a1e4f762a65a540a239f83ec66d80ad2c0842ef2d55d6000670b0",
+      "sha256": "e23b0440f9c3387f2d41753ab7042284b6cfa9fe88bfbaad2a53fa4d7dcae388",
       "declarations": [
         {
           "names": [
             "SortablePresentation"
           ],
           "kind": "interface",
-          "declaration": "export interface SortablePresentation {\n  capture(rows: readonly HTMLElement[], dragging?: HTMLElement): void;\n  commit(): void;\n  cancel(): void;\n}"
+          "declaration": "export interface SortablePresentation {\n  press(pointerId: number): void;\n  capture(rows: readonly HTMLElement[], dragging?: HTMLElement): void;\n  commit(): void;\n  cancel(): void;\n}"
         },
         {
           "names": [
@@ -15011,7 +15011,7 @@
     },
     {
       "path": "templates/angular/motion-runtime.ts",
-      "sha256": "e6733fdbabe010aa6267f13f48f8cb63c129bf6556eaa508fa216ee093b62c36",
+      "sha256": "8de90833eaef436e8e224fe8979d148132d63fa538e733aa20a68f52e86a5c99",
       "declarations": [
         {
           "name": "MotionRun",
@@ -15019,6 +15019,11 @@
           "decorators": [],
           "extends": [],
           "members": [
+            {
+              "name": "pause",
+              "kind": "method",
+              "declaration": "pause(): () => void"
+            },
             {
               "name": "active",
               "kind": "getter",
@@ -15045,7 +15050,7 @@
     },
     {
       "path": "templates/angular/motion.ts",
-      "sha256": "9173f908afe1fe398a45f2a675c10af0791d8132db30d93b3fa08842283bbfc7",
+      "sha256": "2919bd56cce63821e04c73175f7c9f39c96d225409f133f988f8de041bfe9bee",
       "declarations": [
         {
           "names": [
@@ -17967,7 +17972,7 @@
     },
     {
       "path": "templates/angular/sortable-list.ts",
-      "sha256": "2cbd90d04a4f5b20b230c038acebd7374c390b6b9c8220053a2030d9ddb894d5",
+      "sha256": "9b040bdf5c01c22e3bacf12b964716471b60cbc83438879941445e1ef79eed6b",
       "declarations": [
         {
           "kind": "export",

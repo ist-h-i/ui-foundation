@@ -138,6 +138,74 @@ test('animation options reflect straight-line writes before each use, including 
   ]);
 });
 
+test('timing expressions use the value at the scalar read, including member aliases and arithmetic', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement, flag: boolean;
+      const p = {duration:100, easing:'ease-in'}, alias = p;
+      p.duration=0;
+      el.animate([],p.duration);
+      el.animate([],{duration:p.duration});
+      const amount=p.duration;
+      el.animate([],amount);
+      el.animate([],{duration:alias['duration']});
+      alias.duration=240;
+      el.animate([],p.duration);
+      el.animate([],{duration:alias.duration});
+      el.animate([],amount);
+      const p1={time:300}; p1.time=0; el.animate([],{duration:p1.time});
+      const p2={duration:100}; p2.duration=0; el.animate([],p2.duration*2);
+      el.animate([],flag ? p2.duration : 200);
+      const p3={duration:0}; p3.duration=250; const once=p3.duration; p3.duration=0; el.animate([],once);
+      const p4={duration:0}; p4.duration=250; el.animate([],{delay:p4.duration,easing:p.easing});
+      const opts={duration:p4.duration}; p4.duration=0; el.animate([],opts);
+      let delay=100; delay=0; el.animate([],{delay});
+      delay=35; const copied=delay; delay=0; el.animate([],{delay:copied});
+      const mixed={time:0}; mixed.time=15; el.animate([],{endDelay:mixed.time*2});
+      const late={duration:0}; late.duration=alias.duration; alias.duration=0; el.animate([],late);`,
+  });
+  assert.deepEqual(at('page').map(d => [d.line, d.source]), [
+    [10, 'animation-duration:240ms'], [11, 'animation-duration:240ms'],
+    [15, 'animation-duration:200ms'], [16, 'animation-duration:250ms'],
+    [17, 'animation-delay:250ms'], [17, 'animation-timing-function:ease-in'],
+    [18, 'animation-duration:250ms'], [20, 'animation-delay:35ms'],
+    [21, 'animation-delay:30ms'], [22, 'animation-duration:240ms'],
+  ]);
+});
+
+test('uncertain scalar writes do not turn an earlier timing into a confirmed error', async t => {
+  const { at } = await scan(t, {
+    uncertain: `export {}; declare const el: HTMLElement, flag:boolean, unknownTime:number;
+      const p={duration:100}; if(flag) p.duration=0; el.animate([],p.duration);
+      el.animate([],{duration:p.duration*2});
+      let delay=100; if(flag) delay=0; el.animate([],{delay});
+      let duration=250; duration=unknownTime; el.animate([],duration);
+      const captured = p.duration; el.animate([],captured);
+      el.animate([],{duration:flag ? captured : 120});`,
+  });
+  assert.deepEqual(at('uncertain').filter(d => d.rule === 'unresolved').map(d => d.line), [2,3,4,5,6,7]);
+  assert.deepEqual(at('uncertain').filter(d => d.rule === 'literal-token').map(d => d.source), ['animation-duration:120ms']);
+});
+
+test('the native animate declaration controls timing checks and whether options can escape', async t => {
+  const { at } = await scan(t, {
+    page: `export {};
+      class Detail extends HTMLElement { override setAttribute(n:string,v:string){} }
+      declare const detail:Detail; detail.animate([],128);
+      const zero={duration:0}; detail.animate([],zero); document.body.animate([],zero);
+      class Player extends HTMLElement {
+        override animate(frames: Keyframe[] | PropertyIndexedKeyframes | null, options?: number | KeyframeAnimationOptions) {
+          if(typeof options === 'object') options.duration=0; return new Animation();
+        }
+      }
+      declare const player:Player; player.animate([],130);
+      const p={duration:100}; player.animate([],p); document.body.animate([],p);
+      class Delegate extends HTMLElement { override animate: HTMLElement['animate'] = () => new Animation(); }
+      declare const delegate:Delegate; delegate.animate([],140);
+      const q={duration:150}; delegate.animate([],q); document.body.animate([],q);`,
+  });
+  assert.deepEqual(at('page').map(d => [d.line,d.rule]), [[3,'literal-token'],[11,'unresolved'],[14,'unresolved']]);
+});
+
 test('uncertain animation mutations request review without treating initial values as current', async t => {
   const { at } = await scan(t, {
     page: `export {}; declare const el: HTMLElement, flag:boolean; declare function update(value: unknown): void;

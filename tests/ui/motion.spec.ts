@@ -302,7 +302,9 @@ test('Escape and loss of a pointer return the preview, then a genuine drop commi
 test('a hidden page and a later completion from the old run cannot overwrite the new order', async ({page}) => {
   await open(page);
   await slow(page);
-  await page.locator('#rotate').click();
+  // Keep the viewport over the animated content when sampling a stretched
+  // five-second profile. Scrolling to a control below it triggers scroll anchoring.
+  await change(page, 'rotate');
   await change(page, 'external');
   await sample(page.locator(row(1)), .5);
   await sample(page.locator(panel), .5);
@@ -390,7 +392,7 @@ test('closed fields are outside the focus order, and both profiles work at 320px
 test('spring closure stops at zero, and changing the content height releases the viewport', async ({page}) => {
   await open(page);
   await slow(page);
-  await page.locator('#physical').press('Enter');
+  await change(page, 'physical');
   await frames(page);
   const viewport = page.locator(panel);
   await change(page, 'external');
@@ -724,4 +726,81 @@ test('a running handle stays at its exact contact position through the next fram
   await idle(page);
   await expect(page.locator('#moves')).toHaveText('0');
   await expect(page.locator('#requests')).toHaveText('0');
+});
+
+test('cancelling a draft keeps the projected editor, selection and any outside focus', async ({page}) => {
+  await open(page);
+  const first = page.locator(row(1));
+  const handle = first.locator('button').first();
+  const field = first.locator('input');
+  for (const motion of [true, false]) {
+    if (!motion) await change(page, 'motion');
+    await handle.press('Enter');
+    await handle.press('End');
+    await expect(page.locator('#applications > li').last()).toHaveAttribute('data-item-key', '1');
+    await field.fill('入力途中のメモ');
+    await field.evaluate((el: HTMLInputElement) => el.setSelectionRange(1, 3));
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#applications > li').first()).toHaveAttribute('data-item-key', '1');
+    await idle(page);
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue('入力途中のメモ');
+    expect(await field.evaluate((el: HTMLInputElement) => [el.selectionStart, el.selectionEnd])).toEqual([1, 3]);
+    await expect(handle).toHaveAttribute('aria-pressed', 'false');
+  }
+  await handle.press('Enter');
+  await handle.press('End');
+  const outside = page.locator('#dense');
+  await outside.focus();
+  await change(page, 'rotate');
+  await expect(handle).toHaveAttribute('aria-pressed', 'false');
+  await expect(outside).toBeFocused();
+  await expect(page.locator('#changes, #moves, #requests')).toHaveText(['0', '0', '0']);
+});
+
+test('a replacement order during a press keeps the original handle under the pointer', async ({page}) => {
+  await open(page);
+  await page.addStyleTag({content:'ui-sortable-list {--ui-motion-duration:30s;--ui-motion-easing:linear}'});
+  await change(page, 'rotate');
+  const first = page.locator(row(1));
+  const handle = first.locator('button').first();
+  await expect.poll(() => first.evaluate(e => e.getAnimations()[0]?.playState)).toBe('running');
+  const box = (await handle.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  try {
+    await expect.poll(() => first.evaluate(e => e.getAnimations()[0]?.playState)).toBe('paused');
+    const contact = (await handle.boundingBox())!;
+    await change(page, 'rotate');
+    await expect(page.locator('#order')).toHaveText('3,1,2');
+    await frames(page, 4);
+    expect(await first.evaluate(e => e.getAnimations()[0]?.playState)).toBe('paused');
+    expect(Math.abs((await handle.boundingBox())!.y - contact.y)).toBeLessThan(1);
+  } finally { await page.mouse.up(); }
+  await expect(handle).toHaveAttribute('aria-pressed', 'true');
+  await idle(page);
+  await handle.press('Escape');
+  await expect(page.locator('#changes, #moves, #requests')).toHaveText(['0', '0', '0']);
+  await change(page, 'rotate');
+  await expect.poll(() => first.evaluate(e => e.getAnimations()[0]?.playState)).toBe('running');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await idle(page);
+});
+
+test('the control below the list keeps keyboard focus when the panel opens above it at profile speed', async ({page}) => {
+  await open(page);
+  await page.setViewportSize({width: 1050, height: 540});
+  const control = page.locator('#external');
+  await control.scrollIntoViewIfNeeded();
+  await control.press('Enter');
+  await expect(page.locator('details')).toHaveAttribute('open');
+  await idle(page);
+  await expect(control).toBeFocused();
+  await expect(page.locator('#note')).toBeVisible();
+  await control.press('Enter');
+  await expect(page.locator('details')).not.toHaveAttribute('open');
+  await idle(page);
+  await expect(control).toBeFocused();
+  await expect(page.locator('#note')).toBeHidden();
+  await expect(page.locator('#toggles')).toHaveText('2');
 });

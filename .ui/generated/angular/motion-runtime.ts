@@ -13,44 +13,6 @@ function motionPreference(host: HTMLElement): MediaQueryList | null {
     ? preference : null;
 }
 
-// Keep the pressed control under the pointer through click dispatch. Starting
-// a real CDK drag or keyboard draft cancels this batch at the list boundary.
-function holdOnPress(host: HTMLElement, animations: ReadonlySet<Animation>): () => void {
-  const doc = host.ownerDocument;
-  const paused = new Set<Animation>();
-  let pointer: number | undefined;
-  const press = (event: PointerEvent) => {
-    if (pointer !== undefined || !event.isPrimary || event.button !== 0) return;
-    pointer = event.pointerId;
-    for (const animation of animations) {
-      if (animation.playState !== 'running') continue;
-      // pause() alone may advance to the next frame and move a button
-      // out from under the pointer before the matching pointerup.
-      const contact = animation.currentTime;
-      animation.pause();
-      if (contact !== null) animation.currentTime = contact;
-      paused.add(animation);
-    }
-  };
-  const resume = () => {
-    pointer = undefined;
-    for (const animation of paused) if (animation.playState === 'paused') animation.play();
-    paused.clear();
-  };
-  const release = (event: PointerEvent) => { if (event.pointerId === pointer) resume(); };
-  host.addEventListener('pointerdown', press, true);
-  doc.addEventListener('pointerup', release, true);
-  doc.addEventListener('pointercancel', release, true);
-  doc.defaultView?.addEventListener('blur', resume);
-  return () => {
-    host.removeEventListener('pointerdown', press, true);
-    doc.removeEventListener('pointerup', release, true);
-    doc.removeEventListener('pointercancel', release, true);
-    doc.defaultView?.removeEventListener('blur', resume);
-    paused.clear();
-  };
-}
-
 /**
  * One owner for a set of effects. Native inputs and application state already
  * have their final values. Completion only removes our presentation effects.
@@ -58,7 +20,26 @@ function holdOnPress(host: HTMLElement, animations: ReadonlySet<Animation>): () 
 export class MotionRun {
   private release: ((reason: Stop) => void) | undefined;
 
-  constructor(private readonly options: {pauseOnPress?: boolean} = {}) {}
+  private readonly animations = new Set<Animation>();
+
+  /** Only resume effects that this press actually paused. */
+  pause(): () => void {
+    const paused: Animation[] = [];
+    for (const animation of this.animations) {
+      if (animation.playState !== 'running') continue;
+      // pause() alone may advance to the next frame and move a button
+      // out from under the pointer before the matching pointerup.
+      const contact = animation.currentTime;
+      animation.pause();
+      if (contact !== null) animation.currentTime = contact;
+      paused.push(animation);
+    }
+    return () => {
+      for (const animation of paused) {
+        if (this.animations.has(animation) && animation.playState === 'paused') animation.play();
+      }
+    };
+  }
 
   get active(): boolean { return !!this.release; }
 
@@ -90,15 +71,13 @@ export class MotionRun {
       return;
     }
 
-    const animations = new Set<Animation>();
-    let releasePress: (() => void) | undefined;
+    const animations = this.animations;
     const preference = () => { if (reduced.matches) end('reduced'); };
     const visibility = () => { if (doc.hidden) end('hidden'); };
     const leave = () => end('hidden');
     const end = (reason: Stop) => {
       if (this.release !== end) return;
       this.release = undefined;
-      releasePress?.();
       reduced.removeEventListener('change', preference);
       doc.removeEventListener('visibilitychange', visibility);
       view.removeEventListener('pagehide', leave);
@@ -128,7 +107,6 @@ export class MotionRun {
         animation.onfinish = () => { if (--remaining === 0) end('finished'); };
         animation.oncancel = () => end('cancelled');
       }
-      if (this.options.pauseOnPress) releasePress = holdOnPress(host, animations);
     } catch {
       // Missing or partially supported Web Animations must also release any
       // effects already started on other rows in this update.

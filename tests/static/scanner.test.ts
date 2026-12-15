@@ -986,7 +986,7 @@ test('feature entries are public while their implementation modules remain inter
 
 test('internal imports recommend the feature before the full catalog', async t => {
   const sorting = "export { CollectionItem } from './collection-views'; export type { CollectionMove } from './collection-model';";
-  const { scan } = await fixture(t, {
+  const { root, scan } = await fixture(t, {
     'app/use.ts': [
       "import { Select } from '../.ui/generated/angular/selection-input';",
       "import { CollectionItem } from '../.ui/generated/angular/collection-views';",
@@ -1004,6 +1004,12 @@ test('internal imports recommend the feature before the full catalog', async t =
   assert.match(findings[0].suggestion, /angular\/selection'/);
   assert.match(findings[1].suggestion, /angular\/sortable-list'/);
   assert.match(findings[2].suggestion, /angular\/sortable-list'/);
+  // Shared collection exports keep the same preferred entry in the full installation.
+  await writeFile(resolve(root, '.ui/generated/angular/collections.ts'), sorting);
+  const shared = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.equal(shared.length, 3);
+  assert.match(shared[1].suggestion, /angular\/collections'/);
+  assert.match(shared[2].suggestion, /angular\/collections'/);
 });
 
 test('dialog imports use the public named API without exposing renderer or focus internals', async t => {

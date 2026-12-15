@@ -919,10 +919,12 @@ class Evaluator {
     }
     return results.length ? combine(results) : { values: [], dynamic: true };
   }
-  evaluate(node: ts.Expression | undefined, seen = new Set<ts.Node>()): Evaluated {
+  evaluate(node: ts.Expression | undefined, seen = new Set<ts.Node>(), resolveRead?: (node: ts.Expression) => Evaluated | undefined): Evaluated {
     if (!node || seen.has(node) || seen.size > 40) return { values: [], dynamic: true };
+    const resolved = resolveRead?.(node);
+    if (resolved) return resolved;
     seen = new Set(seen).add(node);
-    const ev = (n: ts.Expression | undefined) => this.evaluate(n, seen);
+    const ev = (n: ts.Expression | undefined) => this.evaluate(n, seen, resolveRead);
     if (ts.isStringLiteralLike(node) || ts.isNumericLiteral(node)) return { values: [ts.isNumericLiteral(node) ? Number(node.text) : node.text], dynamic: false };
     if (node.kind === ts.SyntaxKind.TrueKeyword || node.kind === ts.SyntaxKind.FalseKeyword) return { values: [node.kind === ts.SyntaxKind.TrueKeyword], dynamic: false };
     if (node.kind === ts.SyntaxKind.NullKeyword) return { values: [null], dynamic: false };
@@ -1694,6 +1696,15 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       || ts.isNonNullExpression(node) || ts.isSatisfiesExpression(node)) node = node.expression;
     return node;
   }
+  function nativeAnimate(receiver: ts.Expression): boolean {
+    const type = checker.getNonNullableType(checker.getTypeAtLocation(receiver));
+    const declarations = checker.getPropertyOfType(type, 'animate')?.declarations;
+    return !!declarations?.length && declarations.every(declaration => {
+      const file = declaration.getSourceFile().fileName;
+      return ts.isMethodSignature(declaration) && path.basename(file) === 'lib.dom.d.ts'
+        && libraryRoots.some(directory => within(directory, file));
+    });
+  }
   // Only the second argument controls the effect timing. Keyframes can
   // contain document coordinates, offsets and other non-theme data.
   function inspectAnimationTiming(options: ts.Expression, location: SourceLocation) {
@@ -1717,12 +1728,14 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     // A key may be present on every path even if its value, or another
     // property such as id, is unknown. Only definite writes replace prior ones.
     type Writes = Map<string, { definite: boolean; value: Evaluated }>;
-    function unknownWrites(): Writes {
-      return new Map([...properties.keys()].map(key => [key, { definite: false, value: { values: [], dynamic: true } }]));
+    const timingKeys = [...properties.keys()];
+    const unresolvedValue: Evaluated = { values: [], dynamic: true };
+    function unknownWrites(keys: string[]): Writes {
+      return new Map(keys.map(key => [key, { definite: false, value: unresolvedValue }]));
     }
     function alternatives(branches: Writes[]): Writes {
       const output: Writes = new Map();
-      for (const key of properties.keys()) {
+      for (const key of new Set(branches.flatMap(branch => [...branch.keys()]))) {
         const writes = branches.flatMap(branch => branch.get(key) ?? []);
         if (writes.length) output.set(key, {
           definite: writes.length === branches.length && writes.every(write => write.definite),
@@ -1747,7 +1760,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       }
       return node;
     }
-    function atUse(owner: ts.VariableDeclaration, point: ts.Expression, initial: Writes): Writes {
+    function writesAt(owner: ts.VariableDeclaration, point: ts.Expression, scalar: boolean) {
       const readAt = statement(point);
       const block = readAt && statement(owner)?.parent === readAt.parent &&
         (ts.isBlock(readAt.parent) || ts.isSourceFile(readAt.parent)) ? readAt.parent : undefined;
@@ -1765,13 +1778,16 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           if (evaluator.written(use)) {
             const assignment = use.parent;
             const member = staticMember(target, checker);
+            const key = scalar ? (target === reference ? 'value' : undefined)
+              : member && motionExpression(member.receiver) === reference ? member.name : undefined;
             if (!direct || !ordered || site.end > readAt.pos || !ts.isExpressionStatement(site) ||
                 !ts.isBinaryExpression(assignment) || assignment.operatorToken.kind !== ts.SyntaxKind.EqualsToken ||
-                motionExpression(site.expression) !== assignment || !member?.name || motionExpression(member.receiver) !== reference) return false;
-            const previous = last.get(member.name);
-            if (!previous || previous.pos < assignment.right.pos) last.set(member.name, assignment.right);
+                motionExpression(site.expression) !== assignment || key === undefined) return false;
+            const previous = last.get(key);
+            if (!previous || previous.pos < assignment.right.pos) last.set(key, assignment.right);
             return true;
           }
+          if (scalar) return true;
           if (ts.isPropertyAccessExpression(target) || ts.isElementAccessExpression(target)) {
             return !(ts.isCallExpression(use.parent) && use.parent.expression === use);
           }
@@ -1784,67 +1800,93 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           }
           if (!ts.isCallExpression(parent) || parent.arguments[1] !== use) return false;
           const method = staticMember(motionExpression(parent.expression), checker);
-          return method?.name === 'animate' && domElement(method.receiver);
+          return method?.name === 'animate' && nativeAnimate(method.receiver);
         });
       }
-      if (!stable(owner, true)) return unknownWrites();
+      if (!stable(owner, true)) return;
       const object = owner.initializer && motionExpression(owner.initializer);
-      if (last.size && (!object || !ts.isObjectLiteralExpression(object) ||
-          object.properties.some(member => ts.isGetAccessorDeclaration(member) || ts.isSetAccessorDeclaration(member)))) return unknownWrites();
-      for (const [key, expression] of last) {
-        if (properties.has(key)) initial.set(key, { definite: true, value: evaluator.evaluate(expression) });
-      }
-      return initial;
+      if (!scalar && last.size && (!object || !ts.isObjectLiteralExpression(object) ||
+          object.properties.some(member => ts.isGetAccessorDeclaration(member) || ts.isSetAccessorDeclaration(member)))) return;
+      return last;
     }
     // Bound cycles and repeated branching through const aliases.
     let remaining = 128;
-    function read(node: ts.Expression, isSpread = false, point = node): Writes {
-      if (--remaining < 0) return unknownWrites();
+    function variable(node: ts.Identifier) {
+      let symbol = evaluator.symbol(node);
+      if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
+      const declaration = symbol?.valueDeclaration;
+      return declaration && ts.isVariableDeclaration(declaration) && ts.isVariableDeclarationList(declaration.parent)
+        ? declaration : undefined;
+    }
+    // Preserve the original read location when folding arithmetic and conditional
+    // expressions. Capturing a number is a copy, unlike aliasing an options object.
+    function valueAt(expression: ts.Expression | undefined): Evaluated {
+      if (--remaining < 0) return unresolvedValue;
+      return evaluator.evaluate(expression, new Set(), node => {
+        if (ts.isIdentifier(node)) {
+          const declaration = variable(node);
+          if (!declaration) return;
+          if (declaration.parent.flags & ts.NodeFlags.Const) return valueAt(declaration.initializer);
+          const last = writesAt(declaration, node, true);
+          return last ? valueAt(last.get('value') ?? declaration.initializer) : unresolvedValue;
+        }
+        const member = staticMember(node, checker);
+        if (!member) return;
+        const receiver = motionExpression(member.receiver);
+        if (!ts.isIdentifier(receiver) || !variable(receiver)) return;
+        if (member.name === undefined) return unresolvedValue;
+        return read(receiver, true, node, [member.name]).get(member.name)?.value ?? unresolvedValue;
+      });
+    }
+    function read(node: ts.Expression, isSpread = false, point = node, keys = timingKeys): Writes {
+      if (--remaining < 0) return unknownWrites(keys);
       node = motionExpression(node);
       if (ts.isIdentifier(node)) {
-        let symbol = evaluator.symbol(node);
-        if (symbol && symbol.flags & ts.SymbolFlags.Alias) symbol = checker.getAliasedSymbol(symbol);
-        const declaration = symbol?.valueDeclaration;
-        if (declaration && ts.isVariableDeclaration(declaration) && declaration.initializer &&
-            ts.isVariableDeclarationList(declaration.parent) &&
-            !(checker.getTypeAtLocation(node).flags & ts.TypeFlags.NumberLike)) {
-          if (!(declaration.parent.flags & ts.NodeFlags.Const)) return unknownWrites();
+        const declaration = variable(node);
+        if (declaration?.initializer && !(checker.getTypeAtLocation(node).flags & ts.TypeFlags.NumberLike)) {
+          if (!(declaration.parent.flags & ts.NodeFlags.Const)) return unknownWrites(keys);
           const initializer = motionExpression(declaration.initializer);
-          if (ts.isIdentifier(initializer)) return read(initializer, isSpread, point);
-          return atUse(declaration, point, read(initializer, isSpread, point));
+          if (ts.isIdentifier(initializer)) return read(initializer, isSpread, point, keys);
+          const last = writesAt(declaration, point, false);
+          if (!last) return unknownWrites(keys);
+          const entries = read(initializer, isSpread, point, keys);
+          for (const [key, expression] of last) {
+            if (keys.includes(key)) entries.set(key, { definite: true, value: valueAt(expression) });
+          }
+          return entries;
         }
       }
       if (ts.isConditionalExpression(node)) {
-        const condition = evaluator.evaluate(node.condition);
+        const condition = valueAt(node.condition);
         const values = expanded(condition.values);
         const branches: Writes[] = [];
-        if (condition.dynamic || values.some(Boolean)) branches.push(read(node.whenTrue, isSpread, point));
-        if (condition.dynamic || values.some(value => !value)) branches.push(read(node.whenFalse, isSpread, point));
+        if (condition.dynamic || values.some(Boolean)) branches.push(read(node.whenTrue, isSpread, point, keys));
+        if (condition.dynamic || values.some(value => !value)) branches.push(read(node.whenFalse, isSpread, point, keys));
         return alternatives(branches);
       }
       if (ts.isObjectLiteralExpression(node)) {
         const entries: Writes = new Map();
         for (const member of node.properties) {
           if (ts.isSpreadAssignment(member)) {
-            spread(entries, read(member.expression, true));
+            spread(entries, read(member.expression, true, member.expression, keys));
             continue;
           }
           const key = ts.isComputedPropertyName(member.name) ? constantString(member.name.expression, checker) : propertyName(member.name);
-          if (key === undefined) spread(entries, unknownWrites());
-          else if (properties.has(key)) entries.set(key, { definite: true, value: evaluator.evaluate(
+          if (key === undefined) spread(entries, unknownWrites(keys));
+          else if (keys.includes(key)) entries.set(key, { definite: true, value: valueAt(
             ts.isPropertyAssignment(member) ? member.initializer : ts.isShorthandPropertyAssignment(member) ? member.name : undefined) });
         }
         return entries;
       }
-      const result = evaluator.evaluate(node);
+      const result = valueAt(node);
       const branches = wholeValues(result).map(value => {
         const entries: Writes = new Map();
         if (value && typeof value === 'object' && !Array.isArray(value)) {
-          for (const key of properties.keys()) if (Object.hasOwn(value, key)) entries.set(key, { definite: true, value: evaluatedMember(value[key]) });
+          for (const key of keys) if (Object.hasOwn(value, key)) entries.set(key, { definite: true, value: evaluatedMember(value[key]) });
         } else if (!isSpread) entries.set('duration', { definite: true, value: evaluatedMember(value) });
         return entries;
       });
-      if (result.dynamic) branches.push(unknownWrites());
+      if (result.dynamic) branches.push(unknownWrites(keys));
       return alternatives(branches);
     }
     for (const [key, write] of read(options)) timing(key, write.value);
@@ -3069,13 +3111,8 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       if (method === 'addEventListener' && node.arguments[0] && node.arguments[1] && constantString(node.arguments[0], checker) === 'finish') {
         reviewAnimationCompletion(node, receiver, node.arguments[1]);
       }
-      if (method === 'animate' && node.arguments[1] && domElement(receiver)) {
-        const declaration = callee === node.expression ? checker.getResolvedSignature(node)?.declaration :
-          checker.getNonNullableType(checker.getTypeAtLocation(callee)).getCallSignatures()[0]?.declaration;
-        const origin = declaration?.getSourceFile().fileName;
-        if (!origin || path.basename(origin) === 'lib.dom.d.ts' && libraryRoots.some(directory => within(directory, origin))) {
-          inspectAnimationTiming(node.arguments[1], loc(file, text, node.getStart()));
-        }
+      if (method === 'animate' && node.arguments[1] && nativeAnimate(receiver)) {
+        inspectAnimationTiming(node.arguments[1], loc(file, text, node.getStart()));
       }
     }
     function visit(node: ts.Node, classes = globalClasses) {

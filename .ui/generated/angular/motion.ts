@@ -95,7 +95,8 @@ export class SortableListMotion {
 class RowMotion implements SortablePresentation {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector = inject(Injector);
-  private readonly run = new MotionRun({pauseOnPress: true});
+  private readonly run = new MotionRun();
+  private contact?: {resume: () => void; release: () => void};
   private readonly positions = new Map<HTMLElement, Position>();
   private pending?: AfterRenderRef;
 
@@ -109,9 +110,33 @@ class RowMotion implements SortablePresentation {
       if (this.mode() === 'none') this.cancel();
     });
     inject(DestroyRef).onDestroy(() => {
-      this.reset();
       this.run.stop('disposed');
+      this.reset();
     });
+  }
+
+  /** A press belongs to the list, even if a new order replaces the effects. */
+  press(pointerId: number): void {
+    if (this.contact || this.mode() === 'none') return;
+    const doc = this.host.ownerDocument;
+    const release = () => {
+      doc.removeEventListener('pointerup', up, true);
+      doc.removeEventListener('pointercancel', up, true);
+      doc.removeEventListener('visibilitychange', visibility);
+      doc.defaultView?.removeEventListener('blur', release);
+      doc.defaultView?.removeEventListener('pagehide', release);
+      const held = this.contact;
+      this.contact = undefined;
+      held?.resume();
+    };
+    const up = (event: PointerEvent) => { if (event.pointerId === pointerId) release(); };
+    const visibility = () => { if (doc.hidden) release(); };
+    this.contact = {release, resume: this.run.pause()};
+    doc.addEventListener('pointerup', up, true);
+    doc.addEventListener('pointercancel', up, true);
+    doc.addEventListener('visibilitychange', visibility);
+    doc.defaultView?.addEventListener('blur', release);
+    doc.defaultView?.addEventListener('pagehide', release);
   }
 
   /** @internal Capture prior to Angular's keyed reconciliation or CDK preview removal. */
@@ -155,17 +180,19 @@ class RowMotion implements SortablePresentation {
         if (effects.length) this.host.setAttribute('data-ui-moving', '');
         return effects;
       }, () => this.host.removeAttribute('data-ui-moving'));
+      if (this.contact) this.contact.resume = this.run.pause();
       this.positions.clear();
     }, {injector: this.injector});
   }
 
   /** @internal Relinquish geometry to a new drag or keyboard draft. */
   cancel(): void {
-    this.reset();
     this.run.stop('cancelled');
+    this.reset();
   }
 
   private reset(): void {
+    this.contact?.release();
     this.pending?.destroy();
     this.pending = undefined;
     this.positions.clear();
