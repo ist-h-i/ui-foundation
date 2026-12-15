@@ -62,7 +62,10 @@ import {
 
       @if (open()) {
         <section #memo id="memo" aria-labelledby="memo-title" (keydown.escape)="toggleMemo()">
-          <h2 id="memo-title">照合メモ</h2>
+          <div class="memo-heading">
+            <h2 id="memo-title">照合メモ</h2>
+            <button uiAction id="close" (click)="toggleMemo()">メモを閉じる</button>
+          </div>
           <div class="fixture-actions">
             <button uiAction uiMoveHandle id="move" [target]="memo" [uiHandleRevision]="revision()" aria-describedby="instructions"
               [uiHandleDisabled]="locked()" [disabled]="locked()" (rectChange)="place(memo, $event)"
@@ -71,12 +74,11 @@ import {
               [uiHandleDisabled]="locked()" [disabled]="locked()" (rectChange)="place(memo, $event)"
               (rectCommitted)="commitRect($event)">サイズ変更</button>
           </div>
-          <p class="preview-help">仮調整中です。Enter で確定、Esc で取り消します。</p>
+          <p class="preview-help">仮調整中。Enter で確定、Esc で取り消します。</p>
+          <p class="fixture-secondary">この画面ではメモを閉じても入力が残ります。</p>
           <ui-form-field controlId="draft" label="申請者への確認事項">
             <textarea uiFieldControl rows="3" [value]="draft()" (input)="edit($event)"></textarea>
           </ui-form-field>
-          <p class="fixture-secondary">この画面ではメモを閉じても入力が残ります。</p>
-          <button uiAction id="close" (click)="toggleMemo()">メモを閉じる</button>
         </section>
       }
     </main>
@@ -101,12 +103,15 @@ import {
       padding: var(--ui-space-field); border: var(--ui-border-control) solid var(--ui-color-border);
       border-radius: var(--ui-radius-surface); background: var(--ui-color-surface);
       box-shadow: 0 0 var(--ui-size-elevation-blur) var(--ui-color-shadow); overflow: auto; }
-    .preview-help { display: none; }
+    .memo-heading { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+      gap: var(--ui-space-control-gap); margin-block-end: var(--ui-space-control-gap); }
+    .memo-heading h2 { margin: 0; }
+    .preview-help, #memo:has([data-interaction="keyboard"]) .fixture-secondary { display: none; }
     #memo:has([data-interaction="keyboard"]) .preview-help { display: block; }
     #move { cursor: move; }
     #resize { cursor: nwse-resize; }
     #memo button:disabled { cursor: default; }
-    #memo .fixture-secondary { margin-block: var(--ui-space-control-gap); }
+    #memo .fixture-secondary, .preview-help { margin-block: var(--ui-space-control-gap); }
     textarea { resize: none; }
   `,
 })

@@ -49,6 +49,10 @@ for (const kind of ['move', 'resize'] as const) {
     const before = await box(memo);
     await preview(handle, 'ArrowRight');
     await expect(memo.locator('.preview-help')).toBeVisible();
+    const close = await box(memo.locator('#close'));
+    const area = await box(memo);
+    expect(close.y).toBeGreaterThanOrEqual(area.y);
+    expect(close.y + close.height).toBeLessThanOrEqual(area.y + area.height);
     await handle.press('ArrowDown');
     const byKeys = await box(memo);
     const dx = kind === 'move' ? byKeys.x - before.x : byKeys.width - before.width;

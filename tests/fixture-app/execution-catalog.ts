@@ -24,7 +24,8 @@ import {ExecutionReview} from './execution-review';
             [allowed]="review.allowed()" (intent)="review.act($event)">
             <p #evidence tabindex="-1" class="evidence"><bdi>{{ t('東京 → 新大阪　往復 28,900 円', 'Tokyo to Shin-Osaka · Round trip JPY 28,900') }}</bdi></p>
             @if (review.travel().phase === 'review' && !review.canDecide()) {
-              <p>{{ review.accessUnknown() ? t('現在の権限を確認できません。', 'Unable to check current permissions.')
+              <p>{{ review.busy() ? t('権限を確認しています。', 'Checking permissions.')
+                : review.accessUnknown() ? t('現在の権限を確認できません。', 'Unable to check current permissions.')
                 : t('承認と差し戻しの権限がありません。', 'You cannot approve or return this request.') }}</p>
               <button #recheck uiAction [busy]="review.busy()" [retainFocusWhileBusy]="true" (click)="review.refreshAccess()">
                 {{ t('権限を再確認', 'Check permissions') }}
@@ -100,6 +101,7 @@ export class ExecutionCatalog {
   });
   protected readonly receiptsMessage = computed(() => {
     switch (this.review.receipts().phase) {
+      case 'failed': return this.t('領収書を照合できませんでした。再試行できます。', 'Receipt verification failed. You can retry.');
       case 'partial': return this.t('宿泊費の領収書が未確認です。再試行では宿泊費だけを照合します。', 'The hotel receipt is missing. Retry checks only that receipt.');
       case 'succeeded': return this.t('すべての領収書を照合しました。', 'All receipts verified.');
       case 'running': return this.t('領収書を照合しています。', 'Verifying receipts.');

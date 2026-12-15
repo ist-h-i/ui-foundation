@@ -9,9 +9,26 @@ type Snapshot = ExecutionUpdate & {readonly permitted?: boolean};
 const decisions: readonly ExecutionAction[] = ['approve', 'return', 'inspect'];
 const recovery: readonly ExecutionAction[] = ['retry', 'inspect'];
 
-function snapshot(line: string, request: ExecutionState): Snapshot {
+// This application checks two fare legs and three receipts. An incomplete
+// or contradictory result must remain recoverable by a read-only lookup.
+function consistent(request: ExecutionState, event: Snapshot): boolean {
+  const {phase, completed} = event;
+  const travel = request.key === 'travel';
+  const total = travel ? 2 : 3;
+  if (completed < 0 || completed > total) return false;
+  switch (phase) {
+    case 'running': case 'unknown': return true;
+    case 'review': return travel && completed === total;
+    case 'returned': return travel && request.operation === 'return' && completed === total;
+    case 'succeeded': return (!travel || request.operation === 'approve') && completed === total;
+    case 'partial': return !travel && completed === 2;
+    case 'failed': return !travel && completed === 0;
+  }
+}
+
+function snapshot(line: string): Snapshot {
   const data: unknown = JSON.parse(line);
-  if (!data || typeof data !== 'object' || !('key' in data) || data.key !== request.key ||
+  if (!data || typeof data !== 'object' || !('key' in data) || typeof data.key !== 'string' ||
       !('requestId' in data) || typeof data.requestId !== 'number' || !Number.isSafeInteger(data.requestId) ||
       !('sequence' in data) || typeof data.sequence !== 'number' || !Number.isSafeInteger(data.sequence) ||
       !('completed' in data) || typeof data.completed !== 'number' || !Number.isSafeInteger(data.completed) ||
@@ -37,8 +54,9 @@ async function readSnapshots(response: Response, request: ExecutionState, signal
       const lines = buffer.split('\n');
       buffer = lines.pop()!;
       for (const line of lines) {
-        const event = snapshot(line, request);
-        if (event.requestId === request.requestId) apply(event);
+        const event = snapshot(line);
+        if (event.key !== request.key || event.requestId !== request.requestId) continue;
+        if (consistent(request, event)) apply(event);
       }
     }
   } finally {
@@ -161,6 +179,7 @@ export class ExecutionReview {
 
   leave(): void {
     this.watching.set(false);
+    this.permitted.set(undefined);
     for (const controller of this.observers) controller.abort();
     this.observers.clear();
     this.refreshing.set(false);
@@ -168,5 +187,8 @@ export class ExecutionReview {
     this.disconnect('receipts', this.receipts().requestId);
   }
 
-  resume(): void { this.watching.set(true); }
+  resume(): void {
+    this.watching.set(true);
+    if (this.travel().phase === 'review') void this.refreshAccess();
+  }
 }

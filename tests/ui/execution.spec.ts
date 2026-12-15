@@ -93,6 +93,32 @@ test('partial recovery submits only the missing work, then checks the original o
   expect(await summary()).toMatchObject({decisions: 1, retries: 1, inspections: 1});
 });
 
+test('a contradictory success snapshot keeps the two verified receipts available for inspection', async ({page}) => {
+  const {base, receipts, summary, memo} = await open(page);
+  await memo.fill('宿泊費の照合待ち');
+  await receipts.getByRole('button', {name: /再試行/}).click();
+  await expect(receipts).toHaveAttribute('data-phase', 'unknown');
+  await page.route(base + 'receipts?action=inspect*', async route => {
+    const response = await route.fetch();
+    const lines = (await response.text()).trim().split('\n').map(line => {
+      const event = JSON.parse(line);
+      return JSON.stringify({...event, completed: 2});
+    });
+    await route.fulfill({response, body: lines.join('\n') + '\n'});
+  }, {times: 1});
+  const lookup = receipts.getByRole('button', {name: /結果を照会/});
+  await lookup.press('Enter');
+  await expect(receipts.getByRole('status')).toBeFocused();
+  await expect(receipts).toHaveAttribute('data-phase', 'unknown');
+  await expect(receipts.getByRole('listitem')).toHaveText(['往路', '復路']);
+  await expect(receipts.getByRole('button')).toHaveCount(1);
+  await lookup.press('Enter');
+  await expect(receipts).toHaveAttribute('data-phase', 'succeeded');
+  await expect(receipts.getByRole('listitem')).toHaveText(['往路', '復路', '宿泊費']);
+  await expect(memo).toHaveValue('宿泊費の照合待ち');
+  expect(await summary()).toMatchObject({decisions: 0, retries: 1, inspections: 2});
+});
+
 test('leaving ends observation without cancelling a decision or silently repeating the job', async ({page}) => {
   const {base, travel, receipts, summary, memo} = await open(page);
   await memo.fill('差し戻しの理由');
@@ -116,6 +142,40 @@ test('leaving ends observation without cancelling a decision or silently repeati
   await expect(travel).toHaveAttribute('data-phase', 'returned');
   await expect(receipts).toHaveAttribute('data-phase', 'partial');
   expect(await summary()).toMatchObject({decisions: 1, inspections: 1, retries: 0});
+});
+
+test('a resumed review waits for current permissions without sending a decision', async ({page}) => {
+  const {base, travel, receipts, summary, memo} = await open(page);
+  await memo.fill('復帰時も保持');
+  const view = page.locator('#view');
+  await view.press('Enter');
+  await expect(travel).toHaveCount(0);
+  expect((await page.request.put(base + 'revoke')).ok()).toBe(true);
+  const release = Promise.withResolvers<void>();
+  await page.route(base + 'summary', async route => {
+    await release.promise;
+    await route.continue();
+  }, {times: 1});
+  try {
+    await view.press('Enter');
+    await expect(travel).toContainText('権限を確認しています');
+    await expect(travel.getByRole('button', {name: /承認する|差し戻す/})).toHaveCount(0);
+    await expect(view).toBeFocused();
+  } finally {
+    release.resolve();
+  }
+  await expect(travel).toContainText('権限がありません');
+  await expect(travel.getByRole('button', {name: /承認する|差し戻す/})).toHaveCount(0);
+  await expect(memo).toHaveValue('復帰時も保持');
+  await expect(receipts).toHaveAttribute('data-phase', 'partial');
+  await view.press('Enter');
+  await expect(travel).toHaveCount(0);
+  expect((await page.request.put(base + 'grant')).ok()).toBe(true);
+  await view.press('Enter');
+  await expect(travel.getByRole('button', {name: /承認する/})).toBeVisible();
+  await expect(view).toBeFocused();
+  await expect(memo).toHaveValue('復帰時も保持');
+  expect(await summary()).toMatchObject({decisions: 0, inspections: 0, retries: 0});
 });
 
 test('closing before the service receives approval still sends it once and requires a lookup on return', async ({page}) => {
