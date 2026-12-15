@@ -2,7 +2,14 @@
 
 [English](npm-beta-release-notes.en.md)
 
-`@hiroshi.inoue/ui-foundation@0.6.0` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+`@hiroshi.inoue/ui-foundation@0.7.0` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+
+## 0.7.0
+
+- ダイアログは `angular/dialog` と `angular/dialog-variants` から名前付きで読み込めます。ほかに機能別の公開入口を 18 件追加しました。内部実装を参照すると、検査器が公開名と読み込み先を案内します。既存の全件入口も引き続き使えます。
+- `inspect` で部品の公開入口やトークンの定義元、`diff` で前回の同期からの変更、`explain` で検査ルールを確認できます。
+- 既存の単一ファイルはそのまま使えます。分割する場合は、更新後にまず従来の設定で同期し、[移行手順](commands.ja.md) に従って `migrate --split --dry-run` で変更予定を確認します。移行中は設定を編集しないでください。`migrate --flatten` で単一ファイルに戻しても分割ファイルは残ります。
+- 更新前に設定一式、ロックファイル、生成物、Skill を保存してください。0.7.0 の導入後、新たに公開された参照に対する `generated-internal-import` の例外だけを削除し、`sync --dry-run`、`sync`、`check` とアプリのビルドを実行します。検査器をコピーする場合は `check-ui.cjs` と隣の `checker/` を一緒に扱います。0.6.0 に戻す場合は、0.7.0 で追加した入口への参照を戻し、0.6.0 と保存した単一ファイルの設定、ロックファイル、生成物、Skill をまとめて復元してください。
 
 ## 0.6.0
 
