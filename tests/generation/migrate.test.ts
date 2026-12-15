@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import fs, { copyFile, mkdir, mkdtemp, readFile, readdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
 import { tmpdir } from 'node:os';
-import { resolve } from 'node:path';
+import { basename, resolve } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { Document, parse } from 'yaml';
 import { migrateProject } from '../../src/migrate.ts';
@@ -168,8 +168,10 @@ for (const mode of ['split', 'flatten'] as const) {
     const files = await readdir(root);
     const move = fs.rename;
     t.mock.method(fs, 'rename', async (...args: Parameters<typeof move>) => {
-      await writeFile(resolve(root, 'editor.tmp'), edited);
-      await move(resolve(root, 'editor.tmp'), resolve(root, name));
+      if (basename(String(args[0])) === name) {
+        await writeFile(resolve(root, 'editor.tmp'), edited);
+        await move(resolve(root, 'editor.tmp'), resolve(root, name));
+      }
       await move(...args);
     });
     await assert.rejects(migrateProject({ ...options, mode }), /Configuration changed during migration/);
@@ -197,11 +199,102 @@ test('a save after the root moves keeps both versions and the recovery marker', 
 
 test('a failed final rename rolls back all newly created sections and directories', async t => {
   const { root, options, name, original, read } = await fixture(t);
-  t.mock.method(fs, 'rename', async () => { throw new Error('simulated rename failure'); });
+  const move = fs.rename;
+  t.mock.method(fs, 'rename', async (...args: Parameters<typeof move>) => {
+    if (basename(String(args[0])) === name) throw new Error('simulated rename failure');
+    return move(...args);
+  });
   await assert.rejects(migrateProject({ ...options, mode: 'split' }), /simulated rename failure/);
   assert.deepEqual(await readdir(root), [name]);
   assert.equal(await read(), original);
 });
+
+test('an editor writing through an open handle during publication leaves a recoverable copy', async t => {
+  const { root, options, name, original, read } = await fixture(t);
+  const edited = original.replace('default_profile: guided', 'default_profile: dense');
+  const writer = await fs.open(resolve(root, name), 'r+');
+  t.after(() => writer.close());
+  const publish = fs.link;
+  t.mock.method(fs, 'link', async (...args: Parameters<typeof publish>) => {
+    if (basename(String(args[1])) === name) {
+      await writer.truncate();
+      await writer.writeFile(edited);
+      await writer.sync();
+    }
+    await publish(...args);
+  });
+  syncBuiltinESMExports();
+  t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
+  await assert.rejects(migrateProject({ ...options, mode: 'split' }), /recovery/);
+  const backup = (await readdir(root)).find(file => file.endsWith('.previous'));
+  assert.ok(backup);
+  assert.equal(await read(backup), edited);
+  assert.equal(JSON.parse(await read('.ui-foundation-sync.lock')).phase, 'rollback_failed');
+});
+
+test('flatten detects a source edit during the root move without deleting either version', async t => {
+  const { root, options, name, read } = await fixture(t);
+  await migrateProject({ ...options, mode: 'split' });
+  const original = await read();
+  const move = fs.rename;
+  t.mock.method(fs, 'rename', async (...args: Parameters<typeof move>) => {
+    await move(...args);
+    await writeFile(resolve(root, 'ui/context.yml'), '# edited\n' + await read('ui/context.yml'));
+  });
+  await assert.rejects(migrateProject({ ...options, mode: 'flatten' }), /recovery/);
+  assert.match(await read('ui/context.yml'), /^# edited/);
+  const backup = (await readdir(root)).find(file => file.endsWith('.previous'));
+  assert.ok(backup);
+  assert.equal(await read(backup), original);
+  assert.equal(parse(await read(name)).schema_version, 1);
+});
+
+test('rollback preserves a file replaced just before removal', async t => {
+  const { root, options, name, read, original } = await fixture(t);
+  const move = fs.rename, remove = fs.unlink;
+  const save = async (file: string) => {
+    if (basename(file) !== 'context.yml') return;
+    await writeFile(resolve(root, 'editor.tmp'), '# edited\n');
+    await move(resolve(root, 'editor.tmp'), file);
+  };
+  t.mock.method(fs, 'rename', async (...args: Parameters<typeof move>) => {
+    if (basename(String(args[0])) === name) throw new Error('simulated rename failure');
+    await save(String(args[0]));
+    await move(...args);
+  });
+  t.mock.method(fs, 'unlink', async (file: Parameters<typeof remove>[0]) => {
+    await save(String(file));
+    await remove(file);
+  });
+  syncBuiltinESMExports();
+  t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
+  await assert.rejects(migrateProject({ ...options, mode: 'split' }), /rollback incomplete/);
+  assert.equal(await read(), original);
+  assert.equal(await read('ui/context.yml'), '# edited\n');
+  assert.equal(JSON.parse(await read('.ui-foundation-sync.lock')).phase, 'rollback_failed');
+});
+
+for (const persistent of [false, true]) {
+  test(`failed temporary file cleanup ${persistent ? 'retains the recovery marker' : 'is retried on rollback'}`, async t => {
+    const { root, name, options, read, original } = await fixture(t);
+    const remove = fs.rm;
+    let failures = 0;
+    t.mock.method(fs, 'rm', async (...args: Parameters<typeof remove>) => {
+      if (basename(String(args[0])).startsWith('.ui-migrate-') && (persistent || !failures)) {
+        failures++;
+        throw new Error('temporary file busy');
+      }
+      await remove(...args);
+    });
+    syncBuiltinESMExports();
+    t.after(() => { t.mock.restoreAll(); syncBuiltinESMExports(); });
+    await assert.rejects(migrateProject({ ...options, mode: 'split' }),
+      persistent ? /rollback incomplete.*\.ui-migrate-/ : /temporary file busy/);
+    assert.equal(await read(), original);
+    if (persistent) assert.equal(JSON.parse(await read('.ui-foundation-sync.lock')).phase, 'rollback_failed');
+    else assert.deepEqual(await readdir(root), [name]);
+  });
+}
 
 test('a valid but different reference generated during conversion is rejected before writes', async t => {
   const { options, root, name, original, read } = await fixture(t);

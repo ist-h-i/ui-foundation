@@ -195,6 +195,12 @@ export async function migrateProject(options: Options) {
   } finally { await lock.release(); }
 }
 
+async function verifyBackup(path: string, file: string, expected: string) {
+  if (!(await lstat(path)).isFile() || await readFile(path, 'utf8') !== expected) {
+    throw new Error(`Configuration changed during migration: ${file}`);
+  }
+}
+
 // Publish sources exclusively, then commit the root last. Flatten never deletes
 // source files, which may be maintained by another application.
 async function publish(root: string, name: string, paths: string[], outputs: Files, inputs: Files,
@@ -203,6 +209,7 @@ async function publish(root: string, name: string, paths: string[], outputs: Fil
   const dirs: string[] = [];
   const mode = inputs.has(name) ? (await lstat(resolve(root, name))).mode & 0o777 : 0o600;
   let previous: string | undefined;
+  let temporary: string | undefined;
   let committed = false;
   try {
     for (const file of paths) {
@@ -219,31 +226,43 @@ async function publish(root: string, name: string, paths: string[], outputs: Fil
       }
       await readRegular(root, file);
       const tmp = resolve(dirname(path), '.ui-migrate-' + randomUUID());
-      try {
-        await writeFile(tmp, value, { flag: 'wx', mode });
-        if (file === name) await verifyInputs(root, new Map([...inputs, ...created]), name);
-        if (file === name && inputs.has(name)) {
-          // Capture the actual file at publication time. An editor can save
-          // between the last read and rename, or recreate the path afterward.
-          const backup = tmp + '.previous';
-          await fs.rename(path, backup);
-          previous = backup;
-          if (!(await lstat(backup)).isFile() || await readFile(backup, 'utf8') !== inputs.get(name)) {
-            throw new Error(`Configuration changed during migration: ${name}`);
-          }
-        }
-        await link(tmp, path);
-        if (file === name) committed = true;
-        else created.set(file, value);
-      } finally { await rm(tmp, { force: true }); }
+      const handle = await fs.open(tmp, 'wx', mode);
+      temporary = tmp;
+      try { await handle.writeFile(value); } finally { await handle.close(); }
+      if (file === name) await verifyInputs(root, new Map([...inputs, ...created]), name);
+      if (file === name && inputs.has(name)) {
+        // Capture the actual file at publication time. An editor can save
+        // between the last read and rename, or recreate the path afterward.
+        const backup = tmp + '.previous';
+        await fs.rename(path, backup);
+        previous = backup;
+        await verifyBackup(backup, name, inputs.get(name)!);
+      }
+      await link(tmp, path);
+      if (file === name) committed = true;
+      else created.set(file, value);
+      await rm(tmp, { force: true });
+      temporary = undefined;
     }
-    if (previous) await unlink(previous);
+    // Recheck the published set and the old file: an editor that already
+    // had it open could still write through its handle during publication.
+    await verifyInputs(root, new Map([...inputs, ...outputs]), name);
+    if (previous) {
+      await verifyBackup(previous, name, inputs.get(name)!);
+      await unlink(previous);
+    }
   } catch (error) {
+    const failed: string[] = [];
+    if (temporary) {
+      try { await rm(temporary, { force: true }); }
+      catch { failed.push(temporary); }
+    }
     // After the root is visible, its sources must remain available even if
     // cleanup fails. Never replace a concurrent save during recovery.
     if (committed) {
       await lock.retainForRecovery();
-      throw new Error(`Configuration saved. Cleanup requires recovery in ${dirname(resolve(root, name))}.`, { cause: error });
+      const inspect = [name, previous, ...failed].filter(Boolean).join(', ');
+      throw new Error(`Migration requires recovery. Inspect ${inspect}, the source files and the sync lock. ${String(error)}`, { cause: error });
     }
     if (previous) {
       try {
@@ -251,15 +270,27 @@ async function publish(root: string, name: string, paths: string[], outputs: Fil
         await unlink(previous);
       } catch (restoreError) {
         await lock.retainForRecovery();
-        throw new Error(`Migration rollback incomplete. Inspect ${name}, ${previous} and the sync lock.`, { cause: restoreError });
+        throw new Error(`Migration rollback incomplete. Inspect ${[name, previous, ...failed].join(', ')} and the sync lock.`, { cause: restoreError });
       }
     }
-    const failed: string[] = [];
     for (const [file, text] of [...created].reverse()) {
+      const path = resolve(root, file);
+      const backup = resolve(dirname(path), '.ui-migrate-' + randomUUID() + '.previous');
+      let captured = false;
       try {
         if (await readRegular(root, file) !== text) throw new Error('Modified during migration');
-        await unlink(resolve(root, file));
-      } catch { failed.push(file); }
+        // Remove the exact bytes we captured, never a newer save at path.
+        await fs.rename(path, backup);
+        captured = true;
+        await verifyBackup(backup, file, text);
+        await unlink(backup);
+      } catch {
+        failed.push(file);
+        if (captured) {
+          try { await link(backup, path); await unlink(backup); }
+          catch { failed.push(backup); }
+        }
+      }
     }
     for (const dir of dirs.reverse()) {
       try { await rmdir(dir); } catch { /* Never remove nonempty directories. */ }
