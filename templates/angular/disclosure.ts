@@ -58,13 +58,24 @@ export class Disclosure implements OnChanges {
   readonly openChange = output<boolean>();
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['open'] && !this.open()) this.beforeToggle();
+    if (changes['open']) this.beforeToggle(this.open());
   }
 
-  protected beforeToggle(): void {
+  protected beforeToggle(next?: boolean): void {
     const details = this.surface()?.nativeElement;
-    if (details?.open && details.lastElementChild?.contains(details.ownerDocument.activeElement)) {
-      details.querySelector('summary')?.focus({preventScroll: true});
+    const viewport = details?.lastElementChild;
+    if (!details || !viewport || details.open === next) return;
+    if (details.open) {
+      if (viewport.contains(details.ownerDocument.activeElement)) {
+        details.querySelector('summary')?.focus({preventScroll: true});
+      }
+    } else if (details.hasAttribute('data-ui-reveal') && viewport.hasAttribute('inert')) {
+      // A caller may reopen and focus a field before the open observer runs.
+      // Only release our closing guard. A prevented click keeps it in place.
+      viewport.removeAttribute('inert');
+      queueMicrotask(() => {
+        if (!details.open && details.hasAttribute('data-ui-reveal')) viewport.setAttribute('inert', '');
+      });
     }
   }
 

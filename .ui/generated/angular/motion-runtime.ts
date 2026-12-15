@@ -24,7 +24,11 @@ function holdOnPress(host: HTMLElement, animations: ReadonlySet<Animation>): () 
     pointer = event.pointerId;
     for (const animation of animations) {
       if (animation.playState !== 'running') continue;
+      // pause() alone may advance to the next frame and move a button
+      // out from under the pointer before the matching pointerup.
+      const contact = animation.currentTime;
       animation.pause();
+      if (contact !== null) animation.currentTime = contact;
       paused.add(animation);
     }
   };

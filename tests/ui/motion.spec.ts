@@ -635,3 +635,93 @@ test('pressing a running row holds motion only during contact and releases it on
   await expect(page.locator('#moves')).toHaveText('0');
   await expect(page.locator('#requests')).toHaveText('0');
 });
+
+test('reopening mid-close accepts synchronous focus through both native and input changes', async ({page}) => {
+  await open(page);
+  await slow(page);
+  const summary = page.locator('summary');
+  const viewport = page.locator(panel);
+  const note = page.locator('#note');
+  await summary.press('Enter');
+  await note.fill('承認待ち');
+  await expect(page.locator('#toggles')).toHaveText('1');
+  for (const viaInput of [false, true]) {
+    await change(page, 'external');
+    await expect(page.locator('#toggles')).toHaveText(viaInput ? '4' : '2');
+    await expect(summary).toBeFocused();
+    await expect(viewport).toHaveAttribute('inert', '');
+    await sample(viewport, .35);
+    // A cancelled activation must leave the closing fields unreachable.
+    await summary.evaluate(button => {
+      button.addEventListener('click', event => event.preventDefault(), {once: true});
+      (button as HTMLElement).click();
+    });
+    await expect(viewport).toHaveAttribute('inert', '');
+    expect(await page.evaluate(input => {
+      if (input) {
+        type Fixture = {expanded: {set(open: boolean): void}};
+        const {ng} = globalThis as unknown as {ng: {getComponent(el: Element): Fixture; applyChanges(instance: Fixture): void}};
+        const instance = ng.getComponent(document.querySelector('fixture-app')!);
+        instance.expanded.set(true);
+        ng.applyChanges(instance);
+      } else document.querySelector('summary')!.click();
+      const field = document.getElementById('note')!;
+      field.focus();
+      return document.activeElement === field;
+    }, viaInput)).toBe(true);
+    await idle(page);
+    await expect(note).toBeFocused();
+    await expect(note).toHaveValue('承認待ち');
+    await expect(page.locator('#toggles')).toHaveText(viaInput ? '5' : '3');
+    await expect(viewport).not.toHaveAttribute('inert');
+    await expect(page.locator('details')).not.toHaveAttribute('data-ui-reveal');
+  }
+});
+
+test('a running handle stays at its exact contact position through the next frame', async ({page}) => {
+  await open(page);
+  const first = page.locator(row(1));
+  const handle = first.locator('button').first();
+  // Slow only the approach so the real pointer can target a running row.
+  // Restore the profile rate in document capture, before the list sees contact.
+  await page.locator('ui-sortable-list').evaluate(list => {
+    const rows = Array.from(list.querySelectorAll('#applications > li'));
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      const effects = rows.flatMap(r => r.getAnimations());
+      for (const effect of effects) effect.playbackRate = .001;
+      document.addEventListener('pointerdown', () => {
+        // Measure the hit-tested position before changing the test clock.
+        // WebKit can resample the geometry during a playbackRate assignment.
+        list.setAttribute('data-contact-top', String(rows[0].getBoundingClientRect().top));
+        list.setAttribute('data-contact-time', String(effects[0].currentTime));
+        for (const effect of effects) effect.playbackRate = 1;
+      }, {once:true, capture:true});
+    });
+    observer.observe(list, {attributes:true, attributeFilter:['data-ui-moving']});
+  });
+  await change(page, 'rotate');
+  await expect.poll(() => first.evaluate(e => e.getAnimations()[0]?.playState)).toBe('running');
+  const position = (await handle.boundingBox())!;
+  await page.mouse.move(position.x + position.width / 2, position.y + position.height / 2);
+  await page.mouse.down();
+  try {
+    await expect.poll(() => first.evaluate(e => e.getAnimations()[0]?.playState)).toBe('paused');
+    const pause = await first.evaluate(async e => {
+      const effect = e.getAnimations()[0];
+      await effect.ready;
+      const list = e.closest('ui-sortable-list')!;
+      return {initial: Number(list.getAttribute('data-contact-top')), top: e.getBoundingClientRect().top,
+        elapsed: Number(effect.currentTime) - Number(list.getAttribute('data-contact-time')),
+        duration: effect.effect!.getTiming().duration};
+    });
+    expect(pause.duration).toBe(180);
+    expect(Math.abs(pause.elapsed)).toBeLessThan(.1);
+    expect(Math.abs(pause.top - pause.initial)).toBeLessThan(.5);
+  } finally { await page.mouse.up(); }
+  await expect(handle).toHaveAttribute('aria-pressed', 'true');
+  await handle.press('Escape');
+  await idle(page);
+  await expect(page.locator('#moves')).toHaveText('0');
+  await expect(page.locator('#requests')).toHaveText('0');
+});

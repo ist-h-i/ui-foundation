@@ -5916,7 +5916,7 @@
     },
     {
       "path": "templates/angular/disclosure.ts",
-      "sha256": "2e129cf91d0078cd0d1a94ad05c1908c6e49a531715980ae5820999ffdc7779e",
+      "sha256": "b1563adbf966626494d59a113e31f53a666f45998dd8d60836e1c23bb6f7763c",
       "declarations": [
         {
           "name": "Disclosure",
@@ -13411,7 +13411,7 @@
     },
     {
       "path": "templates/angular/motion-runtime.ts",
-      "sha256": "64a0fe796984a9bdfd556b65e2d0a9283bd9b3f7193c1ad3612e64d2b5d46711",
+      "sha256": "e6733fdbabe010aa6267f13f48f8cb63c129bf6556eaa508fa216ee093b62c36",
       "declarations": [
         {
           "name": "MotionRun",

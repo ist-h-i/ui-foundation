@@ -115,6 +115,66 @@ test('animation options separate definite timing writes from unrelated dynamic p
   assert.deepEqual(at('mixed').filter(d => d.rule === 'unresolved').map(d => d.line), [4,6,9]);
 });
 
+test('animation options reflect straight-line writes before each use, including aliases and spread copies', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement;
+      const zero = {duration:150}; zero.duration=0; el.animate([],zero);
+      const changed = {duration:0}; changed.duration=240; el.animate([],changed);
+      const toChange = {duration:150}; el.animate([],toChange); toChange.duration=0;
+      el.animate([],toChange);
+      const opts = {duration:200}; const alias = opts; alias.duration=0; el.animate([],opts);
+      const copy = {...changed}; changed.duration=0; el.animate([],copy);
+      const indirect = alias; opts.duration=10; indirect['duration']=20; el.animate([],alias);
+      opts.duration=0; el.animate([],indirect);
+      const settings = {duration:100, delay: 0}; settings.duration=0; settings.delay=50; el.animate([], {...settings});
+      el.animate([], {...settings, delay:0});`,
+  });
+  assert.deepEqual(at('page').map(d => [d.line, d.rule, d.source]), [
+    [3, 'literal-token', 'animation-duration:240ms'],
+    [4, 'literal-token', 'animation-duration:150ms'],
+    [7, 'literal-token', 'animation-duration:240ms'],
+    [8, 'literal-token', 'animation-duration:20ms'],
+    [10, 'literal-token', 'animation-delay:50ms'],
+  ]);
+});
+
+test('uncertain animation mutations request review without treating initial values as current', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement, flag:boolean; declare function update(value: unknown): void;
+      const d = {duration:0,reset(){this.duration=150;}}; d.reset(); el.animate([],d);
+      const x = {duration:100}; if(flag) x.duration=0; el.animate([],x);
+      const y = {duration:200}; update(y); el.animate([],y);
+      const z = {duration:300}; const alias = z; update(alias); el.animate([],z);
+      const w = {duration:400}; w.duration += 20; el.animate([],w);
+      const maybe = {duration:500}; setTimeout(() => { maybe.duration=0; }); el.animate([],maybe);
+      const reset = {duration:600, clear(){this.duration=0;}}; (reset.clear)(); el.animate([],reset);
+      const setter = {get duration(){return 300;}, set duration(n: number){}}; setter.duration=0; el.animate([],setter);
+      let mutable = {duration:300}; mutable.duration=0; el.animate([],mutable);`,
+  });
+  assert.deepEqual(at('page').map(d => [d.line, d.rule]), [2,3,4,5,6,7,8,9,10].map(line => [line, 'unresolved']));
+});
+
+test('motion checks recognize parenthesized and type-wrapped DOM methods and handler targets', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement, anim: Animation, ready: () => void;
+      (el.animate)([],180);
+      (anim.finished.then)(ready);
+      (el.animate as HTMLElement['animate'])([],190);
+      ((anim.onfinish)) = ready;
+      ((anim.finished as Promise<Animation>)!.then!)(ready);
+      (anim.onfinish as Animation['onfinish']) ??= ready;
+      (anim.addEventListener satisfies Animation['addEventListener'])('finish',ready);
+      const opts = {duration:0}; (el.animate!)([],opts);
+      (anim.onfinish) = null;
+      const local = {animate(frames: never[], n: number){},onfinish:ready};
+      (local.animate)([],210); ((local.onfinish)) = ready;
+      (el.animate as (frames: Keyframe[], duration: number) => Animation)([],220);`,
+  });
+  assert.deepEqual(at('page').filter(d => d.rule === 'literal-token').map(d => d.source),
+    ['animation-duration:180ms','animation-duration:190ms','animation-duration:220ms']);
+  assert.deepEqual(at('page').filter(d => d.rule === 'unresolved').map(d => d.line), [3,5,6,7,8]);
+});
+
 test('DOM Animation completion needs review even when callback intent is unknown', async t => {
   const { at, valid } = await scan(t, {
     save: `export {}; const animation = document.body.animate([], 0);
