@@ -1832,6 +1832,9 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     let remaining = 128;
     const bindings = new Map<ts.Node, boolean>();
     const observed: ts.Node[] = [];
+    // Even a branch with no writes can cost enough reads to fill the budget.
+    // Keep its boolean inputs available for splitting an oversized search.
+    const searchInputs = new Set<ts.Node>();
     function conditionAt(test: ts.Expression) {
       const result = valueAt(test);
       if (result.dynamic) observed.push(test);
@@ -1866,6 +1869,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           }
           if ((result.dynamic || result.values.length > 1) && checker.getTypeAtLocation(node).flags & ts.TypeFlags.BooleanLike) {
             observed.push(declaration);
+            searchInputs.add(declaration);
           }
           return result;
         }
@@ -1946,6 +1950,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     function consistentRead(key: string): Write | undefined {
       remaining = 128;
       observed.length = 0;
+      searchInputs.clear();
       const result = read(options, key);
       const seen = new Set<ts.Node>(), repeated = new Set<ts.Node>();
       for (const node of observed) {
@@ -1953,7 +1958,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         seen.add(node);
       }
       if (remaining >= 0 && (!result || !repeated.size)) return result;
-      const candidates = remaining < 0 ? seen : repeated;
+      const candidates = remaining < 0 ? searchInputs : repeated;
       const flag = [...candidates].find(node => (ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
         !evaluator.references(node).some(reference => evaluator.written(evaluator.accessUse(reference))));
       if (!flag || bindings.size >= 4) return uncertain;

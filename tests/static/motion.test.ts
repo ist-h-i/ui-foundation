@@ -599,3 +599,17 @@ test('a conditional spread observes flags only for timing fields it can supply',
   ]);
   assert.deepEqual(at('page').filter(d => d.rule === 'unresolved').map(d => d.line), [10]);
 });
+
+test('a large spread without timing keys can still split the search by its boolean input', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement, flag: boolean;
+      const p0={id:'x'}, p1={...p0,...p0}, p2={...p1,...p1};
+      const p3={...p2,...p2}, p4={...p3,...p3}, q4={...p3,...p3,iterations:1};
+      el.animate([], {duration:212, ...(flag ? p4 : q4)});
+      el.animate([], {duration:0, ...(flag ? p4 : q4)});
+      el.animate([], {duration:0, delay:213, ...(flag ? p4 : q4)});`,
+  });
+  assert.deepEqual(at('page').map(d => [d.line,d.rule,d.source]), [
+    [4,'literal-token','animation-duration:212ms'], [6,'literal-token','animation-delay:213ms'],
+  ]);
+});
