@@ -5,7 +5,9 @@ import { parse, stringify } from 'yaml';
 import { ConfigValidationError, parseConfig, resolveConfig } from '../../src/config.ts';
 import { renderTailwind, renderTokens } from '../../src/tokens.ts';
 
-const example = readFileSync(new URL('../../examples/ui.config.repository.yaml', import.meta.url), 'utf8');
+// Exercise the standalone v1 starter including the legacy omitted-language default.
+const example = readFileSync(new URL('../../examples/ui.config.example.yaml', import.meta.url), 'utf8')
+  .replace(/^default_language: ja$/m, '');
 const edited = (change: (config: any) => void): string => {
   const config = parse(example);
   change(config);
@@ -210,7 +212,7 @@ test('structure diagnostics identify the exact YAML key location', () => {
     assert.ok(error instanceof ConfigValidationError);
     const issue = error.issues.find((issue) => issue.path === 'unknown_field');
     assert.ok(issue);
-    assert.equal(issue.line, 4);
+    assert.equal(issue.line, source.split('\n').findIndex(line => line.startsWith('unknown_field:')) + 1);
     assert.equal(issue.column, 1);
     return true;
   });

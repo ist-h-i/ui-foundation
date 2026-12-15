@@ -1,7 +1,7 @@
 import { lstat, readFile } from 'node:fs/promises';
 import { isAbsolute, resolve } from 'node:path';
 import { isProjectChild } from '../project-path.ts';
-import { parseConfig, resolveConfig } from '../config.ts';
+import { readConfigFile, resolveConfig } from '../config.ts';
 import { stableJSON, configurationHash } from './canonical.ts';
 import { createSourcePolicy } from './policy.ts';
 import { checkSources } from './runtime.ts';
@@ -38,7 +38,7 @@ async function main(args: string[]): Promise<void> {
     else throw new Error(`Unknown option or format: ${flag} ${value}`);
   }
   root = resolve(root);
-  const config = resolveConfig(parseConfig(await readFile(await safePath(root, configPath), 'utf8')));
+  const config = resolveConfig(await readConfigFile(root, await safePath(root, configPath)));
   const policyDocument: unknown = JSON.parse(await readFile(await safePath(root, `${config.output}/policy.json`), 'utf8'));
   const policy = policyDocument && typeof policyDocument === 'object' && 'source_policy' in policyDocument ? policyDocument.source_policy as SourcePolicy : undefined;
   const expected = createSourcePolicy(config);

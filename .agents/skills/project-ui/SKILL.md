@@ -9,7 +9,11 @@ Use these English instructions and English references for AI-assisted UI design,
 
 ## Read the app context
 
-After sync, read the generated Skill's adjacent `project-context.md` and the app's source YAML. Identify the user goal, usage constraints, active profile, and generated output path. Use the profile's `guidance` as design context. Make concrete token changes in the app's YAML.
+Start with the installed CLI's `ui-foundation inspect overview` and `ui-foundation inspect profile <id>`. Pass the app's `--config` path if needed. Identify the user goal, constraints, active profile, guidance and output path. With no CLI, read the adjacent `project-context.md` after sync. Confirm the active profile in the app.
+
+- Use `inspect component Dialog` (or another public name) for the feature entry, selector and declared bindings. Check the installed version and sync before relying on the generated path.
+- For token work, use `inspect token color.action` and `inspect primitive blue` to trace roles, references and affected profiles. Read the indicated YAML sections before editing. Keep literal values in primitives and role overrides in profile semantics.
+- Review `diff --format json` before sync. Check changes to source files separately, including exception reasons and approvals. Never accept new exceptions automatically.
 
 - Follow the integration steps for dependencies, assets, translations, and updates. [English consumer guide](../../../docs/ui-library-consumer-guide.en.md)
 - Check token roles and generated-file ownership before changing configuration. [Design contract](../../../docs/design.en.md)
@@ -18,6 +22,14 @@ After sync, read the generated Skill's adjacent `project-context.md` and the app
 - Check CLI flags and recovery procedures when changing the output location. [CLI reference](../../../docs/commands.en.md)
 
 After sync, the generated Skill and its references are available under `.agents/skills/project-ui/` in the app.
+
+## Migrate configuration only when requested
+
+Keep the existing layout during UI work. A single v1 file suits settings reviewed together. Split when long exception lists obscure token changes or profiles have separate owners. Read the relevant v2 `sources` relative to the root YAML directory. Pass the root YAML path to the CLI.
+
+1. Check the installed CLI's `--help` for `migrate`. Use `init --split` only for a new project. For existing projects, save a recovery point, preview sync, sync the checker and run `check` before migration.
+2. Run `migrate --split --dry-run` or `migrate --flatten --dry-run`. Use the same `--config` path throughout. Review planned paths and conflicts, then repeat without `--dry-run`. Splitting a v2 project is a no-op. For just one section use the [design contract](../../../docs/design.en.md).
+3. Expect `diff --format json` to report `changed: false` and `check` to match the baseline. If either differs, stop before another sync. Review the root, referenced files, comments and exception reasons together. Keep former sources after flattening until other references are ruled out. [Migration guide](../../../docs/ui-library-consumer-guide.en.md#split-or-restore-yaml)
 
 ## Design and synchronize
 

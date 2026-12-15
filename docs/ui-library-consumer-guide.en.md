@@ -2,7 +2,7 @@
 
 [English](ui-library-consumer-guide.en.md) · [日本語](ui-library-consumer-guide.ja.md)
 
-UI Foundation generates Angular components, design tokens, a Tailwind theme, a project Skill, and a source checker from one YAML configuration. Start in an existing Angular app and choose components for the tasks people need to complete. [Component contracts](ui-components.en.md) · [Public API catalog](ui-library-api.json)
+UI Foundation generates Angular components, design tokens, a Tailwind theme, a project Skill, and a source checker from your YAML configuration. Start in an existing Angular app and choose components for the tasks people need to complete. [Component contracts](ui-components.en.md) · [Public API catalog](ui-library-api.json)
 
 ## Install and generate
 
@@ -39,13 +39,44 @@ The `guided` and `dense` IDs in the example are editable profile names. The CLI 
 
 Track the configuration, full output directory, and `.agents/skills/project-ui/` together in version control. The generated manifest records ownership and content hashes. Put application code and custom styles in app-owned paths. To move an existing output directory, follow the CLI's migration procedure and update app-owned imports and scripts. [CLI reference](commands.en.md)
 
+## Split or restore YAML
+
+A single v1 file remains supported. Keep it for settings reviewed together. Consider v2 when different teams own profiles or long exception lists hide token changes. To move just one section, see [optional sources](design.en.md#optional-sources). Automatic splitting moves all supported sections.
+
+The published 0.6.0 package lacks these commands. Upgrade to a version whose `./node_modules/.bin/ui-foundation --help` lists `migrate`. For a new app, choose `init --split` in place of plain `init`. For an existing app, skip initialization. Save a clean Git checkpoint and keep design changes separate from the migration.
+
+Run from the app root. Replace `ui.config.yml` throughout with your actual path (default `ui.config.yaml`). Review the sync preview before updating the checker. Resolve any check errors before migrating, then review the migration preview before writing.
+
+```sh
+./node_modules/.bin/ui-foundation sync --dry-run --config ui.config.yml
+./node_modules/.bin/ui-foundation sync --config ui.config.yml
+./node_modules/.bin/ui-foundation check --config ui.config.yml
+./node_modules/.bin/ui-foundation migrate --split --dry-run --config ui.config.yml
+./node_modules/.bin/ui-foundation migrate --split --config ui.config.yml
+./node_modules/.bin/ui-foundation diff --config ui.config.yml --format json
+./node_modules/.bin/ui-foundation check --config ui.config.yml
+```
+
+The v2 root references files under `ui/` beside it. The CLI reuses identical files and stops on conflicting content. Review the root and all referenced files together, including comments, approvals and exception reasons. Expect `changed: false` and the same check results. If they differ, stop before syncing again and inspect the Git diff. Commit all referenced files with the root. Keep using the root path in CI.
+
+To restore one file, review the preview before applying the change.
+
+```sh
+./node_modules/.bin/ui-foundation migrate --flatten --dry-run --config ui.config.yml
+./node_modules/.bin/ui-foundation migrate --flatten --config ui.config.yml
+./node_modules/.bin/ui-foundation diff --config ui.config.yml --format json
+./node_modules/.bin/ui-foundation check --config ui.config.yml
+```
+
+The former sources remain on disk. Check for other references before removing them. Flatten before downgrading to a v1-only CLI. [CLI reference](commands.en.md)
+
 ## Use the English project Skill
 
 The installed package contains this guide under `node_modules/@hiroshi.inoue/ui-foundation/docs/` and the English Skill instructions under `node_modules/@hiroshi.inoue/ui-foundation/skills/ui-development/SKILL.md`. After `sync`, ask the AI tool to open the app root and read these files explicitly.
 
 - `.agents/skills/project-ui/SKILL.md` for the English UI workflow, with the adjacent project context and English references.
 - `.agents/skills/project-ui/project-context.md` for the resolved profiles and app context.
-- `ui.config.yaml` or the actual configuration path for the source settings.
+- `ui.config.yaml` or the actual root configuration and the relevant files referenced by `sources`.
 
 The generated Skill directory stays fixed when `output` changes. The Skill's `references/docs/` directory contains the documentation shipped with the installed package, including this guide. The AI tool controls automatic discovery. Ask it to confirm which files it read, the profile it selected, and the output path before it edits the app. Have it read the generated files again after an upgrade or sync changes them.
 

@@ -5,9 +5,14 @@
 Run the installed CLI from the consuming app's root, where its YAML and source directories live. It uses the current directory and does not search parent directories. See the [integration guide](ui-library-consumer-guide.en.md) for dependencies and assets.
 
 ```text
-ui-foundation init [--config ui.config.yaml] [--language en|ja]
+ui-foundation init [--split] [--config ui.config.yaml] [--language en|ja]
+ui-foundation migrate (--split | --flatten) [--dry-run] [--config ui.config.yaml]
 ui-foundation sync [--config ui.config.yaml] [--dry-run] [--from-output previous/path]
 ui-foundation check [--config ui.config.yaml] [--format text|json] [--require-source-checks] [--baseline PATH]
+ui-foundation inspect overview [--config ui.config.yaml] [--format text|json]
+ui-foundation inspect <component|profile|token|primitive> <name> [--config ui.config.yaml] [--format text|json]
+ui-foundation diff [--config ui.config.yaml] [--format text|json]
+ui-foundation explain generated-internal-import [--format text|json]
 ui-foundation --help
 ui-foundation -h
 ```
@@ -16,16 +21,55 @@ Use `./node_modules/.bin/ui-foundation` to select the installed version. With no
 
 | Option | Commands | Meaning |
 | --- | --- | --- |
-| `--config PATH` | All | Project-relative YAML path; defaults to `ui.config.yaml` |
+| `--config PATH` | All except `explain` | Project-relative YAML path; defaults to `ui.config.yaml` |
 | `--language en\|ja` | `init` | Starter prose and generated default language; defaults to English. Writes YAML `default_language` |
-| `--dry-run` | `sync` | Validate and print planned changes without writing generated files; still acquires the sync lock |
+| `--split` | `init`, `migrate` | Create a split configuration |
+| `--flatten` | `migrate` | Inline sections into the root |
+| `--dry-run` | `sync`, `migrate` | Validate and print planned changes without writing generated files; still acquires the sync lock |
 | `--from-output PATH` | `sync` | Explicit previous output for legacy v1 migration without an ownership registry |
-| `--format text\|json` | `check` | Output format; defaults to text |
+| `--format text\|json` | `check`, `inspect`, `diff`, `explain` | Output format; defaults to text |
 | `--require-source-checks` | `check` | Fail if source checks are missing from the configuration |
 | `--baseline PATH` | `check` | Compare with a reviewed source report at a project-relative JSON path |
 | `--help`, `-h` | Standalone | Print usage |
 
 Place options after the command and separate their values with spaces. Duplicate, unknown, unsupported or incomplete options fail with exit code 1. There is no `--config=...`, `sync --help`, `--force`, `--root` or `--version` option in the main CLI.
+
+## Inspect settings and preview their effects
+
+These commands are read-only. Put options after the subject and name. Use `--format json` for one compact JSON object. By default the result is indented. Use the same `--config` as sync.
+
+| Command | Result |
+| --- | --- |
+| `ui-foundation inspect overview` | Product goals, constraints, output path, profile choices and check counts |
+| `ui-foundation inspect profile dense` | Audience, guidance and explicit overrides for this profile |
+| `ui-foundation inspect token color.action` | CSS and Tailwind variables, primitive name, value and source location in each profile |
+| `ui-foundation inspect primitive blue` | Effective roles per profile, including optional role fallbacks |
+| `ui-foundation inspect component Dialog` | Installed public entry relative to the project root, dependency tier, selector and directly declared bindings |
+| `ui-foundation explain generated-internal-import` | Why this rule fires and how to choose a named public import |
+| `ui-foundation diff --format json` | Changed settings, check sections, primitives, profiles and effective roles since the last sync |
+
+Run `diff` after editing YAML and before `sync`. It compares the validated result against the previous owned `resolved.json` and verifies that snapshot against the manifest. It reports a reference change even if the value is identical. Missing or modified snapshots cause an error. A move between source files with identical effective settings produces no configuration differences. Review the source diff for comments, approvals and exception reasons. Run `check` separately for generated drift and configured application sources.
+
+The component query reads the installed template inventory. Adjust the entry to the importing file and sync the same version. Check inherited inputs, aliases and runtime dependencies with the [component guide](ui-components.en.md) and an application build. For optional YAML sources, see the [design contract](design.en.md).
+
+## Split or flatten an existing configuration
+
+After upgrading, sync the existing project once to refresh its checker. For a root named `ui.config.yml`, run:
+
+```sh
+ui-foundation migrate --split --dry-run --config ui.config.yml
+ui-foundation migrate --split --config ui.config.yml
+ui-foundation diff --config ui.config.yml --format json
+ui-foundation check --config ui.config.yml
+```
+
+`--split` converts v1 to v2. It stores context, primitives, semantic references, individual profiles and any check policy, approvals and exceptions under `ui/` beside the root, matching its extension. For a new app use `ui-foundation init --split`. Plain `init` still creates one file.
+
+`ui-foundation migrate --flatten --config ui.config.yml` converts v2 to a single v1 file. It keeps the former sources. Check for other references before removing them. Converting to the current version does nothing. Partially split configurations count as v2.
+
+Both directions support `--dry-run`. Migration uses the sync lock and compares the validated settings and every resolved profile in a temporary workspace before publishing the root last. Conflicting destination files stop migration. Comments are retained, but formatting and comment positions may change. Generated files stay untouched. If the project was in sync, expect `changed: false` from `diff`.
+
+Avoid editing settings during migration. The command briefly moves the root to `.ui-migrate-<id>.previous` in the same directory, verifies its contents again and installs the new root. The root path is briefly absent. If another save prevents restoration, the command keeps both files and the lock. Confirm the writer has stopped, preserve the backup, current settings, source files and lock, then restore a consistent set of files.
 
 ## Initialize
 
