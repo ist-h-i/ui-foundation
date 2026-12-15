@@ -44,7 +44,8 @@ for (const name of (await readdir(directory, { recursive: true })).filter(name =
   }
   records.push({ path, sha256: digest(text), declarations });
 }
-// Derive the preferred public route from the same entry order as the checker.
+// Prefer a basic entry that declares the component directly. Shared exports
+// keep the checker's feature order, with basic entries ahead of specialists.
 // Resolve aliases and re-exports by identity while TypeScript is available here.
 const basic = ['icons', ...entries.basic];
 const features = [...basic, ...entries.specialist];
@@ -72,9 +73,10 @@ for (const [name, symbol] of exportsOf('index')) {
   const decorator = ts.getDecorators(node)?.find(d => ts.isCallExpression(d.expression)
     && ['Component', 'Directive'].includes(d.expression.expression.getText()));
   if (!decorator) continue;
-  const route = routes.find(([, api]) => api.get(name) === symbol);
-  if (!route) throw new Error(`Missing public entry for ${name}`);
-  const entry = route[0];
+  const matches = routes.filter(([, api]) => api.get(name) === symbol);
+  if (!matches.length) throw new Error(`Missing public entry for ${name}`);
+  const [entry] = matches.find(([key]) => basic.includes(key) &&
+    program.getSourceFile(directory + '/' + key + '.ts') === node.getSourceFile()) ?? matches[0];
   public_components[name] = { entry, tier: basic.includes(entry) ? 'basic' : 'specialist',
     path: relative('.', node.getSourceFile().fileName).split(sep).join('/'), declaration: node.name.text };
 }

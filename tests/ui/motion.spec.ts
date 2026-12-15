@@ -1113,3 +1113,42 @@ test('early microtask draining during a click cannot prevent focus on immediate 
   await expect(note).toHaveValue('金額を照会中');
   await expect(page.locator('#toggles')).toHaveText('3');
 });
+
+test('queued moves forget a removed key even if it returns before its turn', async ({page}) => {
+  await open(page);
+  const history = await page.evaluateHandle(() => {
+    type Row = {id:number};
+    type Fixture = {
+      items: {(): readonly Row[]; set(rows: readonly Row[]): void};
+      moved(event: {item: Row}): void;
+    };
+    const {ng} = globalThis as unknown as {ng: {getComponent(element: Element): Fixture}};
+    const app = ng.getComponent(document.querySelector('fixture-app')!);
+    const initial = app.items();
+    const moved = app.moved.bind(app);
+    const keys: number[] = [];
+    app.moved = event => {
+      moved(event);
+      keys.push(event.item.id);
+      // The parent accepts the move but removes row 1 for one render.
+      if (keys.length === 1) app.items.set(app.items().filter(row => row.id !== 1));
+      if (keys.length === 2) app.items.set(initial);
+    };
+    const button = (id: number, down: boolean) =>
+      document.querySelectorAll<HTMLButtonElement>('#applications > li[data-item-key="' + id + '"] button')[down ? 2 : 1];
+    // All actions precede the first render. Row 3 remains eligible throughout.
+    button(2, true).click();
+    button(2, false).click();
+    button(1, true).click();
+    button(3, false).click();
+    return keys;
+  });
+  await expect.poll(() => history.jsonValue()).toContain(3);
+  await frames(page);
+  expect(await history.jsonValue()).toEqual([2, 2, 3]);
+  await expect(page.locator('#changes')).toHaveText('3');
+  await expect(page.locator('#moves')).toHaveText('3');
+  await expect(page.locator('#requests')).toHaveText('3');
+  await expect(page.locator('#order')).toHaveText('1,3,2');
+  await idle(page);
+});

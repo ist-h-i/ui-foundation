@@ -162,6 +162,8 @@ test('read-only inspection distinguishes base, override, fallback and effective 
 test('component metadata follows public entries, keeping private exports out', async t => {
   const { options } = await fixture(t);
   for (const [name, entry, tier] of [['Dialog', 'dialog', 'basic'], ['ConfirmDialog', 'dialog-variants', 'basic'],
+    ['SortableList', 'sortable-list', 'basic'], ['CollectionItem', 'collections', 'basic'],
+    ['DisclosureMotion', 'motion', 'basic'], ['SortableListMotion', 'motion', 'basic'],
     ['FormField', 'core', 'basic'], ['Icon', 'icons', 'basic'], ['Chart', 'chart', 'specialist']]) {
     const item = await inspectProject(options, 'component', name);
     assert.ok('entry' in item);

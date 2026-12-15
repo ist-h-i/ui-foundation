@@ -491,7 +491,7 @@
       "declaration": "VirtualItem"
     },
     "SortableList": {
-      "entry": "collections",
+      "entry": "sortable-list",
       "tier": "basic",
       "path": "templates/angular/sortable-list.ts",
       "declaration": "SortableList"
@@ -17972,7 +17972,7 @@
     },
     {
       "path": "templates/angular/sortable-list.ts",
-      "sha256": "21b00df77e5ba0b4eacb08ed8fab5413bc4ec96069a2fa044aacd3596f8a1156",
+      "sha256": "0cf009e214642ce32d6abab2e695d49c69f1ceb9d3b96f70eebbc539294fb786",
       "declarations": [
         {
           "kind": "export",

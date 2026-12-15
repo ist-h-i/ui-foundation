@@ -1830,13 +1830,14 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     }
     // Bound cycles and repeated branching through const aliases.
     let remaining = 128;
-    const bindings = new Map<ts.Node, boolean>();
+    const bindings = new Map<ts.Node, boolean | 'falsy'>();
+    let ambiguousValue = false;
     const observed: ts.Node[] = [];
     // A spread can cost many reads even if neither branch supplies this field.
     // Estimate how many reads a split would save on the more expensive path.
     const savings = new Map<ts.Node, number>();
     function conditionAt(test: ts.Expression) {
-      const result = valueAt(test);
+      const result = valueAt(test, true);
       if (result.dynamic) observed.push(test);
       return result;
     }
@@ -1849,7 +1850,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     }
     // Preserve the original read location when folding arithmetic and conditional
     // expressions. Capturing a number is a copy, unlike aliasing an options object.
-    function valueAt(expression: ts.Expression | undefined): Evaluated {
+    function valueAt(expression: ts.Expression | undefined, truthOnly = false): Evaluated {
       if (--remaining < 0) return unresolvedValue;
       return evaluator.evaluate(expression, new Set(), node => {
         if (ts.isConditionalExpression(node)) {
@@ -1858,10 +1859,19 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
         if (ts.isIdentifier(node)) {
           const declaration = variable(node) ?? evaluator.symbol(node)?.valueDeclaration;
           if (!declaration) return node.text === 'undefined' ? undefined : unresolvedValue;
-          if (bindings.has(declaration)) return evaluatedMember(bindings.get(declaration));
+          const use = evaluator.accessUse(node);
+          const testsTruthOnly = (truthOnly && expression && motionExpression(expression) === node) ||
+            (ts.isPrefixUnaryExpression(use.parent) && use.parent.operator === ts.SyntaxKind.ExclamationToken && motionExpression(use) === node);
+          const binding = bindings.get(declaration);
+          if (binding !== undefined) {
+            // A truth test groups false, null and undefined. A value read (e.g.
+            // the left side of ??) can distinguish them, even after a split.
+            if (binding === 'falsy' && !testsTruthOnly) ambiguousValue = true;
+            return evaluatedMember(binding === true);
+          }
           let result = unresolvedValue;
           if (ts.isVariableDeclaration(declaration)) {
-            if (declaration.parent.flags & ts.NodeFlags.Const) result = valueAt(declaration.initializer);
+            if (declaration.parent.flags & ts.NodeFlags.Const) result = valueAt(declaration.initializer, testsTruthOnly);
             else {
               const last = writesAt(declaration, node, true);
               if (last) result = valueAt(last.get('value') ?? declaration.initializer);
@@ -1950,15 +1960,12 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       if (fieldsOnly) return uncertain;
       return key === 'duration' ? { definite: true, value: valueAt(node) } : undefined;
     }
-    function booleanInput(node: ts.VariableDeclaration | ts.ParameterDeclaration): boolean {
-      if (!ts.isIdentifier(node.name)) return false;
+    function definiteBoolean(node: ts.VariableDeclaration | ts.ParameterDeclaration): boolean {
       if (ts.isParameter(node) && node.questionToken) return false;
-      // A use site can be narrowed. Check the declaration, and account for
-      // TypeScript erasing undefined and null from types in non-strict code.
-      if (!checker.isTypeAssignableTo(checker.getUndefinedType(), checker.getBooleanType())) {
-        return !!(checker.getTypeAtLocation(node.name).flags & ts.TypeFlags.BooleanLike);
-      }
-      if (!node.initializer) return node.type?.kind === ts.SyntaxKind.BooleanKeyword;
+      if (!checker.isTypeAssignableTo(checker.getUndefinedType(), checker.getBooleanType())) return true;
+      // Without strict null checks even a required boolean parameter can be
+      // null. A default only handles undefined.
+      if (ts.isParameter(node) || !node.initializer) return false;
       const initial = motionExpression(node.initializer);
       return initial.kind === ts.SyntaxKind.TrueKeyword || initial.kind === ts.SyntaxKind.FalseKeyword ||
         ts.isPrefixUnaryExpression(initial) && initial.operator === ts.SyntaxKind.ExclamationToken;
@@ -1968,9 +1975,11 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     // bring each of its branches back within the per-evaluation budget.
     function consistentRead(key: string): Write | undefined {
       remaining = 128;
+      ambiguousValue = false;
       observed.length = 0;
       savings.clear();
       const result = read(options, key);
+      if (ambiguousValue) return uncertain;
       const seen = new Set<ts.Node>(), repeated = new Set<ts.Node>();
       for (const node of observed) {
         if (seen.has(node)) repeated.add(node);
@@ -1982,12 +1991,14 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       const candidates = remaining < 0
         ? [...new Set([...seen, ...savings.keys()])].sort((a, b) => (savings.get(b) ?? 0) - (savings.get(a) ?? 0))
         : [...repeated];
-      const flag = candidates.find(node => (ts.isVariableDeclaration(node) || ts.isParameter(node)) &&
-        booleanInput(node) && !evaluator.references(node).some(reference => evaluator.written(evaluator.accessUse(reference))));
+      const flag = candidates.find((node): node is ts.VariableDeclaration | ts.ParameterDeclaration =>
+        (ts.isVariableDeclaration(node) || ts.isParameter(node)) && ts.isIdentifier(node.name) &&
+        !!(checker.getTypeAtLocation(node.name).flags & ts.TypeFlags.BooleanLike) &&
+        !evaluator.references(node).some(reference => evaluator.written(evaluator.accessUse(reference))));
       if (!flag || bindings.size >= 4) return uncertain;
       bindings.set(flag, true);
       const yes = consistentRead(key);
-      bindings.set(flag, false);
+      bindings.set(flag, definiteBoolean(flag) ? false : 'falsy');
       const no = consistentRead(key);
       bindings.delete(flag);
       return alternatives([yes, no]);

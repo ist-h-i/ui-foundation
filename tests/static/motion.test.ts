@@ -666,9 +666,52 @@ test('optional timing controls can be absent without strict null checking', asyn
       el.animate([], ((maybe ?? true) && !maybe) ? 222 : 0);
       function known(flag: boolean) {
         el.animate([], ((flag ?? true) && !flag) ? 223 : 0);
-      }`,
+      }
+      known(null);`,
   }, false);
-  assert.deepEqual(at('page').filter(d => d.rule === 'unresolved').map(d => d.line), [5, 8, 13]);
+  // Even the required boolean parameter accepts null in this compiler mode.
+  assert.deepEqual(at('page').filter(d => d.rule === 'unresolved').map(d => d.line), [5, 8, 13, 15]);
   assert.deepEqual(at('page').filter(d => d.rule === 'literal-token').map(d => [d.line, d.source]),
     [[8,'animation-delay:170ms']]);
+});
+
+test('a boolean default does not exclude an explicit null without strict null checking', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement;
+      type Toggle = boolean | null;
+      function run(flag: Toggle = true) {
+        el.animate([], ((flag ?? true) && !flag) ? 224 : 0);
+        const copy = flag;
+        el.animate([], {duration: ((copy ?? true) && !copy) ? 225 : 0, delay: 50});
+      }
+      function direct(flag: boolean | null = false) {
+        el.animate([], ((flag ?? true) && !flag) ? 226 : 0);
+      }
+      function inferred(flag = true) {
+        el.animate([], {duration: ((flag ?? true) && !flag) ? 227 : 0, delay: 50});
+        el.animate([], (flag ? 95 : 0) + (flag ? 95 : 0));
+      }
+      run(); run(null); direct(); direct(null); inferred(); inferred(null);`,
+  }, false);
+  assert.deepEqual(at('page').filter(d => d.rule === 'unresolved').map(d => d.line), [4,6,9,12]);
+  assert.deepEqual(at('page').filter(d => d.rule === 'literal-token').map(d => [d.line, d.source]),
+    [[6,'animation-delay:50ms'], [12,'animation-delay:50ms'], [13,'animation-duration:190ms']]);
+});
+
+test('repeated truth tests correlate stable booleans without strict null checking', async t => {
+  const { at } = await scan(t, {
+    page: `export {}; declare const el: HTMLElement, n: number; declare function visible(): boolean;
+      const b = n > 0;
+      el.animate([], {duration:(b ? 80 : 0) + (b ? 80 : 0), delay:50});
+      el.animate([], (b ? 80 : 0) - (b ? 80 : 0));
+      const hidden = document.hidden;
+      el.animate([], (hidden ? 90 : 0) + (!hidden ? 0 : 90));
+      const flag = visible();
+      el.animate([], {duration:flag ? 100 : 0, ...(flag && {duration:0})});
+      el.animate([], (flag ? 110 : 0) + (flag ? 110 : 0));`,
+  }, false);
+  assert.deepEqual(at('page').map(d => [d.line, d.rule, d.source]), [
+    [3,'literal-token','animation-duration:160ms'], [3,'literal-token','animation-delay:50ms'],
+    [6,'literal-token','animation-duration:180ms'], [9,'literal-token','animation-duration:220ms'],
+  ]);
 });

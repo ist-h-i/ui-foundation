@@ -55,7 +55,7 @@ export class SortableList<T extends object> implements OnChanges {
  // accepted order. Preserve the key and direction, never a speculative index.
  private readonly injector = inject(Injector);
  private awaitingOrder = false;
- private readonly queued: {key: CollectionKey; offset: -1 | 1}[] = [];
+ private queued: {key: CollectionKey; offset: -1 | 1}[] = [];
 
  protected moveButton(item: T, offset: -1 | 1): void {
   if (this.destroy.destroyed || this.pointerActive || this.keyboardMove() || this.blocked()) return;
@@ -86,7 +86,14 @@ export class SortableList<T extends object> implements OnChanges {
 
  ngOnChanges(changes: SimpleChanges): void {
   const items = changes['items'];
+  if (changes['keyField']) this.queued.length = 0;
   if (!items || items.firstChange) return;
+  // A move can wait through several accepted orders. Forget every removed
+  // target now, before a later render can reuse its key for a different row.
+  if (this.queued.length) {
+   const indices = this.indices();
+   this.queued = this.queued.filter(move => indices.has(move.key));
+  }
   const held = this.held();
   if (held) {
    // A key which disappeared and came back has a new view, even if the
