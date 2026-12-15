@@ -32,3 +32,5 @@
 - `npm run test:entries -- /path/to/candidate.tgz` で個別入口の strict AOT、全チャンク、独立アプリの操作を確認する。
 - `npm run test:cross-browser -- --suite=motion` は `/catalog/motion` で開閉、並べ替え、再指定、低減、破棄、狭幅と文字拡大を確認する。タップは3ブラウザー、タッチドラッグの注入は Chromium が対象。物理端末や支援技術での体験は別途確認する。
 - ビルド後に `node scripts/verification/motion-comparison.mjs --output /tmp/ui-motion.json` で、同じ一覧上の無動作・標準・慣性を比較する。出力先は未使用のパスを指定する。研究環境の Motion 15.0.2 がある場合のみ `--motion /path/to/node_modules/motion/dist/motion.js` を加える。比較スクリプトが位置の記録と対応付けを行い、Motion に補間を依頼する。測定中にアプリの依存を追加しない。
+
+[第2段階の検証記録](../verification/optional-motion-2026-12-15.ja.md)に、移動を観測した時刻、終点の判定、配信量、既存画面への影響と再集計の手順をまとめた。
