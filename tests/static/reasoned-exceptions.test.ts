@@ -1,6 +1,6 @@
 import { compilerWorkspace } from './compiler-workspace.ts';
 import assert from 'node:assert/strict';
-import { readFile, mkdir, mkdtemp, cp, rm, writeFile } from 'node:fs/promises';
+import { readFile, lstat, mkdir, mkdtemp, cp, rm, writeFile } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
 import { tmpdir } from 'node:os';
@@ -76,6 +76,12 @@ const {reasoned: compositionAudit}: {reasoned: Pick<CurrentAudit, 'dependencies'
   JSON.parse(await readFile(resolve(root, 'tests/fixtures/static-checks/warning-followup/component-composition-reaudit.json'), 'utf8'));
 const interactionAudit: Pick<CurrentAudit, 'dependencies'> =
   JSON.parse(await readFile(resolve(currentEvidence, 'interaction-reaudit.json'), 'utf8'));
+const drawingAudit: Pick<CurrentAudit, 'dependencies'> =
+  JSON.parse(await readFile(resolve(currentEvidence, 'drawing-reaudit.json'), 'utf8'));
+// 09ee596c removed both the diagram renderer and its three position/zoom exceptions.
+// Keep the frozen purpose evidence, but never transfer those permissions to the new surface.
+const retiredDiagram = 'templates/angular/diagram.ts';
+const retiredIds = ['R043', 'R044', 'R047'];
 const relocations = new Map<string, Pick<typeof formAudit, 'site' | 'dependency'>>([
   ['D146', formAudit], ['R048', entryAudit],
 ]);
@@ -119,12 +125,18 @@ async function validateProofDependencies(item: Pick<Approval, 'id' | 'proof_sha2
       assert.ok(dependency.judgment.trim(), `${item.id}: relocation requires a purpose judgment`);
       reviewedHash = dependency.current_sha256;
     }
-    for (const audit of [formAppearanceAudit, compositionAudit, interactionAudit]) {
+    for (const audit of [formAppearanceAudit, compositionAudit, interactionAudit, drawingAudit]) {
       const update = audit.dependencies[currentFile];
       if (!update) continue;
       assert.equal(update.prior_sha256, reviewedHash, `${item.id}: re-audit must match the prior proof dependency`);
       assert.ok(update.judgment.trim(), `${item.id}: changed dependency requires a purpose judgment`);
       reviewedHash = update.current_sha256;
+    }
+    if (currentFile === retiredDiagram) {
+      assert.ok(retiredIds.includes(item.id), item.id);
+      assert.equal(reviewedHash, 'aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1');
+      await assert.rejects(lstat(resolve(directory, currentFile)), {code:'ENOENT'});
+      continue;
     }
     assert.equal(sha256(await readFile(resolve(directory, currentFile))), reviewedHash,
       `${item.id}: producer/helper changed; re-audit its purpose before refreshing this proof`);
@@ -161,6 +173,9 @@ test('project exceptions retain one-site scope, legacy purposes and separately r
   assert.equal(sha256(messageAuditBytes), anchorAudit.prior_reasoned_audit_sha256, 'historical AnchorNavigation sites changed');
   assert.equal(new Set(approvals.map(item => item.id)).size, approvals.length);
   assert.equal(approvals.filter(item => item.origin === 'legacy').length, 32);
+  assert.deepEqual(approvals.filter(item => item.exception.file === retiredDiagram).map(item => item.id).sort(), retiredIds);
+  assert.ok(!config.checks!.exceptions.some(e => e.file === retiredDiagram ||
+    retiredIds.some(id => e.reason.startsWith(`[${id}]`))), 'removed diagram exceptions must stay absent');
   assert.equal(proof.candidate_decisions.length, 32);
   assert.deepEqual(new Set(candidates.map(x=>x.id)),new Set(originalCandidates.map(x=>x.id)));
   for (const candidate of candidates) {
@@ -194,7 +209,7 @@ test('project exceptions retain one-site scope, legacy purposes and separately r
     const matches = historicalSites.filter(d => d.file === e.file && d.line === e.line && d.column === e.column && d.rule === e.rule && d.source.includes(e.source));
     assert.equal(matches.length, 1, `${item.id}: frozen reviewed source site`);
     assert.equal(matches[0].severity, 'warning', `${item.id}: a purpose may not suppress a literal error`);
-    validateAdmittedSite(config, item.id, e, 'warning');
+    if (e.file !== retiredDiagram) validateAdmittedSite(config, item.id, e, 'warning');
     await validateProofDependencies(item);
   }
   for (const decision of proof.candidate_decisions.filter((x: {disposition:string}) => x.disposition !== 'reasoned_exception')) {
@@ -323,7 +338,7 @@ test('the actual proof dependency validator rejects changed producer and helper 
   for (const item of approvals) {
     for (const previousFile of Object.keys(item.proof_sha256)) {
       const file = currentProofFile(item, previousFile);
-      if (covered.has(file)) continue;
+      if (file === retiredDiagram || covered.has(file)) continue;
       covered.add(file);
       const target = resolve(temporary,file);
       await mkdir(resolve(target,'..'), {recursive:true});
@@ -340,6 +355,9 @@ test('the actual proof dependency validator rejects changed producer and helper 
     await assert.rejects(validateProofDependencies(dependent,temporary), /producer\/helper changed/);
     await writeFile(target,original);
   }
+  const retired = approvals.find(item => item.exception.file === retiredDiagram)!;
+  await writeFile(resolve(temporary, retiredDiagram), 'export {};');
+  await assert.rejects(validateProofDependencies(retired, temporary), {code:'ERR_ASSERTION'});
   assert.ok(covered.size > 1, 'multiple actual producer/helper dependencies were exercised');
 });
 

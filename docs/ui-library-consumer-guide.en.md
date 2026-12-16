@@ -169,6 +169,11 @@ Choose the generated public entry point for your app. This table describes the d
 | `angular/execution.ts` | `ExecutionStatus` and state transitions for requests and snapshots. |
 | `angular/sortable-list.ts` | Reorder rows with `SortableList`, its row template, types and helper. |
 | `angular/motion.ts` | Opt in to `DisclosureMotion` or `SortableListMotion`. |
+| `angular/playback-model.ts` | Validate a `PlaybackDocument` and evaluate it at a given time. |
+| `angular/playback.ts` | Share one clock with `PlaybackController`, `PlaybackControls` and `PlaybackScroll`. |
+| `angular/playback-editor.ts` | Edit scenes, tracks and keyframes with `PlaybackEditor`. |
+| `angular/playback-media.ts` | Follow one audio or video player with `MediaPlaybackSync`. |
+| `angular/playback-drawing.ts` | Use `projectDrawing` to display a frame and edit the drawing and its tracks together. |
 | `angular/drawing.ts` | Edit SVG with `DrawingSurface`. |
 | `angular/drawing-model.ts` | Use `DrawingState`, `DrawingIntent`, history, validation and document JSON. |
 | `angular/drawing-tools.ts` | Place `DrawingToolbar`, `DrawingObjectList`, `DrawingLayers` and `DrawingInspector`. |

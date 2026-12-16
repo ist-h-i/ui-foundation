@@ -187,16 +187,27 @@ async function runEngine(name,entry) {
     const cdp = name==='chromium' ? await page.context().newCDPSession(page) : null;
     page.setDefaultTimeout(9000);
     page.on('pageerror',e=>entry.errors.push(e.message));
+    // Firefox can evict a large main.js before a response listener reads it.
+    // Hash the bytes delivered by the intercepted request, before opening the clock probe.
     const assets = [];
-    page.on('response',response=>{
-      if (['script','stylesheet'].includes(response.request().resourceType())) assets.push(response.body().then(hash));
+    await page.route('**/*', async route=>{
+      if (!['script','stylesheet'].includes(route.request().resourceType())) return route.continue();
+      const response = await route.fetch();
+      try {
+        assert.equal(response.status(),200);
+        const body = await response.body();
+        assets.push(hash(body));
+        await route.fulfill({response,body});
+      } finally {
+        await response.dispose();
+      }
     });
     await page.goto(url.href);
     await page.locator('playback-clock-fixture [data-play]').waitFor();
     await page.evaluate(()=>document.fonts.ready.then(()=>true));
     await page.evaluate(installObserver);
     assert(assets.length,'Missing fixture assets');
-    entry.assetHash = hash((await Promise.all(assets)).sort().join(''));
+    entry.assetHash = hash(assets.sort().join(''));
     for (let i=values.quick?1:0;i<=(values.quick?1:5);i++) {
       const run = {phase:i?'measure':'warmup',load:loadavg(),...await exercise(page)};
       run.heapAfterBytes = cdp ? (await cdp.send('Runtime.getHeapUsage')).usedSize : null;
