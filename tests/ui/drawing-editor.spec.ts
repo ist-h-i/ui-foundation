@@ -234,12 +234,30 @@ test('接続線を選択しても強調線がラベルに重ならない',async(
       await page.locator('#canvas-toggle').click();
       await expect(stage(page)).toHaveAttribute('data-renderer','canvas');
     }
+    const line={...clip,x:clip.x-13,width:10};
     const before=await page.screenshot({clip});
+    const normal=await page.screenshot({clip:line});
     await item(page,edge).click();
     await expect(page.locator('main')).toHaveAttribute('data-selected',edge);
     await expect(stage(page).locator('svg:last-child path[stroke]').first()).toBeAttached();
     const after=await page.screenshot({clip});
     expect(after.equals(before),mode).toBe(true);
+    expect((await page.screenshot({clip:line})).equals(normal),mode).toBe(false);
+    if(mode==='svg'){
+      const router=(await page.locator('[data-object="router"]').boundingBox())!;
+      const x=router.x+router.width/2,y=router.y+router.height/2;
+      const outline=stage(page).locator('svg:last-child rect').first();
+      await page.keyboard.down('Alt');
+      await page.mouse.move(x,y);
+      await page.mouse.down();
+      await page.mouse.move(x,y+24,{steps:3});
+      await expect.poll(async()=>Math.abs((await label.boundingBox())!.y-box.y)).toBeGreaterThan(3);
+      await expect.poll(async()=>Math.abs((await label.boundingBox())!.y-(await outline.boundingBox())!.y)).toBeLessThan(1);
+      await page.keyboard.press('Escape');
+      await page.mouse.up();
+      await page.keyboard.up('Alt');
+      await expect.poll(async()=>Math.abs((await label.boundingBox())!.y-box.y)).toBeLessThan(1);
+    }
     await item(page,'router').click();
     await expect(page.locator('main')).toHaveAttribute('data-selected','router');
   }

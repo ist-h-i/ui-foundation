@@ -37,8 +37,12 @@ export function drawOverlay(layer: SVGGElement, frame: DrawingFrame, scene: Draw
     svgElement(layer,'path',{d,...shape});
   }
   if (draft?.objects) objects.push(...draft.objects);
+  // The current frame includes the rerouted connections of dragged objects.
+  // Avoid indexing the visible list on ordinary object-only drags.
+  const preview=draft?.objects && ids.some(id=>scene.byId.get(id)?.route)
+    ? new Map(frame.items.map(item=>[item.id,item])) : undefined;
   for(const id of ids) {
-    const item=scene.byId.get(id);
+    const item=preview ? preview.get(id) : scene.byId.get(id);
     if (item?.route) {
       connections??=connectionOverlay(layer,frame,clipId);
       const path=linePath(item.route.points.map(at));
