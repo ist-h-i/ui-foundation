@@ -56,8 +56,8 @@ function format(ms:number) {
     </div>
     @if (state().loop; as bounds) {
       <div class="actions">
-        <label>{{t('from')}}<input class="ui-field-control" type="number" min="0" #a [value]="bounds.startMs"></label>
-        <label>{{t('to')}}<input class="ui-field-control" type="number" min="1" #b [value]="bounds.endMs"></label>
+        <label>{{t('from')}}<input class="ui-field-control" type="number" (keydown.enter)="$event.preventDefault()" min="0" #a [value]="bounds.startMs"></label>
+        <label>{{t('to')}}<input class="ui-field-control" type="number" (keydown.enter)="$event.preventDefault()" min="1" #b [value]="bounds.endMs"></label>
         <button uiAction (click)="range(a.valueAsNumber,b.valueAsNumber)">{{t('apply')}}</button>
         @if (invalid()){<span role="alert">{{t('invalid')}}</span>}
       </div>
@@ -122,6 +122,6 @@ export class PlaybackScroll {
     const el = this.host.nativeElement;
     if (this.owner === this.uiPlaybackScroll()) this.owner.scroll(this,el.scrollTop / (el.scrollHeight-el.clientHeight));
   }
-  protected end() { this.owner?.endScroll(this); this.owner=undefined; }
+  protected end() { this.owner?.endScroll(this); this.owner=undefined; this.lastWheel=-Infinity; }
   ngOnDestroy() { this.end(); }
 }

@@ -569,7 +569,7 @@
       "sha256": "3e207dff185130f7d255c2a17de213bbfee2522dcb413c002f289092ad5cf95d"
     },
     ".ui/generated/angular/playback-controls.ts": {
-      "sha256": "eaa2ca0924c1db1611a7fbdf1f34b398a492b69ac3a0f8222ac563713d5230c1"
+      "sha256": "9bf4d8979ef0dd0743c0b3a9b98390ec5abfb916e997f9e3ff2e294d0188d100"
     },
     ".ui/generated/angular/playback-drawing-model.ts": {
       "sha256": "a3195e12a90f7b22b472f3e896ae5e3ed79692f700639bbc93e469dee0ad7cdc"
@@ -578,10 +578,10 @@
       "sha256": "2b03df19f517a51a410c73c39d463208665b2e03fbd2b85566ba1a74f8783fe8"
     },
     ".ui/generated/angular/playback-editor-inspector.ts": {
-      "sha256": "d3d1d0645822c16744473a2ab0ed96af54c4e315ad52c470f4c1fef3a6215e9f"
+      "sha256": "a8ede5c1f955ef695b1053a374127e217e91e894e3ac41680be49f4b942f1ef2"
     },
     ".ui/generated/angular/playback-editor-lists.ts": {
-      "sha256": "4c4e245647e26ed5946e549f161b7a86a91e39128eaa02b51b55729a79b40ece"
+      "sha256": "a002ff18f8ae78366bddff993d9499c595102e70e850713d012fb2fe866c3cc6"
     },
     ".ui/generated/angular/playback-editor-model.ts": {
       "sha256": "54ceee099725dcdc3aa55195eaefbd202d262c48912c0720c3ff37370ed20637"
@@ -596,13 +596,13 @@
       "sha256": "4183430ebffcb55ebc9631d595b60ef79e1f1f340b5739fdfeff9d6e5597b872"
     },
     ".ui/generated/angular/playback-media.ts": {
-      "sha256": "7da62694ab13232ff609f1b1aead29ab383414968b4b12a9e6a43bd768c1baff"
+      "sha256": "b4b4a2f5d43afc40b88159ca6368e261c9674d877f2d587e6214a847ffd90a55"
     },
     ".ui/generated/angular/playback-model.ts": {
       "sha256": "a142b557299d4442b470bcc6b61690afb15e6f006f33554c3715dc5639a9a929"
     },
     ".ui/generated/angular/playback-project.ts": {
-      "sha256": "9b36f6594fe8e9aefc2e9c06f5a5c504a29b989441e62b085972ecc7591f98e7"
+      "sha256": "78598ee3505291ad78d3da805a3bb8363c962a5968a71d062e044477f541d943"
     },
     ".ui/generated/angular/playback-types.ts": {
       "sha256": "c530142793e7855b517b8a2b6134e2c4870b6323860d67de000cc2c5ff9edc72"

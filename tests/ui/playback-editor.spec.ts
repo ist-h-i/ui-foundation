@@ -194,13 +194,30 @@ test('a long track has a bounded marker window and a direct numeric key choice',
   await page.locator('[data-json]').fill(JSON.stringify(project));
   await page.locator('[data-import]').click();
   await expect(lane(page).locator('[data-key]')).toHaveCount(100);
+  // Associate real native form controls as a host page would, without moving the Angular view.
+  await page.evaluate(()=>{
+    const form=document.createElement('form');
+    form.id='host-form';form.dataset.submits='0';
+    form.append(document.createElement('button'));
+    form.onsubmit=event=>{event.preventDefault();form.dataset.submits=String(Number(form.dataset.submits)+1);};
+    document.body.append(form);
+    for(const control of Array.from(document.querySelectorAll('[data-key-number],[data-track-search]')))
+      control.setAttribute('form',form.id);
+  });
   await field(page,'key-number').fill('123');
+  await field(page,'key-number').dispatchEvent('keydown',{key:'Enter',isComposing:true});
+  await expect(main(page)).toHaveAttribute('data-time','0');
   await field(page,'key-number').press('Enter');
   await expect(main(page)).toHaveAttribute('data-time','7320');
   await expect(key(page,7320)).toHaveAttribute('aria-pressed','true');
   await expect(field(page,'key-value')).toHaveValue('222');
   await action(page,'next').click();
   await expect(field(page,'key-time')).toHaveValue('7380');
+  await field(page,'delta').evaluate(el=>el.setAttribute('form','host-form'));
+  await field(page,'delta').press('Enter');
+  await page.locator('ui-playback-track-list summary').click();
+  await field(page,'track-search').press('Enter');
+  await expect(page.locator('#host-form')).toHaveAttribute('data-submits','0');
 });
 
 test('a pending key value cannot be stranded by a marker move',async({page})=>{

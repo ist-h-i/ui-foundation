@@ -177,7 +177,11 @@ test('メタデータの読込前に媒体で停止したら予約したシー�
     await choose(page,'audio');
     await expect(status(page)).toHaveAttribute('data-sync','loading');
     await seek(page).fill('6200');
+    await page.locator('main > details > summary').first().click();
+    const scroll=page.locator('[data-scroll]');
+    await scroll.dispatchEvent('pointerdown');
     await panel(page).getByRole('button',{name:'停止',exact:true}).click();
+    await scroll.evaluate(el=>{el.scrollTop=el.scrollHeight;el.dispatchEvent(new Event('scroll'));});
   } finally {release();}
   await at(page,0);
   await expect(status(page)).toHaveAttribute('data-sync',/^(ready|paused)$/);
@@ -196,4 +200,21 @@ test('媒体再生を始めた後の古いスクロール通知は再生を止�
   await expect.poll(async()=>Number(await clock(page).textContent())).toBeGreaterThan(350);
   await expect(status(page)).toHaveAttribute('data-sync','playing');
   expect(Number(await clock(page).textContent())).toBeLessThan(8000);
+});
+
+test('動き低減中は動画だけを再生し、設定解除で実際のフレームに追いつく',async({page})=>{
+  await open(page);
+  await choose(page,'video');
+  await at(page,0);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(play(page)).toBeDisabled();
+  const video=panel(page).locator('video');
+  await video.evaluate(el=>{const m=el as HTMLVideoElement;m.muted=true;return m.play();});
+  await expect.poll(()=>video.evaluate(el=>(el as HTMLVideoElement).currentTime)).toBeGreaterThan(.25);
+  await expect(clock(page)).toHaveText('0');
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await expect(page.locator('main')).toHaveAttribute('data-playing','true');
+  await expect.poll(async()=>Number(await clock(page).textContent())).toBeGreaterThan(250);
+  await play(page).click();
+  await expect.poll(()=>video.evaluate(el=>(el as HTMLVideoElement).paused)).toBe(true);
 });

@@ -77,7 +77,9 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
     notify(next);
   };
   function schedule() {
-    if (!current() || frameId !== null || status !== 'playing' || controller.reduced()) return;
+    // Keep observing a natively playing video across preference changes. The controller
+    // suppresses scene updates while motion is reduced, then accepts the next real frame.
+    if (!current() || frameId !== null || status !== 'playing') return;
     const version = generation;
     const draw = (seconds: number) => {
       if (version !== generation || !current()) return;
@@ -132,6 +134,7 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
   const stops = player.stopped.subscribe(() => {
     if (!sameSource()) return;
     queuedSeek = null;
+    controller.pause();
     cancel();
     if (media.readyState < 1) hold('loading');
     else settled();

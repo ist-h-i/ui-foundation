@@ -66,7 +66,7 @@ test('教材の入力とシーン境界、振幅比較、処理履歴の読取�
   page.on('request',req=>{if(req.method()==='POST')posts.push(req.url());});
   await open(page,'lesson');
   const amount=page.locator('[data-amount]'), chooser=page.locator('#example');
-  const answer=page.locator('input[inputmode="decimal"]');
+  const answer=page.locator('.readout input[inputmode="decimal"]');
   await answer.fill('50');
   await page.getByRole('button',{name:'半分を確認'}).click();
   await expect(amount).toHaveText('50%');

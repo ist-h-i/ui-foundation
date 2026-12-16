@@ -149,7 +149,7 @@ export class SceneList {
     <details [open]="!scene().tracks.length">
       <summary>{{t('trackSettings')}}</summary>
       <div class="stack">
-        <input type="search" class="ui-field-control" data-track-search [disabled]="disabled()" [placeholder]="t('search')"
+        <input type="search" class="ui-field-control" data-track-search (keydown.enter)="$event.preventDefault()" [disabled]="disabled()" [placeholder]="t('search')"
           [attr.aria-label]="t('search')" [value]="query()" (input)="query.set($any($event.target).value)">
         @if (active && includesActive()) {
           <div class="row">

@@ -99,7 +99,7 @@ test('undo restores content without replacing the current tool, snap preference 
 });
 test('reject malformed data and duplicated live positions atomically',()=>{
   const base=selected();
-  for (const rows of [[],[null]]) {
+  for (const rows of [[],[null],new Array(2)]) {
     const result=applyPlaybackProjectIntent(base,{type:'capture',data:{version:1,series:{A:rows as never[]}}});
     assert.equal(result.accepted,false);
     assert.equal(result.state,base);

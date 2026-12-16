@@ -43,8 +43,11 @@ function checkedData(data:PlaybackData):PlaybackData {
     Object.keys(data).every(k => k==='version' || k==='series'));
   const entries = Object.entries(data.series);
   for (const [id,rows] of entries) {
-    requireProject(Array.isArray(rows) && rows.length>0 && rows.every((p,i) => !!p && p.seriesId===id &&
-      (!i || rows[i-1].timeMs < p.timeMs)));
+    requireProject(Array.isArray(rows) && rows.length>0);
+    for (let i=0;i<rows.length;i++) {
+      const p=rows[i];
+      requireProject(!!p && p.seriesId===id && (!i || rows[i-1].timeMs < p.timeMs));
+    }
   }
   const all = entries.flatMap(([,values]) => values);
   const result = appendPlaybackData(null,all,Math.max(1,all.length));
