@@ -229,7 +229,11 @@ export class DrawingScene {
     const connections=this.page.connections.filter(e=>changed.has(e.from)||changed.has(e.to));
     if (connections.length) {
       const objects=this.page.objects.map(o=>changed.get(o.id)?.object??o);
-      for (const route of routeDrawingConnections({...page,objects,connections},this.measure)) {
+      const reserved:DrawingBox[]=[];
+      for (const {edge,route} of visible) {
+        if (edge?.label && route && !changed.has(edge.from) && !changed.has(edge.to)) reserved.push(route.label);
+      }
+      for (const route of routeDrawingConnections({...page,objects,connections},this.measure,undefined,reserved)) {
         changed.set(route.id,edgeItem(this.byId.get(route.id)!.edge!,route,this.measure));
       }
     }

@@ -8302,7 +8302,7 @@
     },
     {
       "path": "templates/angular/drawing-connections.ts",
-      "sha256": "65fb596f70f5a08ea6a9b0a1c80f528f8e43a62e554387992669530dae671dca",
+      "sha256": "9a3bdcbce24d21cd169297a544ce380e9b0e42ce5138cac2843d79c5f00936a2",
       "declarations": [
         {
           "names": [
@@ -8364,7 +8364,7 @@
             "routeDrawingConnections"
           ],
           "kind": "function",
-          "declaration": "export function routeDrawingConnections(page: DrawingPage, measure?: MeasureText, cache?:DrawingLabelCache): DrawingRoute[]"
+          "declaration": "export function routeDrawingConnections(page: DrawingPage, measure?: MeasureText, cache?:DrawingLabelCache,\n  reservedLabels: readonly DrawingBox[] = []): DrawingRoute[]"
         }
       ]
     },
@@ -8640,7 +8640,7 @@
     },
     {
       "path": "templates/angular/drawing-render.ts",
-      "sha256": "ccf2cc2fbff09f99bcfed22bca34d3b0dd573477f7ceebbc88a7aebf393aea4b",
+      "sha256": "220a223ae42ca7684630a2bf4784e7b8e70120b6feeb6a09033d3d357bbfedc4",
       "declarations": [
         {
           "names": [

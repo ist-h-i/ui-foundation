@@ -136,3 +136,16 @@ test('a visible resize handle corner takes precedence over a nearby connection',
   assert.equal(gesture.selection,undefined);
   assert.equal(gesture.targets[0].id,a.id);
 });
+
+test('drag previews keep moving labels separate from unchanged connection labels',()=>{
+  const objects=[[100,100],[500,100],[200,200],[400,200]].map(([x,y])=>
+    makeDrawingObject('node',layer,{x:x-25,y:y-20,width:50,height:40}));
+  const connections=[0,2].map(i=>makeDrawingConnection(objects[i].id,objects[i+1].id,layer,
+    {route:'orthogonal',label:'abc'}));
+  const scene=new DrawingSceneCache().get({...page,objects,connections});
+  const items=scene.visible({width:600,height:400},{x:0,y:0,zoom:1},[{...objects[0],y:280}]);
+  const [moving,fixed]=connections.map(edge=>items.find(i=>i.id===edge.id)!.route!.label);
+  assert.deepEqual(fixed,scene.byId.get(connections[1].id)!.route!.label);
+  assert.ok(moving.x+moving.width<=fixed.x || fixed.x+fixed.width<=moving.x ||
+    moving.y+moving.height<=fixed.y || fixed.y+fixed.height<=moving.y);
+});

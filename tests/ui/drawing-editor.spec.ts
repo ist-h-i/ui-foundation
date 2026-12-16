@@ -234,7 +234,7 @@ test('接続線を選択しても強調線がラベルに重ならない',async(
       await page.locator('#canvas-toggle').click();
       await expect(stage(page)).toHaveAttribute('data-renderer','canvas');
     }
-    const line={...clip,x:clip.x-13,width:10};
+    const line={...clip,x:Math.floor(box.x)-14,width:10};
     const before=await page.screenshot({clip});
     const normal=await page.screenshot({clip:line});
     await item(page,edge).click();

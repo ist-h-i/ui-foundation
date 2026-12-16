@@ -10222,7 +10222,7 @@
         {
           "file": "templates/angular/drawing-render.ts",
           "anchor": "fill:open?'none':o.fill",
-          "sha256": "ccf2cc2fbff09f99bcfed22bca34d3b0dd573477f7ceebbc88a7aebf393aea4b",
+          "sha256": "220a223ae42ca7684630a2bf4784e7b8e70120b6feeb6a09033d3d357bbfedc4",
           "scope": "図形の種別と文書の色から塗りを決める。"
         },
         {
@@ -10298,7 +10298,7 @@
         {
           "file": "templates/angular/drawing-render.ts",
           "anchor": "ink:{...prior.ink,opacity:o.opacity}",
-          "sha256": "ccf2cc2fbff09f99bcfed22bca34d3b0dd573477f7ceebbc88a7aebf393aea4b",
+          "sha256": "220a223ae42ca7684630a2bf4784e7b8e70120b6feeb6a09033d3d357bbfedc4",
           "scope": "図形の形と文字、線色が変わらないときに不透明度を差し替える。"
         },
         {

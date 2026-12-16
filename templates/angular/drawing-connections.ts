@@ -508,7 +508,8 @@ class Occupied {
 }
 
 /** Route against the exact boxes used by the editor. Only explicit layout can enlarge text containers. */
-export function routeDrawingConnections(page: DrawingPage, measure?: MeasureText, cache?:DrawingLabelCache): DrawingRoute[] {
+export function routeDrawingConnections(page: DrawingPage, measure?: MeasureText, cache?:DrawingLabelCache,
+  reservedLabels: readonly DrawingBox[] = []): DrawingRoute[] {
   if (!page.connections.length) return [];
   const layers = new Set(page.layers.filter(l => l.visible).map(l => l.id));
   const nodes = new Map<string, Target>();
@@ -534,6 +535,9 @@ export function routeDrawingConnections(page: DrawingPage, measure?: MeasureText
     visible.push({edge, from, to, lane});
   }
   const paths = visible.map(({edge, from, to, lane}) => route(edge, from, to, lane.next++, lane.count, occupied));
+  // In a preview only affected connections are routed. Existing label boxes
+  // still occupy space for placement, but are not node obstacles for paths.
+  for (const box of reservedLabels) occupied.add(box);
   return visible.map(({edge}, i) => {
     const {points, path} = paths[i]!;
     const size = Math.max(8, edge.strokeWidth * 4);
