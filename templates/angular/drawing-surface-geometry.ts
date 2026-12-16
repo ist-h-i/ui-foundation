@@ -100,8 +100,13 @@ export function movedObjects(page: DrawingPage,objects: readonly DrawingObject[]
     guideX:delta.guideX,guideY:delta.guideY};
 }
 
+export function rotationStep(center: DrawingPoint,start: DrawingPoint,end: DrawingPoint) {
+  const angle=(p: DrawingPoint)=>Math.atan2(p.y-center.y,p.x-center.x)*180/Math.PI;
+  return ((angle(end)-angle(start)+540)%360)-180;
+}
+
 export function adjustedObjects(page: DrawingPage,objects: readonly DrawingObject[],handle: Handle,
-  start: DrawingPoint,end: DrawingPoint,shift: boolean): Adjustment {
+  start: DrawingPoint,end: DrawingPoint,shift: boolean,rotation?: number): Adjustment {
   const one=objects.length===1?objects[0]:undefined;
   if (one && handle.key.startsWith('point-')) {
     const points=drawingPoints(one);
@@ -120,10 +125,9 @@ export function adjustedObjects(page: DrawingPage,objects: readonly DrawingObjec
   }
   const box=one??drawingBounds(objects), center=boxCenter(box);
   if (handle.key==='rotate') {
-    const angle=(p: DrawingPoint)=>Math.atan2(p.y-center.y,p.x-center.x)*180/Math.PI;
-    const turn=((angle(end)-angle(start)+540)%360)-180;
+    const turn=rotation??rotationStep(center,start,end);
     const degrees=shift?Math.round(turn/15)*15:turn;
-    const intent={type:'rotate' as const,degrees};
+    const intent={type:'rotate' as const,degrees,targets:objects.map(o=>o.id)};
     // Keep the relative turn so animation keys can retain previous revolutions.
     return {...edit(objects,transformDrawing(page,objects,intent)),intent};
   }

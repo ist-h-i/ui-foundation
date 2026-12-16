@@ -9897,13 +9897,13 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
+          "sha256": "099ca3627771ac1af56ee0f7aa39ed441528a925e5926bd37e59ada541f6b98a",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "zoom=Math.min(4,Math.max(.25,zoom))",
-          "sha256": "45afab53c7be91fe23f00f9bbb7d707ffc0dafa305164ad27b093d51c0261a48",
+          "sha256": "53bc0c4b9ac0ac75b45671b97e14f704768ef2c4f8ce9495adadad1f53a0ad57",
           "scope": "ポインターを基準に変える仮の倍率にも同じ下限と上限を使う。"
         },
         {
@@ -9962,13 +9962,13 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
+          "sha256": "099ca3627771ac1af56ee0f7aa39ed441528a925e5926bd37e59ada541f6b98a",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "zoom=Math.min(4,Math.max(.25,zoom))",
-          "sha256": "45afab53c7be91fe23f00f9bbb7d707ffc0dafa305164ad27b093d51c0261a48",
+          "sha256": "53bc0c4b9ac0ac75b45671b97e14f704768ef2c4f8ce9495adadad1f53a0ad57",
           "scope": "ポインターを基準に変える仮の倍率にも同じ下限と上限を使う。"
         },
         {
@@ -10033,7 +10033,7 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
+          "sha256": "099ca3627771ac1af56ee0f7aa39ed441528a925e5926bd37e59ada541f6b98a",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
@@ -10104,7 +10104,7 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
+          "sha256": "099ca3627771ac1af56ee0f7aa39ed441528a925e5926bd37e59ada541f6b98a",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
@@ -10163,13 +10163,13 @@
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "cursor:key+'-resize'",
-          "sha256": "45afab53c7be91fe23f00f9bbb7d707ffc0dafa305164ad27b093d51c0261a48",
+          "sha256": "53bc0c4b9ac0ac75b45671b97e14f704768ef2c4f8ce9495adadad1f53a0ad57",
           "scope": "方向名から辺と角のカーソルを作り、回転と制御点には固定値を使う。"
         },
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "export function hitHandle",
-          "sha256": "45afab53c7be91fe23f00f9bbb7d707ffc0dafa305164ad27b093d51c0261a48",
+          "sha256": "53bc0c4b9ac0ac75b45671b97e14f704768ef2c4f8ce9495adadad1f53a0ad57",
           "scope": "表示上の距離からハンドルを求める。"
         },
         {
@@ -10345,7 +10345,7 @@
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "a draft survives a parent rejection",
-          "sha256": "4d4d93245128bcb03a26debda12814deb67cfe5d8075642b7d3ac007b14b6562",
+          "sha256": "7ea95fa247350d9aa4d46c4bd22b47eda3e04bf47261e8b8a12914807a5d7128",
           "scope": "狭い画面での編集と表示変更。"
         }
       ],
@@ -10386,7 +10386,7 @@
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "keyboard scene changes reject truncation",
-          "sha256": "4d4d93245128bcb03a26debda12814deb67cfe5d8075642b7d3ac007b14b6562",
+          "sha256": "7ea95fa247350d9aa4d46c4bd22b47eda3e04bf47261e8b8a12914807a5d7128",
           "scope": "シーンの長さ変更の検証。"
         }
       ],
@@ -10427,7 +10427,7 @@
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "drag preview is reversible",
-          "sha256": "4d4d93245128bcb03a26debda12814deb67cfe5d8075642b7d3ac007b14b6562",
+          "sha256": "7ea95fa247350d9aa4d46c4bd22b47eda3e04bf47261e8b8a12914807a5d7128",
           "scope": "ドラッグ、取消しとキーボード移動。"
         }
       ],
@@ -10468,7 +10468,7 @@
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "the inspector keeps rejected times",
-          "sha256": "4d4d93245128bcb03a26debda12814deb67cfe5d8075642b7d3ac007b14b6562",
+          "sha256": "7ea95fa247350d9aa4d46c4bd22b47eda3e04bf47261e8b8a12914807a5d7128",
           "scope": "時刻変更の拒否と再適用。"
         }
       ],

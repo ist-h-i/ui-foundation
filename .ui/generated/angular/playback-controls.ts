@@ -56,8 +56,8 @@ function format(ms:number) {
     </div>
     @if (state().loop; as bounds) {
       <div class="actions">
-        <label>{{t('from')}}<input class="ui-field-control" type="number" (keydown.enter)="$event.preventDefault()" min="0" #a [value]="bounds.startMs"></label>
-        <label>{{t('to')}}<input class="ui-field-control" type="number" (keydown.enter)="$event.preventDefault()" min="1" #b [value]="bounds.endMs"></label>
+        <label>{{t('from')}}<input class="ui-field-control" type="number" (keydown)="$event.key === 'Enter' && !$event.isComposing ? $event.preventDefault() : undefined" min="0" #a [value]="bounds.startMs"></label>
+        <label>{{t('to')}}<input class="ui-field-control" type="number" (keydown)="$event.key === 'Enter' && !$event.isComposing ? $event.preventDefault() : undefined" min="1" #b [value]="bounds.endMs"></label>
         <button uiAction (click)="range(a.valueAsNumber,b.valueAsNumber)">{{t('apply')}}</button>
         @if (invalid()){<span role="alert">{{t('invalid')}}</span>}
       </div>

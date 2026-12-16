@@ -1,7 +1,8 @@
 import {makeDrawingConnection} from './drawing-document';
+import {boxCenter,drawingBounds} from './drawing-geometry';
 import {selectDrawing} from './drawing-selection';
 import {enclose, toWorld, type DrawingScene} from './drawing-render';
-import {addedObject, adjustedObjects, hitHandle, movedObjects, nearestPort, zoomAbout,
+import {addedObject, adjustedObjects, hitHandle, movedObjects, nearestPort, rotationStep, zoomAbout,
   type Adjustment, type Handle} from './drawing-surface-geometry';
 import type {DrawingIntent, DrawingObject, DrawingPoint, DrawingPort, DrawingState} from './drawing-types';
 
@@ -51,6 +52,8 @@ export class DrawingGesture {
   private readonly from?: ConnectionStart;
   private readonly handle?: Handle;
   private moved=false;
+  private readonly pivot?: DrawingPoint;
+  private turn=0;
   private shift: boolean;
   private alt: boolean;
   pending?: ConnectionStart;
@@ -93,6 +96,9 @@ export class DrawingGesture {
     const ids=this.selection?selectDrawing(scene.page,this.selection.ids).ids:current;
     this.targets=ids.flatMap(id=>scene.byId.get(id)?.object??[]);
     this.mode=ids.some(id=>scene.locked.has(id)) || !this.targets.length?'pick':this.handle?'adjust':'move';
+    if(this.mode==='adjust' && this.handle?.key==='rotate') {
+      this.pivot=boxCenter(this.targets.length===1?this.targets[0]:drawingBounds(this.targets));
+    }
   }
 
   private endpoint(p: DrawingPoint): ConnectionStart|undefined {
@@ -114,6 +120,10 @@ export class DrawingGesture {
   sample(event: PointerEvent, screen: DrawingPoint) {
     const contact=this.contacts.find(c=>c.id===event.pointerId);
     if (!contact) return;
+    if(!this.pinch && this.pivot) {
+      const v=this.state.viewport;
+      this.turn+=rotationStep(this.pivot,toWorld(contact.screen,v),toWorld(screen,v));
+    }
     contact.screen=screen;
     this.shift=event.shiftKey;
     this.alt=event.altKey;
@@ -160,7 +170,7 @@ export class DrawingGesture {
       return {marquee,intent:{type:'select',ids:this.scene.within(marquee),toggle:this.selection?.toggle}};
     }
     if (this.mode==='adjust') {
-      return adjustedObjects(this.scene.page,this.targets,this.handle!,this.world,end,this.shift);
+      return adjustedObjects(this.scene.page,this.targets,this.handle!,this.world,end,this.shift,this.turn);
     }
     if (this.mode==='move') {
       return movedObjects(this.scene.page,this.targets,end.x-this.world.x,end.y-this.world.y,this.state.snap&&!this.alt,v.zoom);

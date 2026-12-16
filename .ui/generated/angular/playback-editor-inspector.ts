@@ -26,7 +26,7 @@ type KeyDraft = {original: PlaybackKeyframe; time: string; value: string; curve:
           <label class="short">{{t('number')}}
             <input class="ui-field-control" type="text" dir="ltr" inputmode="numeric" data-key-number [value]="ordinal()"
               [disabled]="disabled()" [attr.aria-invalid]="!validOrdinal() || null" (input)="ordinal.set($any($event.target).value)"
-              (keydown.enter)="jump($event)">
+              (keydown)="jumpKey($event)">
           </label>
           <button uiAction [disabled]="disabled() || !validOrdinal()" (click)="jump()">{{t('enter')}}</button>
         </div>
@@ -86,7 +86,7 @@ type KeyDraft = {original: PlaybackKeyframe; time: string; value: string; curve:
         @if (selection().length) {
           <div class="bar">
             <label class="short">{{t('delta')}}
-              <input class="ui-field-control" type="text" dir="ltr" data-delta (keydown.enter)="$event.preventDefault()" [value]="delta()" [disabled]="disabled()"
+              <input class="ui-field-control" type="text" dir="ltr" data-delta (keydown)="$event.key === 'Enter' && !$event.isComposing ? $event.preventDefault() : undefined" [value]="delta()" [disabled]="disabled()"
                 [attr.aria-invalid]="!validDelta() || null" (input)="delta.set($any($event.target).value)">
             </label>
             <button uiAction data-edit="move" [disabled]="disabled() || !validDelta()" (click)="offset('move-keys')">{{t('move')}}</button>
@@ -151,6 +151,9 @@ export class KeyframeInspector {
         edit.type!=='remove-track' && edit.type!=='remove-scene') return false;
     return this.drafts.hasMatching(key => {
       const [scene,track,time] = JSON.parse(key);
+      // Undo may have removed the original key. Keep its draft for redo without
+      // blocking operations on a document in which no such key can be edited.
+      if (!this.scene().tracks.find(t=>t.id===track)?.keys.some(k=>k.timeMs===time)) return false;
       return edit.sceneId===scene && (edit.type==='remove-scene' ||
         (edit.trackId===track && (edit.type==='remove-track' || edit.times.includes(time))));
     });
@@ -192,9 +195,12 @@ export class KeyframeInspector {
       this.commit();
     }
   }
-  protected jump(event?:Event) {
-    if ((event as KeyboardEvent|undefined)?.isComposing) return;
-    event?.preventDefault();
+  protected jumpKey(event:KeyboardEvent) {
+    if (event.key !== 'Enter' || event.isComposing) return;
+    event.preventDefault();
+    if (!event.repeat && !event.shiftKey && !event.ctrlKey && !event.altKey && !event.metaKey) this.jump();
+  }
+  protected jump() {
     const track = this.track();
     if (!track || this.disabled() || !this.validOrdinal()) return;
     this.keysSelected.emit({trackId:track.id,times:[track.keys[Number(this.ordinal())-1].timeMs]});

@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {applyDrawingIntent, createDrawingState, currentPage, makeDrawingConnection,
   makeDrawingObject, newDrawingPage, serializeDrawing} from '../../templates/angular/drawing-model.ts';
+import {DrawingGesture} from '../../templates/angular/drawing-surface-gesture.ts';
 import {adjustedObjects} from '../../templates/angular/drawing-surface-geometry.ts';
 import {DrawingSceneCache} from '../../templates/angular/drawing-render.ts';
 import {validatePlayback, evaluatePlayback, type PlaybackTrack} from '../../templates/angular/playback-model.ts';
@@ -137,4 +138,22 @@ test('A full turn is retained in the track even though its endpoint looks identi
   assert.deepEqual(rotation.keys.map(k=>k.value),[0,360,720]);
   const reverse=keyframeDrawing(next,state,evaluatePlayback(next,2000),{type:'rotate',degrees:-360});
   assert.deepEqual(reverse.scenes[0].tracks.find(t=>t.property==='rotation')!.keys.map(k=>k.value),[0,360,0]);
+});
+
+test('a rotation handle owns its original targets and tracks a continuous turn',()=>{
+  const state={...source(),viewport:{x:0,y:0,zoom:1}};
+  const page=currentPage(state);
+  const start={x:40,y:10}, event={pointerId:1,pointerType:'mouse',button:0,timeStamp:0} as PointerEvent;
+  const gesture=new DrawingGesture(state,new DrawingSceneCache().get(page),event,start,
+    [{...start,key:'rotate',cursor:'grab'}],undefined,undefined,false,44);
+  for (const [x,y,expected] of [[70,40,90],[40,70,180],[10,40,270],[40,10,360]]) {
+    gesture.sample(event,{x,y});
+    assert.deepEqual(gesture.preview().intent,{type:'rotate',degrees:expected,targets:['a']});
+  }
+  const edit=gesture.preview(true).intent!;
+  const changed=applyDrawingIntent(state,{type:'select',ids:['b']}).state;
+  assert.equal(applyDrawingIntent(changed,edit).reason,'selection');
+  const doc=timeline(track());
+  const next=keyframeDrawing(doc,state,evaluatePlayback(doc,1000),edit);
+  assert.equal(next.scenes[0].tracks.find(t=>t.property==='rotation')!.keys.at(-1)!.value,360);
 });

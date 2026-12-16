@@ -46,7 +46,7 @@ function checkedData(data:PlaybackData):PlaybackData {
     requireProject(Array.isArray(rows) && rows.length>0);
     for (let i=0;i<rows.length;i++) {
       const p=rows[i];
-      requireProject(!!p && p.seriesId===id && (!i || rows[i-1].timeMs < p.timeMs));
+      requireProject(!!p && p.seriesId===id && Number.isSafeInteger(p.timeMs) && (!i || rows[i-1].timeMs < p.timeMs));
     }
   }
   const all = entries.flatMap(([,values]) => values);

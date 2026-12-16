@@ -8638,7 +8638,7 @@
     },
     {
       "path": "templates/angular/drawing-model.ts",
-      "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
+      "sha256": "099ca3627771ac1af56ee0f7aa39ed441528a925e5926bd37e59ada541f6b98a",
       "declarations": [
         {
           "kind": "export",
@@ -8891,7 +8891,7 @@
     },
     {
       "path": "templates/angular/drawing-surface-geometry.ts",
-      "sha256": "45afab53c7be91fe23f00f9bbb7d707ffc0dafa305164ad27b093d51c0261a48",
+      "sha256": "53bc0c4b9ac0ac75b45671b97e14f704768ef2c4f8ce9495adadad1f53a0ad57",
       "declarations": [
         {
           "names": [
@@ -8951,16 +8951,23 @@
         },
         {
           "names": [
+            "rotationStep"
+          ],
+          "kind": "function",
+          "declaration": "export function rotationStep(center: DrawingPoint,start: DrawingPoint,end: DrawingPoint)"
+        },
+        {
+          "names": [
             "adjustedObjects"
           ],
           "kind": "function",
-          "declaration": "export function adjustedObjects(page: DrawingPage,objects: readonly DrawingObject[],handle: Handle,\n  start: DrawingPoint,end: DrawingPoint,shift: boolean): Adjustment"
+          "declaration": "export function adjustedObjects(page: DrawingPage,objects: readonly DrawingObject[],handle: Handle,\n  start: DrawingPoint,end: DrawingPoint,shift: boolean,rotation?: number): Adjustment"
         }
       ]
     },
     {
       "path": "templates/angular/drawing-surface-gesture.ts",
-      "sha256": "7d451b26acffa5d460970cdf504b011eb16b57faf78d8045b13b3717f3896b7b",
+      "sha256": "29597d7cfd0fcd3b8510744f867a00b74e76d8199ac2dfd72dbd40878ade42d2",
       "declarations": [
         {
           "names": [
@@ -9609,7 +9616,7 @@
     },
     {
       "path": "templates/angular/drawing-types.ts",
-      "sha256": "c055d7eaa5effb2408d69d2ebe9fc23e2646c006e877a2c727bc196a393445b3",
+      "sha256": "ce24be536cb84aa459b0ce3811ec989d83e6d887fab6a76bfae6752013fcf8b8",
       "declarations": [
         {
           "names": [
@@ -9721,7 +9728,7 @@
             "DrawingIntent"
           ],
           "kind": "type",
-          "declaration": "export type DrawingIntent =\n  | {type: 'select'; ids: readonly string[]; toggle?: boolean}\n  | {type: 'tool'; tool: DrawingTool}\n  | {type: 'viewport'; viewport: DrawingViewport}\n  | {type: 'snap'; enabled: boolean}\n  | {type: 'add'; object: DrawingObject}\n  | {type: 'update'; changes: readonly DrawingObjectChange[]}\n  | {type: 'move'; dx: number; dy: number; targets?: readonly string[]}\n  | {type: 'rotate'; degrees: number}\n  | {type: 'scale'; factor: number}\n  | {type: 'align'; mode: 'left'|'right'|'top'|'bottom'|'centerX'|'centerY'|'distributeX'|'distributeY'}\n  | {type: 'order'; mode: 'front'|'back'|'forward'|'backward'}\n  | {type: 'delete'|'copy'|'paste'|'duplicate'|'undo'|'redo'|'group'|'ungroup'}\n  | {type: 'connect'; connection: DrawingConnection}\n  | {type: 'edge'; id: string; changes: Partial<Omit<DrawingConnection,'id'>>}\n  | {type: 'layer'; id: string; changes: Partial<Omit<DrawingLayer,'id'>>}\n  | {type: 'addLayer'|'addPage'; name: string}\n  | {type: 'orderLayer'; id: string; delta: 1|-1}\n  | {type: 'selectLayer'|'selectPage'; id: string}\n  | {type: 'page'; changes: Partial<Pick<DrawingPage,'name'|'width'|'height'|'margin'|'grid'>>};"
+          "declaration": "export type DrawingIntent =\n  | {type: 'select'; ids: readonly string[]; toggle?: boolean}\n  | {type: 'tool'; tool: DrawingTool}\n  | {type: 'viewport'; viewport: DrawingViewport}\n  | {type: 'snap'; enabled: boolean}\n  | {type: 'add'; object: DrawingObject}\n  | {type: 'update'; changes: readonly DrawingObjectChange[]}\n  | {type: 'move'; dx: number; dy: number; targets?: readonly string[]}\n  | {type: 'rotate'; degrees: number; targets?: readonly string[]}\n  | {type: 'scale'; factor: number}\n  | {type: 'align'; mode: 'left'|'right'|'top'|'bottom'|'centerX'|'centerY'|'distributeX'|'distributeY'}\n  | {type: 'order'; mode: 'front'|'back'|'forward'|'backward'}\n  | {type: 'delete'|'copy'|'paste'|'duplicate'|'undo'|'redo'|'group'|'ungroup'}\n  | {type: 'connect'; connection: DrawingConnection}\n  | {type: 'edge'; id: string; changes: Partial<Omit<DrawingConnection,'id'>>}\n  | {type: 'layer'; id: string; changes: Partial<Omit<DrawingLayer,'id'>>}\n  | {type: 'addLayer'|'addPage'; name: string}\n  | {type: 'orderLayer'; id: string; delta: 1|-1}\n  | {type: 'selectLayer'|'selectPage'; id: string}\n  | {type: 'page'; changes: Partial<Pick<DrawingPage,'name'|'width'|'height'|'margin'|'grid'>>};"
         },
         {
           "names": [
@@ -18371,7 +18378,7 @@
     },
     {
       "path": "templates/angular/playback-controls.ts",
-      "sha256": "9bf4d8979ef0dd0743c0b3a9b98390ec5abfb916e997f9e3ff2e294d0188d100",
+      "sha256": "3668104c97d8cffee32a00b6f611064fefff6a4963070fda11c186245a04a10a",
       "declarations": [
         {
           "name": "PlaybackControls",
@@ -18461,7 +18468,7 @@
     },
     {
       "path": "templates/angular/playback-editor-inspector.ts",
-      "sha256": "a8ede5c1f955ef695b1053a374127e217e91e894e3ac41680be49f4b942f1ef2",
+      "sha256": "0197a250fe79fa603a7c50c17e932f6f74361fa2968aa0b7721f08b1616cd80d",
       "declarations": [
         {
           "name": "KeyframeInspector",
@@ -18533,7 +18540,7 @@
     },
     {
       "path": "templates/angular/playback-editor-lists.ts",
-      "sha256": "a002ff18f8ae78366bddff993d9499c595102e70e850713d012fb2fe866c3cc6",
+      "sha256": "a6cd21044fbfacb290e3f7cec03ee403eaa05f4adeb931f77722891ed0b0382f",
       "declarations": [
         {
           "name": "SceneList",
@@ -19036,7 +19043,7 @@
     },
     {
       "path": "templates/angular/playback-project.ts",
-      "sha256": "78598ee3505291ad78d3da805a3bb8363c962a5968a71d062e044477f541d943",
+      "sha256": "34b1d2448024c66291aaac31449e6f62c64fd1eb489dd72eafeed3e6a2283b34",
       "declarations": [
         {
           "names": [

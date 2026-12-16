@@ -217,6 +217,12 @@ test('a long track has a bounded marker window and a direct numeric key choice',
   await field(page,'delta').press('Enter');
   await page.locator('ui-playback-track-list summary').click();
   await field(page,'track-search').press('Enter');
+  await page.locator('[data-loop]').check();
+  const bounds=page.locator('[data-playback-controls] input[type="number"]');
+  await bounds.evaluateAll(nodes=>nodes.forEach(el=>el.setAttribute('form','host-form')));
+  for (const control of [field(page,'key-number'),field(page,'delta'),field(page,'track-search'),bounds.first(),bounds.last()]) {
+    await control.press('Shift+Enter');
+  }
   await expect(page.locator('#host-form')).toHaveAttribute('data-submits','0');
 });
 
@@ -234,4 +240,18 @@ test('a pending key value cannot be stranded by a marker move',async({page})=>{
   await key(page,4000).press('ArrowRight');
   await expect(key(page,4100)).toBeFocused();
   await expect(value).toHaveValue('315');
+});
+
+test('a draft for an undone key never blocks a new history branch',async({page})=>{
+  await open(page);
+  await page.locator('[data-seek]').fill('3000');
+  await action(page,'add-key').click();
+  await field(page,'key-value').fill('250');
+  await undo(page);
+  await expect(key(page,3000)).toHaveCount(0);
+  await editor(page).locator('ui-playback-track-list summary').click();
+  await action(page,'down').click();
+  await action(page,'remove-track').click();
+  await action(page,'confirm-track').click();
+  await expect(lane(page)).toHaveCount(0);
 });

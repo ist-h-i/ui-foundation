@@ -110,7 +110,15 @@ export class PlaybackCatalog {
       if(this.benchmark||this.clockTest)return;
       this.surface()?.fit();
       const stop=(ev:Event)=>{
-        if((ev.target as Element).closest('[data-stage],ui-playback-editor'))this.player().pause();
+        const target=ev.target as Element;
+        const stage=target.closest('[data-stage]');
+        if(!stage&&!target.closest('ui-playback-editor'))return;
+        const player=this.player();
+        // A frame can be sampled before Angular has committed the new drawing. Take over
+        // at the position the user actually hit, or the next render would cancel the gesture.
+        const visible=Number(stage?.closest('main')?.dataset['time']);
+        if(player.state().playing&&!player.media()&&Number.isFinite(visible))player.seek(visible);
+        else player.pause();
       };
       for(const event of ['pointerdown','keydown'])document.addEventListener(event,stop,{capture:true,signal:lifetime.signal});
     });
