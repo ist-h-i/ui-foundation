@@ -260,10 +260,11 @@ test('接続線を選択しても強調線がラベルに重ならない',async(
       await page.mouse.down();
       await page.mouse.move(x,y+24,{steps:3});
       await expect.poll(()=>aligned(true)).toBe(true);
-      await page.keyboard.press('Escape');
-      await page.mouse.up();
       await page.keyboard.up('Alt');
+      await page.keyboard.press('Escape');
       await expect.poll(()=>aligned(false)).toBe(true);
+      await page.mouse.up();
+      await expect(page.locator('main')).toHaveAttribute('data-revision','0');
     }
     await item(page,'router').click();
     await expect(page.locator('main')).toHaveAttribute('data-selected','router');
