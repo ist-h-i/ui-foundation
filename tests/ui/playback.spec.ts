@@ -70,12 +70,12 @@ test('教材の入力とシーン境界、振幅比較、処理履歴の読取�
   await answer.fill('50');
   await page.getByRole('button',{name:'半分を確認'}).click();
   await expect(amount).toHaveText('50%');
-  await expect(page.locator('aside h2')).toHaveText('全体まで');
+  await expect(page.locator('.readout h2')).toHaveText('全体まで');
   await seek(page,3999);
-  await expect(page.locator('aside h2')).toHaveText('半分まで');
+  await expect(page.locator('.readout h2')).toHaveText('半分まで');
   await chooser.selectOption('oscillator');
   await expect(amount).toHaveText('50.00');
-  await page.locator('aside input[type=range]').fill('25');
+  await page.locator('.readout input[type=range]').fill('25');
   await expect(amount).toHaveText('25.00');
   const point=async()=> (await read(page)).page.objects.find((o:{id:string})=>o.id==='point').y;
   expect(await point()).toBeCloseTo(127.75);
@@ -84,10 +84,10 @@ test('教材の入力とシーン境界、振幅比較、処理履歴の読取�
   await chooser.selectOption('workflow');
   await page.getByRole('button',{name:'失敗箇所へ'}).click();
   await expect(amount).toHaveText('2 / 4');
-  await expect(page.locator('aside')).toContainText('B 失敗');
+  await expect(page.locator('.readout')).toContainText('B 失敗');
   await seek(page,8000);
   await expect(amount).toHaveText('4 / 4');
-  await expect(page.locator('aside')).toContainText('承認済み');
+  await expect(page.locator('.readout')).toContainText('承認済み');
   await seek(page,2500);
   await expect(amount).toHaveText('1 / 4');
   await chooser.selectOption('lesson');
@@ -101,7 +101,7 @@ test('観測版の固定、追従、欠損と訂正、切断、明示的な記�
   await seek(page,7000);
   await news.click();
   await expect(amount).toHaveText('A 69 · B 44');
-  await expect(page.locator('aside')).toContainText('新しいデータあり');
+  await expect(page.locator('.readout')).toContainText('新しいデータあり');
   await page.locator('[data-latest]').click();
   await expect(amount).toHaveText('A 54 · B 65');
   await news.click();

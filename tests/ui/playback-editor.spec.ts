@@ -202,3 +202,19 @@ test('a long track has a bounded marker window and a direct numeric key choice',
   await action(page,'next').click();
   await expect(field(page,'key-time')).toHaveValue('7380');
 });
+
+test('a pending key value cannot be stranded by a marker move',async({page})=>{
+  await open(page);
+  await key(page,4000).press('Enter');
+  const value=field(page,'key-value');
+  await value.fill('315');
+  await key(page,4000).press('ArrowRight');
+  await expect(editor(page).getByRole('alert')).toContainText('対象キー');
+  await expect(value).toHaveValue('315');
+  expect(await times(page)).toEqual([0,4000,8000]);
+  await action(page,'apply-key').click();
+  await expect(main(page)).toHaveAttribute('data-revision','1');
+  await key(page,4000).press('ArrowRight');
+  await expect(key(page,4100)).toBeFocused();
+  await expect(value).toHaveValue('315');
+});

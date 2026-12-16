@@ -96,7 +96,7 @@ export class PlaybackController {
   play(direction: 1|-1 = 1) {
     if (this.closed || this.reduced() || this.view?.document.hidden) return;
     if (this.binding) {
-      if (direction === 1) this.binding.port.play();
+      if (direction === 1) { this.cancel(); this.binding.port.play(); }
       return;
     }
     this.command({type:'play',direction});
@@ -119,6 +119,7 @@ export class PlaybackController {
     if (this.closed) return;
     if (this.binding) {
       const next = applyPlaybackIntent(this.position(),{type:'speed',speed},this.duration());
+      this.cancel();
       this.binding.port.setSpeed(next.speed);
     } else this.command({type:'speed',speed});
   }
@@ -184,7 +185,12 @@ export class PlaybackController {
     return {
       sample:(timeMs,playing,speed) => {
         if (binding !== this.binding || this.closed || !Number.isFinite(timeMs) || !Number.isFinite(speed) || speed <= 0) return;
-        if (playing && this.view?.document.hidden) { this.pause(); return; }
+        if (playing) {
+          this.scrollOwner = undefined;
+          if (this.view?.document.hidden) { this.pause(); return; }
+          // The user may still listen via native media controls. Do not animate the linked scene.
+          if (this.reduced()) return;
+        }
         this.position.set({...this.position(),playing,timeMs:Math.max(0,Math.min(this.duration(),timeMs)),speed});
       },
       detach:() => { if (binding === this.binding) this.release(); }
@@ -193,6 +199,7 @@ export class PlaybackController {
   private release() {
     const old = this.binding;
     if (!old) return;
+    this.scrollOwner = undefined;
     this.binding = undefined;
     this.attached.set(false);
     this.position.update(s => ({...s,playing:false,generation:s.generation+1}));

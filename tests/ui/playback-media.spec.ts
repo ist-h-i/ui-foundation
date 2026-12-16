@@ -152,6 +152,13 @@ test('音声再生の拒否と再試行、短い停止・再開、動き低減�
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(status(page)).toHaveAttribute('data-sync','paused');
   await expect(play(page)).toBeDisabled();
+  const reduced=await clock(page).textContent();
+  await audio.evaluate(node=>(node as HTMLAudioElement).play());
+  await expect.poll(()=>audio.evaluate(node=>(node as HTMLAudioElement).currentTime*1000)).toBeGreaterThan(Number(reduced)+175);
+  await expect(clock(page)).toHaveText(reduced!);
+  await expect(page.locator('main')).toHaveAttribute('data-playing','false');
+  await seek(page).fill('2300');
+  await at(page,2300);
   const final=await clock(page).textContent();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await expect(play(page)).toBeEnabled();
@@ -159,4 +166,34 @@ test('音声再生の拒否と再試行、短い停止・再開、動き低減�
   await expect(page.locator('[data-reverse]')).toBeEnabled();
   await expect(clock(page)).toHaveText(final!);
   await expect(audio).toHaveCount(0);
+});
+
+test('メタデータの読込前に媒体で停止したら予約したシークを破棄する',async({page})=>{
+  await open(page);
+  let release!:()=>void;
+  const gate=new Promise<void>(ok=>{release=ok;});
+  await page.route('**/assets/media/tone.wav',async route=>{await gate;await route.continue();});
+  try {
+    await choose(page,'audio');
+    await expect(status(page)).toHaveAttribute('data-sync','loading');
+    await seek(page).fill('6200');
+    await panel(page).getByRole('button',{name:'停止',exact:true}).click();
+  } finally {release();}
+  await at(page,0);
+  await expect(status(page)).toHaveAttribute('data-sync',/^(ready|paused)$/);
+});
+
+test('媒体再生を始めた後の古いスクロール通知は再生を止めない',async({page})=>{
+  await open(page);
+  await choose(page,'audio');
+  await at(page,0);
+  await page.locator('main > details > summary').first().click();
+  const scroll=page.locator('[data-scroll]');
+  await scroll.dispatchEvent('pointerdown');
+  await play(page).click();
+  await expect(status(page)).toHaveAttribute('data-sync','playing');
+  await scroll.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+  await expect.poll(async()=>Number(await clock(page).textContent())).toBeGreaterThan(350);
+  await expect(status(page)).toHaveAttribute('data-sync','playing');
+  expect(Number(await clock(page).textContent())).toBeLessThan(8000);
 });

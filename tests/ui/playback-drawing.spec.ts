@@ -93,3 +93,28 @@ test('A direct drag takes over playback, re-routes the connection, and commits e
   await page.locator('[data-action="undo"]').click();
   await expect.poll(()=>link(page)).toBe(before);
 });
+
+test('a project acknowledges relative edits once, and keeps a rejected field across views',async({page})=>{
+  await page.locator('[data-mode="base"]').click();
+  const list=page.locator('ui-drawing-object-list');
+  const inspector=page.locator('ui-drawing-inspector');
+  const first=list.locator('button[data-object-id="node0"]');
+  await first.click();
+  const width=inspector.locator('[data-field="width"]');
+  await width.fill('-2');
+  await width.press('Enter');
+  await page.locator('[data-mode="preview"]').click();
+  await page.locator('[data-mode="base"]').click();
+  await expect(width).toHaveValue('-2');
+  await width.press('Escape');
+  await list.locator('button[data-object-id="node1"]').press('Shift+Enter');
+  const delta=inspector.locator('[data-field="deltaX"]');
+  await delta.fill('10');
+  await delta.press('Enter');
+  await expect(delta).toHaveValue('0');
+  await expect(main(page)).toHaveAttribute('data-revision','1');
+  await delta.press('Enter');
+  await expect(main(page)).toHaveAttribute('data-revision','1');
+  await page.locator('[data-action="undo"]').click();
+  await expect(main(page)).toHaveAttribute('data-dirty','false');
+});

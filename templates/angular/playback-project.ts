@@ -43,7 +43,7 @@ function checkedData(data:PlaybackData):PlaybackData {
     Object.keys(data).every(k => k==='version' || k==='series'));
   const entries = Object.entries(data.series);
   for (const [id,rows] of entries) {
-    requireProject(Array.isArray(rows) && rows.every((p,i) => p.seriesId===id &&
+    requireProject(Array.isArray(rows) && rows.length>0 && rows.every((p,i) => !!p && p.seriesId===id &&
       (!i || rows[i-1].timeMs < p.timeMs)));
   }
   const all = entries.flatMap(([,values]) => values);
@@ -94,7 +94,10 @@ function copyOrRemoveTracks(state:PlaybackWorkspace, drawing:DrawingState, copy:
       while (ids.has('track-'+n)) n++;
       const id='track-'+n;
       ids.add(id);
-      const keys = t.property==='x' || t.property==='y'
+      const position = t.property==='x' || t.property==='y';
+      // A live position cannot be offset by editing its dormant fallback keys.
+      requireProject(!position || !t.seriesId,'series-position');
+      const keys = position
         ? t.keys.map(k=>({...k,value:Number(k.value)+page.grid})) : t.keys;
       return {...t,target,id,keys};
     });
@@ -122,7 +125,8 @@ function transition(state:PlaybackWorkspace,intent:PlaybackProjectIntent):Playba
     const op = (undo?state.past:state.future).at(-1);
     requireProject(op,'history-empty');
     const target = undo?op.before:op.after;
-    const drawing = {...target.drawing,revision,viewport:target.drawing.pageId===state.drawing.pageId ?
+    const {tool,snap,clipboard}=state.drawing;
+    const drawing = {...target.drawing,revision,tool,snap,clipboard,viewport:target.drawing.pageId===state.drawing.pageId ?
       state.drawing.viewport : target.drawing.viewport};
     return {...state,...target,drawing,revision,
       past:undo?state.past.slice(0,-1):[...state.past,op],future:undo?[...state.future,op]:state.future.slice(0,-1)};
@@ -142,7 +146,10 @@ function transition(state:PlaybackWorkspace,intent:PlaybackProjectIntent):Playba
     requireProject(result.accepted,result.reason);
     if (result.state.document===drawing.document) return {...state,drawing:result.state};
     bytes=result.state.history.past.at(-1)!.bytes;
-    base={...result.state,history:drawing.history};
+    // DrawingValue uses the accepted patch to distinguish a relative edit from a rejected draft.
+    // Only the project has a navigable history. Do not retain a second stack per revision.
+    const history=result.state.history;
+    base={...result.state,history:{...history,past:history.past.slice(-1),future:[]}};
     if (action.type==='delete'||action.type==='duplicate') {
       next=copyOrRemoveTracks(state,base,action.type==='duplicate',!!intent.removeTracks);
     }

@@ -67,17 +67,17 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
   };
   const hold = (next: PlaybackMediaStatus) => {
     cancel();
-    subscription.sample(last, false, media.playbackRate);
+    subscription.sample(last, next === 'waiting' && !media.paused, media.playbackRate);
     notify(next);
   };
   const sample = (seconds: number, next: PlaybackMediaStatus) => {
     if (!Number.isFinite(seconds) || seconds < 0 || !current()) return;
-    last = seconds * 1000;
-    subscription.sample(last, next === 'playing', media.playbackRate);
+    if (media.paused || !controller.reduced()) last = seconds * 1000;
+    subscription.sample(last, next === 'playing' || (next === 'waiting' && !media.paused), media.playbackRate);
     notify(next);
   };
   function schedule() {
-    if (!current() || frameId !== null || status !== 'playing') return;
+    if (!current() || frameId !== null || status !== 'playing' || controller.reduced()) return;
     const version = generation;
     const draw = (seconds: number) => {
       if (version !== generation || !current()) return;
@@ -124,10 +124,18 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
     const owned = sameSource();
     life.abort();
     failures.unsubscribe();
+    stops.unsubscribe();
     cancel();
     if (owned) player.pause();
   }
 
+  const stops = player.stopped.subscribe(() => {
+    if (!sameSource()) return;
+    queuedSeek = null;
+    cancel();
+    if (media.readyState < 1) hold('loading');
+    else settled();
+  });
   const failures = player.playbackFailed.subscribe(reason => {
     if (!sameSource() || reason === 'fullscreen') return;
     if (reason === 'play') hold('play-rejected');

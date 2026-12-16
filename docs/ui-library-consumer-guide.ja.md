@@ -510,7 +510,8 @@ export class Player {
 - 操作には `play(-1)`、`pause()`、`seek(ms)`、`stop()`、`setSpeed(rate)`、`setLoop({startMs,endMs})` を使います。フォーカスできるスクロール領域の `[uiPlaybackScroll]="player"` より直接操作を優先します。動きの低減時は再生位置や場面を選べます。
 - `appendPlaybackData` で検証済みの系列を作り、`player.receive(data)` で新しい版を渡します。`goLive()` は最新を追従し、停止・シークはデータ版を固定します。欠損は null です。フレームの評価から保存や通知を送信しないでください。
 - `angular/playback-editor` の PlaybackEditor には document、timeMs、session、targets を渡し、edit・seek・trackSelected を処理します。受理した文書を `player.replace(next)` で反映し、拒否時は入力を残します。pageId があるトラックはそのページの図形を参照します。
-- 図面は `angular/playback-drawing` の createPlaybackWorkspace で開きます。projectDrawing の結果は DrawingSurface の表示専用です。元の状態に applyPlaybackProjectIntent を適用します。playbackProject(state) を保存し、送信した contentId の成功を確認して markPlaybackSaved を呼びます。必要な画面だけ drawingCanvas を渡します。
+- 図面は `angular/playback-drawing` の createPlaybackWorkspace で開きます。projectDrawing の結果は DrawingSurface の表示専用です。元の状態に applyPlaybackProjectIntent を適用します。playbackProject(state) を保存し、送信した contentId の成功を確認して markPlaybackSaved を呼びます。必要な画面だけ drawingCanvas を渡します。図面のツールバーは `[showHistory]="false"` で履歴ボタンを隠し、プロジェクト単位で元に戻します。
+- 表示中の版を保存するときだけ `{type:'capture', data}` をプロジェクトに適用します。系列が支配する x・y の複製は座標が重なるため拒否されます。動き低減時は媒体自身の操作で音声を再生でき、連動する場面は手動で移動できます。
 - `angular/playback-media` の MediaPlaybackSync を読み込み、既存の音声または動画1本に `[uiPlaybackMedia]="player"` を設定します。mediaSyncChange を監視し、媒体の観測時刻で更新します。接続中に前の時刻を確認するには停止とシークを使います。連続逆再生やループは使えません。保存先・認可・要求結果の照会は利用アプリが担当します。
 
 ### 図形編集

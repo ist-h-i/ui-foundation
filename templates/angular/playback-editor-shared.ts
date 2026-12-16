@@ -70,6 +70,11 @@ export class EditorDrafts<T> {
     this.revision();
     return this.entries().get(this.target());
   }
+  hasMatching(test: (key: string) => boolean) {
+    this.revision();
+    for (const key of this.entries().keys()) if (test(key)) return true;
+    return false;
+  }
   set(value: T) {
     this.entries().set(this.target(), value);
     this.revision.update(n => n + 1);

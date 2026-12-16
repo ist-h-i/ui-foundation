@@ -27,9 +27,9 @@
     <button uiAction id="lang" (click)="english.set(!english())">{{t('English','日本語')}}</button>
     <button uiAction id="rtl" [attr.aria-pressed]="rtl()" (click)="rtl.set(!rtl())">RTL</button>
   </div>
-  @if(stage()==='base'){
-    <ui-drawing-toolbar [state]="workspace().drawing" (intent)="draw($event)" (fitRequested)="$event==='selection'?surface()?.fitSelection():fit()"/>
-  }
+  <div [hidden]="stage()!=='base'">
+    <ui-drawing-toolbar [showHistory]="false" [state]="workspace().drawing" (intent)="draw($event)" (fitRequested)="$event==='selection'?surface()?.fitSelection():fit()"/>
+  </div>
   @if(confirmation()===workspace()){
     <section class="row" role="alert">
       {{t('対象と関連する全シーンのトラックを削除しますか？','Delete the objects and their tracks in all scenes?')}}
@@ -39,10 +39,10 @@
   }
   @if(message()){<p class="problem" role="alert">{{message()}}</p>}
   <div class="work" [class.editing]="stage()==='base'">
-    @if(stage()==='base'){
-      <aside><ui-drawing-layers [state]="display()" (intent)="draw($event)"/>
-        <ui-drawing-object-list [state]="display()" (intent)="draw($event)"/></aside>
-    }
+    <div [hidden]="stage()!=='base'">
+      <aside><ui-drawing-layers [state]="workspace().drawing" (intent)="draw($event)"/>
+        <ui-drawing-object-list [state]="workspace().drawing" (intent)="draw($event)"/></aside>
+    </div>
     <div class="preview">
       <ui-drawing-surface data-stage [state]="display()" [canvas]="canvas()?renderer:null" (intent)="draw($event)"
         [readonly]="stage()==='preview'" [label]="names[active()][english()?1:0]"/>
@@ -50,9 +50,10 @@
         <ui-playback-controls [controller]="player()"/>
       }
     </div>
-    @if(stage()==='base'){
-      <aside><ui-drawing-inspector [state]="display()" (intent)="draw($event)"/></aside>
-    } @else {
+    <div [hidden]="stage()!=='base'">
+      <aside><ui-drawing-inspector [state]="workspace().drawing" (intent)="draw($event)"/></aside>
+    </div>
+    @if(stage()!=='base'){
       <aside class="readout">
         <h2>{{frame().scene.name}}</h2>
         @switch(active()){

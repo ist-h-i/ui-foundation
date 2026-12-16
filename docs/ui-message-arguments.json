@@ -1701,6 +1701,7 @@
   "uiFoundation.playbackEditor.discard": {},
   "uiFoundation.playbackEditor.down": {},
   "uiFoundation.playbackEditor.draft": {},
+  "uiFoundation.playbackEditor.draftPending": {},
   "uiFoundation.playbackEditor.duplicate": {},
   "uiFoundation.playbackEditor.duplicateScene": {},
   "uiFoundation.playbackEditor.duration": {},

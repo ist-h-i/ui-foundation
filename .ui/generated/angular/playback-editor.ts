@@ -1,5 +1,5 @@
 import {
-  afterNextRender, ChangeDetectionStrategy, Component, computed, inject, Injector, input, linkedSignal, output, signal,
+  afterNextRender, ChangeDetectionStrategy, Component, computed, inject, Injector, input, linkedSignal, output, signal, viewChild,
 } from '@angular/core';
 import {sceneStart, type PlaybackDocument, type PlaybackScene} from './playback-model';
 import {applyPlaybackEdit, type PlaybackEdit, type PlaybackTrackTarget} from './playback-editor-model';
@@ -77,6 +77,7 @@ export class PlaybackEditor {
   readonly trackSelected = output<string|null>();
   readonly edit = output<PlaybackEdit>();
 
+  private readonly inspector = viewChild(KeyframeInspector);
   private readonly injector = inject(Injector);
   protected readonly t = injectEditorText();
   protected readonly problem = signal<EditorLabel|null>(null);
@@ -137,6 +138,10 @@ export class PlaybackEditor {
 
   protected submit(command: PlaybackEdit) {
     if (this.disabled() || command.sceneId !== this.sceneId()) return;
+    if (this.inspector()?.conflictsWith(command)) {
+      this.problem.set('draftPending');
+      return;
+    }
     const before = this.document(), session = this.session(), position = this.local();
     this.problem.set(null);
     try {

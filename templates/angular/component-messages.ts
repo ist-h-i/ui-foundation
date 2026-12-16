@@ -52,6 +52,7 @@ export const componentMessages = {
   "uiFoundation.playbackEditor.yes": {"ja":"はい","en":"Yes","parameters":{}},
   "uiFoundation.playbackEditor.no": {"ja":"いいえ","en":"No","parameters":{}},
   "uiFoundation.playbackEditor.apply": {"ja":"変更を確定","en":"Apply changes","parameters":{}},
+  "uiFoundation.playbackEditor.draftPending": {"ja":"この操作の前に、対象キーの入力を適用するか破棄してください。","en":"Apply or discard the affected key’s draft before this operation.","parameters":{}},
   "uiFoundation.playbackEditor.discard": {"ja":"入力を破棄","en":"Discard draft","parameters":{}},
   "uiFoundation.playbackEditor.newKey": {"ja":"現在位置に追加","en":"Add at playhead","parameters":{}},
   "uiFoundation.playbackEditor.remove": {"ja":"削除","en":"Delete","parameters":{}},

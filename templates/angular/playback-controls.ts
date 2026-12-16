@@ -94,7 +94,7 @@ export class PlaybackControls {
 @Directive({
   selector:'[uiPlaybackScroll]', standalone:true,
   host:{
-    '(wheel)':'take()', '(pointerdown)':'take()', '(keydown)':'key($event)',
+    '(wheel)':'wheel()', '(pointerdown)':'take()', '(keydown)':'key($event)',
     '(scroll)':'read()', '(scrollend)':'end()',
   }
 })
@@ -102,6 +102,13 @@ export class PlaybackScroll {
   readonly uiPlaybackScroll = input.required<PlaybackController>();
   private readonly host = inject(ElementRef<HTMLElement>);
   private owner?:PlaybackController;
+  private lastWheel = -Infinity;
+  protected wheel() {
+    const now = performance.now();
+    // Continued trackpad momentum must not regain ownership after a direct seek.
+    if (now - this.lastWheel > 160) this.take();
+    this.lastWheel = now;
+  }
   protected take() {
     const el = this.host.nativeElement;
     if (el.scrollHeight <= el.clientHeight) return;

@@ -121,9 +121,11 @@ export function adjustedObjects(page: DrawingPage,objects: readonly DrawingObjec
   const box=one??drawingBounds(objects), center=boxCenter(box);
   if (handle.key==='rotate') {
     const angle=(p: DrawingPoint)=>Math.atan2(p.y-center.y,p.x-center.x)*180/Math.PI;
-    const turn=angle(end)-angle(start);
+    const turn=((angle(end)-angle(start)+540)%360)-180;
     const degrees=shift?Math.round(turn/15)*15:turn;
-    return edit(objects,transformDrawing(page,objects,{type:'rotate',degrees}));
+    const intent={type:'rotate' as const,degrees};
+    // Keep the relative turn so animation keys can retain previous revolutions.
+    return {...edit(objects,transformDrawing(page,objects,intent)),intent};
   }
   // Work in unrotated coordinates. Reposition the centre to leave the opposite edge fixed.
   const anchor=anchors[handle.key as keyof typeof anchors];

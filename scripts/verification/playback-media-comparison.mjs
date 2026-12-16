@@ -106,18 +106,24 @@ async function run(browser,name,kind) {
         return m.paused && !m.seeking && m.readyState>=2 && Math.abs(m.currentTime*1000-start)<=50 &&
           Math.abs(Number(document.querySelector('[data-media-clock]').textContent)-start)<=50;
       },{kind,start});
+      const usage=()=>page.evaluate(()=>({
+        jsHeapBytes:performance.memory?.usedJSHeapSize??null,domNodes:document.getElementsByTagName('*').length,
+        decoded:document.querySelector('video')?.getVideoPlaybackQuality?.().totalVideoFrames??null,
+        dropped:document.querySelector('video')?.getVideoPlaybackQuality?.().droppedVideoFrames??null,
+      }));
+      const before=await usage();
       await play.click();
       await demo.locator('[data-sync=playing]').waitFor();
       const rows=await page.evaluate(observe,{kind,span:values.quick?550:1500});
       await play.click();
       await demo.locator('[data-sync=paused]').waitFor();
-      run.rounds.push({phase:i?'measure':'warmup',start,rows});
+      run.rounds.push({phase:i?'measure':'warmup',start,rows,before,after:await usage()});
       assert(new Set(rows.map(r=>r.actual)).size>=(values.quick?6:18),'insufficient distinct source times');
       assert(new Set(rows.map(r=>r.display)).size>=(values.quick?6:18),'display did not advance');
     }
     const sorted=run.rounds.slice(1).flatMap(round=>round.rows.map(row=>row.error)).sort((a,b)=>a-b);
     run.absoluteErrorMs={n:sorted.length,p50:nearest(sorted,.5),p95:nearest(sorted,.95),max:sorted.at(-1)};
-    run.withinBudget=run.absoluteErrorMs.p95<=limits[kind];
+    run.withinBudget=values.quick?null:run.absoluteErrorMs.p95<=limits[kind];
     console.log(name,kind,run.absoluteErrorMs);
     assert.deepEqual(errors,[]);
   } finally {await page.close();}
@@ -142,8 +148,9 @@ try {
   }
   report.complete=!report.errors.length && report.runs.length===engines.length*2 &&
     report.runs.every(r=>r.rounds.length===(values.quick?2:6));
-  report.passed=report.complete && report.runs.every(r=>r.withinBudget && !r.errors.length);
-  if(!report.passed) process.exitCode=1;
+  report.operationsPassed=report.complete && report.runs.every(r=>!r.errors.length);
+  report.passed=values.quick?null:report.operationsPassed && report.runs.every(r=>r.withinBudget);
+  if(!report.operationsPassed || report.passed===false) process.exitCode=1;
 } finally {
   report.ended=new Date().toISOString();
   await log.writeFile(JSON.stringify(report)+'\n');

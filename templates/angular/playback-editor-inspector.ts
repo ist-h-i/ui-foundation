@@ -145,6 +145,16 @@ export class KeyframeInspector {
   });
   protected readonly drafts = new EditorDrafts<KeyDraft>(this.session,
     () => JSON.stringify([this.scene().id, this.selectedTrack(), this.selected()?.timeMs]));
+  /** A draft belongs to its original scene, track and key time until acknowledged. */
+  conflictsWith(edit: PlaybackEdit) {
+    if (edit.type!=='move-keys' && edit.type!=='remove-keys' &&
+        edit.type!=='remove-track' && edit.type!=='remove-scene') return false;
+    return this.drafts.hasMatching(key => {
+      const [scene,track,time] = JSON.parse(key);
+      return edit.sceneId===scene && (edit.type==='remove-scene' ||
+        (edit.trackId===track && (edit.type==='remove-track' || edit.times.includes(time))));
+    });
+  }
   protected readonly draft = computed(() => this.drafts.get());
   protected readonly fields = computed(() => {
     const key = this.selected();

@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {applyDrawingIntent, createDrawingState, currentPage, makeDrawingConnection,
   makeDrawingObject, newDrawingPage, serializeDrawing} from '../../templates/angular/drawing-model.ts';
+import {adjustedObjects} from '../../templates/angular/drawing-surface-geometry.ts';
 import {DrawingSceneCache} from '../../templates/angular/drawing-render.ts';
 import {validatePlayback, evaluatePlayback, type PlaybackTrack} from '../../templates/angular/playback-model.ts';
 import {projectDrawing, keyframeDrawing, validatePlaybackDrawing} from '../../templates/angular/playback-drawing-model.ts';
@@ -126,6 +127,11 @@ test('A full turn is retained in the track even though its endpoint looks identi
   const halfway=projectDrawing(state,evaluatePlayback(next,500));
   assert.equal(currentPage(halfway).objects[0].rotation,180);
   assert.equal(currentPage(projectDrawing(state,evaluatePlayback(next,1000))).objects[0].rotation,0);
+  const page=currentPage(projectDrawing(state,evaluatePlayback(next,1000)));
+  const obj=page.objects[0],x=obj.x+20,y=obj.y+20;
+  const drag=adjustedObjects(page,[obj],{key:'rotate',x,y:y-30,cursor:'grab'},{x,y:y-30},{x:x+30,y},false);
+  const turned=keyframeDrawing(next,state,evaluatePlayback(next,1000),drag.intent!);
+  assert.equal(turned.scenes[0].tracks.find(t=>t.property==='rotation')!.keys.at(-1)!.value,450);
   const twice=keyframeDrawing(next,state,evaluatePlayback(next,2000),{type:'rotate',degrees:360});
   const rotation=twice.scenes[0].tracks.find(t=>t.property==='rotation')!;
   assert.deepEqual(rotation.keys.map(k=>k.value),[0,360,720]);

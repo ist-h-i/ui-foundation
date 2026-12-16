@@ -14,7 +14,7 @@ function initial(limit=50) {
 }
 function apply(state:PlaybackWorkspace,intent:PlaybackProjectIntent) {
   const result=applyPlaybackProjectIntent(state,intent);
-  assert.ok(result.accepted,result.reason);
+  assert.ok(result.accepted,result.reason??'unexpected rejection');
   return result.state;
 }
 function selected(limit?:number){return apply(initial(limit),{type:'drawing',action:{type:'select',ids:['r']}});}
@@ -39,7 +39,11 @@ test('duplicating a shape duplicates its track with remapped ids and offset',()=
   assert.equal(tracks[1].target,page.objects[1].id);
   assert.equal(tracks[1].keys[1].value,110+page.grid);
   assert.equal(next.past.length,1);
-  assert.equal(next.drawing.history.past.length,0);
+  assert.equal(next.drawing.history.past.length,1);
+  const another=apply(next,{type:'drawing',action:{type:'duplicate'}});
+  assert.equal(another.drawing.history.past.length,1);
+  assert.equal(another.past.length,2);
+  assert.equal(another.drawing.history.past[0].afterId,another.drawing.revision);
   const persisted=JSON.stringify(playbackProject(next));
   assert.equal(JSON.stringify(playbackProject(parsePlaybackProject(persisted))),persisted);
   assert.throws(()=>parsePlaybackProject(persisted.replace('"target":"r"','"target":"missing"')));
@@ -76,4 +80,35 @@ test('only an explicit snapshot enters project history, subject to validation an
   const bad=applyPlaybackProjectIntent(base,{type:'capture',data:{...data,version:-1}});
   assert.equal(bad.accepted,false);
   assert.equal(bad.state,base);
+});
+
+test('undo restores content without replacing the current tool, snap preference or clipboard',()=>{
+  let state=apply(selected(),{type:'drawing',action:{type:'tool',tool:'rect'}});
+  state=apply(state,{type:'drawing',action:{type:'duplicate'}});
+  state=apply(state,{type:'drawing',action:{type:'copy'}});
+  state=apply(state,{type:'drawing',action:{type:'tool',tool:'select'}});
+  state=apply(state,{type:'drawing',action:{type:'snap',enabled:true}});
+  const copy=state.drawing.clipboard;
+  assert.ok(copy);
+  for (const type of ['undo','redo'] as const) {
+    state=apply(state,{type});
+    assert.equal(state.drawing.clipboard,copy);
+    assert.equal(state.drawing.snap,true);
+    assert.equal(state.drawing.tool,'select');
+  }
+});
+test('reject malformed data and duplicated live positions atomically',()=>{
+  const base=selected();
+  for (const rows of [[],[null]]) {
+    const result=applyPlaybackProjectIntent(base,{type:'capture',data:{version:1,series:{A:rows as never[]}}});
+    assert.equal(result.accepted,false);
+    assert.equal(result.state,base);
+  }
+  const project=playbackProject(base);
+  const live=createPlaybackWorkspace({...project,playback:{version:1,scenes:project.playback.scenes.map(s=>({...s,
+    tracks:s.tracks.map(t=>({...t,seriesId:'A'}))}))}});
+  const selectedLive=apply(live,{type:'drawing',action:{type:'select',ids:['r']}});
+  const result=applyPlaybackProjectIntent(selectedLive,{type:'drawing',action:{type:'duplicate'}});
+  assert.equal(result.reason,'series-position');
+  assert.equal(result.state,selectedLive);
 });
