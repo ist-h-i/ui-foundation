@@ -1,0 +1,6 @@
+Submit a second full file per app, keeping all initial interactions and note retention. Use a second screen/panel with a data-back button in U1 and a connected graphic in U2. Additional requirements follow.
+- U1 data-detail opens a panel, with range input data-width 20..80 initially 40, preview on input. data-save commits, output data-saved (40 initially) becomes 65 when saved after filling 65. Back returns to list.
+- U2 data-fail introduces partial failure in second job, data-retry retries only its failed work. data-result ready → partial → done. First job's text and progress must not reset. Add a dependency graph.
+- U3 data-play starts playback moving the object. A data-step while playing takes over from the displayed coordinate, pauses and commits one edit. data-playing off → on → off. Undo restores the position at takeover.
+- U4 Add a real, optional chart to the readings using ECharts 6.1.0 (A/C/D use the chart entry, B direct). Keep table selection working. Ensure a canvas or SVG is under data-chart. No other specialist dependencies.
+- U5 Add scroll-linked diagram to the two chapters and a visibly changing synchronized numeric output data-progress, 0 at top to 100 at bottom of a scrollable region data-scroll. Keep anchors and manual controls working.
