@@ -4,9 +4,9 @@ import {appendPlaybackData,type PlaybackScene,type PlaybackData,type PlaybackTra
 import type {PlaybackProject} from '../../.ui/generated/angular/playback-drawing';
 
 export const useCases = {
-  product:['通信のしくみ','How packets travel'],
-  lesson:['割合を学ぶ','Exploring percentages'],
-  oscillator:['減衰振動','Damped oscillation'],
+  product:['通信のしくみ','Packet flow'],
+  lesson:['割合を学ぶ','Percentages'],
+  oscillator:['減衰振動','Damped wave'],
   workflow:['処理履歴','Process replay'],
   series:['時系列分析','Time series'],
 };

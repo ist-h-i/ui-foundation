@@ -10,7 +10,7 @@ const choose = (page:Page, name:string) => panel(page).locator('[data-source='+n
 
 async function open(page:Page) {
   await page.goto('/catalog/playback?example=product');
-  await panel(page).locator('summary').filter({hasText:'動画・音声に合わせる'}).click();
+  await panel(page).locator('summary').filter({hasText:'動画・音声と同期'}).click();
 }
 
 async function at(page:Page, ms:number) {
@@ -162,7 +162,7 @@ test('音声再生の拒否と再試行、短い停止・再開、動き低減�
   const final=await clock(page).textContent();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await expect(play(page)).toBeEnabled();
-  await panel(page).locator('summary').filter({hasText:'動画・音声に合わせる'}).click();
+  await panel(page).locator('summary').filter({hasText:'動画・音声と同期'}).click();
   await expect(page.locator('[data-reverse]')).toBeEnabled();
   await expect(clock(page)).toHaveText(final!);
   await expect(audio).toHaveCount(0);

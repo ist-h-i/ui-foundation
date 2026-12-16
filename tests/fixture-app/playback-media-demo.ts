@@ -31,7 +31,7 @@ const labels: Record<PlaybackMediaStatus, readonly [string, string]> = {
     p {margin-block:var(--ui-space-field)}
   `,
   template: `
-    <ui-disclosure [title]="t('動画・音声に合わせる','Follow video or audio')" [open]="opened()" (openChange)="expand($event)">
+    <ui-disclosure [title]="t('動画・音声と同期','Sync media')" [open]="opened()" (openChange)="expand($event)">
       <div class="sources" role="group" [attr.aria-label]="t('再生時刻の基準','Time source')">
         @for (source of modes; track source.id) {
           <button uiAction [attr.data-source]="source.id" [attr.aria-pressed]="source.id===mode()"
