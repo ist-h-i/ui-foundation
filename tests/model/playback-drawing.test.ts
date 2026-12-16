@@ -148,12 +148,24 @@ test('a rotation handle owns its original targets and tracks a continuous turn',
     [{...start,key:'rotate',cursor:'grab'}],undefined,undefined,false,44);
   for (const [x,y,expected] of [[70,40,90],[40,70,180],[10,40,270],[40,10,360]]) {
     gesture.sample(event,{x,y});
-    assert.deepEqual(gesture.preview().intent,{type:'rotate',degrees:expected,targets:['a']});
+    assert.deepEqual(gesture.preview().intent,{type:'rotate',degrees:expected,targets:['a'],pageId:'one'});
   }
   const edit=gesture.preview(true).intent!;
+  const other=applyDrawingIntent(state,{type:'selectPage',id:'two'}).state;
+  const sameId=applyDrawingIntent(other,{type:'select',ids:['a']}).state;
+  assert.equal(applyDrawingIntent(sameId,edit).reason,'selection');
   const changed=applyDrawingIntent(state,{type:'select',ids:['b']}).state;
   assert.equal(applyDrawingIntent(changed,edit).reason,'selection');
   const doc=timeline(track());
   const next=keyframeDrawing(doc,state,evaluatePlayback(doc,1000),edit);
   assert.equal(next.scenes[0].tracks.find(t=>t.property==='rotation')!.keys.at(-1)!.value,360);
+});
+
+test('a group turn adds no phantom coordinates on a locked axis',()=>{
+  const state=applyDrawingIntent(source(),{type:'select',ids:['a','b']}).state;
+  const doc=timeline(track({id:'fixed',locked:true,property:'y',keys:[{timeMs:0,value:20}]}));
+  const edited=keyframeDrawing(doc,state,evaluatePlayback(doc,1000),
+    {type:'rotate',pageId:'one',targets:['a','b'],degrees:360});
+  assert.deepEqual(edited.scenes[0].tracks.map(t=>t.property),['y','rotation','rotation']);
+  assert.equal(edited.scenes[0].tracks[0],doc.scenes[0].tracks[0]);
 });

@@ -212,7 +212,7 @@
       "sha256": "88042f9f2fc8e9216226c798a4a761917f171553fd11025c001a5e820b7226d9"
     },
     ".ui/generated/angular/drawing-model.ts": {
-      "sha256": "099ca3627771ac1af56ee0f7aa39ed441528a925e5926bd37e59ada541f6b98a"
+      "sha256": "9e6c389c3f7500a2d4fbdf09758697c2a73ba22fe9186dba4115cc75538e8499"
     },
     ".ui/generated/angular/drawing-render.ts": {
       "sha256": "220a223ae42ca7684630a2bf4784e7b8e70120b6feeb6a09033d3d357bbfedc4"
@@ -221,7 +221,7 @@
       "sha256": "a81655c4cfba0e49650ba5d82d2c7f1c33acf81e92346b1937242f7909b54766"
     },
     ".ui/generated/angular/drawing-surface-geometry.ts": {
-      "sha256": "53bc0c4b9ac0ac75b45671b97e14f704768ef2c4f8ce9495adadad1f53a0ad57"
+      "sha256": "10576c79f189babc1512786a54bd2692e9f9fe1f4e7b42198a2aa993cbdda2b5"
     },
     ".ui/generated/angular/drawing-surface-gesture.ts": {
       "sha256": "29597d7cfd0fcd3b8510744f867a00b74e76d8199ac2dfd72dbd40878ade42d2"
@@ -248,10 +248,10 @@
       "sha256": "c97a31417bfa1aa533cc377e9f54b85350727eda4d03b856d925020a86f16392"
     },
     ".ui/generated/angular/drawing-transform.ts": {
-      "sha256": "7e3f645fa476df37c8f941bf4d98c65318c4fdd410829af46ec48eddb99a1d5f"
+      "sha256": "158852efd751a9f2965fef2718afe04b1680d3490112bcea0cba1525b550e5a1"
     },
     ".ui/generated/angular/drawing-types.ts": {
-      "sha256": "ce24be536cb84aa459b0ce3811ec989d83e6d887fab6a76bfae6752013fcf8b8"
+      "sha256": "c71810e3af0d31108635bdf5effa906e05a86525912470ad23f19e6d90eef652"
     },
     ".ui/generated/angular/drawing.ts": {
       "sha256": "da3e698cb8ff06604a91cd0eaca20dbda11aa9942d8379e78d27da0dca80ef35"

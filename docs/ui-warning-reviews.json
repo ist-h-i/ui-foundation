@@ -9897,13 +9897,13 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "099ca3627771ac1af56ee0f7aa39ed441528a925e5926bd37e59ada541f6b98a",
+          "sha256": "9e6c389c3f7500a2d4fbdf09758697c2a73ba22fe9186dba4115cc75538e8499",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "zoom=Math.min(4,Math.max(.25,zoom))",
-          "sha256": "53bc0c4b9ac0ac75b45671b97e14f704768ef2c4f8ce9495adadad1f53a0ad57",
+          "sha256": "10576c79f189babc1512786a54bd2692e9f9fe1f4e7b42198a2aa993cbdda2b5",
           "scope": "ポインターを基準に変える仮の倍率にも同じ下限と上限を使う。"
         },
         {
@@ -9962,13 +9962,13 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "099ca3627771ac1af56ee0f7aa39ed441528a925e5926bd37e59ada541f6b98a",
+          "sha256": "9e6c389c3f7500a2d4fbdf09758697c2a73ba22fe9186dba4115cc75538e8499",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "zoom=Math.min(4,Math.max(.25,zoom))",
-          "sha256": "53bc0c4b9ac0ac75b45671b97e14f704768ef2c4f8ce9495adadad1f53a0ad57",
+          "sha256": "10576c79f189babc1512786a54bd2692e9f9fe1f4e7b42198a2aa993cbdda2b5",
           "scope": "ポインターを基準に変える仮の倍率にも同じ下限と上限を使う。"
         },
         {
@@ -10033,7 +10033,7 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "099ca3627771ac1af56ee0f7aa39ed441528a925e5926bd37e59ada541f6b98a",
+          "sha256": "9e6c389c3f7500a2d4fbdf09758697c2a73ba22fe9186dba4115cc75538e8499",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
@@ -10104,7 +10104,7 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "099ca3627771ac1af56ee0f7aa39ed441528a925e5926bd37e59ada541f6b98a",
+          "sha256": "9e6c389c3f7500a2d4fbdf09758697c2a73ba22fe9186dba4115cc75538e8499",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
@@ -10163,13 +10163,13 @@
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "cursor:key+'-resize'",
-          "sha256": "53bc0c4b9ac0ac75b45671b97e14f704768ef2c4f8ce9495adadad1f53a0ad57",
+          "sha256": "10576c79f189babc1512786a54bd2692e9f9fe1f4e7b42198a2aa993cbdda2b5",
           "scope": "方向名から辺と角のカーソルを作り、回転と制御点には固定値を使う。"
         },
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "export function hitHandle",
-          "sha256": "53bc0c4b9ac0ac75b45671b97e14f704768ef2c4f8ce9495adadad1f53a0ad57",
+          "sha256": "10576c79f189babc1512786a54bd2692e9f9fe1f4e7b42198a2aa993cbdda2b5",
           "scope": "表示上の距離からハンドルを求める。"
         },
         {

@@ -8638,7 +8638,7 @@
     },
     {
       "path": "templates/angular/drawing-model.ts",
-      "sha256": "099ca3627771ac1af56ee0f7aa39ed441528a925e5926bd37e59ada541f6b98a",
+      "sha256": "9e6c389c3f7500a2d4fbdf09758697c2a73ba22fe9186dba4115cc75538e8499",
       "declarations": [
         {
           "kind": "export",
@@ -8891,7 +8891,7 @@
     },
     {
       "path": "templates/angular/drawing-surface-geometry.ts",
-      "sha256": "53bc0c4b9ac0ac75b45671b97e14f704768ef2c4f8ce9495adadad1f53a0ad57",
+      "sha256": "10576c79f189babc1512786a54bd2692e9f9fe1f4e7b42198a2aa993cbdda2b5",
       "declarations": [
         {
           "names": [
@@ -9596,7 +9596,7 @@
     },
     {
       "path": "templates/angular/drawing-transform.ts",
-      "sha256": "7e3f645fa476df37c8f941bf4d98c65318c4fdd410829af46ec48eddb99a1d5f",
+      "sha256": "158852efd751a9f2965fef2718afe04b1680d3490112bcea0cba1525b550e5a1",
       "declarations": [
         {
           "names": [
@@ -9616,7 +9616,7 @@
     },
     {
       "path": "templates/angular/drawing-types.ts",
-      "sha256": "ce24be536cb84aa459b0ce3811ec989d83e6d887fab6a76bfae6752013fcf8b8",
+      "sha256": "c71810e3af0d31108635bdf5effa906e05a86525912470ad23f19e6d90eef652",
       "declarations": [
         {
           "names": [
@@ -9728,7 +9728,7 @@
             "DrawingIntent"
           ],
           "kind": "type",
-          "declaration": "export type DrawingIntent =\n  | {type: 'select'; ids: readonly string[]; toggle?: boolean}\n  | {type: 'tool'; tool: DrawingTool}\n  | {type: 'viewport'; viewport: DrawingViewport}\n  | {type: 'snap'; enabled: boolean}\n  | {type: 'add'; object: DrawingObject}\n  | {type: 'update'; changes: readonly DrawingObjectChange[]}\n  | {type: 'move'; dx: number; dy: number; targets?: readonly string[]}\n  | {type: 'rotate'; degrees: number; targets?: readonly string[]}\n  | {type: 'scale'; factor: number}\n  | {type: 'align'; mode: 'left'|'right'|'top'|'bottom'|'centerX'|'centerY'|'distributeX'|'distributeY'}\n  | {type: 'order'; mode: 'front'|'back'|'forward'|'backward'}\n  | {type: 'delete'|'copy'|'paste'|'duplicate'|'undo'|'redo'|'group'|'ungroup'}\n  | {type: 'connect'; connection: DrawingConnection}\n  | {type: 'edge'; id: string; changes: Partial<Omit<DrawingConnection,'id'>>}\n  | {type: 'layer'; id: string; changes: Partial<Omit<DrawingLayer,'id'>>}\n  | {type: 'addLayer'|'addPage'; name: string}\n  | {type: 'orderLayer'; id: string; delta: 1|-1}\n  | {type: 'selectLayer'|'selectPage'; id: string}\n  | {type: 'page'; changes: Partial<Pick<DrawingPage,'name'|'width'|'height'|'margin'|'grid'>>};"
+          "declaration": "export type DrawingIntent =\n  | {type: 'select'; ids: readonly string[]; toggle?: boolean}\n  | {type: 'tool'; tool: DrawingTool}\n  | {type: 'viewport'; viewport: DrawingViewport}\n  | {type: 'snap'; enabled: boolean}\n  | {type: 'add'; object: DrawingObject}\n  | {type: 'update'; changes: readonly DrawingObjectChange[]}\n  | {type: 'move'; dx: number; dy: number; targets?: readonly string[]; pageId?: string}\n  | {type: 'rotate'; degrees: number; targets?: readonly string[]; pageId?: string}\n  | {type: 'scale'; factor: number}\n  | {type: 'align'; mode: 'left'|'right'|'top'|'bottom'|'centerX'|'centerY'|'distributeX'|'distributeY'}\n  | {type: 'order'; mode: 'front'|'back'|'forward'|'backward'}\n  | {type: 'delete'|'copy'|'paste'|'duplicate'|'undo'|'redo'|'group'|'ungroup'}\n  | {type: 'connect'; connection: DrawingConnection}\n  | {type: 'edge'; id: string; changes: Partial<Omit<DrawingConnection,'id'>>}\n  | {type: 'layer'; id: string; changes: Partial<Omit<DrawingLayer,'id'>>}\n  | {type: 'addLayer'|'addPage'; name: string}\n  | {type: 'orderLayer'; id: string; delta: 1|-1}\n  | {type: 'selectLayer'|'selectPage'; id: string}\n  | {type: 'page'; changes: Partial<Pick<DrawingPage,'name'|'width'|'height'|'margin'|'grid'>>};"
         },
         {
           "names": [

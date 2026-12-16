@@ -95,7 +95,7 @@ function edit(objects: readonly DrawingObject[], changes: readonly DrawingObject
 export function movedObjects(page: DrawingPage,objects: readonly DrawingObject[],dx: number, dy: number,
   snap: boolean, zoom: number): Adjustment {
   const delta=snap ? snapDrawing(page,objects.map(o=>o.id),dx,dy,zoom) : {dx,dy};
-  const intent={type:'move' as const,dx:delta.dx,dy:delta.dy,targets:objects.map(o=>o.id)};
+  const intent={type:'move' as const,dx:delta.dx,dy:delta.dy,targets:objects.map(o=>o.id),pageId:page.id};
   return {intent,objects:objects.map(o=>({...o,x:o.x+delta.dx,y:o.y+delta.dy})),
     guideX:delta.guideX,guideY:delta.guideY};
 }
@@ -127,7 +127,7 @@ export function adjustedObjects(page: DrawingPage,objects: readonly DrawingObjec
   if (handle.key==='rotate') {
     const turn=rotation??rotationStep(center,start,end);
     const degrees=shift?Math.round(turn/15)*15:turn;
-    const intent={type:'rotate' as const,degrees,targets:objects.map(o=>o.id)};
+    const intent={type:'rotate' as const,degrees,targets:objects.map(o=>o.id),pageId:page.id};
     // Keep the relative turn so animation keys can retain previous revolutions.
     return {...edit(objects,transformDrawing(page,objects,intent)),intent};
   }

@@ -71,8 +71,8 @@ export type DrawingIntent =
   | {type: 'snap'; enabled: boolean}
   | {type: 'add'; object: DrawingObject}
   | {type: 'update'; changes: readonly DrawingObjectChange[]}
-  | {type: 'move'; dx: number; dy: number; targets?: readonly string[]}
-  | {type: 'rotate'; degrees: number; targets?: readonly string[]}
+  | {type: 'move'; dx: number; dy: number; targets?: readonly string[]; pageId?: string}
+  | {type: 'rotate'; degrees: number; targets?: readonly string[]; pageId?: string}
   | {type: 'scale'; factor: number}
   | {type: 'align'; mode: 'left'|'right'|'top'|'bottom'|'centerX'|'centerY'|'distributeX'|'distributeY'}
   | {type: 'order'; mode: 'front'|'back'|'forward'|'backward'}
