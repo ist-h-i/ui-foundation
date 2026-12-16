@@ -285,7 +285,7 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 | `angular/playback.ts` | `PlaybackController`、`PlaybackControls` と `PlaybackScroll` で時刻と操作を共有する。 |
 | `angular/playback-editor.ts` | `PlaybackEditor` でシーン、トラック、キーフレームを編集する。 |
 | `angular/playback-media.ts` | `MediaPlaybackSync` で音声または動画1本の時刻に合わせる。 |
-| `angular/playback-drawing.ts` | `projectDrawing` で指定時刻の図面を表示し、図面と時間軸をまとめて編集する。 |
+| `angular/playback-drawing.ts` | `projectDrawing` の結果は表示専用。編集時は元のワークスペースに `applyPlaybackProjectIntent` を適用する。 |
 | `angular/drawing.ts` | `DrawingSurface` で SVG を編集する。 |
 | `angular/drawing-model.ts` | `DrawingState`、`DrawingIntent`、履歴、検証、保存用 JSON を扱う。 |
 | `angular/drawing-tools.ts` | `DrawingToolbar`、`DrawingObjectList`、`DrawingLayers`、`DrawingInspector` を配置する。 |

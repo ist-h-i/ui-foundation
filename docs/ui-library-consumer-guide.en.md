@@ -173,7 +173,7 @@ Choose the generated public entry point for your app. This table describes the d
 | `angular/playback.ts` | Share one clock with `PlaybackController`, `PlaybackControls` and `PlaybackScroll`. |
 | `angular/playback-editor.ts` | Edit scenes, tracks and keyframes with `PlaybackEditor`. |
 | `angular/playback-media.ts` | Follow one audio or video player with `MediaPlaybackSync`. |
-| `angular/playback-drawing.ts` | Use `projectDrawing` to display a frame and edit the drawing and its tracks together. |
+| `angular/playback-drawing.ts` | Use `projectDrawing` only for display. Apply edits to the original workspace with `applyPlaybackProjectIntent`. |
 | `angular/drawing.ts` | Edit SVG with `DrawingSurface`. |
 | `angular/drawing-model.ts` | Use `DrawingState`, `DrawingIntent`, history, validation and document JSON. |
 | `angular/drawing-tools.ts` | Place `DrawingToolbar`, `DrawingObjectList`, `DrawingLayers` and `DrawingInspector`. |
