@@ -246,17 +246,24 @@ test('接続線を選択しても強調線がラベルに重ならない',async(
     if(mode==='svg'){
       const router=(await page.locator('[data-object="router"]').boundingBox())!;
       const x=router.x+router.width/2,y=router.y+router.height/2;
-      const outline=stage(page).locator('svg:last-child rect').first();
+      // Read both bounds in one browser task. The frame may replace the
+      // SVG nodes between separate Playwright calls during the gesture.
+      const aligned=(moved:boolean)=>stage(page).evaluate((element,{edge,start,moved})=>{
+        const label=element.querySelector('[data-edge="'+edge+'"] rect')?.getBoundingClientRect();
+        const outline=element.querySelector('svg:last-child rect')?.getBoundingClientRect();
+        if(!label || !outline || !label.height || !outline.height)return false;
+        const delta=Math.abs(label.y-start);
+        return (moved?delta>3:delta<1) && Math.abs(label.y-outline.y)<1;
+      },{edge,start:box.y,moved});
       await page.keyboard.down('Alt');
       await page.mouse.move(x,y);
       await page.mouse.down();
       await page.mouse.move(x,y+24,{steps:3});
-      await expect.poll(async()=>Math.abs((await label.boundingBox())!.y-box.y)).toBeGreaterThan(3);
-      await expect.poll(async()=>Math.abs((await label.boundingBox())!.y-(await outline.boundingBox())!.y)).toBeLessThan(1);
+      await expect.poll(()=>aligned(true)).toBe(true);
       await page.keyboard.press('Escape');
       await page.mouse.up();
       await page.keyboard.up('Alt');
-      await expect.poll(async()=>Math.abs((await label.boundingBox())!.y-box.y)).toBeLessThan(1);
+      await expect.poll(()=>aligned(false)).toBe(true);
     }
     await item(page,'router').click();
     await expect(page.locator('main')).toHaveAttribute('data-selected','router');
