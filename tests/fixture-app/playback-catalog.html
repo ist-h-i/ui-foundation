@@ -1,0 +1,132 @@
+@if(clockTest){<playback-clock-fixture/>} @else if(benchmark){<playback-benchmark/>} @else {
+<main [attr.data-ui-profile]="dense()?'dense':'guided'" [dir]="rtl()?'rtl':'ltr'" [attr.lang]="english()?'en':'ja'"
+      [uiLocale]="{locale:english()?'en-US':'ja-JP'}" [attr.data-revision]="workspace().revision"
+      [attr.data-dirty]="session().dirty()" [attr.data-time]="clock().timeMs" [attr.data-playing]="clock().playing">
+  <header class="row">
+    <h1>{{t('時間軸スタジオ','Playback studio')}}</h1>
+    <select class="ui-field-control" id="example" [attr.aria-label]="t('教材と実例','Examples')" (change)="change($any($event.target).value)">
+      @for(k of cases;track k){<option [value]="k" [selected]="active()===k">{{names[k][english()?1:0]}}</option>}
+    </select>
+    <span class="grow" data-save-status role="status">{{status()}}</span>
+    <button uiAction data-action="undo" [disabled]="!workspace().past.length" (click)="apply({type:'undo'})">{{t('元に戻す','Undo')}}</button>
+    <button uiAction data-action="redo" [disabled]="!workspace().future.length" (click)="apply({type:'redo'})">{{t('やり直す','Redo')}}</button>
+    <button uiAction data-save [disabled]="!session().dirty() && phase()!=='unknown' && !session().conflict()"
+      [busy]="pending()" [retainFocusWhileBusy]="true" (click)="session().save(fault(),session().conflict())">
+      {{session().conflict()?t('手元の版で上書き','Overwrite with local version'):phase()==='unknown'?t('保存結果を照会','Check outcome'):phase()==='failed'?t('再試行','Retry'):t('保存','Save')}}</button>
+  </header>
+  <div class="bar row">
+    @for(m of ['preview','base','keys'];track m){
+      <button uiAction [attr.data-mode]="m" [attr.aria-pressed]="stage()===m" (click)="mode($any(m))">
+        {{m==='preview'?t('プレビュー','Preview'):m==='base'?t('図面を編集','Edit drawing'):t('動きを編集','Edit motion')}}
+      </button>
+    }
+    <span class="grow"></span>
+    <button uiAction [attr.aria-pressed]="canvas()" data-renderer-toggle (click)="canvas.set(!canvas())">Canvas</button>
+    <button uiAction (click)="fit()">{{t('全体表示','Fit page')}}</button>
+    <button uiAction id="dense" [attr.aria-pressed]="dense()" (click)="dense.set(!dense())">{{t('コンパクト','Compact')}}</button>
+    <button uiAction id="lang" (click)="english.set(!english())">{{t('English','日本語')}}</button>
+    <button uiAction id="rtl" [attr.aria-pressed]="rtl()" (click)="rtl.set(!rtl())">RTL</button>
+  </div>
+  @if(stage()==='base'){
+    <ui-drawing-toolbar [state]="workspace().drawing" (intent)="draw($event)" (fitRequested)="$event==='selection'?surface()?.fitSelection():fit()"/>
+  }
+  @if(confirmation()===workspace()){
+    <section class="row" role="alert">
+      {{t('対象と関連する全シーンのトラックを削除しますか？','Delete the objects and their tracks in all scenes?')}}
+      <button uiAction (click)="remove()">{{t('まとめて削除','Delete together')}}</button>
+      <button uiAction (click)="confirmation.set(null)">{{t('取り消し','Cancel')}}</button>
+    </section>
+  }
+  @if(message()){<p class="problem" role="alert">{{message()}}</p>}
+  <div class="work" [class.editing]="stage()==='base'">
+    @if(stage()==='base'){
+      <aside><ui-drawing-layers [state]="display()" (intent)="draw($event)"/>
+        <ui-drawing-object-list [state]="display()" (intent)="draw($event)"/></aside>
+    }
+    <div class="preview">
+      <ui-drawing-surface data-stage [state]="display()" [canvas]="canvas()?renderer:null" (intent)="draw($event)"
+        [readonly]="stage()==='preview'" [label]="names[active()][english()?1:0]"/>
+      @if(stage()!=='base'){
+        <ui-playback-controls [controller]="player()"/>
+      }
+    </div>
+    @if(stage()==='base'){
+      <aside><ui-drawing-inspector [state]="display()" (intent)="draw($event)"/></aside>
+    } @else {
+      <aside class="readout">
+        <h2>{{frame().scene.name}}</h2>
+        @switch(active()){
+          @case('product'){
+            <strong data-amount>{{number('progress')}} {{t('件','packets')}}</strong>
+            <p>{{value('caption')}}</p>
+            <p>{{t('送信元から中継地点を経由して受信先へ、100件のデータが届くまでの流れです。','Follow 100 packets from the sender through a relay to the receiver.')}}</p>
+          }
+          @case('lesson'){
+            <strong data-amount>{{number('amount')}}%</strong>
+            <label>{{t('全体の半分は何％？','What percentage is half?')}}
+              <input class="ui-field-control" inputmode="decimal" [value]="answer()" (input)="answer.set($any($event.target).value)">
+            </label>
+            @if(answer()){<p role="status">{{+answer()===50?t('正解です','Correct'):t('10区画のうち5区画です','Count 5 of 10 blocks')}}</p>}
+            <button uiAction (click)="player().seek(4000)">{{t('半分を確認','Show half')}}</button>
+          }
+          @case('oscillator'){
+            <strong data-amount>{{value('signal')===null?'—':(+$any(value('signal'))*(stage()==='preview'?amplitude():50)/50).toFixed(2)}}</strong>
+            <p>{{t('基準振幅 50 での瞬時値','Reference at amplitude 50')}} · {{number('signal')}}</p>
+            <label>{{t('比較する振幅','Compare amplitude')}} · {{amplitude()}}
+              <input type="range" min="1" max="100" [disabled]="stage()!=='preview'" [value]="amplitude()" (input)="amplitude.set(+$any($event.target).value)"></label>
+          }
+          @case('workflow'){
+            <strong data-amount>{{value('progress')}} / 4</strong>
+            <p>{{value('a')}} · {{value('b')}} · {{value('approval')}}</p>
+            <button uiAction (click)="player().seek(3500)">{{t('失敗箇所へ','Go to failure')}}</button>
+            <p>{{t('記録の再生中に承認や再試行は送信されません。','Replay never submits a decision or retry.')}}</p>
+          }
+          @case('series'){
+            <strong data-amount>A {{number('A')}} · B {{number('B')}}</strong>
+            <p role="status">{{!observation()?t('接続断','Disconnected'):player().live()?t('最新を追従中','Following latest'):player().hasUpdates()?t('新しいデータあり','New data available'):t('記録を再生','Reviewing')}} · v{{frame().dataVersion}}</p>
+            <div class="row">
+              <button uiAction data-latest (click)="player().goLive()">{{t('最新へ','Go live')}}</button>
+              <button uiAction data-update [disabled]="!observation()" (click)="correct()">{{t('更新を受信','Receive update')}}</button>
+              <button uiAction data-capture [disabled]="workspace().data===player().data()||!player().data()" (click)="capture()">{{t('この版を記録','Capture version')}}</button>
+              <button uiAction data-gap [disabled]="!observation()" (click)="correct(true)">{{t('欠損を受信','Receive gap')}}</button>
+              <button uiAction (click)="observation.set(!observation())">{{observation()?t('切断','Disconnect'):t('再接続','Reconnect')}}</button>
+            </div>
+          }
+        }
+        @if(stage()==='keys'){<p>{{t('再生位置を選び、図形を動かすとキーを記録します。','Choose a time and move an object to record a key.')}}</p>}
+        @if(active()==='product'){<playback-media-demo [controller]="player()" [english]="english()"/>}
+      </aside>
+    }
+  </div>
+  @if(stage()!=='base'){
+    <details><summary>{{t('スクロールで時間を移動','Scroll through time')}}</summary>
+      <div tabindex="0" role="region" [attr.aria-label]="t('スクロール再生','Scroll to seek')" [uiPlaybackScroll]="player()" data-scroll>
+        @for(step of [0,25,50,75,100];track step){<p>{{step}}%</p>}
+      </div>
+    </details>
+  }
+  <div [hidden]="stage()==='base'">
+    <ui-playback-editor [document]="workspace().playback" [timeMs]="clock().timeMs" [selectedTrack]="selected()"
+       [targets]="targets()" [error]="message()" [session]="workspace().drawing.session"
+       (seek)="player().seek($event)" (edit)="edit($event)" (trackSelected)="select($event)"/>
+  </div>
+  <details>
+    <summary>{{t('プロジェクトの保存と読み込み','Save and load the project')}}</summary>
+    <p>{{t('保存先は試験用の一時領域です。手元に残すには JSON をコピーしてください。','Storage is temporary. Copy the JSON to retain the project.')}}</p>
+    <div class="row">
+      <button uiAction data-export (click)="export()">{{t('JSON を表示','Show JSON')}}</button>
+      <button uiAction data-import (click)="load()">{{t('JSON を読み込む','Import JSON')}}</button>
+      <button uiAction data-reload [disabled]="session().pending()||session().dirty()||session().conflict()" (click)="reload()">{{t('保存版を読み込む','Reload saved version')}}</button>
+      @if(probe){
+        <select class="ui-field-control" id="fault" aria-label="Save scenario" (change)="fault.set($any($event.target).value)">
+          @for(value of ['ok','slow','lost','fail','conflict'];track value){<option>{{value}}</option>}
+        </select>
+      }
+    </div>
+    <label>{{t('プロジェクト','Project')}} JSON
+      <textarea class="ui-field-control" data-json rows="5" [value]="session().transfer()" (input)="session().transfer.set($any($event.target).value)"></textarea>
+    </label>
+  </details>
+  @if(probe){<span hidden id="playback-state" [attr.data-value]="probeValue()"></span>}
+</main>
+}

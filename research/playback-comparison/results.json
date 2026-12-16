@@ -1,0 +1,222 @@
+{
+  "node": "v26.14.0",
+  "esbuild": "0.28.2",
+  "packages": {
+    "animejs": "5.0.1",
+    "@motion-canvas/core": "3.17.2",
+    "chroma-js": "2.4.2"
+  },
+  "sha256": {
+    "runner": "a3c46c5e51779139dc6c31c4ccfdf1348cea3544377e53975bee32aee43d52b1",
+    "phase1/package-lock.json": "3dbda170e6b5ad7dd22a9be93e18a212c03a0de752b2c3c7af4fe18461233adf",
+    "phase1/src/playback/external.ts": "517565ec39f76e601585580209c9d390a888c045a508f1f9f23ab1d1adf0f19c",
+    "phase1/src/playback/model.ts": "626501d7a27a6f33b11b13c906209f610c46ad46f36f8f04f76c3c89c0701bad",
+    "playback-model.ts": "a142b557299d4442b470bcc6b61690afb15e6f006f33554c3715dc5639a9a929",
+    "motion-model.ts": "321a5299d52f07bd913fe2a8ea77b8a7465b1dec34f6c1226c4c34d791e1d448",
+    "playback-types.ts": "c530142793e7855b517b8a2b6134e2c4870b6323860d67de000cc2c5ff9edc72"
+  },
+  "counts": {
+    "forward": 4001,
+    "reverse": 4001,
+    "turns": 19,
+    "seek": 4001
+  },
+  "tolerance": 1,
+  "results": {
+    "phase1Combined": {
+      "historyDelta": 0,
+      "errors": {
+        "x": {
+          "max": 9.663381206337363e-13,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 3896,
+          "expected": 409.6,
+          "actual": 409.59999999999906
+        },
+        "units": {
+          "max": 1.4210854715202004e-14,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 2566,
+          "expected": 64.15,
+          "actual": 64.14999999999999
+        }
+      }
+    },
+    "foundation": {
+      "historyDelta": 0,
+      "errors": {
+        "x": {
+          "max": 5.684341886080802e-14,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 2362,
+          "expected": 256.2,
+          "actual": 256.20000000000005
+        },
+        "units": {
+          "max": 1.4210854715202004e-14,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 2566,
+          "expected": 64.15,
+          "actual": 64.14999999999999
+        },
+        "lift": {
+          "max": 2.842170943040401e-14,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 631,
+          "expected": 128.42605156037993,
+          "actual": 128.4260515603799
+        },
+        "level": {
+          "max": 4.263256414560601e-14,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 2827,
+          "expected": 22.092994431217534,
+          "actual": 22.092994431217576
+        },
+        "phase": {
+          "max": 0,
+          "over": 0,
+          "distinctOver": 0
+        }
+      }
+    },
+    "anime": {
+      "historyDelta": 0,
+      "errors": {
+        "x": {
+          "max": 5.684341886080802e-14,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 2362,
+          "expected": 256.2,
+          "actual": 256.20000000000005
+        },
+        "units": {
+          "max": 1.4210854715202004e-14,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 2566,
+          "expected": 64.15,
+          "actual": 64.14999999999999
+        },
+        "lift": {
+          "max": 2.842170943040401e-14,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 631,
+          "expected": 128.42605156037993,
+          "actual": 128.4260515603799
+        },
+        "level": {
+          "max": 4.263256414560601e-14,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 2827,
+          "expected": 22.092994431217534,
+          "actual": 22.092994431217576
+        },
+        "phase": {
+          "max": 0,
+          "over": 0,
+          "distinctOver": 0
+        }
+      }
+    },
+    "motionCanvas60": {
+      "historyDelta": 0,
+      "errors": {
+        "x": {
+          "max": 9.663381206337363e-13,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 3896,
+          "expected": 409.6,
+          "actual": 409.59999999999906
+        },
+        "units": {
+          "max": 2.4158453015843406e-13,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 3896,
+          "expected": 97.4,
+          "actual": 97.39999999999976
+        },
+        "lift": {
+          "max": 3.324999999999733,
+          "over": 66,
+          "distinctOver": 22,
+          "atMs": 1573,
+          "expected": 150,
+          "actual": 146.67500000000027
+        },
+        "level": {
+          "max": 0.029593727808361336,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 1258,
+          "expected": 94.96489133391677,
+          "actual": 94.9352976061084
+        },
+        "phase": {
+          "max": 100,
+          "over": 33,
+          "distinctOver": 10,
+          "atMs": 2011,
+          "expected": 100,
+          "actual": 0
+        }
+      }
+    },
+    "motionCanvas240": {
+      "historyDelta": 0,
+      "errors": {
+        "x": {
+          "max": 9.379164112033322e-12,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 3989,
+          "expected": 418.9,
+          "actual": 418.90000000000936
+        },
+        "units": {
+          "max": 2.3447910280083306e-12,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 3989,
+          "expected": 99.725,
+          "actual": 99.72500000000234
+        },
+        "lift": {
+          "max": 0.8806451612884416,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 1573,
+          "expected": 150,
+          "actual": 149.11935483871156
+        },
+        "level": {
+          "max": 0.001853346003111156,
+          "over": 0,
+          "distinctOver": 0,
+          "atMs": 506,
+          "expected": 10.003921548454327,
+          "actual": 10.005774894457439
+        },
+        "phase": {
+          "max": 100,
+          "over": 21,
+          "distinctOver": 6,
+          "atMs": 2011,
+          "expected": 100,
+          "actual": 0
+        }
+      }
+    }
+  }
+}

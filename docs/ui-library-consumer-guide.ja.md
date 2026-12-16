@@ -483,6 +483,36 @@ export function disconnected(job: WritableSignal<ExecutionState>, request: Execu
 
 `send` はアプリ側で用意します。照会では元の `operationId` に対して読み取りを行います。未着や通信切断で結果が確定しないときは、切断した要求に対して `disconnected` を呼び、再照会できるようにします。別の要求への応答を現在の番号に付け替えたり、権限が確認できないまま操作を再表示したりしないでください。画面を閉じるときは購読を終了し、下書きと要求の対応を保持します。実処理の取消しにはサービス側の応答が必要です。
 
+### 同期再生
+
+活動履歴の Timeline は日時を扱います。再生位置は文書の先頭からのミリ秒、キーの時刻はシーン内のミリ秒です。`angular/playback-model` の `validatePlayback` は検証済みの入力を凍結します。`evaluatePlayback` で同じ時刻から表示を復元します。対象と属性ごとにトラックを作り、キーを昇順で指定してください。区間外は端点の値です。補間は step、linear、ease、spring、inertia です。文字・真偽値はキーで切り替わります。色は RGB または RGBA の16進表記です。
+
+```ts
+import {Component, DestroyRef, inject} from '@angular/core';
+import {PlaybackController, PlaybackControls} from '../.ui/generated/angular/playback';
+
+@Component({
+  selector: 'app-player', standalone: true, imports: [PlaybackControls],
+  template: `<ui-playback-controls [controller]="player" />
+    <span>{{ player.frame().samples[0].value }}%</span>`,
+})
+export class Player {
+  readonly player = new PlaybackController({version:1, scenes:[{
+    id:'one', name:'Transfer', durationMs:4000, tracks:[{
+      id:'count', name:'Progress', target:'info', property:'value', kind:'number',
+      keys:[{timeMs:0,value:0},{timeMs:4000,value:100}]
+    }]
+  }]});
+  constructor() { inject(DestroyRef).onDestroy(() => this.player.destroy()); }
+}
+```
+
+- 操作には `play(-1)`、`pause()`、`seek(ms)`、`stop()`、`setSpeed(rate)`、`setLoop({startMs,endMs})` を使います。フォーカスできるスクロール領域の `[uiPlaybackScroll]="player"` より直接操作を優先します。動きの低減時は再生位置や場面を選べます。
+- `appendPlaybackData` で検証済みの系列を作り、`player.receive(data)` で新しい版を渡します。`goLive()` は最新を追従し、停止・シークはデータ版を固定します。欠損は null です。フレームの評価から保存や通知を送信しないでください。
+- `angular/playback-editor` の PlaybackEditor には document、timeMs、session、targets を渡し、edit・seek・trackSelected を処理します。受理した文書を `player.replace(next)` で反映し、拒否時は入力を残します。pageId があるトラックはそのページの図形を参照します。
+- 図面は `angular/playback-drawing` の createPlaybackWorkspace で開きます。projectDrawing の結果は DrawingSurface の表示専用です。元の状態に applyPlaybackProjectIntent を適用します。playbackProject(state) を保存し、送信した contentId の成功を確認して markPlaybackSaved を呼びます。必要な画面だけ drawingCanvas を渡します。
+- `angular/playback-media` の MediaPlaybackSync を読み込み、既存の音声または動画1本に `[uiPlaybackMedia]="player"` を設定します。mediaSyncChange を監視し、媒体の観測時刻で更新します。接続中に前の時刻を確認するには停止とシークを使います。連続逆再生やループは使えません。保存先・認可・要求結果の照会は利用アプリが担当します。
+
 ### 図形編集
 
 ネットワーク図、付箋ボード、帳票、画面レイアウト、承認フローは同じ編集領域で扱えます。次の例は開発版の生成先が `.ui/generated` の場合です。空のページから始め、ツールでノードを選んで「追加」を2回押してください。対象一覧で複数選択を有効にしてもう一方を選び、「接続線を追加」を実行します。左から右に配置した後に「元に戻す」を押すと、配置だけを取り消せます。

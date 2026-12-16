@@ -124,6 +124,10 @@ export {MarkdownEditor,MarkdownPreview,type MarkdownMode} from './markdown-edito
 export { DiffViewer } from './diff-viewer';
 export { JsonViewer } from './json-viewer';
 export {FileExplorer, FileExplorerItemTemplate, type FileExplorerItemContext} from './file-explorer';
+export * from './playback';
+export * from './playback-editor';
+export * from './playback-media';
+export * from './playback-drawing';
 export * from './drawing';
 export * from './drawing-tools';
 export {drawingCanvas} from './drawing-canvas';

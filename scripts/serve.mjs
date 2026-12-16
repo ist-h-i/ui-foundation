@@ -1,3 +1,4 @@
+import {servePlaybackMedia} from './verification/playback-media-range.mjs';
 import {serveDrawing} from './verification/drawing-fixture.mjs';
 import {serveExecution} from './verification/execution-fixture.mjs';
 import { createServer } from 'node:http';
@@ -19,6 +20,7 @@ const server = createServer(async (request, response) => {
       return;
     }
     const body = await readFile(path);
+    if (['.wav', '.webm'].includes(extname(path))) return servePlaybackMedia(request, response, body, mimeTypes[extname(path)]);
     response.writeHead(200, { 'Content-Type': mimeTypes[extname(path)] ?? 'application/octet-stream', 'Cache-Control': 'no-store' });
     response.end(body);
   } catch {

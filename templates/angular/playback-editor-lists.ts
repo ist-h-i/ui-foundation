@@ -1,0 +1,244 @@
+import {ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal} from '@angular/core';
+import {ActionControl} from './action-control';
+import type {PlaybackDocument, PlaybackScene, PlaybackTrack} from './playback-model';
+import type {PlaybackEdit, PlaybackTrackTarget} from './playback-editor-model';
+import {EditorDrafts, editorStyles, injectEditorText, localId} from './playback-editor-shared';
+
+@Component({
+  selector: 'ui-scene-list', standalone: true, imports: [ActionControl],
+  changeDetection: ChangeDetectionStrategy.OnPush, styles: [editorStyles],
+  template: `
+    @let active = scene();
+    <label>{{t('scene')}}
+      <select class="ui-field-control" data-scene [disabled]="disabled()" (change)="pick($event)">
+        @for (s of document().scenes; track s.id) {
+          <option [value]="s.id" [selected]="s === active">{{$index + 1}} · {{s.name}}</option>
+        }
+      </select>
+    </label>
+    <details>
+      <summary>{{t('sceneSettings')}}</summary>
+      <div class="stack" (keydown)="key($event)">
+        <label>{{t('sceneName')}}
+          <input class="ui-field-control" type="text" data-scene-name [value]="draft()?.name ?? active.name"
+            [disabled]="disabled()" [attr.aria-invalid]="invalidName() || null" (input)="change('name',$event)">
+        </label>
+        <label>{{t('duration')}}
+          <input class="ui-field-control" type="text" dir="ltr" inputmode="numeric" data-scene-duration
+            [value]="draft()?.duration ?? active.durationMs" [disabled]="disabled()"
+            [attr.aria-invalid]="invalidDuration() || null" (input)="change('duration',$event)">
+        </label>
+        @if (draft()) {
+          <p class="note" role="status">{{t('draft')}}</p>
+          @if (conflict()) { <p class="error" role="alert">{{t('conflict')}}</p> }
+          @if (invalidName()) { <p class="error" role="alert">{{t('nameError')}}</p> }
+          @if (invalidDuration()) { <p class="error" role="alert">{{t('durationError')}}</p> }
+          <div class="row">
+            <button uiAction data-edit="apply-scene" [disabled]="disabled() || conflict() || invalidName() || invalidDuration()"
+              (click)="commit()">{{t('applyScene')}}</button>
+            <button uiAction data-edit="discard-scene" [disabled]="disabled()" (click)="drafts.discard()">{{t('discard')}}</button>
+          </div>
+        }
+        <div class="row">
+          <button uiAction data-edit="add-scene" [disabled]="disabled()" (click)="add(false)">{{t('addScene')}}</button>
+          <button uiAction data-edit="duplicate-scene" [disabled]="disabled()" (click)="add(true)">{{t('duplicateScene')}}</button>
+          <button uiAction data-edit="earlier" [disabled]="disabled() || index() === 0"
+            (click)="edit.emit({type:'move-scene', sceneId:active.id, delta:-1})">{{t('earlier')}}</button>
+          <button uiAction data-edit="later" [disabled]="disabled() || index() === document().scenes.length - 1"
+            (click)="edit.emit({type:'move-scene', sceneId:active.id, delta:1})">{{t('later')}}</button>
+          @if (confirming()) {
+            <button uiAction tone="danger" data-edit="confirm-scene" [disabled]="disabled()" (click)="remove()">{{t('confirm')}}</button>
+            <button uiAction [disabled]="disabled()" (click)="confirming.set(false)">{{t('cancel')}}</button>
+          } @else {
+            <button uiAction tone="danger" data-edit="remove-scene" [disabled]="disabled() || document().scenes.length === 1"
+              (click)="confirming.set(true)">{{t('removeScene')}}</button>
+          }
+        </div>
+      </div>
+    </details>
+  `,
+})
+export class SceneList {
+  readonly document = input.required<PlaybackDocument>();
+  readonly sceneId = input.required<string>();
+  readonly session = input<object | string>('');
+  readonly disabled = input(false);
+  readonly sceneSelected = output<string>();
+  readonly edit = output<PlaybackEdit>();
+
+  protected readonly t = injectEditorText();
+  protected readonly index = computed(() => Math.max(0,this.document().scenes.findIndex(s => s.id === this.sceneId())));
+  protected readonly scene = computed(() => this.document().scenes[this.index()]);
+  protected readonly confirming = linkedSignal(() => { this.scene(); this.session(); return false; });
+  protected readonly drafts = new EditorDrafts<{original: PlaybackScene; name: string; duration: string}>(
+    this.session, () => this.scene().id);
+  protected readonly draft = computed(() => this.drafts.get());
+  protected readonly invalidName = computed(() => !!this.draft() && !this.draft()!.name.trim());
+  protected readonly invalidDuration = computed(() => {
+    const text = this.draft()?.duration;
+    return text !== undefined && (!/^\d+$/.test(text) || !Number.isSafeInteger(Number(text)) || Number(text) <= 0);
+  });
+  protected readonly conflict = computed(() => {
+    const original = this.draft()?.original;
+    return !!original && (original.name !== this.scene().name || original.durationMs !== this.scene().durationMs);
+  });
+
+  protected pick(event: Event) {
+    const input = event.target as HTMLSelectElement, id = input.value;
+    input.value = this.scene().id;
+    this.sceneSelected.emit(id);
+  }
+  protected change(field: 'name' | 'duration', event: Event) {
+    const original = this.scene();
+    this.drafts.set({...(this.draft() ?? {original, name: original.name, duration: String(original.durationMs)}),
+      [field]: (event.target as HTMLInputElement).value});
+  }
+  protected key(event: KeyboardEvent) {
+    if (event.isComposing || this.disabled()) return;
+    if (event.key === 'Escape') { this.drafts.discard(); this.confirming.set(false); }
+    if (event.key === 'Enter' && (event.target as HTMLElement).tagName === 'INPUT') {
+      event.preventDefault();
+      this.commit();
+    }
+  }
+  protected commit() {
+    const draft = this.draft(), sceneId = this.scene().id;
+    if (!draft || this.conflict() || this.invalidName() || this.invalidDuration() || this.disabled()) return;
+    const durationMs = Number(draft.duration), name = draft.name.trim();
+    this.drafts.acknowledge(() => this.document().scenes.some(s =>
+      s.id === sceneId && s.name === name && s.durationMs === durationMs));
+    this.edit.emit({type:'update-scene', sceneId, name, durationMs});
+  }
+  protected add(copy: boolean) {
+    const current = this.scene(), sceneId = current.id, id = localId('scene-', this.document().scenes);
+    const suffix = ' ' + (this.document().scenes.length + 1);
+    if (copy) {
+      this.edit.emit({type:'duplicate-scene', sceneId, id, name: current.name.slice(0, 256 - suffix.length) + suffix});
+    } else {
+      this.edit.emit({type:'add-scene', sceneId, scene:{id, name:this.t('newScene') + suffix,
+        durationMs:current.durationMs, tracks:[]}});
+    }
+  }
+  protected remove() {
+    this.confirming.set(false);
+    this.edit.emit({type:'remove-scene', sceneId:this.scene().id});
+  }
+}
+
+@Component({
+  selector: 'ui-playback-track-list', standalone: true, imports: [ActionControl],
+  changeDetection: ChangeDetectionStrategy.OnPush, styles: [editorStyles],
+  template: `
+    @let active = track();
+    <label>{{t('track')}}
+      <select #picker class="ui-field-control" data-track [disabled]="disabled() || !matches().length"
+        (change)="select(picker)">
+        @if (!matches().length) {
+          <option value="">{{t(scene().tracks.length ? 'noResults' : 'empty')}}</option>
+        } @else if (!includesActive()) {
+          <option value="" selected disabled>{{t('selection')}}</option>
+        }
+        @for (track of matches(); track track.id) {
+          <option [value]="track.id" [selected]="track === active">{{track.name}}
+            @if (track.locked) { · {{t('locked')}} }
+            @if (track.hidden) { · {{t('hidden')}} }
+          </option>
+        }
+      </select>
+    </label>
+    <details [open]="!scene().tracks.length">
+      <summary>{{t('trackSettings')}}</summary>
+      <div class="stack">
+        <input type="search" class="ui-field-control" data-track-search [disabled]="disabled()" [placeholder]="t('search')"
+          [attr.aria-label]="t('search')" [value]="query()" (input)="query.set($any($event.target).value)">
+        @if (active && includesActive()) {
+          <div class="row">
+            <button uiAction data-edit="lock" [disabled]="disabled()" (click)="toggle(active,'locked')">
+              {{t(active.locked ? 'unlock' : 'lock')}}
+            </button>
+            <button uiAction data-edit="hide" [disabled]="disabled()" (click)="toggle(active,'hidden')">
+              {{t(active.hidden ? 'show' : 'hide')}}
+            </button>
+            <button uiAction data-edit="up" [disabled]="disabled() || !!active.locked || index() <= 0"
+              (click)="move(active,-1)">{{t('up')}}</button>
+            <button uiAction data-edit="down" [disabled]="disabled() || !!active.locked || index() === scene().tracks.length - 1"
+              (click)="move(active,1)">{{t('down')}}</button>
+            @if (confirming()) {
+              <button uiAction tone="danger" data-edit="confirm-track" [disabled]="disabled() || !!active.locked"
+                (click)="remove(active)">{{t('confirm')}}</button>
+              <button uiAction [disabled]="disabled()" (click)="confirming.set(false)">{{t('cancel')}}</button>
+            } @else {
+              <button uiAction tone="danger" data-edit="remove-track" [disabled]="disabled() || !!active.locked"
+                (click)="confirming.set(true)">{{t('removeTrack')}}</button>
+            }
+          </div>
+        }
+        @if (available().length) {
+          <label>{{t('target')}}
+            <select #property class="ui-field-control" data-target [disabled]="disabled()">
+              @for (candidate of available(); track candidate.id) {
+                <option [value]="candidate.id">{{candidate.target.name}}</option>
+              }
+            </select>
+          </label>
+          <button uiAction data-edit="add-track" [disabled]="disabled()" (click)="add(property.value)">{{t('addTrack')}}</button>
+        } @else {
+          <p class="note">{{t(targets().length ? 'allAdded' : 'noTargets')}}</p>
+        }
+      </div>
+    </details>
+  `,
+})
+export class PlaybackTrackList {
+  readonly scene = input.required<PlaybackScene>();
+  readonly selectedTrack = input.required<string|null>();
+  readonly session = input<object | string>('');
+  readonly targets = input<readonly PlaybackTrackTarget[]>([]);
+  readonly disabled = input(false);
+  readonly trackSelected = output<string>();
+  readonly edit = output<PlaybackEdit>();
+
+  protected readonly t = injectEditorText();
+  protected readonly track = computed(() => this.scene().tracks.find(track => track.id === this.selectedTrack()));
+  protected readonly index = computed(() => this.scene().tracks.findIndex(track => track.id === this.selectedTrack()));
+  protected readonly confirming = linkedSignal(() => { this.track(); this.session(); return false; });
+  protected readonly query = linkedSignal(() => { this.scene().id; this.session(); return ''; });
+  protected readonly matches = computed(() => {
+    const query = this.query().trim().toLocaleLowerCase();
+    return this.scene().tracks.filter(t => [t.name,t.id,t.target,t.property].some(s => s.toLocaleLowerCase().includes(query)));
+  });
+  protected readonly includesActive = computed(() => {
+    const active = this.track();
+    return active && this.matches().includes(active);
+  });
+  protected readonly available = computed(() => {
+    const id = (t: PlaybackTrackTarget | PlaybackTrack) => JSON.stringify([t.pageId,t.target,t.property]);
+    const occupied = new Set(this.scene().tracks.map(id));
+    return this.targets().filter(t => !occupied.has(id(t))).map(target => ({id:id(target),target}));
+  });
+
+  protected select(picker: HTMLSelectElement) {
+    const selected = picker.value;
+    picker.value = this.includesActive() ? this.selectedTrack()! : '';
+    if (selected) this.trackSelected.emit(selected);
+  }
+  protected add(id: string) {
+    const candidate = this.available().find(option => option.id === id);
+    if (!candidate || this.disabled()) return;
+    const {name, target, property, pageId, kind, value} = candidate.target;
+    const track: PlaybackTrack = {id:localId('track-',this.scene().tracks),name,target,property,
+      ...(pageId !== undefined ? {pageId} : {}),kind,keys:[{timeMs:0,value}]};
+    this.query.set('');
+    this.edit.emit({type:'add-track', sceneId:this.scene().id, track});
+  }
+  protected toggle(track: PlaybackTrack, property: 'locked'|'hidden') {
+    this.edit.emit({type:'update-track', sceneId:this.scene().id, trackId:track.id, property, value:!track[property]});
+  }
+  protected move(track: PlaybackTrack, delta: -1|1) {
+    this.edit.emit({type:'move-track', sceneId:this.scene().id, trackId:track.id, delta});
+  }
+  protected remove(track: PlaybackTrack) {
+    this.confirming.set(false);
+    this.edit.emit({type:'remove-track', sceneId:this.scene().id, trackId:track.id});
+  }
+}

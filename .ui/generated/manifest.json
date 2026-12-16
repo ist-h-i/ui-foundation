@@ -1,5 +1,5 @@
 {
-  "configuration_hash": "ea7d8a1ec9a21e8249848956342b8f9a9656bce48762fb6203a26847d5c0d1b1",
+  "configuration_hash": "fbf4cd81eb0e68726a448de2ca857f2b3b825fdbaae1c177eebeae73dc3457fe",
   "files": {
     ".agents/skills/project-ui/ownership.json": {
       "sha256": "76879f87b153948098a69e51a9b2fc0d8f10c3d54f627fc973312d5d62ef8669"
@@ -8,7 +8,7 @@
       "sha256": "5eeaa3224b9c0f23d2105043399f4e0f512ed8a40ba3ab870b13f848562a1fe0"
     },
     ".agents/skills/project-ui/references/component-checks.md": {
-      "sha256": "1d96eeebd01adad3702479558df8a6e15ad9ff91f6e4f6b79855a1559096abc9"
+      "sha256": "b70dbc2c74ddce6d8e4b8725ae1b47d6d6f176430aafffb0327f5c563282216c"
     },
     ".agents/skills/project-ui/references/examples/dialog-retry.ts": {
       "sha256": "8d09a8a1d92106bdb0ca8d31a25045828085a38f9e20113bbbe9313f7d021be9"
@@ -29,7 +29,7 @@
       "sha256": "8e3a78a9988a3cdb59181e2a6957ac59a686f39bfe821a29f4123f6a144dd1e0"
     },
     ".agents/skills/project-ui/SKILL.md": {
-      "sha256": "2466d834fa9c9b176c5bb4937ab41107079dc8b82351b3e4f1ac56d38896ca0b"
+      "sha256": "51e6dbc7aff183bd51174f9162ba1c3049e961d4f41e1d5c2727d6f2a89930b9"
     },
     ".agents/skills/project-ui/UI-FOUNDATION-LICENSE.txt": {
       "sha256": "8a37eec5a3c72f402f170a31547a367d5d3f8d252538dbc72dfe44d9a088f5cd"
@@ -125,7 +125,7 @@
       "sha256": "dd9e390c617c284994ccca7d029049fc37753cd72c0926a87fd6e5a2c745b219"
     },
     ".ui/generated/angular/component-messages.ts": {
-      "sha256": "6f2ba48b9cdf6c7d5983e8b50acff543b8882fcab1316cdb0b142a724bcb6a98"
+      "sha256": "6a1a4547af0a603096313405de5b580c8b5740c1fada324edba5fc705ede49fa"
     },
     ".ui/generated/angular/containers.ts": {
       "sha256": "b427423310c41aef711c810756a02261c666d1c78ffa5ab58dd2e82d59d3cf93"
@@ -416,7 +416,7 @@
       "sha256": "8ed61946a25131f439551529cae0ea77c8150e5edd5001d194f046b09d9b6c4f"
     },
     ".ui/generated/angular/index.ts": {
-      "sha256": "ba5444f41a48f5531fb2637b4ee3cd2ce1821c4429471f48f5bde8ceb1a01fb8"
+      "sha256": "b484bf437fa7530b47ed7b6e3e7a1e11b44f16f43cea28a4fceda9b8a9c14790"
     },
     ".ui/generated/angular/infinite-scroll.ts": {
       "sha256": "7abec110fc0701ecbe8be3a9e576c80f6dc11a53a22d356d0f0613a25f2b7264"
@@ -476,7 +476,7 @@
       "sha256": "2fa9c07d8d174af43881ca0add66a259f42e86fddedb50ad2e96b73a40e4252f"
     },
     ".ui/generated/angular/media-player.ts": {
-      "sha256": "c3da2c7fedfe5061c8ae2dd166ea65b943f6396e85f4e535ad2114478e5791b6"
+      "sha256": "3845b8e2627eee68588a3efb2dd29d259935308544200238cb1ff4a1422c17f6"
     },
     ".ui/generated/angular/media-style.ts": {
       "sha256": "b5132d390b2160f7cc0f8aab1d07d0f8e4c1f75437f603edf8405379c1e26415"
@@ -567,6 +567,48 @@
     },
     ".ui/generated/angular/pdf-viewer.ts": {
       "sha256": "3e207dff185130f7d255c2a17de213bbfee2522dcb413c002f289092ad5cf95d"
+    },
+    ".ui/generated/angular/playback-controls.ts": {
+      "sha256": "6562808e97112833d8ba5ec208a3161434e7bef472fe404db7bed3858c727db3"
+    },
+    ".ui/generated/angular/playback-drawing-model.ts": {
+      "sha256": "a3195e12a90f7b22b472f3e896ae5e3ed79692f700639bbc93e469dee0ad7cdc"
+    },
+    ".ui/generated/angular/playback-drawing.ts": {
+      "sha256": "2b03df19f517a51a410c73c39d463208665b2e03fbd2b85566ba1a74f8783fe8"
+    },
+    ".ui/generated/angular/playback-editor-inspector.ts": {
+      "sha256": "78919d026511cc33d67bb14306bf8557b2b343f1266a435407e137f438565a51"
+    },
+    ".ui/generated/angular/playback-editor-lists.ts": {
+      "sha256": "4c4e245647e26ed5946e549f161b7a86a91e39128eaa02b51b55729a79b40ece"
+    },
+    ".ui/generated/angular/playback-editor-model.ts": {
+      "sha256": "54ceee099725dcdc3aa55195eaefbd202d262c48912c0720c3ff37370ed20637"
+    },
+    ".ui/generated/angular/playback-editor-shared.ts": {
+      "sha256": "9567a151744b6df5e468179fde17d1624c199bcc8d072580eee855fd37ca4bf1"
+    },
+    ".ui/generated/angular/playback-editor-timeline.ts": {
+      "sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc"
+    },
+    ".ui/generated/angular/playback-editor.ts": {
+      "sha256": "d40d7c6c06d8b0637750b7c63a186ce481cf66be4f5ea0fb4fa86712d639ce65"
+    },
+    ".ui/generated/angular/playback-media.ts": {
+      "sha256": "38fb0f93a733781880ea6501dd6789c7fff597969a3fd2887d1beef62dda6ff2"
+    },
+    ".ui/generated/angular/playback-model.ts": {
+      "sha256": "a142b557299d4442b470bcc6b61690afb15e6f006f33554c3715dc5639a9a929"
+    },
+    ".ui/generated/angular/playback-project.ts": {
+      "sha256": "8bbcf030b62900949b638305e1918130aa25ac84898a1626a87c166f019eaea9"
+    },
+    ".ui/generated/angular/playback-types.ts": {
+      "sha256": "c530142793e7855b517b8a2b6134e2c4870b6323860d67de000cc2c5ff9edc72"
+    },
+    ".ui/generated/angular/playback.ts": {
+      "sha256": "9f0deda1214ddb261e00e992ee402742b8f7ccc4f98b9dfe737f6de186929d03"
     },
     ".ui/generated/angular/qr-code.ts": {
       "sha256": "2c59f4547fad8d6292afeccc0b450b34fe84bedd11926292bd2853a4368b7556"
@@ -782,7 +824,7 @@
       "sha256": "97f8a336431d1345ffc4eb90190eed037108ecddd95e6ffba3e5a5971a7e1b1f"
     },
     ".ui/generated/checker/scanner.cjs": {
-      "sha256": "247da40d8dbbd229eae73d62d0f9093d5c4014698626b65f8995c3835abd5ef9"
+      "sha256": "6aaffff5e32356f1fc484d104ab12ca294cf22c008a179172ce37d365dfd8c31"
     },
     ".ui/generated/checker/styles.cjs": {
       "sha256": "2eab66128df6e2d9785409e633517d634d4c5893249cddf931595a0a9224abe6"
@@ -806,13 +848,13 @@
       "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
     },
     ".ui/generated/policy.json": {
-      "sha256": "c261ac969248f2d2f985227411862f55f8665490b3a65b5153df24ebe85dba9b"
+      "sha256": "111155f829d3788d0afbcea9d411eda1d9dfac9e214424ed4e2454c589fb1e41"
     },
     ".ui/generated/profiles.ts": {
       "sha256": "16792c5a22ad0b58e4de24915de0a8ac9e82481160aa7e3628a21344742b4613"
     },
     ".ui/generated/resolved.json": {
-      "sha256": "ea7d8a1ec9a21e8249848956342b8f9a9656bce48762fb6203a26847d5c0d1b1"
+      "sha256": "fbf4cd81eb0e68726a448de2ca857f2b3b825fdbaae1c177eebeae73dc3457fe"
     },
     ".ui/generated/tailwind.css": {
       "sha256": "b028d1dac6e378e20989d667adb7ce5896586442b48df8b50669b6ffc5f824c8"

@@ -2428,6 +2428,24 @@
           "reason": "編集領域の両側に一覧と属性を同時表示できる幅を境にパネル切替にする。CSSのメディア条件ではセマンティック変数を参照できない。",
           "rule": "literal-token",
           "source": "@media (max-width:64rem)"
+        },
+        {
+          "file": "tests/fixture-app/playback-catalog.css",
+          "reason": "図面の両側に対象一覧と属性を置けない幅で一列に切り替える。メディア条件では CSS 変数を参照できない。",
+          "rule": "literal-token",
+          "source": "@media (max-width: 64rem)"
+        },
+        {
+          "file": "templates/angular/playback-editor-timeline.ts",
+          "reason": "トラックの高さにかかわらず中心を通る線を引き、キーフレームの中心に合わせる。",
+          "rule": "literal-token",
+          "source": ".lane::before{inset-block-start: 50%}"
+        },
+        {
+          "file": "templates/angular/playback-editor-timeline.ts",
+          "reason": "キーの時刻を示す軸上の点に、操作ボタンの左端ではなく中心を合わせるため実幅の半分だけ戻す。",
+          "rule": "literal-token",
+          "source": ".ui-action.marker{transform: translateX(-50%)}"
         }
       ],
       "source_roots": [
@@ -2436,7 +2454,7 @@
       ],
       "tsconfig": "tsconfig.json"
     },
-    "configuration_hash": "ea7d8a1ec9a21e8249848956342b8f9a9656bce48762fb6203a26847d5c0d1b1",
+    "configuration_hash": "fbf4cd81eb0e68726a448de2ca857f2b3b825fdbaae1c177eebeae73dc3457fe",
     "generated_components": [
       {
         "file": ".ui/generated/angular/action-control.ts",
@@ -3439,6 +3457,54 @@
         "kind": "component",
         "name": "PDFViewer",
         "selector": "ui-pdf-viewer,ui-file-preview"
+      },
+      {
+        "file": ".ui/generated/angular/playback-controls.ts",
+        "kind": "component",
+        "name": "PlaybackControls",
+        "selector": "ui-playback-controls"
+      },
+      {
+        "file": ".ui/generated/angular/playback-controls.ts",
+        "kind": "directive",
+        "name": "PlaybackScroll",
+        "selector": "[uiPlaybackScroll]"
+      },
+      {
+        "file": ".ui/generated/angular/playback-editor-inspector.ts",
+        "kind": "component",
+        "name": "KeyframeInspector",
+        "selector": "ui-keyframe-inspector"
+      },
+      {
+        "file": ".ui/generated/angular/playback-editor-lists.ts",
+        "kind": "component",
+        "name": "PlaybackTrackList",
+        "selector": "ui-playback-track-list"
+      },
+      {
+        "file": ".ui/generated/angular/playback-editor-lists.ts",
+        "kind": "component",
+        "name": "SceneList",
+        "selector": "ui-scene-list"
+      },
+      {
+        "file": ".ui/generated/angular/playback-editor-timeline.ts",
+        "kind": "component",
+        "name": "PlaybackTimeline",
+        "selector": "ui-playback-timeline"
+      },
+      {
+        "file": ".ui/generated/angular/playback-editor.ts",
+        "kind": "component",
+        "name": "PlaybackEditor",
+        "selector": "ui-playback-editor"
+      },
+      {
+        "file": ".ui/generated/angular/playback-media.ts",
+        "kind": "directive",
+        "name": "MediaPlaybackSync",
+        "selector": "ui-audio-player[uiPlaybackMedia],ui-video-player[uiPlaybackMedia]"
       },
       {
         "file": ".ui/generated/angular/qr-code.ts",
