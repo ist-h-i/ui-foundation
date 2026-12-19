@@ -52,12 +52,41 @@ test('only explicit stop notifies a controlling host', async ({page}) => {
   await audio.getByRole('button', {name: '停止', exact: true}).focus();
   await page.keyboard.press('Enter');
   await expect(stops).toHaveText('1');
-  const sequence = await stops.evaluate(el => ({stop: Number(el.dataset.stopSequence), state: Number(el.dataset.stateSequence)}));
-  expect(sequence.stop).toBeGreaterThan(0);
-  expect(sequence.state).toBeGreaterThan(sequence.stop);
   await expect.poll(() => media.evaluate(readNativeAudioState).then(state => state.currentTime)).toBe(0);
   await page.getByRole('button', {name: '無効 false'}).click();
   await expect(audio.getByRole('button', {name: '停止', exact: true})).toBeDisabled();
   await page.evaluate(() => window.__mediaCatalog.audioPlayer()?.stop());
   await expect(stops).toHaveText('1');
+});
+
+test('stop() emits stopped before the reset playback state in the same call', async ({page}) => {
+  await open(page);
+  const audio = page.getByTestId('audio');
+  const media = audio.locator('audio');
+  await audio.getByRole('button', {name: '再生', exact: true}).click();
+  await expect.poll(() => media.evaluate(readNativeAudioState).then(state => state.currentTime)).toBeGreaterThan(0);
+
+  const events = await media.evaluate(element => {
+    const player = window.__mediaCatalog.audioPlayer();
+    if (!player || !(element instanceof HTMLAudioElement)) throw new Error('Expected the audio player');
+    const trace: {event: string; playing: boolean; currentTime: number}[] = [];
+    const stopped = player.stopped.subscribe(() => {
+      trace.push({event: 'stopped', playing: !element.paused, currentTime: element.currentTime});
+    });
+    const state = player.stateChange.subscribe(({playing, currentTime}) => {
+      trace.push({event: 'stateChange', playing, currentTime});
+    });
+    try {
+      player.stop();
+    } finally {
+      // Later native pause/timeupdate events must not satisfy the ordering assertion.
+      stopped.unsubscribe();
+      state.unsubscribe();
+    }
+    return trace;
+  });
+  expect(events).toEqual([
+    {event: 'stopped', playing: false, currentTime: 0},
+    {event: 'stateChange', playing: false, currentTime: 0},
+  ]);
 });
