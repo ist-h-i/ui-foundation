@@ -31,3 +31,62 @@ test('PDF.js actual worker rendering pages/zoom/rapid updates/download/error/rec
 test('actual QR/Barcode encoding independently decodes raster; data change/error recovery',async({page})=>{await open(page);const codes=page.getByTestId('codes');await expect(codes.locator('ui-qr-code canvas')).toBeVisible();await expect.poll(()=>codes.locator('ui-qr-code canvas').evaluate(node=>{if(!(node instanceof HTMLCanvasElement))throw new TypeError('Expected a native canvas element');try{return window.__mediaDecodeCanvas(node)}catch{return null}})).toBe('UI123456');await expect.poll(()=>codes.locator('ui-barcode canvas').evaluate(node=>{if(!(node instanceof HTMLCanvasElement))throw new TypeError('Expected a native canvas element');try{return window.__mediaDecodeCanvas(node,'code128')}catch{return null}})).toBe('UI123456');await codes.getByLabel('コード内容').fill('https://example.invalid/application/007');await expect.poll(()=>codes.locator('ui-qr-code canvas').evaluate(node=>{if(!(node instanceof HTMLCanvasElement))throw new TypeError('Expected a native canvas element');try{return window.__mediaDecodeCanvas(node)}catch{return null}})).toBe('https://example.invalid/application/007');await codes.getByLabel('コード内容').fill('');await expect(codes.getByText(/QRコードを作成できません/)).toBeVisible();await codes.getByLabel('コード内容').fill('復旧123');await expect.poll(()=>codes.locator('ui-qr-code canvas').evaluate(node=>{if(!(node instanceof HTMLCanvasElement))throw new TypeError('Expected a native canvas element');try{return window.__mediaDecodeCanvas(node)}catch{return null}})).toBe('復旧123');});
 test('native audio playback/stop/volume/rate/caption/hidden/disabled and actual generated video/fullscreen',async({page})=>{await open(page);const audio=page.getByTestId('audio');await expect.poll(()=>audio.locator('audio').evaluate(readNativeAudioState).then(media=>media.readyState)).toBeGreaterThan(0);await audio.getByRole('button',{name:'再生',exact:true}).click();await expect.poll(()=>audio.locator('audio').evaluate(readNativeAudioState).then(media=>media.paused)).toBe(false);await audio.getByLabel('音量',{exact:true}).focus();await page.keyboard.press('Home');for(let i=0;i<25;i++)await page.keyboard.press('ArrowRight');expect(await audio.locator('audio').evaluate(readNativeAudioState).then(media=>media.volume)).toBe(0.25);await audio.getByRole('combobox',{name:'再生速度',exact:true}).selectOption('1.5');expect(await audio.locator('audio').evaluate(readNativeAudioState).then(media=>media.playbackRate)).toBe(1.5);await audio.getByRole('combobox',{name:'字幕',exact:true}).selectOption('ja');await expect.poll(()=>audio.locator('audio').evaluate(readNativeAudioState).then(media=>media.modes[0])).toBe('showing');await audio.getByRole('button',{name:'停止',exact:true}).click();await expect.poll(()=>audio.locator('audio').evaluate(readNativeAudioState).then(media=>media.currentTime)).toBe(0);await audio.getByRole('button',{name:'再生',exact:true}).click();await page.getByRole('button',{name:'媒体を表示・非表示'}).click();await expect.poll(()=>audio.locator('audio').evaluate(readNativeAudioState).then(media=>media.paused)).toBe(true);await page.getByRole('button',{name:'媒体を表示・非表示'}).click();await audio.getByRole('button',{name:'再生',exact:true}).click();await page.getByRole('button',{name:'無効 false'}).click();await expect.poll(()=>audio.locator('audio').evaluate(readNativeAudioState).then(media=>media.paused)).toBe(true);await expect(audio.getByRole('button',{name:'再生',exact:true})).toBeDisabled();expect(await audio.locator('audio').evaluate(readNativeAudioState).then(media=>media.controls)).toBe(false);await page.getByRole('button',{name:'無効 true'}).click();const encoded=await page.evaluate(async()=>{const canvas=document.createElement('canvas');canvas.width=100;canvas.height=80;const context=canvas.getContext('2d')!,stream=canvas.captureStream(10),recorder=new MediaRecorder(stream,{mimeType:'video/webm'}),chunks:Blob[]=[];recorder.ondataavailable=event=>chunks.push(event.data);const result=new Promise<string>(resolve=>{recorder.onstop=async()=>{stream.getTracks().forEach(track=>track.stop());const blob=new Blob(chunks,{type:'video/webm'}),reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]!);reader.readAsDataURL(blob);};});recorder.start();context.fillStyle='blue';context.fillRect(0,0,100,80);await new Promise(resolve=>setTimeout(resolve,350));recorder.stop();return result;});const video=page.getByTestId('video');await video.getByLabel('動画ファイル').setInputFiles({name:'generated.webm',mimeType:'video/webm',buffer:Buffer.from(encoded,'base64')});await expect.poll(()=>video.locator('video').evaluate(readNativeVideoState).then(media=>media.readyState)).toBeGreaterThan(0);await video.getByRole('button',{name:'再生',exact:true}).click();await expect.poll(()=>video.locator('video').evaluate(readNativeVideoState).then(media=>media.videoWidth)).toBe(100);await video.getByRole('combobox',{name:'字幕',exact:true}).selectOption('ja');await video.getByRole('button',{name:'全画面',exact:true}).click();await expect.poll(()=>page.evaluate(()=>document.fullscreenElement?.localName)).toBe('ui-video-player');await page.evaluate(()=>document.exitFullscreen());});
 test('guided/dense, 320px 200% text, RTL semantic styles, keyboard and axe',async({page})=>{await open(page);for(const profile of ['guided','dense']){if(profile==='dense')await page.getByRole('button',{name:'プロファイル guided'}).click();await page.setViewportSize({width:320,height:900});await page.evaluate(()=>document.documentElement.style.fontSize='200%');await page.getByRole('button',{name:/RTL /}).click();await expect.poll(()=>page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);const results=await new AxeBuilder({page}).include('main').analyze();expect(results.violations.map(item=>({id:item.id,nodes:item.nodes.map(node=>node.target)}))).toEqual([]);await page.screenshot({path:'evidence/media-'+profile+'-320-200-rtl.png',fullPage:true});}});
+
+test('only explicit stop notifies a controlling host', async ({page}) => {
+  await open(page);
+  const audio = page.getByTestId('audio');
+  const media = audio.locator('audio');
+  const stops = audio.getByTestId('explicit-stops');
+  await expect.poll(() => media.evaluate(readNativeAudioState).then(state => state.readyState)).toBeGreaterThan(0);
+  await audio.getByRole('button', {name: '再生', exact: true}).click();
+  await expect.poll(() => media.evaluate(readNativeAudioState).then(state => state.paused)).toBe(false);
+  await audio.getByRole('button', {name: '一時停止', exact: true}).click();
+  await expect.poll(() => media.evaluate(readNativeAudioState).then(state => state.paused)).toBe(true);
+  await expect(stops).toHaveText('0');
+  await audio.getByRole('button', {name: '再生', exact: true}).click();
+  await expect.poll(() => media.evaluate(readNativeAudioState).then(state => state.paused)).toBe(false);
+  await page.getByRole('button', {name: '媒体を表示・非表示'}).click();
+  await expect.poll(() => media.evaluate(readNativeAudioState).then(state => state.paused)).toBe(true);
+  await page.getByRole('button', {name: '媒体を表示・非表示'}).click();
+  await expect(stops).toHaveText('0');
+  await audio.getByRole('button', {name: '停止', exact: true}).focus();
+  await page.keyboard.press('Enter');
+  await expect(stops).toHaveText('1');
+  await expect.poll(() => media.evaluate(readNativeAudioState).then(state => state.currentTime)).toBe(0);
+  await page.getByRole('button', {name: '無効 false'}).click();
+  await expect(audio.getByRole('button', {name: '停止', exact: true})).toBeDisabled();
+  await page.evaluate(() => window.__mediaCatalog.audioPlayer()?.stop());
+  await expect(stops).toHaveText('1');
+});
+
+test('stop() emits stopped before the reset playback state in the same call', async ({page}) => {
+  await open(page);
+  const audio = page.getByTestId('audio');
+  const media = audio.locator('audio');
+  await audio.getByRole('button', {name: '再生', exact: true}).click();
+  await expect.poll(() => media.evaluate(readNativeAudioState).then(state => state.currentTime)).toBeGreaterThan(0);
+
+  const events = await media.evaluate(element => {
+    const player = window.__mediaCatalog.audioPlayer();
+    if (!player || !(element instanceof HTMLAudioElement)) throw new Error('Expected the audio player');
+    const trace: {event: string; playing: boolean; currentTime: number}[] = [];
+    const stopped = player.stopped.subscribe(() => {
+      trace.push({event: 'stopped', playing: !element.paused, currentTime: element.currentTime});
+    });
+    const state = player.stateChange.subscribe(({playing, currentTime}) => {
+      trace.push({event: 'stateChange', playing, currentTime});
+    });
+    try {
+      player.stop();
+    } finally {
+      // Later native pause/timeupdate events must not satisfy the ordering assertion.
+      stopped.unsubscribe();
+      state.unsubscribe();
+    }
+    return trace;
+  });
+  expect(events).toEqual([
+    {event: 'stopped', playing: false, currentTime: 0},
+    {event: 'stateChange', playing: false, currentTime: 0},
+  ]);
+});

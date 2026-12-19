@@ -14376,7 +14376,7 @@
     },
     {
       "path": "templates/angular/media-player.ts",
-      "sha256": "c3da2c7fedfe5061c8ae2dd166ea65b943f6396e85f4e535ad2114478e5791b6",
+      "sha256": "1c58e8d302b3dd05ddea754b83141ef6709a8b9c4a673d743c0b9b9d92ec2808",
       "declarations": [
         {
           "names": [
@@ -14403,6 +14403,12 @@
           ],
           "extends": [],
           "members": [
+            {
+              "name": "stopped",
+              "kind": "output",
+              "declaration": "readonly stopped=output<void>();",
+              "initializer": "output<void>()"
+            },
             {
               "name": "label",
               "kind": "input",
