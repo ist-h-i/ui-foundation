@@ -349,6 +349,16 @@ export class Player {
 - Apply `{type:'capture', data}` to the project to persist a chosen snapshot. Duplicating a position driven by a data series is rejected to avoid overlap. Under reduced motion the user can still listen via the media controls and inspect the linked scene with manual seeks.
 - For one existing audio or video player, import MediaPlaybackSync from `angular/playback-media` and bind `[uiPlaybackMedia]="player"`. Observe mediaSyncChange. The actual position drives playback. Reverse and looping controls are unavailable while attached. Use pause and seek to inspect an earlier frame. Handle permissions, storage, request outcomes and recovery in the app.
 
+### Editing and playback on one screen
+
+Create a unique session for each opened document and bind the same object to playback editing via `[session]`. Drawing panels use the session of the editing state. Reloading even the same document ID starts a new session.
+
+1. Collect `pendingDrafts()` from each `DraftOwner` in `drawing-tools` and `playback-editor` before destroying any fields. Track unapplied fields separately from unsaved changes. Show saved only when both are empty.
+2. Confirm before reload, deletion or navigation. Use `revealDraft(draft)` to return to the field or review a detached value. Call `discardDraft(draft)` only for fields the user explicitly chose. Stop replacement during composition, submission or a false return.
+3. Capture the session, document revision, each `draftRevision()`, time and request number before loading. Recheck them after validating the response. Preserve input and history until replacement can succeed. Keep field tokens private to the live screen.
+
+Update reordering from `itemsChange` and avoid saving twice from `moved`. The app owns authorization, persistence and reconciliation. Resolve an unknown result by querying the original operation ID and checking current permission before proceeding. Never send writes from playback observations. Keep table selection available if an optional chart fails. Remove its lazy import, types and dependency together when retiring it.
+
 ### Drawing editor
 
 Use the same editor for network maps, sticky notes, forms, screen layouts and approval flows. This example uses the development entries under `.ui/generated`. Start on a blank page, choose Node and press Add twice. Turn on Multi-select in the object list, select the other node and apply Connect selection. Arrange left to right and then press Undo to revert just the layout.

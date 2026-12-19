@@ -153,7 +153,7 @@ DOMの `Element.animate()` を直接呼ぶとき、第2引数の数値と、オ�
 
 時間軸では `@motion-canvas/*`、`remotion`、`@remotion/*` への直接の値参照を警告します。型専用の参照や同名のローカルモジュールは対象外です。生成した `applyPlaybackIntent`、`appendPlaybackData`、`applyPlaybackEdit`、`keyframeDrawing`、`applyPlaybackProjectIntent`、`markPlaybackSaved` を宣言まで解決でき、式文で戻り値を捨てた場合も警告します。
 
-`effect`、`computed`、`requestAnimationFrame`、`setInterval` の第1引数に直接書いた関数内で、生成済みコントローラーの `frame()` または `state()` を読み、タイマーや `save`、`approve`、`notify`、`send`、`submit` を呼ぶ場合は確認を促します。タイマー自体が観測元の場合も対象です。名前で探すため同名の無関係な処理を含む可能性があります。別名・関数の引き渡し・入れ子・ラッパー経由の検出、再生時の通信や副作用の不在は保証しません。実際のシーク、逆再生、破棄時の要求を別に検証します。
+`effect`、`computed`、`requestAnimationFrame`、`setInterval` の第1引数に直接書いた関数内で、生成済みコントローラーの `frame()` または `state()` を読み、タイマーや `save`、`approve`、`notify`、`send`、`submit`、`fetch` を呼ぶ場合は確認を促します。タイマー自体が観測元の場合も対象です。名前で探すため同名の無関係な処理を含む可能性があります。別名・関数の引き渡し・入れ子・ラッパー経由の検出、再生時の通信や副作用の不在は保証しません。実際のシーク、逆再生、破棄時の要求を別に検証します。
 
 `motion`・`motion-dom`・`framer-motion`・`animejs`・`ola`・`shifty`・`tweenjs` とそのサブパスから値を直接import、再exportした場合や、文字列リテラルで動的importした場合は、確認を促す警告を出します。型専用と明示した参照と、ローカルの実装に解決できた名前は除きます。一致する名前の解決先が不明な場合も警告します。必要な操作に対応している場合は生成された `angular/motion` を使い、専門機能の依存は `approved_components` と分けて判断してください。
 

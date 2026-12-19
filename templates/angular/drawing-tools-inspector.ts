@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { ActionControl } from './action-control';
 import { currentPage, drawingPoints } from './drawing-model';
 import { drawingIndex } from './drawing-selection';
-import { DrawingChoice, DrawingDrafts, DrawingValue, injectDrawingText, panelStyles, type DrawingOption } from './drawing-tools-controls';
+import { DrawingChoice, DrawingDrafts, DrawingPanel, DrawingValue, injectDrawingText, panelStyles, type DrawingOption } from './drawing-tools-controls';
 import { searchable, selectionFor } from './drawing-tools-selection';
 import type { DrawingConnection, DrawingIntent, DrawingObjectChange, DrawingState } from './drawing-types';
 
@@ -12,10 +12,13 @@ const pixelsPerMillimeter = 96 / 25.4;
 
 @Component({
   selector: 'ui-drawing-inspector', standalone: true,
-  providers: [{provide: DrawingDrafts, useFactory: () => new DrawingDrafts(inject(DrawingInspector).state)}],
+  providers: [{provide: DrawingDrafts, useFactory: () => DrawingPanel.fields(inject(DrawingInspector))}],
   imports: [ActionControl, DrawingChoice, DrawingValue], changeDetection: ChangeDetectionStrategy.OnPush,
   styles: panelStyles,
   template: `
+    @if (drafts.recovered(); as saved) {
+      <label>{{saved.label}}<textarea readonly class="ui-field-control" data-recovered-draft [value]="saved.text"></textarea></label>
+    }
     @let sheet = page();
     @let object = single();
     @let edge = selection.connection();
@@ -164,7 +167,7 @@ const pixelsPerMillimeter = 96 / 25.4;
     }
   `,
 })
-export class DrawingInspector {
+export class DrawingInspector extends DrawingPanel {
   readonly state = input.required<DrawingState>();
   readonly intent = output<DrawingIntent>();
   readonly readonly = input(false);
@@ -232,6 +235,10 @@ export class DrawingInspector {
       ? drawingPoints(object) : [];
   });
   protected readonly activePoint = linkedSignal(() => { this.scope(); return 0; });
+  protected override restoreMeasure(unit?:'px'|'mm',point?:number) {
+    if (unit) this.unit.set(unit);
+    if (point !== undefined) this.activePoint.set(point);
+  }
   protected readonly pointIndex = computed(() => Math.min(this.activePoint(), this.points().length - 1));
   protected readonly canEditCount = computed(() => ['polygon', 'polyline', 'freehand'].includes(this.single()?.kind ?? ''));
 

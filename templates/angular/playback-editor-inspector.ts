@@ -1,11 +1,16 @@
-import {ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, linkedSignal, output} from '@angular/core';
+import {canDiscard, type PendingDraft, type DraftOwner} from './editing-drafts';
 import {ActionControl} from './action-control';
-import {evaluateTrack, type PlaybackCurve, type PlaybackKeyframe, type PlaybackScene,
+import {evaluateTrack, type PlaybackDocument, type PlaybackCurve, type PlaybackKeyframe, type PlaybackScene,
         type PlaybackTrack, type PlaybackValue} from './playback-model';
 import type {PlaybackEdit} from './playback-editor-model';
 import {EditorDrafts, editorStyles, injectEditorText, type PlaybackKeySelection} from './playback-editor-shared';
 
-type KeyDraft = {original: PlaybackKeyframe; time: string; value: string; curve: PlaybackCurve};
+type KeyContext = {scene: string; track: string; name: string; keys: readonly PlaybackKeyframe[]};
+type Field = 'time'|'value'|'curve'|'delta';
+function validDelta(text:string) {
+  return /^-?\d+$/.test(text) && Number.isSafeInteger(Number(text)) && Number(text) !== 0;
+}
 
 @Component({
   selector: 'ui-keyframe-inspector', standalone: true, imports: [ActionControl],
@@ -14,6 +19,9 @@ type KeyDraft = {original: PlaybackKeyframe; time: string; value: string; curve:
     @let item = track();
     @let field = fields();
     <h3>{{t('key')}} @if (item) { · <bdi>{{item.name}}</bdi> }</h3>
+    @if (drafts.recovered(); as saved) {
+      <label>{{saved.label}}<textarea readonly class="ui-field-control" data-recovered-draft [value]="saved.text"></textarea></label>
+    }
     @if (item) {
       <div class="row">
         <button uiAction data-edit="previous" [disabled]="disabled() || index() === 0" (click)="choose(-1)">{{t('previous')}}</button>
@@ -41,7 +49,7 @@ type KeyDraft = {original: PlaybackKeyframe; time: string; value: string; curve:
               <label class="short">{{t('position')}}
                 <input class="ui-field-control" type="text" dir="ltr" inputmode="numeric" data-key-time
                   [value]="field.time" [disabled]="disabled()" [attr.aria-invalid]="!validTime() || null"
-                  (input)="change('time',$event)">
+                  (input)="change('time',$event)" (compositionstart)="change('time',$event)" (compositionend)="change('time',$event)">
               </label>
               <label class="short">{{t(item.kind === 'color' ? 'color' : 'value')}}
                 @if (item.kind === 'boolean') {
@@ -51,11 +59,11 @@ type KeyDraft = {original: PlaybackKeyframe; time: string; value: string; curve:
                   </select>
                 } @else if (item.kind === 'text') {
                   <textarea class="ui-field-control" data-key-value [disabled]="disabled()"
-                    [value]="field.value" (input)="change('value',$event)"></textarea>
+                    [value]="field.value" (input)="change('value',$event)" (compositionstart)="change('value',$event)" (compositionend)="change('value',$event)"></textarea>
                 } @else {
                   <input class="ui-field-control" type="text" dir="ltr" data-key-value [value]="field.value"
                     [attr.inputmode]="item.kind === 'number' ? 'decimal' : null" [attr.aria-invalid]="!validValue() || null"
-                    [disabled]="disabled()" (input)="change('value',$event)">
+                    [disabled]="disabled()" (input)="change('value',$event)" (compositionstart)="change('value',$event)" (compositionend)="change('value',$event)">
                 }
               </label>
             </div>
@@ -70,13 +78,12 @@ type KeyDraft = {original: PlaybackKeyframe; time: string; value: string; curve:
             }
             @if (draft()) {
               <p role="status" class="note">{{t('draft')}}</p>
-              @if (conflict()) { <p class="error" role="alert">{{t('conflict')}}</p> }
               @if (!validTime()) { <p class="error" role="alert">{{t('range')}}</p> }
               @if (!validValue()) { <p class="error" role="alert">{{t('invalid')}}</p> }
               <div class="row">
                 <button uiAction emphasis="primary" data-edit="apply-key" (click)="commit()"
-                  [disabled]="disabled() || !validTime() || !validValue() || conflict()">{{t('apply')}}</button>
-                <button uiAction data-edit="discard-key" (click)="drafts.discard()" [disabled]="disabled()">{{t('discard')}}</button>
+                  [disabled]="disabled() || busy() || !validTime() || !validValue()">{{t('apply')}}</button>
+                <button uiAction data-edit="discard-key" (click)="drafts.discard(group())" [disabled]="disabled() || busy()">{{t('discard')}}</button>
               </div>
             }
           </div>
@@ -86,8 +93,9 @@ type KeyDraft = {original: PlaybackKeyframe; time: string; value: string; curve:
         @if (selection().length) {
           <div class="bar">
             <label class="short">{{t('delta')}}
-              <input class="ui-field-control" type="text" dir="ltr" data-delta (keydown)="$event.key === 'Enter' && !$event.isComposing ? $event.preventDefault() : undefined" [value]="delta()" [disabled]="disabled()"
-                [attr.aria-invalid]="!validDelta() || null" (input)="delta.set($any($event.target).value)">
+              <input class="ui-field-control" type="text" dir="ltr" data-delta (keydown)="deltaKey($event)" [value]="delta()" [disabled]="disabled()"
+                [attr.aria-invalid]="!validDelta() || null" (input)="change('delta',$event)"
+                (compositionstart)="change('delta',$event)" (compositionend)="change('delta',$event)">
             </label>
             <button uiAction data-edit="move" [disabled]="disabled() || !validDelta()" (click)="offset('move-keys')">{{t('move')}}</button>
             <button uiAction data-edit="duplicate" [disabled]="disabled() || !validDelta()"
@@ -103,7 +111,9 @@ type KeyDraft = {original: PlaybackKeyframe; time: string; value: string; curve:
     }
   `,
 })
-export class KeyframeInspector {
+export class KeyframeInspector implements DraftOwner {
+  /** The composition supplies all scenes so a hidden draft can be distinguished from an undone key. */
+  readonly document = input<PlaybackDocument>();
   readonly scene = input.required<PlaybackScene>();
   readonly selectedTrack = input.required<string|null>();
   readonly selection = input.required<readonly number[]>();
@@ -116,9 +126,9 @@ export class KeyframeInspector {
   protected readonly t = injectEditorText();
   protected readonly track = computed(() => this.scene().tracks.find(t => t.id === this.selectedTrack()));
   protected readonly curves = ['step','linear','ease','spring','inertia'] as const;
-  protected readonly delta = signal('100');
-  protected readonly validDelta = computed(() => /^-?\d+$/.test(this.delta()) &&
-    Number.isSafeInteger(Number(this.delta())) && Number(this.delta()) !== 0);
+  private readonly lastDelta = linkedSignal(() => { this.session(); return '100'; });
+  protected readonly delta = computed(() => this.drafts.get(this.deltaGroup(),'delta')?.text ?? this.lastDelta());
+  protected readonly validDelta = computed(() => validDelta(this.delta()));
   protected readonly index = computed(() => {
     const keys = this.track()?.keys;
     const primary = this.selection()[0];
@@ -143,37 +153,79 @@ export class KeyframeInspector {
     }
     return keys[lo]?.timeMs === at;
   });
-  protected readonly drafts = new EditorDrafts<KeyDraft>(this.session,
-    () => JSON.stringify([this.scene().id, this.selectedTrack(), this.selected()?.timeMs]));
-  /** A draft belongs to its original scene, track and key time until acknowledged. */
+  // Project history restores these immutable key objects on Redo. A different
+  // branch creates fresh objects even when the time, value and curve match.
+  private readonly generations = new WeakMap<PlaybackKeyframe, number>();
+  private serial = 0;
+  private identity(key: PlaybackKeyframe) {
+    if (!this.generations.has(key)) this.generations.set(key,++this.serial);
+    return [key.timeMs,this.generations.get(key)];
+  }
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly selectedKeys = computed(() => {
+    const track = this.track();
+    if (!track || !this.selection().length) return [];
+    if (this.selection().length === 1) return this.selected() ? [this.selected()!] : [];
+    const keys = new Map(track.keys.map(key => [key.timeMs,key]));
+    return this.selection().flatMap(time => keys.get(time) ?? []);
+  });
+  protected readonly group = computed(() => JSON.stringify([this.scene().id,this.selectedTrack(),
+    this.selected() && this.identity(this.selected()!)]));
+  protected readonly deltaGroup = computed(() => JSON.stringify(['delta',this.scene().id,this.selectedTrack(),
+    this.selectedKeys().map(key => this.identity(key))]));
+  private findTrack(context: KeyContext) {
+    const scene = this.document()?.scenes.find(s => s.id === context.scene)
+      ?? (this.scene().id === context.scene ? this.scene() : undefined);
+    return scene?.tracks.find(track => track.id === context.track);
+  }
+  private attached(context: KeyContext) {
+    const track = this.findTrack(context);
+    return !!track && !track.locked && !track.seriesId && context.keys.every(k => track.keys.includes(k));
+  }
+  protected readonly drafts = new EditorDrafts<KeyContext>(this.session,
+    (ctx,field) => [ctx.scene,ctx.name,ctx.keys.map(k => k.timeMs).join(', ') + ' ms',
+      this.t(field === 'time' ? 'position' : field === 'curve' ? 'curve' : field === 'delta' ? 'delta' : 'value')].join(' · '),
+    ctx => this.attached(ctx));
+  readonly pendingDrafts = this.drafts.pendingDrafts;
+  readonly draftRevision = this.drafts.draftRevision;
+  discardDraft(expected: PendingDraft) { return !this.disabled() && this.drafts.discardDraft(expected); }
+  /** @internal The editor seeks to this scene before selecting a key. */
+  draftScene(expected: PendingDraft) { return this.drafts.resolve(expected)?.context.scene; }
+  revealDraft(expected: PendingDraft) {
+    return !this.disabled() && this.drafts.reveal(expected,this.host,
+      ctx => this.keysSelected.emit({trackId:ctx.track,times:ctx.keys.map(k => k.timeMs)}),
+      (ctx,field) => this.scene().id === ctx.scene && this.track()?.id === ctx.track &&
+        this.selectedKeys().every((k,i) => ctx.keys[i] === k) && this.selectedKeys().length === ctx.keys.length
+        ? this.control(field) : null);
+  }
+  private control(field: string) {
+    const attr = field === 'curve' || field === 'delta' ? field : 'key-' + field;
+    return this.host.querySelector<HTMLElement>('[data-' + attr + ']');
+  }
+  protected readonly busy = computed(() => this.drafts.entries().some(e => e.group === this.group() && !canDiscard(e)));
   conflictsWith(edit: PlaybackEdit) {
-    if (edit.type!=='move-keys' && edit.type!=='remove-keys' &&
-        edit.type!=='remove-track' && edit.type!=='remove-scene') return false;
-    return this.drafts.hasMatching(key => {
-      const [scene,track,time] = JSON.parse(key);
-      // Undo may have removed the original key. Keep its draft for redo without
-      // blocking operations on a document in which no such key can be edited.
-      if (!this.scene().tracks.find(t=>t.id===track)?.keys.some(k=>k.timeMs===time)) return false;
-      return edit.sceneId===scene && (edit.type==='remove-scene' ||
-        (edit.trackId===track && (edit.type==='remove-track' || edit.times.includes(time))));
+    if (edit.type !== 'move-keys' && edit.type !== 'remove-keys' &&
+        edit.type !== 'remove-track' && edit.type !== 'remove-scene') return false;
+    return this.drafts.entries().some(({context,field,phase}) => {
+      if (field === 'delta' && phase === 'submitting') return false;
+      return this.attached(context) && edit.sceneId === context.scene && (edit.type === 'remove-scene' ||
+        (edit.trackId === context.track && (edit.type === 'remove-track' ||
+          context.keys.some(key => edit.times.includes(key.timeMs)))));
     });
   }
-  protected readonly draft = computed(() => this.drafts.get());
+  protected readonly draft = computed(() => this.drafts.entries().some(e => e.group === this.group()));
   protected readonly fields = computed(() => {
-    const key = this.selected();
-    return key ? (this.draft() ?? {original:key, value:String(key.value), time:String(key.timeMs),
-      curve:key.curve ?? 'linear'}) : undefined;
+    const key = this.selected(), group = this.group();
+    if (!key) return;
+    return {original:key,
+      value:this.drafts.get(group,'value')?.text ?? String(key.value),
+      time:this.drafts.get(group,'time')?.text ?? String(key.timeMs),
+      curve:(this.drafts.get(group,'curve')?.text ?? key.curve ?? 'linear') as PlaybackCurve};
   });
-  protected readonly conflict = computed(() => {
-    const key = this.selected(), original = this.draft()?.original;
-    return !!original && (original.value !== key?.value || original.curve !== key?.curve);
-  });
-  protected readonly validTime = computed(() => {
-    const time = this.fields()?.time;
-    return time !== undefined && /^\d+$/.test(time) && Number(time) <= this.scene().durationMs;
-  });
-  protected readonly validValue = computed(() => {
-    const text = this.fields()?.value ?? '';
+  private inRange(text: string) { return /^\d+$/.test(text) && Number(text) <= this.scene().durationMs; }
+  protected readonly validTime = computed(() => this.inRange(this.fields()?.time ?? ''));
+  protected readonly validValue = computed(() => this.isValue(this.fields()?.value ?? ''));
+  private isValue(text: string) {
     switch (this.track()?.kind) {
       case 'color': return /^#[\da-f]{6}([\da-f]{2})?$/i.test(text);
       case 'number': return /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(text.trim())
@@ -181,15 +233,25 @@ export class KeyframeInspector {
       case 'boolean': return text === 'true' || text === 'false';
       default: return true;
     }
-  });
-
-  protected change(field: 'value'|'time'|'curve', event: Event) {
-    const current = this.fields();
-    if (current) this.drafts.set({...current, [field]:(event.target as HTMLInputElement).value});
+  }
+  protected change(field: Field, event: Event) {
+    const current = this.fields(), track = this.track();
+    if (!current || !this.canEdit(track)) return;
+    const delta = field === 'delta', key = current.original;
+    const context = {scene:this.scene().id, track:track.id, name:track.name, keys:delta ? this.selectedKeys() : [key]};
+    const prior = delta ? this.lastDelta() : field === 'value' ? String(key.value)
+      : field === 'time' ? String(key.timeMs) : key.curve ?? 'linear';
+    this.drafts.change(delta ? this.deltaGroup() : this.group(),context,field,event,prior,
+      text => delta ? validDelta(text) : field === 'time' ? this.inRange(text) : field !== 'value' || this.isValue(text));
+  }
+  protected deltaKey(event: KeyboardEvent) {
+    if (event.isComposing || this.disabled()) return;
+    if (event.key === 'Enter') event.preventDefault();
+    if (event.key === 'Escape') this.drafts.discard(this.deltaGroup());
   }
   protected key(event: KeyboardEvent) {
     if (event.isComposing || this.disabled()) return;
-    if (event.key === 'Escape') this.drafts.discard();
+    if (event.key === 'Escape') this.drafts.discard(this.group());
     if (event.key === 'Enter' && (event.target as HTMLElement).tagName === 'INPUT') {
       event.preventDefault();
       this.commit();
@@ -215,18 +277,21 @@ export class KeyframeInspector {
     return !!track && !this.disabled() && !track.locked && !track.seriesId;
   }
   protected commit() {
-    const draft = this.draft(), track = this.track(), sceneId = this.scene().id;
-    if (!this.canEdit(track) || !draft || this.conflict() || !this.validTime() || !this.validValue()) return;
+    const draft = this.fields(), track = this.track(), sceneId = this.scene().id;
+    if (!this.canEdit(track) || !draft || !this.draft() || !this.validTime() || !this.validValue()) return;
     const value: PlaybackValue = track.kind === 'number' ? Number(draft.value)
       : track.kind === 'boolean' ? draft.value === 'true' : draft.value;
     const key: PlaybackKeyframe = {timeMs:Number(draft.time), value,
       curve:track.kind === 'number' || track.kind === 'color' ? draft.curve : 'step'};
-    this.drafts.acknowledge(() => {
+    const group = this.group();
+    if (!this.drafts.submit(group, () => {
       const keys = this.scene().tracks.find(t => t.id === track.id)?.keys;
       if (key.timeMs !== draft.original.timeMs && keys?.some(k => k.timeMs === draft.original.timeMs)) return false;
       const actual = keys?.find(k => k.timeMs === key.timeMs);
       return this.scene().id === sceneId && actual?.value === value && actual.curve === key.curve;
-    });
+    }, () => {
+      if (group === this.group()) this.control(this.drafts.get(group,'time') ? 'time' : 'value')?.focus();
+    })) return;
     this.edit.emit({type:'update-key', sceneId, trackId:track.id, timeMs:draft.original.timeMs, key});
   }
   protected add() {
@@ -238,7 +303,16 @@ export class KeyframeInspector {
   protected offset(type: 'move-keys'|'duplicate-keys') {
     const track = this.track();
     if (!this.canEdit(track) || !this.validDelta()) return;
-    this.edit.emit({type, sceneId:this.scene().id, trackId:track.id, times:this.selection(), deltaMs:Number(this.delta())});
+    const group = this.deltaGroup(), delta = this.delta(), deltaMs = Number(delta);
+    const draft = this.drafts.get(group,'delta');
+    if (draft && !this.drafts.submit(group, () => {
+      const actual = this.findTrack(draft.context);
+      if (!actual || actual === track || !draft.context.keys.every(key => actual.keys.some(
+        k => k.timeMs === key.timeMs + deltaMs && k.value === key.value && k.curve === key.curve))) return false;
+      this.lastDelta.set(delta);
+      return true;
+    }, () => { if (group === this.deltaGroup()) this.control('delta')?.focus(); })) return;
+    this.edit.emit({type, sceneId:this.scene().id, trackId:track.id, times:this.selection(),deltaMs});
   }
   protected remove() {
     const track = this.track();

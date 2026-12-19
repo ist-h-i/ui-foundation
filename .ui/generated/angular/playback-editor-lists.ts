@@ -1,4 +1,5 @@
-import {ChangeDetectionStrategy, Component, computed, input, linkedSignal, output, signal} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, linkedSignal, output} from '@angular/core';
+import {canDiscard, type DraftOwner, type PendingDraft} from './editing-drafts';
 import {ActionControl} from './action-control';
 import type {PlaybackDocument, PlaybackScene, PlaybackTrack} from './playback-model';
 import type {PlaybackEdit, PlaybackTrackTarget} from './playback-editor-model';
@@ -16,15 +17,20 @@ import {EditorDrafts, editorStyles, injectEditorText, localId} from './playback-
         }
       </select>
     </label>
+    @if (drafts.recovered(); as saved) {
+      <label>{{saved.label}}<textarea readonly class="ui-field-control" data-recovered-draft [value]="saved.text"></textarea></label>
+    }
     <details>
       <summary>{{t('sceneSettings')}}</summary>
       <div class="stack" (keydown)="key($event)">
         <label>{{t('sceneName')}}
-          <input class="ui-field-control" type="text" data-scene-name [value]="draft()?.name ?? active.name"
+          <input class="ui-field-control" type="text" data-scene-name (compositionstart)="change('name',$event)" (compositionend)="change('name',$event)"
+            [value]="draft()?.name ?? active.name"
             [disabled]="disabled()" [attr.aria-invalid]="invalidName() || null" (input)="change('name',$event)">
         </label>
         <label>{{t('duration')}}
           <input class="ui-field-control" type="text" dir="ltr" inputmode="numeric" data-scene-duration
+            (compositionstart)="change('duration',$event)" (compositionend)="change('duration',$event)"
             [value]="draft()?.duration ?? active.durationMs" [disabled]="disabled()"
             [attr.aria-invalid]="invalidDuration() || null" (input)="change('duration',$event)">
         </label>
@@ -34,9 +40,9 @@ import {EditorDrafts, editorStyles, injectEditorText, localId} from './playback-
           @if (invalidName()) { <p class="error" role="alert">{{t('nameError')}}</p> }
           @if (invalidDuration()) { <p class="error" role="alert">{{t('durationError')}}</p> }
           <div class="row">
-            <button uiAction data-edit="apply-scene" [disabled]="disabled() || conflict() || invalidName() || invalidDuration()"
+            <button uiAction data-edit="apply-scene" [disabled]="disabled() || busy() || conflict() || invalidName() || invalidDuration()"
               (click)="commit()">{{t('applyScene')}}</button>
-            <button uiAction data-edit="discard-scene" [disabled]="disabled()" (click)="drafts.discard()">{{t('discard')}}</button>
+            <button uiAction data-edit="discard-scene" [disabled]="disabled() || busy()" (click)="drafts.discard(active.id)">{{t('discard')}}</button>
           </div>
         }
         <div class="row">
@@ -58,7 +64,7 @@ import {EditorDrafts, editorStyles, injectEditorText, localId} from './playback-
     </details>
   `,
 })
-export class SceneList {
+export class SceneList implements DraftOwner {
   readonly document = input.required<PlaybackDocument>();
   readonly sceneId = input.required<string>();
   readonly session = input<object | string>('');
@@ -70,14 +76,34 @@ export class SceneList {
   protected readonly index = computed(() => Math.max(0,this.document().scenes.findIndex(s => s.id === this.sceneId())));
   protected readonly scene = computed(() => this.document().scenes[this.index()]);
   protected readonly confirming = linkedSignal(() => { this.scene(); this.session(); return false; });
-  protected readonly drafts = new EditorDrafts<{original: PlaybackScene; name: string; duration: string}>(
-    this.session, () => this.scene().id);
-  protected readonly draft = computed(() => this.drafts.get());
-  protected readonly invalidName = computed(() => !!this.draft() && !this.draft()!.name.trim());
-  protected readonly invalidDuration = computed(() => {
-    const text = this.draft()?.duration;
-    return text !== undefined && (!/^\d+$/.test(text) || !Number.isSafeInteger(Number(text)) || Number(text) <= 0);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly drafts = new EditorDrafts<PlaybackScene>(this.session,
+    (scene,field) => scene.name + ' · ' + this.t(field === 'name' ? 'sceneName' : 'duration'),
+    scene => this.document().scenes.some(s => s.id === scene.id));
+  readonly pendingDrafts = this.drafts.pendingDrafts;
+  readonly draftRevision = this.drafts.draftRevision;
+  discardDraft(expected: PendingDraft) { return !this.disabled() && this.drafts.discardDraft(expected); }
+  revealDraft(expected: PendingDraft) {
+    return !this.disabled() && this.drafts.reveal(expected,this.host,
+      scene => { if (scene.id !== this.scene().id) this.sceneSelected.emit(scene.id); },
+      (scene,field) => scene.id === this.scene().id ? this.control(field) : null);
+  }
+  private control(field: string) {
+    return this.host.querySelector<HTMLInputElement>(field === 'name' ? '[data-scene-name]' : '[data-scene-duration]');
+  }
+  protected readonly busy = computed(() => this.drafts.entries().some(e => e.group === this.scene().id && !canDiscard(e)));
+  protected readonly draft = computed(() => {
+    const id = this.scene().id;
+    const name = this.drafts.get(id,'name'), duration = this.drafts.get(id,'duration');
+    const original = (name ?? duration)?.context;
+    return original && {original, name:name?.text ?? original.name, duration:duration?.text ?? String(original.durationMs)};
   });
+  private valid(field:'name'|'duration', text:string) {
+    return field === 'name' ? !!text.trim() && text.trim().length <= 256
+      : /^\d+$/.test(text) && Number.isSafeInteger(Number(text)) && Number(text) > 0;
+  }
+  protected readonly invalidName = computed(() => !!this.draft() && !this.valid('name',this.draft()!.name));
+  protected readonly invalidDuration = computed(() => !!this.draft() && !this.valid('duration',this.draft()!.duration));
   protected readonly conflict = computed(() => {
     const original = this.draft()?.original;
     return !!original && (original.name !== this.scene().name || original.durationMs !== this.scene().durationMs);
@@ -89,13 +115,14 @@ export class SceneList {
     this.sceneSelected.emit(id);
   }
   protected change(field: 'name' | 'duration', event: Event) {
-    const original = this.scene();
-    this.drafts.set({...(this.draft() ?? {original, name: original.name, duration: String(original.durationMs)}),
-      [field]: (event.target as HTMLInputElement).value});
+    if (this.disabled()) return;
+    const original = this.draft()?.original ?? this.scene();
+    this.drafts.change(original.id,original,field,event,field === 'name' ? original.name : String(original.durationMs),
+      text => this.valid(field,text));
   }
   protected key(event: KeyboardEvent) {
     if (event.isComposing || this.disabled()) return;
-    if (event.key === 'Escape') { this.drafts.discard(); this.confirming.set(false); }
+    if (event.key === 'Escape') { this.drafts.discard(this.scene().id); this.confirming.set(false); }
     if (event.key === 'Enter' && (event.target as HTMLElement).tagName === 'INPUT') {
       event.preventDefault();
       this.commit();
@@ -105,8 +132,10 @@ export class SceneList {
     const draft = this.draft(), sceneId = this.scene().id;
     if (!draft || this.conflict() || this.invalidName() || this.invalidDuration() || this.disabled()) return;
     const durationMs = Number(draft.duration), name = draft.name.trim();
-    this.drafts.acknowledge(() => this.document().scenes.some(s =>
-      s.id === sceneId && s.name === name && s.durationMs === durationMs));
+    if (!this.drafts.submit(sceneId, () => this.document().scenes.some(s =>
+      s.id === sceneId && s.name === name && s.durationMs === durationMs), () => {
+        if (this.scene().id === sceneId) this.control(durationMs !== draft.original.durationMs ? 'duration' : 'name')?.focus();
+      })) return;
     this.edit.emit({type:'update-scene', sceneId, name, durationMs});
   }
   protected add(copy: boolean) {

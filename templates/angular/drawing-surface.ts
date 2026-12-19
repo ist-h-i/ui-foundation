@@ -68,7 +68,7 @@ const directions: Record<string,DrawingPoint> = {
       [attr.data-renderer]="usingCanvas()?'canvas':'svg'" [attr.data-preview]="previewing()"
       (keydown)="key($event)" (pointerdown)="down($event)" (pointerup)="up($event)"
       (pointercancel)="abort($event,'pointercancel')" (lostpointercapture)="abort($event,'capture-lost')"
-      (blur)="cancel('blur')" (window:blur)="cancel('blur')" (document:visibilitychange)="visibility()"
+      (blur)="cancel('blur')" (window:blur)="cancel('blur')" (window:pagehide)="cancel('blur')" (document:visibilitychange)="visibility()"
       (wheel)="wheel($event)">
       <svg aria-hidden="true">
         <defs><pattern #grid [attr.id]="gridId" patternUnits="userSpaceOnUse"><circle/></pattern></defs>

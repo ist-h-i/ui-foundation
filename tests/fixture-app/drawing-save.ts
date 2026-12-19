@@ -1,71 +1,151 @@
 import {computed,signal,type WritableSignal} from '@angular/core';
-import {beginExecution,requestExecution,receiveExecution,stopExecutionObservation,type ExecutionState} from '../../.ui/generated/angular/execution';
 import {createDrawingState,markDrawingSaved,parseDrawing,serializeDrawing,type DrawingState} from '../../.ui/generated/angular/drawing-model';
+import {ExecutionChannel,fixtureActor} from './integration/transport';
+
+interface RestoreDocument<S> {
+  id:string;
+  session:(s:S)=>object;
+  parse:(raw:string)=>S;
+  onRestore?:(s:S)=>void;
+  canRestore?:()=>boolean;
+}
 
 // A document and its save attempts stay together when the user switches tabs.
-export class DocumentSession<S extends {contentId:number; savedId:number}> {
-  constructor(initial:S, private readonly payload:(s:S)=>unknown,
-              private readonly saved:(s:S, id:number)=>S){this.state=signal(initial);}
+export class DocumentSession<S extends {contentId:number; savedId:number; revision:number}> {
   readonly state:WritableSignal<S>;
-  readonly job=signal<ExecutionState|null>(null);
-  readonly conflict=signal(false);
+  private readonly channel:ExecutionChannel;
+  readonly job;
+  readonly conflict;
+  readonly version;
+  readonly remoteVersion;
+  readonly blockedReason;
+  readonly pending;
   readonly dirty=computed(()=>this.state().contentId!==this.state().savedId);
-  readonly pending=computed(()=>['running','retrying','checking','unknown'].includes(this.job()?.phase??''));
-  private readonly key=crypto.randomUUID();
-  private version=0;
-  private sentId=0;
-  private request=0;
-  private observer?:AbortController;
-  private conflictVersion=0;
+  private sent?:{session:object;id:number};
+  private loadedVersion?:number;
+  private readonly localKey:string;
+  private restored=false;
+  private discarded=false;
 
-  stop(){
-    this.observer?.abort();
-    const job=this.job();
-    if(job)this.job.set(stopExecutionObservation(job,job));
+  constructor(initial:S, private readonly payload:(s:S)=>unknown,
+              private readonly saved:(s:S, id:number)=>S, private readonly recovery?:RestoreDocument<S>){
+    const channel=this.channel=new ExecutionChannel(recovery?.id??'drawing',recovery?fixtureActor():crypto.randomUUID(),true);
+    this.job=channel.job;
+    this.conflict=channel.conflict;
+    this.version=channel.version;
+    this.remoteVersion=channel.remoteVersion;
+    this.blockedReason=channel.blockedReason;
+    this.pending=channel.pending;
+    this.localKey=channel.base+'/pending-edits';
+    const cache=recovery && sessionStorage.getItem(this.localKey);
+    if (cache) {
+      try {
+        const copy=JSON.parse(cache);
+        initial={...recovery.parse(copy.document),savedId:-1};
+        this.restored=true;
+      } catch { this.blockedReason.set('offline'); }
+    }
+    this.state=signal(initial);
+    if (recovery) {
+      window.addEventListener('pagehide',this.remember);
+      void this.resume();
+    }
   }
-  async save(mode='ok',resolveConflict=false) {
-    const old=this.job(),checking=old?.phase==='unknown';
-    if((!checking&&this.pending())||this.conflict()&&!resolveConflict)return;
-    const retry=old?.phase==='failed'&&this.sentId===this.state().contentId;
-    const action=checking?'inspect':'retry';
-    const job=checking||retry?requestExecution(old!,{...old!,action},[action],++this.request):beginExecution(this.key,++this.request);
-    if(job===old)return;
-    if(!checking)this.sentId=this.state().contentId;
-    if(resolveConflict)this.version=this.conflictVersion;
-    this.conflict.set(false);
-    this.job.set(job);
-    const observer=this.observer=new AbortController();
-    const timer=setTimeout(()=>observer.abort(),12000);
-    try {
-      const url='/fixture/drawing/'+this.key+'/'+job.operationId;
-      const response=await fetch(checking?url:url+'?mode='+mode,{signal:observer.signal,
-        method:checking?'GET':'POST',headers:{'Content-Type':'application/json'},
-        body:checking?undefined:JSON.stringify({version:this.version,document:this.payload(this.state())})});
-      const value=await response.json();
-      if(this.job()!==job)return;
-      if(!response.ok||value.key!==job.key||value.operationId!==job.operationId||
-        !Number.isSafeInteger(value.version)||!['succeeded','failed','conflict'].includes(value.phase)||
-        value.phase==='succeeded'&&value.version!==this.version+1)throw new Error('unknown');
-      const conflict=value.phase==='conflict';
-      const outcome=receiveExecution(job,{...job,sequence:1,completed:value.phase==='succeeded'?1:0,
-        phase:conflict?'failed':value.phase});
-      this.job.set(outcome);
-      if(conflict){this.conflictVersion=value.version;this.conflict.set(true);}
-      if(outcome.phase==='succeeded'){
-        this.version=value.version;
-        this.state.update(state=>this.saved(state,this.sentId));
+
+  private session(s:S) {
+    return this.recovery ? this.recovery.session(s) : (s as S & {session:object}).session;
+  }
+
+  // Only submitted/confirmed project content is serialized. Field drafts are owned by the editors.
+  private readonly remember=()=>{
+    if (!this.recovery || this.discarded) return;
+    const state=this.state();
+    if (this.dirty() || this.pending() || this.conflict()) {
+      sessionStorage.setItem(this.localKey,JSON.stringify({
+        document:JSON.stringify(this.payload(state)),version:this.version(),operationId:this.job()?.operationId,
+        same:this.sent?.session===this.session(state) && this.sent.id===state.contentId,
+      }));
+    } else sessionStorage.removeItem(this.localKey);
+  };
+
+  async resume() {
+    if (this.job() || !this.recovery) {
+      await this.channel.refreshPermission();
+      return;
+    }
+    const recovery=this.recovery;
+    const start=this.state();
+    await this.channel.restore((remote,pending)=>{
+      if (this.restored) {
+        const cache=JSON.parse(sessionStorage.getItem(this.localKey)!);
+        if (pending && cache.same && cache.operationId===pending.operationId) {
+          this.sent={session:this.session(start),id:start.contentId};
+        } else if (!pending && cache.version!==this.version()) {
+          this.conflict.set(true);
+          this.version.set(cache.version);
+        }
+        return;
       }
-    } catch {
-      if(this.job()===job)this.job.set(stopExecutionObservation(job,job));
-    } finally { clearTimeout(timer); }
+      if (!remote) return;
+      if (this.session(this.state())!==this.session(start) || this.state().revision!==start.revision ||
+          this.state().contentId!==start.contentId || recovery.canRestore?.()===false) {
+        this.conflict.set(true);
+        return;
+      }
+      const next=recovery.parse(JSON.stringify(remote));
+      this.state.set(pending?{...next,savedId:-1}:next);
+      if (pending) this.sent={session:this.session(next),id:next.contentId};
+      recovery.onRestore?.(this.state());
+    });
+  }
+
+  discardLocal() {
+    if (this.pending()) return false;
+    this.discarded=true;
+    window.removeEventListener('pagehide',this.remember);
+    sessionStorage.removeItem(this.localKey);
+    return true;
+  }
+
+  stop() {
+    this.remember();
+    window.removeEventListener('pagehide',this.remember);
+    this.channel.stop();
+  }
+
+  async save(mode='ok',resolveConflict=false) {
+    if (this.channel.busy() || this.blockedReason() || this.conflict()&&!resolveConflict) return;
+    const old=this.job(), checking=old?.phase==='unknown';
+    const state=this.state(), session=this.session(state);
+    if (!checking && !resolveConflict && !this.dirty()) return;
+    const retry=!resolveConflict && old?.phase==='failed' && this.sent?.session===session && this.sent.id===state.contentId;
+    const intent=checking?{...old,action:'inspect' as const}:retry?{...old,action:'retry' as const}:undefined;
+    if (!checking) this.sent={session,id:state.contentId};
+    const value=await this.channel.submit(checking?undefined:this.payload(state),intent,{
+      mode,overwrite:resolveConflict,current:()=>this.session(this.state())===session,
+    });
+    if (value?.phase==='succeeded' && this.sent?.session===this.session(this.state())) {
+      this.state.set(this.saved(this.state(),this.sent.id));
+    }
+    this.remember();
   }
 
   async load() {
-    const response=await fetch('/fixture/drawing/'+this.key+'/0');
-    if(!response.ok)throw new Error('load');
+    const response=await fetch(this.channel.operationPath+'0');
+    if (!response.ok) throw new Error('load');
     const value=await response.json();
-    if(value.version!==this.version||!value.document)throw new Error('version');
+    if (value.key!==this.channel.key || value.pending || !value.document ||
+        value.version!==(this.conflict()?this.remoteVersion():this.version())) throw new Error('version');
+    this.loadedVersion=value.version;
     return value.document as unknown;
+  }
+
+  acceptLoaded() {
+    if (this.loadedVersion===undefined) return;
+    this.version.set(this.loadedVersion);
+    this.conflict.set(false);
+    this.loadedVersion=undefined;
+    this.remember();
   }
 }
 

@@ -891,3 +891,34 @@ export { ActionControl, actionControlMessages };`;
   assert.equal(requiredStandalone.status, 1, requiredStandalone.stdout + requiredStandalone.stderr);
   assert.deepEqual(JSON.parse(requiredStandalone.stdout), JSON.parse(required.stdout).source);
 });
+
+test('integrated playback approval and state diagnostics survive distribution at the same locations', async t => {
+  // Labels are assigned before scanning. Each line represents one opportunity.
+  const header = [
+    "import {PlaybackController,applyPlaybackIntent as step,appendPlaybackData as append} from '../foundation/angular/playback';",
+    "import {applyPlaybackEdit as edit} from '../foundation/angular/playback-editor';",
+    "import * as p from '../foundation/angular/playback-drawing';",
+    "declare const player:PlaybackController, args:never;",
+    "declare function effect(fn:()=>unknown):void;",
+  ];
+  const violations = [
+    'void step(args,args,1);', 'append(args,args);', 'edit(args,args);',
+    'p.keyframeDrawing(args,args,args);', 'p.applyPlaybackProjectIntent(args,args);',
+    'p.markPlaybackSaved(args,0);', "effect(()=>fetch('/save?t='+player.frame().timeMs));",
+    "import Konva from 'konva';", "import {animate} from 'animejs';",
+  ];
+  const allowed = [
+    'const position=step(args,args,1);', 'const data=append(args,args);', 'const result=edit(args,args);',
+    'const key=p.keyframeDrawing(args,args,args);', 'const project=p.applyPlaybackProjectIntent(args,args);',
+    'const saved=p.markPlaybackSaved(args,0);', 'effect(()=>player.frame().timeMs);',
+    "import type {Stage} from 'konva';", "function applyPlaybackEdit(){return 1} applyPlaybackEdit();",
+  ];
+  const {root,run}=await consumer(t,[...header,...violations,...allowed].join('\n'));
+  const source=(await checkProject({root})).source;
+  const result=run();
+  assert.equal(result.status,0,result.stderr + result.stdout.slice(0,500));
+  const portable=JSON.parse(result.stdout);
+  assert.deepEqual(portable.diagnostics,source.diagnostics);
+  assert.deepEqual(source.diagnostics.map(d=>[d.line,d.severity]),
+    violations.map((_,index)=>[header.length+index+1,'warning']));
+});

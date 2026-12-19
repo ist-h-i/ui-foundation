@@ -1870,3 +1870,32 @@ test('playback checks track discarded values and actual frame observers without 
   assert.deepEqual(results.filter(d=>d.message.includes('playback state')).map(d=>d.line),[6]);
   assert.deepEqual(results.filter(d=>d.message.includes('playback observer')).map(d=>d.line),[7,8]);
 });
+
+test('integration follows generated playback re-exports, distinguishes retained state and reviews frame I/O',async t=>{
+  const {scan}=await fixture(t,{
+    '.ui/generated/angular/playback-model.ts':'export function appendPlaybackData(){return 1}',
+    '.ui/generated/angular/playback-editor-model.ts':'export function applyPlaybackEdit(){return 1}',
+    '.ui/generated/angular/playback-drawing-model.ts':'export function keyframeDrawing(){return 1}',
+    '.ui/generated/angular/playback-project.ts':'export function applyPlaybackProjectIntent(){return 1}; export function markPlaybackSaved(){return 1}',
+    '.ui/generated/angular/playback.ts':"export {appendPlaybackData} from './playback-model'; export class PlaybackController {frame=()=>({timeMs:0})}",
+    '.ui/generated/angular/playback-editor.ts':"export {applyPlaybackEdit} from './playback-editor-model';",
+    '.ui/generated/angular/playback-drawing.ts':"export {keyframeDrawing} from './playback-drawing-model'; export * from './playback-project';",
+    'app/bridge.ts':"export {applyPlaybackEdit as edit} from '../.ui/generated/angular/playback-editor';",
+    'app/cases.ts':[
+      "import {edit} from './bridge';",
+      "import {PlaybackController,appendPlaybackData as append} from '../.ui/generated/angular/playback';",
+      "import * as p from '../.ui/generated/angular/playback-drawing';",
+      "import type {markPlaybackSaved as saveType} from '../.ui/generated/angular/playback-drawing';",
+      "append(); edit(); p.keyframeDrawing(); p.applyPlaybackProjectIntent(); void p.markPlaybackSaved();",
+      "const a=append(), b=edit(), c=p.keyframeDrawing(), d=p.applyPlaybackProjectIntent(), e=p.markPlaybackSaved();",
+      "function markPlaybackSaved(){} markPlaybackSaved();",
+      "const player=new PlaybackController();",
+      "effect(()=>fetch('/snapshot?time='+player.frame().timeMs));",
+      "effect(()=>{player.frame(); return ()=>fetch('/cleanup')});",
+      "const other={frame:()=>0}; effect(()=>fetch(String(other.frame())));",
+    ].join('\n'),
+  });
+  const results=warnings(await scan()).filter(d=>d.file.endsWith('cases.ts'));
+  assert.deepEqual(results.filter(d=>d.message.includes('playback state')).map(d=>d.line),[5,5,5,5,5]);
+  assert.deepEqual(results.filter(d=>d.message.includes('playback observer')).map(d=>d.line),[9]);
+});

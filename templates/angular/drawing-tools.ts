@@ -2,10 +2,11 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { ActionControl } from './action-control';
 import { currentPage, drawingVisible, makeDrawingConnection, makeDrawingObject } from './drawing-model';
 import type { DrawingIntent, DrawingKind, DrawingLayer, DrawingState, DrawingTool } from './drawing-types';
-import { decimal, DrawingChoice, DrawingDrafts, DrawingValue, injectDrawingText, panelStyles } from './drawing-tools-controls';
+import { decimal, DrawingChoice, DrawingDrafts, DrawingPanel, DrawingValue, injectDrawingText, panelStyles } from './drawing-tools-controls';
 import { drawingIndex } from './drawing-selection';
 import { searchable, selectionFor } from './drawing-tools-selection';
 
+export type { DraftOwner, PendingDraft } from './editing-drafts';
 export { DrawingInspector } from './drawing-tools-inspector';
 
 const toolGroups = [
@@ -23,7 +24,7 @@ type Command = typeof editGroups[number]['items'][number];
 
 @Component({
   selector: 'ui-drawing-toolbar', standalone: true, imports: [ActionControl, DrawingValue],
-  providers: [{provide: DrawingDrafts, useFactory: () => new DrawingDrafts(inject(DrawingToolbar).state)}],
+  providers: [{provide: DrawingDrafts, useFactory: () => DrawingPanel.fields(inject(DrawingToolbar))}],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [panelStyles, `
     .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-control-gap); }
@@ -33,6 +34,9 @@ type Command = typeof editGroups[number]['items'][number];
     select.ui-field-control { inline-size: auto; max-inline-size: 100%; }
   `],
   template: `
+    @if (drafts.recovered(); as saved) {
+      <label>{{saved.label}}<textarea readonly class="ui-field-control" data-recovered-draft [value]="saved.text"></textarea></label>
+    }
     <div class="bar" role="group" [attr.aria-label]="t('toolbar')" [attr.aria-busy]="busy()">
       <div class="row">
         <select #tool class="ui-field-control" data-drawing-tool [attr.aria-label]="t('tool')"
@@ -90,7 +94,7 @@ type Command = typeof editGroups[number]['items'][number];
     </div>
   `,
 })
-export class DrawingToolbar {
+export class DrawingToolbar extends DrawingPanel {
   /** Set false when a surrounding project owns undo and redo. */
   readonly showHistory = input(true);
   readonly state = input.required<DrawingState>();
@@ -335,7 +339,7 @@ export class DrawingObjectList {
 
 @Component({
   selector: 'ui-drawing-layers', standalone: true, imports: [ActionControl, DrawingChoice, DrawingValue],
-  providers: [{provide: DrawingDrafts, useFactory: () => new DrawingDrafts(inject(DrawingLayers).state)}],
+  providers: [{provide: DrawingDrafts, useFactory: () => DrawingPanel.fields(inject(DrawingLayers))}],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [panelStyles, `
     details { min-inline-size: 0; }
@@ -349,6 +353,9 @@ export class DrawingObjectList {
     details > .stack { margin-block-start: var(--ui-space-control-gap); }
   `],
   template: `
+    @if (drafts.recovered(); as saved) {
+      <label>{{saved.label}}<textarea readonly class="ui-field-control" data-recovered-draft [value]="saved.text"></textarea></label>
+    }
     <details>
       <summary>
         <strong>{{ t('layers') }}</strong>
@@ -389,7 +396,7 @@ export class DrawingObjectList {
     </details>
   `,
 })
-export class DrawingLayers {
+export class DrawingLayers extends DrawingPanel {
   readonly state = input.required<DrawingState>();
   readonly intent = output<DrawingIntent>();
   readonly readonly = input(false);

@@ -1,11 +1,13 @@
-import {afterNextRender, inject, Injector, signal} from '@angular/core';
-import {injectUiMessageText} from './locale';
-import type {UiStaticMessageId} from './stable-messages';
+import {inject} from '@angular/core';
+import {caretOf, DraftStore} from './editing-drafts';
+import {injectComponentMessageText} from './component-message-text';
+import {messageTextFor} from './stable-messages';
+import {playbackEditorMessages} from './playback-editor-messages';
 
 type EditorMessage<T> = T extends `uiFoundation.playbackEditor.${infer Key}` ? Key : never;
-export type EditorLabel = EditorMessage<UiStaticMessageId>;
+export type EditorLabel = EditorMessage<keyof typeof playbackEditorMessages>;
 export function injectEditorText() {
-  const text = injectUiMessageText();
+  const text = messageTextFor<keyof typeof playbackEditorMessages>(injectComponentMessageText(playbackEditorMessages));
   return (key: EditorLabel) => text(`uiFoundation.playbackEditor.${key}`);
 }
 
@@ -48,48 +50,38 @@ export function localId(prefix: string, items: readonly {id: string}[]) {
   return next;
 }
 
-/** Preserve explicit, unapplied edits when navigating between scenes, keys or projects.
- * A command is acknowledged only by observing the submitted value on the next render. */
-export class EditorDrafts<T> {
-  private readonly injector = inject(Injector);
-  private readonly objects = new WeakMap<object, Map<string, T>>();
-  private readonly ids = new Map<string, Map<string, T>>();
-  private readonly revision = signal(0);
-  constructor(private readonly session: () => string | object, private readonly target: () => string) {}
+/** Track the IME's original field even if the user changes selection before
+ * compositionend. A late IME event must not write into the new target. */
+export class EditorDrafts<C> extends DraftStore<C> {
+  private composing?: {session: object|string; group:string; field:string};
+  constructor(private readonly current: () => object|string,
+              label: (context:C, field:string) => string, attached:(context:C) => boolean) {
+    super(current,label,attached);
+  }
 
-  private entries() {
-    const session = this.session();
-    if (typeof session === 'string') {
-      if (!this.ids.has(session)) this.ids.set(session, new Map());
-      return this.ids.get(session)!;
+  change(group:string, context:C, field:string, event:Event, prior:string, valid:(value:string) => boolean) {
+    const input = event.target as HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement;
+    const session = this.current();
+    if (event.type === 'compositionstart') this.composing = {session,group,field};
+    const composing = this.composing;
+    if (event.type === 'compositionend') this.composing = undefined;
+    if (composing && (composing.group !== group || composing.session !== session || composing.field !== field)) {
+      if (event.type === 'compositionend') input.value = this.get(group,field)?.text ?? prior;
+      return;
     }
-    if (!this.objects.has(session)) this.objects.set(session, new Map());
-    return this.objects.get(session)!;
+    const text = input.value;
+    const phase = this.composing ? 'composing' : valid(text) ? 'editing' : 'invalid';
+    if (text === prior && phase === 'editing' && this.get(group,field)?.phase !== 'submitting') {
+      if (event.type === 'compositionend') this.endComposition();
+      this.discard(group,field);
+      return;
+    }
+    this.write({group,field,context,text,phase,caret:caretOf(input)});
   }
-  get() {
-    this.revision();
-    return this.entries().get(this.target());
-  }
-  hasMatching(test: (key: string) => boolean) {
-    this.revision();
-    for (const key of this.entries().keys()) if (test(key)) return true;
-    return false;
-  }
-  set(value: T) {
-    this.entries().set(this.target(), value);
-    this.revision.update(n => n + 1);
-  }
-  discard() {
-    this.entries().delete(this.target());
-    this.revision.update(n => n + 1);
-  }
-  acknowledge(test: () => boolean) {
-    const entries = this.entries(), target = this.target(), draft = entries.get(target);
-    afterNextRender(() => {
-      if (entries === this.entries() && draft === entries.get(target) && test()) {
-        entries.delete(target);
-        this.revision.update(n => n + 1);
-      }
-    }, {injector: this.injector});
+  endComposition() {
+    this.composing = undefined;
+    for (const entry of this.entries()) {
+      if (entry.phase === 'composing') this.write({...entry,phase:'editing'});
+    }
   }
 }

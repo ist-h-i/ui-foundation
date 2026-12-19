@@ -39,7 +39,8 @@ function sliceAt(track: PlaybackTrack, t: number) {
 @Component({
   selector: 'ui-playback-timeline', standalone: true, imports: [ActionControl],
   changeDetection: ChangeDetectionStrategy.OnPush,
-  host: {'(window:blur)':'cancel("blur")'},
+  host: {'(window:blur)':'cancel("blur")', '(window:pagehide)':'cancel("blur")',
+         '(document:visibilitychange)':'visibility()'},
   styles: [editorStyles, `
     .scroll { overflow-x: auto; overscroll-behavior-inline: contain; padding-block-end: var(--ui-space-control-gap); }
     .axis { box-sizing: border-box; padding-inline: calc(var(--ui-size-control) / 2 + var(--ui-space-control-gap));
@@ -184,6 +185,9 @@ export class PlaybackTimeline {
     });
   }
 
+  protected visibility() {
+    if (this.host.nativeElement.ownerDocument.hidden) this.cancel('blur');
+  }
   protected page(direction: -1|1) { this.startRow.update(i => i + rowCount * direction); }
   protected magnify(event: Event) {
     this.zoom.set(Number((event.target as HTMLSelectElement).value));

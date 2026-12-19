@@ -41,7 +41,9 @@ function editKeys(track: PlaybackTrack, edit: Extract<PlaybackEdit,{trackId: str
   let next: PlaybackKeyframe[];
   switch (edit.type) {
     case 'add-key':
-      next = [...keys, edit.key];
+      // Each creation owns a distinct immutable identity, even when a command
+      // object is reused on a new branch. History restores the original instance.
+      next = [...keys, {...edit.key}];
       break;
     case 'update-key': {
       const index = keys.findIndex(k => k.timeMs === edit.timeMs);

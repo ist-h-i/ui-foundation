@@ -29,3 +29,5 @@ label,textarea,input {max-inline-size:100%;min-inline-size:0}
   .readout {border-inline-start:0;padding-inline:0;max-block-size:none}
   ui-drawing-surface {block-size:min(calc(var(--ui-size-control) * 6),var(--ui-size-visualization-viewport))}
 }
+.review {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-space-field);overflow-wrap:anywhere}
+label.row {display:flex}

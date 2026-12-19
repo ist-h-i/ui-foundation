@@ -17,7 +17,7 @@
     "src/check/entry.ts": "f37cd4736cb614296f18fa87e537918278a9c265ab7b5f0af6bb70230edc1594",
     "src/check/policy.ts": "9c87e8daa422850b09058aa5440645106d8a1c5fcf631953717587c7d03eedbd",
     "src/check/report.ts": "6ca8415ea40e96beb4c4ae7aec0f4c89898ccf86e285342bed3469791a2c8e17",
-    "src/check/scanner.ts": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
+    "src/check/scanner.ts": "f06ec64ae8bc1b3e4242aaa5be16ccb09ed06d79966691c102090fc4a863bb6a",
     "src/check/styles.ts": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
     "src/check/tailwind.ts": "7d4147bee78cc6a70abed1f149297139909c684b459603670b3a0f79b8696802",
     "src/check/types.ts": "99dfc828f2a1b8e4428457f4121f406942ffac375e933fee87da9f3f802e2016",
@@ -9819,7 +9819,7 @@
       "category": "runtime-input",
       "detail": "drawing-grid-reference",
       "disposition": "retained-warning",
-      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "source_sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
       "producer": "DrawingSurface は生成した連番を ui-drawing-grid- に連結し、同じSVG内の pattern の id とグリッド用 rect の fill の参照先に使う。",
       "reason": "参照先は編集領域ごとに生成する。通常の経路は同一文書内のパターンを指定し、点の色には境界色トークンを使う。静的検査ではIDと描画時の参照先を照合できない。",
       "verified_scope": "gridId の作成箇所、pattern と rect への渡し方、スナップ設定で点の表示を切り替える処理を確認した。ページ設定の試験は間隔の変更を扱う。",
@@ -9832,19 +9832,19 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "gridId='ui-drawing-grid-'+nextSurface",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
           "scope": "IDを部品の連番から作る。"
         },
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "<pattern #grid [attr.id]=\"gridId\"",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
           "scope": "同一の識別子をパターンに指定する。"
         },
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "dots.style.display=this.state().snap",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
           "scope": "スナップ設定でグリッドの描画を切り替える。"
         },
         {
@@ -9872,7 +9872,7 @@
       "category": "runtime-input",
       "detail": "drawing-page-width",
       "disposition": "retained-warning",
-      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "source_sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
       "producer": "DrawingSurface.drawPage がページの幅から左右の余白を引き、表示倍率を掛けてSVGの rect の width に設定する。用紙とグリッドには余白0を使う。",
       "reason": "文書の幅と余白、操作中の倍率で表示上の幅が変わる。入力範囲は検証できても、全ページと全倍率の組み合わせに対する描画寸法は静的に決められない。",
       "verified_scope": "ページ寸法の下限、余白が短辺の半分未満である条件、倍率の上下限を確認した。モデル試験は不正な余白を扱い、操作試験は拡大時の座標保持を扱う。",
@@ -9885,7 +9885,7 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "rect(this.margin().nativeElement,page.margin)",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
           "scope": "余白線の矩形に文書の余白を渡す。"
         },
         {
@@ -9937,7 +9937,7 @@
       "category": "runtime-input",
       "detail": "drawing-page-height",
       "disposition": "retained-warning",
-      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "source_sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
       "producer": "DrawingSurface.drawPage がページの高さから上下の余白を引き、表示倍率を掛けてSVGの rect の height に設定する。用紙とグリッドには余白0を使う。",
       "reason": "文書の高さと余白、操作中の倍率で表示上の高さが変わる。入力範囲は検証できても、全ページと全倍率の組み合わせに対する描画寸法は静的に決められない。",
       "verified_scope": "ページ寸法の下限、余白が短辺の半分未満である条件、倍率の上下限を確認した。モデル試験は不正な余白を扱い、操作試験は拡大時の座標保持を扱う。",
@@ -9950,7 +9950,7 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "rect(this.margin().nativeElement,page.margin)",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
           "scope": "余白線の矩形に文書の余白を渡す。"
         },
         {
@@ -10002,7 +10002,7 @@
       "category": "runtime-input",
       "detail": "drawing-grid-width",
       "disposition": "retained-warning",
-      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "source_sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
       "producer": "DrawingSurface.drawPage は文書のグリッド間隔に表示倍率を掛け、点を間引く整数倍を求めて pattern の width に渡す。",
       "reason": "グリッドの横方向の繰り返し間隔は、表示上の点の間隔が6 CSSピクセル以上になるよう調整する。編集対象の座標と倍率に依存し、静的検査では各操作時の値を確定できない。",
       "verified_scope": "正のグリッド間隔、表示倍率、整数倍の丸め方を確認した。試験では間隔0の拒否、ページ設定の変更、倍率ごとのスナップ判定を扱う。",
@@ -10015,13 +10015,13 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "step=page.grid*v.zoom",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
           "scope": "文書上の間隔を表示上の間隔に変換する。"
         },
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "Math.ceil(6/step)",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
           "scope": "表示用にグリッド間隔の整数倍を求める。"
         },
         {
@@ -10073,7 +10073,7 @@
       "category": "runtime-input",
       "detail": "drawing-grid-height",
       "disposition": "retained-warning",
-      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "source_sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
       "producer": "DrawingSurface.drawPage は文書のグリッド間隔に表示倍率を掛け、点を間引く整数倍を求めて pattern の height に渡す。",
       "reason": "グリッドの縦方向の繰り返し間隔は、表示上の点の間隔が6 CSSピクセル以上になるよう調整する。編集対象の座標と倍率に依存し、静的検査では各操作時の値を確定できない。",
       "verified_scope": "正のグリッド間隔、表示倍率、整数倍の丸め方を確認した。試験では間隔0の拒否、ページ設定の変更、倍率ごとのスナップ判定を扱う。",
@@ -10086,13 +10086,13 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "step=page.grid*v.zoom",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
           "scope": "文書上の間隔を表示上の間隔に変換する。"
         },
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "Math.ceil(6/step)",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
           "scope": "表示用にグリッド間隔の整数倍を求める。"
         },
         {
@@ -10144,7 +10144,7 @@
       "category": "dom-state",
       "detail": "drawing-pointer-cursor",
       "disposition": "retained-warning",
-      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "source_sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
       "producer": "DrawingSurface.move はポインターに最も近いハンドルの cursor を使い、該当しない場合はツールと操作状態から表示を決める。",
       "reason": "リサイズ方向とポインター位置、選択ツール、パン操作の有無でカーソルが変わる。現行のハンドルは部品内の方向名と固定のキーワードから作るが、検査器は候補の選択過程を追い切れない。",
       "verified_scope": "辺・角の方向名、回転と制御点のカーソル、ハンドルがない場合の分岐を確認した。操作試験はハンドルの選択と変形を扱う。",
@@ -10157,7 +10157,7 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "private cursor()",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "0b4f55d51992705a211b503ff783d486b3b9d02d0051a6762deb3747bc4f5f97",
           "scope": "無効状態、パン、選択、描画の各分岐。"
         },
         {
@@ -10315,7 +10315,7 @@
       "id": "T001",
       "diagnostic": {
         "file": "templates/angular/playback-editor-timeline.ts",
-        "line": 99,
+        "line": 100,
         "column": 25,
         "rule": "unresolved",
         "severity": "warning",
@@ -10326,7 +10326,7 @@
       "category": "runtime-input",
       "detail": "playback-zoom",
       "disposition": "retained-warning",
-      "source_sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+      "source_sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
       "producer": "タイムラインの表示倍率を1、2、4、8、16、32から選び、幅を百分率に変換する。",
       "reason": "倍率を上げても同じ時刻を画面に残すため、時間軸の幅を表示領域に対する比率で決める。",
       "verified_scope": "倍率の選択肢、幅への換算とスクロール位置の補正を確認した。",
@@ -10339,7 +10339,7 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "protected readonly factors = [1,2,4,8,16,32]",
-          "sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+          "sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
           "scope": "倍率の選択肢、幅への換算とスクロール位置の補正を確認した。"
         },
         {
@@ -10356,7 +10356,7 @@
       "id": "T002",
       "diagnostic": {
         "file": "templates/angular/playback-editor-timeline.ts",
-        "line": 101,
+        "line": 102,
         "column": 56,
         "rule": "unresolved",
         "severity": "warning",
@@ -10367,7 +10367,7 @@
       "category": "runtime-input",
       "detail": "playback-tick",
       "disposition": "retained-warning",
-      "source_sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+      "source_sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
       "producer": "シーンの長さから目盛りの数を決め、各時刻を全体の長さで割る。",
       "reason": "目盛りを各シーンに合わせて置く。静的検査の時点では長さが決まらない。",
       "verified_scope": "目盛りの両端と整数への丸め、および正の長さの検査を確認した。",
@@ -10380,7 +10380,7 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "Math.round(length * i / count)",
-          "sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+          "sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
           "scope": "目盛りの両端と整数への丸め、および正の長さの検査を確認した。"
         },
         {
@@ -10397,7 +10397,7 @@
       "id": "T003",
       "diagnostic": {
         "file": "templates/angular/playback-editor-timeline.ts",
-        "line": 119,
+        "line": 120,
         "column": 19,
         "rule": "unresolved",
         "severity": "warning",
@@ -10408,7 +10408,7 @@
       "category": "runtime-input",
       "detail": "playback-key",
       "disposition": "retained-warning",
-      "source_sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+      "source_sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
       "producer": "キーの時刻とドラッグ中の仮移動量を足し、シーンの長さで割る。",
       "reason": "複数のキーを同時に動かす間も、その相対位置を示す。確定時の衝突検査は独立して行う。",
       "verified_scope": "選択中の時刻の最小・最大で移動量を制限する処理と、取消し時の復帰を確認した。",
@@ -10421,7 +10421,7 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "delta = Math.max(-min,Math.min(drag.scene.durationMs - max,delta))",
-          "sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+          "sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
           "scope": "選択中の時刻の最小・最大で移動量を制限する処理と、取消し時の復帰を確認した。"
         },
         {
@@ -10438,7 +10438,7 @@
       "id": "T004",
       "diagnostic": {
         "file": "templates/angular/playback-editor-timeline.ts",
-        "line": 129,
+        "line": 130,
         "column": 33,
         "rule": "unresolved",
         "severity": "warning",
@@ -10449,7 +10449,7 @@
       "category": "runtime-input",
       "detail": "playback-playhead",
       "disposition": "retained-warning",
-      "source_sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+      "source_sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
       "producer": "シーン内の現在時刻をシーンの長さで割って再生位置を置く。",
       "reason": "表示位置はシーク、逆再生とシーン境界で変わる。各時刻の値は静的には決まらない。",
       "verified_scope": "シーン内の時刻を入力し、キーフレームと同じ軸で位置を計算する処理を確認した。",
@@ -10462,7 +10462,7 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "[style.left.%]=\"100 * timeMs() / scene().durationMs\"",
-          "sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+          "sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
           "scope": "シーン内の時刻を入力し、キーフレームと同じ軸で位置を計算する処理を確認した。"
         },
         {

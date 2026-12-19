@@ -1,5 +1,7 @@
-import { afterNextRender, inject, Injector, ChangeDetectionStrategy, Component, computed, effect, input, output, signal, untracked, type Signal } from '@angular/core';
-import type { DrawingPageDelta, DrawingState } from './drawing-types';
+import { inject, ElementRef, ChangeDetectionStrategy, Component, computed, input, output, type OutputEmitterRef, type Signal } from '@angular/core';
+import { caretOf, DraftStore, type DraftOwner, type PendingDraft } from './editing-drafts';
+import { drawingIndex, drawingLocked, selectDrawing } from './drawing-selection';
+import type { DrawingIntent, DrawingPageDelta, DrawingState } from './drawing-types';
 import { formatColor, parseColor } from './choice-model';
 import { injectUiMessageText } from './locale';
 import type { UiStaticMessageId } from './stable-messages';
@@ -78,76 +80,111 @@ export class DrawingChoice {
   }
 }
 
-interface Draft {
-  text: string;
-  phase: 'editing' | 'invalid' | 'pending' | 'rejected';
+interface DrawingTarget {
+  readonly page: string;
+  readonly ids?: readonly string[];
+  readonly layer?: string;
+  readonly unit?: 'px'|'mm';
+  readonly point?: number;
+  readonly label: string;
 }
 
-class DraftSet {
-  private readonly entries = signal(new Map<string, Draft>());
-  readonly deferred: Array<(state: DrawingState) => void> = [];
+function available(state:DrawingState, target:DrawingTarget) {
+  const page = state.document.pages.find(page => page.id === target.page);
+  if (!page) return false;
+  if (target.layer) return drawingIndex(page).layers.has(target.layer);
+  if (!target.ids) return true;
+  if (target.ids.some(id => drawingLocked(page,id))) return false;
+  // A selection grouped after the draft was typed must not receive the old delta.
+  return selectDrawing(page,target.ids).ids.length === target.ids.length;
+}
 
-  get(key: string) {
-    return this.entries().get(key);
+export class DrawingDrafts extends DraftStore<DrawingTarget> {
+  constructor(readonly state: () => DrawingState) {
+    super(() => state().session, target => target.label, target => available(state(),target));
   }
 
-  set(key: string, draft?: Draft) {
-    const next = new Map(this.entries());
-    if (draft) next.set(key, draft);
-    else next.delete(key);
-    this.entries.set(next);
+  capture(field:string,scope:string,label:string): DrawingTarget {
+    const {pageId:page,layerId,selection} = this.state();
+    if (field === 'zoom') return {page,label};
+    if (field === 'layerName') return {page,layer:layerId,label};
+    const point = field === 'pointX' || field === 'pointY' ? Number(scope.split(':').at(-1)) : undefined;
+    const unit = scope === [page,...selection.ids.slice().sort(),'mm'].join(' ') ? 'mm'
+      : scope === [page,...selection.ids.slice().sort(),'px'].join(' ') ? 'px' : undefined;
+    return {page,ids:selection.ids,unit,point,label};
   }
 }
 
-// The owner may switch between open documents. Keep their drafts separate
-// even when IDs, revision numbers or the latest selection happen to match.
-export class DrawingDrafts {
-  readonly injector = inject(Injector);
-  private readonly documents = new WeakMap<object,DraftSet>();
-  readonly session = computed(() => {
-    const key=this.state().session;
-    let drafts=this.documents.get(key);
-    if(!drafts)this.documents.set(key,drafts=new DraftSet());
-    return drafts;
-  });
-
-  constructor(readonly state: Signal<DrawingState>) {
-    // A blur and a document switch can occur in the same render. Resolve that
-    // edit only when the owning document is next available, including acceptance
-    // of a relative transform which must never be applied a second time.
-    effect(() => {
-      const session = this.session();
-      untracked(() => {
-        for (const resolve of session.deferred.splice(0)) resolve(state());
-      });
+/** The value control may have been destroyed by a selection change. Resolve
+ * by model identity and ask the application to restore the target first. */
+export abstract class DrawingPanel implements DraftOwner {
+  abstract readonly state: Signal<DrawingState>;
+  abstract readonly intent: OutputEmitterRef<DrawingIntent>;
+  abstract readonly disabled: Signal<boolean>;
+  abstract readonly busy: Signal<boolean>;
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  protected readonly drafts = new DrawingDrafts(() => this.state());
+  static fields(panel: DrawingPanel) { return panel.drafts; }
+  readonly pendingDrafts = this.drafts.pendingDrafts;
+  readonly draftRevision = this.drafts.draftRevision;
+  discardDraft(expected: PendingDraft) {
+    return !this.disabled() && !this.busy() && this.drafts.discardDraft(expected);
+  }
+  protected restoreMeasure(_unit?:'px'|'mm',_point?:number) {}
+  revealDraft(expected: PendingDraft) {
+    if (this.disabled() || this.busy()) return false;
+    return this.drafts.reveal(expected,this.host, target => {
+      const state = this.state();
+      if (state.pageId !== target.page) this.intent.emit({type:'selectPage',id:target.page});
+      if (target.layer) this.intent.emit({type:'selectLayer',id:target.layer});
+      if (target.ids) this.intent.emit({type:'select',ids:target.ids});
+      this.restoreMeasure(target.unit,target.point);
+    }, (target,field) => {
+      const state = this.state();
+      if (state.pageId !== target.page || target.layer && state.layerId !== target.layer) return null;
+      if (target.ids && (target.ids.length !== state.selection.ids.length ||
+         target.ids.some(id => !state.selection.ids.includes(id)))) return null;
+      return this.host.querySelector<HTMLElement>('[data-field="' + field + '"]');
     });
   }
 }
 
-type EditOrigin = Pick<DrawingState, 'revision' | 'selection' | 'pageId' | 'layerId' | 'viewport'>;
+type EditOrigin = Pick<DrawingState, 'revision' | 'contentId' | 'selection' | 'pageId' | 'layerId'>;
 
-function changedTarget(before: EditOrigin, after: DrawingState, field: string): boolean {
-  // The point selector is local and accepted synchronously. Zoom is a view edit.
-  // Neither operation changes the document revision.
-  if (field === 'pointIndex') return true;
-  if (field === 'zoom') return before.pageId !== after.pageId || before.viewport.zoom !== after.viewport.zoom;
-  if (before.revision === after.revision) return false;
-  const id = before.selection.primary;
-  const item = (delta: DrawingPageDelta) => {
+function applied(before: EditOrigin, after: DrawingState, field: string, value: string|number, context: DrawingTarget): boolean {
+  if (field === 'pointIndex') return true; // accepted locally, never sent to the parent
+  if (field === 'zoom') return before.pageId !== after.pageId || after.viewport.zoom === Number(value)/100;
+  const number = Number(value);
+  const amount = context.unit === 'mm' ? number * (96/25.4) : number;
+  const rotation = (v:number) => ((v % 360) + 360) % 360;
+  const property = field === 'layerName' || field === 'pageName' ? 'name'
+    : field === 'deltaX' ? 'x' : field === 'deltaY' ? 'y'
+    : field === 'angle' ? 'rotation' : field === 'scale' ? 'width' : field;
+  function item(delta: DrawingPageDelta, id:string|null) {
     if (field === 'layerName') return delta.layers?.find(slot => slot.value.id === before.layerId)?.value;
     if (!id) return delta.settings;
     return delta.objects?.find(slot => slot.value.id === id)?.value
       ?? delta.connections?.find(slot => slot.value.id === id)?.value;
-  };
-  const property = field === 'layerName' || field === 'pageName' ? 'name'
-    : field === 'pointX' || field === 'pointY' ? 'points'
-    : field === 'deltaX' ? 'x' : field === 'deltaY' ? 'y'
-    : field === 'angle' ? 'rotation' : field === 'scale' ? 'width' : field;
-  return after.history.past.some(patch => {
-    if (patch.afterId <= before.revision || patch.pageId !== before.pageId) return false;
-    const from = item(patch.before), to = item(patch.after);
+  }
+  const patch = after.history.past.find(p => p.afterId > before.revision && p.beforeId === before.contentId &&
+    p.pageId === before.pageId);
+  if (!patch) return false;
+  const ids = ['deltaX','deltaY','angle','scale'].includes(field) ? before.selection.ids : [before.selection.primary];
+  return ids.every(id => {
+    const from = item(patch.before,id), to = item(patch.after,id);
     if (!from || !to) return false;
-    return Reflect.get(from, property) !== Reflect.get(to, property);
+    if (context.point !== undefined) {
+      const axis = field === 'pointX' ? 'x' : 'y';
+      return 'points' in to && to.points?.[context.point]?.[axis] === number/100;
+    }
+    const prior = Reflect.get(from,property);
+    const requested = field === 'deltaX' || field === 'deltaY' ? prior + amount
+      : field === 'angle' ? rotation(prior + number)
+      : field === 'scale' ? prior * (number/100)
+      : field === 'rotation' ? rotation(number)
+      : field === 'opacity' ? number/100
+      : typeof value === 'number' ? amount : value;
+    return Reflect.get(to,property) === requested;
   });
 }
 
@@ -172,13 +209,13 @@ function changedTarget(before: EditOrigin, after: DrawingState, field: string): 
         @if (kind() === 'text') {
           <textarea #area class="ui-field-control" rows="3" [value]="shown()" [disabled]="disabled()"
             [attr.data-field]="field()" [attr.aria-invalid]="error() ? 'true' : null"
-            (input)="edit(area.value)" (compositionstart)="startComposition()" (compositionend)="finishComposition(area)"
+            (input)="edit(area.value,area)" (compositionstart)="startComposition(area)" (compositionend)="finishComposition(area)"
             (blur)="leave()" (keydown)="key($event)"></textarea>
         } @else {
           <input #entry class="ui-field-control" type="text" [value]="shown()" [disabled]="disabled()"
             [attr.data-field]="field()" [attr.data-drawing-zoom]="field() === 'zoom' ? '' : null"
             [attr.inputmode]="kind() === 'number' ? 'decimal' : null" [attr.aria-invalid]="error() ? 'true' : null"
-            (input)="edit(entry.value)" (compositionstart)="startComposition()" (compositionend)="finishComposition(entry)"
+            (input)="edit(entry.value,entry)" (compositionstart)="startComposition(entry)" (compositionend)="finishComposition(entry)"
             (blur)="leave()" (keydown)="key($event)" />
         }
         @if (field() === 'zoom') { <span aria-hidden="true">%</span> }
@@ -203,13 +240,10 @@ export class DrawingValue {
   protected readonly t = injectDrawingText();
   private readonly drafts = inject(DrawingDrafts);
   private readonly target = computed(() => ({
-    session: this.drafts.session(),
-    key: this.scope() + ' ' + this.field(),
-  }));
-  private readonly draft = computed(() => {
-    const {session, key} = this.target();
-    return session.get(key);
-  });
+    session: this.drafts.state().session,
+    group: JSON.stringify([this.scope(),this.field()]),
+  }), {equal:(a,b) => a.session === b.session && a.group === b.group});
+  private readonly draft = computed(() => this.drafts.get(this.target().group,this.field()));
   private composing: ReturnType<typeof this.target> | null = null;
   private deferredBlur = false;
   protected readonly shown = computed(() => {
@@ -222,15 +256,17 @@ export class DrawingValue {
   });
   protected readonly error = computed(() => this.draft()?.phase === 'invalid' ? this.validate(this.shown()) : '');
 
-  protected edit(value: string) {
-    const target = this.target();
-    if (this.composing && this.composing !== target) return;
-    target.session.set(target.key, {text: value, phase: 'editing'});
+  protected edit(value: string, input?:HTMLInputElement | HTMLTextAreaElement) {
+    const target = this.target(), field = this.field();
+    if (this.disabled() || this.composing && this.composing !== target) return;
+    this.drafts.write({group:target.group,field,context:this.drafts.capture(field,this.scope(),this.label()),
+      text:value,phase:this.composing ? 'composing' : 'editing',caret:input && caretOf(input)});
   }
 
-  protected startComposition() {
+  protected startComposition(entry: HTMLInputElement | HTMLTextAreaElement) {
     this.composing = this.target();
     this.deferredBlur = false;
+    this.edit(entry.value,entry);
   }
 
   protected finishComposition(entry: HTMLInputElement | HTMLTextAreaElement) {
@@ -241,7 +277,7 @@ export class DrawingValue {
       entry.value = this.shown();
       return;
     }
-    this.edit(entry.value);
+    this.edit(entry.value,entry);
     if (this.deferredBlur) this.leave();
   }
 
@@ -256,8 +292,7 @@ export class DrawingValue {
     if (event.key === 'Escape') {
       event.preventDefault();
       event.stopPropagation();
-      const {session, key} = this.target();
-      session.set(key);
+      this.drafts.discard(this.target().group);
     } else if (event.key === 'Enter' && (this.kind() !== 'text' || event.ctrlKey || event.metaKey)) {
       event.preventDefault();
       this.commit();
@@ -285,36 +320,27 @@ export class DrawingValue {
 
   private commit() {
     const draft = this.draft();
-    if (!draft || draft.phase === 'pending' || this.disabled()) return;
-    const {session, key} = this.target();
+    if (!draft || draft.phase === 'submitting' || draft.phase === 'composing' || this.disabled()) return;
     const {text} = draft;
     if (this.validate(text)) {
-      session.set(key, {text, phase: 'invalid'});
+      this.drafts.write({...draft,phase:'invalid'});
       return;
     }
     const before = this.value();
     const next = this.kind() === 'number' ? Number(text)
       : this.kind() === 'color' ? formatColor(parseColor(text)!, 'hex') : text;
-    if (next === (typeof before === 'number' ? Number(decimal(before)) : before)) {
-      session.set(key);
+    const field = this.field();
+    if (next === (typeof before === 'number' ? Number(decimal(before)) : before)
+      || field === 'angle' && Number(next) % 360 === 0
+      || field === 'rotation' && (Number(next)-Number(before)) % 360 === 0) {
+      this.drafts.discard(draft.group);
       return;
     }
     // Claim this exact edit before emitting. Enter and blur can run in the same render turn.
-    const pending: Draft = {text, phase: 'pending'};
-    session.set(key, pending);
-    const {revision, selection, pageId, layerId, viewport} = this.drafts.state();
-    const origin = {revision, selection, pageId, layerId, viewport};
-    const field = this.field();
-    // A blur can destroy this field or replace its input with a different
-    // object's value. Check the original target, never the newly displayed value.
-    const resolve = (current: DrawingState) => {
-      if (session.get(key) !== pending) return;
-      session.set(key, changedTarget(origin, current, field) ? undefined : {text, phase: 'rejected'});
-    };
-    afterNextRender(() => {
-      if (this.drafts.session() === session) resolve(this.drafts.state());
-      else session.deferred.push(resolve);
-    }, {injector: this.drafts.injector});
+    const drafts = this.drafts;
+    const {revision, contentId, selection, pageId, layerId} = drafts.state();
+    const origin = {revision,contentId,selection,pageId,layerId};
+    if (!drafts.submit(draft.group, () => applied(origin,drafts.state(),field,next,draft.context))) return;
     if (typeof next === 'number') this.measured.emit(next);
     else this.edited.emit(next);
   }

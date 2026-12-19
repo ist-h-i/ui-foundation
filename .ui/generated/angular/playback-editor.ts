@@ -1,6 +1,7 @@
 import {
   afterNextRender, ChangeDetectionStrategy, Component, computed, inject, Injector, input, linkedSignal, output, signal, viewChild,
 } from '@angular/core';
+import type {DraftOwner, PendingDraft} from './editing-drafts';
 import {sceneStart, type PlaybackDocument, type PlaybackScene} from './playback-model';
 import {applyPlaybackEdit, type PlaybackEdit, type PlaybackTrackTarget} from './playback-editor-model';
 import {injectEditorText, type EditorLabel, type PlaybackKeySelection} from './playback-editor-shared';
@@ -9,7 +10,7 @@ import {KeyframeInspector} from './playback-editor-inspector';
 import {PlaybackTimeline} from './playback-editor-timeline';
 
 export {SceneList, PlaybackTrackList, KeyframeInspector, PlaybackTimeline, applyPlaybackEdit};
-export type {PlaybackEdit, PlaybackTrackTarget, PlaybackKeySelection};
+export type {PlaybackEdit, PlaybackTrackTarget, PlaybackKeySelection, DraftOwner, PendingDraft};
 
 function message(error: unknown): EditorLabel {
   if (!(error instanceof RangeError)) return 'invalid';
@@ -55,7 +56,7 @@ function message(error: unknown): EditorLabel {
         <ui-playback-timeline [scene]="current" [timeMs]="local()" [selectedTrack]="trackId()" [selection]="selection()"
           [session]="session()" [disabled]="disabled()" (keysSelected)="pick($event)"
           (seek)="seek.emit(start()+$event)" (edit)="submit($event)" />
-        <ui-keyframe-inspector [scene]="current" [timeMs]="local()" [selectedTrack]="trackId()" [selection]="selection()"
+        <ui-keyframe-inspector [document]="document()" [scene]="current" [timeMs]="local()" [selectedTrack]="trackId()" [selection]="selection()"
           [session]="session()" [disabled]="disabled()" (keysSelected)="pick($event)" (edit)="submit($event)" />
       </div>
       @if (selection()[0] === current.durationMs && current !== document().scenes.at(-1)) {
@@ -64,7 +65,7 @@ function message(error: unknown): EditorLabel {
     </div>
   `,
 })
-export class PlaybackEditor {
+export class PlaybackEditor implements DraftOwner {
   readonly document = input.required<PlaybackDocument>();
   /** Absolute clock position. Individual timeline/inspector components take scene-local time. */
   readonly timeMs = input.required<number>();
@@ -78,6 +79,27 @@ export class PlaybackEditor {
   readonly edit = output<PlaybackEdit>();
 
   private readonly inspector = viewChild(KeyframeInspector);
+  private readonly scenes = viewChild(SceneList);
+  readonly pendingDrafts = computed(() => [...(this.scenes()?.pendingDrafts() ?? []), ...(this.inspector()?.pendingDrafts() ?? [])]);
+  readonly draftRevision = computed(() => (this.scenes()?.draftRevision() ?? 0) + (this.inspector()?.draftRevision() ?? 0));
+  discardDraft(expected: PendingDraft) {
+    if (this.disabled()) return false;
+    const discarded = !!(this.scenes()?.discardDraft(expected) || this.inspector()?.discardDraft(expected));
+    if (discarded) this.problem.set(null);
+    return discarded;
+  }
+  revealDraft(expected: PendingDraft) {
+    if (this.disabled()) return false;
+    if (this.scenes()?.revealDraft(expected)) return true;
+    const inspector = this.inspector(), scene = inspector?.draftScene(expected);
+    if (!inspector || !scene || expected.phase === 'submitting') return false;
+    if (expected.availability === 'detached' || this.sceneId() === scene) return inspector.revealDraft(expected);
+    this.go(scene);
+    afterNextRender(() => {
+      if (this.sceneId() === scene) inspector.revealDraft(expected);
+    },{injector:this.injector});
+    return true;
+  }
   private readonly injector = inject(Injector);
   protected readonly t = injectEditorText();
   protected readonly problem = signal<EditorLabel|null>(null);

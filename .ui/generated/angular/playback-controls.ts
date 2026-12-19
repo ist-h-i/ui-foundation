@@ -1,7 +1,8 @@
 import {ChangeDetectionStrategy, Component, computed, Directive, ElementRef, inject, input, signal} from '@angular/core';
 import {ActionControl} from './action-control';
-import {injectUiMessageText} from './locale';
-import type {UiStaticMessageId} from './stable-messages';
+import {injectComponentMessageText} from './component-message-text';
+import {messageTextFor} from './stable-messages';
+import {playbackMessages} from './playback-messages';
 import {sceneStart} from './playback-model';
 import type {PlaybackController} from './playback';
 
@@ -67,14 +68,14 @@ function format(ms:number) {
 })
 export class PlaybackControls {
   readonly controller = input.required<PlaybackController>();
-  private readonly text = injectUiMessageText();
+  private readonly text = messageTextFor<keyof typeof playbackMessages>(injectComponentMessageText(playbackMessages));
   protected readonly state = computed(() => this.controller().state());
   protected readonly index = computed(() => this.controller().document().scenes.indexOf(this.controller().frame().scene));
   protected readonly round = Math.round;
   protected readonly format = format;
   protected readonly rates = [0.25,0.5,1,1.5,2];
   protected readonly invalid = signal(false);
-  protected t(key:Key<UiStaticMessageId>) { return this.text(`uiFoundation.playback.${key}`); }
+  protected t(key:Key<keyof typeof playbackMessages>) { return this.text(`uiFoundation.playback.${key}`); }
   protected loop(enabled:boolean) {
     this.invalid.set(false);
     this.controller().setLoop(enabled ? {startMs:0,endMs:this.controller().duration()} : null);

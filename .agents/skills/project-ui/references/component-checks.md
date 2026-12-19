@@ -57,3 +57,10 @@ Read this only for the controls used by the app. Confirm exact inputs and output
 - Share one read-only frame for position, displayed values, scene and drawing. Check forward, reverse and random seeks at the same times. Use real DOM positions and painted pixels. Verify that a direct action wins over pending scroll and that hiding or disposing a session stops updates.
 - Check keyboard alternatives to dragging, reduced motion, 320px, 200% text, RTL and both profiles. Announce meaningful transitions only. Preserve selection, rejected fields and saved versions through repeated edits, undo, interrupted saves and document switches.
 - Use an explicit null for a gap. Pin data during review and explicitly follow the latest version. Confirm that seeking across past approvals does not call any service. Distinguish a requested media seek from its observed outcome and discard events from the previous source.
+
+## Cross-feature checks
+
+- Commit once on reorder (`itemsChange` and `moved` describe one change). Cancel leaves order and history unchanged. Test the next click, selection and focus.
+- Test editing while a load or save is pending, composition, invalid fields, Undo then Redo and a new branch. Pending tokens are scoped to their current owner and session. Never persist them. Inspect a detached value without applying it to a new target.
+- Test approval twice, stale permission, lost response, failed lookup then recovery. Confirm the number of actual writes. Keep partial results and retry only failed work.
+- Pause only the active playback on intervention. Stop listeners and media on destruction. Keep manual navigation and static content under reduced motion. Check a missing chart, old data and corrected readings without resetting selection.

@@ -3353,7 +3353,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
             const from=symbol?.valueDeclaration?.getSourceFile().fileName;
             if (from && fileKey(from)===fileKey(path.join(angularOutput,'playback.ts'))) readsFrame=true;
           }
-          if (name && ['save','approve','notify','send','submit','setInterval','requestAnimationFrame'].includes(name)) actions.push(n);
+          if (name && ['save','approve','notify','send','submit','fetch','setInterval','requestAnimationFrame'].includes(name)) actions.push(n);
         }
         ts.forEachChild(n,collect);
       }

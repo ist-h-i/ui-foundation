@@ -1,4 +1,4 @@
-import { resolveUiMessage, uiMessageText, type UiMessageText, type UiMessageArguments, type UiMessageRequest } from './stable-messages';
+import { resolveUiMessage, uiMessageText, type UiMessageText, type UiMessageArguments, type UiMessageRequest, type StandardMessageId } from './stable-messages';
 import {Dir,Directionality,type Direction} from '@angular/cdk/bidi';
 import {afterNextRender,computed,DOCUMENT,DestroyRef,Directive,EventEmitter,effect,ElementRef,inject,Injector,input,Pipe,type PipeTransform,Renderer2,signal,type Signal} from '@angular/core';
 import {resolveUiLocale,type UiLocaleOptions,type UiLocaleResolved} from './locale-model';
@@ -6,7 +6,8 @@ import {resolveUiLocale,type UiLocaleOptions,type UiLocaleResolved} from './loca
 import { injectUiLocale, UI_LOCALE } from './locale-token';
 
 export { injectUiLocale, provideUiLocale, UI_LOCALE } from './locale-token';
-export function injectUiMessage(): (request: UiMessageRequest) => string {
+/** Internal resolver for ordinary components. Public entry points also bind optional catalogs. */
+export function injectUiMessage(): (request: UiMessageRequest<StandardMessageId>) => string {
  const locale=injectUiLocale();
  return request=>{const current=locale();return resolveUiMessage(request,current.locale,current.translate);};
 }

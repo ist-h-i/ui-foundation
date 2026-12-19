@@ -4,6 +4,7 @@
 import assert from 'node:assert/strict';
 import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
@@ -14,6 +15,7 @@ import { chromium } from '@playwright/test';
 import { prepareCandidate } from './candidate.mjs';
 import { run } from './run.mjs';
 import { createHash } from 'node:crypto';
+import messageArguments from '../../docs/ui-message-arguments.json' with { type: 'json' };
 import entries from '../../src/angular-entries.json' with { type: 'json' };
 
 const repository = fileURLToPath(new URL('../../', import.meta.url));
@@ -62,9 +64,45 @@ class App { open = false; result?: DialogResult; }
 void bootstrapApplication(App);
 `;
 
+// Use a normal component and the full public lookup API as separate controls.
+// The shell deliberately imports neither a player nor an editor.
+const alertOnly = `
+import { Component } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { Alert } from './.ui/generated/angular/feedback';
+@Component({ selector: 'app-root', imports: [Alert], template: '<ui-alert message="Ready" closable />' })
+class App {}
+void bootstrapApplication(App);
+`;
+async function dismissAlert(page) {
+  await page.getByRole('button', { name: 'Close alert' }).click();
+  await page.locator('ui-alert').waitFor({ state: 'hidden' });
+}
+
+const allMessages = `
+import { Component } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { injectUiMessage, injectUiMessageText, UiStableMessagePipe } from './.ui/generated/angular/core';
+@Component({
+  selector: 'app-root', imports: [UiStableMessagePipe],
+  template: '<output>{{ request({id: "uiFoundation.playback.play"}) }} / '
+    + '{{ text("uiFoundation.playbackEditor.sceneName") }} / '
+    + '{{ "uiFoundation.playbackEditor.key" | uiStableMessage }} / '
+    + '{{ "uiFoundation.alert.closeLabel" | uiStableMessage }}</output>',
+})
+class App {
+  readonly request = injectUiMessage();
+  readonly text = injectUiMessageText();
+}
+void bootstrapApplication(App);
+`;
+async function readMessages(page) {
+  await page.getByText('Play / Scene name / Keyframe / Close alert', { exact: true }).waitFor();
+}
+
 // Keep all basic entries reachable from the packed app, without a source glob
-// or export-name collisions. Dedicated cases cover the named dialog and the
-// opt-in features. Basic includes panel handles via overlays and the existing media players.
+// or export-name collisions. A wildcard re-export of core would opt into
+// every public message. Keep that lookup in the dedicated all-messages case.
 const basic = `
 import { Component } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -72,9 +110,9 @@ import { DataTable, TableContainer, type TableColumn } from './.ui/generated/ang
 import { FileUpload } from './.ui/generated/angular/file-upload';
 import { Alert } from './.ui/generated/angular/feedback';
 ${entries.basic.filter(name => !Object.hasOwn(entries.named, name) && name !== 'motion' && name !== 'execution'
-    && !name.startsWith('drawing') && !name.startsWith('playback')).map((name, i) =>
+    && name !== 'core' && !name.startsWith('drawing') && !name.startsWith('playback')).map((name, i) =>
     `export * as feature${i} from './.ui/generated/angular/${name}';`).join('\n')}
-export { ActionControl, Card } from './.ui/generated/angular/core';
+export { ActionControl, Card, UiLocaleScope, provideUiLocale } from './.ui/generated/angular/core';
 export { TextInput } from './.ui/generated/angular/forms';
 export { Container } from './.ui/generated/angular/layout';
 export { Disclosure } from './.ui/generated/angular/disclosure';
@@ -511,6 +549,8 @@ async function playAudio(page) {
 }
 
 const interactive = {
+  alert: { source: alertOnly, exercise: dismissAlert },
+  'all-messages': { source: allMessages, exercise: readMessages },
   playback: { source: playback, exercise: seek },
   'playback-editor': { source: editorShell, deferred: playbackEditor, exercise: editKey },
   'playback-drawing': { source: playbackDrawing(false), exercise: projectSvg },
@@ -540,6 +580,7 @@ async function smoke(app, files, exercise) {
   try {
     const page = await browser.newPage({ reducedMotion: 'no-preference' });
     const errors = [];
+    const requested = new Set();
     page.on('pageerror', error => errors.push(error.message));
     page.setDefaultTimeout(8000);
     await page.route('**/*', route => {
@@ -549,11 +590,15 @@ async function smoke(app, files, exercise) {
       if (url.pathname === '/') return route.fulfill({ contentType: 'text/html',
         body: `<!doctype html><style>${tokens}\n${styles}</style><app-root></app-root><script type="module" src="/main.js"></script>` });
       const file = files.find(item => item.path.endsWith('/dist' + url.pathname));
-      return file ? route.fulfill({ contentType: 'text/javascript', body: Buffer.from(file.contents) }) : route.abort();
+      if (!file) return route.abort();
+      requested.add(file.path);
+      return route.fulfill({ contentType: 'text/javascript', body: Buffer.from(file.contents) });
     });
     await page.goto('http://entry.test/');
+    const before = new Set(requested);
     await exercise(page).catch(error => { throw errors.length ? new Error(errors.join('\n'), { cause: error }) : error; });
     assert.deepEqual(errors, []);
+    return { before, after: requested };
   } finally { await browser.close(); }
 }
 
@@ -587,6 +632,21 @@ function splitOutputs(outputs, entryPoints) {
   }
   for (const entry of Object.keys(entryPoints)) visit(`dist/${entry}.js`);
   return { initial: [...initial], lazy: Object.values(outputs).filter(output => !initial.has(output)) };
+}
+
+// Compare the actual JavaScript to the complete phase 5 ID set. Type-only
+// catalog imports can reach ngc without contributing to any delivered chunk.
+const catalogIds = Object.keys(messageArguments).filter(id => /^uiFoundation\.playback(Editor)?\./.test(id)).sort();
+assert.equal(createHash('sha256').update(catalogIds.join('\n')).digest('hex'),
+  '186c73aed6064e1d5ac9b90b2bdda9d92150b135f69143b4aff7037cdb48a55f', 'phase 5 playback IDs');
+const controlIds = catalogIds.filter(id => id.startsWith('uiFoundation.playback.'));
+const editorIds = catalogIds.filter(id => id.startsWith('uiFoundation.playbackEditor.'));
+
+function checkMessages(name, phase, files, expected) {
+  const delivered = new Set(files.flatMap(file => file.text.match(/uiFoundation\.playback(?:Editor)?\.[a-zA-Z0-9]+/g) ?? []));
+  assert.deepEqual([...delivered].sort(), expected, `${name}: ${phase} playback IDs`);
+  const gzip = files.reduce((sum, file) => sum + gzipSync(file.contents).byteLength, 0);
+  return `${phase}: ${delivered.size} playback IDs, gzip ${gzip} bytes`;
 }
 
 async function verify(app, candidate, name, packages) {
@@ -640,12 +700,26 @@ async function verify(app, candidate, name, packages) {
   const projection = name === 'playback-drawing' || name === 'playback-drawing-canvas';
   const media = name === 'playback-media';
   const lazyCanvas = name === 'playback-drawing-canvas';
-  const playbackPattern = /\/angular\/playback(?:-[^/]+)?\.js$/;
+  const files = chunks => Object.entries(bundle.metafile.outputs)
+    .filter(([, output]) => chunks.includes(output))
+    .map(([path]) => {
+      const file = bundle.outputFiles.find(item => item.path.endsWith('/' + path));
+      assert.ok(file, `missing output bytes: ${path}`);
+      return file;
+    });
+  const initialIds = name === 'all-messages' ? catalogIds : usesPlayback && !editor ? controlIds : [];
+  const initialMessages = checkMessages(name, 'initial', files(initial), initialIds);
+  const lazyMessages = checkMessages(name, 'lazy', files(lazy), editor ? editorIds : []);
+  for (const [chunks, ids] of [[initial, initialIds], [lazy, editor ? editorIds : []]]) {
+    assert.equal(bytes(/\/angular\/playback-messages\.js$/, chunks) > 0, ids.includes(controlIds[0]), name);
+    assert.equal(bytes(/\/angular\/playback-editor-messages\.js$/, chunks) > 0, ids.includes(editorIds[0]), name);
+  }
+  const playbackPattern = /\/angular\/playback(?!-(?:editor-)?messages\.js$)(?:-[^/]+)?\.js$/;
   checkDelivery(playbackPattern, usesPlayback, editor);
   checkDelivery(/\/angular\/playback-model\.js$/, usesPlayback, editor);
   checkDelivery(/\/angular\/playback(?:-controls)?\.js$/, usesPlayback && !editor);
   // The project reducer references playback-editor-model without importing editor UI.
-  checkDelivery(/\/angular\/playback-editor(?:-(?!model\.)[^/]+)?\.js$/, editor, editor);
+  checkDelivery(/\/angular\/playback-editor(?:-(?!(?:model|messages)\.)[^/]+)?\.js$/, editor, editor);
   checkDelivery(/\/angular\/playback-(?:drawing(?:-model)?|project)\.js$/, projection);
   checkDelivery(/\/angular\/playback-media\.js$/, media);
   checkDelivery(/\/angular\/motion-model\.js$/, name === 'motion' || usesPlayback, editor);
@@ -684,9 +758,14 @@ async function verify(app, candidate, name, packages) {
     for (const module of excluded) {
       await assert.rejects(readFile(resolve(app, 'compiled/.ui/generated/angular', module + '.js')), { code: 'ENOENT' });
     }
-    await smoke(app, bundle.outputFiles, scenario.exercise);
+    const { before, after } = await smoke(app, bundle.outputFiles, scenario.exercise);
+    if (['alert', 'all-messages', 'playback', 'playback-editor'].includes(name)) {
+      assert.deepEqual(before, new Set(files(initial).map(file => file.path)), name + ': initial requests');
+      assert.deepEqual(after, new Set(bundle.outputFiles.map(file => file.path)), name + ': unused lazy chunk');
+    }
   }
   console.log(`${name}: ngc + bundle (${inputs.length} inputs)${scenario ? ' + Chromium ' + scenario.exercise.name : ''}`);
+  console.log(`  ${initialMessages}, ${lazyMessages}`);
   const size = chunks => chunks.reduce((total, file) => total + file.bytes, 0);
   console.log(`  Initial: ${size(initial)} bytes, lazy: ${size(lazy)} bytes,`
     + ` playback: ${bytes(playbackPattern, initial)} initial + ${bytes(playbackPattern, lazy)} lazy bytes`);

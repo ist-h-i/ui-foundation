@@ -1,0 +1,247 @@
+import AxeBuilder from '@axe-core/playwright';
+import type {Locator, Page} from '@playwright/test';
+import {expect,test} from './catalog-test';
+
+test.use({viewport:{width:1280,height:900},reducedMotion:'no-preference'});
+
+const main=(page:Page)=>page.locator('main[data-revision]');
+const scene=(page:Page)=>page.locator('[data-scene-name]');
+const key=(page:Page,time:number)=>page.locator('[data-lane="transfer"] [data-key="'+time+'"]');
+const value=(page:Page)=>page.locator('[data-key-value]');
+const review=(page:Page)=>page.locator('[data-review]');
+const status=(page:Page)=>page.locator('[data-save-status]');
+const undo=(page:Page)=>page.locator('header [data-action=undo]');
+const modal=(page:Page)=>page.getByRole('dialog');
+const read=async(page:Page)=>JSON.parse((await page.locator('#playback-state').getAttribute('data-value'))!);
+
+async function open(page:Page,query=''){
+  await page.goto('/catalog/integration/editor?example=product&probe=1'+query);
+  await page.locator('ui-scene-list summary').press('Enter');
+  await page.locator('main > details > summary').last().press('Enter');
+  await expect(page.locator('[data-reload]')).toBeEnabled();
+}
+async function rename(page:Page,text:string){
+  await scene(page).fill(text);
+  await scene(page).press('Enter');
+  await expect(main(page)).toHaveAttribute('data-drafts','0');
+  await expect(status(page)).toHaveText('未保存');
+}
+async function saved(page:Page){
+  await open(page);
+  await rename(page,'原本');
+  await page.locator('[data-save]').click();
+  await expect(status(page)).toHaveText('保存済み');
+  await key(page,4000).press('Enter');
+  await expect(main(page)).toHaveAttribute('data-time','4000');
+}
+async function clean(page:Page,selector:string){
+  const result=await new AxeBuilder({page}).include(selector).analyze();
+  expect(result.violations.map(v=>[v.id,v.nodes.map(n=>n.target)])).toEqual([]);
+}
+
+for(const applied of [false,true])for(const draft of [false,true]){
+  test('reload saved version, applied='+applied+', draft='+draft,async({page})=>{
+    let loads=0;
+    page.on('request',request=>{if(request.url().endsWith('/0')&&request.url().includes('/fixture/drawing/'))loads++;});
+    await saved(page);
+    if(applied)await rename(page,'確定後');
+    if(draft)await scene(page).fill('未確定');
+    const before=await read(page);
+    const reload=page.locator('[data-reload]');
+    await reload.press('Enter');
+    if(draft||applied){
+      await expect(modal(page)).toBeVisible();
+      await expect(modal(page).locator('[data-uncommitted]')).toHaveCount(applied?1:0);
+      await expect(modal(page).locator('[data-draft]')).toHaveCount(draft?1:0);
+      expect(loads).toBe(0);
+      if(draft){
+        await expect(status(page)).not.toHaveText('保存済み');
+        await expect(page.locator('[data-proceed]')).toBeDisabled();
+        if(applied)await clean(page,'dialog');
+        await page.locator('[data-reveal]').press('Enter');
+        await expect(scene(page)).toBeFocused();
+        await expect(scene(page)).toHaveValue('未確定');
+      }else{
+        await page.locator('[data-continue]').press('Enter');
+        await expect(reload).toBeFocused();
+      }
+      await expect(main(page)).toHaveAttribute('data-time','4000');
+      expect(await read(page)).toEqual(before);
+      await reload.press('Enter');
+      if(draft)await page.locator('[data-mark]').check();
+      await page.locator('[data-proceed]').press('Enter');
+    }
+    await expect(main(page)).toHaveAttribute('data-time','0');
+    await expect(main(page)).toHaveAttribute('data-revision','0');
+    await expect(main(page)).toHaveAttribute('data-drafts','0');
+    await expect(scene(page)).toHaveValue('原本');
+    await expect(status(page)).toHaveText('保存済み');
+    await expect(modal(page)).toHaveCount(0);
+    expect(loads).toBe(1);
+  });
+}
+
+test('a stale read cannot replace the project even if the draft list became empty again',async({page})=>{
+  await saved(page);
+  const before=await read(page),stamp=await main(page).getAttribute('data-draft-revision');
+  let release!:()=>void;
+  const gate=new Promise<void>(resolve=>{release=resolve;});
+  await page.route('**/fixture/drawing/*/0',async route=>{
+    const response=await route.fetch();
+    await gate;
+    await route.fulfill({response});
+  });
+  await page.locator('[data-reload]').click();
+  await expect(main(page)).toHaveAttribute('data-reading','true');
+  await scene(page).fill('追加入力');
+  await scene(page).press('Escape');
+  await expect(main(page)).toHaveAttribute('data-drafts','0');
+  await expect(main(page)).not.toHaveAttribute('data-draft-revision',stamp!);
+  release();
+  await expect(main(page)).toHaveAttribute('data-reading','false');
+  await expect(page.locator('main > .problem')).toContainText('現在の内容を残しました');
+  expect(await read(page)).toEqual(before);
+  await expect(main(page)).toHaveAttribute('data-time','4000');
+  await expect(scene(page)).toBeFocused();
+});
+
+test('confirmed replacement waits for validation and retains edits typed while the response was pending',async({page})=>{
+  await saved(page);
+  await rename(page,'編集中の文書');
+  await scene(page).fill('残す下書き');
+  const before=await read(page);
+  await page.locator('[data-json]').fill('{"version":2}');
+  await page.locator('[data-import]').click();
+  await page.locator('[data-mark]').check();
+  await page.locator('[data-proceed]').click();
+  await expect(page.locator('main > .problem')).toContainText('保持しました');
+  await expect(scene(page)).toHaveValue('残す下書き');
+  expect(await read(page)).toEqual(before);
+  let release!:()=>void;
+  const gate=new Promise<void>(resolve=>{release=resolve;});
+  await page.route('**/fixture/drawing/*/0',async route=>{
+    const response=await route.fetch();
+    await gate;
+    await route.fulfill({response});
+  });
+  await page.locator('[data-reload]').click();
+  await page.locator('[data-mark]').check();
+  await page.locator('[data-proceed]').click();
+  await expect(main(page)).toHaveAttribute('data-reading','true');
+  await expect(scene(page)).toHaveValue('残す下書き');
+  await scene(page).fill('読込中の追加入力');
+  release();
+  await expect(main(page)).toHaveAttribute('data-reading','false');
+  await expect(scene(page)).toHaveValue('読込中の追加入力');
+  await expect(main(page)).toHaveAttribute('data-time','4000');
+  expect(await read(page)).toEqual(before);
+  await clean(page,'main');
+});
+
+async function compose(field:Locator,text:string){
+  await field.focus();
+  await field.evaluate((input:HTMLInputElement,text)=>{
+    input.dispatchEvent(new CompositionEvent('compositionstart',{bubbles:true}));
+    input.value=text;
+    input.dispatchEvent(new InputEvent('input',{bubbles:true,isComposing:true,data:text}));
+  },text);
+}
+
+test('composing, invalid and rejected fields stay separate, including on controlled departure',async({page})=>{
+  await saved(page);
+  await value(page).fill('1000001');
+  await page.locator('[data-edit=apply-key]').click();
+  await expect(value(page)).toBeFocused();
+  await expect(value(page)).toHaveValue('1000001');
+  await page.locator('[data-scene-duration]').fill('-');
+  await compose(scene(page),'変換中');
+  await scene(page).dispatchEvent('keydown',{key:'Enter',isComposing:true});
+  await page.locator('[data-leave]').click();
+  await expect(page.locator('[data-phase=composing] [data-mark]')).toBeDisabled();
+  await expect(page.locator('[data-phase=invalid]')).toHaveCount(2);
+  await expect(page.locator('[data-proceed]')).toBeDisabled();
+  await scene(page).dispatchEvent('compositionend');
+  await expect(modal(page).getByRole('alert')).toContainText('変わりました');
+  await expect(modal(page).locator('[data-proceed]')).toHaveCount(0);
+  await page.keyboard.press('Escape');
+  await expect(scene(page)).toHaveValue('変換中');
+  await review(page).click();
+  await page.locator('[data-phase=editing] [data-discard]').click();
+  await expect(modal(page).locator('[data-draft]')).toHaveCount(2);
+  await page.locator('[data-continue]').click();
+  await expect(scene(page)).toHaveValue('原本');
+  await expect(page.locator('[data-scene-duration]')).toHaveValue('-');
+  await expect(value(page)).toHaveValue('1000001');
+  await expect(main(page)).toHaveAttribute('data-revision','1');
+});
+
+test('Undo parks a key draft, Redo reconnects it and a new branch cannot inherit it',async({page})=>{
+  await open(page);
+  await page.locator('[data-seek]').fill('3000');
+  const add=page.locator('[data-edit=add-key]');
+  await add.click();
+  const original=await value(page).inputValue();
+  await value(page).fill('250');
+  await undo(page).click();
+  await expect(key(page,3000)).toHaveCount(0);
+  await review(page).click();
+  await expect(page.locator('[data-draft]')).toHaveAttribute('data-availability','detached');
+  await page.keyboard.press('Escape');
+  await page.locator('[data-action=redo]').click();
+  await expect(value(page)).toHaveValue('250');
+  await undo(page).click();
+  await page.locator('ui-playback-track-list summary').click();
+  await page.locator('[data-edit=down]').click();
+  await add.click();
+  await expect(value(page)).toHaveValue(original);
+  await expect(page.locator('[data-action=redo]')).toBeDisabled();
+  await review(page).click();
+  await page.locator('[data-reveal]').click();
+  const recovered=page.locator('[data-recovered-draft]');
+  await expect(recovered).toBeFocused();
+  await expect(recovered).toHaveValue('250');
+  await expect(recovered).toHaveAttribute('readonly','');
+  expect(original).toBe('360');
+  await value(page).fill('361');
+  await review(page).click();
+  await page.locator('[data-availability=detached] [data-discard]').click();
+  await expect(page.locator('[data-availability=attached]')).toHaveCount(1);
+  await page.keyboard.press('Escape');
+  await expect(recovered).toHaveCount(0);
+  await expect(value(page)).toHaveValue('361');
+  await value(page).press('Enter');
+  await expect(main(page)).toHaveAttribute('data-drafts','0');
+});
+
+test('field review restores the original page, object, unit and layer with keyboard access',async({page})=>{
+  await open(page,'&lang=en&profile=dense&dir=rtl');
+  await page.locator('[data-mode=base]').press('Enter');
+  await page.locator('[data-object-id=packet]').press('Enter');
+  await page.locator('[data-field=unit]').selectOption('mm');
+  await page.locator('[data-field=width]').fill('-3');
+  await page.locator('[data-field=width]').press('Enter');
+  await page.locator('ui-drawing-layers summary').press('Enter');
+  const layer=page.locator('[data-field=layerName]');
+  await layer.fill('   ');
+  await layer.press('Enter');
+  await page.locator('[data-field=unit]').selectOption('px');
+  await page.locator('[data-action=add-page]').press('Enter');
+  await page.locator('[data-mode=preview]').press('Enter');
+  await page.setViewportSize({width:320,height:880});
+  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  await review(page).press('Enter');
+  await expect(page.locator('[data-phase=invalid]')).toHaveCount(2);
+  await page.locator('[data-draft]').filter({hasText:'mm'}).locator('[data-reveal]').press('Enter');
+  const width=page.locator('[data-field=width]');
+  await expect(width).toBeFocused();
+  await expect(width).toHaveValue('-3');
+  await expect(page.locator('[data-field=unit]')).toHaveValue('mm');
+  await width.press('Escape');
+  await review(page).press('Enter');
+  await page.locator('[data-reveal]').press('Enter');
+  await expect(layer).toBeFocused();
+  await expect(layer).toHaveValue('   ');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+  await layer.press('Escape');
+  await expect(main(page)).toHaveAttribute('data-drafts','0');
+});

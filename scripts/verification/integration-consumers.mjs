@@ -1,0 +1,181 @@
+// Run from the checkout. Only the compiler, browser driver and application-owned code
+// come from this checkout. The UI implementation must come from the supplied tarball.
+import assert from 'node:assert/strict';
+import {cp,mkdir,mkdtemp,realpath,readdir,readFile,rm,writeFile} from 'node:fs/promises';
+import {resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+import {chromium,expect} from '@playwright/test';
+import {prepareCandidate} from '../package-verification/candidate.mjs';
+import {run} from '../package-verification/run.mjs';
+import {compile,inventory,withApplication,repository,hash,json} from './integration-browser.mjs';
+
+const [source,old,output]=process.argv.slice(2);
+assert.ok(source&&old&&output,'Expected candidate.tgz baseline.tgz fresh-output-directory');
+await mkdir(output);
+const evidence={node:process.version,cases:[],upgrade:[]};
+const fixture=resolve(repository,'tests/fixture-app');
+const packages=['@angular/core','@angular/common','@angular/cdk','@angular/forms','@angular/platform-browser','rxjs'];
+const names={business:'BusinessApp',agents:'AgentsApp',analysis:'AnalysisApp',site:'StoryApp',editor:'PlaybackCatalog'};
+const temp=await mkdtemp(resolve(await realpath(tmpdir()),'integration-consumers-'));
+const execute=(file,args,cwd)=>run(file,args,{cwd,timeout:180000});
+const fingerprint=async dir=>{
+  const record=[];
+  let bytes=0;
+  for(const file of (await readdir(dir,{withFileTypes:true,recursive:true})).filter(d=>d.isFile()))
+  {
+    const path=resolve(file.parentPath,file.name);
+    const content=await readFile(path);
+    bytes+=content.length;
+    record.push([path.slice(dir.length),hash(content)]);
+  }
+  record.sort(([a],[b])=>a.localeCompare(b));
+  return {count:record.length,bytes,hash:hash(JSON.stringify(record))};
+};
+async function unpack(tarball,folder){
+  const root=resolve(temp,folder);
+  await mkdir(root);
+  const pkg=await prepareCandidate({repository,root,execute,env:{
+    UI_FOUNDATION_PACKAGE_TARBALL:resolve(tarball),
+    UI_FOUNDATION_PACKAGE_SHA256:hash(await readFile(tarball))
+  }});
+  assert.ok(!pkg.paths.some(file=>/^(research|tests|docs\/verification)\//.test(file)));
+  await execute('tar',['-xzf',pkg.tarball],root);
+  evidence[folder]={hash:pkg.sha256,bytes:pkg.size,files:pkg.paths.length};
+  return {cli:resolve(root,'package/dist/cli.js'),versions:pkg.manifest.devDependencies};
+}
+async function sync(app,pkg,initial){
+  const command=(...args)=>execute(process.execPath,[pkg.cli,...args],app);
+  if(initial)await command('init');
+  const owned=async()=>hash(JSON.stringify([await fingerprint(resolve(app,'tests')),await readFile(resolve(app,'ui.config.yaml'),'utf8')]));
+  const before=await owned();
+  const all=await fingerprint(app);
+  await command('sync','--dry-run');
+  assert.deepEqual(await fingerprint(app),all);
+  await command('sync');
+  const generated=await fingerprint(resolve(app,'.ui/generated'));
+  await command('sync');
+  assert.deepEqual(await fingerprint(resolve(app,'.ui/generated')),generated);
+  assert.equal(await owned(),before);
+  return generated;
+}
+
+async function prepare(app,screen,chart){
+  const sourceDir=resolve(app,'tests/fixture-app');
+  await mkdir(resolve(sourceDir,'integration'),{recursive:true});
+  const files=screen==='editor'?(await readdir(fixture)).filter(name=>name.startsWith('playback-')).concat('drawing-save.ts'):
+    ['integration/shell.ts','integration/'+screen+'.ts'];
+  if(['business','agents','editor'].includes(screen))files.push('integration/transport.ts');
+  if(['site','analysis'].includes(screen))files.push('integration/reading.css');
+  if(chart)files.push('integration/optional-chart.ts');
+  else if(screen==='analysis')await rm(resolve(sourceDir,'integration/optional-chart.ts'),{force:true});
+  for(const name of files)await cp(resolve(fixture,name),resolve(sourceDir,name));
+  const main=screen==='editor'?
+    "import {PlaybackCatalog} from './tests/fixture-app/playback-catalog';\nbootstrapApplication(PlaybackCatalog);":
+    `import {IntegrationShell,INTEGRATION_VIEW} from './tests/fixture-app/integration/shell';
+     import {${names[screen]}${chart?',CHART_LOADER':''}} from './tests/fixture-app/integration/${screen}';
+     bootstrapApplication(IntegrationShell,{providers:[{provide:INTEGRATION_VIEW,useValue:${names[screen]}},
+     ${chart?"{provide:CHART_LOADER,useValue:()=>import('./tests/fixture-app/integration/optional-chart').then(m=>m.OptionalChart)}":''}]});`;
+  await writeFile(resolve(app,'main.ts'),"import {bootstrapApplication} from '@angular/platform-browser';\n"+main);
+}
+
+async function exercise(browser,url,screen,chart){
+  const page=await browser.newPage();
+  const errors=[];
+  page.on('pageerror',err=>errors.push(err.message));
+  try{
+    page.setDefaultTimeout(12000);
+    await page.goto(url);
+    await page.locator('main h1').first().waitFor();
+    if(screen==='analysis'){
+      await page.click('[data-point="2000"]');
+      await page.fill('[data-annotation]','draft');
+      if(chart){
+        await page.click('[data-load-chart]');
+        await page.locator('ui-chart canvas,ui-chart svg').first().waitFor();
+      }
+      assert.equal(await page.inputValue('[data-annotation]'),'draft');
+      await expect(page.locator('[data-reading]')).toHaveText('32');
+    } else if(screen==='editor'){
+      await page.fill('[data-seek]','2000');
+      await page.waitForSelector('main[data-time="2000"]');
+    } else if(screen==='site'){
+      await page.click('[data-chapter="cloud"]');
+      await expect(page.locator('[data-progress]')).toHaveText('50');
+    } else if(screen==='agents'){
+      await page.click('[data-select=evidence]');
+      await page.waitForSelector('[data-agents][data-selected=evidence]');
+    } else {
+      await page.click('[data-detail=B]');
+      await page.waitForSelector('[data-close-detail]');
+    }
+    assert.deepEqual(errors,[]);
+    if(chart){
+      await page.route('**/optional-chart-*.js',r=>r.abort());
+      await page.reload();
+      await page.click('[data-load-chart]');
+      await page.locator('p[role=status]').filter({hasText:'追加できません'}).waitFor();
+      await page.click('[data-point="2000"]');
+      await expect(page.locator('[data-reading]')).toHaveText('32');
+    }
+  }catch(error){throw new Error([String(error),...errors].join('\n'),{cause:error});}
+  finally{await page.close();}
+}
+
+async function verify(browser,app,screen,pkg,chart,phase){
+  await rm(resolve(app,'node_modules'),{recursive:true,force:true});
+  await rm(resolve(app,'compiled'),{recursive:true,force:true});
+  const dependencies=Object.fromEntries(packages.map(p=>[p,pkg.versions[p]]));
+  if(chart)dependencies.echarts=chart;
+  await json(resolve(app,'package.json'),{private:true,type:'module',dependencies});
+  await cp(resolve(repository,'package-lock.json'),resolve(app,'package-lock.json'));
+  await execute('npm',['install','--offline','--omit=optional','--ignore-scripts','--no-fund','--no-audit'],app);
+  const lock=JSON.parse(await readFile(resolve(app,'package-lock.json'),'utf8'));
+  const installed=Object.keys(lock.packages).filter(Boolean).sort();
+  const forbidden=/node_modules\/(?:echarts|zrender|konva|animejs|motion|@motion-canvas|@codemirror|pdfjs-dist|maplibre-gl|@dagrejs)(?:\/|$)/;
+  assert.deepEqual(installed.filter(p=>forbidden.test(p)&&!p.endsWith('/node_modules/tslib')),chart?['node_modules/echarts','node_modules/zrender']:[]);
+  const bundle=await compile(app,['main.ts'],{main:'compiled/main.js'});
+  const chunks=inventory(app,bundle);
+  const chartCode=chunks.filter(c=>c.inputs.some(file=>file.includes('/echarts/')));
+  assert.equal(chartCode.length>0,!!chart);
+  assert.ok(chartCode.every(c=>!c.initial));
+  if(!chart)assert.ok(chunks.every(c=>!c.inputs.some(name=>forbidden.test(name))));
+  const requests=await withApplication(app,bundle,'/catalog/integration/'+screen,async(url,calls)=>{
+    await exercise(browser,url,screen,chart);
+    return calls.sort((a,b)=>a.path.localeCompare(b.path));
+  },screen==='agents'||chart?['angular/specialist.css']:[]);
+  if(chart)assert.ok(requests.some(r=>chartCode.some(c=>r.sha256===c.sha256)));
+  const record={screen,phase,chart,installed,requests,chunks:chunks.map(({inputs,...c})=>c)};
+  console.log(screen,phase,chart||'basic',record.chunks.reduce((n,c)=>n+c.gzip,0),'gzip');
+  return record;
+}
+try{
+  const candidate=await unpack(source,'candidate');
+  const baseline=await unpack(old,'baseline');
+  const browser=await chromium.launch({channel:'chromium'});
+  try {
+    for(const screen of ['analysis','business','agents','site','editor']){
+      const app=await mkdtemp(resolve(temp,screen+'-'));
+      let original;
+      for(const chart of screen==='analysis'?[null,'6.0.0','6.1.0',null]:[null]){
+        await prepare(app,screen,chart);
+        const generated=await sync(app,candidate,!original);
+        const record=await verify(browser,app,screen,candidate,chart,'candidate');
+        if(original&&!chart)assert.deepEqual({...record,generated},original,'Removal changed the basic consumer');
+        original??={...record,generated};
+        evidence.cases.push({...record,generated});
+        await json(resolve(output,'consumers.json'),evidence);
+      }
+      await rm(app,{recursive:true});
+    }
+    const app=await mkdtemp(resolve(temp,'upgrade-'));
+    await prepare(app,'site');
+    for(const [phase,pkg] of [['baseline',baseline],['candidate',candidate],['restored',baseline]]){
+      const generated=await sync(app,pkg,phase==='baseline');
+      const record=await verify(browser,app,'site',pkg,null,phase);
+      evidence.upgrade.push({...record,generated});
+      await json(resolve(output,'consumers.json'),evidence);
+    }
+    const [first,,last]=evidence.upgrade;
+    assert.deepEqual({...first,phase:'restored'},last);
+  }finally{await browser.close();}
+}finally{await rm(temp,{recursive:true,force:true});}

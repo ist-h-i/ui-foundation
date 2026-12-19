@@ -1398,10 +1398,10 @@ let V=ke(F.expression),A=e.default.isIdentifier(V)?V.text:pe(V,I)?.name;if(!A||!
 arguments[0]&&ke(F.arguments[0]);if(!j||!(e.default.isArrowFunction(j)||e.default.isFunctionExpression(j)))return;let G=!1,R=[];function _(Q){if(!e.default.isFunctionLike(
 Q)){if(e.default.isCallExpression(Q)){let $=ke(Q.expression),L=pe($,I),O=e.default.isIdentifier($)?$.text:L?.name;if(L&&(O==="frame"||O==="state")){let P=I.getTypeAtLocation(
 L.receiver).getProperty(O)?.valueDeclaration?.getSourceFile().fileName;P&&fe(P)===fe(W.default.join(nt,"playback.ts"))&&(G=!0)}O&&["save","approve","notify","se\
-nd","submit","setInterval","requestAnimationFrame"].includes(O)&&R.push(Q)}e.default.forEachChild(Q,_)}}if(_(j.body),!!G){a++,(A==="requestAnimationFrame"||A===
-"setInterval")&&R.unshift(F);for(let Q of R)k(We(D(t,n,Q.getStart()),"unresolved","warning","Review this timer or side effect in a playback observer.","Use one \
-clock. Seeking and replay must not repeat storage, approval or notification requests."))}},E=function(F,V=at){if(e.default.isExpressionStatement(F)&&w(F),e.default.
-isClassDeclaration(F)&&(V=pn.get(F)??at),e.default.isAwaitExpression(F)&&h(F,F.expression),e.default.isCallExpression(F)&&(y(F),T(F)),e.default.isBinaryExpression(
+nd","submit","fetch","setInterval","requestAnimationFrame"].includes(O)&&R.push(Q)}e.default.forEachChild(Q,_)}}if(_(j.body),!!G){a++,(A==="requestAnimationFram\
+e"||A==="setInterval")&&R.unshift(F);for(let Q of R)k(We(D(t,n,Q.getStart()),"unresolved","warning","Review this timer or side effect in a playback observer.","\
+Use one clock. Seeking and replay must not repeat storage, approval or notification requests."))}},E=function(F,V=at){if(e.default.isExpressionStatement(F)&&w(F),
+e.default.isClassDeclaration(F)&&(V=pn.get(F)??at),e.default.isAwaitExpression(F)&&h(F,F.expression),e.default.isCallExpression(F)&&(y(F),T(F)),e.default.isBinaryExpression(
 F)&&[e.default.SyntaxKind.EqualsToken,e.default.SyntaxKind.QuestionQuestionEqualsToken,e.default.SyntaxKind.BarBarEqualsToken,e.default.SyntaxKind.AmpersandAmpersandEqualsToken].
 includes(F.operatorToken.kind)){let j=pe(ke(F.left),I);j?.name==="onfinish"&&l(F,j.receiver,F.right)}let A=bi(F);if(A){let j=A.target,G=A.value;if(Oe(j))Ne(G(),
 "css","style",D(t,n,F.getStart()));else if(e.default.isPropertyAccessExpression(j)&&Oe(j.expression))Ne(G(),j.name.text==="cssText"?"css":"style",j.name.text.replace(

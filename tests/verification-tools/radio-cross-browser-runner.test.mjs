@@ -61,3 +61,12 @@ test('WebKit launcher preserves each argument and appends only process preferenc
  const env={...process.env};delete env.UI_RADIO_WEBKIT_EXECUTABLE;
  const missing=spawnSync(join(repository,'scripts/webkit-keyboard-launcher.sh'),[],{env,encoding:'utf8'});assert.notEqual(missing.status,0);
 });
+
+test('integration suite selects only the five application scenarios',()=>{
+ assert.deepEqual(parseCrossBrowserOptions(['--suite=integration']),{suite:'integration',filters:[]});
+ const run=config('integration');
+ assert.equal(run.status,0,run.stderr);
+ const selected=JSON.parse(run.stdout);
+ assert.equal(selected.testDir,'./tests/ui');
+ assert.deepEqual(selected.testMatch,['integration-*.spec.ts']);
+});

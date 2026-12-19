@@ -147,7 +147,8 @@ export {ColumnFilter,ColumnChooser,FilterChips,SearchPanel,TableToolbar,tableOpe
 export {copyTableMatrix,downloadTableCsv,createTablePrintDocument} from './table-output';
 export {tableDraft,parseTableDraft,tableEditProblem,validateTableRowDraft,tableEditStillCurrent,tableHeaderProblem,tableHeaderRows,tableCellHeaders,aggregateTable,groupTable,flattenTableGroups,gridCellMove,gridRangeContains,gridRangeCells,tableOutputRows,tableOutputMatrix,serializeTableMatrix,parseTableMatrix,prepareTablePaste,cloneTableState,type TableEditableColumn,type TableEditChange,type TableEditRequest,type TableDraftResult,type TableHeaderGroup,type TableHeaderCell,type TableAggregateKind,type TableAggregate,type TableAggregateValue,type TableRowGroup,type TableGroupEntry,type GridCell as TableGridCell,type GridRange,type TableOutputScope,type TablePasteResult} from './table-advanced-model';
 
-export {UI_LOCALE,UiLocaleScope,UiStableMessagePipe,provideUiLocale,injectUiLocale,injectUiMessage,injectUiMessageText} from './locale';
+export { UI_LOCALE, UiLocaleScope, provideUiLocale, injectUiLocale } from './locale';
+export { UiStableMessagePipe, injectUiMessage, injectUiMessageText } from './public-messages';
 export {defaultUiLocale,resolveUiLocale} from './locale-model';
 export type {UiDirection,UiLocaleOptions,UiLocaleResolved} from './locale-model';
 
