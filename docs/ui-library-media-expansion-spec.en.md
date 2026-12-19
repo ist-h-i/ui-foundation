@@ -16,9 +16,11 @@ Public APIs for files, images, audio, video, PDF and code rendering. Export alia
 | ImageCompare | `label` / `before` / `after` / `direction` / `position` / `ratio` / `disabled` | `positionChange` |
 | ImageCropper | `label` / `alt` / `file` / `range` / `ratio` / `rotation` / `disabled` | `rangeChange` / `ratioChange` / `rotationChange` / `confirmed` / `loadFailed` |
 | PDFViewer | `controls` / `label` / `source` / `workerUrl` / `assetsBaseUrl` / `page` / `zoom` / `downloadable` / `filename` / `disabled` | `pageChange` / `zoomChange` / `loaded` / `loadFailed` |
-| MediaPlayer | `controls` / `label` / `kind` / `src` / `poster` / `preload` / `captions` / `transcript` / `disabled` | `stateChange` / `playbackFailed` |
+| MediaPlayer | `controls` / `label` / `kind` / `src` / `poster` / `preload` / `captions` / `transcript` / `disabled` | `stateChange` / `stopped` / `playbackFailed` |
 | QRCode | `value` / `description` / `size` / `format` / `errorCorrection` | — |
 | Barcode | `value` / `description` / `format` / `size` / `height` / `moduleWidth` | — |
+
+`stopped` notifies an owning timeline that the Stop button or the public `stop()` method was used. It is not emitted for Pause, visibility cleanup, or native playback events. An explicit Stop pauses the media and resets its position when metadata is available, emits `stopped`, then publishes the updated playback snapshot through `stateChange`.
 
 media-01/02 validate actual File type/size/count through the same native-picker/drop path; CVA is the completely accepted batch. media-03 provides file information and individual progress/failure/cancel/remove/retry. media-04 uses an actual PDF worker/canvas with pages/zoom/original-PDF download. media-05 covers alt/ratio/fit/load failure/retry/native lazy loading. media-06 supplies previous/next/zoom/rotation/close inside Dialog. media-07 covers paging/autoplay/interval/stop. media-08 uses actual clipping and native-range direction/boundaries. media-09 produces actual PNG crops with ratio/90-degree rotation/confirmation. media-10 operates the same HTMLMediaElement for play/stop/volume/speed/captions/fullscreen. media-11 performs actual QR/barcode encoding with complete textual descriptions.
 
