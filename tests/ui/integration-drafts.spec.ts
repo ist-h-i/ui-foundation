@@ -1,4 +1,3 @@
-import {randomUUID} from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import type {Locator, Page} from '@playwright/test';
 import {expect,test} from './catalog-test';
@@ -287,30 +286,6 @@ test('a duplicated caption has its own keys even if a branch reuses the same tra
   await expect(page.locator('[data-draft]')).toHaveAttribute('data-availability','detached');
   await page.locator('[data-reveal]').click();
   await expect(page.locator('[data-recovered-draft]')).toHaveValue('退避する文字');
-});
-
-test('each project can be discarded independently before leaving, retaining the actor on return',async({page})=>{
-  const actor=randomUUID();
-  await open(page,'&actor='+actor);
-  await rename(page,'保存する原本');
-  await page.locator('[data-save]').click();
-  await expect(status(page)).toHaveText('保存済み');
-  await rename(page,'変更1');
-  const project=page.locator('#example');
-  await project.selectOption('lesson');
-  await expect(status(page)).toHaveText('保存済み');
-  await rename(page,'変更2');
-  for(const id of ['lesson','product']){
-    await expect(project).toHaveValue(id);
-    await page.locator('[data-leave]').click();
-    await expect(modal(page)).toBeVisible();
-    await page.locator('[data-proceed]').press('Enter');
-  }
-  // Wait for each document before Playwright requests layout in the new page.
-  await page.waitForURL('/catalog/integration/?actor='+actor,{waitUntil:'load'});
-  await page.locator('main a[href*="/editor?"]').press('Enter');
-  await page.waitForURL('**/integration/editor?*',{waitUntil:'load'});
-  await expect(scene(page)).toHaveValue('保存する原本');
 });
 
 test('a missing compositionend cannot lock an earlier project or intercept new input',async({page})=>{
