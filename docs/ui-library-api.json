@@ -9191,7 +9191,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-controls.ts",
-      "sha256": "1d56c51af3ca46b3d335ec3a10fa915fb4f3982ae617f794c275fc4d2561d9ad",
+      "sha256": "1d58e73483d2396a78cee02dbcd57920ec33d67724e664b887a3f510396e8c76",
       "declarations": [
         {
           "names": [
@@ -18649,7 +18649,7 @@
     },
     {
       "path": "templates/angular/playback-editor-inspector.ts",
-      "sha256": "ff2cdd3d2215cd9b4c6ab64740203eaec5f82d4b107bc2307e470d1c42b4e6c8",
+      "sha256": "d7525013a49fbb5e5f20695e8863301dbd5941d4109da1d77bcaea542e1f2e11",
       "declarations": [
         {
           "name": "KeyframeInspector",
@@ -18756,7 +18756,7 @@
     },
     {
       "path": "templates/angular/playback-editor-lists.ts",
-      "sha256": "1da0bfdb651812dbe847072a3401f00463f63c080558380d66ae430829f46880",
+      "sha256": "6213d6e02b5f602099f0574c9a87e1fdcc894f22632e092b58735e1d5701def8",
       "declarations": [
         {
           "name": "SceneList",
@@ -18930,7 +18930,7 @@
     },
     {
       "path": "templates/angular/playback-editor-shared.ts",
-      "sha256": "c21bfbf6b11992f57b3f08521619d7b0389b46316adbb715b0b3eed58dc20532",
+      "sha256": "faf936d2f3c257da70a5ee3f276f533129bc7fb350ee7e9ed6821a60775f4ec6",
       "declarations": [
         {
           "names": [
@@ -18979,11 +18979,6 @@
               "name": "change",
               "kind": "method",
               "declaration": "change(group:string, context:C, field:string, event:Event, prior:string, valid:(value:string) => boolean)"
-            },
-            {
-              "name": "endComposition",
-              "kind": "method",
-              "declaration": "endComposition()"
             }
           ]
         }

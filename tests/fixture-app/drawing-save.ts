@@ -65,7 +65,7 @@ export class DocumentSession<S extends {contentId:number; savedId:number; revisi
     const state=this.state();
     if (this.dirty() || this.pending() || this.conflict()) {
       sessionStorage.setItem(this.localKey,JSON.stringify({
-        document:JSON.stringify(this.payload(state)),version:this.version(),attempt:this.attempt,
+        document:JSON.stringify(this.payload(state)),version:this.version(),attempt:this.attempt,conflict:this.conflict(),
         same:this.sent?.session===this.session(state) && this.sent.id===state.contentId,
       }));
     } else sessionStorage.removeItem(this.localKey);
@@ -79,17 +79,25 @@ export class DocumentSession<S extends {contentId:number; savedId:number; revisi
     const recovery=this.recovery;
     const start=this.state();
     const initial=this.initial;
-    await this.channel.restore((remote,pending,last)=>{
-      if (this.restored) {
-        const cache=JSON.parse(sessionStorage.getItem(this.localKey)!);
+    const cache=this.restored?JSON.parse(sessionStorage.getItem(this.localKey)!):null;
+    await this.channel.restore((remote,pending,confirmed)=>{
+      if (cache) {
         this.attempt=cache.attempt;
-        if (pending && cache.same && matchesAttempt(cache.attempt,pending)) {
+        if (cache.conflict) {
+          this.conflict.set(true);
+          this.version.set(cache.version);
+        } else if (pending && cache.same && matchesAttempt(cache.attempt,pending)) {
           this.sent={session:this.session(initial),id:initial.contentId};
-        } else if (last?.phase==='succeeded' && matchesAttempt(cache.attempt,last)) {
+        } else if (confirmed?.phase==='succeeded') {
           // The acknowledgement may have reached the server before the tab
           // closed. Only the exact submitted content becomes clean.
-          if (cache.same && this.session(initial)===this.session(this.state()))
+          if (pending || confirmed.version!==this.remoteVersion()) {
+            this.conflict.set(true);
+            this.version.set(confirmed.version);
+          } else if (cache.same && this.session(initial)===this.session(this.state())) {
             this.state.set(this.saved(this.state(),initial.contentId));
+          }
+          this.attempt=undefined;
           this.remember();
         } else if (pending ? !matchesAttempt(cache.attempt,pending) : cache.version!==this.version()) {
           this.conflict.set(true);
@@ -108,7 +116,7 @@ export class DocumentSession<S extends {contentId:number; savedId:number; revisi
       this.state.set(pending?{...next,savedId:-1}:next);
       if (pending) this.sent={session:this.session(next),id:next.contentId};
       recovery.onRestore?.(this.state());
-    });
+    },cache?.attempt);
   }
 
   discardLocal() {

@@ -72,10 +72,15 @@ async function prepare(app,screen,chart,animated=screen==='site'){
   if(chart)files.push('integration/optional-chart.ts');
   else if(screen==='analysis')await rm(resolve(sourceDir,'integration/optional-chart.ts'),{force:true});
   for(const name of files)await cp(resolve(fixture,name),resolve(sourceDir,name));
-  const component=animated?'AnimatedStoryApp':names[screen];
-  const entry=animated?'site-playback':screen;
+  const component=names[screen];
+  const entry=screen;
   const main=screen==='editor'?
     "import {PlaybackCatalog} from './tests/fixture-app/playback-catalog';\nbootstrapApplication(PlaybackCatalog);":
+    animated?`import {IntegrationShell,INTEGRATION_VIEW} from './tests/fixture-app/integration/shell';
+      import {StoryApp} from './tests/fixture-app/integration/site';
+      import('./tests/fixture-app/integration/site-playback')
+        .then(m=>m.AnimatedStoryApp,()=>StoryApp)
+        .then(view=>bootstrapApplication(IntegrationShell,{providers:[{provide:INTEGRATION_VIEW,useValue:view}]}));`:
     `import {IntegrationShell,INTEGRATION_VIEW} from './tests/fixture-app/integration/shell';
      import {${component}${chart?',CHART_LOADER':''}} from './tests/fixture-app/integration/${entry}';
      bootstrapApplication(IntegrationShell,{providers:[{provide:INTEGRATION_VIEW,useValue:${component}},
@@ -83,12 +88,14 @@ async function prepare(app,screen,chart,animated=screen==='site'){
   await writeFile(resolve(app,'main.ts'),"import {bootstrapApplication} from '@angular/platform-browser';\n"+main);
 }
 
-async function exercise(browser,url,screen,chart,animated){
+async function exercise(browser,url,screen,chart,animated,denyPlayback=false){
   let story;
   const page=await browser.newPage();
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
   try{
+    let denied=0;
+    if(denyPlayback)await page.route('**/site-playback-*.js',r=>{denied++;return r.abort();});
     page.setDefaultTimeout(12000);
     await page.goto(screen==='site'?url+'#rain':url);
     await page.locator('main h1').first().waitFor();
@@ -142,6 +149,8 @@ async function exercise(browser,url,screen,chart,animated){
       await page.click('[data-point="2000"]');
       await expect(page.locator('[data-reading]')).toHaveText('32');
     }
+    if(denyPlayback)assert.equal(denied,1);
+    assert.deepEqual(errors,[]);
     return story;
   }catch(error){throw new Error([String(error),...errors].join('\n'),{cause:error});}
   finally{await page.close();}
@@ -168,7 +177,9 @@ async function verify(browser,app,screen,pkg,chart,phase,animated=screen==='site
   let story;
   const requests=await withApplication(app,bundle,'/catalog/integration/'+screen,async(url,calls)=>{
     story=await exercise(browser,url,screen,chart,animated);
-    return calls.sort((a,b)=>a.path.localeCompare(b.path));
+    const normal=[...calls];
+    if(animated)assert.equal(await exercise(browser,url,screen,chart,false,true),story,'Static fallback changed the story');
+    return normal.sort((a,b)=>a.path.localeCompare(b.path));
   },screen==='agents'||chart?['angular/specialist.css']:[]);
   if(chart)assert.ok(requests.some(r=>chartCode.some(c=>r.sha256===c.sha256)));
   const record={screen,phase,chart,installed,requests,chunks:chunks.map(({inputs,...c})=>c)};
@@ -179,7 +190,7 @@ async function verify(browser,app,screen,pkg,chart,phase,animated=screen==='site
     assert.equal(bundled.some(name=>name.endsWith('/playback.js')),animated);
     if(!animated)assert.deepEqual(bundled,[]);
     assert.deepEqual(transferred,bundled);
-    record.site={animated,story,bundled,transferred};
+    record.site={animated,story,bundled,transferred,fallbackTested:animated};
   }
   console.log(screen,phase,animated?'animated':chart||'basic',record.chunks.reduce((n,c)=>n+c.gzip,0),'gzip');
   return record;

@@ -163,7 +163,10 @@ export async function serveIntegration(request,response,drawing) {
     return reply(200,meta(key,read(file)));
   }
   if (step==='state' && method==='GET') {
-    return reply(200,{...meta(key,state),current:state.pending?null:state.current,
+    // Read the receipt and the latest version atomically. A later writer
+    // may have committed after this tab lost its acknowledgement.
+    const confirmed=state.pending?.operationId===operationId?null:state.journal[operationId]??null;
+    return reply(200,{...meta(key,state),current:state.pending?null:state.current,confirmed,
       document:state.document??(key==='business'?business:null)});
   }
   if (step==='issue' && method==='PUT') {

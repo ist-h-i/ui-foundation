@@ -79,7 +79,7 @@ export class SceneList implements DraftOwner {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   protected readonly drafts = new EditorDrafts<PlaybackScene>(this.session,
     (scene,field) => scene.name + ' · ' + this.t(field === 'name' ? 'sceneName' : 'duration'),
-    scene => this.document().scenes.some(s => s.id === scene.id));
+    scene => this.document().scenes.some(s => s.id === scene.id), () => this.scene().id);
   readonly pendingDrafts = this.drafts.pendingDrafts;
   readonly draftRevision = this.drafts.draftRevision;
   discardDraft(expected: PendingDraft) { return !this.disabled() && this.drafts.discardDraft(expected); }

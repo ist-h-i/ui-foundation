@@ -1,4 +1,4 @@
-import { inject, ElementRef, ChangeDetectionStrategy, Component, computed, input, output, type OutputEmitterRef, type Signal } from '@angular/core';
+import { effect, untracked, inject, ElementRef, ChangeDetectionStrategy, Component, computed, input, output, type OutputEmitterRef, type Signal } from '@angular/core';
 import { caretOf, DraftStore, type DraftOwner, type PendingDraft } from './editing-drafts';
 import { drawingIndex, drawingLocked, selectDrawing } from './drawing-selection';
 import type { DrawingIntent, DrawingPageDelta, DrawingState } from './drawing-types';
@@ -269,6 +269,12 @@ export class DrawingValue {
     this.composing = null;
     this.deferredBlur = false;
   }
+  constructor() {
+    effect(() => {
+      const target = this.target();
+      if (this.composing && this.composing !== target) untracked(() => this.interruptComposition());
+    });
+  }
   ngOnDestroy() { this.interruptComposition(); }
   protected startComposition(entry: HTMLInputElement | HTMLTextAreaElement) {
     this.interruptComposition();
@@ -279,7 +285,7 @@ export class DrawingValue {
 
   protected finishComposition(entry: HTMLInputElement | HTMLTextAreaElement) {
     const composing = this.composing;
-    if (!composing) return;
+    if (!composing) { entry.value = this.shown(); return; }
     if (composing !== this.target() || this.disabled()) {
       this.interruptComposition();
       entry.value = this.shown();

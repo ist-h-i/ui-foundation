@@ -135,12 +135,14 @@ export class ExecutionChannel {
     }
   }
 
-  async restore(install:(document:unknown,pending:Identity|null,last:Receipt|null)=>void=()=>{}) {
+  async restore(install:(document:unknown,pending:Identity|null,confirmed:Receipt|null)=>void=()=>{}, attempt?:Identity) {
     if (this.stopped || this.busy()) return;
     this.busy.set(true);
     const observer=this.observer=new AbortController();
     try {
-      const value=await json(await request(this.base+'/state',observer.signal));
+      if (attempt) checkIdentity(this.key,attempt);
+      const query=attempt?'?operation='+attempt.operationId:'';
+      const value=await json(await request(this.base+'/state'+query,observer.signal));
       if (observer.signal.aborted) return;
       this.authorize(value);
       this.remoteVersion.set(value.version);
@@ -161,7 +163,12 @@ export class ExecutionChannel {
       } else {
         check(value.version===0);
       }
-      install(value.document,pending,last);
+      const confirmed:Receipt|null=value.confirmed;
+      if (attempt && confirmed!==null) {
+        checkReceipt(confirmed,attempt,attempt.operationId);
+        check(confirmed.version<=value.version && !matchesAttempt(attempt,pending));
+      }
+      install(value.document,pending,confirmed);
     } catch {
       if (!observer.signal.aborted) this.blockedReason.set('offline');
     } finally { this.busy.set(false); }

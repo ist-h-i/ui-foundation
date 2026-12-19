@@ -1,4 +1,4 @@
-import {inject} from '@angular/core';
+import {afterEveryRender, inject} from '@angular/core';
 import {caretOf, DraftStore} from './editing-drafts';
 import {injectComponentMessageText} from './component-message-text';
 import {messageTextFor} from './stable-messages';
@@ -53,10 +53,18 @@ export function localId(prefix: string, items: readonly {id: string}[]) {
 /** Track the IME's original field even if the user changes selection before
  * compositionend. A late IME event must not write into the new target. */
 export class EditorDrafts<C> extends DraftStore<C> {
-  private composing?: {session: object|string; group:string; field:string};
+  private composing?: {session: object|string; group:string; field:string; input:Element};
   constructor(private readonly current: () => object|string,
-              label: (context:C, field:string) => string, attached:(context:C) => boolean) {
+              label: (context:C, field:string) => string, attached:(context:C) => boolean,
+              activeGroup:(field:string) => string) {
     super(current,label,attached);
+    // A new selection may rebind the same input, or remove it entirely.
+    // Neither transition guarantees delivery of compositionend.
+    afterEveryRender(() => {
+      const owner = this.composing;
+      if (owner && (!owner.input.isConnected || current() !== owner.session || activeGroup(owner.field) !== owner.group))
+        this.endComposition();
+    });
   }
 
   change(group:string, context:C, field:string, event:Event, prior:string, valid:(value:string) => boolean) {
@@ -64,30 +72,32 @@ export class EditorDrafts<C> extends DraftStore<C> {
     const session = this.current();
     if (event.type === 'compositionstart') {
       if (this.composing) this.endComposition();
-      this.composing = {session,group,field};
+      this.composing = {session,group,field,input};
     }
     const composing = this.composing;
-    if (event.type === 'compositionend') this.composing = undefined;
-    if (composing && (composing.group !== group || composing.session !== session || composing.field !== field)) {
-      if (event.type === 'compositionend') {
-        this.interruptComposition(composing.session,composing.group,composing.field);
-        input.value = this.get(group,field)?.text ?? prior;
-      }
+    const ending = event.type === 'compositionend';
+    const same = composing && composing.group === group && composing.session === session &&
+      composing.field === field && composing.input === input;
+    if (ending && !same) {
+      input.value = this.get(group,field)?.text ?? prior;
       return;
     }
+    if (composing && !same) {
+      if ((event as InputEvent).isComposing) return;
+      this.endComposition();
+    }
+    if (ending) this.endComposition();
     const text = input.value;
     const phase = this.composing ? 'composing' : valid(text) ? 'editing' : 'invalid';
     if (text === prior && phase === 'editing' && this.get(group,field)?.phase !== 'submitting') {
-      if (event.type === 'compositionend') this.endComposition();
       this.discard(group,field);
       return;
     }
     this.write({group,field,context,text,phase,caret:caretOf(input)});
   }
-  endComposition() {
+  private endComposition() {
+    const owner = this.composing;
     this.composing = undefined;
-    for (const entry of this.entries()) {
-      if (entry.phase === 'composing') this.write({...entry,phase:'editing'});
-    }
+    if (owner) this.interruptComposition(owner.session,owner.group,owner.field);
   }
 }

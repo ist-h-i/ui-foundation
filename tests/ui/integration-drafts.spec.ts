@@ -304,9 +304,39 @@ test('each project can be discarded independently before leaving, retaining the 
     await expect(project).toHaveValue(id);
     await page.locator('[data-leave]').click();
     await expect(modal(page)).toBeVisible();
-    await page.locator('[data-proceed]').click();
+    await page.locator('[data-proceed]').press('Enter');
   }
-  await expect(page).toHaveURL(new RegExp('/catalog/integration/\\?actor='+actor+'$'));
-  await page.locator('main a[href*="/editor?"]').click();
+  // Wait for each document before Playwright requests layout in the new page.
+  await page.waitForURL('/catalog/integration/?actor='+actor,{waitUntil:'load'});
+  await page.locator('main a[href*="/editor?"]').press('Enter');
+  await page.waitForURL('**/integration/editor?*',{waitUntil:'load'});
   await expect(scene(page)).toHaveValue('保存する原本');
+});
+
+test('a missing compositionend cannot lock an earlier project or intercept new input',async({page})=>{
+  await open(page);
+  await compose(scene(page),'前の入力');
+  const project=page.locator('#example');
+  await project.selectOption('lesson');
+  await scene(page).fill('次の入力');
+  await expect(main(page)).toHaveAttribute('data-drafts','1');
+  await compose(scene(page),'別の変換');
+  await scene(page).dispatchEvent('compositionend');
+  await project.selectOption('product');
+  await expect(scene(page)).toHaveValue('前の入力');
+  await review(page).click();
+  await expect(page.locator('[data-draft]')).toHaveAttribute('data-phase','editing');
+  await page.locator('[data-discard]').click();
+  await expect(main(page)).toHaveAttribute('data-drafts','0');
+});
+
+test('removing the composing key field leaves a recoverable draft',async({page})=>{
+  await saved(page);
+  await compose(value(page),'途中の値');
+  await page.locator('[data-seek]').fill('3000');
+  await page.locator('[data-edit=add-key]').click();
+  await review(page).click();
+  await expect(page.locator('[data-draft]')).toHaveAttribute('data-phase','editing');
+  await page.locator('[data-discard]').click();
+  await expect(main(page)).toHaveAttribute('data-drafts','0');
 });

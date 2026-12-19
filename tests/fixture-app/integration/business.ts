@@ -147,6 +147,7 @@ export class BusinessApp {
   protected readonly narrow=signal(this.screen.matches);
   private confirmedRatio=55;
   private attempt?:Identity;
+  private queueVersion=0;
   private origin?:HTMLButtonElement;
   private readonly lifetime=new AbortController();
 
@@ -161,22 +162,31 @@ export class BusinessApp {
   }
 
   private async restore() {
-    await this.save.restore((document,pending,last)=>{
+    const saved=sessionStorage.getItem(this.save.base+'/queue');
+    const cache=saved?JSON.parse(saved):null;
+    await this.save.restore((document,pending,confirmed)=>{
       const shared=layout(document);
-      const saved=sessionStorage.getItem(this.save.base+'/queue');
-      const cache=saved?JSON.parse(saved):null;
       const proposals:Layout[]=cache?cache.items.map(layout):[];
       this.attempt=cache?.attempt;
-      if (last?.phase==='succeeded' && matchesAttempt(this.attempt,last)) {
+      this.queueVersion=cache?.version??this.save.version();
+      if (confirmed?.phase==='succeeded') {
         proposals.shift();
         this.attempt=undefined;
+        this.queueVersion=confirmed.version;
       }
       this.setQueue(proposals);
       this.apply(proposals.at(-1)??shared);
-      if (this.save.conflict()) this.remote.set(shared);
+      if (!pending) {
+        // Only an explicit conflict resolution may rebase queued changes.
+        const stale=!!proposals.length && this.queueVersion!==this.save.remoteVersion();
+        this.save.conflict.set(stale);
+        this.save.version.set(stale?this.queueVersion:this.save.remoteVersion());
+        if (stale) this.remote.set(shared);
+        if (!proposals.length && this.save.job()?.phase==='failed') this.save.job.set(null);
+      }
       this.paused.set(!!pending||!!proposals.length);
       this.ready.set(true);
-    });
+    },cache?.attempt);
   }
   protected note(id:Id,event:Event) {
     this.notes[id]=(event.target as HTMLInputElement).value;
@@ -222,11 +232,12 @@ export class BusinessApp {
   }
   private setQueue(items:readonly Layout[]) {
     if (!items.length) this.attempt=undefined;
-    sessionStorage.setItem(this.save.base+'/queue',JSON.stringify({items,attempt:this.attempt}));
+    sessionStorage.setItem(this.save.base+'/queue',JSON.stringify({items,version:this.queueVersion,attempt:this.attempt}));
     this.queue.set(items);
   }
   protected commit() {
     if (!this.editable()) return;
+    if (!this.queue().length) this.queueVersion=this.save.version();
     this.setQueue([...this.queue(),{ratio:this.confirmedRatio,order:this.order()}]);
     void this.drain();
   }
@@ -258,7 +269,7 @@ export class BusinessApp {
     while (this.queue().length || intent) {
       const result=await this.save.submit(this.queue()[0],intent,{
         overwrite:this.save.conflict(),
-        issued:attempt=>{this.attempt=attempt;this.setQueue(this.queue());},
+        issued:attempt=>{this.attempt=attempt;this.queueVersion=attempt.expected;this.setQueue(this.queue());},
       });
       if (this.lifetime.signal.aborted) return;
       if (result?.phase!=='succeeded') {
@@ -286,6 +297,7 @@ export class BusinessApp {
       intent=undefined;
       this.remote.set(null);
       this.attempt=undefined;
+      this.queueVersion=result.version;
       this.setQueue(this.queue().slice(1));
       if (this.save.blockedReason()) {this.paused.set(!!this.queue().length);return;}
     }

@@ -429,6 +429,39 @@ for(const pending of [false,true])test('U3 keeps edits made before reconnecting 
   await expect(second.locator('[data-save]')).toHaveText('手元の版で上書き');
   await expect(second.locator('main')).toHaveAttribute('data-revision','1');
   await expect(second.locator('main')).toHaveAttribute('data-time','3000');
+  second.once('dialog',dialog=>dialog.accept());
+  await second.reload();
+  await expect(second.locator('[data-save]')).toHaveText('手元の版で上書き');
   expect(await server.summary()).toMatchObject({posts:1,effects:1,inspections:pending?1:0});
+  await second.close();
+});
+
+for(const tail of [false,true])test('U1 checks its own receipt when a second tab already saved a later revision, tail='+tail,async({page,context})=>{
+  const actor=randomUUID(),server=service(page,actor,'business'),second=await context.newPage();
+  const url='/catalog/integration/business?actor='+actor;
+  await page.goto(url);
+  await expect(page.locator('[data-business]')).toHaveAttribute('data-ready','true');
+  await server.set({hold:'delivery'});
+  await page.route('**/business/ack',async route=>{await route.fetch();await route.fulfill({json:{}});},{times:1});
+  await move(page,'A').last().click();
+  await server.held('delivery');
+  if(tail)await page.getByRole('separator').press('ArrowRight');
+  await server.set({release:true});
+  await expect(page.locator('ui-execution-status')).toHaveAttribute('data-phase','unknown');
+  await second.goto(url);
+  await expect(second.locator('[data-business]')).toHaveAttribute('data-ready','true');
+  await second.getByRole('separator').press('ArrowLeft');
+  await expect.poll(server.summary).toMatchObject({effects:2,posts:2,pending:null,document:{order:['B','A','C'],ratio:50}});
+  await page.reload();
+  await expect(page.locator('[data-business]')).toHaveAttribute('data-ready','true');
+  await expect(page.locator('[data-business]')).toHaveAttribute('data-queued',tail?'1':'0');
+  if(tail){
+    await expect(page.locator('[data-resume]')).toHaveText('手元の設定で上書き');
+    await expect(page.getByRole('separator')).toHaveAttribute('aria-valuenow','60');
+    await page.locator('[data-use-remote]').click();
+  }
+  await expect(page.getByRole('separator')).toHaveAttribute('aria-valuenow','50');
+  await expect(page.locator('[data-resume]')).toHaveCount(0);
+  expect(await server.summary()).toMatchObject({effects:2,posts:2});
   await second.close();
 });

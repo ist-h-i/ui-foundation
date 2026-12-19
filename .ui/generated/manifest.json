@@ -8,7 +8,7 @@
       "sha256": "5eeaa3224b9c0f23d2105043399f4e0f512ed8a40ba3ab870b13f848562a1fe0"
     },
     ".agents/skills/project-ui/references/component-checks.md": {
-      "sha256": "3d1f6a033bb1e39924c33634bc5d67657e87fae6ad893c4c40fadfcbc0fc90c9"
+      "sha256": "c95062f6368368736d205bd7143b2fdca05026748e3be164b5952e1a27d571f9"
     },
     ".agents/skills/project-ui/references/examples/dialog-retry.ts": {
       "sha256": "8d09a8a1d92106bdb0ca8d31a25045828085a38f9e20113bbbe9313f7d021be9"
@@ -29,7 +29,7 @@
       "sha256": "8e3a78a9988a3cdb59181e2a6957ac59a686f39bfe821a29f4123f6a144dd1e0"
     },
     ".agents/skills/project-ui/SKILL.md": {
-      "sha256": "3314cd6a2326e83dae6f4de6968a147e43f65608e7a8528050c12eebc0d7cb19"
+      "sha256": "1a847e5faf866fda280431147dc9084494a3d8f75e9cf18b7df80421ff28748e"
     },
     ".agents/skills/project-ui/UI-FOUNDATION-LICENSE.txt": {
       "sha256": "8a37eec5a3c72f402f170a31547a367d5d3f8d252538dbc72dfe44d9a088f5cd"
@@ -236,7 +236,7 @@
       "sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b"
     },
     ".ui/generated/angular/drawing-tools-controls.ts": {
-      "sha256": "1d56c51af3ca46b3d335ec3a10fa915fb4f3982ae617f794c275fc4d2561d9ad"
+      "sha256": "1d58e73483d2396a78cee02dbcd57920ec33d67724e664b887a3f510396e8c76"
     },
     ".ui/generated/angular/drawing-tools-inspector.ts": {
       "sha256": "ae7da0ca711b1c3694c654c5b3d5ad4c74903651a0a295f4ce296c1253e07e47"
@@ -581,10 +581,10 @@
       "sha256": "2b03df19f517a51a410c73c39d463208665b2e03fbd2b85566ba1a74f8783fe8"
     },
     ".ui/generated/angular/playback-editor-inspector.ts": {
-      "sha256": "ff2cdd3d2215cd9b4c6ab64740203eaec5f82d4b107bc2307e470d1c42b4e6c8"
+      "sha256": "d7525013a49fbb5e5f20695e8863301dbd5941d4109da1d77bcaea542e1f2e11"
     },
     ".ui/generated/angular/playback-editor-lists.ts": {
-      "sha256": "1da0bfdb651812dbe847072a3401f00463f63c080558380d66ae430829f46880"
+      "sha256": "6213d6e02b5f602099f0574c9a87e1fdcc894f22632e092b58735e1d5701def8"
     },
     ".ui/generated/angular/playback-editor-messages.ts": {
       "sha256": "6c3e99c771a870cccef8b3ec89672ee9ba4d73d474ae8221f12be708c854161c"
@@ -593,7 +593,7 @@
       "sha256": "e8aaeafa460a6fc8c8af6d9b0e2aa0ef4810f8fb0fcdc0c3a4656c6280158964"
     },
     ".ui/generated/angular/playback-editor-shared.ts": {
-      "sha256": "c21bfbf6b11992f57b3f08521619d7b0389b46316adbb715b0b3eed58dc20532"
+      "sha256": "faf936d2f3c257da70a5ee3f276f533129bc7fb350ee7e9ed6821a60775f4ec6"
     },
     ".ui/generated/angular/playback-editor-timeline.ts": {
       "sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325"

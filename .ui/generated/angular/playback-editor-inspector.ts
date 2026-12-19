@@ -185,7 +185,7 @@ export class KeyframeInspector implements DraftOwner {
   protected readonly drafts = new EditorDrafts<KeyContext>(this.session,
     (ctx,field) => [ctx.scene,ctx.name,ctx.keys.map(k => k.timeMs).join(', ') + ' ms',
       this.t(field === 'time' ? 'position' : field === 'curve' ? 'curve' : field === 'delta' ? 'delta' : 'value')].join(' · '),
-    ctx => this.attached(ctx));
+    ctx => this.attached(ctx), field => field === 'delta' ? this.deltaGroup() : this.group());
   readonly pendingDrafts = this.drafts.pendingDrafts;
   readonly draftRevision = this.drafts.draftRevision;
   discardDraft(expected: PendingDraft) { return !this.disabled() && this.drafts.discardDraft(expected); }
