@@ -183,7 +183,8 @@ export async function serveIntegration(request,response,drawing) {
         state.pending && state.pending.operationId!==input.operationId) return reply(409,{});
     state.pending=null;
     store(file,state);
-    return reply(200,{...meta(key,state),operationId:entry.operationId});
+    return reply(200,{...meta(key,state),operationId:entry.operationId,
+      current:Object.hasOwn(scripts,key)?state.current:undefined});
   }
   if (!Number.isSafeInteger(operationId) || operationId<1) return reply(400,{});
   const known=state.journal[operationId];

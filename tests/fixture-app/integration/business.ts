@@ -218,7 +218,7 @@ export class BusinessApp {
     (this.origin??document.querySelector<HTMLButtonElement>('[data-detail=A]'))?.focus();
   }
   protected async refresh() {
-    if (!this.ready()) {await this.restore();return;}
+    if (!this.ready() || this.save.conflict() && !this.remote()) {await this.restore();return;}
     await this.save.refreshPermission();
     if (this.save.blockedReason()) this.invalidate();
   }
@@ -274,9 +274,7 @@ export class BusinessApp {
       if (this.lifetime.signal.aborted) return;
       if (result?.phase!=='succeeded') {
         this.paused.set(true);
-        if (this.save.conflict()) {
-          await this.save.restore(document=>this.remote.set(layout(document)));
-        }
+        if (this.save.conflict()) await this.restore();
         return;
       }
       if (!matchesAttempt(this.attempt,result)) {
@@ -299,6 +297,11 @@ export class BusinessApp {
       this.attempt=undefined;
       this.queueVersion=result.version;
       this.setQueue(this.queue().slice(1));
+      if (this.save.conflict()) {
+        this.paused.set(true);
+        await this.restore();
+        return;
+      }
       if (this.save.blockedReason()) {this.paused.set(!!this.queue().length);return;}
     }
   }

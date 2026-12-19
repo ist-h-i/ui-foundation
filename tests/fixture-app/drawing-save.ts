@@ -149,7 +149,7 @@ export class DocumentSession<S extends {contentId:number; savedId:number; revisi
     if (preserveConflict) {
       this.conflict.set(true);
       this.version.set(value?.expected??this.version());
-    } else if (value?.phase==='succeeded' && this.sent?.session===this.session(this.state())) {
+    } else if (!this.conflict() && value?.phase==='succeeded' && this.sent?.session===this.session(this.state())) {
       this.state.set(this.saved(this.state(),this.sent.id));
     }
     this.remember();

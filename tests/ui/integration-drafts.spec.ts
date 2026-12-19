@@ -315,3 +315,26 @@ test('removing the composing key field leaves a recoverable draft',async({page})
   await page.locator('[data-discard]').click();
   await expect(main(page)).toHaveAttribute('data-drafts','0');
 });
+
+for(const drawing of [false,true])test('a late composing input keeps the new target draft, drawing='+drawing,async({page})=>{
+  await open(page);
+  if(drawing)await page.locator('[data-mode=base]').click();
+  const field=drawing?page.locator('[data-field=width]'):scene(page);
+  const select=(first:boolean)=>drawing
+    ?page.locator('[data-object-id='+(first?'packet':'caption')+']').click()
+    :page.locator('#example').selectOption(first?'product':'lesson');
+  if(drawing)await select(true);
+  await compose(field,'途中');
+  await select(false);
+  await field.fill('57');
+  await field.evaluate((input:HTMLInputElement)=>{
+    input.value='遅着';
+    input.dispatchEvent(new InputEvent('input',{bubbles:true,isComposing:true,data:'遅着'}));
+    input.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true}));
+  });
+  await expect(field).toHaveValue('57');
+  await field.fill('59');
+  await expect(field).toHaveValue('59');
+  await select(true);
+  await expect(field).toHaveValue('途中');
+});

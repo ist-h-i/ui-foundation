@@ -166,7 +166,7 @@ CSSはPostCSS、SCSSは[postcss-scssの仕様](https://github.com/postcss/postcs
 | トークン | 色、書体、文字サイズ、行高、太さ、余白、角丸、寸法、境界、動き、透明度。具体値、primitive直接参照、未定義semantic、用途違いを検出する。 |
 | CSS値 | 省略形、論理プロパティ、関数、fallback。`calc(var(--ui-space-page) + 12px)`の固定値も検査する。ゼロ、継承・リセット、適合する構造用キーワード、無次元の計算係数は許可する。 |
 | Tailwind | 保護対象utilityと状態・レスポンシブ等のvariant。固定版の組み込み構文解析で得た宣言をCSSと同じ値検査へ通す。 |
-| native寸法 | HTML/SVGの`width`・`height`。Angular部品の同名の業務入力とは区別する。データ寸法は用途を確認し、表示寸法はsemanticを使う。 |
+| native寸法 | HTML/SVGの`width`・`height`。Angular部品の同名の業務入力とは区別する。Angular テンプレートで SVG 内の `rect` の幅・高さ属性は図形座標として扱う。外枠の寸法、CSS の幅・高さ、塗り・線は引き続き検査する。 |
 | Angular部品・directive | native HTML、生成部品、対象内で宣言された自作部品、Angular標準のcore/common/forms/routerを許可する。範囲外の自作部品には未検査の診断を出す。外部部品の利用にはパッケージの公開名で明示承認が必要。 |
 
 Tailwindの生成テーマutilityはpolicyのsemanticへ接続します。ローカルclassは対応するCSS宣言を検査し、Emulated/ShadowDomの部品内classを他部品へ許可しません。global CSSと明示した`ViewEncapsulation.None`のclassは共有できます。アプリのTailwind設定・plugin・importは実行しません。数値utilityや具体的な任意値は違反です。任意値はTailwindの型指定と既定動作で用途を判定し、例えば文字サイズは`text-(length:--ui-text-body)`、境界幅は`border-(length:--ui-border-control)`とします。slash modifierの未解決変数は警告です。名前付きbreakpointはframeworkの構造として許可し、`min-[900px]`や`@min-[40rem]/sidebar`等の明示寸法は複合variantを含めて個別例外を必要とします。

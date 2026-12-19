@@ -78,15 +78,11 @@ export class EditorDrafts<C> extends DraftStore<C> {
     const ending = event.type === 'compositionend';
     const same = composing && composing.group === group && composing.session === session &&
       composing.field === field && composing.input === input;
-    if (ending && !same) {
+    if (!same && (ending || (event as InputEvent).isComposing)) {
       input.value = this.get(group,field)?.text ?? prior;
       return;
     }
-    if (composing && !same) {
-      if ((event as InputEvent).isComposing) return;
-      this.endComposition();
-    }
-    if (ending) this.endComposition();
+    if (composing && (!same || ending)) this.endComposition();
     const text = input.value;
     const phase = this.composing ? 'composing' : valid(text) ? 'editing' : 'invalid';
     if (text === prior && phase === 'editing' && this.get(group,field)?.phase !== 'submitting') {

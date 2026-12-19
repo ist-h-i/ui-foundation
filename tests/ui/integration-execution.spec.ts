@@ -436,7 +436,8 @@ for(const pending of [false,true])test('U3 keeps edits made before reconnecting 
   await second.close();
 });
 
-for(const tail of [false,true])test('U1 checks its own receipt when a second tab already saved a later revision, tail='+tail,async({page,context})=>{
+for(const reload of [false,true])for(const tail of [false,true])
+test('U1 checks its own receipt when a second tab already saved a later revision, tail='+tail+', reload='+reload,async({page,context})=>{
   const actor=randomUUID(),server=service(page,actor,'business'),second=await context.newPage();
   const url='/catalog/integration/business?actor='+actor;
   await page.goto(url);
@@ -452,7 +453,8 @@ for(const tail of [false,true])test('U1 checks its own receipt when a second tab
   await expect(second.locator('[data-business]')).toHaveAttribute('data-ready','true');
   await second.getByRole('separator').press('ArrowLeft');
   await expect.poll(server.summary).toMatchObject({effects:2,posts:2,pending:null,document:{order:['B','A','C'],ratio:50}});
-  await page.reload();
+  if(reload)await page.reload();
+  else await page.locator('ui-execution-status[data-phase=unknown] button').click();
   await expect(page.locator('[data-business]')).toHaveAttribute('data-ready','true');
   await expect(page.locator('[data-business]')).toHaveAttribute('data-queued',tail?'1':'0');
   if(tail){
@@ -463,5 +465,26 @@ for(const tail of [false,true])test('U1 checks its own receipt when a second tab
   await expect(page.getByRole('separator')).toHaveAttribute('aria-valuenow','50');
   await expect(page.locator('[data-resume]')).toHaveCount(0);
   expect(await server.summary()).toMatchObject({effects:2,posts:2});
+  await second.close();
+});
+
+test('U3 inspecting an earlier receipt keeps the conflict with a newer shared revision',async({page,context})=>{
+  const actor=randomUUID(),server=service(page,actor,'playback-product'),second=await context.newPage();
+  const url='/catalog/integration/editor?probe=1&actor='+actor;
+  await page.goto(url);
+  await expect(page.locator('[data-save-status]')).toHaveText('保存済み');
+  await duration(page,9000);
+  await page.route('**/playback-product/ack',async route=>{await route.fetch();await route.fulfill({json:{}});},{times:1});
+  await page.locator('[data-save]').click();
+  await expect(page.locator('[data-save-status]')).toHaveText('保存結果が不明です');
+  await second.goto(url);
+  await expect(second.locator('[data-save-status]')).toHaveText('保存済み');
+  await duration(second,10000);
+  await second.locator('[data-save]').click();
+  await expect.poll(server.summary).toMatchObject({pending:null,effects:2});
+  await page.locator('[data-save]').click();
+  await expect(page.locator('[data-save]')).toHaveText('手元の版で上書き');
+  expect(await durationValue(page)).toBe(9000);
+  expect(await server.summary()).toMatchObject({posts:2,effects:2,inspections:1});
   await second.close();
 });

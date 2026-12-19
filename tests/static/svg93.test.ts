@@ -35,3 +35,25 @@ test('only the static select chevron treats its stroke width as SVG drawing data
     await rm(root, { recursive: true, force: true });
   }
 });
+
+test('SVG rectangle geometry is content while the viewport, painted stroke and CSS remain controlled', async () => {
+  const root = await mkdtemp(resolve(tmpdir(), 'ui-svg-geometry-'));
+  try {
+    const input = parseConfig(await readFile(new URL('../../examples/ui.config.example.yaml', import.meta.url), 'utf8'));
+    input.checks = {source_roots:['observations.html'], approved_components:[], exceptions:[]};
+    const config = resolveConfig(input);
+    await writeFile(resolve(root, 'observations.html'), [
+      '<svg width="410" viewBox="0 0 30 30">',
+      '<rect width="3" height="12"></rect>',
+      '<rect [attr.width]="4" [attr.height]="24"></rect>',
+      '<rect stroke-width="3" style="width: 9px"></rect>',
+      '</svg>',
+      '<img width="200" alt="Preview">',
+    ].join('\n'));
+    const {diagnostics} = await checkSources({root,config,policy:createSourcePolicy(config)});
+    const lines = diagnostics.filter(d=>d.rule==='literal-token').map(d=>d.line).sort();
+    assert.deepEqual(lines,[1,4,4,6]);
+  } finally {
+    await rm(root, {recursive:true,force:true});
+  }
+});

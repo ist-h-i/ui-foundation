@@ -243,6 +243,11 @@ export class ExecutionChannel {
       const requestId=ticket.requestId;
       check(validNumber(requestId) && requestId>(previous?.requestId??0));
       if (!inspecting && ticket.pending) {this.blockedReason.set('offline');return;}
+      if (!inspecting && this.key==='business' && ticket.version!==version) {
+        this.remoteVersion.set(ticket.version);
+        this.conflict.set(true);
+        return;
+      }
       const next=intent?requestExecution(previous!,intent,allowed,requestId):beginExecution(this.key,requestId);
       if (next===previous) return;
       const digest=inspecting?this.identity?.digest:await hash(raw);
@@ -289,7 +294,23 @@ export class ExecutionChannel {
       signal.throwIfAborted();
       check(ack.key===this.key && ack.operationId===operationId && !ack.pending);
       this.authorize(ack);
+      check(ack.version>=current.version);
+      if (ack.version>current.version && (this.key==='brief'||this.key==='evidence')) {
+        const latest:Receipt=ack.current;
+        check(latest && latest.key===this.key && latest.version===ack.version &&
+          latest.operationId>current.operationId && latest.phase!=='conflict');
+        checkReceipt(latest,latest,latest.operationId);
+        this.settle({...beginExecution(this.key,latest.operationId),operation:latest.operation,phase:'checking'},latest);
+        return latest;
+      }
       this.settle(accepted,current);
+      // An old operation can be confirmed after a different tab has saved.
+      // Its receipt clears that attempt, but cannot advance local edits to
+      // the other writer's version.
+      if (ack.version>current.version) {
+        this.remoteVersion.set(ack.version);
+        this.conflict.set(true);
+      }
       return current;
     } catch {
       if (job && this.job()===job) this.job.set(stopExecutionObservation(job,job));

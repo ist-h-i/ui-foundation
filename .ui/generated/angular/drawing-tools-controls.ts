@@ -209,13 +209,13 @@ function applied(before: EditOrigin, after: DrawingState, field: string, value: 
         @if (kind() === 'text') {
           <textarea #area class="ui-field-control" rows="3" [value]="shown()" [disabled]="disabled()"
             [attr.data-field]="field()" [attr.aria-invalid]="error() ? 'true' : null"
-            (input)="edit(area.value,area)" (compositionstart)="startComposition(area)" (compositionend)="finishComposition(area)"
+            (input)="edit(area.value,area,$event)" (compositionstart)="startComposition(area)" (compositionend)="finishComposition(area)"
             (blur)="leave()" (keydown)="key($event)"></textarea>
         } @else {
           <input #entry class="ui-field-control" type="text" [value]="shown()" [disabled]="disabled()"
             [attr.data-field]="field()" [attr.data-drawing-zoom]="field() === 'zoom' ? '' : null"
             [attr.inputmode]="kind() === 'number' ? 'decimal' : null" [attr.aria-invalid]="error() ? 'true' : null"
-            (input)="edit(entry.value,entry)" (compositionstart)="startComposition(entry)" (compositionend)="finishComposition(entry)"
+            (input)="edit(entry.value,entry,$event)" (compositionstart)="startComposition(entry)" (compositionend)="finishComposition(entry)"
             (blur)="leave()" (keydown)="key($event)" />
         }
         @if (field() === 'zoom') { <span aria-hidden="true">%</span> }
@@ -256,8 +256,12 @@ export class DrawingValue {
   });
   protected readonly error = computed(() => this.draft()?.phase === 'invalid' ? this.validate(this.shown()) : '');
 
-  protected edit(value: string, input?:HTMLInputElement | HTMLTextAreaElement) {
+  protected edit(value: string, input?:HTMLInputElement | HTMLTextAreaElement, event?:Event) {
     const target = this.target(), field = this.field();
+    if (input && (event as InputEvent|undefined)?.isComposing && target !== this.composing) {
+      input.value = this.shown();
+      return;
+    }
     if (this.disabled() || this.composing && this.composing !== target) return;
     this.drafts.write({group:target.group,field,context:this.drafts.capture(field,this.scope(),this.label()),
       text:value,phase:this.composing ? 'composing' : 'editing',caret:input && caretOf(input)});
