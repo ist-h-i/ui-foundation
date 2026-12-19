@@ -8,7 +8,11 @@
     </select>
     <span role="status" id="save-status" [attr.data-phase]="phase()">{{status()}}</span>
     <div class="row">
-      @if(session().conflict()){
+      @if(session().blockedReason(); as blockedBy){
+        <p role="alert">{{blockedBy==='permission'?t('保存権限がありません。','Saving is not permitted.'):
+          t('保存先に接続できません。','Cannot reach storage.')}}</p>
+        <button uiAction data-resume (click)="session().resume()">{{t('接続と権限を再確認','Check connection and permissions')}}</button>
+      }@else if(session().conflict()){
         <button uiAction id="overwrite" [disabled]="blocked()" (click)="save(true)">{{t('手元の内容で上書き','Overwrite with local edits')}}</button>
       }@else{
         <button uiAction emphasis="primary" id="save" [disabled]="blocked()||(!changed()&&phase()!=='unknown')"

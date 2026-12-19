@@ -1,3 +1,4 @@
+import {randomUUID} from 'node:crypto';
 import AxeBuilder from '@axe-core/playwright';
 import type {Locator, Page} from '@playwright/test';
 import {expect,test} from './catalog-test';
@@ -244,4 +245,68 @@ test('field review restores the original page, object, unit and layer with keybo
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
   await layer.press('Escape');
   await expect(main(page)).toHaveAttribute('data-drafts','0');
+});
+
+test('a late compositionend releases only the original project field',async({page})=>{
+  await open(page);
+  await compose(scene(page),'核');
+  const project=page.locator('#example');
+  await project.selectOption('lesson');
+  const other=await scene(page).inputValue();
+  await scene(page).dispatchEvent('compositionend');
+  await expect(scene(page)).toHaveValue(other);
+  await expect(main(page)).toHaveAttribute('data-drafts','0');
+  await project.selectOption('product');
+  await expect(scene(page)).toHaveValue('核');
+  await review(page).click();
+  await expect(page.locator('[data-draft]')).toHaveAttribute('data-phase','editing');
+  await page.locator('[data-discard]').click();
+  await expect(main(page)).toHaveAttribute('data-drafts','0');
+});
+
+test('a duplicated caption has its own keys even if a branch reuses the same track ID',async({page})=>{
+  await open(page);
+  const duplicate=async()=>{
+    await page.locator('[data-mode=base]').click();
+    await page.locator('[data-object-id=caption]').click();
+    await page.locator('[data-drawing-edit]').selectOption('duplicate');
+    await page.locator('ui-drawing-toolbar [data-action=apply]').click();
+    await page.locator('[data-mode=keys]').click();
+    const details=page.locator('ui-playback-track-list summary');
+    if(!await page.locator('[data-track]').isVisible())await details.click();
+    await page.locator('[data-track]').selectOption('track-4');
+    await page.locator('[data-lane="track-4"] [data-key="0"]').click();
+  };
+  await duplicate();
+  const original=await value(page).inputValue();
+  await value(page).fill('退避する文字');
+  await undo(page).click();
+  await duplicate();
+  await expect(value(page)).toHaveValue(original);
+  await review(page).click();
+  await expect(page.locator('[data-draft]')).toHaveAttribute('data-availability','detached');
+  await page.locator('[data-reveal]').click();
+  await expect(page.locator('[data-recovered-draft]')).toHaveValue('退避する文字');
+});
+
+test('each project can be discarded independently before leaving, retaining the actor on return',async({page})=>{
+  const actor=randomUUID();
+  await open(page,'&actor='+actor);
+  await rename(page,'保存する原本');
+  await page.locator('[data-save]').click();
+  await expect(status(page)).toHaveText('保存済み');
+  await rename(page,'変更1');
+  const project=page.locator('#example');
+  await project.selectOption('lesson');
+  await expect(status(page)).toHaveText('保存済み');
+  await rename(page,'変更2');
+  for(const id of ['lesson','product']){
+    await expect(project).toHaveValue(id);
+    await page.locator('[data-leave]').click();
+    await expect(modal(page)).toBeVisible();
+    await page.locator('[data-proceed]').click();
+  }
+  await expect(page).toHaveURL(new RegExp('/catalog/integration/\\?actor='+actor+'$'));
+  await page.locator('main a[href*="/editor?"]').click();
+  await expect(scene(page)).toHaveValue('保存する原本');
 });

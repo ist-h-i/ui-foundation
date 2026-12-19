@@ -47,18 +47,34 @@ test('chapter takes over from scrolling, back restores focus, motion reduction s
   await page.locator('[data-chapter="rain"]').click();
   await page.goBack();
   await expect(page.locator('#cloud')).toBeFocused();
+  await scroller.press('End');
+  await expect(scroller).toBeFocused();
+  await expect(progress).toHaveText('100');
   await page.emulateMedia({reducedMotion:'reduce'});
   await expect(scroller).toHaveCount(0);
+  await expect(page.locator('#cloud')).toBeFocused();
+  await expect(page).toHaveURL(/#cloud$/);
   await page.locator('[data-chapter="sea"]').click();
   await expect(page.locator('#sea')).toBeFocused();
   await page.emulateMedia({reducedMotion:'no-preference'});
   await expect(progress).toHaveText('0');
+  await expect(scroller).toBeVisible();
+  const rainLink=page.locator('[data-chapter="rain"]');
+  await rainLink.focus();
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(scroller).toHaveCount(0);
+  await expect(rainLink).toBeFocused();
+  await page.emulateMedia({reducedMotion:'no-preference'});
   await page.goto('/catalog/integration/site?static=1#rain');
+  await expect(page.locator('#rain')).toBeFocused();
   await expect(scroller).toHaveCount(0);
   await expect(page.locator('[data-progress]')).toHaveCount(0);
   await expect(page.locator('article h2')).toHaveCount(3);
   await page.locator('[data-chapter="cloud"]').click();
   await expect(page.locator('#cloud')).toBeFocused();
+  await page.goBack();
+  await expect(page).toHaveURL(/#rain$/);
+  await expect(page.locator('#rain')).toBeFocused();
 });
 
 for(const screen of ['analysis','site','business','agents','editor']) {

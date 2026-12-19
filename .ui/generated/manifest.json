@@ -236,7 +236,7 @@
       "sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b"
     },
     ".ui/generated/angular/drawing-tools-controls.ts": {
-      "sha256": "3bc16fbf7e0b34672e23f529642973b1707ac36224984031c7167dc524a180bc"
+      "sha256": "1d56c51af3ca46b3d335ec3a10fa915fb4f3982ae617f794c275fc4d2561d9ad"
     },
     ".ui/generated/angular/drawing-tools-inspector.ts": {
       "sha256": "ae7da0ca711b1c3694c654c5b3d5ad4c74903651a0a295f4ce296c1253e07e47"
@@ -257,7 +257,7 @@
       "sha256": "da3e698cb8ff06604a91cd0eaca20dbda11aa9942d8379e78d27da0dca80ef35"
     },
     ".ui/generated/angular/editing-drafts.ts": {
-      "sha256": "5b8074fc47cc33da276a4e116741db725078b9b96abd948cb2e42c18b6b22669"
+      "sha256": "83f8fa3ece525f4e8cf9ef11a648bd993e0d0581de253ffadcf864bd7d626f2e"
     },
     ".ui/generated/angular/editor-control.ts": {
       "sha256": "653bee57fdc0e76468141866f7bc31790d34ab26458d0f06a43e8f3b793ede18"
@@ -590,10 +590,10 @@
       "sha256": "6c3e99c771a870cccef8b3ec89672ee9ba4d73d474ae8221f12be708c854161c"
     },
     ".ui/generated/angular/playback-editor-model.ts": {
-      "sha256": "419d486777d5123896ec51c3e2befa16debf2a2b06b3691b784417eb2cee0f24"
+      "sha256": "e8aaeafa460a6fc8c8af6d9b0e2aa0ef4810f8fb0fcdc0c3a4656c6280158964"
     },
     ".ui/generated/angular/playback-editor-shared.ts": {
-      "sha256": "a1878049d2f728fa86dc8c69f96f563fa5421f86127ef9437666c58873ce4294"
+      "sha256": "c21bfbf6b11992f57b3f08521619d7b0389b46316adbb715b0b3eed58dc20532"
     },
     ".ui/generated/angular/playback-editor-timeline.ts": {
       "sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325"
@@ -611,7 +611,7 @@
       "sha256": "a142b557299d4442b470bcc6b61690afb15e6f006f33554c3715dc5639a9a929"
     },
     ".ui/generated/angular/playback-project.ts": {
-      "sha256": "34b1d2448024c66291aaac31449e6f62c64fd1eb489dd72eafeed3e6a2283b34"
+      "sha256": "dfa186e19281e0de3fb69ccd3adab8ed1a4c1b447740e4a16775bdec2c67d273"
     },
     ".ui/generated/angular/playback-types.ts": {
       "sha256": "c530142793e7855b517b8a2b6134e2c4870b6323860d67de000cc2c5ff9edc72"

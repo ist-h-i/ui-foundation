@@ -104,6 +104,17 @@ export class DraftStore<C> {
     if (entry?.version !== expected.version || entry.availability !== expected.availability) return;
     return this.bucket().entries.get(expected.target);
   }
+  // The DOM can be rebound or removed before compositionend. Unlock the
+  // original text only. A stale event must never be applied to the new field.
+  interruptComposition(session: object|string, group: string, field: string) {
+    const bucket = typeof session === 'string' ? this.ids.get(session) : this.objects.get(session);
+    const key = this.key(group,field);
+    const entry = bucket?.entries.get(key);
+    if (!bucket || entry?.phase !== 'composing') return;
+    const version = this.revision()+1;
+    bucket.entries.set(key,{...entry,phase:'editing',version});
+    this.revision.set(version);
+  }
   discardDraft(expected: PendingDraft) {
     const entry = this.resolve(expected);
     if (!entry || !canDiscard(entry)) return false;

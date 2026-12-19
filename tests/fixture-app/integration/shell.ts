@@ -1,4 +1,5 @@
 import {ChangeDetectionStrategy, Component, inject, InjectionToken, type Type} from '@angular/core';
+import {integrationUrl} from './url';
 import {NgComponentOutlet} from '@angular/common';
 import {UiLocaleScope} from '../../../.ui/generated/angular/core';
 import {Navigation, NavigationItem} from '../../../.ui/generated/angular/navigation';
@@ -75,9 +76,5 @@ export class IntegrationShell {
     const page=pages.find(([id])=>id===this.active);
     document.title=(page?t(page[1],page[2])+' · ':'')+t('動的 UI','Dynamic UI');
   }
-  url(path:string) {
-    const params=new URLSearchParams();
-    for(const key of ['dir','lang','profile','actor']) if(query.has(key))params.set(key,query.get(key)!);
-    return '/catalog/integration/'+path+(params.size?'?'+params:'');
-  }
+  readonly url=integrationUrl;
 }

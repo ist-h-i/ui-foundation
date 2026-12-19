@@ -98,7 +98,8 @@ export function applyPlaybackEdit(doc: PlaybackDocument, edit: PlaybackEdit): Pl
       scenes.splice(index + 1, 0, edit.scene);
       break;
     case 'duplicate-scene':
-      scenes.splice(index + 1, 0, {...scene, id: edit.id, name: edit.name});
+      scenes.splice(index + 1, 0, {...scene, id: edit.id, name: edit.name,
+        tracks:scene.tracks.map(track=>({...track,keys:track.keys.map(k=>({...k}))}))});
       break;
     case 'update-scene':
       if (scene.durationMs === edit.durationMs && scene.name === edit.name) return doc;

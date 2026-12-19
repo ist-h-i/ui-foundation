@@ -14,14 +14,19 @@ export function fixtureActor() {
 }
 
 type Line = readonly [string,string];
-interface Identity {
+export interface Identity {
   key:string;
   operation:ExecutionState['operation'];
   operationId:number;
   expected:number;
   digest:string;
 }
+export function matchesAttempt(a?:Identity|null,b?:Identity|null) {
+  return !!a && !!b && a.key===b.key && a.operationId===b.operationId && a.operation===b.operation &&
+    a.expected===b.expected && a.digest===b.digest;
+}
 interface Receipt extends Identity {
+  latest?: Receipt;
   requestId:number;
   version:number;
   phase:'succeeded'|'failed'|'partial'|'review'|'returned'|'conflict';
@@ -92,7 +97,7 @@ export class ExecutionChannel {
   readonly pending=computed(()=>this.busy() || this.job()?.phase==='unknown');
   readonly allowed=computed<readonly ExecutionAction[]>(()=>{
     const job=this.job();
-    return !job || this.busy() || this.blockedReason() || this.conflict() ? [] :
+    return !job || this.busy() || this.blockedReason() || (this.conflict() && job.phase!=='unknown') ? [] :
       executionActions(job,['inspect','approve','return','retry']);
   });
   readonly lines=signal<readonly Line[]>([]);
@@ -130,7 +135,7 @@ export class ExecutionChannel {
     }
   }
 
-  async restore(install:(document:unknown,pending:Identity|null)=>void=()=>{}) {
+  async restore(install:(document:unknown,pending:Identity|null,last:Receipt|null)=>void=()=>{}) {
     if (this.stopped || this.busy()) return;
     this.busy.set(true);
     const observer=this.observer=new AbortController();
@@ -156,7 +161,7 @@ export class ExecutionChannel {
       } else {
         check(value.version===0);
       }
-      install(value.document,pending);
+      install(value.document,pending,last);
     } catch {
       if (!observer.signal.aborted) this.blockedReason.set('offline');
     } finally { this.busy.set(false); }
@@ -205,11 +210,11 @@ export class ExecutionChannel {
   }
 
   async submit(document:unknown, intent?:ExecutionIntent, options:{
-    mode?:string; overwrite?:boolean; current?:()=>boolean;
+    mode?:string; overwrite?:boolean; current?:()=>boolean; issued?:(attempt:Identity)=>void;
   }={}) {
     const previous=this.job();
     const inspecting=intent?.action==='inspect';
-    if (this.stopped || this.busy() || this.blockedReason() || (this.conflict() && !options.overwrite) ||
+    if (this.stopped || this.busy() || this.blockedReason() || (this.conflict() && !inspecting && !options.overwrite) ||
         (!inspecting && previous?.phase==='unknown')) return;
     const allowed=this.allowed();
     if (intent && (!previous || !allowed.includes(intent.action))) return;
@@ -241,7 +246,8 @@ export class ExecutionChannel {
       const {operationId,operation}=next;
       if (!inspecting) this.identity={key:this.key,operationId,operation,expected:version,digest};
       check(this.identity && this.identity.operationId===operationId);
-      this.conflict.set(false);
+      if (!inspecting) options.issued?.(this.identity);
+      if (!inspecting) this.conflict.set(false);
       this.job.set(job=next);
       const lookup=this.drawing ? this.operationPath+operationId+'?request='+requestId :
         this.base+'/inspect?operation='+operationId+'&request='+requestId;
@@ -261,14 +267,23 @@ export class ExecutionChannel {
       if (value.missing && value.permitted===false) this.authorize(value);
       checkReceipt(value,this.identity,requestId);
       // Never acknowledge an outcome the workflow model itself cannot accept.
-      const phase=value.phase==='conflict'?'failed':value.phase;
-      check(receiveExecution(job,{...job,sequence:1,completed:value.done.length,phase})!==job);
+      const superseded=value.phase==='conflict' && (this.key==='brief'||this.key==='evidence');
+      const current:Receipt=superseded?value.latest:value;
+      if (superseded) {
+        check(current && current.key===this.key && current.version===value.version &&
+          current.operationId<operationId && current.phase!=='conflict');
+        checkReceipt(current,current,current.operationId);
+      }
+      const accepted=superseded?{...beginExecution(this.key,current.operationId),
+        operation:current.operation,phase:'checking' as const}:job;
+      const phase=current.phase==='conflict'?'failed':current.phase;
+      check(receiveExecution(accepted,{...accepted,sequence:1,completed:current.done.length,phase})!==accepted);
       const ack=await json(await request(this.base+'/ack',signal,{operationId,digest}));
       signal.throwIfAborted();
       check(ack.key===this.key && ack.operationId===operationId && !ack.pending);
       this.authorize(ack);
-      this.settle(job,value);
-      return value as Receipt;
+      this.settle(accepted,current);
+      return current;
     } catch {
       if (job && this.job()===job) this.job.set(stopExecutionObservation(job,job));
       else if (!this.stopped) this.blockedReason.set('offline');

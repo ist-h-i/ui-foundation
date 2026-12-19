@@ -270,3 +270,19 @@ test('接続線を選択しても強調線がラベルに重ならない',async(
     await expect(page.locator('main')).toHaveAttribute('data-selected','router');
   }
 });
+
+test('a failed allocation offers reconnection without losing the drawing',async({page})=>{
+  await open(page);
+  await item(page,'router').click();
+  await changeKey(page,'ArrowRight');
+  const edited=await read(page);
+  await page.route('**/drawing/issue',r=>r.fulfill({json:{}}),{times:1});
+  await page.locator('#save').click();
+  await expect(page.locator('[data-resume]')).toBeVisible();
+  expect(await read(page)).toEqual(edited);
+  await page.locator('[data-resume]').click();
+  await page.locator('#save').click();
+  await expect(page.locator('#save-status')).toHaveAttribute('data-phase','succeeded');
+  await expect(page.locator('main')).toHaveAttribute('data-dirty','false');
+  expect(await read(page)).toEqual(edited);
+});

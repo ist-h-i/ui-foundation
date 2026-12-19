@@ -1,6 +1,6 @@
 import {computed,signal,type WritableSignal} from '@angular/core';
 import {createDrawingState,markDrawingSaved,parseDrawing,serializeDrawing,type DrawingState} from '../../.ui/generated/angular/drawing-model';
-import {ExecutionChannel,fixtureActor} from './integration/transport';
+import {ExecutionChannel,fixtureActor,matchesAttempt,type Identity} from './integration/transport';
 
 interface RestoreDocument<S> {
   id:string;
@@ -21,9 +21,11 @@ export class DocumentSession<S extends {contentId:number; savedId:number; revisi
   readonly blockedReason;
   readonly pending;
   readonly dirty=computed(()=>this.state().contentId!==this.state().savedId);
+  private attempt?:Identity;
   private sent?:{session:object;id:number};
   private loadedVersion?:number;
   private readonly localKey:string;
+  private readonly initial:S;
   private restored=false;
   private discarded=false;
 
@@ -45,6 +47,7 @@ export class DocumentSession<S extends {contentId:number; savedId:number; revisi
         this.restored=true;
       } catch { this.blockedReason.set('offline'); }
     }
+    this.initial=initial;
     this.state=signal(initial);
     if (recovery) {
       window.addEventListener('pagehide',this.remember);
@@ -62,7 +65,7 @@ export class DocumentSession<S extends {contentId:number; savedId:number; revisi
     const state=this.state();
     if (this.dirty() || this.pending() || this.conflict()) {
       sessionStorage.setItem(this.localKey,JSON.stringify({
-        document:JSON.stringify(this.payload(state)),version:this.version(),operationId:this.job()?.operationId,
+        document:JSON.stringify(this.payload(state)),version:this.version(),attempt:this.attempt,
         same:this.sent?.session===this.session(state) && this.sent.id===state.contentId,
       }));
     } else sessionStorage.removeItem(this.localKey);
@@ -75,19 +78,28 @@ export class DocumentSession<S extends {contentId:number; savedId:number; revisi
     }
     const recovery=this.recovery;
     const start=this.state();
-    await this.channel.restore((remote,pending)=>{
+    const initial=this.initial;
+    await this.channel.restore((remote,pending,last)=>{
       if (this.restored) {
         const cache=JSON.parse(sessionStorage.getItem(this.localKey)!);
-        if (pending && cache.same && cache.operationId===pending.operationId) {
-          this.sent={session:this.session(start),id:start.contentId};
-        } else if (!pending && cache.version!==this.version()) {
+        this.attempt=cache.attempt;
+        if (pending && cache.same && matchesAttempt(cache.attempt,pending)) {
+          this.sent={session:this.session(initial),id:initial.contentId};
+        } else if (last?.phase==='succeeded' && matchesAttempt(cache.attempt,last)) {
+          // The acknowledgement may have reached the server before the tab
+          // closed. Only the exact submitted content becomes clean.
+          if (cache.same && this.session(initial)===this.session(this.state()))
+            this.state.set(this.saved(this.state(),initial.contentId));
+          this.remember();
+        } else if (pending ? !matchesAttempt(cache.attempt,pending) : cache.version!==this.version()) {
           this.conflict.set(true);
           this.version.set(cache.version);
         }
         return;
       }
       if (!remote) return;
-      if (this.session(this.state())!==this.session(start) || this.state().revision!==start.revision ||
+      if (this.initial.revision!==start.revision || this.session(this.initial)!==this.session(start) ||
+          this.session(this.state())!==this.session(start) || this.state().revision!==start.revision ||
           this.state().contentId!==start.contentId || recovery.canRestore?.()===false) {
         this.conflict.set(true);
         return;
@@ -120,11 +132,16 @@ export class DocumentSession<S extends {contentId:number; savedId:number; revisi
     if (!checking && !resolveConflict && !this.dirty()) return;
     const retry=!resolveConflict && old?.phase==='failed' && this.sent?.session===session && this.sent.id===state.contentId;
     const intent=checking?{...old,action:'inspect' as const}:retry?{...old,action:'retry' as const}:undefined;
-    if (!checking) this.sent={session,id:state.contentId};
+    if (!checking) {this.sent={session,id:state.contentId};this.attempt=undefined;}
+    const preserveConflict=checking && this.conflict();
     const value=await this.channel.submit(checking?undefined:this.payload(state),intent,{
       mode,overwrite:resolveConflict,current:()=>this.session(this.state())===session,
+      issued:attempt=>{this.attempt=attempt;},
     });
-    if (value?.phase==='succeeded' && this.sent?.session===this.session(this.state())) {
+    if (preserveConflict) {
+      this.conflict.set(true);
+      this.version.set(value?.expected??this.version());
+    } else if (value?.phase==='succeeded' && this.sent?.session===this.session(this.state())) {
       this.state.set(this.saved(this.state(),this.sent.id));
     }
     this.remember();

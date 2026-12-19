@@ -71,7 +71,7 @@ const scripts = {
 function execute(key,state,input,mode) {
   const {action,document} = input;
   const agent = Object.hasOwn(scripts,key);
-  if (mode === 'conflict') {
+  if (mode === 'conflict' && !agent) {
     state.version++;
     if (key === 'business') state.document = {...business, ratio:40};
     else if (!agent) state.document = document.playback ? document :
@@ -93,7 +93,8 @@ function execute(key,state,input,mode) {
     state.runs.push(...completed);
     return {phase:review?'review':'partial', done:completed, lines:scripts[key]};
   }
-  if (key==='evidence' && action==='retry' && previous?.phase==='partial' && document?.only==='taxi') {
+  if (key==='evidence' && action==='retry' && (previous?.phase==='partial'||previous?.phase==='failed') &&
+      done.join(',')==='rail,hotel' && document?.only==='taxi') {
     state.runs.push('taxi');
     return {phase:'succeeded',done:[...done,'taxi'],lines:[...lines,['タクシーの領収書を確認しました。','Taxi receipt verified.']]};
   }
@@ -224,7 +225,9 @@ export async function serveIntegration(request,response,drawing) {
   const outcome={...identity,requestId:operationId,version:state.version,...result};
   state.journal[operationId]=outcome;
   state.pending=identity;
-  state.current=outcome;
+  // A stale decision has its own receipt but never replaces a completed job.
+  if (result.phase==='conflict' && Object.hasOwn(scripts,key)) outcome.latest=state.current;
+  else state.current=outcome;
   const stream=Object.hasOwn(scripts,key) && input.action==='run' && result.lines.length===4;
   const sequence=stream?[1,2,2,4,3]:[];
   state.deliveries.push({operationId,action:input.action,version:input.version,sequence});

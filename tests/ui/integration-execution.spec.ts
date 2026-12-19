@@ -307,3 +307,128 @@ test('U3 checks permission after allocation and rejects acknowledgements for the
   await expect(status).toHaveText('保存済み');
   expect(await server.summary()).toMatchObject({posts:1,effects:1,inspections:1,maximum:3});
 });
+
+test('U1 restores only the unsent tail after a lost acknowledgement',async({page})=>{
+  const actor=randomUUID(),server=service(page,actor,'business');
+  const app=page.locator('[data-business]');
+  await page.goto('/catalog/integration/business?actor='+actor);
+  await expect(app).toHaveAttribute('data-ready','true');
+  await server.set({hold:'delivery'});
+  await page.route('**/business/ack',async route=>{await route.fetch();await route.fulfill({json:{}});},{times:1});
+  await move(page,'A').last().click();
+  await server.held('delivery');
+  await page.getByRole('separator').press('ArrowRight');
+  await server.set({release:true});
+  await expect(page.locator('ui-execution-status')).toHaveAttribute('data-phase','unknown');
+  await page.reload();
+  await expect(app).toHaveAttribute('data-ready','true');
+  await expect(app).toHaveAttribute('data-queued','1');
+  await page.locator('[data-resume]').click();
+  await expect(app).toHaveAttribute('data-queued','0');
+  expect(await server.summary()).toMatchObject({effects:2,posts:2,document:{order:['B','A','C'],ratio:60}});
+});
+
+test('U2 retries just the last receipt after a confirmed retry failure',async({page})=>{
+  const actor=randomUUID(),server=service(page,actor,'evidence');
+  await page.goto('/catalog/integration/agents?actor='+actor);
+  await page.locator('[data-run]').click();
+  const item=page.locator('[data-job=evidence] ui-execution-status');
+  await expect(item).toHaveAttribute('data-phase','partial');
+  await server.set({fault:'fail'});
+  await item.locator('button').click();
+  await expect(item).toHaveAttribute('data-phase','failed');
+  await item.locator('button').click();
+  await expect(item).toHaveAttribute('data-phase','succeeded');
+  expect(await server.summary()).toMatchObject({runs:['rail','hotel','taxi'],posts:3,effects:2});
+});
+
+for(const later of [false,true])test('U3 reconciles a lost acknowledgement, later edit='+later,async({page})=>{
+  const actor=randomUUID(),server=service(page,actor,'playback-product');
+  const status=page.locator('[data-save-status]');
+  await page.goto('/catalog/integration/editor?actor='+actor+'&probe=1');
+  await expect(status).toHaveText('保存済み');
+  await duration(page,9000);
+  await page.route('**/playback-product/ack',async route=>{await route.fetch();await route.fulfill({json:{}});},{times:1});
+  await page.locator('[data-save]').click();
+  await expect(status).toHaveText('保存結果が不明です');
+  if(later)await duration(page,10000);
+  page.once('dialog',dialog=>dialog.accept());
+  await page.reload();
+  await expect(status).toHaveText(later?'未保存':'保存済み');
+  expect(await durationValue(page)).toBe(later?10000:9000);
+  if(later)await page.locator('[data-save]').click();
+  await expect(status).toHaveText('保存済み');
+  expect(await server.summary()).toMatchObject({effects:later?2:1,posts:later?2:1});
+});
+
+test('U1 never consumes a different window’s queued edit when inspecting an earlier operation',async({page,context})=>{
+  const actor=randomUUID(),server=service(page,actor,'business'),second=await context.newPage();
+  const url='/catalog/integration/business?actor='+actor;
+  await Promise.all([page.goto(url),second.goto(url)]);
+  const queue=second.locator('[data-business]');
+  await expect(queue).toHaveAttribute('data-ready','true');
+  await server.set({fault:'lost'});
+  await move(page,'A').last().click();
+  await expect(page.locator('ui-execution-status')).toHaveAttribute('data-phase','unknown');
+  await second.getByRole('separator').press('ArrowRight');
+  await expect(second.locator('[data-blocked]')).toBeVisible();
+  await second.reload();
+  await second.locator('ui-execution-status[data-phase=unknown] button').click();
+  await expect(second.locator('[data-use-remote]')).toBeVisible();
+  await expect(queue).toHaveAttribute('data-queued','1');
+  expect(await server.summary()).toMatchObject({posts:1,effects:1});
+  await second.locator('[data-resume]').click();
+  await expect(queue).toHaveAttribute('data-queued','0');
+  expect(await server.summary()).toMatchObject({posts:2,effects:2,document:{ratio:60}});
+  await second.close();
+});
+
+test('U2 stale return accepts the other window’s confirmed approval without repeating it',async({page,context})=>{
+  const actor=randomUUID(),server=service(page,actor,'brief'),second=await context.newPage();
+  const url='/catalog/integration/agents?actor='+actor;
+  const job='[data-job=brief] ui-execution-status';
+  await page.goto(url);
+  await page.locator('[data-run]').click();
+  await expect(page.locator(job)).toHaveAttribute('data-phase','review');
+  await second.goto(url);
+  await expect(second.locator(job)).toHaveAttribute('data-phase','review');
+  await page.locator(job+' button').first().click();
+  await expect(page.locator(job)).toHaveAttribute('data-phase','succeeded');
+  await server.set({fault:'lost'});
+  await second.locator(job+' button').last().click();
+  await expect(second.locator(job)).toHaveAttribute('data-phase','unknown');
+  await second.locator(job+' button').click();
+  await expect(second.locator(job)).toHaveAttribute('data-phase','succeeded');
+  await second.reload();
+  await expect(second.locator(job)).toHaveAttribute('data-phase','succeeded');
+  expect(await server.summary()).toMatchObject({decisions:1,effects:2,inspections:1,pending:null});
+  await second.close();
+});
+
+for(const pending of [false,true])test('U3 keeps edits made before reconnecting to a saved original, unknown='+pending,async({page,context})=>{
+  const actor=randomUUID(),server=service(page,actor,'playback-product'),second=await context.newPage();
+  const url='/catalog/integration/editor?probe=1&actor='+actor;
+  await page.goto(url);
+  await expect(page.locator('[data-save-status]')).toHaveText('保存済み');
+  await duration(page,9000);
+  if(pending)await server.set({fault:'lost'});
+  await page.locator('[data-save]').click();
+  await expect(page.locator('[data-save-status]')).toHaveText(pending?'保存結果が不明です':'保存済み');
+  await second.route('**/playback-product/state',r=>r.fulfill({json:{}}),{times:1});
+  await second.goto(url);
+  const reconnect=second.locator('[data-resume]');
+  await expect(reconnect).toBeVisible();
+  await second.locator('[data-seek]').fill('3000');
+  await second.locator('[data-edit=add-key]').click();
+  await expect(second.locator('main')).toHaveAttribute('data-revision','1');
+  await reconnect.click();
+  if(pending){
+    await expect(second.locator('[data-save]')).toHaveText('保存結果を照会');
+    await second.locator('[data-save]').click();
+  }
+  await expect(second.locator('[data-save]')).toHaveText('手元の版で上書き');
+  await expect(second.locator('main')).toHaveAttribute('data-revision','1');
+  await expect(second.locator('main')).toHaveAttribute('data-time','3000');
+  expect(await server.summary()).toMatchObject({posts:1,effects:1,inspections:pending?1:0});
+  await second.close();
+});

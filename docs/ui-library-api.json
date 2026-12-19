@@ -9191,7 +9191,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-controls.ts",
-      "sha256": "3bc16fbf7e0b34672e23f529642973b1707ac36224984031c7167dc524a180bc",
+      "sha256": "1d56c51af3ca46b3d335ec3a10fa915fb4f3982ae617f794c275fc4d2561d9ad",
       "declarations": [
         {
           "names": [
@@ -9425,6 +9425,11 @@
               "kind": "output",
               "declaration": "readonly measured = output<number>();",
               "initializer": "output<number>()"
+            },
+            {
+              "name": "ngOnDestroy",
+              "kind": "method",
+              "declaration": "ngOnDestroy()"
             }
           ]
         }
@@ -9853,7 +9858,7 @@
     },
     {
       "path": "templates/angular/editing-drafts.ts",
-      "sha256": "5b8074fc47cc33da276a4e116741db725078b9b96abd948cb2e42c18b6b22669",
+      "sha256": "83f8fa3ece525f4e8cf9ef11a648bd993e0d0581de253ffadcf864bd7d626f2e",
       "declarations": [
         {
           "names": [
@@ -9920,6 +9925,11 @@
               "name": "resolve",
               "kind": "method",
               "declaration": "resolve(expected: PendingDraft)"
+            },
+            {
+              "name": "interruptComposition",
+              "kind": "method",
+              "declaration": "interruptComposition(session: object|string, group: string, field: string)"
             },
             {
               "name": "discardDraft",
@@ -18893,7 +18903,7 @@
     },
     {
       "path": "templates/angular/playback-editor-model.ts",
-      "sha256": "419d486777d5123896ec51c3e2befa16debf2a2b06b3691b784417eb2cee0f24",
+      "sha256": "e8aaeafa460a6fc8c8af6d9b0e2aa0ef4810f8fb0fcdc0c3a4656c6280158964",
       "declarations": [
         {
           "names": [
@@ -18920,7 +18930,7 @@
     },
     {
       "path": "templates/angular/playback-editor-shared.ts",
-      "sha256": "a1878049d2f728fa86dc8c69f96f563fa5421f86127ef9437666c58873ce4294",
+      "sha256": "c21bfbf6b11992f57b3f08521619d7b0389b46316adbb715b0b3eed58dc20532",
       "declarations": [
         {
           "names": [
@@ -19310,7 +19320,7 @@
     },
     {
       "path": "templates/angular/playback-project.ts",
-      "sha256": "34b1d2448024c66291aaac31449e6f62c64fd1eb489dd72eafeed3e6a2283b34",
+      "sha256": "dfa186e19281e0de3fb69ccd3adab8ed1a4c1b447740e4a16775bdec2c67d273",
       "declarations": [
         {
           "names": [

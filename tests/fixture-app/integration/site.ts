@@ -1,6 +1,5 @@
-import {afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal} from '@angular/core';
+import {afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, output, signal} from '@angular/core';
 import {Navigation, NavigationItem} from '../../../.ui/generated/angular/navigation';
-import {PlaybackController,PlaybackScroll} from '../../../.ui/generated/angular/playback';
 import {t} from './shell';
 
 const chapters=[
@@ -14,7 +13,7 @@ const chapters=[
 
 @Component({
   selector:'integration-site',standalone:true,changeDetection:ChangeDetectionStrategy.OnPush,
-  imports:[Navigation,NavigationItem,PlaybackScroll],styleUrl:'./reading.css',
+  imports:[Navigation,NavigationItem],styleUrl:'./reading.css',
   template:`
     <h1>{{t('ひとしずくの旅','A drop of water')}}</h1>
     <nav uiNavigation [label]="t('章を選ぶ','Chapters')">
@@ -31,12 +30,12 @@ const chapters=[
           <path class="hill" d="M160 241 313 128 346 149 411 95 480 147V280H0V250Z"/>
           <path class="sea" d="M0 216q65-22 143-1t126 13Q409 213 480 261V280H0Z"/>
           <path class="orbit" d="M70 212Q99 76 224 65T393 197"/>
-          @if (clock) {
-            <circle class="drop" [attr.cx]="x()" [attr.cy]="y()" r="11"/>
+          @if (diagram(); as drop) {
+            <circle class="drop" [attr.cx]="drop.x" [attr.cy]="drop.y" r="11"/>
           }
         </svg>
         <figcaption>
-          @if(clock){<span data-progress>{{progress()}}</span>% · }
+          @if(diagram(); as drop){<span data-progress>{{drop.progress}}</span>% · }
           {{chapters[step()].heading}}
         </figcaption>
       </figure>
@@ -49,13 +48,7 @@ const chapters=[
         }
       </article>
     </div>
-    @if (clock && !clock.reduced()) {
-      <p>{{t('下の領域をスクロールすると図の水滴が移動します。','Scroll inside this panel to move the drop in the diagram.')}}</p>
-      <div class="scrub" data-story-scroll tabindex="0" role="region"
-        [attr.aria-label]="t('図解の進み具合','Diagram progress')" [uiPlaybackScroll]="clock">
-        @for(part of chapters;track part.id){<div>{{part.heading}}</div>}
-      </div>
-    }
+    <ng-content/>
   `
 })
 export class StoryApp {
@@ -63,22 +56,18 @@ export class StoryApp {
   readonly chapters=chapters;
   readonly t=t;
   readonly selected=signal('sea');
-  readonly clock=new URLSearchParams(location.search).get('static')==='1'?null:
-    new PlaybackController({version:1,scenes:[{id:'water',name:'Water',durationMs:4000,tracks:[
-      {id:'distance',name:'Distance',target:'water',property:'progress',kind:'number',
-        keys:[{timeMs:0,value:0},{timeMs:4000,value:100}]},
-    ]}]});
-  readonly progress=computed(()=>Math.round(Number(this.clock?.frame().samples[0].value)));
-  readonly step=computed(()=>this.clock?Math.round(this.progress()/50):chapters.findIndex(p=>p.id===this.selected()));
-  readonly x=computed(()=>70+this.progress()*3.23);
-  readonly y=computed(()=>65+Math.pow((this.progress()-50)/50,2)*140);
+  readonly diagram=input<{progress:number;x:number;y:number}|null>(null);
+  readonly chapter=output<number>();
+  readonly step=computed(()=>{
+    const drop=this.diagram();
+    return drop?Math.round(drop.progress/50):chapters.findIndex(p=>p.id===this.selected());
+  });
   constructor(){
     const restore=()=>this.show(location.hash.slice(1),true);
     window.addEventListener('hashchange',restore);
     afterNextRender(()=>this.show(location.hash.slice(1),!!location.hash));
     inject(DestroyRef).onDestroy(()=>{
       window.removeEventListener('hashchange',restore);
-      this.clock?.destroy();
     });
   }
   navigate(event:MouseEvent,id:string){
@@ -90,8 +79,11 @@ export class StoryApp {
   private show(key:string,focus:boolean){
     const index=Math.max(0,chapters.findIndex(p=>p.id===key));
     const id=chapters[index].id;
-    this.clock?.seek(index*2000);
+    this.chapter.emit(index);
     this.selected.set(id);
-    if(focus)this.host.nativeElement.querySelector<HTMLElement>('#'+id)?.focus();
+    if(focus)this.focusChapter();
+  }
+  focusChapter(){
+    this.host.nativeElement.querySelector<HTMLElement>('#'+this.selected())?.focus();
   }
 }

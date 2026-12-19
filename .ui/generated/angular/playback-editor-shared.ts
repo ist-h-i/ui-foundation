@@ -62,11 +62,17 @@ export class EditorDrafts<C> extends DraftStore<C> {
   change(group:string, context:C, field:string, event:Event, prior:string, valid:(value:string) => boolean) {
     const input = event.target as HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement;
     const session = this.current();
-    if (event.type === 'compositionstart') this.composing = {session,group,field};
+    if (event.type === 'compositionstart') {
+      if (this.composing) this.endComposition();
+      this.composing = {session,group,field};
+    }
     const composing = this.composing;
     if (event.type === 'compositionend') this.composing = undefined;
     if (composing && (composing.group !== group || composing.session !== session || composing.field !== field)) {
-      if (event.type === 'compositionend') input.value = this.get(group,field)?.text ?? prior;
+      if (event.type === 'compositionend') {
+        this.interruptComposition(composing.session,composing.group,composing.field);
+        input.value = this.get(group,field)?.text ?? prior;
+      }
       return;
     }
     const text = input.value;

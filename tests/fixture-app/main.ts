@@ -1,6 +1,7 @@
 import {IntegrationShell,INTEGRATION_VIEW} from './integration/shell';
 import {AnalysisApp, CHART_LOADER} from './integration/analysis';
 import {StoryApp} from './integration/site';
+import {AnimatedStoryApp} from './integration/site-playback';
 import {BusinessApp} from './integration/business';
 import {AgentsApp} from './integration/agents';
 import {ErrorHandler} from '@angular/core';
@@ -41,7 +42,8 @@ import {CompositionCatalog} from './composition-catalog';
 import {ContentCompositionCatalog} from './content-composition-catalog';
 
 const applications = new Map<string,unknown>([
-  ['business',BusinessApp],['agents',AgentsApp],['analysis',AnalysisApp],['site',StoryApp],
+  ['business',BusinessApp],['agents',AgentsApp],['analysis',AnalysisApp],
+  ['site',new URLSearchParams(location.search).get('static')==='1'?StoryApp:AnimatedStoryApp],
 ]);
 const scenario = location.pathname.match(/^\/catalog\/integration(?:\/([a-z]+))?\/?$/);
 bootstrapApplication(scenario ? (scenario[1]==='editor'?PlaybackCatalog:IntegrationShell)

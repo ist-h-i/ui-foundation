@@ -59,32 +59,38 @@ async function sync(app,pkg,initial){
   return generated;
 }
 
-async function prepare(app,screen,chart){
+async function prepare(app,screen,chart,animated=screen==='site'){
   const sourceDir=resolve(app,'tests/fixture-app');
   await mkdir(resolve(sourceDir,'integration'),{recursive:true});
   const files=screen==='editor'?(await readdir(fixture)).filter(name=>name.startsWith('playback-')).concat('drawing-save.ts'):
     ['integration/shell.ts','integration/'+screen+'.ts'];
+  files.push('integration/url.ts');
   if(['business','agents','editor'].includes(screen))files.push('integration/transport.ts');
   if(['site','analysis'].includes(screen))files.push('integration/reading.css');
+  if(animated)files.push('integration/site-playback.ts');
+  else if(screen==='site')await rm(resolve(sourceDir,'integration/site-playback.ts'),{force:true});
   if(chart)files.push('integration/optional-chart.ts');
   else if(screen==='analysis')await rm(resolve(sourceDir,'integration/optional-chart.ts'),{force:true});
   for(const name of files)await cp(resolve(fixture,name),resolve(sourceDir,name));
+  const component=animated?'AnimatedStoryApp':names[screen];
+  const entry=animated?'site-playback':screen;
   const main=screen==='editor'?
     "import {PlaybackCatalog} from './tests/fixture-app/playback-catalog';\nbootstrapApplication(PlaybackCatalog);":
     `import {IntegrationShell,INTEGRATION_VIEW} from './tests/fixture-app/integration/shell';
-     import {${names[screen]}${chart?',CHART_LOADER':''}} from './tests/fixture-app/integration/${screen}';
-     bootstrapApplication(IntegrationShell,{providers:[{provide:INTEGRATION_VIEW,useValue:${names[screen]}},
+     import {${component}${chart?',CHART_LOADER':''}} from './tests/fixture-app/integration/${entry}';
+     bootstrapApplication(IntegrationShell,{providers:[{provide:INTEGRATION_VIEW,useValue:${component}},
      ${chart?"{provide:CHART_LOADER,useValue:()=>import('./tests/fixture-app/integration/optional-chart').then(m=>m.OptionalChart)}":''}]});`;
   await writeFile(resolve(app,'main.ts'),"import {bootstrapApplication} from '@angular/platform-browser';\n"+main);
 }
 
-async function exercise(browser,url,screen,chart){
+async function exercise(browser,url,screen,chart,animated){
+  let story;
   const page=await browser.newPage();
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
   try{
     page.setDefaultTimeout(12000);
-    await page.goto(url);
+    await page.goto(screen==='site'?url+'#rain':url);
     await page.locator('main h1').first().waitFor();
     if(screen==='analysis'){
       await page.click('[data-point="2000"]');
@@ -99,8 +105,27 @@ async function exercise(browser,url,screen,chart){
       await page.fill('[data-seek]','2000');
       await page.waitForSelector('main[data-time="2000"]');
     } else if(screen==='site'){
+      await expect(page.locator('#rain')).toBeFocused();
+      const links=await page.locator('[data-chapter]').evaluateAll(nodes=>nodes.map(a=>[a.getAttribute('href'),a.textContent]));
+      const headings=await page.locator('article h2').allTextContents();
+      const body=await page.locator('article p').allTextContents();
+      const diagram=await page.locator('figure svg').getAttribute('aria-label');
+      assert.equal(headings.length,3);
+      assert.equal(body.length,3);
+      assert.ok(diagram && [...body,...headings].every(text=>text.trim()));
+      assert.deepEqual(links,['sea','cloud','rain'].map((id,i)=>['#'+id,headings[i]]));
+      story=hash(JSON.stringify({links,headings,body,diagram}));
+      await expect(page.locator('[data-story-scroll]')).toHaveCount(animated?1:0);
+      await expect(page.locator('[data-progress]')).toHaveCount(animated?1:0);
       await page.click('[data-chapter="cloud"]');
-      await expect(page.locator('[data-progress]')).toHaveText('50');
+      await expect(page.locator('#cloud')).toBeFocused();
+      await expect(page).toHaveURL(/#cloud$/);
+      if(animated)await expect(page.locator('[data-progress]')).toHaveText('50');
+      await page.goBack();
+      await expect(page).toHaveURL(/#rain$/);
+      await expect(page.locator('#rain')).toBeFocused();
+      await expect(page.locator('figcaption')).toContainText(headings[2]);
+      if(animated)await expect(page.locator('[data-progress]')).toHaveText('100');
     } else if(screen==='agents'){
       await page.click('[data-select=evidence]');
       await page.waitForSelector('[data-agents][data-selected=evidence]');
@@ -117,11 +142,12 @@ async function exercise(browser,url,screen,chart){
       await page.click('[data-point="2000"]');
       await expect(page.locator('[data-reading]')).toHaveText('32');
     }
+    return story;
   }catch(error){throw new Error([String(error),...errors].join('\n'),{cause:error});}
   finally{await page.close();}
 }
 
-async function verify(browser,app,screen,pkg,chart,phase){
+async function verify(browser,app,screen,pkg,chart,phase,animated=screen==='site'){
   await rm(resolve(app,'node_modules'),{recursive:true,force:true});
   await rm(resolve(app,'compiled'),{recursive:true,force:true});
   const dependencies=Object.fromEntries(packages.map(p=>[p,pkg.versions[p]]));
@@ -139,13 +165,23 @@ async function verify(browser,app,screen,pkg,chart,phase){
   assert.equal(chartCode.length>0,!!chart);
   assert.ok(chartCode.every(c=>!c.initial));
   if(!chart)assert.ok(chunks.every(c=>!c.inputs.some(name=>forbidden.test(name))));
+  let story;
   const requests=await withApplication(app,bundle,'/catalog/integration/'+screen,async(url,calls)=>{
-    await exercise(browser,url,screen,chart);
+    story=await exercise(browser,url,screen,chart,animated);
     return calls.sort((a,b)=>a.path.localeCompare(b.path));
   },screen==='agents'||chart?['angular/specialist.css']:[]);
   if(chart)assert.ok(requests.some(r=>chartCode.some(c=>r.sha256===c.sha256)));
   const record={screen,phase,chart,installed,requests,chunks:chunks.map(({inputs,...c})=>c)};
-  console.log(screen,phase,chart||'basic',record.chunks.reduce((n,c)=>n+c.gzip,0),'gzip');
+  if(screen==='site'){
+    const modules=chunks=>[...new Set(chunks.flatMap(c=>c.inputs).filter(name=>/\/(?:site-)?playback(?:-[^/]+)?\.js$/.test(name)))].sort();
+    const bundled=modules(chunks);
+    const transferred=modules(chunks.filter(c=>requests.some(r=>r.sha256===c.sha256)));
+    assert.equal(bundled.some(name=>name.endsWith('/playback.js')),animated);
+    if(!animated)assert.deepEqual(bundled,[]);
+    assert.deepEqual(transferred,bundled);
+    record.site={animated,story,bundled,transferred};
+  }
+  console.log(screen,phase,animated?'animated':chart||'basic',record.chunks.reduce((n,c)=>n+c.gzip,0),'gzip');
   return record;
 }
 try{
@@ -156,11 +192,14 @@ try{
     for(const screen of ['analysis','business','agents','site','editor']){
       const app=await mkdtemp(resolve(temp,screen+'-'));
       let original;
-      for(const chart of screen==='analysis'?[null,'6.0.0','6.1.0',null]:[null]){
-        await prepare(app,screen,chart);
+      const configurations=screen==='analysis'?[null,'6.0.0','6.1.0',null].map(chart=>[chart,false]):
+        screen==='site'?[[null,false],[null,true],[null,false]]:[[null,false]];
+      for(const [chart,animated] of configurations){
+        await prepare(app,screen,chart,animated);
         const generated=await sync(app,candidate,!original);
-        const record=await verify(browser,app,screen,candidate,chart,'candidate');
-        if(original&&!chart)assert.deepEqual({...record,generated},original,'Removal changed the basic consumer');
+        const record=await verify(browser,app,screen,candidate,chart,'candidate',animated);
+        if(original&&screen==='site')assert.equal(record.site.story,original.site.story,'Story content changed');
+        if(original&&!chart&&!animated)assert.deepEqual({...record,generated},original,'Removal changed the basic consumer');
         original??={...record,generated};
         evidence.cases.push({...record,generated});
         await json(resolve(output,'consumers.json'),evidence);

@@ -240,7 +240,7 @@ export class DrawingValue {
   protected readonly t = injectDrawingText();
   private readonly drafts = inject(DrawingDrafts);
   private readonly target = computed(() => ({
-    session: this.drafts.state().session,
+    session: this.drafts.state().session,field:this.field(),
     group: JSON.stringify([this.scope(),this.field()]),
   }), {equal:(a,b) => a.session === b.session && a.group === b.group});
   private readonly draft = computed(() => this.drafts.get(this.target().group,this.field()));
@@ -263,7 +263,15 @@ export class DrawingValue {
       text:value,phase:this.composing ? 'composing' : 'editing',caret:input && caretOf(input)});
   }
 
+  private interruptComposition() {
+    const target = this.composing;
+    if (target) this.drafts.interruptComposition(target.session,target.group,target.field);
+    this.composing = null;
+    this.deferredBlur = false;
+  }
+  ngOnDestroy() { this.interruptComposition(); }
   protected startComposition(entry: HTMLInputElement | HTMLTextAreaElement) {
+    this.interruptComposition();
     this.composing = this.target();
     this.deferredBlur = false;
     this.edit(entry.value,entry);
@@ -271,12 +279,13 @@ export class DrawingValue {
 
   protected finishComposition(entry: HTMLInputElement | HTMLTextAreaElement) {
     const composing = this.composing;
-    this.composing = null;
     if (!composing) return;
-    if (composing !== this.target()) {
+    if (composing !== this.target() || this.disabled()) {
+      this.interruptComposition();
       entry.value = this.shown();
       return;
     }
+    this.composing = null;
     this.edit(entry.value,entry);
     if (this.deferredBlur) this.leave();
   }

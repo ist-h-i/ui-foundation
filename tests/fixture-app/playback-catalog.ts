@@ -1,5 +1,6 @@
 import {afterNextRender,ChangeDetectionStrategy,Component,computed,DestroyRef,ElementRef,inject,Injector,signal,untracked,viewChild} from '@angular/core';
 import {ActionControl} from '../../.ui/generated/angular/action-control';
+import {integrationUrl} from './integration/url';
 import {Dialog} from '../../.ui/generated/angular/dialog';
 import {UiLocaleScope} from '../../.ui/generated/angular/core';
 import {PlaybackController,PlaybackControls,PlaybackScroll,appendPlaybackData,type PlaybackData,
@@ -84,7 +85,8 @@ export class PlaybackCatalog {
     if(!this.sessions.has(id))untracked(()=>{
       const revision=this.draftRevision(),generation=this.generation();
       this.sessions.set(id,new Studio(id,()=>!this.destroy.destroyed && this.active()===id &&
-        this.generation()===generation && this.draftRevision()===revision && !this.fields().length,
+        this.generation()===generation && this.draftRevision()===revision && !this.fields().length &&
+        this.clock().timeMs===0 && !this.clock().playing,
         ()=>{this.selected.set(null);this.fit();}));
     });
     return this.sessions.get(id)!;
@@ -131,9 +133,9 @@ export class PlaybackCatalog {
   readonly phase=computed(()=>this.session().job()?.phase??'ready');
   readonly status=computed(()=>{
     if(this.reading())return this.t('保存版を読み込み中','Loading saved version');
-    if(this.session().conflict())return this.t('保存先に別の版があります','Version conflict');
     if(this.pending())return this.t('保存結果を確認中','Checking save');
     if(this.phase()==='unknown')return this.t('保存結果が不明です','Save outcome unknown');
+    if(this.session().conflict())return this.t('保存先に別の版があります','Version conflict');
     if(this.phase()==='failed')return this.t('保存できませんでした','Save failed');
     if(this.fields().length)return this.session().dirty()?this.t('未保存・未確定の入力あり','Unsaved with drafts'):this.t('未確定の入力あり','Unapplied edits');
     return this.session().dirty()?this.t('未保存','Unsaved'):this.t('保存済み','Saved');
@@ -153,7 +155,7 @@ export class PlaybackCatalog {
         event.preventDefault();event.returnValue=true;
       }
     },{signal:lifetime.signal});
-    this.leave=()=>{leaving=true;location.assign('/catalog/integration/');};
+    this.leave=()=>{leaving=true;location.assign(integrationUrl(''));};
     afterNextRender(()=>{
       if(this.benchmark||this.clockTest)return;
       this.mounted.set(true);
@@ -281,7 +283,7 @@ export class PlaybackCatalog {
     const s=this.session();
     if((kind==='reload'||kind==='import') && (s.pending()||kind==='import'&&s.conflict()))return;
     this.cancelRead();
-    if(kind==='leave'){
+    if(kind==='leave' && !s.dirty() && !this.fields().length && !s.conflict() && !s.pending()){
       const other=this.otherWork();
       if(other){
         this.change(other);
@@ -326,7 +328,16 @@ export class PlaybackCatalog {
     this.review.set(null);
     const s=this.session();
     if(review.kind==='leave'){
-      if(!this.otherWork()&&s.discardLocal())this.leave();
+      const next=this.otherWork();
+      if(!s.discardLocal())return;
+      if(!next){this.leave();return;}
+      const closed=this.active();
+      this.change(next);
+      this.sessions.delete(closed);
+      s.stop();
+      s.controller.destroy();
+      this.message.set(this.t('この文書にも保存前の作業があります。内容を確認してください。','Review this other open project before leaving.'));
+      afterNextRender(()=>this.host.querySelector<HTMLElement>('main h1')?.focus(),{injector:this.injector});
       return;
     }
     if(review.kind!=='reload'&&review.kind!=='import')return;

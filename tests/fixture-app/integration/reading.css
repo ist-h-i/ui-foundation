@@ -33,8 +33,6 @@ svg {inline-size:100%;display:block}
 article section {border-inline-start:var(--ui-border-focus) solid var(--ui-color-border);padding-inline-start:var(--ui-space-field)}
 article .active {border-color:var(--ui-color-link);color:var(--ui-color-link)}
 article p {color:var(--ui-color-text)}
-.scrub {block-size:calc(var(--ui-size-control) * 2);overflow:auto;overscroll-behavior:contain;border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-control)}
-.scrub div {block-size:calc(var(--ui-size-control) * 2);display:grid;align-items:center;padding-inline:var(--ui-space-field)}
 :focus-visible {outline:var(--ui-border-focus) solid var(--ui-color-focus);outline-offset:var(--ui-border-focus-offset)}
 @media (prefers-reduced-motion:no-preference) {
   .story:has([data-progress]) section {transition:border-color var(--ui-motion-duration) var(--ui-motion-easing)}
