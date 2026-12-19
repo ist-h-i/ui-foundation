@@ -23,6 +23,8 @@ export interface MediaPlaybackState {playing:boolean;currentTime:number;duration
 export class MediaPlayer {
  private readonly uiRuntimeText_MediaPlayer=injectUiRuntimeText();
 
+ /** Emits only for an explicit stop, not pause, native state changes, or visibility cleanup. */
+ readonly stopped=output<void>();
  readonly label=input.required<string>();readonly kind=input<'audio'|'video'>(inject(ElementRef).nativeElement.localName==='ui-audio-player'?'audio':'video');readonly src=input.required<string>();readonly poster=input('');readonly preload=input<'none'|'metadata'|'auto'>('metadata');readonly captions=input<readonly MediaCaption[]>([]);readonly transcript=input('');readonly controls=input<'both'|'native'|'custom'>('both');readonly disabled=input(false,{transform:booleanAttribute});readonly stateChange=output<MediaPlaybackState>();readonly playbackFailed=output<'load'|'play'|'fullscreen'>();
  protected readonly nativeVideoCaptions=computed(()=>this.controls()==='native'&&this.kind()==='video');
  protected readonly state=signal<MediaPlaybackState>({playing:false,currentTime:0,duration:null,volume:1,rate:1});protected readonly status=uiMessageState('');protected readonly error=uiMessageState('');protected readonly pending=signal(false);protected readonly reloading=signal(false);protected readonly captionId=signal<string|null>(null);protected readonly activeCue=signal('');protected readonly fullscreenSupported=signal(false);
@@ -64,7 +66,7 @@ export class MediaPlayer {
   }catch{if(current()){this.error.setMessage([() => this.uiRuntimeText_MediaPlayer("uiFoundation.mediaPlayer.couldNotPlayTheMediaCheckItsFormatAndAvailabilityThenTryAgain")]);this.playbackFailed.emit('play');}}
   finally{if(current())this.pending.set(false);}
  }
- stop():void{const media=this.media()?.nativeElement;if(!media||this.disabled())return;this.revision++;this.pending.set(false);this.reloading.set(false);this.actionFocus=null;media.pause();if(media.readyState>0)media.currentTime=0;this.sync();this.status.setMessage([() => this.uiRuntimeText_MediaPlayer("uiFoundation.mediaPlayer.stopped")]);}
+ stop():void{const media=this.media()?.nativeElement;if(!media||this.disabled())return;this.revision++;this.pending.set(false);this.reloading.set(false);this.actionFocus=null;media.pause();if(media.readyState>0)media.currentTime=0;this.stopped.emit();this.sync();this.status.setMessage([() => this.uiRuntimeText_MediaPlayer("uiFoundation.mediaPlayer.stopped")]);}
  setPlaybackVolume(value:number):void{
   if(!Number.isFinite(value)||value<0||value>1)throw new Error('Media volume must be 0–1.');
   const media=this.media()?.nativeElement;if(this.disabled()||!media)return;media.volume=value;
