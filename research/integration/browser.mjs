@@ -62,7 +62,11 @@ export async function assess(page, url, task, round, result, chart, quality=fals
       let rendered='';
       while(walker.nextNode()){
         const node=walker.currentNode;
-        if(!node.parentElement.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
+        if(getComputedStyle(node.parentElement).visibility!=='visible')continue;
+        // ResponsiveVisibility projects text through a boxless host.
+        let box=node.parentElement;
+        while(box&&getComputedStyle(box).display==='contents')box=box.parentElement;
+        if(!box?.checkVisibility({opacityProperty:true}))continue;
         range.selectNodeContents(node);
         if([...range.getClientRects()].some(r=>r.width>0&&r.height>0))rendered+=node.textContent;
       }

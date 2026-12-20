@@ -164,7 +164,7 @@ test('U1 rejects saving on preview and losing revocation when the panel is reope
 });
 
 test('U2 rejects a partial failure that temporarily drops the successful output',async()=>{
-  for(const fault of ['none','drop','hide','transparent','child']){
+  for(const fault of ['none','drop','hide','transparent','child','contents','contents-hidden']){
     const drop=fault==='drop';
     const result=await exercise(2,1,`
       <span data-state>0/0</span><span data-text></span><span data-result>ready</span>
@@ -175,6 +175,10 @@ test('U2 rejects a partial failure that temporarily drops the successful output'
         set('result','partial');if(${drop})set('text','');
         if(${fault==='hide'})field('text').hidden=field('state').hidden=true;
         if(${fault==='transparent'})field('text').style.opacity=field('state').style.opacity='0';
+        if(${fault.startsWith('contents')}){
+          field('text').innerHTML='<ui-responsive-visibility style="display:contents">A</ui-responsive-visibility>';
+          if(${fault==='contents-hidden'})field('text').style.visibility='hidden';
+        }
         if(${fault==='child'}){
           for(const name of ['text','state']){
             field(name).style.cssText='display:inline-block;width:60px;height:30px';
@@ -185,12 +189,15 @@ test('U2 rejects a partial failure that temporarily drops the successful output'
       field('retry').onclick=()=>{
         field('text').hidden=field('state').hidden=false;
         field('text').style.opacity=field('state').style.opacity='1';
+        field('text').style.visibility='visible';
         set('state','1/2');
         set('result','done');set('text','A');
       };
     `);
     assert.equal(result.measurements.partialText,drop?'':'A');
     if(['hide','transparent','child'].includes(fault))assert.deepEqual(result.hiddenOutputs,['partial.text','partial.state']);
+    if(fault==='contents')assert.deepEqual(result.hiddenOutputs,[]);
+    if(fault==='contents-hidden')assert.deepEqual(result.hiddenOutputs,['partial.text']);
   }
 });
 
