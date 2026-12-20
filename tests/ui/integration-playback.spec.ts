@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import {test,expect} from './catalog-test';
+import {contrast} from './tree-axe-contract-helpers';
 
 test.use({viewport:{width:1280,height:800}, reducedMotion:'no-preference'});
 
@@ -106,6 +107,36 @@ test('chapter takes over from scrolling, back restores focus, motion reduction s
   await page.goBack();
   await expect(page).toHaveURL(/#rain$/);
   await expect(page.locator('#rain')).toBeFocused();
+});
+
+test('U2 keeps the run label readable as soon as restored permissions enable it',async({page})=>{
+  let release!:()=>void;
+  const restored=new Promise<void>(resolve=>{release=resolve;});
+  await page.route('**/fixture/integration/**',async route=>{
+    await restored;
+    await route.continue();
+  });
+  const run=page.locator('[data-run]');
+  try{
+    await page.goto('/catalog/integration/agents',{waitUntil:'domcontentloaded'});
+    await expect(run).toBeDisabled();
+    // Keep the transition observable even on a slow browser. Do not wait for it to finish.
+    await page.addStyleTag({content:'[data-run] { --ui-motion-duration: 5s; }'});
+    await run.evaluate(el=>getComputedStyle(el).backgroundColor);
+  }finally{release();}
+  await expect(run).toBeEnabled();
+  const colors=await run.evaluate(el=>{
+    const rgb=(color:string):[number,number,number]=>{
+      const match=/^rgb\((\d+), (\d+), (\d+)\)$/.exec(color);
+      if(!match)throw new Error('Expected opaque sRGB, got '+color);
+      return [Number(match[1]),Number(match[2]),Number(match[3])];
+    };
+    return {
+      foreground:rgb(getComputedStyle(el.querySelector('.ui-action-label')!).color),
+      background:rgb(getComputedStyle(el).backgroundColor),
+    };
+  });
+  expect(contrast(colors.foreground,colors.background)).toBeGreaterThanOrEqual(4.5);
 });
 
 for(const screen of ['analysis','site','business','agents','editor']) {
