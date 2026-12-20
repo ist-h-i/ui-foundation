@@ -20,6 +20,19 @@ async function noOverflow(page:Page){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 }
 
+test('狭幅の拡大表示で Tab 移動した図面のフォーカス枠まで見える',async({page})=>{
+  await page.setViewportSize({width:320,height:850});
+  await open(page);
+  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  await page.locator('main nav button').last().press('Tab');
+  await expect(stage(page)).toBeFocused();
+  await expect.poll(()=>stage(page).evaluate(el=>{
+    const box=el.getBoundingClientRect(),style=getComputedStyle(el);
+    const margin=parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset);
+    return box.top>=margin&&box.bottom+margin<=innerHeight;
+  })).toBe(true);
+});
+
 test('保存中の追記・失敗・応答喪失・版競合を区別して復旧する',async({page})=>{
   const requests:string[]=[];
   page.on('request',r=>{if(r.url().includes('/fixture/drawing/'))requests.push(r.method()+' '+new URL(r.url()).pathname);});

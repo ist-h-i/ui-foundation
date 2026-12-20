@@ -38,6 +38,7 @@ const directions: Record<string,DrawingPoint> = {
     :host { display: grid; min-inline-size: 0; min-block-size: 0; position: relative; }
     [data-surface] {
       position: relative; overflow: hidden; min-inline-size: 0; min-block-size: 0;
+      scroll-margin: max(var(--ui-space-control-gap), calc(var(--ui-border-focus) + var(--ui-border-focus-offset)));
       background: var(--ui-color-background); border-radius: var(--ui-radius-control);
       outline: var(--ui-border-control) solid var(--ui-color-border);
       color: var(--ui-color-text); font-family: var(--ui-font-body);
