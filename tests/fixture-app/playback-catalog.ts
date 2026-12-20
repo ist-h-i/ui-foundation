@@ -1,10 +1,10 @@
-import {afterNextRender,ChangeDetectionStrategy,Component,computed,DestroyRef,ElementRef,inject,Injector,signal,untracked,viewChild} from '@angular/core';
+import {afterNextRender,ChangeDetectionStrategy,ChangeDetectorRef,Component,computed,DestroyRef,ElementRef,inject,Injector,signal,untracked,viewChild} from '@angular/core';
 import {ActionControl} from '../../.ui/generated/angular/action-control';
 import {integrationUrl} from './integration/url';
 import {Dialog} from '../../.ui/generated/angular/dialog';
 import {UiLocaleScope} from '../../.ui/generated/angular/core';
 import {PlaybackController,PlaybackControls,PlaybackScroll,appendPlaybackData,type PlaybackData,
-  type PlaybackTrack,type PlaybackValue} from '../../.ui/generated/angular/playback';
+  type PlaybackDocument,type PlaybackMediaPort,type PlaybackTrack,type PlaybackValue} from '../../.ui/generated/angular/playback';
 import {PlaybackEditor,type DraftOwner,type PendingDraft,type PlaybackEdit,type PlaybackTrackTarget} from '../../.ui/generated/angular/playback-editor';
 import {applyPlaybackProjectIntent,createPlaybackWorkspace,markPlaybackSaved,playbackProject,
   parsePlaybackProject,projectDrawing,type PlaybackProjectIntent,type PlaybackWorkspace} from '../../.ui/generated/angular/playback-drawing';
@@ -28,6 +28,28 @@ interface Review {
 
 const query=new URLSearchParams(location.search);
 const example=query.get('example')??'product';
+// The diagram, transport and native media read the same clock in sibling views.
+// Flush this studio only, after a changed sample and before the next frame observer.
+class StudioClock extends PlaybackController {
+  constructor(document:PlaybackDocument, private readonly render:()=>void){super(document);}
+  override attachMedia(port:PlaybackMediaPort){
+    const connection=super.attachMedia(port);
+    let pending=false;
+    return {
+      detach:connection.detach,
+      sample:(timeMs:number,playing:boolean,speed:number)=>{
+        const before=this.state().timeMs;
+        connection.sample(timeMs,playing,speed);
+        if(pending || !playing || before===this.state().timeMs)return;
+        pending=true;
+        queueMicrotask(()=>{
+          pending=false;
+          if(this.media() && this.state().playing)this.render();
+        });
+      },
+    };
+  }
+}
 class Studio extends DocumentSession<PlaybackWorkspace> {
   readonly controller:PlaybackController;
   latest?:PlaybackData;
@@ -35,12 +57,12 @@ class Studio extends DocumentSession<PlaybackWorkspace> {
   stage:'base'|'keys'|'preview'='preview';
   selected:string|null=null;
   hiddenDrafts=false;
-  constructor(id:Example, canRestore:()=>boolean, restored:()=>void){
+  constructor(id:Example, canRestore:()=>boolean, restored:()=>void, render:()=>void){
     super(createPlaybackWorkspace(playbackExample(id)),playbackProject,markPlaybackSaved,{
       id:'playback-'+id, session:s=>s.drawing.session, parse:parsePlaybackProject, canRestore,
       onRestore:next=>{this.controller.replace(next.playback,0);this.resetData(next);restored();},
     });
-    this.controller=new PlaybackController(this.state().playback);
+    this.controller=new StudioClock(this.state().playback,render);
     this.resetData(this.state());
   }
   resetData(initial:PlaybackWorkspace){
@@ -60,6 +82,7 @@ export class PlaybackCatalog {
   private readonly host=inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly injector=inject(Injector);
   private readonly destroy=inject(DestroyRef);
+  private readonly changes=inject(ChangeDetectorRef);
   private readonly generation=signal(0);
   private readonly timeline=viewChild(PlaybackEditor);
   private readonly toolbar=viewChild(DrawingToolbar);
@@ -87,7 +110,8 @@ export class PlaybackCatalog {
       this.sessions.set(id,new Studio(id,()=>!this.destroy.destroyed && this.active()===id &&
         this.generation()===generation && this.draftRevision()===revision && !this.fields().length &&
         this.clock().timeMs===0 && !this.clock().playing,
-        ()=>{this.selected.set(null);this.fit();}));
+        ()=>{this.selected.set(null);this.fit();},
+        ()=>{if(!this.destroy.destroyed && this.active()===id)this.changes.detectChanges();}));
     });
     return this.sessions.get(id)!;
   });
