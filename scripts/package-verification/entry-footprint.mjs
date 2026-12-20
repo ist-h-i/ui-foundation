@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile, realpath } from 'node:fs/promises';
-import { resolve, relative } from 'node:path';
+import { resolve, relative, isAbsolute, sep } from 'node:path';
 import ts from 'typescript';
 
 export function inputOwner(source) {
@@ -50,8 +50,14 @@ export async function measureEntry(directory, dependencies, initial, lazy) {
   const program = ts.createProgram(fileNames, options);
   const missing = program.getSemanticDiagnostics().filter(d => d.code === 2307 || d.code === 7016);
   assert.equal(missing.length, 0, missing.map(d => ts.flattenDiagnosticMessageText(d.messageText, '\n')).join('\n'));
-  const paths = program.getSourceFiles().map(file => relative(app, file.fileName));
-  const typeInputs = paths.filter(path => !path.startsWith('..')).map(inputOwner).filter(Boolean);
+  const sources = program.getSourceFiles().filter(file => !program.isSourceFileDefaultLibrary(file));
+  const paths = await Promise.all(sources.map(async file => {
+    const path = relative(app, await realpath(file.fileName));
+    assert.ok(!isAbsolute(path) && path !== '..' && !path.startsWith('..' + sep),
+      'type input outside the isolated app: ' + path);
+    return path;
+  }));
+  const typeInputs = paths.map(inputOwner).filter(Boolean);
   return {
     direct: Object.keys(dependencies), installed: installed.sort(),
     typeInputs: [...new Set(typeInputs)].sort(),

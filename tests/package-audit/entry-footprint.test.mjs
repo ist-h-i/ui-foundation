@@ -37,4 +37,8 @@ test('a type-only package under a linked temp root is measured without any JavaS
   assert.deepEqual(report.typeInputs, ['shape']);
   assert.deepEqual(report.initial, {});
   assert.deepEqual(report.lazy, {});
+  const { rename } = await import('node:fs/promises');
+  await rename(resolve(app, 'node_modules'), resolve(root, 'node_modules'));
+  await save('package-lock.json', { packages: {} });
+  await assert.rejects(measureEntry(link, {}, [], []), /outside the isolated app/);
 });
