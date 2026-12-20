@@ -236,7 +236,7 @@
       "sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b"
     },
     ".ui/generated/angular/drawing-tools-controls.ts": {
-      "sha256": "b9630e7db91b9cd5a8fd089ed2d779cb8f3881542f67191af86520e231d1512c"
+      "sha256": "beeebf4696184d249c1d59d8bf4613a6c12f3b365bb271a97c01e3d9fe86e3bd"
     },
     ".ui/generated/angular/drawing-tools-inspector.ts": {
       "sha256": "ae7da0ca711b1c3694c654c5b3d5ad4c74903651a0a295f4ce296c1253e07e47"
@@ -257,7 +257,7 @@
       "sha256": "da3e698cb8ff06604a91cd0eaca20dbda11aa9942d8379e78d27da0dca80ef35"
     },
     ".ui/generated/angular/editing-drafts.ts": {
-      "sha256": "83f8fa3ece525f4e8cf9ef11a648bd993e0d0581de253ffadcf864bd7d626f2e"
+      "sha256": "0f753cb820bf06880b55c450bbce06bf3e1daae9ff6f37a76da2be9a891b8f18"
     },
     ".ui/generated/angular/editor-control.ts": {
       "sha256": "653bee57fdc0e76468141866f7bc31790d34ab26458d0f06a43e8f3b793ede18"
@@ -593,7 +593,7 @@
       "sha256": "e8aaeafa460a6fc8c8af6d9b0e2aa0ef4810f8fb0fcdc0c3a4656c6280158964"
     },
     ".ui/generated/angular/playback-editor-shared.ts": {
-      "sha256": "7c732d9957e4be84b76cb5f61f258fcdfba081c88823205232caefae9dd9b5a9"
+      "sha256": "41364087929fe68c3ed76664ea7164b94abe2ae6c951fa23aea63237e34b398f"
     },
     ".ui/generated/angular/playback-editor-timeline.ts": {
       "sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325"

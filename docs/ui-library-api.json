@@ -9191,7 +9191,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-controls.ts",
-      "sha256": "b9630e7db91b9cd5a8fd089ed2d779cb8f3881542f67191af86520e231d1512c",
+      "sha256": "beeebf4696184d249c1d59d8bf4613a6c12f3b365bb271a97c01e3d9fe86e3bd",
       "declarations": [
         {
           "names": [
@@ -9858,7 +9858,7 @@
     },
     {
       "path": "templates/angular/editing-drafts.ts",
-      "sha256": "83f8fa3ece525f4e8cf9ef11a648bd993e0d0581de253ffadcf864bd7d626f2e",
+      "sha256": "0f753cb820bf06880b55c450bbce06bf3e1daae9ff6f37a76da2be9a891b8f18",
       "declarations": [
         {
           "names": [
@@ -9952,6 +9952,13 @@
               "declaration": "reveal(expected: PendingDraft, host: HTMLElement, restore: (context: C, field: string) => void,\n         control: (context: C, field: string) => HTMLElement|null)"
             }
           ]
+        },
+        {
+          "names": [
+            "compositionInput"
+          ],
+          "kind": "function",
+          "declaration": "export function compositionInput(event: Event)"
         },
         {
           "names": [
@@ -18930,7 +18937,7 @@
     },
     {
       "path": "templates/angular/playback-editor-shared.ts",
-      "sha256": "7c732d9957e4be84b76cb5f61f258fcdfba081c88823205232caefae9dd9b5a9",
+      "sha256": "41364087929fe68c3ed76664ea7164b94abe2ae6c951fa23aea63237e34b398f",
       "declarations": [
         {
           "names": [

@@ -1,5 +1,5 @@
 import { effect, untracked, inject, ElementRef, ChangeDetectionStrategy, Component, computed, input, output, type OutputEmitterRef, type Signal } from '@angular/core';
-import { caretOf, DraftStore, type DraftOwner, type PendingDraft } from './editing-drafts';
+import { caretOf, compositionInput, DraftStore, type DraftOwner, type PendingDraft } from './editing-drafts';
 import { drawingIndex, drawingLocked, selectDrawing } from './drawing-selection';
 import type { DrawingIntent, DrawingPageDelta, DrawingState } from './drawing-types';
 import { formatColor, parseColor } from './choice-model';
@@ -258,7 +258,7 @@ export class DrawingValue {
 
   protected edit(value: string, input?:HTMLInputElement | HTMLTextAreaElement, event?:Event) {
     const target = this.target(), field = this.field();
-    if (input && (event as InputEvent|undefined)?.isComposing && target !== this.composing) {
+    if (input && event && compositionInput(event) && target !== this.composing) {
       input.value = this.shown();
       return;
     }

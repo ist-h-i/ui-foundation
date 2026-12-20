@@ -1,5 +1,5 @@
 import {afterEveryRender, inject} from '@angular/core';
-import {caretOf, DraftStore} from './editing-drafts';
+import {caretOf, compositionInput, DraftStore} from './editing-drafts';
 import {injectComponentMessageText} from './component-message-text';
 import {messageTextFor} from './stable-messages';
 import {playbackEditorMessages} from './playback-editor-messages';
@@ -78,7 +78,7 @@ export class EditorDrafts<C> extends DraftStore<C> {
     const ending = event.type === 'compositionend';
     const same = composing && composing.group === group && composing.session === session &&
       composing.field === field && composing.input === input;
-    if (!same && (ending || (event as InputEvent).isComposing)) {
+    if (!same && (ending || compositionInput(event))) {
       input.value = this.get(group,field)?.text ?? prior;
       return;
     }

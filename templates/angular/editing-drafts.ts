@@ -178,6 +178,13 @@ export class DraftStore<C> {
   }
 }
 
+// A browser may deliver a final tagged input after compositionend.
+// Only the field that still owns the active composition may consume it.
+export function compositionInput(event: Event) {
+  const input = event as InputEvent;
+  return input.isComposing || input.inputType === 'insertFromComposition' || input.inputType === 'insertCompositionText';
+}
+
 export function caretOf(input: HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement) {
   if (input instanceof HTMLSelectElement || input.selectionStart === null || input.selectionEnd === null) return;
   return [input.selectionStart, input.selectionEnd] as const;
