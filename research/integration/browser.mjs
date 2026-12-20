@@ -29,8 +29,11 @@ export async function assess(page, url, task, round, result, chart) {
     check(result.unexpectedRequests??[]).toEqual([]);
     steps.push(label);
   }
+  // The driver owns the initial HTML. Only score a submission after its
+  // document has been served, even when an HTTP error contains a heading.
+  const response=await page.goto(url);
+  if(!response?.ok())throw Error('Assessment document unavailable');
   result.at='load';
-  await page.goto(url);
   await check(page.getByRole('heading').first()).toBeVisible();
   await field('note').fill('続き Γ');
   const initial=['ABC','0/0','10','10','one'][task-1];

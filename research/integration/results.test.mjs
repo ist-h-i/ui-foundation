@@ -34,9 +34,23 @@ test('a partial checkpoint cannot become an AOT failure count',async t=>{
   await assert.rejects(readFile(output),{code:'ENOENT'});
   // A failure at a recorded step, in contrast, is a measured operation failure.
   last.at='load';
+  last.failure=['Missing page heading'];
   const finished=await run();
   assert.equal(finished.status,0,finished.stderr);
   const report=JSON.parse(await readFile(output,'utf8'));
   assert.equal(report.arms.C.cases.at(-1).operations,false);
   assert.deepEqual(report.arms.C.cases.filter(c=>!c.compiled).map(c=>c.codes),[['TS2353']]);
+});
+
+test('an unavailable assessment host is not a failed UI step',async t=>{
+  const {chromium}=await import('@playwright/test');
+  const {assess}=await import('./browser.mjs');
+  const browser=await chromium.launch({channel:'chromium'});
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  await page.route('**/*',route=>route.fulfill({status:503,contentType:'text/html',body:'<h1>Unavailable</h1>'}));
+  const result={};
+  await assert.rejects(assess(page,'http://127.0.0.1/',1,0,result,()=>false),/Assessment document unavailable/);
+  assert.equal(result.at,undefined);
+  assert.equal(result.operations,undefined);
 });
