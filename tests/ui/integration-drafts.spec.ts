@@ -333,13 +333,15 @@ for(const drawing of [false,true])test('a late composing input keeps the new tar
     input.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true}));
   });
   await expect(field).toHaveValue('57');
-  for(const inputType of ['insertFromComposition','insertCompositionText']){
+  for(const inputType of ['insertFromComposition','insertCompositionText','']){
+    await field.dispatchEvent('compositionend');
     await field.evaluate((input:HTMLInputElement,inputType)=>{
       input.value='83';
       input.dispatchEvent(new InputEvent('input',{bubbles:true,isComposing:false,data:'83',inputType}));
     },inputType);
     await expect(field).toHaveValue('57');
   }
+  await field.dispatchEvent('compositionend');
   await field.fill('59');
   await expect(field).toHaveValue('59');
   await compose(field,'62');

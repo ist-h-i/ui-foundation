@@ -178,11 +178,23 @@ export class DraftStore<C> {
   }
 }
 
-// A browser may deliver a final tagged input after compositionend.
-// Only the field that still owns the active composition may consume it.
-export function compositionInput(event: Event) {
-  const input = event as InputEvent;
-  return input.isComposing || input.inputType === 'insertFromComposition' || input.inputType === 'insertCompositionText';
+// A stale compositionend can be followed by a separate final input.
+// Chromium may strip its inputType. Remember only the affected control
+// and consume this hint on the very next edit or composition.
+export class CompositionGuard {
+  private readonly interrupted = new WeakSet<EventTarget>();
+  discard(event: Event, owned: boolean) {
+    const target = event.target;
+    const afterEnd = target && this.interrupted.delete(target);
+    if (owned) return false;
+    if (event.type === 'compositionend') {
+      if (target) this.interrupted.add(target);
+      return true;
+    }
+    const input = event as InputEvent;
+    return input.isComposing || input.inputType === 'insertFromComposition' ||
+      input.inputType === 'insertCompositionText' || (!!afterEnd && !input.inputType && input.data != null);
+  }
 }
 
 export function caretOf(input: HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement) {

@@ -9191,7 +9191,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-controls.ts",
-      "sha256": "beeebf4696184d249c1d59d8bf4613a6c12f3b365bb271a97c01e3d9fe86e3bd",
+      "sha256": "8edfc2bb5b2e3cac9dee3a64a5e4ef926c9bff27e80a4288b92fce27dccfe57e",
       "declarations": [
         {
           "names": [
@@ -9858,7 +9858,7 @@
     },
     {
       "path": "templates/angular/editing-drafts.ts",
-      "sha256": "0f753cb820bf06880b55c450bbce06bf3e1daae9ff6f37a76da2be9a891b8f18",
+      "sha256": "8a7eadfdc29fc0e46650403dc405988b68307274b3ab813de8868252ab4c9055",
       "declarations": [
         {
           "names": [
@@ -9954,11 +9954,17 @@
           ]
         },
         {
-          "names": [
-            "compositionInput"
-          ],
-          "kind": "function",
-          "declaration": "export function compositionInput(event: Event)"
+          "name": "CompositionGuard",
+          "kind": "class",
+          "decorators": [],
+          "extends": [],
+          "members": [
+            {
+              "name": "discard",
+              "kind": "method",
+              "declaration": "discard(event: Event, owned: boolean)"
+            }
+          ]
         },
         {
           "names": [
@@ -18937,7 +18943,7 @@
     },
     {
       "path": "templates/angular/playback-editor-shared.ts",
-      "sha256": "41364087929fe68c3ed76664ea7164b94abe2ae6c951fa23aea63237e34b398f",
+      "sha256": "e7e5698df50fb9e5e008dfb94278440e1d8fa2287d742fea031181672ec2c1da",
       "declarations": [
         {
           "names": [

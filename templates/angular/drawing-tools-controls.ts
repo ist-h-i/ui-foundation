@@ -1,5 +1,5 @@
 import { effect, untracked, inject, ElementRef, ChangeDetectionStrategy, Component, computed, input, output, type OutputEmitterRef, type Signal } from '@angular/core';
-import { caretOf, compositionInput, DraftStore, type DraftOwner, type PendingDraft } from './editing-drafts';
+import { caretOf, CompositionGuard, DraftStore, type DraftOwner, type PendingDraft } from './editing-drafts';
 import { drawingIndex, drawingLocked, selectDrawing } from './drawing-selection';
 import type { DrawingIntent, DrawingPageDelta, DrawingState } from './drawing-types';
 import { formatColor, parseColor } from './choice-model';
@@ -209,13 +209,13 @@ function applied(before: EditOrigin, after: DrawingState, field: string, value: 
         @if (kind() === 'text') {
           <textarea #area class="ui-field-control" rows="3" [value]="shown()" [disabled]="disabled()"
             [attr.data-field]="field()" [attr.aria-invalid]="error() ? 'true' : null"
-            (input)="edit(area.value,area,$event)" (compositionstart)="startComposition(area)" (compositionend)="finishComposition(area)"
+            (input)="edit(area.value,area,$event)" (compositionstart)="startComposition(area)" (compositionend)="finishComposition(area,$event)"
             (blur)="leave()" (keydown)="key($event)"></textarea>
         } @else {
           <input #entry class="ui-field-control" type="text" [value]="shown()" [disabled]="disabled()"
             [attr.data-field]="field()" [attr.data-drawing-zoom]="field() === 'zoom' ? '' : null"
             [attr.inputmode]="kind() === 'number' ? 'decimal' : null" [attr.aria-invalid]="error() ? 'true' : null"
-            (input)="edit(entry.value,entry,$event)" (compositionstart)="startComposition(entry)" (compositionend)="finishComposition(entry)"
+            (input)="edit(entry.value,entry,$event)" (compositionstart)="startComposition(entry)" (compositionend)="finishComposition(entry,$event)"
             (blur)="leave()" (keydown)="key($event)" />
         }
         @if (field() === 'zoom') { <span aria-hidden="true">%</span> }
@@ -244,6 +244,7 @@ export class DrawingValue {
     group: JSON.stringify([this.scope(),this.field()]),
   }), {equal:(a,b) => a.session === b.session && a.group === b.group});
   private readonly draft = computed(() => this.drafts.get(this.target().group,this.field()));
+  private readonly guard = new CompositionGuard();
   private composing: ReturnType<typeof this.target> | null = null;
   private deferredBlur = false;
   protected readonly shown = computed(() => {
@@ -258,7 +259,7 @@ export class DrawingValue {
 
   protected edit(value: string, input?:HTMLInputElement | HTMLTextAreaElement, event?:Event) {
     const target = this.target(), field = this.field();
-    if (input && event && compositionInput(event) && target !== this.composing) {
+    if (input && event && this.guard.discard(event, target === this.composing)) {
       input.value = this.shown();
       return;
     }
@@ -287,10 +288,9 @@ export class DrawingValue {
     this.edit(entry.value,entry);
   }
 
-  protected finishComposition(entry: HTMLInputElement | HTMLTextAreaElement) {
+  protected finishComposition(entry: HTMLInputElement | HTMLTextAreaElement, event: Event) {
     const composing = this.composing;
-    if (!composing) { entry.value = this.shown(); return; }
-    if (composing !== this.target() || this.disabled()) {
+    if (this.guard.discard(event, composing === this.target() && !this.disabled())) {
       this.interruptComposition();
       entry.value = this.shown();
       return;

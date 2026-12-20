@@ -1,5 +1,5 @@
 import {afterEveryRender, inject} from '@angular/core';
-import {caretOf, compositionInput, DraftStore} from './editing-drafts';
+import {caretOf, CompositionGuard, DraftStore} from './editing-drafts';
 import {injectComponentMessageText} from './component-message-text';
 import {messageTextFor} from './stable-messages';
 import {playbackEditorMessages} from './playback-editor-messages';
@@ -53,6 +53,7 @@ export function localId(prefix: string, items: readonly {id: string}[]) {
 /** Track the IME's original field even if the user changes selection before
  * compositionend. A late IME event must not write into the new target. */
 export class EditorDrafts<C> extends DraftStore<C> {
+  private readonly guard = new CompositionGuard();
   private composing?: {session: object|string; group:string; field:string; input:Element};
   constructor(private readonly current: () => object|string,
               label: (context:C, field:string) => string, attached:(context:C) => boolean,
@@ -78,7 +79,7 @@ export class EditorDrafts<C> extends DraftStore<C> {
     const ending = event.type === 'compositionend';
     const same = composing && composing.group === group && composing.session === session &&
       composing.field === field && composing.input === input;
-    if (!same && (ending || compositionInput(event))) {
+    if (this.guard.discard(event, !!same)) {
       input.value = this.get(group,field)?.text ?? prior;
       return;
     }
