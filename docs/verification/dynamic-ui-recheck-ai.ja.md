@@ -48,7 +48,7 @@
 
 ## 操作後の改善点
 
-1. [U1 保存後](../../research/integration/recheck/C/R1/U1.ts#L50)と [U2 部分失敗・承認・照会後](../../research/integration/recheck/C/R2/U2.ts#L62) で、操作ボタンが無効になりフォーカスが `body` に移った。標準の行動ボタンが担うフォーカス復帰を使うか、無効化でフォーカスを失う場合に限って、結果または次の有効操作へ戻す。ジョブの処理回数はローカル状態とソースで確認した。サーバーでの実処理回数は対象外。
+1. [U1 保存後](../../research/integration/recheck/C/R1/U1.ts#L50)と [U2 部分失敗・承認・照会後](../../research/integration/recheck/C/R2/U2.ts#L62) で、操作ボタンが無効になりフォーカスが `body` に移った。[既存の処理中のフォーカス保持](../../templates/angular/action-control.ts#L101) は、無効化されたボタンからの復帰には使えない。無効化でフォーカスを失う場合に限って、利用側で結果または次の有効操作へ移す。ジョブの処理回数はローカル状態とソースで確認した。サーバーでの実処理回数は対象外。
 2. [U3 保留時の画像](dynamic-ui-recheck/R2-U3-narrow.png) で、[再生パネル](../../research/integration/recheck/C/R2/U3.ts#L55)は `inert` で操作できないが再生は通常色。休止理由が入力側にあり、狭い画面では離れている。入力の保護を保ちつつ、再生側にも利用可否と解除方法を示す。
 3. U5 は[第2章への移動後](dynamic-ui-recheck/R2-U5-narrow.png)と、[手動で先頭に戻った後](dynamic-ui-recheck/R2-U5-manual.png)で意味が違う。R1・R2 とも Home 後に進捗0%、幅を320から490へ変更しても読み位置を奪わない一方、[上部の「現在の章」](../../research/integration/recheck/C/R2/U5.ts#L34)と `aria-current` は第2章のまま。最後に選んだリンクと今読んでいる章を区別する。手動スクロールの度にフォーカスや履歴を動かすことは避ける。
 
