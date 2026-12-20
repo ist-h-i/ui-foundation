@@ -50,7 +50,6 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
   let last = controller.state().timeMs;
   let frameId: number | null = null;
   let generation = 0;
-  let awaitingSeekFrame = false;
   const sameSource = () => !life.signal.aborted && source === player.src() && media.src === url
     && host.contains(media) && !player.disabled();
   const current = () => sameSource() && media.currentSrc === url;
@@ -68,7 +67,6 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
   };
   const hold = (next: PlaybackMediaStatus) => {
     cancel();
-    if (video && next === 'seeking') awaitingSeekFrame = true;
     subscription.sample(last, next === 'waiting' && !media.paused, media.playbackRate);
     notify(next);
   };
@@ -87,16 +85,15 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
       if (version !== generation || !current()) return;
       frameId = null;
       if (media.paused || media.ended || media.seeking || media.readyState < 2) return;
-      if (awaitingSeekFrame) {
-        // A fresh registration can still deliver a picture from before the seek.
-        // Keep the settled position until a frame is at least as close to the
-        // native playhead. A backward seek establishes its own settled position.
+      if (video) {
+        // Old pictures can arrive even after the first correct post-seek frame.
+        // A picture further from the playhead than the current sample would
+        // make sync worse. A new seek establishes its own position in settled().
         const position = media.currentTime;
-        if (!Number.isFinite(seconds) || Math.abs(seconds - position) > Math.abs(last / 1000 - position)) {
+        if (!Number.isFinite(position) || Math.abs(seconds - position) > Math.abs(last / 1000 - position)) {
           schedule();
           return;
         }
-        awaitingSeekFrame = false;
       }
       sample(seconds, 'playing');
       schedule();

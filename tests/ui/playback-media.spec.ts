@@ -322,6 +322,12 @@ test('再シーク前の登録と新しい登録への古い画像時刻を区�
     const followup=callbacks.at(-1)!;
     if(followup===fresh)throw Error('No next frame after mismatched picture');
     const next=deliver(followup,1.533);
+    // A correct first picture is not proof that the decoder queue has drained.
+    move(1.5);
+    const first=deliver(callbacks.at(-1)!,1.5);
+    position=1.54;
+    const delayed=deliver(callbacks.at(-1)!,2.2);
+    const resumed=deliver(callbacks.at(-1)!,1.533);
     const reverse=move(.9);
     position=.94;
     const afterReverse=deliver(callbacks.at(-1)!,.933);
@@ -330,10 +336,11 @@ test('再シーク前の登録と新しい登録への古い画像時刻を区�
     event('pause');
     const pausedMove=move(.6);
     const pausedLate=deliver(previous,1.566);
-    return {moved,late,mismatched,next,reverse,afterReverse,pausedMove,pausedLate};
+    return {moved,late,mismatched,next,first,delayed,resumed,reverse,afterReverse,pausedMove,pausedLate};
   });
   expect(observations).toEqual({
-    moved:1500,late:1500,mismatched:1500,next:1533,reverse:900,afterReverse:933,pausedMove:600,pausedLate:600,
+    moved:1500,late:1500,mismatched:1500,next:1533,first:1500,delayed:1500,resumed:1533,
+    reverse:900,afterReverse:933,pausedMove:600,pausedLate:600,
   });
   await expect(clock(page)).toHaveText('600');
 });
