@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, linkedSignal, output} from '@angular/core';
+import {ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, linkedSignal, output, signal} from '@angular/core';
 import {canDiscard, type DraftOwner, type PendingDraft} from './editing-drafts';
 import {ActionControl} from './action-control';
 import type {PlaybackDocument, PlaybackScene, PlaybackTrack} from './playback-model';
@@ -154,6 +154,17 @@ export class SceneList implements DraftOwner {
   }
 }
 
+interface TargetGroup {
+  id: string;
+  label: string;
+  properties: {id:string; target:PlaybackTrackTarget}[];
+}
+interface TargetChoice {group:string; property:string}
+const groupSize = 100;
+function candidateId(t: PlaybackTrackTarget | PlaybackTrack) {
+  return JSON.stringify([t.pageId,t.target,t.property]);
+}
+
 @Component({
   selector: 'ui-playback-track-list', standalone: true, imports: [ActionControl],
   changeDetection: ChangeDetectionStrategy.OnPush, styles: [editorStyles],
@@ -175,7 +186,7 @@ export class SceneList implements DraftOwner {
         }
       </select>
     </label>
-    <details [open]="!scene().tracks.length">
+    <details #settings [open]="!scene().tracks.length" (toggle)="expanded.set(settings.open)">
       <summary>{{t('trackSettings')}}</summary>
       <div class="stack">
         <input type="search" class="ui-field-control" data-track-search (keydown)="$event.key === 'Enter' && !$event.isComposing ? $event.preventDefault() : undefined" [disabled]="disabled()" [placeholder]="t('search')"
@@ -202,17 +213,48 @@ export class SceneList implements DraftOwner {
             }
           </div>
         }
-        @if (available().length) {
-          <label>{{t('target')}}
-            <select #property class="ui-field-control" data-target [disabled]="disabled()">
-              @for (candidate of available(); track candidate.id) {
-                <option [value]="candidate.id">{{candidate.target.name}}</option>
-              }
-            </select>
-          </label>
-          <button uiAction data-edit="add-track" [disabled]="disabled()" (click)="add(property.value)">{{t('addTrack')}}</button>
-        } @else {
-          <p class="note">{{t(targets().length ? 'allAdded' : 'noTargets')}}</p>
+        @if (expanded()) {
+          @if (available().length) {
+            <label>{{t('searchTarget')}}
+              <input type="search" class="ui-field-control" data-target-search [disabled]="disabled()"
+                [value]="targetQuery()" (input)="targetQuery.set($any($event.target).value)"
+                (keydown)="$event.key === 'Enter' && !$event.isComposing ? $event.preventDefault() : undefined">
+            </label>
+            @if (ranges().length > 1) {
+              <label>{{t('targetRange')}}
+                <select #range class="ui-field-control" data-target-range [disabled]="disabled()" (change)="choose(range.value)">
+                  @for (range of ranges(); track range.start) {
+                    <option [value]="groups()[range.start].id" [selected]="range.start === offset()">{{range.start + 1}}–{{range.end}} / {{groups().length}}</option>
+                  }
+                </select>
+              </label>
+            }
+            <label>{{t('object')}}
+              <select #object class="ui-field-control" data-target-object [disabled]="disabled() || !groups().length"
+                (change)="choose(object.value)">
+                @if (!choice()) { <option value="" disabled selected>{{t('selection')}}</option> }
+                @for (group of visibleGroups(); track group.id) {
+                  <option [value]="group.id" [selected]="group.id === choice()?.group">{{group.label}}</option>
+                }
+              </select>
+            </label>
+            @if (group(); as current) {
+              <label>{{t('target')}}
+                <select #property class="ui-field-control" data-target [disabled]="disabled()"
+                  (change)="choice.set({group:current.id, property:property.value})">
+                  @if (!choice()?.property) { <option value="" disabled selected>{{t('selection')}}</option> }
+                  @for (candidate of current.properties; track candidate.id) {
+                    <option [value]="candidate.id" [selected]="candidate.id === choice()?.property">{{candidate.target.name}}</option>
+                  }
+                </select>
+              </label>
+              <button uiAction data-edit="add-track" [disabled]="disabled() || !choice()?.property" (click)="add(property.value)">{{t('addTrack')}}</button>
+            } @else {
+              <p class="note" role="status">{{t(groups().length ? 'selection' : 'noTargets')}}</p>
+            }
+          } @else {
+            <p class="note">{{t(targets().length ? 'allAdded' : 'noTargets')}}</p>
+          }
         }
       </div>
     </details>
@@ -231,7 +273,9 @@ export class PlaybackTrackList {
   protected readonly track = computed(() => this.scene().tracks.find(track => track.id === this.selectedTrack()));
   protected readonly index = computed(() => this.scene().tracks.findIndex(track => track.id === this.selectedTrack()));
   protected readonly confirming = linkedSignal(() => { this.track(); this.session(); return false; });
-  protected readonly query = linkedSignal(() => { this.scene().id; this.session(); return ''; });
+  protected readonly expanded = signal(false);
+  private readonly sceneId = computed(() => this.scene().id);
+  protected readonly query = linkedSignal(() => { this.sceneId(); this.session(); return ''; });
   protected readonly matches = computed(() => {
     const query = this.query().trim().toLocaleLowerCase();
     return this.scene().tracks.filter(t => [t.name,t.id,t.target,t.property].some(s => s.toLocaleLowerCase().includes(query)));
@@ -241,10 +285,59 @@ export class PlaybackTrackList {
     return active && this.matches().includes(active);
   });
   protected readonly available = computed(() => {
-    const id = (t: PlaybackTrackTarget | PlaybackTrack) => JSON.stringify([t.pageId,t.target,t.property]);
-    const occupied = new Set(this.scene().tracks.map(id));
-    return this.targets().filter(t => !occupied.has(id(t))).map(target => ({id:id(target),target}));
+    const occupied = new Set(this.scene().tracks.map(candidateId));
+    const groups = new Map<string,TargetGroup>();
+    for (const target of this.targets()) {
+      const id = candidateId(target);
+      if (occupied.has(id)) continue;
+      const key = JSON.stringify([target.pageId,target.target]);
+      let group = groups.get(key);
+      if (!group) {
+        group = {id:key,label:[target.pageId,target.target].filter(Boolean).join(' / '),properties:[]};
+        groups.set(key,group);
+      }
+      group.properties.push({id,target});
+    }
+    return [...groups.values()];
   });
+  protected readonly targetQuery = linkedSignal(() => { this.sceneId(); this.session(); return ''; });
+  protected readonly groups = computed(() => {
+    const q = this.targetQuery().trim().toLocaleLowerCase();
+    return q ? this.available().filter(g => g.label.toLocaleLowerCase().includes(q) ||
+      g.properties.some(p => p.target.name.toLocaleLowerCase().includes(q))) : this.available();
+  });
+
+  // Keep identity through reordering and closing. Never silently select the neighbour
+  // of an option which disappeared, even if the browser chose it at the old index.
+  private readonly candidates = computed(() => ({
+    session:this.session(), scene:this.sceneId(), query:this.targetQuery(), groups:this.groups(),
+  }));
+  protected readonly choice = linkedSignal<ReturnType<typeof this.candidates>, TargetChoice|null>({
+    source: this.candidates,
+    computation: (next,previous) => {
+      if (!previous || previous.source.session !== next.session || previous.source.scene !== next.scene ||
+          previous.source.query !== next.query) return this.first(next.groups[0]);
+      const group = next.groups.find(g => g.id === previous.value?.group);
+      if (!group) return null;
+      const property = group.properties.find(p => p.id === previous.value?.property);
+      return {group:group.id,property:property?.id ?? ''};
+    },
+  });
+  protected readonly group = computed(() => this.groups().find(g => g.id === this.choice()?.group));
+  protected readonly ranges = computed(() => {
+    const count = this.groups().length;
+    return Array.from({length:Math.ceil(count / groupSize)}, (_,i) =>
+      ({start:i*groupSize,end:Math.min((i+1)*groupSize,count)}));
+  });
+  protected readonly offset = computed(() =>
+    groupSize * Math.floor(Math.max(0,this.groups().indexOf(this.group()!)) / groupSize));
+  protected readonly visibleGroups = computed(() => this.groups().slice(this.offset(),this.offset()+groupSize));
+  private first(group?: TargetGroup) {
+    return group ? {group:group.id,property:group.properties[0].id} : null;
+  }
+  protected choose(id: string) {
+    if (!this.disabled()) this.choice.set(this.first(this.groups().find(g => g.id === id)));
+  }
 
   protected select(picker: HTMLSelectElement) {
     const selected = picker.value;
@@ -252,8 +345,9 @@ export class PlaybackTrackList {
     if (selected) this.trackSelected.emit(selected);
   }
   protected add(id: string) {
-    const candidate = this.available().find(option => option.id === id);
-    if (!candidate || this.disabled()) return;
+    if (!this.expanded() || this.disabled() || id !== this.choice()?.property) return;
+    const candidate = this.group()?.properties.find(option => option.id === id);
+    if (!candidate) return;
     const {name, target, property, pageId, kind, value} = candidate.target;
     const track: PlaybackTrack = {id:localId('track-',this.scene().tracks),name,target,property,
       ...(pageId !== undefined ? {pageId} : {}),kind,keys:[{timeMs:0,value}]};

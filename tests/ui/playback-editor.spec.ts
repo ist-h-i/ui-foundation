@@ -63,6 +63,8 @@ test('track search, visibility, locks, ordering and an empty scene with a new ta
   await action(page,'lock').click();
   await action(page,'down').click();
   await expect.poll(async () => (await read(page)).scenes[0].tracks[1].id).toBe('transfer');
+  await editor(page).locator('ui-playback-track-list summary').press('Enter');
+  await expect(field(page,'target')).toHaveCount(0);
   await editor(page).locator('ui-scene-list summary').click();
   await action(page,'add-scene').click();
   await expect(main(page)).toHaveAttribute('data-time','8000');
@@ -75,6 +77,163 @@ test('track search, visibility, locks, ordering and an empty scene with a new ta
   await action(page,'remove-track').click();
   await action(page,'confirm-track').click();
   await expect.poll(async () => (await read(page)).scenes[1].tracks.length).toBe(0);
+});
+
+test('closed track settings release candidate options and keep the search and selection on reopening',async({page})=>{
+  await open(page);
+  const settings=editor(page).locator('ui-playback-track-list summary');
+  const target=field(page,'target'), search=field(page,'track-search');
+  await expect(target).toHaveCount(0);
+  await settings.press('Enter');
+  await search.fill('transfer');
+  await expect(field(page,'track').locator('option')).toHaveCount(1);
+  const property=JSON.stringify(['network','node0','y']);
+  await target.selectOption(property);
+  await settings.press('Space');
+  await expect(target).toHaveCount(0);
+  await page.locator('[data-seek]').fill('4000');
+  await settings.press('Enter');
+  await expect(search).toHaveValue('transfer');
+  await expect(target).toHaveValue(property);
+  await expect(main(page)).toHaveAttribute('data-revision','0');
+  await action(page,'add-track').press('Enter');
+  const changed=await read(page);
+  expect(changed.scenes[0].tracks.at(-1)).toMatchObject({
+    pageId:'network',target:'node0',property:'y',keys:[{timeMs:0,value:103}],
+  });
+  await expect(main(page)).toHaveAttribute('data-revision','1');
+  await undo(page);
+  expect((await read(page)).scenes[0].tracks).toHaveLength(4);
+  await page.locator('header [data-action="redo"]').click();
+  expect(await read(page)).toEqual(changed);
+});
+
+async function project(page: Page) {
+  return JSON.parse((await page.locator('#playback-state').getAttribute('data-value'))!).project;
+}
+async function load(page: Page, document: unknown) {
+  const source=page.locator('[data-json]');
+  await page.locator('details').filter({has:source}).locator('summary').click();
+  await source.fill(JSON.stringify(document));
+  await page.locator('[data-import]').click();
+  await expect(main(page)).toHaveAttribute('data-dirty','true');
+  await expect(main(page)).toHaveAttribute('data-revision','0');
+}
+
+test('a hidden or missing target never falls through to the neighbouring property',async({page})=>{
+  await open(page);
+  const document=await project(page);
+  document.data={version:1,series:{signal:[470,null,470].map((value,i)=>({
+    seriesId:'signal',sequence:i+1,timeMs:i*1000,value,
+  }))}};
+  document.playback.scenes[0].tracks.push(
+    {id:'data',pageId:'network',name:'Readings',target:'node1',property:'x',kind:'number',seriesId:'signal',
+      keys:[{timeMs:0,value:470}]},
+    {id:'show',pageId:'network',name:'Visibility',target:'node0',property:'visible',kind:'boolean',
+      keys:[{timeMs:0,value:true},{timeMs:1000,value:false},{timeMs:2000,value:true}]},
+    {id:'size',pageId:'network',name:'Diameter',target:'packet',property:'height',kind:'number',
+      keys:[{timeMs:0,value:40},{timeMs:2000,value:80}]});
+  await load(page,document);
+  await editor(page).locator('ui-playback-track-list summary').press('Enter');
+  const object=field(page,'target-object'),property=field(page,'target');
+  await object.selectOption(JSON.stringify(['network','node2']));
+  await property.selectOption(JSON.stringify(['network','node2','y']));
+  await page.locator('[data-seek]').fill('1000');
+  await expect(object).toHaveValue(JSON.stringify(['network','node2']));
+  await expect(property).toHaveValue(JSON.stringify(['network','node2','y']));
+  await page.locator('[data-seek]').fill('0');
+  await object.selectOption(JSON.stringify(['network','node0']));
+  await property.selectOption(JSON.stringify(['network','node0','y']));
+  await page.locator('[data-seek]').fill('1000');
+  await expect(object).toHaveValue('');
+  for(const id of ['node0','node1']){
+    await expect(object.locator('option').filter({hasText:'network / '+id})).toHaveCount(0);
+  }
+  await expect(action(page,'add-track')).toHaveCount(0);
+  await page.locator('[data-seek]').fill('2000');
+  await expect(object).toHaveValue('');
+  await object.selectOption(JSON.stringify(['network','packet']));
+  for(const dimension of ['width','height']){
+    await expect(property.locator('option').filter({hasText:dimension})).toHaveCount(0);
+  }
+  await expect(main(page)).toHaveAttribute('data-revision','0');
+  await object.selectOption(JSON.stringify(['network','node0']));
+  await property.selectOption(JSON.stringify(['network','node0','y']));
+  await action(page,'add-track').press('Enter');
+  await expect(main(page)).toHaveAttribute('data-revision','1');
+  await expect(property).toHaveValue('');
+  await expect(action(page,'add-track')).toBeDisabled();
+  expect((await read(page)).scenes[0].tracks.at(-1)).toMatchObject({target:'node0',property:'y'});
+});
+
+test('target ranges, name and ID reach offscreen objects and reload clears the old session selection',async({page})=>{
+  await open(page);
+  const document=await project(page),objects=document.drawing.pages[0].objects;
+  // Six existing objects, then 205 beyond the viewport. The middle page starts at off94.
+  for(let i=0;i<205;i++)objects.push({...objects[0],id:'off'+i,name:'部品 '+i,x:2000+i*200});
+  await load(page,document);
+  const summary=editor(page).locator('ui-playback-track-list summary');
+  const search=field(page,'target-search'), object=field(page,'target-object'), property=field(page,'target');
+  await summary.press('Enter');
+  await expect(object.locator('option')).toHaveCount(100);
+  await field(page,'target-range').selectOption(JSON.stringify(['network','off94']));
+  await expect(object).toHaveValue(JSON.stringify(['network','off94']));
+  await property.selectOption(JSON.stringify(['network','off94','x']));
+  await action(page,'add-track').press('Enter');
+  await expect(main(page)).toHaveAttribute('data-revision','1');
+  expect((await read(page)).scenes[0].tracks.at(-1)).toMatchObject({
+    target:'off94',property:'x',keys:[{timeMs:0,value:20800}],
+  });
+
+  await search.fill('off204');
+  await expect(object.locator('option')).toHaveCount(1);
+  await search.dispatchEvent('compositionstart');
+  await search.fill('部品 204');
+  await search.dispatchEvent('keydown',{key:'Enter',isComposing:true});
+  await search.dispatchEvent('compositionend');
+  await expect(object).toHaveValue(JSON.stringify(['network','off204']));
+  await property.selectOption(JSON.stringify(['network','off204','x']));
+  await summary.press('Space');
+  await expect(property).toHaveCount(0);
+  await summary.press('Enter');
+  await expect(search).toHaveValue('部品 204');
+  await expect(property).toHaveValue(JSON.stringify(['network','off204','x']));
+  await action(page,'add-track').press('Enter');
+  await expect(main(page)).toHaveAttribute('data-revision','2');
+  const edited=await read(page);
+  expect(edited.scenes[0].tracks.at(-1)).toMatchObject({
+    target:'off204',property:'x',keys:[{timeMs:0,value:42800}],
+  });
+  await property.selectOption(JSON.stringify(['network','off204','y']));
+  await page.locator('[data-save]').click();
+  await expect(main(page)).toHaveAttribute('data-dirty','false');
+  await page.locator('[data-reload]').click();
+  await expect(main(page)).toHaveAttribute('data-revision','0');
+  await expect(search).toHaveValue('');
+  await expect(object).toHaveValue(JSON.stringify(['network','node0']));
+  expect(await read(page)).toEqual(edited);
+});
+
+test('explicit addition reads the current preview property and places it at zero',async({page})=>{
+  await page.goto('/catalog/playback?example=series&probe=1');
+  await page.locator('[data-mode=base]').click();
+  const document=await project(page);
+  expect(document.drawing.pages[0].objects[0].width).toBe(600);
+  await load(page,document);
+  await page.locator('[data-mode=preview]').click();
+  await page.locator('[data-seek]').fill('4000');
+  await editor(page).locator('ui-playback-track-list summary').press('Enter');
+  await field(page,'target-object').selectOption(JSON.stringify(['network','line0']));
+  await field(page,'target').selectOption(JSON.stringify(['network','line0','width']));
+  const before=JSON.parse((await page.locator('#playback-state').getAttribute('data-value'))!);
+  expect(before.page.objects[0].width).toBe(800);
+  await action(page,'add-track').press('Enter');
+  await expect(main(page)).toHaveAttribute('data-revision','1');
+  expect((await read(page)).scenes[0].tracks.at(-1)).toMatchObject({
+    target:'line0',property:'width',keys:[{timeMs:0,value:800}],
+  });
+  await undo(page);
+  expect(await project(page)).toEqual(before.project);
 });
 
 test('the inspector keeps rejected times and invalid numbers, then applies time, value and easing together', async ({page}) => {

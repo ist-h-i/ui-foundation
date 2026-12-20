@@ -138,16 +138,28 @@ export class PlaybackCatalog {
     const view=projectDrawing(base,this.frame());
     return this.stage()==='preview' ? compareExample(view,this.active(),this.amplitude(),this.player().data()) : view;
   });
+  // Only rebuild the picker when the saved geometry or the set of displayed
+  // objects changes. A time sample can remove an object or split a data series.
+  private readonly targetPage=computed(()=>({
+    base:currentPage(this.workspace().drawing), objects:this.page().objects,
+  }),{equal:(a,b)=>a.base===b.base && a.objects.length===b.objects.length &&
+    a.objects.every((o,i)=>o.id===b.objects[i].id)});
+  private readonly targetScene=computed(()=>this.frame().scene);
+  private readonly properties=['x','y','width','height','rotation','opacity','fill','stroke','text','visible'] as const;
   readonly targets=computed(()=>{
-    const page=this.page();
+    const {base,objects}=this.targetPage();
+    const ids=new Set(base.objects.map(o=>o.id));
+    const visible=new Set(base.layers.filter(l=>l.visible).map(l=>l.id));
+    const heights=new Set(this.targetScene().tracks.filter(t=>t.pageId===base.id && t.property==='height').map(t=>t.target));
     const options:PlaybackTrackTarget[]=[];
-    for(const item of page.objects){
-      for (const property of ['x','y','width','height','rotation','opacity','fill','stroke','text','visible'] as const){
-        if(item.kind==='circle'&&property==='height')continue;
+    for(const item of objects){
+      if(!ids.has(item.id)||!visible.has(item.layerId))continue;
+      for(const property of this.properties){
+        if(item.kind==='circle'&&(property==='height'||property==='width'&&heights.has(item.id)))continue;
         const value=property==='visible'?true:item[property];
         const kind:PlaybackTrack['kind']=property==='visible'?'boolean':property==='text'?'text':
           property==='fill'||property==='stroke'?'color':'number';
-        options.push({target:item.id,name:item.name+' · '+property,pageId:page.id,property,kind,value});
+        options.push({target:item.id,name:item.name+' · '+property,pageId:base.id,property,kind,value});
       }
     }
     options.push({target:'summary',name:this.t('数値','Value'),kind:'number',property:'value',value:0});
@@ -241,7 +253,26 @@ export class PlaybackCatalog {
     const track=this.frame().scene.tracks.find(t=>t.id===id);
     if(track?.pageId===this.page().id)this.draw({type:'select',ids:[track.target]});
   }
-  edit(edit:PlaybackEdit){this.player().pause();this.apply({type:'edit',edit});}
+  edit(edit:PlaybackEdit){
+    this.player().pause();
+    if(edit.type==='add-track' && edit.track.pageId!==undefined){
+      // The option list owns labels and identities. Read the actual displayed
+      // property again after stopping the clock, including any preview transform.
+      const track=edit.track, page=this.page(), scene=this.frame().scene;
+      const matches=(t:PlaybackTrack|PlaybackTrackTarget)=>
+        t.pageId===track.pageId && t.target===track.target && t.property===track.property;
+      const item=page.objects.find(o=>o.id===track.target);
+      const property=this.properties.find(p=>p===track.property);
+      if(!item || !property || page.id!==track.pageId || scene.id!==edit.sceneId ||
+         scene.tracks.some(matches) || !this.targets().some(matches)){
+        this.message.set(this.t('対象が変わりました。追加先の属性を選び直してください。','The target changed. Choose a property again.'));
+        return;
+      }
+      const value=property==='visible'?true:item[property];
+      edit={...edit,track:{...track,keys:[{timeMs:0,value}]}};
+    }
+    this.apply({type:'edit',edit});
+  }
   draw(action:DrawingIntent){
     if(action.type==='undo'||action.type==='redo'){this.apply({type:action.type});return;}
     if(action.type==='select'){
