@@ -348,10 +348,11 @@ export async function assess(page, url, task, round, result, chart, quality=fals
   if(quality)result.at='narrow';
   await narrow();
   result.overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));
-  await note();
+  const noteValue=()=>field('note').evaluateAll(([el])=>el?.value??null);
+  if(!recheck||task!==4)await note();
   if(quality){
-    await check(field('note')).toBeVisible();
-    result.note=await field('note').inputValue();
+    if(!recheck||task!==4)await check(field('note')).toBeVisible();
+    result.note=await noteValue();
     if(task===4){
       const table=()=>page.locator('table,[role="table"],[role="grid"]').evaluateAll(tables=>
         tables.some(el=>!el.closest('ui-chart')&&el.checkVisibility({opacityProperty:true,visibilityProperty:true})&&
@@ -359,22 +360,22 @@ export async function assess(page, url, task, round, result, chart, quality=fals
       result.table=await table();
       result.selection=(await field('state').innerText()).trim();
       if(recheck){
-        check(await displayed(field('note'))).toBe(true);
+        result.fallback={narrowNoteVisible:await displayed(field('note'))};
         await read('state','narrow');
         result.at='fallback';
         if(round===1){
           await click('toggle');
           await rendered();
         }
-        result.fallback={
-          chartOff:!await displayed(specialist),
+        Object.assign(result.fallback,{
+          chartOff:!await displayed(page.locator('ui-chart :is(canvas,svg)')),
           painted:await graphicPaint(standard),
           table:await table(),
           selection:await read('state','fallback'),
           overflow:await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth)),
-          note:await field('note').inputValue(),
+          note:await noteValue(),
           noteVisible:await displayed(field('note')),
-        };
+        });
         if(round===1){
           result.fallback.restored=false;
           if(await available('toggle')){
@@ -385,9 +386,9 @@ export async function assess(page, url, task, round, result, chart, quality=fals
               await rendered();
               result.fallback.restored=await graphicPaint(specialist);
             }while(!result.fallback.restored&&Date.now()<end);
-            await note();
-            await state('20');
-            check(await displayed(field('note'))).toBe(true);
+            result.fallback.restoredNote=await noteValue();
+            result.fallback.restoredNoteVisible=await displayed(field('note'));
+            result.fallback.restoredSelection=await read('state','restore-chart');
             result.fallback.restoredTable=await table();
             result.fallback.restoredOverflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));
           }

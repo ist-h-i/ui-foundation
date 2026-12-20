@@ -152,7 +152,8 @@ test('recheck measures the actual chapter after a resize, before a click can res
 });
 
 test('recheck distinguishes hidden specialist and missing fallback at narrow width',async()=>{
-  for(const fault of ['nested','not-restored','transparent','none','lost','still-on','blank','caption','table-on','table-off','hidden','one-way']){
+  for(const fault of ['restore-note','restore-table','no-note','nested','not-restored','transparent','none',
+    'lost','still-on','marker-only','blank','caption','table-on','table-off','hidden','one-way']){
     const result=await exercise(4,1,`
       <table><tr><td><button data-pick>選択</button></td></tr></table>
       <span data-state>10</span><div data-chart><ui-chart><canvas></canvas></ui-chart></div>
@@ -160,28 +161,33 @@ test('recheck distinguishes hidden specialist and missing fallback at narrow wid
       field('pick').onclick=()=>set('state',20);
       const table=document.querySelector('table');
       onresize=()=>{table.hidden=innerWidth===320&&${fault==='table-on'};};
-      const specialist=field('chart').firstElementChild;
+      const wrap=field('chart'), specialist=wrap.firstElementChild;
+      const note=field('note'), label=note.parentElement;
       const nested=${['nested','not-restored'].includes(fault)};
       if(nested)field('chart').append(field('standard'));
       let off=false;
       field('toggle').onclick=()=>{
         if(off){
+          wrap.setAttribute('data-chart','');
           if(${fault!=='not-restored'})field('chart').prepend(specialist);
           field('chart').hidden=false;
-          table.hidden=false;
+          table.hidden=${fault==='restore-table'};
+          label.append(note);
           field('state').hidden=field('note').hidden=false;
-          field('note').parentElement.style.opacity='';
+          label.style.opacity=${fault==='restore-note'}?'0':'';
           return;
         }
         off=true;
         field('toggle').disabled=${fault==='one-way'};
-        if(nested)specialist.remove();
+        if(${fault==='marker-only'})wrap.removeAttribute('data-chart');
+        else if(nested)specialist.remove();
         else if(${fault==='caption'})field('chart').textContent='非表示';
         else field('chart').hidden=${fault!=='still-on'};
         table.hidden=${fault==='table-off'};
         field('state').hidden=field('note').hidden=${fault==='hidden'};
         field('standard').hidden=${fault==='lost'};
         if(${fault==='transparent'})field('standard').style.opacity=field('note').parentElement.style.opacity='0';
+        if(${fault==='no-note'})note.remove();
       };
       for(const c of document.querySelectorAll('canvas')){
         if(${fault==='blank'}&&c.parentElement===field('standard'))continue;
@@ -192,12 +198,17 @@ test('recheck distinguishes hidden specialist and missing fallback at narrow wid
     assert.equal(result.table,fault!=='table-on');
     assert.equal(result.selection,'20');
     assert.equal(result.fallback.table,fault!=='table-off');
-    assert.equal(result.fallback.noteVisible,!['hidden','transparent'].includes(fault));
+    assert.equal(result.fallback.noteVisible,!['hidden','transparent','no-note'].includes(fault));
+    assert.equal(result.fallback.note,fault==='no-note'?null:'続き Γ');
     assert.equal(result.fallback.selection,'20');
     assert.deepEqual(result.hiddenOutputs,fault==='hidden'?['fallback.state']:[]);
-    assert.equal(result.fallback.chartOff,fault!=='still-on');
+    assert.equal(result.fallback.chartOff,!['still-on','marker-only'].includes(fault));
     assert.equal(result.fallback.restored,!['one-way','not-restored'].includes(fault));
-    if(fault!=='one-way')assert.equal(result.fallback.restoredTable,true);
+    if(fault!=='one-way'){
+      assert.equal(result.fallback.restoredTable,fault!=='restore-table');
+      assert.equal(result.fallback.restoredNoteVisible,fault!=='restore-note');
+      assert.equal(result.fallback.restoredNote,'続き Γ');
+    }
     assert.equal(result.fallback.painted,!['lost','blank','transparent'].includes(fault));
   }
 });
