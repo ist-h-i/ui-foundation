@@ -179,21 +179,23 @@ export class DraftStore<C> {
 }
 
 // A stale compositionend can be followed by a separate final input.
-// Chromium may strip its inputType. Remember only the affected control
-// and consume this hint on the very next edit or composition.
+// Chromium can omit inputType. Match the payload when the old IME
+// supplied one, and consume the hint on the next edit or composition.
 export class CompositionGuard {
-  private readonly interrupted = new WeakSet<EventTarget>();
+  private readonly interrupted = new WeakMap<EventTarget, string>();
   discard(event: Event, owned: boolean) {
     const target = event.target;
-    const afterEnd = target && this.interrupted.delete(target);
+    const prior = target ? this.interrupted.get(target) : undefined;
+    if (target) this.interrupted.delete(target);
     if (owned) return false;
     if (event.type === 'compositionend') {
-      if (target) this.interrupted.add(target);
+      if (target) this.interrupted.set(target, (event as CompositionEvent).data ?? '');
       return true;
     }
     const input = event as InputEvent;
+    const replay = !input.inputType && input.data != null && (prior === '' || prior === input.data);
     return input.isComposing || input.inputType === 'insertFromComposition' ||
-      input.inputType === 'insertCompositionText' || (!!afterEnd && !input.inputType && input.data != null);
+      input.inputType === 'insertCompositionText' || replay;
   }
 }
 

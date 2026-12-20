@@ -344,6 +344,16 @@ for(const drawing of [false,true])test('a late composing input keeps the new tar
   await field.dispatchEvent('compositionend');
   await field.fill('59');
   await expect(field).toHaveValue('59');
+  // A final input with the same payload can be a replay. A different
+  // payload is a new edit even when the browser omits inputType.
+  for(const data of ['83','61']){
+    await field.evaluate((input:HTMLInputElement,data)=>{
+      input.dispatchEvent(new CompositionEvent('compositionend',{bubbles:true,data:'83'}));
+      input.value=data;
+      input.dispatchEvent(new InputEvent('input',{bubbles:true,data}));
+    },data);
+    await expect(field).toHaveValue(data==='83'?'59':'61');
+  }
   await compose(field,'62');
   await field.dispatchEvent('compositionend');
   await expect(field).toHaveValue('62');
