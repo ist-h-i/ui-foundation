@@ -1,6 +1,6 @@
 // Run with node --import tsx. Never change a submission in order to compile it.
 import assert from 'node:assert/strict';
-import {cp,mkdir,mkdtemp,readFile,writeFile} from 'node:fs/promises';
+import {cp,mkdir,mkdtemp,readFile,rm,writeFile} from 'node:fs/promises';
 import {relative,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {stripVTControlCharacters} from 'node:util';
@@ -10,19 +10,26 @@ import {createSourcePolicy} from '../../src/check/policy.ts';
 import {checkSources} from '../../src/check/scanner.ts';
 import {compile,inventory,withApplication,repository,hash,json} from '../../scripts/verification/integration-browser.mjs';
 import {assess} from './browser.mjs';
+import ts from 'typescript';
+import {judge,qualityInputs,qualityExitCode} from './quality.mjs';
+import {withQualityConsumer} from './quality-consumer.mjs';
 
 const base=fileURLToPath(new URL('.',import.meta.url));
 const [previous,output,cohort='ai']=process.argv.slice(2);
-assert.ok(['ai','improved'].includes(cohort),'Unknown submission cohort');
+const quality=cohort==='quality';
+assert.ok(['ai','improved','quality'].includes(cohort),'Unknown submission cohort');
 const arms=cohort==='ai'?['A','B','C','D']:['C'];
-assert.ok(previous&&output,'Expected a checkout of 8aa93d7a and a new output directory.');
+assert.ok(previous&&output,'Expected a baseline checkout (quality: frozen inputs) and a new output directory.');
 const sums=(await readFile(resolve(base,cohort,'SHA256SUMS'),'utf8')).trim().split('\n');
 assert.equal(sums.length,arms.length*15);
+const inputs=quality?await qualityInputs():undefined;
+if(quality)assert.deepEqual(inputs,JSON.parse(await readFile(previous,'utf8')),'Assessment inputs changed');
 await mkdir(output);
 await mkdir(resolve(base,'.local'),{recursive:true});
-const report={node:process.version,cohort,protocol:{},arms:{}};
+const report={node:process.version,cohort,protocol:{},arms:{},inputs};
 for(const name of ['README.md','initial.md','change.md','handoff.md','adapter.md'])
   report.protocol[name]=hash(await readFile(resolve(base,'protocol',name)));
+if(quality)report.protocol['quality-handoff.md']=inputs['protocol/quality-handoff.md'];
 report.lock=hash(await readFile(resolve(base,'package-lock.json')));
 const browser=await chromium.launch({channel:'chromium'});
 report.browser=browser.version();
@@ -47,7 +54,8 @@ try{
         assert.ok(sums.includes(hash(raw)+'  '+arm+'/'+path),'Unfrozen input '+arm+'/'+path);
         await writeFile(resolve(root,'src',path),raw);
         const code=raw.toString();
-        const specifiers=[...code.matchAll(/(?:from\s*|import\s*\(\s*)['"]([^'"]+)['"]/g)].map(m=>m[1]);
+        const specifiers=quality?ts.preProcessFile(code,true,true).importedFiles.map(f=>f.fileName):
+          [...code.matchAll(/(?:from\s*|import\s*\(\s*)['"]([^'"]+)['"]/g)].map(m=>m[1]);
         current.cases.push({name,task,round,path,sha256:hash(raw),specifiers});
         await writeFile(resolve(root,name+'.ts'),`import {bootstrapApplication} from '@angular/platform-browser';
 import {AppComponent} from './src/${path.slice(0,-3)}';
@@ -67,52 +75,113 @@ bootstrapApplication(AppComponent).then(app=>{Object.assign(window,{destroyApp:(
     current.checks=scan.checked;
     for(const test of current.cases)test.diagnostics=scan.diagnostics.filter(d=>d.file.endsWith('/src/'+test.path))
       .map(({rule,line,severity})=>({rule,line,severity}));
-    let pending=[...current.cases],bundle;
-    while(pending.length){
-      try{
-        bundle=await compile(root,pending.map(t=>t.name+'.ts'),Object.fromEntries(pending.map(t=>[t.name,'compiled/'+t.name+'.js'])),
-          {jsx:'react-jsx',allowSyntheticDefaultImports:true});
-        break;
-      }catch(error){
-        const diagnostic=stripVTControlCharacters(error.message).replaceAll(root,'<app>').replaceAll(repository,'<repo>');
-        await writeFile(resolve(output,arm+'-compile-'+pending.length+'.txt'),diagnostic);
-        const broken=pending.filter(t=>diagnostic.includes('src/'+t.path+':')||diagnostic.includes(t.name+'.ts:'));
-        if(!broken.length)throw error; // toolchain failure is not a submission failure
-        for(const t of broken){
-          t.compiled=false;
-          t.failure=diagnostic.split('\n').filter(l=>l.includes('src/'+t.path+':')||l.includes(t.name+'.ts:')).slice(0,4);
-        }
-        pending=pending.filter(t=>!broken.includes(t));
-      }
-    }
-    for(const test of pending){
-      test.compiled=true;
-      const chunks=inventory(root,bundle,test.name);
-      const context=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
-      const page=await context.newPage();
-      try{
-        await withApplication(root,bundle,'/',async(url,calls)=>{
-          test.requests=calls;
-          const visible=()=>chunks.filter(c=>calls.some(req=>req.sha256===c.sha256));
-          const chart=()=>visible().some(c=>c.inputs.some(f=>/\/(echarts|zrender)\//.test(f)));
-          try{
-            await assess(page,url+'?entry='+test.name,test.task,test.round,test,chart);
-          }finally{
-            test.chartModule=chart();
-            test.delivered=visible().map(({initial,bytes,gzip,sha256})=>({initial,bytes,gzip,sha256}));
+    if(quality){
+      assert.equal(current.checkedFiles,15,'Incomplete source inspection');
+      for(const chart of [false,true]){
+        await withQualityConsumer(chart,async(app,evidence)=>{
+          for(const test of current.cases){
+            if((test.round===1&&test.task===4)!==chart)continue;
+            test.consumer=evidence;
+            // One compiler root per dependency set. A submission never sees
+            // another round's source, bootstrap or compiled output.
+            const input='src/'+test.path,entry=test.name+'.ts';
+            await cp(resolve(root,input),resolve(app,input));
+            await cp(resolve(root,entry),resolve(app,entry));
+            await evaluate(app,[test],arm);
+            test.assessment=judge(test);
+            await json(resolve(output,'ai.json'),report);
+            await rm(resolve(app,entry));
+            await rm(resolve(app,'src'),{recursive:true});
+            await rm(resolve(app,'compiled'),{recursive:true,force:true});
           }
-        },test.round===1&&test.task===4?['angular/specialist.css']:[],arm!=='B');
-      }catch(error){
-        test.failure=stripVTControlCharacters(error.message).split('\n').filter(Boolean).slice(0,6);
-      }finally{await context.close();}
-      console.log(arm,test.name,test.at??'passed',test.operations??false);
-      await json(resolve(output,'ai.json'),report);
-    }
+        });
+      }
+    }else await evaluate(root,current.cases,arm);
     await json(resolve(output,'ai.json'),report);
-    console.log(arm,pending.length,'compiled of 15,',current.checkedFiles,'files scanned');
+    console.log(arm,current.cases.filter(t=>t.compiled).length,'compiled of 15,',current.checkedFiles,'files scanned');
   }
 }finally{await browser.close();}
-if(Object.values(report.arms).some(arm=>arm.checkedFiles!==15||arm.cases.some(c=>
+if(quality){
+  report.complete=true;
+  await json(resolve(output,'ai.json'),report);
+  process.exitCode=qualityExitCode(report.arms.C.cases);
+}else if(Object.values(report.arms).some(arm=>arm.checkedFiles!==15||arm.cases.some(c=>
   !c.compiled||!c.operations||c.failure||c.overflow||c.violations?.length||c.unexpectedRequests?.length||
   Object.values(c.staticVisits??{}).some(visit=>!visit.visible)||
   c.diagnostics.some(d=>d.severity==='error')||c.chartModule!==(c.task===4&&c.round===1))))process.exitCode=1;
+
+async function evaluate(root,cases,arm){
+  let pending=[...cases],bundle;
+  while(pending.length){
+    try{
+      bundle=await compile(root,pending.map(t=>t.name+'.ts'),Object.fromEntries(pending.map(t=>[t.name,'compiled/'+t.name+'.js'])),
+        quality?{}:{jsx:'react-jsx',allowSyntheticDefaultImports:true});
+      break;
+    }catch(error){
+      const diagnostic=stripVTControlCharacters(error.message).replaceAll(root,'<app>').replaceAll(repository,'<repo>');
+      await writeFile(resolve(output,arm+'-compile-'+(quality?pending[0].name:pending.length)+'.txt'),diagnostic);
+      const broken=pending.filter(t=>diagnostic.includes('src/'+t.path+':')||diagnostic.includes(t.name+'.ts:'));
+      if(!broken.length&&quality&&!pending[0].consumer.chart&&
+        /\.ui\/generated\/angular\/.*TS2307: Cannot find module '(echarts|zrender)['/]/.test(diagnostic)){
+        // In an isolated install the missing specialist type can be
+        // reported at the generated import rather than at the caller.
+        broken.push(pending[0]);
+      }
+      if(!broken.length)throw error; // toolchain failure is not a submission failure
+      for(const t of broken){
+        t.compiled=false;
+        if(quality)t.operations=null;
+        t.failure=diagnostic.split('\n').filter(l=>l.includes('src/'+t.path+':')||l.includes(t.name+'.ts:')||
+          quality&&l.includes('TS2307: Cannot find module')).slice(0,4);
+      }
+      pending=pending.filter(t=>!broken.includes(t));
+    }
+  }
+  for(const test of pending){
+    test.compiled=true;
+    const chunks=inventory(root,bundle,test.name);
+    const context=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
+    const page=await context.newPage();
+    let assetFailure;
+    try{
+      await withApplication(root,bundle,'/',async(url,calls)=>{
+        test.requests=calls;
+        const visible=()=>chunks.filter(c=>calls.some(req=>req.sha256===c.sha256));
+        const specialist=c=>c.inputs.some(f=>/\/(echarts|zrender)\//.test(f));
+        const chart=()=>visible().some(specialist);
+        if(quality){
+          test.chartBundled=chunks.some(specialist);
+          const paths=new Set(['/','/styles.css',...chunks.map(c=>c.path.slice('dist'.length))]);
+          const localAsset=req=>{
+            const target=new URL(req.url());
+            return req.method()==='GET'&&target.origin===new URL(url).origin&&paths.has(target.pathname);
+          };
+          page.on('response',res=>{
+            if(localAsset(res.request())&&!res.ok())assetFailure=Error('Assessment asset HTTP '+res.status());
+          });
+          page.on('requestfailed',req=>{
+            if(localAsset(req)&&req.failure()?.errorText!=='net::ERR_ABORTED')assetFailure=Error('Assessment asset unavailable');
+          });
+          await page.route('**/*',route=>{
+            const req=route.request(),target=new URL(req.url());
+            if(localAsset(req))return route.continue();
+            if(req.method()==='GET'&&target.origin===new URL(url).origin)test.unexpectedRequests.push('GET '+target.pathname);
+            return route.abort();
+          });
+        }
+        try{
+          await assess(page,url+'?entry='+test.name,test.task,test.round,test,chart,quality);
+        }finally{
+          test.chartModule=chart();
+          test.delivered=visible().map(({initial,bytes,gzip,sha256})=>({initial,bytes,gzip,sha256}));
+        }
+      },test.round===1&&test.task===4?['angular/specialist.css']:[],arm!=='B');
+    }catch(error){
+      if(quality&&(!test.at||test.at==='accessibility'||page.isClosed()||!browser.isConnected()))throw error;
+      test.failure=stripVTControlCharacters(error.message).split('\n').filter(Boolean).slice(0,6);
+    }finally{await context.close();}
+    if(assetFailure)throw assetFailure;
+    console.log(arm,test.name,(quality?judge(test).first:test.at)??'passed',test.operations??false);
+    if(!quality)await json(resolve(output,'ai.json'),report);
+  }
+}

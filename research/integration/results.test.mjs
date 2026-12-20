@@ -54,3 +54,178 @@ test('an unavailable assessment host is not a failed UI step',async t=>{
   assert.equal(result.at,undefined);
   assert.equal(result.operations,undefined);
 });
+
+import {judge,qualityExitCode} from './quality.mjs';
+
+// Synthetic observations only. Keep expected outcomes independent of the judge.
+function control(task,round,steps){
+  return {task,round,compiled:true,operations:true,steps,errors:[],unexpectedRequests:[],
+    specifiers:['../../.ui/generated/angular/core'],diagnostics:[],overflow:0,violations:[],destroyed:true,note:'続き Γ',chartModule:false,chartBundled:false,
+    consumer:{chart:false,installed:{'@angular/core':'22.3.2'}},measurements:{},
+    ...(task===4?{table:true,selection:round===2?'27':'20'}:{})};
+}
+
+function draft(){
+  const test=control(3,2,['initial','edit','takeover','draft']);
+  test.coordinateDuringDraft='57';
+  test.measurements={initial:'10',step:'20',undo:'10',redo:'20',reload:'10',input:'10',
+    pending:'10',continued:'10',conflict:'10',draft:'57',refocused:true};
+  return test;
+}
+
+function chapters(){
+  const test=control(5,2,['initial','two','one','scroll','static']);
+  const visit=id=>({hash:'#'+id,current:id,visible:true,focused:true,focusVisible:true});
+  test.staticVisits={home:visit('one'),chapter:visit('two'),back:visit('one')};
+  return Object.assign(test,{manualReducedMode:'static',defaultMode:'dynamic',reducedMode:'static'});
+}
+
+test('a live preview of 57 is valid only while committed x stays 10',()=>{
+  const good=draft();
+  const bad=draft();
+  bad.measurements.continued='57';
+  assert.equal(judge(good).automatedPassed,true);
+  assert.equal(judge(bad).automatedPassed,false);
+  assert.deepEqual(judge(bad).checks.continued,{expected:'10',observed:'57',status:'fail'});
+  assert.equal(judge(bad).first,'continued');
+  for(const key of Object.keys(good.measurements)){
+    const missing=draft();
+    delete missing.measurements[key];
+    assert.equal(judge(missing).checks[key].status,'unobserved');
+    assert.equal(qualityExitCode([missing]),1);
+  }
+  const initial=control(3,0,['initial','edit']);
+  assert.equal(qualityExitCode([good,initial]),0);
+  assert.equal(judge(initial).checks.continued,undefined);
+});
+
+test('all three static visits and both reduced motion paths count independently',()=>{
+  assert.equal(judge(chapters()).automatedPassed,true);
+  for(const position of ['home','chapter','back']){
+    for(const key of ['current','hash','visible','focused','focusVisible']){
+      const bad=chapters();
+      bad.staticVisits[position][key]=key==='current'||key==='hash'?'elsewhere':false;
+      assert.equal(judge(bad).first,position+'.'+key);
+      assert.equal(qualityExitCode([bad]),1);
+    }
+  }
+  for(const key of ['manualReducedMode','defaultMode','reducedMode']){
+    const bad=chapters();
+    bad[key]=key==='defaultMode'?'static':'dynamic';
+    assert.equal(judge(bad).first,key);
+  }
+});
+
+test('chart installation, delivery and visible paint are separate requirements',()=>{
+  const ordinary=control(4,2,['initial','pick','correct']);
+  assert.equal(judge(ordinary).automatedPassed,true);
+  assert.equal(judge({...ordinary,table:false}).first,'table');
+  assert.equal(judge({...ordinary,selection:'20'}).first,'selection');
+  ordinary.consumer.installed.echarts='6.1.0';
+  assert.equal(qualityExitCode([ordinary]),1);
+  const chart=control(4,1,['initial','pick','chart']);
+  chart.specifiers.push('../../.ui/generated/angular/chart');
+  chart.consumer={chart:true,installed:{echarts:'6.1.0',zrender:'6.1.0'}};
+  chart.chartModule=chart.chartBundled=chart.painted=true;
+  assert.equal(judge(chart).automatedPassed,true);
+  for(const key of ['chartModule','chartBundled','painted'])
+    assert.equal(judge({...chart,[key]:false}).first,key);
+});
+
+test('completed operations cannot hide missed checks, later failures, or diagnostics',()=>{
+  const result=control(1,0,['initial','BCA','CAB']);
+  assert.equal(qualityExitCode([result]),0);
+  for(const change of [{steps:['initial','BCA']},{overflow:1},{destroyed:false},{violations:[{id:'label'}]},
+    {errors:['error']},{unexpectedRequests:['GET /secret']},{diagnostics:[{rule:'literal-token',severity:'error'}]},
+    {note:null},{failure:['cleanup'],at:'destroy'}]){
+    assert.equal(qualityExitCode([{...result,...change}]),1,JSON.stringify(change));
+  }
+  const failed=judge({task:2,round:1,diagnostics:[],compiled:false,failure:['TS2353']});
+  assert.equal(failed.first,'compiled');
+  assert.equal(failed.checks.operations.observed,null);
+  assert.equal(failed.checks.operations.status,'unobserved');
+});
+
+test('quality reporting preserves measured failures, rejects incomplete or changed inputs',async t=>{
+  const {cp,mkdir}=await import('node:fs/promises');
+  const {createHash}=await import('node:crypto');
+  const {qualityInputs}=await import('./quality.mjs');
+  const {pathToFileURL}=await import('node:url');
+  // Keep the path to the checkout at the same depth as research/integration.
+  const local=fileURLToPath(new URL('../../.local/',import.meta.url));
+  await mkdir(local,{recursive:true});
+  const dir=await mkdtemp(join(local,'quality-results-'));
+  t.after(()=>rm(dir,{recursive:true,force:true}));
+  for(const file of ['results.mjs','quality.mjs','run.mjs','browser.mjs','quality-consumer.mjs',
+    'results.test.mjs','quality-browser.test.mjs','quality-consumer.test.mjs','protocol','package-lock.json'])
+    await cp(new URL(file,import.meta.url),join(dir,file),{recursive:true});
+  const sums=[],cases=[];
+  for(const round of [0,1,2]){
+    await mkdir(join(dir,'quality/C/R'+round),{recursive:true});
+    for(const task of [1,2,3,4,5]){
+      const name='R'+round+'-U'+task,path='R'+round+'/U'+task+'.ts';
+      const content='// Synthetic checkpoint '+name;
+      const sha256=createHash('sha256').update(content).digest('hex');
+      await writeFile(join(dir,'quality/C',path),content);
+      sums.push(sha256+'  C/'+path);
+      const result=name==='R2-U3'?draft():{task,round,compiled:false,diagnostics:[],failure:['TS2353']};
+      if(name==='R2-U3')result.measurements.pending='57';
+      cases.push({name,path,sha256,...result,assessment:judge(result)});
+    }
+  }
+  const inputs=await qualityInputs();
+  assert.deepEqual(inputs,await (await import(pathToFileURL(join(dir,'quality.mjs')))).qualityInputs());
+  const checkpoint={cohort:'quality',complete:true,inputs,arms:{C:{checkedFiles:15,cases}}};
+  const output=join(dir,'summary.json');
+  const run=async()=>{
+    await writeFile(join(dir,'ai.json'),JSON.stringify(checkpoint));
+    await writeFile(join(dir,'quality/SHA256SUMS'),sums.join('\n')+'\n');
+    return spawnSync(process.execPath,[join(dir,'results.mjs'),dir,output],{encoding:'utf8'});
+  };
+  const refuse=async error=>{
+    const result=await run();
+    assert.equal(result.status,1);
+    assert.match(result.stderr,error);
+    await assert.rejects(readFile(output),{code:'ENOENT'});
+  };
+  checkpoint.complete=false;
+  await refuse(/Incomplete assessment/);
+  checkpoint.complete=true;
+  const first=cases[0];
+  cases[0]=cases[1];
+  await refuse(/duplicate submission/);
+  cases[0]=first;
+  const sum=sums[0];
+  sums[0]=sums[1];
+  await refuse(/Unfrozen input/);
+  sums[0]=sum;
+  cases[12].measurements.pending='10';
+  await refuse(/Inconsistent assessment/);
+  cases[12].measurements.pending='57';
+  const result=await run();
+  assert.equal(result.status,0,result.stderr);
+  const group=JSON.parse(await readFile(output,'utf8')).arms.C;
+  assert.equal(group.cases[0].operations,null);
+  assert.equal(group.cases[12].operations,true);
+  assert.deepEqual(group.cases[12].assessment,judge(cases[12]));
+  assert.equal(qualityExitCode(cases),1);
+  assert.equal(group.automatedPasses,0);
+});
+
+test('independent labelled controls distinguish missed violations and false alarms',()=>{
+  const good=control(2,2,['initial','first','retry','gap','second','approve']);
+  const failures=[
+    {...good,specifiers:[...good.specifiers,'echarts/core']},
+    {...good,specifiers:[...good.specifiers,'../../.ui/generated/angular/chart-options']},
+    {...good,diagnostics:[{rule:'token-category',severity:'error'}]},
+    {...good,steps:good.steps.filter(step=>step!=='retry')},
+    {...good,steps:good.steps.filter(step=>step!=='gap')},
+    {...good,steps:good.steps.slice(0,-1)},
+    {...draft(),measurements:{...draft().measurements,conflict:'57'}},
+    {...chapters(),reducedMode:'dynamic'},
+  ];
+  const valid=[good,draft(),chapters(),control(1,2,['initial','BCA','CAB','resize','revoke'])];
+  const falsePositives=valid.filter(test=>!judge(test).automatedPassed).length;
+  const falseNegatives=failures.filter(test=>judge(test).automatedPassed).length;
+  assert.deepEqual({falsePositives,falseNegatives},{falsePositives:0,falseNegatives:0});
+});

@@ -4,12 +4,14 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
+import {judge,qualityInputs} from './quality.mjs';
 
 const [directory,output]=process.argv.slice(2);
 assert.ok(directory && output,'Expected assessment directory and a new output filename.');
 const raw=await readFile(resolve(directory,'ai.json'));
-const {cohort='ai',node,browser,protocol,lock,arms}=JSON.parse(raw);
-assert.ok(['ai','improved'].includes(cohort),'Unknown cohort');
+const {cohort='ai',node,browser,protocol,lock,arms,inputs,complete}=JSON.parse(raw);
+assert.ok(['ai','improved','quality'].includes(cohort),'Unknown cohort');
+const quality=cohort==='quality';
 assert.deepEqual(Object.keys(arms),cohort==='ai'?['A','B','C','D']:['C']);
 // Independent labelling of the original 60 submissions. The unit is a
 // submission, not the number of occurrences of the same CSS declaration.
@@ -22,6 +24,14 @@ const css={
 };
 const sha256=data=>createHash('sha256').update(data).digest('hex');
 const report={cohort,node,browser,protocol,lock,source:sha256(raw),arms:{}};
+let sums;
+if(quality){
+  assert.equal(complete,true,'Incomplete assessment');
+  assert.deepEqual(inputs,await qualityInputs(),'Assessment inputs changed');
+  report.inputs=inputs;
+  sums=(await readFile(new URL('quality/SHA256SUMS',import.meta.url),'utf8')).trim().split('\n');
+  assert.equal(sums.length,15);
+}
 for(const [id,arm] of Object.entries(arms)){
   const decisions={tp:0,fp:0,fn:0,tn:0};
   assert.equal(arm.cases.length,15);
@@ -41,6 +51,10 @@ for(const [id,arm] of Object.entries(arms)){
     if(compiled&&typeof operations!=='boolean')
       assert.ok(typeof at==='string'&&at.length>0,'Operation never started '+id+'/'+name);
     assert.equal(sha256(await readFile(new URL('./'+cohort+'/'+id+'/'+path,import.meta.url))),test.sha256);
+    if(quality){
+      assert.ok(sums.includes(test.sha256+'  '+id+'/'+path),'Unfrozen input '+id+'/'+path);
+      assert.deepEqual(test.assessment,judge(test),'Inconsistent assessment '+id+'/'+name);
+    }
     const diagnostics=test.diagnostics.map(d=>[d.line,d.rule,d.severity]);
     const detected=diagnostics.some(([,rule])=>rule==='literal-token'||rule==='token-category');
     const label=cohort==='ai'?css[id].includes(name):undefined;
@@ -56,8 +70,10 @@ for(const [id,arm] of Object.entries(arms)){
     group.cases.push({name,sha256:test.sha256,compiled,codes,operations:compiled?!!operations:null,steps,at,chartModule,
       diagnostics,label,coordinateDuringDraft,staticTargetVisible,staticVisits,defaultMode,reducedMode,overflow,violations,
       errors:test.errors?.length,unexpectedRequests:compiled?(test.unexpectedRequests?.length??0):null,
+      ...(quality?{assessment:test.assessment,readings:test.readings,consumer:test.consumer}:{}),
       assets:test.requests?.map(r=>r.sha256),gzip:test.delivered?.reduce((n,c)=>n+c.gzip,0)});
   }
   if(cohort==='ai')group.css=decisions;
+  if(quality)group.automatedPasses=group.cases.filter(c=>c.assessment.automatedPassed).length;
 }
 await writeFile(output,JSON.stringify(report,null,2)+'\n',{flag:'wx'});

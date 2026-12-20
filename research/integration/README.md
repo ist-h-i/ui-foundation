@@ -55,6 +55,35 @@ done
 - `improved/` は追加の C 15稿。改善前の稿を上書きせず、作成、改修、引継ぎの順と評価条件を維持した。`results.mjs` は全稿のハッシュを再確認し、コンパイルできなかった稿の操作結果は `null` とする。途中保存に未処理の稿が残るとき、操作開始前の実行環境で例外が発生したとき、操作結果と診断が共にないとき、同じ稿が重複するときは集計を拒否する。初回60稿の CSS の正誤は独立読解の結果を使う。改善後に初回のラベルを流用しない。
 - `ai.json` に各稿のハッシュ、手順、最初に止まった箇所、配信資産、検査結果を残す。`*-static.json` は比較用に同じ検査器を通した全診断。`operations` は指定した画面操作の成否であり、未確定入力と確定モデルの区別、違反の見逃し、表示品質を別に確認する。診断、操作、はみ出し等で未達があると終了コード1となる。提出物の書換えで解消しない。R2/U5 の `staticVisits` は先頭・第2章・戻るを順に記録する。完走数には表示位置の合否を含めず、期待する URL 断片、フォーカス、実際の交差を別に読む。手動の静止操作と OS 設定単独の切替も分ける。
 
+### 改善後の新系列 quality
+
+対象は[仕上げ計画 Q1](../../docs/dynamic-ui-integration-quality-plan.ja.md) の判定器と [Q5 の評価条件](../../docs/verification/dynamic-ui-integration-quality-spec.ja.md)。Q1 の対照試験に提出物は使わない。以下をリポジトリのルートで実行する。Node 26、対応する Chromium、ルートの依存と npm のオフラインキャッシュを使う。
+
+~~~sh
+node --test --test-concurrency=1 research/integration/{results,quality-browser,quality-consumer}.test.mjs
+~~~
+
+**ここから先は Q5 だけで実施する。** 新規の出力先を使い、初稿の依頼前に候補と評価条件を固定する。候補の tarball と SHA-256、実行環境、モデルと推論設定も検証仕様どおり別途保存する。
+
+~~~sh
+git rev-parse HEAD > "$OUT/quality-head.txt"
+node research/integration/quality.mjs > "$OUT/quality-inputs.json"
+~~~
+
+方式 C のみ。各回に使用できるのは利用者向けの資料、今回までの要求、引き継ぐ稿と通常の型検査・ビルド。判定器、過去系列、操作結果は渡さない。各稿1回、1担当の各回上限30分。初稿は [initial](protocol/initial.md)、同じ担当の改修は [change](protocol/change.md)、別の担当への引継ぎは未修正の R1 と [handoff](protocol/handoff.md)・[新系列の追加条件](protocol/quality-handoff.md) を使う。追加条件を R0 や R1 に開示しない。各回の提出直後、次を開示する前に `quality/C/R0/U1.ts` など5ファイルの SHA-256 を、その回の分だけ `quality/SHA256SUMS` に追記して固定する。相対名は `C/R0/U1.ts` 形式、ハッシュとの間は半角空白2個。15稿が揃った時点で次を実行する。
+
+~~~sh
+(cd research/integration/quality && shasum -a 256 -c SHA256SUMS)
+rc=0
+node --import tsx research/integration/run.mjs "$OUT/quality-inputs.json" "$OUT/quality" quality || rc=$?
+echo "$rc" > "$OUT/quality.exit"
+node research/integration/results.mjs "$OUT/quality" "$OUT/quality.json"
+~~~
+
+- 静的検査は従来と同じ設定を使う。各稿を1件ずつ親に依存のない一時アプリに置き、strict AOT、バンドル、配信と実操作を検査する。R1/U4 だけ ECharts 6.1.0 とその依存を導入する。インストール内容、lockfile、入口、バンドルと要求の対応を別々に記録する。
+- 実行は機械判定に未達・未観測があれば終了1。集計の終了0は記録の整合を示す。環境障害、処理途中の保存、提出稿の重複、入力・判定の不一致では集計を作らない。ビルド失敗時は `compiled=false`、操作は `null`。操作完走の `operations` と各適用要件の `assessment.checks` を分け、最初の未達・未観測を `assessment.first`、中断した操作を `at` に残す。対象外の条件は出力しない。
+- `automatedPasses` は機械検査だけの件数。独立レビューで、実際の公開部品の利用と警告、操作後の権限、成功側の処理回数と依存グラフ、確定文書への結び付きと図形の移動、標準図と表とチャートの内容、図解と章の同期、本文の欠けや重なりをソースと画面で照合する。未確認の項目を合格や総合点に換算しない。新系列に過去の正誤ラベルを適用しない。
+
 ## 実操作と性能
 
 ~~~sh
