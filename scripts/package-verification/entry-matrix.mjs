@@ -1,4 +1,4 @@
-// Run with node scripts/package-verification/entry-matrix.mjs [candidate.tgz].
+// Run with node scripts/package-verification/entry-matrix.mjs [candidate.tgz [footprint.json]].
 // The checkout supplies build tools. Apps use a separate, pruned npm tree and
 // the generated output of the packed CLI, never templates from the checkout.
 import assert from 'node:assert/strict';
@@ -13,6 +13,7 @@ import linkerPlugin from '@angular/compiler-cli/linker/babel';
 import { needsLinking } from '@angular/compiler-cli/linker';
 import { chromium } from '@playwright/test';
 import { prepareCandidate } from './candidate.mjs';
+import { measureEntry } from './entry-footprint.mjs';
 import { run } from './run.mjs';
 import { createHash } from 'node:crypto';
 import messageArguments from '../../docs/ui-message-arguments.json' with { type: 'json' };
@@ -774,8 +775,14 @@ async function verify(app, candidate, name, packages) {
     + ` playback: ${bytes(playbackPattern, initial)} initial + ${bytes(playbackPattern, lazy)} lazy bytes`);
   console.log(`  All chunks: ${outputs.reduce((total, file) => total + file.bytes, 0)} bytes, motion modules: ${motionBytes} bytes,`
     + ` async region: ${regionBytes} bytes, execution modules: ${executionBytes} bytes, interaction model: ${interactionBytes} bytes, drawing: ${drawingBytes} bytes, canvas: ${canvasBytes} bytes`);
+  if (footprint) {
+    const gzip = chunks => files(chunks).reduce((sum, file) => sum + gzipSync(file.contents).byteLength, 0);
+    return { ...await measureEntry(app, dependencies, initial, lazy), exercised: !!scenario,
+      initialGzip: gzip(initial), lazyGzip: gzip(lazy) };
+  }
 }
 
+const footprint = process.argv[3];
 const app = await mkdtemp(resolve(tmpdir(), 'ui-entries-'));
 try {
   const tarball = process.argv[2] && resolve(process.argv[2]);
@@ -786,7 +793,9 @@ try {
   console.log('Candidate SHA256', candidate.sha256);
   await execute('tar', ['-xzf', candidate.tarball], app);
   for (const command of ['init', 'sync']) await execute(process.execPath, ['package/dist/cli.js', command], app);
-  for (const [name, packages] of Object.entries(cases)) await verify(app, candidate, name, packages);
+  const entries = {};
+  for (const [name, packages] of Object.entries(cases)) entries[name] = await verify(app, candidate, name, packages);
+  if (footprint) await writeFile(footprint, JSON.stringify({ candidate: candidate.sha256, entries }, null, 2) + '\n', { flag: 'wx' });
 } finally {
   await rm(app, { recursive: true, force: true });
 }
