@@ -533,6 +533,21 @@ test('full viewport limits allow offsets without excusing other dimensions or al
   }
 });
 
+test('an inline size constrained by its parent checks every operand of min()', () => {
+  for (const property of ['width', 'min-width', 'min-inline-size', 'inline-size', 'max-inline-size']) {
+    for (const value of ['min(100%,var(--ui-size-test))', 'min(var(--ui-size-test), 100%)']) {
+      assert.deepEqual(run('a{' + property + ':' + value + '}').diagnostics, [], property);
+    }
+  }
+  for (const value of ['min(95%,var(--ui-size-test))', 'min(100%,12rem)', 'max(100%,var(--ui-size-test))',
+    'min(100%,var(--ui-size-test,8px))', 'min(calc(100% * 2),var(--ui-size-test))',
+    'clamp(var(--ui-size-test),50dvh,var(--ui-size-test))']) {
+    assert.ok(run('a{min-inline-size:' + value + '}').diagnostics.some(d => d.rule === 'literal-token'), value);
+  }
+  assert.ok(run('a{min-inline-size:min(100%,var(--ui-text-test))}').diagnostics.some(d => d.rule === 'token-category'));
+  assert.ok(run('a{padding:min(100%,var(--ui-size-test))}').diagnostics.some(d => d.rule === 'literal-token'));
+});
+
 test('grid track min() accepts a parent-width cap and still checks the other operands', () => {
   assert.deepEqual(run('a{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-test)),1fr))}').diagnostics, []);
   for (const value of ['min(75%,var(--ui-size-test))', 'min(100%,12rem)', 'min(100%,var(--ui-color-test))', 'max(100%,var(--ui-size-test))', 'min(calc(100% * 2),var(--ui-size-test))']) {

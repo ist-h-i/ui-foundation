@@ -83,9 +83,11 @@ function layoutBounds(property: string, nodes: ValueNode[]): Set<ValueNode> {
     } else if (fn === 'min' && terms.some(term => term.type === 'div' && term.value === ',')) {
       terms.forEach((term, i) => {
         if (i && terms[i - 1].value !== ',' || i + 1 < terms.length && terms[i + 1].value !== ',') return;
-        if (grid) {
-          if (term.type === 'word' && term.value === '100%') bounds.add(term);
-        } else inspect(term);
+        // A direct argument bounds the inline size to its parent. Never
+        // exempt a percentage inside arithmetic, var() or a block height.
+        if (term.type === 'word' && term.value === '100%' && (grid || dimension === 'width' || dimension === 'inline-size')) {
+          bounds.add(term);
+        } else if (!grid) inspect(term);
       });
     } else if (!grid && fn === 'calc' && terms[0]?.type === 'word' && viewport.test(terms[0].value) && terms.length > 1) {
       // Full viewport minus one or more offsets, optionally scaled by a count.
@@ -259,7 +261,10 @@ export function checkStyle(property: string, value: string, location: SourceLoca
         }
         if (fn === 'env') { add('unresolved', 'warning', 'Environment-dependent CSS value cannot be statically verified.'); continue; }
         if (/^(calc|min|max|clamp|round|mod|rem|abs|sign|pow|sqrt|hypot|log|exp|sin|cos|tan|asin|acos|atan|atan2|linear-gradient|radial-gradient|conic-gradient|repeating-linear-gradient|repeating-radial-gradient|color-mix|drop-shadow|blur|brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia|translate[xyz3d]*|scale[xyz3d]*|rotate[xyz3d]*|skew[xy]*|matrix(?:3d)?|perspective|inset|circle|ellipse|polygon|rect|fit-content|repeat|minmax|cubic-bezier|steps|linear)$/.test(fn)) {
-          const lengthComposition = /^(calc|min|max|clamp)$/.test(fn) && categories.some((category) => ['space', 'size', 'border', 'text', 'radius'].includes(category));
+          // A parent cap compares widths. Only an inner calculation can
+          // compose a measurement from font metrics and spacing.
+          const parentCap = fn === 'min' && node.nodes.some(term => term.value === '100%' && bounds.has(term));
+          const lengthComposition = !parentCap && /^(calc|min|max|clamp)$/.test(fn) && categories.some((category) => ['space', 'size', 'border', 'text', 'radius'].includes(category));
           const functionCategories = fn === 'drop-shadow' ? ['size', 'space', 'border', 'color'] : fn === 'blur' ? ['size'] : /^(brightness|contrast|grayscale|invert|opacity|saturate|sepia)$/.test(fn) ? ['opacity'] : categories;
           const composedCategories = lengthComposition ? [...new Set([...categories, ...(categories.includes('space') ? ['size', 'border', 'text'] : []), 'leading'])] : functionCategories;
           visit(node.nodes, fn, composedCategories, supportedMath.test(fn) && (coefficients || /var\(/.test(valueParser.stringify(node.nodes))), aliases, seen);
