@@ -43,6 +43,19 @@ test('Home and End synchronize the playback boundaries even without a final scro
   });
   await expect.poll(()=>scroll.evaluate(el=>el.scrollTop)).toBe(15);
   await expect(page.locator('main')).toHaveAttribute('data-time','900');
+  // A boundary command is not a scrollend for the current wheel gesture.
+  // Keep these events in the same task, before the browser's scrollend.
+  await scroll.evaluate(el=>{
+    const seek=document.querySelector<HTMLInputElement>('[data-seek]')!;
+    el.dispatchEvent(new WheelEvent('wheel',{deltaY:1}));
+    el.dispatchEvent(new KeyboardEvent('keydown',{key:'End',cancelable:true}));
+    seek.value='2300';
+    seek.dispatchEvent(new Event('input',{bubbles:true}));
+    el.dispatchEvent(new WheelEvent('wheel',{deltaY:1}));
+    el.scrollTop=25;
+    el.dispatchEvent(new Event('scroll'));
+  });
+  await expect(page.locator('main')).toHaveAttribute('data-time','2300');
 });
 
 test('正逆、速度、区間ループ、スクロールへの介入と動き低減',async({page})=>{

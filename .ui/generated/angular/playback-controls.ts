@@ -134,7 +134,7 @@ export class PlaybackScroll {
       const end=e.key==='End';
       el.scrollTo({top:end?el.scrollHeight:0,behavior:'instant'});
       this.owner?.scroll(this,end?1:0);
-      this.end();
+      this.releaseOwner();
       return;
     }
     if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)) this.take();
@@ -143,6 +143,7 @@ export class PlaybackScroll {
     const el = this.host.nativeElement;
     if (this.owner === this.uiPlaybackScroll()) this.owner.scroll(this,el.scrollTop / (el.scrollHeight-el.clientHeight));
   }
-  protected end() { this.owner?.endScroll(this); this.owner=undefined; this.lastWheel=-Infinity; }
+  private releaseOwner() { this.owner?.endScroll(this); this.owner=undefined; }
+  protected end() { this.releaseOwner(); this.lastWheel=-Infinity; }
   ngOnDestroy() { this.end(); }
 }
