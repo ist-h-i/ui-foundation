@@ -79,3 +79,12 @@ node scripts/verification/drawing-results.mjs "$OUT/drawing.json" "$OUT/drawing-
 ~~~
 
 ブラウザーでの実操作と、フレーム計測のために DOM から渡すイベントを分けて記録する。応答の計測外で U1 の保存件数を照合する。他の用途で閲覧・編集だけから送られた POST は失敗とする。実運用の通信遅延、入力機器の遅延、外部サービスの可用性はこの計測に含まれない。
+
+### 媒体の対照試験
+
+今回の初回計測とは別に、同じ端末で以前の配信資産の状態を確認した。第5段階の [記録](../../docs/verification/playback-2026-12-16.json) の `media.assets` と一致する配信物がある場合に再現できる。他の試験を止め、別端末で `cd "$P5" && UI_FIXTURE_PORT=4326 node scripts/serve.mjs` を起動する。以下のように初回と出力先を分け、得られた結果の `assets` と `script` を元の記録と照合する。異なる資産は別条件とする。
+
+~~~sh
+(cd "$P5" && node scripts/verification/playback-media-comparison.mjs \
+  --url http://127.0.0.1:4326 --output "$OUT/baseline-media.json")
+~~~

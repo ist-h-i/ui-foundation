@@ -12,11 +12,71 @@
   },
   "environment": {"os":"macOS 27.2.1","cpu":"Apple M1","node":"v26.14.0","angular":"22.3.2","playwright":"1.63.0"},
   "checks": {
+    "first-clean-pair": {"command":"pair of editors before local parent creation","exit":1,"log":"ae8f9dc5bb0e663d1456e33af6374e4aeb6b7024653ccf3d8d7203a0308104d9"},
+    "clean-pair": {"command":"pair of editors in clean archive","exit":0,"log":"90e2b73f8cfd4dae57e9a7afae4f78d52cc933937839e4ef6ddc7212576b860e"},
+    "life1": {"command":"initial lifecycle probe before application singleton check","exit":1,"log":"cd9d9b85b7f52bc21e1756f6e7eeeb003f30537cb0ca31153e858aab46c8d841"},
+    "life4": {"command":"lifecycle before correcting the language provider","exit":0,"log":"0199508099a4038fda2202ee1aea9dadafbe21b1222860aae908d891ab81f548"},
+    "locale-red": {"command":"headline check against initial probe without Angular language provider","exit":1,"log":"417cbfa0976ba11392fb35f43cdf1021aacf51ef84ea193c964c2c56e11985f4"},
+    "life5": {"command":"integration-lifecycle","exit":0,"log":"0199508099a4038fda2202ee1aea9dadafbe21b1222860aae908d891ab81f548"},
+    "consumers14": {"command":"initial multi-browser applications","exit":0,"log":"0f0529c4ad6a988aae9a04764f8f6ab0dc56836dde45588345a47e80f7e0881f"},
+    "consumers15": {"command":"multi-browser applications with selection, draft and attempted requests","exit":0,"log":"0f0529c4ad6a988aae9a04764f8f6ab0dc56836dde45588345a47e80f7e0881f"},
+    "unstarted-red": {
+      "command": "result validation control before pre-operation rejection",
+      "exit": 1,
+      "log": "2a32804984d75494bfcdc97ef7c07368c003acc47befcb1c2cfa397a74bc2e10",
+      "counts": [["tests",1],["pass",0],["fail",1],["cancelled",0],["skipped",0]]
+    },
+    "checkpoint2": {
+      "command": "results.test and byte comparisons for both assessments",
+      "exit": 0,
+      "log": "46428a2e3d1eecd1195064ac110dff1df9fb3a42eb4db4dfa5c9486ae3dcd601",
+      "counts": [["tests",1],["pass",1],["fail",0],["cancelled",0],["skipped",0]]
+    },
+    "control5": {"command":"stage five recorded main.js as a separate media control","exit":1,"log":"3bcaa54ce3a0fa21ef908b397fa7b16a31b0b196ad1594f832b82d377c7c26a4"},
+    "perf10": {"command":"sequential measurements","exit":1,"log":"83d0ad7e0d8b086bf936d97725b30592a15535311dfc188cf2c9abae8dab3ea5"},
+    "generation10": {
+      "command": "isolated npm run test:generation",
+      "exit": 0,
+      "log": "305dec923c97b83bae5350cb3173e50b956cdebf59e8aaa72dd8e92121dfdb7a",
+      "counts": [["tests",85],["pass",85],["fail",0],["cancelled",0],["skipped",0]]
+    },
+    "ui10": {"command":"isolated failed desktop files, workers=1","exit":0,"log":"3cf5449f5dd156207537b8dbe877b1898862b52fe0911a204cee37bf86b597e3"},
+    "lock-names": {"command":"two clean installs using different directory names","exit":0,"log":"443a7c7f7618f8eb41316292887ccb12577b959ba0bee83cb1e13400f536a5d2"},
+    "isolated9": {"command":"isolated per-project reruns","exit":0,"log":"63efb71fae125741d5c7900b11e8069a33b1080c4b0597a274684134a70f3ca3"},
+    "http-red": {
+      "command": "assessment HTTP 503 negative control before document status check",
+      "exit": 1,
+      "log": "30f22aedaabf0397ffe38dacd875cbc90295297d8f0379ecd3512e83c5e9e8fe",
+      "counts": [["tests",2],["pass",1],["fail",1],["cancelled",0],["skipped",0]]
+    },
+    "checkpoint3": {
+      "command": "results.test including unavailable document and two byte comparisons",
+      "exit": 0,
+      "log": "3f2f48592fc3df609f589631bbfc19cd70eefda930600dfb51aa524f3d483c39",
+      "counts": [["tests",2],["pass",2],["fail",0],["cancelled",0],["skipped",0]]
+    },
+    "serial-motion": {"command":"isolated rerun motion","exit":0,"log":"4d490aeabff459b902e5f538a92616247611a2627b7c72a19f75e1bdd6cf3e98"},
+    "serial-operations": {"command":"isolated rerun operations","exit":0,"log":"0832ce2ffd9f26a744958d4824522802fcaa344e1a05b6d518ac0cd75a7a403c"},
+    "serial-drawing": {"command":"isolated rerun drawing","exit":0,"log":"b2bde5c3fcbb150aa91913b299dccd1bb1fbfb2ba35b9b660d9267e768d887dc"},
     "pack9": {"command":"npm run ui:sync, working tree consistency and npm pack","exit":0,"log":"2b1ae5f7da49325a3b0cdb1d9e978103cf5a3953ede0a1e8c3e7895985f98104"},
+    "full2": {
+      "command": "npm test on earlier package, API documentation mismatch",
+      "exit": 1,
+      "log": "118a77cd215c1a0db562cd5fc0ba4520f80aafea28a2f77d032c21b4d0698542",
+      "counts": [["tests",78],["pass",78],["fail",0],["cancelled",0],["skipped",0],["tests",85],["pass",85],["fail",0],["cancelled",0],["skipped",0],["tests",11],["pass",10],["fail",1],["cancelled",0],["skipped",0]]
+    },
     "build7": {"command":"build during revision (before final source verification)","exit":0,"log":"99f13117fb10a3f2ffed8e03d978fb4d6582b365c85c269cec8de9922ed7c845"},
     "warn7": {"command":"initial warnings after added scenarios","exit":1,"log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
-    "static3": {"command":"npm run test:static","exit":0,"log":"55161bb8f014700df863e06096265b08b4dc2300f2ffc025bafa6a2451a37045","counts":[["tests",650],["pass",650],["fail",0],["skipped",0]]},
-    "generation8": {"command":"npm run test:generation","exit":1,"log":"96a2cb9a9936442a9650ff85a657cec31a2f66cb197fba54ce8d7099035d24c6","counts":[["tests",85],["pass",84],["fail",0],["skipped",0]]},
+    "build9": {"command":"npm run build","exit":0,"log":"2de83a732e31a4c27d4130de108b283301f80072d934ab223fa410e93892f73f"},
+    "warn9": {"command":"npm run ui:check:warnings","exit":0,"log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
+    "static3": {"command":"npm run test:static","exit":0,"log":"55161bb8f014700df863e06096265b08b4dc2300f2ffc025bafa6a2451a37045","counts":[["tests",650],["pass",650],["fail",0],["cancelled",0],["skipped",0]]},
+    "generation9": {
+      "command": "npm run test:generation (after timeout)",
+      "exit": 1,
+      "log": "3976f2b14ef838fcab2fbfde63de898c197a8895b0d40ab119f2652c56b100b9",
+      "counts": [["tests",85],["pass",84],["fail",0],["cancelled",1],["skipped",0]]
+    },
+    "generation8": {"command":"npm run test:generation","exit":1,"log":"96a2cb9a9936442a9650ff85a657cec31a2f66cb197fba54ce8d7099035d24c6","counts":[["tests",85],["pass",84],["fail",0],["cancelled",1],["skipped",0]]},
     "finish7": {
       "command": "test:verification, test:package:audit, test:config, typecheck, test:model",
       "exit": 0,
@@ -25,26 +85,43 @@
         ["tests",88],
         ["pass",88],
         ["fail",0],
+        ["cancelled",0],
         ["skipped",0],
         ["tests",32],
         ["pass",32],
         ["fail",0],
+        ["cancelled",0],
         ["skipped",0],
         ["tests",78],
         ["pass",78],
         ["fail",0],
+        ["cancelled",0],
         ["skipped",0],
         ["tests",358],
         ["pass",358],
         ["fail",0],
+        ["cancelled",0],
         ["skipped",0]
       ]
     },
+    "svg9": {"command":"npm run test:svg-paint","exit":0,"log":"117e3ca68c4c6572dbb30a3cad0290ea0d826dddd196ccc8d7b6caa1ed7d83d6"},
     "integration8": {"command":"interrupted parallel integration run","exit":130,"log":"4f6a6ba09378f6e7d6c4e212707e06975093b2eb7352c0b6f5fe6fafd4ab3c4c"},
+    "integration9": {"command":"serial integration","exit":0,"log":"c3824d40f495a7c94d7ad7cada0bc4f4cfc1239c82439569eaf2cdd293669f36"},
     "consumers13": {"command":"isolated apps and missing chart import","exit":0,"log":"0f0529c4ad6a988aae9a04764f8f6ab0dc56836dde45588345a47e80f7e0881f"},
     "entries9": {"command":"npm run test:entries with candidate","exit":0,"log":"3b88f30776a8eaa7955cb56d3579cbfb7c8a53e90c082eff38a7ec5b52c9d167"},
     "consumers12": {"command":"integration-consumers, integration-editors","exit":0,"log":"ab58c8f3df0199e0fab631496e8aa596fc559a359ef7a62f8fb22f3fb8a7546b"},
-    "portable1": {"command":"portable diagnostics controls","exit":0,"log":"7d3119edb07e2516266907a1ed24f25661514d96670024276043bf6f8ac4506b","counts":[["tests",1],["pass",1],["fail",0],["skipped",0]]},
+    "package9": {
+      "command": "test:package then audit:package",
+      "exit": 0,
+      "log": "fd6bb449ed3992a924aaf69dcadbeef563706ac922826fcf167e08bd0f1ca5b9",
+      "counts": [["tests",11],["pass",11],["fail",0],["cancelled",0],["skipped",0]]
+    },
+    "portable1": {
+      "command": "portable diagnostics controls",
+      "exit": 0,
+      "log": "7d3119edb07e2516266907a1ed24f25661514d96670024276043bf6f8ac4506b",
+      "counts": [["tests",1],["pass",1],["fail",0],["cancelled",0],["skipped",0]]
+    },
     "compare2": {"command":"four technology probes","exit":0,"log":"2e6553411135f5dd4f2a4aadee4f519137b937c36bcc7f61ca653ce8b4027450"},
     "refaudit": {"command":"npm audit --omit=dev (research only)","exit":0,"log":"e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"},
     "ai2": {"command":"first assessment after locator correction","exit":1,"log":"8c8bf00191b46e1aa0bfa4fc1d2caf7d3c1f017a0802bd9d9d21ba03c9580a79"},
@@ -52,7 +129,15 @@
     "ai4": {"command":"separate observation of each static navigation destination","exit":1,"log":"8c8bf00191b46e1aa0bfa4fc1d2caf7d3c1f017a0802bd9d9d21ba03c9580a79"},
     "improved": {"command":"second cohort","exit":1,"log":"77f56641921b0a6c81587f394561689d328e40b176e890630dbb424b159a175e"},
     "improved2": {"command":"second cohort with separate chapter observations","exit":1,"log":"77f56641921b0a6c81587f394561689d328e40b176e890630dbb424b159a175e"},
-    "regression": {"command":"earlier motion, operations, drawing and playback suites","exit":0,"log":"ca60adbdaab452f4378351a72ccb926ba419409fc5e4d234358b48e63f43663d"}
+    "regression": {"command":"earlier motion, operations, drawing and playback suites","exit":0,"log":"ca60adbdaab452f4378351a72ccb926ba419409fc5e4d234358b48e63f43663d"},
+    "regression9": {"command":"final cross-browser regression","exit":1,"log":"8808300c3e5cfe76c5d06cc6452d525baf8a8e38fd1c8bbc8d83c1138c6aa930"},
+    "ui9": {"command":"Playwright desktop against built app","exit":1,"log":"05e45d7108d48a4cc1a6e86859e7c7e69108b93d397870e5a474072eb54bf7ac"},
+    "response1": {"command":"U1-U5 DOM to frame","exit":0,"log":"3e3f898f6ac023f05653c4cf48377f52adcc86efb26dc12d7338c9242946c6e3"},
+    "clock1": {"command":"playback-clock","exit":0,"log":"4aae6020a7580a27277e0907fe64155edfca6a0d494df9fe72d76d0826dc49eb"},
+    "media1": {"command":"playback-media-comparison","exit":1,"log":"977f429ec41e46ee0f6bd63dfdf05ff5248e941f67e274a9ef9949ae1ad7a237"},
+    "animate1": {"command":"playback-drawing","exit":0,"log":"4b29db601821d3a0d8a2a6b0fc11845538077117ad723c1b9b8c44c936ba1027"},
+    "draw1": {"command":"drawing-comparison","exit":0,"log":"53c7cdeb2297e12ebb9214af24459871c642d230967a587345c95d8559fc4d93"},
+    "drawSummary": {"command":"drawing-results","exit":0,"log":"5bf6d2ee4d14794467fde6f3dd564e4931fd8ff1a3692cc106786996f4cb5167"}
   },
   "reports": {
     "comparison": {
@@ -130,7 +215,7 @@
       "chunks": [{"sha256":"874c807765afa27db1d26187ac123179f0580610a1b779b2e0474bcb1c97f438","bytes":1857651}]
     },
     "apps": {
-      "sha256": "4237ee094f97feec711d22db5feffa5972370049aecdb44b2f60aa43bb21f442",
+      "sha256": "de36a2c01a85402054cc3bf2bbac4c98323888306480b8b5ff05421b532c3688",
       "node": "v26.14.0",
       "cases": [
         {
@@ -154,9 +239,19 @@
             {"path":"/main.js","bytes":1370062,"sha256":"eaf886f8296cbe7fba466009926eaf89491bd9b450c5d9e9309449cd12382142"},
             {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
           ],
+          "otherRequests": {
+            "firefox": [
+              {"path":"/main.js","bytes":1370062,"sha256":"eaf886f8296cbe7fba466009926eaf89491bd9b450c5d9e9309449cd12382142"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ],
+            "webkit": [
+              {"path":"/main.js","bytes":1370062,"sha256":"eaf886f8296cbe7fba466009926eaf89491bd9b450c5d9e9309449cd12382142"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ]
+          },
           "chunks": [{"path":"dist/main.js","initial":true,"bytes":1370062,"gzip":284456,"sha256":"eaf886f8296cbe7fba466009926eaf89491bd9b450c5d9e9309449cd12382142"}],
           "direct": {"@angular/core":"22.3.2","@angular/common":"22.3.2","@angular/cdk":"22.3.2","@angular/forms":"22.3.2","@angular/platform-browser":"22.3.2","rxjs":"7.8.2"},
-          "lockSha256": "b9405eb6410e748cd7985d311dbd76fa0e89adac6babde63cffe419ccf5714fe",
+          "lockSha256": "7257fa1dc8244a04d8ff3ee3786baa6167f217f78d287245635d17e412d11180",
           "packagesByPath": {
             "node_modules/@angular/cdk": {"version":"22.3.2","license":"MIT"},
             "node_modules/@angular/common": {"version":"22.3.2","license":"MIT"},
@@ -207,6 +302,34 @@
             {"path":"/styles.css","bytes":35635,"sha256":"07eab810c66dba164072d4d337c5851e93798eedc211c9374309e38ef9b3d1c4"},
             {"path":"/styles.css","bytes":35635,"sha256":"07eab810c66dba164072d4d337c5851e93798eedc211c9374309e38ef9b3d1c4"}
           ],
+          "otherRequests": {
+            "firefox": [
+              {"path":"/chart-engine-2EKVQYTJ.js","bytes":344999,"sha256":"3db6af9e9b1017b18e3e6694a416425360faf613066c86db8513b6b9ccb25f95"},
+              {"path":"/chunk-K7HKZADR.js","bytes":1041174,"sha256":"7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31"},
+              {"path":"/chunk-K7HKZADR.js","bytes":1041174,"sha256":"7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31"},
+              {"path":"/chunk-MLKGABMK.js","bytes":191,"sha256":"30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03"},
+              {"path":"/chunk-MLKGABMK.js","bytes":191,"sha256":"30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03"},
+              {"path":"/chunk-XS5PZKLA.js","bytes":1272298,"sha256":"3e9b485a42db9e716827e7b4ba1b28e8abea9c0b44a3f687cc3d53fcc0f031c6"},
+              {"path":"/main.js","bytes":334831,"sha256":"c041e3f1f43b11372666e734b33f345758b7903bf2053ab4a2850530830b3e04"},
+              {"path":"/main.js","bytes":334831,"sha256":"c041e3f1f43b11372666e734b33f345758b7903bf2053ab4a2850530830b3e04"},
+              {"path":"/optional-chart-XI3NMLIQ.js","bytes":52670,"sha256":"1d9ff8491cad2a47ccec954fc82d4aa3489a63d7e942064347dc1284cbcf46b2"},
+              {"path":"/styles.css","bytes":35635,"sha256":"07eab810c66dba164072d4d337c5851e93798eedc211c9374309e38ef9b3d1c4"},
+              {"path":"/styles.css","bytes":35635,"sha256":"07eab810c66dba164072d4d337c5851e93798eedc211c9374309e38ef9b3d1c4"}
+            ],
+            "webkit": [
+              {"path":"/chart-engine-2EKVQYTJ.js","bytes":344999,"sha256":"3db6af9e9b1017b18e3e6694a416425360faf613066c86db8513b6b9ccb25f95"},
+              {"path":"/chunk-K7HKZADR.js","bytes":1041174,"sha256":"7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31"},
+              {"path":"/chunk-K7HKZADR.js","bytes":1041174,"sha256":"7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31"},
+              {"path":"/chunk-MLKGABMK.js","bytes":191,"sha256":"30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03"},
+              {"path":"/chunk-MLKGABMK.js","bytes":191,"sha256":"30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03"},
+              {"path":"/chunk-XS5PZKLA.js","bytes":1272298,"sha256":"3e9b485a42db9e716827e7b4ba1b28e8abea9c0b44a3f687cc3d53fcc0f031c6"},
+              {"path":"/main.js","bytes":334831,"sha256":"c041e3f1f43b11372666e734b33f345758b7903bf2053ab4a2850530830b3e04"},
+              {"path":"/main.js","bytes":334831,"sha256":"c041e3f1f43b11372666e734b33f345758b7903bf2053ab4a2850530830b3e04"},
+              {"path":"/optional-chart-XI3NMLIQ.js","bytes":52670,"sha256":"1d9ff8491cad2a47ccec954fc82d4aa3489a63d7e942064347dc1284cbcf46b2"},
+              {"path":"/styles.css","bytes":35635,"sha256":"07eab810c66dba164072d4d337c5851e93798eedc211c9374309e38ef9b3d1c4"},
+              {"path":"/styles.css","bytes":35635,"sha256":"07eab810c66dba164072d4d337c5851e93798eedc211c9374309e38ef9b3d1c4"}
+            ]
+          },
           "chunks": [
             {"path":"dist/main.js","initial":true,"bytes":334831,"gzip":78872,"sha256":"c041e3f1f43b11372666e734b33f345758b7903bf2053ab4a2850530830b3e04"},
             {"path":"dist/sparkline-engine-QGUYBXMK.js","initial":false,"bytes":95,"gzip":87,"sha256":"15be2e0e55d9e32f7daac372dde05d6e5da87ff7aec33237f416eac6a13c21e5"},
@@ -217,7 +340,7 @@
             {"path":"dist/chunk-MLKGABMK.js","initial":true,"bytes":191,"gzip":150,"sha256":"30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03"}
           ],
           "direct": {"@angular/core":"22.3.2","@angular/common":"22.3.2","@angular/cdk":"22.3.2","@angular/forms":"22.3.2","@angular/platform-browser":"22.3.2","rxjs":"7.8.2","echarts":"6.0.0"},
-          "lockSha256": "ee926398f8922a039fbfc9076a64f6e5813119bca2aa016932e516fd9b7dfbd1",
+          "lockSha256": "405f6dfc19be2f720c1fe33d69829e3fc08e270177c2a9afa04e7dc0f9675061",
           "packagesByPath": {
             "node_modules/@angular/cdk": {"version":"22.3.2","license":"MIT"},
             "node_modules/@angular/common": {"version":"22.3.2","license":"MIT"},
@@ -271,6 +394,34 @@
             {"path":"/styles.css","bytes":35635,"sha256":"07eab810c66dba164072d4d337c5851e93798eedc211c9374309e38ef9b3d1c4"},
             {"path":"/styles.css","bytes":35635,"sha256":"07eab810c66dba164072d4d337c5851e93798eedc211c9374309e38ef9b3d1c4"}
           ],
+          "otherRequests": {
+            "firefox": [
+              {"path":"/chart-engine-RSGNWTKD.js","bytes":367935,"sha256":"3773a6852cabf3ad293fd4097cf7a40a3a1d674c10c0d26586ed6ba674aee0b7"},
+              {"path":"/chunk-K7HKZADR.js","bytes":1041174,"sha256":"7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31"},
+              {"path":"/chunk-K7HKZADR.js","bytes":1041174,"sha256":"7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31"},
+              {"path":"/chunk-MLKGABMK.js","bytes":191,"sha256":"30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03"},
+              {"path":"/chunk-MLKGABMK.js","bytes":191,"sha256":"30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03"},
+              {"path":"/chunk-TKCPBJXJ.js","bytes":1301522,"sha256":"6de2b15ee5743d42728df6a35d4fb9317ef2ca0fc55b113c6ad4d90d67129bcb"},
+              {"path":"/main.js","bytes":334831,"sha256":"83f7f260b129a371d937af2df41f646e1ec81cdc5dc60156223bcf7d32b7785a"},
+              {"path":"/main.js","bytes":334831,"sha256":"83f7f260b129a371d937af2df41f646e1ec81cdc5dc60156223bcf7d32b7785a"},
+              {"path":"/optional-chart-QRIW2V5F.js","bytes":52670,"sha256":"33f8e39b2c2966850eb102177d6e9f1b861c6ec0e81cd3ad89b9066f5ef8bd55"},
+              {"path":"/styles.css","bytes":35635,"sha256":"07eab810c66dba164072d4d337c5851e93798eedc211c9374309e38ef9b3d1c4"},
+              {"path":"/styles.css","bytes":35635,"sha256":"07eab810c66dba164072d4d337c5851e93798eedc211c9374309e38ef9b3d1c4"}
+            ],
+            "webkit": [
+              {"path":"/chart-engine-RSGNWTKD.js","bytes":367935,"sha256":"3773a6852cabf3ad293fd4097cf7a40a3a1d674c10c0d26586ed6ba674aee0b7"},
+              {"path":"/chunk-K7HKZADR.js","bytes":1041174,"sha256":"7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31"},
+              {"path":"/chunk-K7HKZADR.js","bytes":1041174,"sha256":"7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31"},
+              {"path":"/chunk-MLKGABMK.js","bytes":191,"sha256":"30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03"},
+              {"path":"/chunk-MLKGABMK.js","bytes":191,"sha256":"30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03"},
+              {"path":"/chunk-TKCPBJXJ.js","bytes":1301522,"sha256":"6de2b15ee5743d42728df6a35d4fb9317ef2ca0fc55b113c6ad4d90d67129bcb"},
+              {"path":"/main.js","bytes":334831,"sha256":"83f7f260b129a371d937af2df41f646e1ec81cdc5dc60156223bcf7d32b7785a"},
+              {"path":"/main.js","bytes":334831,"sha256":"83f7f260b129a371d937af2df41f646e1ec81cdc5dc60156223bcf7d32b7785a"},
+              {"path":"/optional-chart-QRIW2V5F.js","bytes":52670,"sha256":"33f8e39b2c2966850eb102177d6e9f1b861c6ec0e81cd3ad89b9066f5ef8bd55"},
+              {"path":"/styles.css","bytes":35635,"sha256":"07eab810c66dba164072d4d337c5851e93798eedc211c9374309e38ef9b3d1c4"},
+              {"path":"/styles.css","bytes":35635,"sha256":"07eab810c66dba164072d4d337c5851e93798eedc211c9374309e38ef9b3d1c4"}
+            ]
+          },
           "chunks": [
             {"path":"dist/main.js","initial":true,"bytes":334831,"gzip":78873,"sha256":"83f7f260b129a371d937af2df41f646e1ec81cdc5dc60156223bcf7d32b7785a"},
             {"path":"dist/sparkline-engine-BGIGGMEM.js","initial":false,"bytes":95,"gzip":87,"sha256":"4df0171a4624baeb814c4f87c6fe456232cc02c41b6aa7d1effa5e91954774d1"},
@@ -281,7 +432,7 @@
             {"path":"dist/chunk-MLKGABMK.js","initial":true,"bytes":191,"gzip":150,"sha256":"30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03"}
           ],
           "direct": {"@angular/core":"22.3.2","@angular/common":"22.3.2","@angular/cdk":"22.3.2","@angular/forms":"22.3.2","@angular/platform-browser":"22.3.2","rxjs":"7.8.2","echarts":"6.1.0"},
-          "lockSha256": "36e4217700dfc2a11740dce50aa16f9e3ec13cc94421977ece473520b4bd4a27",
+          "lockSha256": "7ccc19bd4575022e5c06ab497fb06d039dfdf3c501b937e24f810bd6a1f0d0dd",
           "packagesByPath": {
             "node_modules/@angular/cdk": {"version":"22.3.2","license":"MIT"},
             "node_modules/@angular/common": {"version":"22.3.2","license":"MIT"},
@@ -322,9 +473,19 @@
             {"path":"/main.js","bytes":1370062,"sha256":"eaf886f8296cbe7fba466009926eaf89491bd9b450c5d9e9309449cd12382142"},
             {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
           ],
+          "otherRequests": {
+            "firefox": [
+              {"path":"/main.js","bytes":1370062,"sha256":"eaf886f8296cbe7fba466009926eaf89491bd9b450c5d9e9309449cd12382142"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ],
+            "webkit": [
+              {"path":"/main.js","bytes":1370062,"sha256":"eaf886f8296cbe7fba466009926eaf89491bd9b450c5d9e9309449cd12382142"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ]
+          },
           "chunks": [{"path":"dist/main.js","initial":true,"bytes":1370062,"gzip":284456,"sha256":"eaf886f8296cbe7fba466009926eaf89491bd9b450c5d9e9309449cd12382142"}],
           "direct": {"@angular/core":"22.3.2","@angular/common":"22.3.2","@angular/cdk":"22.3.2","@angular/forms":"22.3.2","@angular/platform-browser":"22.3.2","rxjs":"7.8.2"},
-          "lockSha256": "b9405eb6410e748cd7985d311dbd76fa0e89adac6babde63cffe419ccf5714fe",
+          "lockSha256": "7257fa1dc8244a04d8ff3ee3786baa6167f217f78d287245635d17e412d11180",
           "packagesByPath": {
             "node_modules/@angular/cdk": {"version":"22.3.2","license":"MIT"},
             "node_modules/@angular/common": {"version":"22.3.2","license":"MIT"},
@@ -362,9 +523,19 @@
             {"path":"/main.js","bytes":1524225,"sha256":"ba9004953810e93c04095f16ad301f8fa7d8f7942f1332308de73cbf6bb4a8b0"},
             {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
           ],
+          "otherRequests": {
+            "firefox": [
+              {"path":"/main.js","bytes":1524225,"sha256":"ba9004953810e93c04095f16ad301f8fa7d8f7942f1332308de73cbf6bb4a8b0"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ],
+            "webkit": [
+              {"path":"/main.js","bytes":1524225,"sha256":"ba9004953810e93c04095f16ad301f8fa7d8f7942f1332308de73cbf6bb4a8b0"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ]
+          },
           "chunks": [{"path":"dist/main.js","initial":true,"bytes":1524225,"gzip":304924,"sha256":"ba9004953810e93c04095f16ad301f8fa7d8f7942f1332308de73cbf6bb4a8b0"}],
           "direct": {"@angular/core":"22.3.2","@angular/common":"22.3.2","@angular/cdk":"22.3.2","@angular/forms":"22.3.2","@angular/platform-browser":"22.3.2","rxjs":"7.8.2"},
-          "lockSha256": "4b44b9a64c3adee476f988d548cd3e30cc644767abd273406204fb75afcf187e",
+          "lockSha256": "f334752186f6372f231d6dcbfe4df21d8752c7c09398636c1ef2f2766b935371",
           "packagesByPath": {
             "node_modules/@angular/cdk": {"version":"22.3.2","license":"MIT"},
             "node_modules/@angular/common": {"version":"22.3.2","license":"MIT"},
@@ -401,9 +572,19 @@
             {"path":"/main.js","bytes":1529526,"sha256":"b0930dd849e5d34469f4a35d10b4e93fbb480b929e302257b3ee1be86c48d599"},
             {"path":"/styles.css","bytes":35635,"sha256":"07eab810c66dba164072d4d337c5851e93798eedc211c9374309e38ef9b3d1c4"}
           ],
+          "otherRequests": {
+            "firefox": [
+              {"path":"/main.js","bytes":1529526,"sha256":"b0930dd849e5d34469f4a35d10b4e93fbb480b929e302257b3ee1be86c48d599"},
+              {"path":"/styles.css","bytes":35635,"sha256":"07eab810c66dba164072d4d337c5851e93798eedc211c9374309e38ef9b3d1c4"}
+            ],
+            "webkit": [
+              {"path":"/main.js","bytes":1529526,"sha256":"b0930dd849e5d34469f4a35d10b4e93fbb480b929e302257b3ee1be86c48d599"},
+              {"path":"/styles.css","bytes":35635,"sha256":"07eab810c66dba164072d4d337c5851e93798eedc211c9374309e38ef9b3d1c4"}
+            ]
+          },
           "chunks": [{"path":"dist/main.js","initial":true,"bytes":1529526,"gzip":309224,"sha256":"b0930dd849e5d34469f4a35d10b4e93fbb480b929e302257b3ee1be86c48d599"}],
           "direct": {"@angular/core":"22.3.2","@angular/common":"22.3.2","@angular/cdk":"22.3.2","@angular/forms":"22.3.2","@angular/platform-browser":"22.3.2","rxjs":"7.8.2"},
-          "lockSha256": "01392c97fe817cfd9c2a333ca3a6069ae95852f38bc08814002f1d8d18b11c31",
+          "lockSha256": "dc4ab1322646b49830e9efc59ceb248eb46d28e5997316dae4c8f55589f61ff2",
           "packagesByPath": {
             "node_modules/@angular/cdk": {"version":"22.3.2","license":"MIT"},
             "node_modules/@angular/common": {"version":"22.3.2","license":"MIT"},
@@ -440,9 +621,19 @@
             {"path":"/main.js","bytes":874952,"sha256":"6ca2e4fcda63ee55fe1f77a3f6425565afda310385f62b27eca8ffd8b6800d6b"},
             {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
           ],
+          "otherRequests": {
+            "firefox": [
+              {"path":"/main.js","bytes":874952,"sha256":"6ca2e4fcda63ee55fe1f77a3f6425565afda310385f62b27eca8ffd8b6800d6b"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ],
+            "webkit": [
+              {"path":"/main.js","bytes":874952,"sha256":"6ca2e4fcda63ee55fe1f77a3f6425565afda310385f62b27eca8ffd8b6800d6b"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ]
+          },
           "chunks": [{"path":"dist/main.js","initial":true,"bytes":874952,"gzip":182939,"sha256":"6ca2e4fcda63ee55fe1f77a3f6425565afda310385f62b27eca8ffd8b6800d6b"}],
           "direct": {"@angular/core":"22.3.2","@angular/common":"22.3.2","@angular/cdk":"22.3.2","@angular/forms":"22.3.2","@angular/platform-browser":"22.3.2","rxjs":"7.8.2"},
-          "lockSha256": "7f41094ebb9d61d100dee60d025ca79861577924d7c5c2f3b8d0359a202bc6dc",
+          "lockSha256": "cd4eb85dfd6a88c2ad0336ae752a8d7bf4775826176782dba86c1fe3db7de383",
           "packagesByPath": {
             "node_modules/@angular/cdk": {"version":"22.3.2","license":"MIT"},
             "node_modules/@angular/common": {"version":"22.3.2","license":"MIT"},
@@ -482,13 +673,27 @@
             {"path":"/site-playback-XLTB2C72.js","bytes":24879,"sha256":"2ac7a198e1fc0175e7b155c16035308706274a2aeac925807eb0c0bddba844ca"},
             {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
           ],
+          "otherRequests": {
+            "firefox": [
+              {"path":"/chunk-W4O53Z2Y.js","bytes":838341,"sha256":"1adf2acd8b1cfd7d3ea8b4347707697fa70ccc62eba93a530c011a86d375ad39"},
+              {"path":"/main.js","bytes":39382,"sha256":"6765c9ec9050fd37f51ca5d2bb985b9e0cf1f3060059b509a95bde7719c5ab08"},
+              {"path":"/site-playback-XLTB2C72.js","bytes":24879,"sha256":"2ac7a198e1fc0175e7b155c16035308706274a2aeac925807eb0c0bddba844ca"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ],
+            "webkit": [
+              {"path":"/chunk-W4O53Z2Y.js","bytes":838341,"sha256":"1adf2acd8b1cfd7d3ea8b4347707697fa70ccc62eba93a530c011a86d375ad39"},
+              {"path":"/main.js","bytes":39382,"sha256":"6765c9ec9050fd37f51ca5d2bb985b9e0cf1f3060059b509a95bde7719c5ab08"},
+              {"path":"/site-playback-XLTB2C72.js","bytes":24879,"sha256":"2ac7a198e1fc0175e7b155c16035308706274a2aeac925807eb0c0bddba844ca"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ]
+          },
           "chunks": [
             {"path":"dist/main.js","initial":true,"bytes":39382,"gzip":9281,"sha256":"6765c9ec9050fd37f51ca5d2bb985b9e0cf1f3060059b509a95bde7719c5ab08"},
             {"path":"dist/site-playback-XLTB2C72.js","initial":false,"bytes":24879,"gzip":6936,"sha256":"2ac7a198e1fc0175e7b155c16035308706274a2aeac925807eb0c0bddba844ca"},
             {"path":"dist/chunk-W4O53Z2Y.js","initial":true,"bytes":838341,"gzip":175204,"sha256":"1adf2acd8b1cfd7d3ea8b4347707697fa70ccc62eba93a530c011a86d375ad39"}
           ],
           "direct": {"@angular/core":"22.3.2","@angular/common":"22.3.2","@angular/cdk":"22.3.2","@angular/forms":"22.3.2","@angular/platform-browser":"22.3.2","rxjs":"7.8.2"},
-          "lockSha256": "7f41094ebb9d61d100dee60d025ca79861577924d7c5c2f3b8d0359a202bc6dc",
+          "lockSha256": "cd4eb85dfd6a88c2ad0336ae752a8d7bf4775826176782dba86c1fe3db7de383",
           "packagesByPath": {
             "node_modules/@angular/cdk": {"version":"22.3.2","license":"MIT"},
             "node_modules/@angular/common": {"version":"22.3.2","license":"MIT"},
@@ -542,9 +747,19 @@
             {"path":"/main.js","bytes":874952,"sha256":"6ca2e4fcda63ee55fe1f77a3f6425565afda310385f62b27eca8ffd8b6800d6b"},
             {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
           ],
+          "otherRequests": {
+            "firefox": [
+              {"path":"/main.js","bytes":874952,"sha256":"6ca2e4fcda63ee55fe1f77a3f6425565afda310385f62b27eca8ffd8b6800d6b"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ],
+            "webkit": [
+              {"path":"/main.js","bytes":874952,"sha256":"6ca2e4fcda63ee55fe1f77a3f6425565afda310385f62b27eca8ffd8b6800d6b"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ]
+          },
           "chunks": [{"path":"dist/main.js","initial":true,"bytes":874952,"gzip":182939,"sha256":"6ca2e4fcda63ee55fe1f77a3f6425565afda310385f62b27eca8ffd8b6800d6b"}],
           "direct": {"@angular/core":"22.3.2","@angular/common":"22.3.2","@angular/cdk":"22.3.2","@angular/forms":"22.3.2","@angular/platform-browser":"22.3.2","rxjs":"7.8.2"},
-          "lockSha256": "7f41094ebb9d61d100dee60d025ca79861577924d7c5c2f3b8d0359a202bc6dc",
+          "lockSha256": "cd4eb85dfd6a88c2ad0336ae752a8d7bf4775826176782dba86c1fe3db7de383",
           "packagesByPath": {
             "node_modules/@angular/cdk": {"version":"22.3.2","license":"MIT"},
             "node_modules/@angular/common": {"version":"22.3.2","license":"MIT"},
@@ -582,9 +797,19 @@
             {"path":"/main.js","bytes":1856943,"sha256":"fe548db52b46456123c2bbf892a9120efa2adb077ce72efb4ee49c57bcf4f7db"},
             {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
           ],
+          "otherRequests": {
+            "firefox": [
+              {"path":"/main.js","bytes":1856943,"sha256":"fe548db52b46456123c2bbf892a9120efa2adb077ce72efb4ee49c57bcf4f7db"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ],
+            "webkit": [
+              {"path":"/main.js","bytes":1856943,"sha256":"fe548db52b46456123c2bbf892a9120efa2adb077ce72efb4ee49c57bcf4f7db"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ]
+          },
           "chunks": [{"path":"dist/main.js","initial":true,"bytes":1856943,"gzip":366874,"sha256":"fe548db52b46456123c2bbf892a9120efa2adb077ce72efb4ee49c57bcf4f7db"}],
           "direct": {"@angular/core":"22.3.2","@angular/common":"22.3.2","@angular/cdk":"22.3.2","@angular/forms":"22.3.2","@angular/platform-browser":"22.3.2","rxjs":"7.8.2"},
-          "lockSha256": "d4b602b854455c79e682be007e11097fa0ea8a3ea50a6520c6a4aa3a0a1a29dd",
+          "lockSha256": "51b403ddafbdc789594b2a2ac47edcf2832aa81fd7518eebdcf80d41c278efda",
           "packagesByPath": {
             "node_modules/@angular/cdk": {"version":"22.3.2","license":"MIT"},
             "node_modules/@angular/common": {"version":"22.3.2","license":"MIT"},
@@ -625,13 +850,27 @@
             {"path":"/site-playback-WZWEJ2XZ.js","bytes":24879,"sha256":"c319edb7f1c393940414fcb776aa66f6914f5ce106d89437e0e8950a372940db"},
             {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
           ],
+          "otherRequests": {
+            "firefox": [
+              {"path":"/chunk-Z6X5B2WR.js","bytes":838341,"sha256":"1adf2acd8b1cfd7d3ea8b4347707697fa70ccc62eba93a530c011a86d375ad39"},
+              {"path":"/main.js","bytes":39382,"sha256":"c30794cf12317c2bc455e2c9cd85bb2039a7bdb39670577605ace9ecfb27f4d0"},
+              {"path":"/site-playback-WZWEJ2XZ.js","bytes":24879,"sha256":"c319edb7f1c393940414fcb776aa66f6914f5ce106d89437e0e8950a372940db"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ],
+            "webkit": [
+              {"path":"/chunk-Z6X5B2WR.js","bytes":838341,"sha256":"1adf2acd8b1cfd7d3ea8b4347707697fa70ccc62eba93a530c011a86d375ad39"},
+              {"path":"/main.js","bytes":39382,"sha256":"c30794cf12317c2bc455e2c9cd85bb2039a7bdb39670577605ace9ecfb27f4d0"},
+              {"path":"/site-playback-WZWEJ2XZ.js","bytes":24879,"sha256":"c319edb7f1c393940414fcb776aa66f6914f5ce106d89437e0e8950a372940db"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ]
+          },
           "chunks": [
             {"path":"dist/main.js","initial":true,"bytes":39382,"gzip":9284,"sha256":"c30794cf12317c2bc455e2c9cd85bb2039a7bdb39670577605ace9ecfb27f4d0"},
             {"path":"dist/site-playback-WZWEJ2XZ.js","initial":false,"bytes":24879,"gzip":6936,"sha256":"c319edb7f1c393940414fcb776aa66f6914f5ce106d89437e0e8950a372940db"},
             {"path":"dist/chunk-Z6X5B2WR.js","initial":true,"bytes":838341,"gzip":175204,"sha256":"1adf2acd8b1cfd7d3ea8b4347707697fa70ccc62eba93a530c011a86d375ad39"}
           ],
           "direct": {"@angular/core":"22.3.2","@angular/common":"22.3.2","@angular/cdk":"22.3.2","@angular/forms":"22.3.2","@angular/platform-browser":"22.3.2","rxjs":"7.8.2"},
-          "lockSha256": "cae46ff6a30dc24ae13b3ee57df240f84ac6b9dda6fd1a92947fd5f189d1db41",
+          "lockSha256": "c683ad3988277c623c1f841e63d94ccd4fb68c2aba77c3c52b9ee63bf2cd51c1",
           "packagesByPath": {
             "node_modules/@angular/cdk": {"version":"22.3.2","license":"MIT"},
             "node_modules/@angular/common": {"version":"22.3.2","license":"MIT"},
@@ -687,13 +926,27 @@
             {"path":"/site-playback-XLTB2C72.js","bytes":24879,"sha256":"2ac7a198e1fc0175e7b155c16035308706274a2aeac925807eb0c0bddba844ca"},
             {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
           ],
+          "otherRequests": {
+            "firefox": [
+              {"path":"/chunk-W4O53Z2Y.js","bytes":838341,"sha256":"1adf2acd8b1cfd7d3ea8b4347707697fa70ccc62eba93a530c011a86d375ad39"},
+              {"path":"/main.js","bytes":39382,"sha256":"6765c9ec9050fd37f51ca5d2bb985b9e0cf1f3060059b509a95bde7719c5ab08"},
+              {"path":"/site-playback-XLTB2C72.js","bytes":24879,"sha256":"2ac7a198e1fc0175e7b155c16035308706274a2aeac925807eb0c0bddba844ca"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ],
+            "webkit": [
+              {"path":"/chunk-W4O53Z2Y.js","bytes":838341,"sha256":"1adf2acd8b1cfd7d3ea8b4347707697fa70ccc62eba93a530c011a86d375ad39"},
+              {"path":"/main.js","bytes":39382,"sha256":"6765c9ec9050fd37f51ca5d2bb985b9e0cf1f3060059b509a95bde7719c5ab08"},
+              {"path":"/site-playback-XLTB2C72.js","bytes":24879,"sha256":"2ac7a198e1fc0175e7b155c16035308706274a2aeac925807eb0c0bddba844ca"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ]
+          },
           "chunks": [
             {"path":"dist/main.js","initial":true,"bytes":39382,"gzip":9281,"sha256":"6765c9ec9050fd37f51ca5d2bb985b9e0cf1f3060059b509a95bde7719c5ab08"},
             {"path":"dist/site-playback-XLTB2C72.js","initial":false,"bytes":24879,"gzip":6936,"sha256":"2ac7a198e1fc0175e7b155c16035308706274a2aeac925807eb0c0bddba844ca"},
             {"path":"dist/chunk-W4O53Z2Y.js","initial":true,"bytes":838341,"gzip":175204,"sha256":"1adf2acd8b1cfd7d3ea8b4347707697fa70ccc62eba93a530c011a86d375ad39"}
           ],
           "direct": {"@angular/core":"22.3.2","@angular/common":"22.3.2","@angular/cdk":"22.3.2","@angular/forms":"22.3.2","@angular/platform-browser":"22.3.2","rxjs":"7.8.2"},
-          "lockSha256": "cae46ff6a30dc24ae13b3ee57df240f84ac6b9dda6fd1a92947fd5f189d1db41",
+          "lockSha256": "c683ad3988277c623c1f841e63d94ccd4fb68c2aba77c3c52b9ee63bf2cd51c1",
           "packagesByPath": {
             "node_modules/@angular/cdk": {"version":"22.3.2","license":"MIT"},
             "node_modules/@angular/common": {"version":"22.3.2","license":"MIT"},
@@ -749,13 +1002,27 @@
             {"path":"/site-playback-WZWEJ2XZ.js","bytes":24879,"sha256":"c319edb7f1c393940414fcb776aa66f6914f5ce106d89437e0e8950a372940db"},
             {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
           ],
+          "otherRequests": {
+            "firefox": [
+              {"path":"/chunk-Z6X5B2WR.js","bytes":838341,"sha256":"1adf2acd8b1cfd7d3ea8b4347707697fa70ccc62eba93a530c011a86d375ad39"},
+              {"path":"/main.js","bytes":39382,"sha256":"c30794cf12317c2bc455e2c9cd85bb2039a7bdb39670577605ace9ecfb27f4d0"},
+              {"path":"/site-playback-WZWEJ2XZ.js","bytes":24879,"sha256":"c319edb7f1c393940414fcb776aa66f6914f5ce106d89437e0e8950a372940db"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ],
+            "webkit": [
+              {"path":"/chunk-Z6X5B2WR.js","bytes":838341,"sha256":"1adf2acd8b1cfd7d3ea8b4347707697fa70ccc62eba93a530c011a86d375ad39"},
+              {"path":"/main.js","bytes":39382,"sha256":"c30794cf12317c2bc455e2c9cd85bb2039a7bdb39670577605ace9ecfb27f4d0"},
+              {"path":"/site-playback-WZWEJ2XZ.js","bytes":24879,"sha256":"c319edb7f1c393940414fcb776aa66f6914f5ce106d89437e0e8950a372940db"},
+              {"path":"/styles.css","bytes":33786,"sha256":"484adfd876f0070123eb2fb7002b281ac9c76c176f0cd51914e89b62d2273d67"}
+            ]
+          },
           "chunks": [
             {"path":"dist/main.js","initial":true,"bytes":39382,"gzip":9284,"sha256":"c30794cf12317c2bc455e2c9cd85bb2039a7bdb39670577605ace9ecfb27f4d0"},
             {"path":"dist/site-playback-WZWEJ2XZ.js","initial":false,"bytes":24879,"gzip":6936,"sha256":"c319edb7f1c393940414fcb776aa66f6914f5ce106d89437e0e8950a372940db"},
             {"path":"dist/chunk-Z6X5B2WR.js","initial":true,"bytes":838341,"gzip":175204,"sha256":"1adf2acd8b1cfd7d3ea8b4347707697fa70ccc62eba93a530c011a86d375ad39"}
           ],
           "direct": {"@angular/core":"22.3.2","@angular/common":"22.3.2","@angular/cdk":"22.3.2","@angular/forms":"22.3.2","@angular/platform-browser":"22.3.2","rxjs":"7.8.2"},
-          "lockSha256": "cae46ff6a30dc24ae13b3ee57df240f84ac6b9dda6fd1a92947fd5f189d1db41",
+          "lockSha256": "c683ad3988277c623c1f841e63d94ccd4fb68c2aba77c3c52b9ee63bf2cd51c1",
           "packagesByPath": {
             "node_modules/@angular/cdk": {"version":"22.3.2","license":"MIT"},
             "node_modules/@angular/common": {"version":"22.3.2","license":"MIT"},
@@ -790,7 +1057,367 @@
         }
       ],
       "candidate": {"hash":"21938181a1b860a54ad826ba5f97c028db1da5120ef9ff73eaf6feb4be850552","bytes":4520853,"files":338},
-      "baseline": {"hash":"476173d1cf5064323647aee7c6ba1bc485d00d012b7092bee7ac296f4e18b3f1","bytes":4504524,"files":334}
+      "baseline": {"hash":"476173d1cf5064323647aee7c6ba1bc485d00d012b7092bee7ac296f4e18b3f1","bytes":4504524,"files":334},
+      "browsers": {"chromium":"153.0.8010.12","firefox":"155.0","webkit":"26.6"}
+    },
+    "lifecycle": {
+      "sha256": "837849b03142c2ce99a29e934bd6237ada8dcd2d3d280d048a04c8c774ac43d3",
+      "node": "v26.14.0",
+      "viewport": {"width":320,"height":850},
+      "runs": [
+        {
+          "engine": "chromium",
+          "version": "153.0.8010.12",
+          "screen": "business",
+          "cycles": [
+            {
+              "mounted": {"listeners":["change","orientationchange","resize"],"mounted":0,"disposed":0,"pending":0,"requests":2},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":["orientationchange","resize"],"mounted":0,"disposed":0,"pending":0,"requests":2}
+            },
+            {
+              "mounted": {"listeners":["change","orientationchange","resize"],"mounted":0,"disposed":0,"pending":0,"requests":4},
+              "atDetach": 1,
+              "cancelled": true,
+              "detached": {"listeners":["orientationchange","resize"],"mounted":0,"disposed":0,"pending":0,"requests":5}
+            }
+          ],
+          "released": {"listeners":[],"mounted":0,"disposed":0,"pending":0,"requests":5},
+          "posts": 0
+        },
+        {
+          "engine": "chromium",
+          "version": "153.0.8010.12",
+          "screen": "agents",
+          "cycles": [
+            {
+              "mounted": {"listeners":["change","loadingdone","pagehide","resize","visibilitychange"],"mounted":0,"disposed":0,"pending":0,"requests":2},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":0,"pending":0,"requests":2}
+            },
+            {
+              "mounted": {"listeners":["change","loadingdone","pagehide","resize","visibilitychange"],"mounted":0,"disposed":0,"pending":0,"requests":4},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":0,"pending":0,"requests":4}
+            }
+          ],
+          "released": {"listeners":[],"mounted":0,"disposed":0,"pending":0,"requests":4},
+          "posts": 0
+        },
+        {
+          "engine": "chromium",
+          "version": "153.0.8010.12",
+          "screen": "editor",
+          "cycles": [
+            {
+              "mounted": {
+                "listeners": ["beforeunload","change","change","loadingdone","pagehide","pagehide","pagehide","pagehide","resize","visibilitychange","visibilitychange","visibilitychange"],
+                "mounted": 1,
+                "disposed": 0,
+                "pending": 0,
+                "requests": 1
+              },
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":1,"pending":0,"requests":1}
+            },
+            {
+              "mounted": {
+                "listeners": ["beforeunload","change","change","loadingdone","pagehide","pagehide","pagehide","pagehide","resize","visibilitychange","visibilitychange","visibilitychange"],
+                "mounted": 1,
+                "disposed": 1,
+                "pending": 0,
+                "requests": 2
+              },
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":2}
+            }
+          ],
+          "released": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":2},
+          "posts": 0
+        },
+        {
+          "engine": "chromium",
+          "version": "153.0.8010.12",
+          "screen": "analysis",
+          "cycles": [
+            {
+              "mounted": {"listeners":["change","change","loadingdone","pagehide","pagehide","resize","visibilitychange","visibilitychange"],"mounted":1,"disposed":0,"pending":0,"requests":0},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":1,"pending":0,"requests":0}
+            },
+            {
+              "mounted": {"listeners":["change","change","loadingdone","pagehide","pagehide","resize","visibilitychange","visibilitychange"],"mounted":1,"disposed":1,"pending":0,"requests":0},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":0}
+            }
+          ],
+          "released": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":0},
+          "posts": 0
+        },
+        {
+          "engine": "chromium",
+          "version": "153.0.8010.12",
+          "screen": "site",
+          "cycles": [
+            {
+              "mounted": {"listeners":["change","hashchange","pagehide","visibilitychange"],"mounted":1,"disposed":0,"pending":0,"requests":0},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":1,"pending":0,"requests":0}
+            },
+            {
+              "mounted": {"listeners":["change","hashchange","pagehide","visibilitychange"],"mounted":1,"disposed":1,"pending":0,"requests":0},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":0}
+            }
+          ],
+          "released": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":0},
+          "posts": 0
+        },
+        {
+          "engine": "firefox",
+          "version": "155.0",
+          "screen": "business",
+          "cycles": [
+            {
+              "mounted": {"listeners":["change","orientationchange","resize"],"mounted":0,"disposed":0,"pending":0,"requests":2},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":["orientationchange","resize"],"mounted":0,"disposed":0,"pending":0,"requests":2}
+            },
+            {
+              "mounted": {"listeners":["change","orientationchange","resize"],"mounted":0,"disposed":0,"pending":0,"requests":4},
+              "atDetach": 1,
+              "cancelled": true,
+              "detached": {"listeners":["orientationchange","resize"],"mounted":0,"disposed":0,"pending":0,"requests":5}
+            }
+          ],
+          "released": {"listeners":[],"mounted":0,"disposed":0,"pending":0,"requests":5},
+          "posts": 0
+        },
+        {
+          "engine": "firefox",
+          "version": "155.0",
+          "screen": "agents",
+          "cycles": [
+            {
+              "mounted": {"listeners":["change","loadingdone","pagehide","resize","visibilitychange"],"mounted":0,"disposed":0,"pending":0,"requests":2},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":0,"pending":0,"requests":2}
+            },
+            {
+              "mounted": {"listeners":["change","loadingdone","pagehide","resize","visibilitychange"],"mounted":0,"disposed":0,"pending":0,"requests":4},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":0,"pending":0,"requests":4}
+            }
+          ],
+          "released": {"listeners":[],"mounted":0,"disposed":0,"pending":0,"requests":4},
+          "posts": 0
+        },
+        {
+          "engine": "firefox",
+          "version": "155.0",
+          "screen": "editor",
+          "cycles": [
+            {
+              "mounted": {
+                "listeners": ["beforeunload","change","change","loadingdone","pagehide","pagehide","pagehide","pagehide","resize","visibilitychange","visibilitychange","visibilitychange"],
+                "mounted": 1,
+                "disposed": 0,
+                "pending": 0,
+                "requests": 1
+              },
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":1,"pending":0,"requests":1}
+            },
+            {
+              "mounted": {
+                "listeners": ["beforeunload","change","change","loadingdone","pagehide","pagehide","pagehide","pagehide","resize","visibilitychange","visibilitychange","visibilitychange"],
+                "mounted": 1,
+                "disposed": 1,
+                "pending": 0,
+                "requests": 2
+              },
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":2}
+            }
+          ],
+          "released": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":2},
+          "posts": 0
+        },
+        {
+          "engine": "firefox",
+          "version": "155.0",
+          "screen": "analysis",
+          "cycles": [
+            {
+              "mounted": {"listeners":["change","change","loadingdone","pagehide","pagehide","resize","visibilitychange","visibilitychange"],"mounted":1,"disposed":0,"pending":0,"requests":0},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":1,"pending":0,"requests":0}
+            },
+            {
+              "mounted": {"listeners":["change","change","loadingdone","pagehide","pagehide","resize","visibilitychange","visibilitychange"],"mounted":1,"disposed":1,"pending":0,"requests":0},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":0}
+            }
+          ],
+          "released": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":0},
+          "posts": 0
+        },
+        {
+          "engine": "firefox",
+          "version": "155.0",
+          "screen": "site",
+          "cycles": [
+            {
+              "mounted": {"listeners":["change","hashchange","pagehide","visibilitychange"],"mounted":1,"disposed":0,"pending":0,"requests":0},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":1,"pending":0,"requests":0}
+            },
+            {
+              "mounted": {"listeners":["change","hashchange","pagehide","visibilitychange"],"mounted":1,"disposed":1,"pending":0,"requests":0},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":0}
+            }
+          ],
+          "released": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":0},
+          "posts": 0
+        },
+        {
+          "engine": "webkit",
+          "version": "26.6",
+          "screen": "business",
+          "cycles": [
+            {
+              "mounted": {"listeners":["change","orientationchange","resize"],"mounted":0,"disposed":0,"pending":0,"requests":2},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":["orientationchange","resize"],"mounted":0,"disposed":0,"pending":0,"requests":2}
+            },
+            {
+              "mounted": {"listeners":["change","orientationchange","resize"],"mounted":0,"disposed":0,"pending":0,"requests":4},
+              "atDetach": 1,
+              "cancelled": true,
+              "detached": {"listeners":["orientationchange","resize"],"mounted":0,"disposed":0,"pending":0,"requests":5}
+            }
+          ],
+          "released": {"listeners":[],"mounted":0,"disposed":0,"pending":0,"requests":5},
+          "posts": 0
+        },
+        {
+          "engine": "webkit",
+          "version": "26.6",
+          "screen": "agents",
+          "cycles": [
+            {
+              "mounted": {"listeners":["change","loadingdone","pagehide","resize","visibilitychange"],"mounted":0,"disposed":0,"pending":0,"requests":2},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":0,"pending":0,"requests":2}
+            },
+            {
+              "mounted": {"listeners":["change","loadingdone","pagehide","resize","visibilitychange"],"mounted":0,"disposed":0,"pending":0,"requests":4},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":0,"pending":0,"requests":4}
+            }
+          ],
+          "released": {"listeners":[],"mounted":0,"disposed":0,"pending":0,"requests":4},
+          "posts": 0
+        },
+        {
+          "engine": "webkit",
+          "version": "26.6",
+          "screen": "editor",
+          "cycles": [
+            {
+              "mounted": {
+                "listeners": ["beforeunload","change","change","loadingdone","pagehide","pagehide","pagehide","pagehide","resize","visibilitychange","visibilitychange","visibilitychange"],
+                "mounted": 1,
+                "disposed": 0,
+                "pending": 0,
+                "requests": 1
+              },
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":1,"pending":0,"requests":1}
+            },
+            {
+              "mounted": {
+                "listeners": ["beforeunload","change","change","loadingdone","pagehide","pagehide","pagehide","pagehide","resize","visibilitychange","visibilitychange","visibilitychange"],
+                "mounted": 1,
+                "disposed": 1,
+                "pending": 0,
+                "requests": 2
+              },
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":2}
+            }
+          ],
+          "released": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":2},
+          "posts": 0
+        },
+        {
+          "engine": "webkit",
+          "version": "26.6",
+          "screen": "analysis",
+          "cycles": [
+            {
+              "mounted": {"listeners":["change","change","loadingdone","pagehide","pagehide","resize","visibilitychange","visibilitychange"],"mounted":1,"disposed":0,"pending":0,"requests":0},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":1,"pending":0,"requests":0}
+            },
+            {
+              "mounted": {"listeners":["change","change","loadingdone","pagehide","pagehide","resize","visibilitychange","visibilitychange"],"mounted":1,"disposed":1,"pending":0,"requests":0},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":0}
+            }
+          ],
+          "released": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":0},
+          "posts": 0
+        },
+        {
+          "engine": "webkit",
+          "version": "26.6",
+          "screen": "site",
+          "cycles": [
+            {
+              "mounted": {"listeners":["change","hashchange","pagehide","visibilitychange"],"mounted":1,"disposed":0,"pending":0,"requests":0},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":1,"pending":0,"requests":0}
+            },
+            {
+              "mounted": {"listeners":["change","hashchange","pagehide","visibilitychange"],"mounted":1,"disposed":1,"pending":0,"requests":0},
+              "atDetach": 0,
+              "cancelled": false,
+              "detached": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":0}
+            }
+          ],
+          "released": {"listeners":[],"mounted":0,"disposed":2,"pending":0,"requests":0},
+          "posts": 0
+        }
+      ],
+      "chunks": [{"sha256":"d3acc881356a35c924be3cb5534ec06a6dbab7503b4b65b59884537450aff75b","bytes":2441160}]
     },
     "first": {
       "cohort": "ai",
@@ -4299,23 +4926,2112 @@
   "tests": {
     "integration8": {
       "sha256": "89b30b9dc45febdef95278c7b6b328ae32afefc93986462badd48e58d49b0be5",
-      "stats": {"startTime":"2026-12-20T00:53:52.612Z","duration":690444.3859999999,"expected":54,"skipped":81,"unexpected":9,"flaky":0}
+      "stats": {"startTime":"2026-12-20T00:53:52.612Z","duration":690444.3859999999,"expected":54,"skipped":81,"unexpected":9,"flaky":0},
+      "byEngine": {"chromium":{"expected":48},"firefox":{"expected":6,"unexpected":9,"skipped":33},"webkit":{"skipped":48}},
+      "failures": [
+        {"project":"firefox","file":"integration-drafts.spec.ts","line":150,"id":"44f8724e84dcb1cd1476-0188511d46ba46dbbd2e","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"integration-drafts.spec.ts","line":178,"id":"44f8724e84dcb1cd1476-79d125f3219c2ce80058","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"integration-drafts.spec.ts","line":216,"id":"44f8724e84dcb1cd1476-4f104bac03b7294e4e1b","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"integration-drafts.spec.ts","line":249,"id":"44f8724e84dcb1cd1476-42dd65d7da365a8d5668","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"integration-drafts.spec.ts","line":266,"id":"44f8724e84dcb1cd1476-c93d29ec605d9bdfb29e","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"integration-drafts.spec.ts","line":291,"id":"44f8724e84dcb1cd1476-c99c3a098b2459d26b07","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"integration-drafts.spec.ts","line":308,"id":"44f8724e84dcb1cd1476-380c1b12920f279ba38f","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"integration-drafts.spec.ts","line":319,"id":"44f8724e84dcb1cd1476-285e0e64ba3c5c727e25","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"integration-drafts.spec.ts","line":319,"id":"44f8724e84dcb1cd1476-65d14f06c4f948d9135b","issue":"Firefox bounce tracker warning"}
+      ]
+    },
+    "integration9": {
+      "sha256": "316545197c7dadcc0c856f4fa59760b76a62a97ba4c20cb92c2d56af5c4b59a8",
+      "stats": {"startTime":"2026-12-20T02:10:10.298Z","duration":854055.964,"expected":144,"skipped":0,"unexpected":0,"flaky":0},
+      "byEngine": {"chromium":{"expected":48},"firefox":{"expected":48},"webkit":{"expected":48}},
+      "failures": []
     },
     "cross-motion": {
       "sha256": "70a9fe5f7d60911bdbca7ccf807098272938e2c915663bf3e069369b1444165e",
-      "stats": {"startTime":"2026-12-19T23:38:34.785Z","duration":598042.6869999999,"expected":174,"skipped":0,"unexpected":0,"flaky":0}
+      "stats": {"startTime":"2026-12-19T23:38:34.785Z","duration":598042.6869999999,"expected":174,"skipped":0,"unexpected":0,"flaky":0},
+      "byEngine": {"chromium":{"expected":58},"firefox":{"expected":58},"webkit":{"expected":58}},
+      "failures": []
     },
     "cross-operations": {
       "sha256": "57f56aaeb6e1ff0b0c1753b5f75fe9e68bf2eabbe08c94c4c510f67c6f540424",
-      "stats": {"startTime":"2026-12-19T23:48:34.180Z","duration":699769.348,"expected":129,"skipped":0,"unexpected":0,"flaky":0}
+      "stats": {"startTime":"2026-12-19T23:48:34.180Z","duration":699769.348,"expected":129,"skipped":0,"unexpected":0,"flaky":0},
+      "byEngine": {"chromium":{"expected":43},"firefox":{"expected":43},"webkit":{"expected":43}},
+      "failures": []
     },
     "cross-drawing": {
       "sha256": "23319e4b720aab77b2c5056e248f310239872472bb8e56671df5baad06e84919",
-      "stats": {"startTime":"2026-12-20T00:00:15.108Z","duration":549126.094,"expected":108,"skipped":0,"unexpected":0,"flaky":0}
+      "stats": {"startTime":"2026-12-20T00:00:15.108Z","duration":549126.094,"expected":108,"skipped":0,"unexpected":0,"flaky":0},
+      "byEngine": {"chromium":{"expected":36},"firefox":{"expected":36},"webkit":{"expected":36}},
+      "failures": []
     },
-    "cross-playback": {"sha256":"80741ffe2abd227301d293fee3fe3c8bfdd93546e25393c49a3c74bc8731e6d2","stats":{"startTime":"2026-12-20T00:09:27.161Z","duration":512493.725,"expected":72,"skipped":0,"unexpected":0,"flaky":0}}
+    "cross-playback": {
+      "sha256": "80741ffe2abd227301d293fee3fe3c8bfdd93546e25393c49a3c74bc8731e6d2",
+      "stats": {"startTime":"2026-12-20T00:09:27.161Z","duration":512493.725,"expected":72,"skipped":0,"unexpected":0,"flaky":0},
+      "byEngine": {"chromium":{"expected":24},"firefox":{"expected":24},"webkit":{"expected":24}},
+      "failures": []
+    },
+    "serial-motion": {
+      "sha256": "adf414e22886396e31af9da08ad17a15b2a3105fe8cb13e03bcb3836f3916441",
+      "stats": {"startTime":"2026-12-20T02:31:50.497Z","duration":110664.91500000001,"expected":58,"skipped":0,"unexpected":0,"flaky":0},
+      "byEngine": {"firefox":{"expected":58}},
+      "failures": []
+    },
+    "serial-operations": {
+      "sha256": "3c5f2aae646d14c7cdb538bee21332cf57c934dd65b7e931026dc752ec307dd6",
+      "stats": {"startTime":"2026-12-20T02:33:41.638Z","duration":94383.158,"expected":43,"skipped":0,"unexpected":0,"flaky":0},
+      "byEngine": {"firefox":{"expected":43}},
+      "failures": []
+    },
+    "serial-drawing": {
+      "sha256": "3dd8d52a575d70c4b4743b547f263e865e76c763372346bfcec2507ddf953aab",
+      "stats": {"startTime":"2026-12-20T02:35:16.495Z","duration":80004.496,"expected":36,"skipped":0,"unexpected":0,"flaky":0},
+      "byEngine": {"firefox":{"expected":36}},
+      "failures": []
+    },
+    "final-motion": {
+      "sha256": "a83f4709c22b1c924bc9ed9d1057c1b0c27408dec957c3cd290a1875ca054c04",
+      "stats": {"startTime":"2026-12-20T00:54:22.392Z","duration":1301297.436,"expected":163,"skipped":0,"unexpected":11,"flaky":0},
+      "byEngine": {"chromium":{"expected":58},"firefox":{"expected":47,"unexpected":11},"webkit":{"expected":58}},
+      "failures": [
+        {"project":"firefox","file":"motion.spec.ts","line":403,"id":"472f259022e25a651642-8ade1cb9a322be371fab","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"motion.spec.ts","line":491,"id":"472f259022e25a651642-17feccd216b0b8da0926","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"motion.spec.ts","line":518,"id":"472f259022e25a651642-ffd63ce7302f5a4016d8","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"motion.spec.ts","line":774,"id":"472f259022e25a651642-81f42cab2bbd511168d1","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"motion.spec.ts","line":774,"id":"472f259022e25a651642-26003f51d41779031f4b","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"motion.spec.ts","line":841,"id":"472f259022e25a651642-b4cb37a746799d332650","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"motion.spec.ts","line":1156,"id":"472f259022e25a651642-7e395dcacc53f7f3d5a8","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"motion.spec.ts","line":1206,"id":"472f259022e25a651642-a90c0708b26d07c606cb","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"motion.spec.ts","line":1281,"id":"472f259022e25a651642-b137c420cac5e3d65fc1","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"motion.spec.ts","line":1281,"id":"472f259022e25a651642-1f507532415bf1e4a9d0","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"motion.spec.ts","line":435,"id":"472f259022e25a651642-9665368a39ca64fb7578","issue":"Firefox bounce tracker warning"}
+      ]
+    },
+    "final-operations": {
+      "sha256": "6841191fdd4e8060a9c2295c64d7cacec64dc1d9634c2933aea741d33ad2f499",
+      "stats": {"startTime":"2026-12-20T01:16:05.733Z","duration":1143239.887,"expected":122,"skipped":0,"unexpected":7,"flaky":0},
+      "byEngine": {"chromium":{"expected":43},"firefox":{"expected":36,"unexpected":7},"webkit":{"expected":43}},
+      "failures": [
+        {"project":"firefox","file":"execution.spec.ts","line":372,"id":"976411efdbe58574e9cb-bab0aad6f3a7c25f426a","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"interaction.spec.ts","line":296,"id":"658d4d77d9fd28df6a81-bd451af48b55623b59a0","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"interaction.spec.ts","line":340,"id":"658d4d77d9fd28df6a81-ac23c7ffb2633ade9684","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"interaction.spec.ts","line":340,"id":"658d4d77d9fd28df6a81-0863e1a52f0709646fca","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"interaction.spec.ts","line":440,"id":"658d4d77d9fd28df6a81-739fe48f0ae5221c0ddb","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"interaction.spec.ts","line":465,"id":"658d4d77d9fd28df6a81-d45c7c67a25aaa97a7c9","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"interaction.spec.ts","line":482,"id":"658d4d77d9fd28df6a81-b563d103266c7e3dc64a","issue":"Firefox bounce tracker warning"}
+      ]
+    },
+    "final-drawing": {
+      "sha256": "4904306a7f65d670ba8eb9a58445b418aa0cafd683ba2a0ae8fa941f9bf1405a",
+      "stats": {"startTime":"2026-12-20T01:35:12.737Z","duration":899045.698,"expected":104,"skipped":0,"unexpected":4,"flaky":0},
+      "byEngine": {"chromium":{"expected":36},"firefox":{"unexpected":4,"expected":32},"webkit":{"expected":36}},
+      "failures": [
+        {"project":"firefox","file":"drawing-editor.spec.ts","line":23,"id":"b10ab996e24004837920-b63831df72062dbdb9da","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"drawing-tools.spec.ts","line":149,"id":"edccdf57117f6c2a2602-8c22cacb94f2d164a845","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"drawing-tools.spec.ts","line":164,"id":"edccdf57117f6c2a2602-620b1c75bfe00b55ccf1","issue":"Firefox bounce tracker warning"},
+        {"project":"firefox","file":"drawing-tools.spec.ts","line":178,"id":"edccdf57117f6c2a2602-507444a176e44b250e61","issue":"Firefox bounce tracker warning"}
+      ]
+    },
+    "final-playback": {
+      "sha256": "656f2de84fd554fe2eb25fa45be91eb723574ca4d3e043fe88e312aa2528f352",
+      "stats": {"startTime":"2026-12-20T01:50:13.287Z","duration":605133.121,"expected":72,"skipped":0,"unexpected":0,"flaky":0},
+      "byEngine": {"chromium":{"expected":24},"firefox":{"expected":24},"webkit":{"expected":24}},
+      "failures": []
+    },
+    "chromium": {
+      "sha256": "aaf68f3b1b3b61b4f14a66df39945967b34add8111ce42a7fec35dfe035e45c9",
+      "stats": {"startTime":"2026-12-20T00:59:22.243Z","duration":5082871.87,"expected":2183,"skipped":0,"unexpected":1,"flaky":0},
+      "byEngine": {"chromium":{"expected":2183,"unexpected":1}},
+      "failures": [{"project":"chromium","file":"runtime-lifecycle.spec.ts","line":56,"id":"27cccf304ccaac159893-ef0df57ca3e1f956c797","issue":"Test timeout of 30000ms exceeded."}]
+    },
+    "isolatedDesktop": {
+      "sha256": "ea5e9cb3dacc2f0c5d27b30b94d3ca9684592db7ff82f29d32bea45d296c24cb",
+      "stats": {"startTime":"2026-12-20T02:36:40.043Z","duration":4685.554,"expected":5,"skipped":0,"unexpected":0,"flaky":0},
+      "byEngine": {"chromium":{"expected":5}},
+      "failures": []
+    }
   },
-  "performance": {},
+  "performance": {
+    "response": {
+      "sha256": "2a7c10bcaca723cfeaa133c2c39818e2490f334100b5e24bbc8abe72827b0ebd",
+      "viewport": {"width":1280,"height":800},
+      "load": [7.25048828125,12.43115234375,32.3193359375],
+      "browser": "153.0.8010.12",
+      "script": "580bf5bb121c8f2d29dd85243a9749c71b023dd39382b1dab1c52aeafcbf1d9a",
+      "screens": {
+        "business": {
+          "assets": {
+            "/styles.css": "38c22255ba2037b6fd085278b4d800b94b52756c74e4d7095c05c079b547e880",
+            "/main.js": "1e08772781da5793b6ca95a20514e7d51bf16cffed995d33829a200ff364f7e8",
+            "/chunks/chunk-XAWE4EAK.js": "9ec1c5760661739327050e0bfc643cdfb827f8f501fe1a57c28be01371f89128",
+            "/chunks/chunk-SLSZ26EF.js": "1f704b2a491575c8f9d1625d5bd309c7342ffb283411a10fa1d970ba08221f76",
+            "/chunks/chunk-SDVY54PT.js": "b00805d2cbba884a92bbb4cc10e069f206d97ba3bdd63af370eb9113381e604d"
+          },
+          "responseMs": {"count":100,"median":16.799999997019768,"p95":17.599999994039536,"max":18.5},
+          "posts": [20,20,20,20,20],
+          "heap": [38788346,38928077,38928061,38838286,39005462]
+        },
+        "agents": {
+          "assets": {
+            "/styles.css": "38c22255ba2037b6fd085278b4d800b94b52756c74e4d7095c05c079b547e880",
+            "/main.js": "1e08772781da5793b6ca95a20514e7d51bf16cffed995d33829a200ff364f7e8",
+            "/chunks/chunk-XAWE4EAK.js": "9ec1c5760661739327050e0bfc643cdfb827f8f501fe1a57c28be01371f89128",
+            "/chunks/chunk-SLSZ26EF.js": "1f704b2a491575c8f9d1625d5bd309c7342ffb283411a10fa1d970ba08221f76",
+            "/chunks/chunk-SDVY54PT.js": "b00805d2cbba884a92bbb4cc10e069f206d97ba3bdd63af370eb9113381e604d"
+          },
+          "responseMs": {"count":100,"median":16.700000002980232,"p95":18,"max":18.799999997019768},
+          "posts": [0,0,0,0,0],
+          "heap": [39143482,39245966,39141286,39146690,39318942]
+        },
+        "editor": {
+          "assets": {
+            "/styles.css": "38c22255ba2037b6fd085278b4d800b94b52756c74e4d7095c05c079b547e880",
+            "/main.js": "1e08772781da5793b6ca95a20514e7d51bf16cffed995d33829a200ff364f7e8",
+            "/chunks/chunk-XAWE4EAK.js": "9ec1c5760661739327050e0bfc643cdfb827f8f501fe1a57c28be01371f89128",
+            "/chunks/chunk-SLSZ26EF.js": "1f704b2a491575c8f9d1625d5bd309c7342ffb283411a10fa1d970ba08221f76",
+            "/chunks/chunk-SDVY54PT.js": "b00805d2cbba884a92bbb4cc10e069f206d97ba3bdd63af370eb9113381e604d"
+          },
+          "responseMs": {"count":100,"median":16.69999998807907,"p95":17.900000005960464,"max":18.599999994039536},
+          "posts": [0,0,0,0,0],
+          "heap": [42670583,42674331,42786182,42769515,42927323]
+        },
+        "analysis": {
+          "assets": {
+            "/styles.css": "38c22255ba2037b6fd085278b4d800b94b52756c74e4d7095c05c079b547e880",
+            "/main.js": "1e08772781da5793b6ca95a20514e7d51bf16cffed995d33829a200ff364f7e8",
+            "/chunks/chunk-XAWE4EAK.js": "9ec1c5760661739327050e0bfc643cdfb827f8f501fe1a57c28be01371f89128",
+            "/chunks/chunk-SLSZ26EF.js": "1f704b2a491575c8f9d1625d5bd309c7342ffb283411a10fa1d970ba08221f76",
+            "/chunks/chunk-SDVY54PT.js": "b00805d2cbba884a92bbb4cc10e069f206d97ba3bdd63af370eb9113381e604d"
+          },
+          "responseMs": {"count":100,"median":17.099999994039536,"p95":18.200000002980232,"max":19.599999994039536},
+          "posts": [0,0,0,0,0],
+          "heap": [37929256,38069204,37906214,37928852,37927200]
+        },
+        "site": {
+          "assets": {
+            "/styles.css": "38c22255ba2037b6fd085278b4d800b94b52756c74e4d7095c05c079b547e880",
+            "/main.js": "1e08772781da5793b6ca95a20514e7d51bf16cffed995d33829a200ff364f7e8",
+            "/chunks/chunk-XAWE4EAK.js": "9ec1c5760661739327050e0bfc643cdfb827f8f501fe1a57c28be01371f89128",
+            "/chunks/chunk-SLSZ26EF.js": "1f704b2a491575c8f9d1625d5bd309c7342ffb283411a10fa1d970ba08221f76",
+            "/chunks/chunk-SDVY54PT.js": "b00805d2cbba884a92bbb4cc10e069f206d97ba3bdd63af370eb9113381e604d"
+          },
+          "responseMs": {"count":100,"median":17.700000002980232,"p95":19.700000002980232,"max":23.5},
+          "posts": [0,0,0,0,0],
+          "heap": [36155845,36155913,36179601,36154781,36143701]
+        }
+      }
+    },
+    "clock": {
+      "sha256": "8d74929549b566687d14c88bd6f05a477291e6c1b39e0cc88160497166aaea91",
+      "complete": true,
+      "passed": true,
+      "start": "2026-12-20T02:25:18.158Z",
+      "end": "2026-12-20T02:26:56.499Z",
+      "host": {"platform":"darwin","release":"27.3.0","arch":"arm64","cpu":"Apple M1","logical":8,"memoryBytes":17179869184,"node":"v26.14.0"},
+      "context": {"viewport":{"width":1280,"height":900},"deviceScaleFactor":1,"locale":"ja-JP","timezoneId":"Asia/Tokyo","reducedMotion":"no-preference","serviceWorkers":"block"},
+      "script": "f93b85aae20b77d2c1089ac20210c232728198521144703c4d76ecf827b4be1a",
+      "limits": {"clockMs":34,"units":1,"x":1},
+      "cases": [
+        {
+          "name": "chromium",
+          "version": "153.0.8010.12",
+          "assetHash": "4e0b6140e593d5266d5ad814599e0260d54c10089e7ace9a12392f794539d4a6",
+          "withinBudget": true,
+          "correctness": true,
+          "errors": [],
+          "summary": {
+            "clockErrorMs": {"n":1356,"p50":4.700000002980232,"p95":5.799999997019768,"max":13.5},
+            "frameMs": {"n":1341,"p50":16.69999998807907,"p95":17.899999991059303,"max":19.69999998807907},
+            "seekMs": {"n":5,"p50":0.800000011920929,"p95":1.5,"max":1.5},
+            "unitsError": {"n":1356,"p50":0,"p95":0,"max":0},
+            "xError": {"n":1356,"p50":0,"p95":5.684341886080802e-14,"max":5.684341886080802e-14},
+            "heapAfterBytes": {"n":5,"p50":25706840,"p95":27545252,"max":27545252}
+          },
+          "phases": ["warmup","measure","measure","measure","measure","measure"]
+        },
+        {
+          "name": "firefox",
+          "version": "155.0",
+          "assetHash": "4e0b6140e593d5266d5ad814599e0260d54c10089e7ace9a12392f794539d4a6",
+          "withinBudget": true,
+          "correctness": true,
+          "errors": [],
+          "summary": {
+            "clockErrorMs": {"n":1363,"p50":4,"p95":5,"max":14},
+            "frameMs": {"n":1348,"p50":17,"p95":19,"max":25},
+            "seekMs": {"n":5,"p50":1,"p95":1,"max":1},
+            "unitsError": {"n":1363,"p50":0,"p95":0,"max":0},
+            "xError": {"n":1363,"p50":0,"p95":5.684341886080802e-14,"max":5.684341886080802e-14},
+            "heapAfterBytes": null
+          },
+          "phases": ["warmup","measure","measure","measure","measure","measure"]
+        },
+        {
+          "name": "webkit",
+          "version": "26.6",
+          "assetHash": "4e0b6140e593d5266d5ad814599e0260d54c10089e7ace9a12392f794539d4a6",
+          "withinBudget": true,
+          "correctness": true,
+          "errors": [],
+          "summary": {
+            "clockErrorMs": {"n":684,"p50":2,"p95":3,"max":25},
+            "frameMs": {"n":669,"p50":33,"p95":36,"max":37},
+            "seekMs": {"n":5,"p50":1,"p95":2,"max":2},
+            "unitsError": {"n":684,"p50":0,"p95":0,"max":1},
+            "xError": {"n":684,"p50":0,"p95":5.684341886080802e-14,"max":5.684341886080802e-14},
+            "heapAfterBytes": null
+          },
+          "phases": ["warmup","measure","measure","measure","measure","measure"]
+        }
+      ]
+    },
+    "animated": {
+      "sha256": "e211cb356b495323f4703678289d491cf6e3a5026ec38d7e241809cf1b6a6dcd",
+      "complete": true,
+      "passed": true,
+      "start": "2026-12-20T02:28:17.057Z",
+      "end": "2026-12-20T02:29:52.425Z",
+      "host": {"platform":"darwin","release":"27.3.0","arch":"arm64","cpu":"Apple M1","logical":8,"memoryBytes":17179869184,"node":"v26.14.0","browser":"153.0.8010.12"},
+      "context": {"viewport":{"width":1280,"height":900},"deviceScaleFactor":1,"locale":"ja-JP","timezoneId":"Asia/Tokyo","reducedMotion":"no-preference","serviceWorkers":"block"},
+      "script": "02522f74f92948c6f24c6b6ad0afac6124086230f6c240f69693b2eda533f5eb",
+      "limits": {"frame":34,"response":100},
+      "cases": [
+        {
+          "renderer": "svg",
+          "count": 100,
+          "assetHash": "4e0b6140e593d5266d5ad814599e0260d54c10089e7ace9a12392f794539d4a6",
+          "withinBudget": true,
+          "summary": {
+            "frame": {"n":450,"p50":16.700000002980232,"p95":18.599999994039536,"max":27.600000008940697},
+            "response": {"n":100,"p50":16.69999998807907,"p95":16.900000005960464,"max":17.799999997019768},
+            "clockError": {"n":455,"p50":5.000000014901161,"p95":6.399999991059303,"max":15.600000011920201},
+            "heapAfterBytes": {"n":5,"p50":32987300,"p95":37983768,"max":37983768}
+          },
+          "initial": {"initial":"3f43503de5e63f9a0f59b68250a2380af243a69832ce281ea0882e586a27602a","visibleCentres":100,"active":10,"size":{"width":1280,"height":900},"viewport":{"x":280,"y":55,"zoom":0.6}}
+        },
+        {
+          "renderer": "canvas",
+          "count": 100,
+          "assetHash": "4e0b6140e593d5266d5ad814599e0260d54c10089e7ace9a12392f794539d4a6",
+          "withinBudget": true,
+          "summary": {
+            "frame": {"n":450,"p50":16.600000008940697,"p95":18.200000002980232,"max":19.400000005960464},
+            "response": {"n":100,"p50":16.600000008940697,"p95":17.700000002980232,"max":18.5},
+            "clockError": {"n":455,"p50":5.0999999940395355,"p95":5.899999988078889,"max":7.299999979139102},
+            "heapAfterBytes": {"n":5,"p50":30100284,"p95":36913100,"max":36913100}
+          },
+          "initial": {"initial":"3f43503de5e63f9a0f59b68250a2380af243a69832ce281ea0882e586a27602a","visibleCentres":100,"active":10,"size":{"width":1280,"height":900},"viewport":{"x":280,"y":55,"zoom":0.6}}
+        },
+        {
+          "renderer": "canvas",
+          "count": 1000,
+          "assetHash": "4e0b6140e593d5266d5ad814599e0260d54c10089e7ace9a12392f794539d4a6",
+          "withinBudget": true,
+          "summary": {
+            "frame": {"n":450,"p50":16.69999998807907,"p95":17.200000002980232,"max":26.5},
+            "response": {"n":100,"p50":16.700000002980232,"p95":16.799999997019768,"max":16.900000005960464},
+            "clockError": {"n":455,"p50":6.09999999701904,"p95":7.499999985098839,"max":17.09999999106003},
+            "heapAfterBytes": {"n":5,"p50":47508852,"p95":60393192,"max":60393192}
+          },
+          "initial": {"initial":"755a0e83f687a42bcb3b2a3f78191c0a83a8a48d276fba5988dca43d59289484","visibleCentres":1000,"active":100,"size":{"width":1280,"height":900},"viewport":{"x":40,"y":55,"zoom":0.25}}
+        },
+        {
+          "renderer": "svg",
+          "count": 1000,
+          "assetHash": "4e0b6140e593d5266d5ad814599e0260d54c10089e7ace9a12392f794539d4a6",
+          "withinBudget": true,
+          "summary": {
+            "frame": {"n":450,"p50":16.69999998807907,"p95":18.5,"max":27.600000008940697},
+            "response": {"n":100,"p50":16.600000008940697,"p95":17.599999994039536,"max":18.69999998807907},
+            "clockError": {"n":455,"p50":9.100000008940697,"p95":10.79999998509902,"max":22.80000001192093},
+            "heapAfterBytes": {"n":5,"p50":50550300,"p95":60591872,"max":60591872}
+          },
+          "initial": {"initial":"755a0e83f687a42bcb3b2a3f78191c0a83a8a48d276fba5988dca43d59289484","visibleCentres":1000,"active":100,"size":{"width":1280,"height":900},"viewport":{"x":40,"y":55,"zoom":0.25}}
+        },
+        {
+          "renderer": "svg",
+          "count": 10000,
+          "assetHash": "4e0b6140e593d5266d5ad814599e0260d54c10089e7ace9a12392f794539d4a6",
+          "withinBudget": null,
+          "summary": {
+            "frame": {"n":179,"p50":41.900000005960464,"p95":51.79999999701977,"max":96},
+            "response": {"n":100,"p50":27.399999991059303,"p95":31.599999994039536,"max":59.900000005960464},
+            "clockError": {"n":184,"p50":79.79999999701977,"p95":113.29999999701977,"max":138.3000000029806},
+            "heapAfterBytes": {"n":5,"p50":73496076,"p95":150213640,"max":150213640}
+          },
+          "initial": {"initial":"2d9288162911d2713f66814207786cb0a60810a24e1c2279781075c45f5a73bf","visibleCentres":1080,"active":1000,"size":{"width":1280,"height":900},"viewport":{"x":40,"y":55,"zoom":0.25}}
+        },
+        {
+          "renderer": "canvas",
+          "count": 10000,
+          "assetHash": "4e0b6140e593d5266d5ad814599e0260d54c10089e7ace9a12392f794539d4a6",
+          "withinBudget": null,
+          "summary": {
+            "frame": {"n":318,"p50":22,"p95":29.700000002980232,"max":82.59999999403954},
+            "response": {"n":100,"p50":20.5,"p95":24.5,"max":32.400000005960464},
+            "clockError": {"n":323,"p50":53.09999999105912,"p95":95.20000000595974,"max":115.39999999403972},
+            "heapAfterBytes": {"n":5,"p50":81880364,"p95":148413396,"max":148413396}
+          },
+          "initial": {"initial":"2d9288162911d2713f66814207786cb0a60810a24e1c2279781075c45f5a73bf","visibleCentres":1080,"active":1000,"size":{"width":1280,"height":900},"viewport":{"x":40,"y":55,"zoom":0.25}}
+        }
+      ]
+    },
+    "drawing": {
+      "sha256": "63ef9caac8b836078207608e6ffd5e227271f0844975a519712d47deb7bf6097",
+      "passed": true,
+      "start": "2026-12-20T02:29:52.804Z",
+      "end": "2026-12-20T02:31:49.387Z",
+      "host": {"cpu":"Apple M1","logical":8,"os":"darwin","release":"27.3.0","arch":"arm64","memoryBytes":17179869184,"node":"v26.14.0","channel":"chromium","headless":true,"browser":"153.0.8010.12"},
+      "context": {"viewport":{"width":1280,"height":900},"deviceScaleFactor":1,"locale":"ja-JP","timezoneId":"Asia/Tokyo","reducedMotion":"no-preference","serviceWorkers":"block"},
+      "script": "f45a5e2b3dd8ed9eaf0e82a41d937de1786c7081c7411fc5d3b751eae1f1bc2a",
+      "limits": {"response":100,"frame":34},
+      "assetHash": "9cc2d3897ea2542984859cd8df411410e7948537fe110312504b9ff77e062ba3",
+      "cases": [
+        {
+          "renderer": "svg",
+          "scene": "rect",
+          "count": 100,
+          "withinBudget": true,
+          "summary": {
+            "response": {"n":200,"p50":16.69999998807907,"p95":17.700000002980232},
+            "frame": {"n":200,"p50":16.700000002980232,"p95":17.700000002980232},
+            "rafTimestamp": {"n":200,"p50":16.699999999999818,"p95":16.700000000000728},
+            "updatedFrame": {"n":200,"p50":16.700000002980232,"p95":17.700000002980232},
+            "heapAfterBytes": {"n":5,"p50":33432056,"p95":41636244},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":17.299999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":17.299999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":17.299999997019768}
+              },
+              "move": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":18.200000002980232},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.200000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.200000002980232}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":17.700000002980232},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":17.700000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":17.700000002980232}
+              },
+              "scale": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":17.200000002980232},
+                "frame": {"n":25,"p50":16.599999994039536,"p95":17.200000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":16.599999994039536,"p95":17.200000002980232}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":17.299999997019768},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":17.299999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":17.299999997019768}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":17.299999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":17.400000005960464},
+                "rafTimestamp": {"n":25,"p50":16.600000000000364,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":17.400000005960464}
+              },
+              "pan": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":17.80000001192093},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":17.80000001192093},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":17.80000001192093}
+              },
+              "batch": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":18.299999997019768},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.400000005960464},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.400000005960464}
+              }
+            },
+            "paint": {"checkpoints":6,"svgObjects":600,"repaints":0,"rawDifferences":0,"edgeDifferences":0,"maxDelta":0,"changedPixels":0}
+          },
+          "outcome": {
+            "document": "7234886fda4fe394401a73a46db517d9b458d8772fb062db140332da562fc0b2",
+            "viewport": {"x":-10.960000000000036,"y":121.30984587874656,"zoom":0.436708446866485},
+            "selected": ["obj-70","obj-58","obj-45"],
+            "revision": 25
+          },
+          "initial": {
+            "document": "2d0238f5cd8e15a1b05089dce34cb5ae233fbb6b6be7b88566e2d397cd984ef9",
+            "viewport": {"x":12,"y":132.18330636920982,"zoom":0.40435967302452314},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-70","obj-58","obj-45"],
+            "visibleCentres": 100
+          },
+          "maximum": {"frame":18.700000002980232,"response":18.600000008940697}
+        },
+        {
+          "renderer": "canvas",
+          "scene": "rect",
+          "count": 100,
+          "withinBudget": true,
+          "summary": {
+            "response": {"n":200,"p50":16.69999998807907,"p95":16.799999997019768},
+            "frame": {"n":200,"p50":16.69999998807907,"p95":16.799999997019768},
+            "rafTimestamp": {"n":200,"p50":16.699999999999818,"p95":16.700000000000273},
+            "updatedFrame": {"n":200,"p50":16.69999998807907,"p95":16.799999997019768},
+            "heapAfterBytes": {"n":5,"p50":32826752,"p95":40718576},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093}
+              },
+              "move": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.80000001192093},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.80000001192093}
+              },
+              "scale": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":19.200000002980232},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":19.099999994039536},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":19.099999994039536}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":16.599999994039536,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":16.700000002980232},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768}
+              },
+              "pan": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768}
+              },
+              "batch": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232},
+                "rafTimestamp": {"n":25,"p50":16.600000000000364,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232}
+              }
+            },
+            "paint": {
+              "checkpoints": 6,
+              "svgObjects": 600,
+              "repaints": 6,
+              "rawDifferences": 0,
+              "edgeDifferences": 0,
+              "maxDelta": 0,
+              "changedPixels": 0,
+              "reference": {"frames":6,"pixels":763977,"objects":600,"fill":600,"line":0,"text":0,"edge":0,"missing":0,"extra":0,"holes":0,"failed":0}
+            }
+          },
+          "outcome": {
+            "document": "7234886fda4fe394401a73a46db517d9b458d8772fb062db140332da562fc0b2",
+            "viewport": {"x":-10.960000000000036,"y":121.30984587874656,"zoom":0.436708446866485},
+            "selected": ["obj-70","obj-58","obj-45"],
+            "revision": 25
+          },
+          "initial": {
+            "document": "2d0238f5cd8e15a1b05089dce34cb5ae233fbb6b6be7b88566e2d397cd984ef9",
+            "viewport": {"x":12,"y":132.18330636920982,"zoom":0.40435967302452314},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-70","obj-58","obj-45"],
+            "visibleCentres": 100
+          },
+          "maximum": {"frame":20.599999994039536,"response":20.599999994039536}
+        },
+        {
+          "renderer": "konva",
+          "scene": "rect",
+          "count": 100,
+          "withinBudget": null,
+          "summary": {
+            "response": {"n":200,"p50":16.69999998807907,"p95":16.799999997019768},
+            "frame": {"n":200,"p50":16.69999998807907,"p95":16.799999997019768},
+            "rafTimestamp": {"n":200,"p50":16.699999999999818,"p95":16.700000000000728},
+            "updatedFrame": {"n":200,"p50":16.69999998807907,"p95":16.799999997019768},
+            "heapAfterBytes": {"n":5,"p50":36556156,"p95":41626308},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.700000002980232},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.700000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.700000002980232}
+              },
+              "move": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.700000002980232},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768}
+              },
+              "scale": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768}
+              },
+              "pan": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768}
+              },
+              "batch": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768}
+              }
+            },
+            "paint": {
+              "checkpoints": 6,
+              "svgObjects": 600,
+              "repaints": 6,
+              "rawDifferences": 0,
+              "edgeDifferences": 0,
+              "maxDelta": 0,
+              "changedPixels": 0,
+              "reference": {"frames":6,"pixels":763977,"objects":600,"fill":600,"line":0,"text":0,"edge":0,"missing":0,"extra":0,"holes":0,"failed":0}
+            }
+          },
+          "outcome": {
+            "document": "7234886fda4fe394401a73a46db517d9b458d8772fb062db140332da562fc0b2",
+            "viewport": {"x":-10.960000000000036,"y":121.30984587874656,"zoom":0.436708446866485},
+            "selected": ["obj-70","obj-58","obj-45"],
+            "revision": 25
+          },
+          "initial": {
+            "document": "2d0238f5cd8e15a1b05089dce34cb5ae233fbb6b6be7b88566e2d397cd984ef9",
+            "viewport": {"x":12,"y":132.18330636920982,"zoom":0.40435967302452314},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-70","obj-58","obj-45"],
+            "visibleCentres": 100
+          },
+          "maximum": {"frame":18.200000002980232,"response":18.200000002980232}
+        },
+        {
+          "renderer": "canvas",
+          "scene": "mixed",
+          "count": 100,
+          "withinBudget": true,
+          "summary": {
+            "response": {"n":200,"p50":16.69999998807907,"p95":16.799999997019768},
+            "frame": {"n":200,"p50":16.69999998807907,"p95":16.799999997019768},
+            "rafTimestamp": {"n":200,"p50":16.699999999999818,"p95":16.799999999999727},
+            "updatedFrame": {"n":200,"p50":16.69999998807907,"p95":16.799999997019768},
+            "heapAfterBytes": {"n":5,"p50":37177372,"p95":41870908},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.634000000000015,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768}
+              },
+              "move": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093}
+              },
+              "scale": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.600000000000364,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232}
+              },
+              "pan": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768}
+              },
+              "batch": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768}
+              }
+            },
+            "paint": {
+              "checkpoints": 6,
+              "svgObjects": 600,
+              "repaints": 6,
+              "rawDifferences": 0,
+              "edgeDifferences": 0,
+              "maxDelta": 0,
+              "changedPixels": 0,
+              "reference": {"frames":6,"pixels":524454,"objects":600,"fill":420,"line":120,"text":60,"edge":60,"missing":0,"extra":0,"holes":0,"failed":0}
+            }
+          },
+          "outcome": {
+            "document": "8b31020e43baa0d8b249ff7298ee9ed15691a7ea8af210f5ce62f3ca4b437f7e",
+            "viewport": {"x":-10.960000000000036,"y":124.65877264154395,"zoom":0.436708446866485},
+            "selected": ["obj-70","obj-58","obj-45"],
+            "revision": 25
+          },
+          "initial": {
+            "document": "f2ccbec5d16be5ed74aa949ed7706f51fa766cc813743603f3f471c5ff3f9395",
+            "viewport": {"x":12,"y":135.28416448291108,"zoom":0.40435967302452314},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-70","obj-58","obj-45"],
+            "visibleCentres": 100
+          },
+          "maximum": {"frame":19.299999997019768,"response":19.399999991059303}
+        },
+        {
+          "renderer": "konva",
+          "scene": "mixed",
+          "count": 100,
+          "withinBudget": null,
+          "summary": {
+            "response": {"n":200,"p50":16.69999998807907,"p95":18.299999997019768},
+            "frame": {"n":200,"p50":16.700000002980232,"p95":18.399999991059303},
+            "rafTimestamp": {"n":200,"p50":16.699999999999818,"p95":16.700000000000273},
+            "updatedFrame": {"n":200,"p50":16.700000002980232,"p95":18.399999991059303},
+            "heapAfterBytes": {"n":5,"p50":36583672,"p95":45276040},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":18},
+                "frame": {"n":25,"p50":16.599999994039536,"p95":18},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.599999994039536,"p95":18}
+              },
+              "move": {
+                "response": {"n":25,"p50":16.599999994039536,"p95":18.200000002980232},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.099999994039536},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.099999994039536}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":18.5},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.599999994039536},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.599999994039536}
+              },
+              "scale": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":18.299999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":18.399999991059303},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":18.399999991059303}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":18.399999991059303},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.5},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.5}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":17.399999991059303},
+                "frame": {"n":25,"p50":16.599999994039536,"p95":17.299999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":16.599999994039536,"p95":17.299999997019768}
+              },
+              "pan": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":18.400000005960464},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.400000005960464},
+                "rafTimestamp": {"n":25,"p50":16.600000000000364,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.400000005960464}
+              },
+              "batch": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":18.099999994039536},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.099999994039536},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.099999994039536}
+              }
+            },
+            "paint": {
+              "checkpoints": 6,
+              "svgObjects": 600,
+              "repaints": 6,
+              "rawDifferences": 0,
+              "edgeDifferences": 0,
+              "maxDelta": 0,
+              "changedPixels": 0,
+              "reference": {"frames":6,"pixels":524454,"objects":600,"fill":420,"line":120,"text":60,"edge":60,"missing":0,"extra":0,"holes":0,"failed":0}
+            }
+          },
+          "outcome": {
+            "document": "8b31020e43baa0d8b249ff7298ee9ed15691a7ea8af210f5ce62f3ca4b437f7e",
+            "viewport": {"x":-10.960000000000036,"y":124.65877264154395,"zoom":0.436708446866485},
+            "selected": ["obj-70","obj-58","obj-45"],
+            "revision": 25
+          },
+          "initial": {
+            "document": "f2ccbec5d16be5ed74aa949ed7706f51fa766cc813743603f3f471c5ff3f9395",
+            "viewport": {"x":12,"y":135.28416448291108,"zoom":0.40435967302452314},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-70","obj-58","obj-45"],
+            "visibleCentres": 100
+          },
+          "maximum": {"frame":19,"response":19}
+        },
+        {
+          "renderer": "svg",
+          "scene": "mixed",
+          "count": 100,
+          "withinBudget": true,
+          "summary": {
+            "response": {"n":200,"p50":16.69999998807907,"p95":16.799999997019768},
+            "frame": {"n":200,"p50":16.700000002980232,"p95":16.799999997019768},
+            "rafTimestamp": {"n":200,"p50":16.699999999999818,"p95":16.799999999999272},
+            "updatedFrame": {"n":200,"p50":16.700000002980232,"p95":16.799999997019768},
+            "heapAfterBytes": {"n":5,"p50":36174796,"p95":39006052},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999955},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093}
+              },
+              "move": {
+                "response": {"n":25,"p50":16.599999994039536,"p95":16.700000002980232},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768}
+              },
+              "scale": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.700000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.700000002980232}
+              },
+              "pan": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999272},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093}
+              },
+              "batch": {
+                "response": {"n":25,"p50":16.599999994039536,"p95":16.700000002980232},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232}
+              }
+            },
+            "paint": {"checkpoints":6,"svgObjects":600,"repaints":0,"rawDifferences":0,"edgeDifferences":0,"maxDelta":0,"changedPixels":0}
+          },
+          "outcome": {
+            "document": "8b31020e43baa0d8b249ff7298ee9ed15691a7ea8af210f5ce62f3ca4b437f7e",
+            "viewport": {"x":-10.960000000000036,"y":124.65877264154395,"zoom":0.436708446866485},
+            "selected": ["obj-70","obj-58","obj-45"],
+            "revision": 25
+          },
+          "initial": {
+            "document": "f2ccbec5d16be5ed74aa949ed7706f51fa766cc813743603f3f471c5ff3f9395",
+            "viewport": {"x":12,"y":135.28416448291108,"zoom":0.40435967302452314},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-70","obj-58","obj-45"],
+            "visibleCentres": 100
+          },
+          "maximum": {"frame":17.600000008940697,"response":17.599999994039536}
+        },
+        {
+          "renderer": "konva",
+          "scene": "rect",
+          "count": 1000,
+          "withinBudget": null,
+          "summary": {
+            "response": {"n":200,"p50":16.69999998807907,"p95":16.799999997019768},
+            "frame": {"n":200,"p50":16.700000002980232,"p95":16.799999997019768},
+            "rafTimestamp": {"n":200,"p50":16.699999999999818,"p95":16.700000000000728},
+            "updatedFrame": {"n":200,"p50":16.700000002980232,"p95":16.799999997019768},
+            "heapAfterBytes": {"n":5,"p50":49687136,"p95":57101972},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.700000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.700000002980232}
+              },
+              "move": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.80000001192093},
+                "rafTimestamp": {"n":25,"p50":16.600000000000364,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.80000001192093}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768}
+              },
+              "scale": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.80000001192093},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768}
+              },
+              "pan": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.600000000000364,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768}
+              },
+              "batch": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768}
+              }
+            },
+            "paint": {
+              "checkpoints": 6,
+              "svgObjects": 3102,
+              "repaints": 6,
+              "rawDifferences": 0,
+              "edgeDifferences": 0,
+              "maxDelta": 0,
+              "changedPixels": 0,
+              "reference": {"frames":6,"pixels":1711917,"objects":3102,"fill":3102,"line":0,"text":0,"edge":0,"missing":0,"extra":0,"holes":0,"failed":0}
+            }
+          },
+          "outcome": {
+            "document": "1350f04bbc9d4979ba13b7d30f70c17a0546ad16082da8cf1575ebf558523543",
+            "viewport": {"x":-331.85500000000013,"y":-48.3384375,"zoom":0.27},
+            "selected": ["obj-410","obj-526","obj-487"],
+            "revision": 25
+          },
+          "initial": {
+            "document": "0a49b7a60f9814ef671f1151cb6b8d717a7fdc765c0ab6be536c990f6d3a6717",
+            "viewport": {"x":-285.125,"y":-24.8984375,"zoom":0.25},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-410","obj-526","obj-487"],
+            "visibleCentres": 528
+          },
+          "maximum": {"frame":19,"response":19}
+        },
+        {
+          "renderer": "svg",
+          "scene": "rect",
+          "count": 1000,
+          "withinBudget": true,
+          "summary": {
+            "response": {"n":200,"p50":16.69999998807907,"p95":18.19999998807907},
+            "frame": {"n":200,"p50":16.69999998807907,"p95":18.19999998807907},
+            "rafTimestamp": {"n":200,"p50":16.699999999999818,"p95":16.733999999999924},
+            "updatedFrame": {"n":200,"p50":16.69999998807907,"p95":18.19999998807907},
+            "heapAfterBytes": {"n":5,"p50":50966036,"p95":58549320},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":18.5},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.5},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.5}
+              },
+              "move": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":18.19999998807907},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":18.19999998807907},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":18.19999998807907}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":16.80000001192093},
+                "rafTimestamp": {"n":25,"p50":16.600000000000364,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":16.80000001192093}
+              },
+              "scale": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":18.5},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.599999994039536},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.599999994039536}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":18.200000002980232},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.200000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.200000002980232}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":16.599999994039536,"p95":17.400000005960464},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":17.5},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":17.5}
+              },
+              "pan": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":17},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.900000005960464},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.900000005960464}
+              },
+              "batch": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":17},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":17.099999994039536},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":17.099999994039536}
+              }
+            },
+            "paint": {"checkpoints":6,"svgObjects":3102,"repaints":0,"rawDifferences":0,"edgeDifferences":0,"maxDelta":0,"changedPixels":0}
+          },
+          "outcome": {
+            "document": "1350f04bbc9d4979ba13b7d30f70c17a0546ad16082da8cf1575ebf558523543",
+            "viewport": {"x":-331.85500000000013,"y":-48.3384375,"zoom":0.27},
+            "selected": ["obj-410","obj-526","obj-487"],
+            "revision": 25
+          },
+          "initial": {
+            "document": "0a49b7a60f9814ef671f1151cb6b8d717a7fdc765c0ab6be536c990f6d3a6717",
+            "viewport": {"x":-285.125,"y":-24.8984375,"zoom":0.25},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-410","obj-526","obj-487"],
+            "visibleCentres": 528
+          },
+          "maximum": {"frame":18.700000002980232,"response":18.700000002980232}
+        },
+        {
+          "renderer": "canvas",
+          "scene": "rect",
+          "count": 1000,
+          "withinBudget": true,
+          "summary": {
+            "response": {"n":200,"p50":16.69999998807907,"p95":18.19999998807907},
+            "frame": {"n":200,"p50":16.700000002980232,"p95":18.19999998807907},
+            "rafTimestamp": {"n":200,"p50":16.699999999999818,"p95":16.799999999999727},
+            "updatedFrame": {"n":200,"p50":16.700000002980232,"p95":18.19999998807907},
+            "heapAfterBytes": {"n":5,"p50":43582092,"p95":48561828},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768}
+              },
+              "move": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":17.5},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":17.5},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":17.5}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":18.399999991059303},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.399999991059303},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999955},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.399999991059303}
+              },
+              "scale": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":18.600000008940697},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":18.600000008940697},
+                "rafTimestamp": {"n":25,"p50":16.600000000000364,"p95":16.799999999999955},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":18.600000008940697}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":18.200000002980232},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.200000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.200000002980232}
+              },
+              "pan": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":16.700000002980232},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768}
+              },
+              "batch": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":17},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":17},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":17}
+              }
+            },
+            "paint": {
+              "checkpoints": 6,
+              "svgObjects": 3102,
+              "repaints": 6,
+              "rawDifferences": 0,
+              "edgeDifferences": 0,
+              "maxDelta": 0,
+              "changedPixels": 0,
+              "reference": {"frames":6,"pixels":1714924,"objects":3102,"fill":3102,"line":0,"text":0,"edge":0,"missing":0,"extra":0,"holes":0,"failed":0}
+            }
+          },
+          "outcome": {
+            "document": "1350f04bbc9d4979ba13b7d30f70c17a0546ad16082da8cf1575ebf558523543",
+            "viewport": {"x":-331.85500000000013,"y":-48.3384375,"zoom":0.27},
+            "selected": ["obj-410","obj-526","obj-487"],
+            "revision": 25
+          },
+          "initial": {
+            "document": "0a49b7a60f9814ef671f1151cb6b8d717a7fdc765c0ab6be536c990f6d3a6717",
+            "viewport": {"x":-285.125,"y":-24.8984375,"zoom":0.25},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-410","obj-526","obj-487"],
+            "visibleCentres": 528
+          },
+          "maximum": {"frame":25.700000002980232,"response":25.700000002980232}
+        },
+        {
+          "renderer": "svg",
+          "scene": "mixed",
+          "count": 1000,
+          "withinBudget": true,
+          "summary": {
+            "response": {"n":200,"p50":16.69999998807907,"p95":17.200000002980232},
+            "frame": {"n":200,"p50":16.69999998807907,"p95":17.100000008940697},
+            "rafTimestamp": {"n":200,"p50":16.699999999999818,"p95":16.700000000000728},
+            "updatedFrame": {"n":200,"p50":16.69999998807907,"p95":17.100000008940697},
+            "heapAfterBytes": {"n":5,"p50":50787396,"p95":60644352},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":16.899999991059303},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.799999997019768}
+              },
+              "move": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":16.80000001192093},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.900000005960464},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.900000005960464}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":19.799999997019768},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":19.900000005960464},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":19.900000005960464}
+              },
+              "scale": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":17.700000002980232},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":17.700000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":17.700000002980232}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.80000001192093},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.80000001192093}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":17.100000008940697},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":17.099999994039536},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":17.099999994039536}
+              },
+              "pan": {
+                "response": {"n":25,"p50":16.599999994039536,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232}
+              },
+              "batch": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":16.700000002980232},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":16.799999997019768}
+              }
+            },
+            "paint": {"checkpoints":6,"svgObjects":3100,"repaints":0,"rawDifferences":0,"edgeDifferences":0,"maxDelta":0,"changedPixels":0}
+          },
+          "outcome": {
+            "document": "67f168c6bccb115b7f474b4d541c9362dc2d31fa8f464c9794b1f1c196f67d97",
+            "viewport": {"x":-331.85500000000013,"y":-48.3384375,"zoom":0.27},
+            "selected": ["obj-410","obj-526","obj-487"],
+            "revision": 25
+          },
+          "initial": {
+            "document": "e6f4195b56c616cb788dd859af3815d4300ab34cdabab36e20dc78947eba03b4",
+            "viewport": {"x":-285.125,"y":-24.8984375,"zoom":0.25},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-410","obj-526","obj-487"],
+            "visibleCentres": 528
+          },
+          "maximum": {"frame":21.600000008940697,"response":21.5}
+        },
+        {
+          "renderer": "canvas",
+          "scene": "mixed",
+          "count": 1000,
+          "withinBudget": true,
+          "summary": {
+            "response": {"n":200,"p50":16.600000008940697,"p95":18},
+            "frame": {"n":200,"p50":16.700000002980232,"p95":18.099999994039536},
+            "rafTimestamp": {"n":200,"p50":16.699999999999818,"p95":16.799999999999272},
+            "updatedFrame": {"n":200,"p50":16.700000002980232,"p95":18.099999994039536},
+            "heapAfterBytes": {"n":5,"p50":52432316,"p95":60111576},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":18.700000002980232},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.600000008940697},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.600000008940697}
+              },
+              "move": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":18.299999997019768},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.19999998807907},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.19999998807907}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":17.900000005960464},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":17.900000005960464},
+                "rafTimestamp": {"n":25,"p50":16.700000000000045,"p95":16.799999999999955},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":17.900000005960464}
+              },
+              "scale": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":18},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":18.100000008940697},
+                "rafTimestamp": {"n":25,"p50":16.600000000000364,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":18.100000008940697}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":18},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.099999994039536},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.099999994039536}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":16.599999994039536,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":16.700000002980232}
+              },
+              "pan": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":18},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999272},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18}
+              },
+              "batch": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":17},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":16.900000005960464},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999272},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":16.900000005960464}
+              }
+            },
+            "paint": {
+              "checkpoints": 6,
+              "svgObjects": 3100,
+              "repaints": 6,
+              "rawDifferences": 0,
+              "edgeDifferences": 0,
+              "maxDelta": 0,
+              "changedPixels": 0,
+              "reference": {"frames":6,"pixels":1161318,"objects":3100,"fill":2150,"line":633,"text":317,"edge":366,"missing":0,"extra":0,"holes":0,"failed":0}
+            }
+          },
+          "outcome": {
+            "document": "67f168c6bccb115b7f474b4d541c9362dc2d31fa8f464c9794b1f1c196f67d97",
+            "viewport": {"x":-331.85500000000013,"y":-48.3384375,"zoom":0.27},
+            "selected": ["obj-410","obj-526","obj-487"],
+            "revision": 25
+          },
+          "initial": {
+            "document": "e6f4195b56c616cb788dd859af3815d4300ab34cdabab36e20dc78947eba03b4",
+            "viewport": {"x":-285.125,"y":-24.8984375,"zoom":0.25},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-410","obj-526","obj-487"],
+            "visibleCentres": 528
+          },
+          "maximum": {"frame":27.700000002980232,"response":27.799999997019768}
+        },
+        {
+          "renderer": "konva",
+          "scene": "mixed",
+          "count": 1000,
+          "withinBudget": null,
+          "summary": {
+            "response": {"n":200,"p50":16.69999998807907,"p95":18.30000001192093},
+            "frame": {"n":200,"p50":16.69999998807907,"p95":18.30000001192093},
+            "rafTimestamp": {"n":200,"p50":16.699999999999818,"p95":16.799999999999727},
+            "updatedFrame": {"n":200,"p50":16.69999998807907,"p95":18.30000001192093},
+            "heapAfterBytes": {"n":5,"p50":54656228,"p95":58850496},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":18.599999994039536},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.5},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.5}
+              },
+              "move": {
+                "response": {"n":25,"p50":16.599999994039536,"p95":16.700000002980232},
+                "frame": {"n":25,"p50":16.599999994039536,"p95":16.80000001192093},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.599999994039536,"p95":16.80000001192093}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":18.299999997019768},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.299999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.299999997019768}
+              },
+              "scale": {
+                "response": {"n":25,"p50":16.599999994039536,"p95":17.299999997019768},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":17.399999991059303},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":17.399999991059303}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":18.400000005960464},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.5},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.5}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":18.599999994039536},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":18.599999994039536},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":18.599999994039536}
+              },
+              "pan": {
+                "response": {"n":25,"p50":16.69999998807907,"p95":18},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":18},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":18}
+              },
+              "batch": {
+                "response": {"n":25,"p50":16.599999994039536,"p95":18.299999997019768},
+                "frame": {"n":25,"p50":16.600000008940697,"p95":18.399999991059303},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":16.600000008940697,"p95":18.399999991059303}
+              }
+            },
+            "paint": {
+              "checkpoints": 6,
+              "svgObjects": 3100,
+              "repaints": 6,
+              "rawDifferences": 0,
+              "edgeDifferences": 0,
+              "maxDelta": 0,
+              "changedPixels": 0,
+              "reference": {"frames":6,"pixels":1159284,"objects":3100,"fill":2150,"line":633,"text":317,"edge":366,"missing":0,"extra":0,"holes":0,"failed":0}
+            }
+          },
+          "outcome": {
+            "document": "67f168c6bccb115b7f474b4d541c9362dc2d31fa8f464c9794b1f1c196f67d97",
+            "viewport": {"x":-331.85500000000013,"y":-48.3384375,"zoom":0.27},
+            "selected": ["obj-410","obj-526","obj-487"],
+            "revision": 25
+          },
+          "initial": {
+            "document": "e6f4195b56c616cb788dd859af3815d4300ab34cdabab36e20dc78947eba03b4",
+            "viewport": {"x":-285.125,"y":-24.8984375,"zoom":0.25},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-410","obj-526","obj-487"],
+            "visibleCentres": 528
+          },
+          "maximum": {"frame":18.799999997019768,"response":18.700000002980232}
+        },
+        {
+          "renderer": "canvas",
+          "scene": "rect",
+          "count": 10000,
+          "withinBudget": null,
+          "summary": {
+            "response": {"n":200,"p50":16.700000002980232,"p95":39.6000000089407},
+            "frame": {"n":200,"p50":16.69999998807907,"p95":39.6000000089407},
+            "rafTimestamp": {"n":200,"p50":16.699999999999818,"p95":16.800000000000182},
+            "updatedFrame": {"n":200,"p50":16.69999998807907,"p95":39.6000000089407},
+            "heapAfterBytes": {"n":5,"p50":101358724,"p95":111950976},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":3,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":3,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":33.19999999999982},
+                "updatedFrame": {"n":25,"p50":3,"p95":16.799999997019768}
+              },
+              "move": {
+                "response": {"n":25,"p50":18,"p95":40.20000000298023},
+                "frame": {"n":25,"p50":18,"p95":40.29999999701977},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":18,"p95":40.29999999701977}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":16.700000002980232,"p95":23.200000002980232},
+                "frame": {"n":25,"p50":16.700000002980232,"p95":23.299999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":33.30000000000018},
+                "updatedFrame": {"n":25,"p50":16.700000002980232,"p95":23.299999997019768}
+              },
+              "scale": {
+                "response": {"n":25,"p50":18.299999997019768,"p95":22.700000002980232},
+                "frame": {"n":25,"p50":18.299999997019768,"p95":22.700000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":18.299999997019768,"p95":22.700000002980232}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":16.599999994039536,"p95":18},
+                "frame": {"n":25,"p50":16.599999994039536,"p95":18},
+                "rafTimestamp": {"n":25,"p50":16.600000000000364,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":16.599999994039536,"p95":18}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":4.5,"p95":15.299999997019768},
+                "frame": {"n":25,"p50":4.5,"p95":15.299999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999727},
+                "updatedFrame": {"n":25,"p50":4.5,"p95":15.299999997019768}
+              },
+              "pan": {
+                "response": {"n":25,"p50":16.099999994039536,"p95":17},
+                "frame": {"n":25,"p50":16.19999998807907,"p95":17},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":16.19999998807907,"p95":17}
+              },
+              "batch": {
+                "response": {"n":25,"p50":38.5,"p95":50.20000000298023},
+                "frame": {"n":25,"p50":38.3999999910593,"p95":50.30000001192093},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":33.399999999999636},
+                "updatedFrame": {"n":25,"p50":38.3999999910593,"p95":50.30000001192093}
+              }
+            },
+            "paint": {
+              "checkpoints": 6,
+              "svgObjects": 3102,
+              "repaints": 6,
+              "rawDifferences": 0,
+              "edgeDifferences": 0,
+              "maxDelta": 0,
+              "changedPixels": 0,
+              "reference": {"frames":6,"pixels":1725151,"objects":3102,"fill":3102,"line":0,"text":0,"edge":0,"missing":0,"extra":0,"holes":0,"failed":0}
+            }
+          },
+          "outcome": {"document":"f2937afe82f1bc9de06018e01faa3187cb0243284cec139a8b89c64bfb2ca87f","viewport":{"x":-1862.755,"y":-804.3384375,"zoom":0.27},"selected":["obj-4980","obj-5104","obj-4981"],"revision":25},
+          "initial": {
+            "document": "d39b83dd8c45c86ee6ce49a5171f1e363437732e6c15ea59c0ae4e6265db9e02",
+            "viewport": {"x":-1702.625,"y":-724.8984375,"zoom":0.25},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-4980","obj-5104","obj-4981"],
+            "visibleCentres": 528
+          },
+          "maximum": {"frame":102.70000000298023,"response":102.70000000298023}
+        },
+        {
+          "renderer": "konva",
+          "scene": "rect",
+          "count": 10000,
+          "withinBudget": null,
+          "summary": {
+            "response": {"n":200,"p50":17.5,"p95":40.80000001192093},
+            "frame": {"n":200,"p50":17.5,"p95":40.79999999701977},
+            "rafTimestamp": {"n":200,"p50":16.699999999999818,"p95":33.29999999999973},
+            "updatedFrame": {"n":200,"p50":17.5,"p95":40.79999999701977},
+            "heapAfterBytes": {"n":5,"p50":99027980,"p95":146065488},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":2.8999999910593033,"p95":17.599999994039536},
+                "frame": {"n":25,"p50":2.8999999910593033,"p95":17.599999994039536},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":2.8999999910593033,"p95":17.599999994039536}
+              },
+              "move": {
+                "response": {"n":25,"p50":18.899999991059303,"p95":31.100000008940697},
+                "frame": {"n":25,"p50":18.899999991059303,"p95":31.30000001192093},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":18.899999991059303,"p95":31.30000001192093}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":17.69999998807907,"p95":23.299999997019768},
+                "frame": {"n":25,"p50":17.700000002980232,"p95":23.400000005960464},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":33.19999999999982},
+                "updatedFrame": {"n":25,"p50":17.700000002980232,"p95":23.400000005960464}
+              },
+              "scale": {
+                "response": {"n":25,"p50":18.200000002980232,"p95":24.799999997019768},
+                "frame": {"n":25,"p50":18.200000002980232,"p95":24.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":33.299999999999955},
+                "updatedFrame": {"n":25,"p50":18.200000002980232,"p95":24.799999997019768}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":17.599999994039536,"p95":21.900000005960464},
+                "frame": {"n":25,"p50":17.5,"p95":22},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":33.19999999999982},
+                "updatedFrame": {"n":25,"p50":17.5,"p95":22}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":5.5999999940395355,"p95":16.700000002980232},
+                "frame": {"n":25,"p50":5.5999999940395355,"p95":16.700000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":33.30000000000018},
+                "updatedFrame": {"n":25,"p50":5.5999999940395355,"p95":16.700000002980232}
+              },
+              "pan": {
+                "response": {"n":25,"p50":15,"p95":16.900000005960464},
+                "frame": {"n":25,"p50":14.900000005960464,"p95":16.900000005960464},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":14.900000005960464,"p95":16.900000005960464}
+              },
+              "batch": {
+                "response": {"n":25,"p50":40.099999994039536,"p95":76},
+                "frame": {"n":25,"p50":40.099999994039536,"p95":76},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":33.299999999999955},
+                "updatedFrame": {"n":25,"p50":40.099999994039536,"p95":76}
+              }
+            },
+            "paint": {
+              "checkpoints": 6,
+              "svgObjects": 3102,
+              "repaints": 6,
+              "rawDifferences": 0,
+              "edgeDifferences": 0,
+              "maxDelta": 0,
+              "changedPixels": 0,
+              "reference": {"frames":6,"pixels":1721294,"objects":3102,"fill":3102,"line":0,"text":0,"edge":0,"missing":0,"extra":0,"holes":0,"failed":0}
+            }
+          },
+          "outcome": {"document":"f2937afe82f1bc9de06018e01faa3187cb0243284cec139a8b89c64bfb2ca87f","viewport":{"x":-1862.755,"y":-804.3384375,"zoom":0.27},"selected":["obj-4980","obj-5104","obj-4981"],"revision":25},
+          "initial": {
+            "document": "d39b83dd8c45c86ee6ce49a5171f1e363437732e6c15ea59c0ae4e6265db9e02",
+            "viewport": {"x":-1702.625,"y":-724.8984375,"zoom":0.25},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-4980","obj-5104","obj-4981"],
+            "visibleCentres": 528
+          },
+          "maximum": {"frame":81.70000000298023,"response":81.70000000298023}
+        },
+        {
+          "renderer": "svg",
+          "scene": "rect",
+          "count": 10000,
+          "withinBudget": null,
+          "summary": {
+            "response": {"n":200,"p50":16.700000002980232,"p95":39.70000000298023},
+            "frame": {"n":200,"p50":16.700000002980232,"p95":39.70000000298023},
+            "rafTimestamp": {"n":200,"p50":16.699999999999818,"p95":16.800000000000182},
+            "updatedFrame": {"n":200,"p50":16.700000002980232,"p95":39.70000000298023},
+            "heapAfterBytes": {"n":5,"p50":96055616,"p95":132718192},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":5.0999999940395355,"p95":17.299999997019768},
+                "frame": {"n":25,"p50":5.0999999940395355,"p95":17.299999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":5.0999999940395355,"p95":17.299999997019768}
+              },
+              "move": {
+                "response": {"n":25,"p50":17.799999997019768,"p95":22.799999997019768},
+                "frame": {"n":25,"p50":17.899999991059303,"p95":22.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":33.29999999999973},
+                "updatedFrame": {"n":25,"p50":17.899999991059303,"p95":22.799999997019768}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":16.600000008940697,"p95":21.299999997019768},
+                "frame": {"n":25,"p50":16.69999998807907,"p95":21.399999991059303},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.69999998807907,"p95":21.399999991059303}
+              },
+              "scale": {
+                "response": {"n":25,"p50":17.099999994039536,"p95":22.200000002980232},
+                "frame": {"n":25,"p50":17.099999994039536,"p95":22.200000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":17.099999994039536,"p95":22.200000002980232}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":17,"p95":19.80000001192093},
+                "frame": {"n":25,"p50":17,"p95":19.80000001192093},
+                "rafTimestamp": {"n":25,"p50":16.600000000000364,"p95":16.700000000000273},
+                "updatedFrame": {"n":25,"p50":17,"p95":19.80000001192093}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":3.4000000059604645,"p95":16.19999998807907},
+                "frame": {"n":25,"p50":3.4000000059604645,"p95":16.099999994039536},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.799999999999272},
+                "updatedFrame": {"n":25,"p50":3.4000000059604645,"p95":16.099999994039536}
+              },
+              "pan": {
+                "response": {"n":25,"p50":16.19999998807907,"p95":17.799999997019768},
+                "frame": {"n":25,"p50":16.099999994039536,"p95":17.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.700000000000728},
+                "updatedFrame": {"n":25,"p50":16.099999994039536,"p95":17.799999997019768}
+              },
+              "batch": {
+                "response": {"n":25,"p50":39.20000000298023,"p95":65.90000000596046},
+                "frame": {"n":25,"p50":39.29999999701977,"p95":65.90000000596046},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":50},
+                "updatedFrame": {"n":25,"p50":39.29999999701977,"p95":65.90000000596046}
+              }
+            },
+            "paint": {"checkpoints":6,"svgObjects":3102,"repaints":0,"rawDifferences":0,"edgeDifferences":0,"maxDelta":0,"changedPixels":0}
+          },
+          "outcome": {"document":"f2937afe82f1bc9de06018e01faa3187cb0243284cec139a8b89c64bfb2ca87f","viewport":{"x":-1862.755,"y":-804.3384375,"zoom":0.27},"selected":["obj-4980","obj-5104","obj-4981"],"revision":25},
+          "initial": {
+            "document": "d39b83dd8c45c86ee6ce49a5171f1e363437732e6c15ea59c0ae4e6265db9e02",
+            "viewport": {"x":-1702.625,"y":-724.8984375,"zoom":0.25},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-4980","obj-5104","obj-4981"],
+            "visibleCentres": 528
+          },
+          "maximum": {"frame":79.3999999910593,"response":79.29999999701977}
+        },
+        {
+          "renderer": "konva",
+          "scene": "mixed",
+          "count": 10000,
+          "withinBudget": null,
+          "summary": {
+            "response": {"n":200,"p50":32.69999998807907,"p95":45.599999994039536},
+            "frame": {"n":200,"p50":32.6000000089407,"p95":45.599999994039536},
+            "rafTimestamp": {"n":200,"p50":16.800000000000182,"p95":33.400000000000546},
+            "updatedFrame": {"n":200,"p50":32.6000000089407,"p95":45.599999994039536},
+            "heapAfterBytes": {"n":5,"p50":142848096,"p95":170711764},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":3,"p95":16.799999997019768},
+                "frame": {"n":25,"p50":3,"p95":16.799999997019768},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":49.900000000000546},
+                "updatedFrame": {"n":25,"p50":3,"p95":16.799999997019768}
+              },
+              "move": {
+                "response": {"n":25,"p50":36.19999998807907,"p95":54.70000000298023},
+                "frame": {"n":25,"p50":36.099999994039536,"p95":54.79999999701977},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":33.399999999999636},
+                "updatedFrame": {"n":25,"p50":36.099999994039536,"p95":54.79999999701977}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":34.79999999701977,"p95":37.79999999701977},
+                "frame": {"n":25,"p50":34.79999999701977,"p95":37.8999999910593},
+                "rafTimestamp": {"n":25,"p50":33.30000000000018,"p95":50},
+                "updatedFrame": {"n":25,"p50":34.79999999701977,"p95":37.8999999910593}
+              },
+              "scale": {
+                "response": {"n":25,"p50":33.099999994039536,"p95":38.5},
+                "frame": {"n":25,"p50":33.099999994039536,"p95":38.5},
+                "rafTimestamp": {"n":25,"p50":33.30000000000018,"p95":33.400000000000546},
+                "updatedFrame": {"n":25,"p50":33.099999994039536,"p95":38.5}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":33.8999999910593,"p95":36},
+                "frame": {"n":25,"p50":33.8999999910593,"p95":36},
+                "rafTimestamp": {"n":25,"p50":33.30000000000018,"p95":33.400000000000546},
+                "updatedFrame": {"n":25,"p50":33.8999999910593,"p95":36}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":6.600000008940697,"p95":7.9000000059604645},
+                "frame": {"n":25,"p50":6.5999999940395355,"p95":8},
+                "rafTimestamp": {"n":25,"p50":33.30000000000018,"p95":33.400000000000546},
+                "updatedFrame": {"n":25,"p50":6.5999999940395355,"p95":8}
+              },
+              "pan": {
+                "response": {"n":25,"p50":8.400000005960464,"p95":11.100000008940697},
+                "frame": {"n":25,"p50":8.5,"p95":11.100000008940697},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":8.5,"p95":11.100000008940697}
+              },
+              "batch": {
+                "response": {"n":25,"p50":43.599999994039536,"p95":88},
+                "frame": {"n":25,"p50":43.599999994039536,"p95":87.8999999910593},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":33.30000000000018},
+                "updatedFrame": {"n":25,"p50":43.599999994039536,"p95":87.8999999910593}
+              }
+            },
+            "paint": {
+              "checkpoints": 6,
+              "svgObjects": 3099,
+              "repaints": 6,
+              "rawDifferences": 0,
+              "edgeDifferences": 0,
+              "maxDelta": 0,
+              "changedPixels": 0,
+              "reference": {"frames":6,"pixels":1184589,"objects":3099,"fill":2166,"line":627,"text":306,"edge":376,"missing":0,"extra":0,"holes":0,"failed":0}
+            }
+          },
+          "outcome": {"document":"bf614a72e19ccdd8c3c615bc3f890a8f072f9385638d2cd269862114ad032f41","viewport":{"x":-1862.755,"y":-804.3384375,"zoom":0.27},"selected":["obj-4980","obj-5104","obj-4981"],"revision":25},
+          "initial": {
+            "document": "0b3beb73f73994713da9765bd9be91d60a7bd0e920489f52e6ac6b83b5986b94",
+            "viewport": {"x":-1702.625,"y":-724.8984375,"zoom":0.25},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-4980","obj-5104","obj-4981"],
+            "visibleCentres": 528
+          },
+          "maximum": {"frame":97.79999999701977,"response":97.79999999701977}
+        },
+        {
+          "renderer": "svg",
+          "scene": "mixed",
+          "count": 10000,
+          "withinBudget": null,
+          "summary": {
+            "response": {"n":200,"p50":34.29999999701977,"p95":43.400000005960464},
+            "frame": {"n":200,"p50":34.3999999910593,"p95":43.400000005960464},
+            "rafTimestamp": {"n":200,"p50":33.29999999999927,"p95":50},
+            "updatedFrame": {"n":200,"p50":34.3999999910593,"p95":43.400000005960464},
+            "heapAfterBytes": {"n":5,"p50":128293144,"p95":180291864},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":8.200000002980232,"p95":16.700000002980232},
+                "frame": {"n":25,"p50":8.199999988079071,"p95":16.700000002980232},
+                "rafTimestamp": {"n":25,"p50":16.700000000000273,"p95":33.400000000000546},
+                "updatedFrame": {"n":25,"p50":8.199999988079071,"p95":16.700000002980232}
+              },
+              "move": {
+                "response": {"n":25,"p50":36.8999999910593,"p95":64.40000000596046},
+                "frame": {"n":25,"p50":37,"p95":64.40000000596046},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":33.30000000000018},
+                "updatedFrame": {"n":25,"p50":37,"p95":64.40000000596046}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":37.400000005960464,"p95":42.1000000089407},
+                "frame": {"n":25,"p50":37.3999999910593,"p95":42},
+                "rafTimestamp": {"n":25,"p50":33.30000000000018,"p95":50},
+                "updatedFrame": {"n":25,"p50":37.3999999910593,"p95":42}
+              },
+              "scale": {
+                "response": {"n":25,"p50":35,"p95":41.70000000298023},
+                "frame": {"n":25,"p50":35,"p95":41.79999999701977},
+                "rafTimestamp": {"n":25,"p50":33.40000000000009,"p95":50},
+                "updatedFrame": {"n":25,"p50":35,"p95":41.79999999701977}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":35.19999998807907,"p95":39.29999999701977},
+                "frame": {"n":25,"p50":35.29999999701977,"p95":39.400000005960464},
+                "rafTimestamp": {"n":25,"p50":33.30000000000018,"p95":50},
+                "updatedFrame": {"n":25,"p50":35.29999999701977,"p95":39.400000005960464}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":7.100000008940697,"p95":8.900000005960464},
+                "frame": {"n":25,"p50":7.100000008940697,"p95":8.900000005960464},
+                "rafTimestamp": {"n":25,"p50":33.30000000000018,"p95":33.40000000000009},
+                "updatedFrame": {"n":25,"p50":7.100000008940697,"p95":8.900000005960464}
+              },
+              "pan": {
+                "response": {"n":25,"p50":11.300000011920929,"p95":15.5},
+                "frame": {"n":25,"p50":11.300000011920929,"p95":15.5},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":11.300000011920929,"p95":15.5}
+              },
+              "batch": {
+                "response": {"n":25,"p50":42.1000000089407,"p95":80.90000000596046},
+                "frame": {"n":25,"p50":42.099999994039536,"p95":81},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":33.5},
+                "updatedFrame": {"n":25,"p50":42.099999994039536,"p95":81}
+              }
+            },
+            "paint": {"checkpoints":6,"svgObjects":3099,"repaints":0,"rawDifferences":0,"edgeDifferences":0,"maxDelta":0,"changedPixels":0}
+          },
+          "outcome": {"document":"bf614a72e19ccdd8c3c615bc3f890a8f072f9385638d2cd269862114ad032f41","viewport":{"x":-1862.755,"y":-804.3384375,"zoom":0.27},"selected":["obj-4980","obj-5104","obj-4981"],"revision":25},
+          "initial": {
+            "document": "0b3beb73f73994713da9765bd9be91d60a7bd0e920489f52e6ac6b83b5986b94",
+            "viewport": {"x":-1702.625,"y":-724.8984375,"zoom":0.25},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-4980","obj-5104","obj-4981"],
+            "visibleCentres": 528
+          },
+          "maximum": {"frame":107.09999999403954,"response":107.09999999403954}
+        },
+        {
+          "renderer": "canvas",
+          "scene": "mixed",
+          "count": 10000,
+          "withinBudget": null,
+          "summary": {
+            "response": {"n":200,"p50":31.5,"p95":42.80000001192093},
+            "frame": {"n":200,"p50":31.5,"p95":42.900000005960464},
+            "rafTimestamp": {"n":200,"p50":16.700000000000273,"p95":33.400000000000546},
+            "updatedFrame": {"n":200,"p50":31.5,"p95":42.900000005960464},
+            "heapAfterBytes": {"n":5,"p50":139052688,"p95":190407192},
+            "byOperation": {
+              "select": {
+                "response": {"n":25,"p50":3.2000000029802322,"p95":16.700000002980232},
+                "frame": {"n":25,"p50":3.300000011920929,"p95":16.700000002980232},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":66.60000000000036},
+                "updatedFrame": {"n":25,"p50":3.300000011920929,"p95":16.700000002980232}
+              },
+              "move": {
+                "response": {"n":25,"p50":33.30000001192093,"p95":48},
+                "frame": {"n":25,"p50":33.29999999701977,"p95":48},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":16.800000000000182},
+                "updatedFrame": {"n":25,"p50":33.29999999701977,"p95":48}
+              },
+              "multiMove": {
+                "response": {"n":25,"p50":33.70000000298023,"p95":36.099999994039536},
+                "frame": {"n":25,"p50":33.79999999701977,"p95":36.099999994039536},
+                "rafTimestamp": {"n":25,"p50":33.29999999999973,"p95":33.400000000000546},
+                "updatedFrame": {"n":25,"p50":33.79999999701977,"p95":36.099999994039536}
+              },
+              "scale": {
+                "response": {"n":25,"p50":32.30000001192093,"p95":37.79999999701977},
+                "frame": {"n":25,"p50":32.30000001192093,"p95":37.900000005960464},
+                "rafTimestamp": {"n":25,"p50":33.30000000000018,"p95":50},
+                "updatedFrame": {"n":25,"p50":32.30000001192093,"p95":37.900000005960464}
+              },
+              "rotate": {
+                "response": {"n":25,"p50":34,"p95":35.6000000089407},
+                "frame": {"n":25,"p50":34,"p95":35.6000000089407},
+                "rafTimestamp": {"n":25,"p50":33.30000000000018,"p95":33.400000000000546},
+                "updatedFrame": {"n":25,"p50":34,"p95":35.6000000089407}
+              },
+              "zoom": {
+                "response": {"n":25,"p50":4.200000002980232,"p95":6.5},
+                "frame": {"n":25,"p50":4.200000002980232,"p95":6.5},
+                "rafTimestamp": {"n":25,"p50":16.800000000000182,"p95":33.40000000000009},
+                "updatedFrame": {"n":25,"p50":4.200000002980232,"p95":6.5}
+              },
+              "pan": {
+                "response": {"n":25,"p50":4.199999988079071,"p95":16.299999997019768},
+                "frame": {"n":25,"p50":4.199999988079071,"p95":16.299999997019768},
+                "rafTimestamp": {"n":25,"p50":16.600000000000364,"p95":33.30000000000018},
+                "updatedFrame": {"n":25,"p50":4.199999988079071,"p95":16.299999997019768}
+              },
+              "batch": {
+                "response": {"n":25,"p50":41.79999999701977,"p95":105.29999999701977},
+                "frame": {"n":25,"p50":41.8999999910593,"p95":105.29999999701977},
+                "rafTimestamp": {"n":25,"p50":16.699999999999818,"p95":33.400000000000546},
+                "updatedFrame": {"n":25,"p50":41.8999999910593,"p95":105.29999999701977}
+              }
+            },
+            "paint": {
+              "checkpoints": 6,
+              "svgObjects": 3099,
+              "repaints": 6,
+              "rawDifferences": 0,
+              "edgeDifferences": 0,
+              "maxDelta": 0,
+              "changedPixels": 0,
+              "reference": {"frames":6,"pixels":1187469,"objects":3099,"fill":2166,"line":627,"text":306,"edge":376,"missing":0,"extra":0,"holes":0,"failed":0}
+            }
+          },
+          "outcome": {"document":"bf614a72e19ccdd8c3c615bc3f890a8f072f9385638d2cd269862114ad032f41","viewport":{"x":-1862.755,"y":-804.3384375,"zoom":0.27},"selected":["obj-4980","obj-5104","obj-4981"],"revision":25},
+          "initial": {
+            "document": "0b3beb73f73994713da9765bd9be91d60a7bd0e920489f52e6ac6b83b5986b94",
+            "viewport": {"x":-1702.625,"y":-724.8984375,"zoom":0.25},
+            "box": {"width":766,"height":620.203125},
+            "ids": ["obj-4980","obj-5104","obj-4981"],
+            "visibleCentres": 528
+          },
+          "maximum": {"frame":109.5,"response":109.3999999910593}
+        }
+      ],
+      "source": "8d867ead408f76866fc0c818cde751936047701359e067ef65ebbc055bec1980"
+    },
+    "media": {
+      "sha256": "bec872cf18a3055ebd2987547bfb3f24d5c1bc88c6c971596058f608d893826b",
+      "complete": true,
+      "passed": false,
+      "start": "2026-12-20T02:26:56.795Z",
+      "end": "2026-12-20T02:28:16.749Z",
+      "host": {"cpu":"Apple M1","os":"darwin","arch":"arm64","release":"27.3.0","node":"v26.14.0"},
+      "script": "b4e72613c616f17414af1594d6b6ee114cde1bdbcce547b014ba309a81db3dd1",
+      "assets": {
+        "/assets/media/tone.wav": {"bytes":128044,"sha256":"ef08857054e4becbde9a50e868b396dc785021952bc54fa1c0c202755720089f"},
+        "/assets/media/playback-link.webm": {"bytes":281883,"sha256":"47426c1024c7691a1056de7e3f531c276e7000931910bf815e083a4b875b79cd"},
+        "/main.js": {"bytes":11143774,"sha256":"1e08772781da5793b6ca95a20514e7d51bf16cffed995d33829a200ff364f7e8"}
+      },
+      "cases": [
+        {
+          "name": "chromium",
+          "kind": "audio",
+          "version": "153.0.8010.12",
+          "withinBudget": true,
+          "errors": [],
+          "absoluteErrorMs": {"n":470,"p50":16.674999999999727,"p95":18.4970000000003,"max":20.703999999999724},
+          "frameSource": "currentTime",
+          "phases": ["warmup","measure","measure","measure","measure","measure"],
+          "observations": [
+            {"n":94,"aboveLimit":0,"p95":18.255999999999858,"max":19.30300000000011},
+            {"n":94,"aboveLimit":0,"p95":18.621000000000095,"max":19.8100000000004},
+            {"n":94,"aboveLimit":0,"p95":18.180999999998676,"max":19.701000000000022},
+            {"n":94,"aboveLimit":0,"p95":18.50799999999981,"max":19.2170000000001},
+            {"n":94,"aboveLimit":0,"p95":18.45300000000043,"max":20.39800000000014},
+            {"n":94,"aboveLimit":0,"p95":18.651000000000067,"max":20.703999999999724}
+          ],
+          "seekMs": [600,1500,4100,2050,5600,900]
+        },
+        {
+          "name": "chromium",
+          "kind": "video",
+          "version": "153.0.8010.12",
+          "withinBudget": true,
+          "errors": [],
+          "absoluteErrorMs": {"n":451,"p50":33.33333333333326,"p95":33.66666666666697,"max":50.964666666667654},
+          "frameSource": "video frames",
+          "phases": ["warmup","measure","measure","measure","measure","measure"],
+          "observations": [
+            {"n":90,"aboveLimit":0,"p95":33.66666666666674,"max":51.14566666666667},
+            {"n":90,"aboveLimit":0,"p95":33.66666666666674,"max":50.24466666666672},
+            {"n":90,"aboveLimit":0,"p95":33.66666666666697,"max":50.33866666666654},
+            {"n":91,"aboveLimit":0,"p95":33.666666666666515,"max":33.93899999999985},
+            {"n":90,"aboveLimit":0,"p95":33.66666666666697,"max":50.964666666667654},
+            {"n":90,"aboveLimit":0,"p95":33.66666666666674,"max":50.33566666666661}
+          ],
+          "seekMs": [600,1500,4100,2050,5600,900]
+        },
+        {
+          "name": "firefox",
+          "kind": "audio",
+          "version": "155.0",
+          "withinBudget": false,
+          "errors": [],
+          "absoluteErrorMs": {"n":478,"p50":0,"p95":50.14599999999973,"max":59.18700000000001},
+          "frameSource": "currentTime",
+          "phases": ["warmup","measure","measure","measure","measure","measure"],
+          "observations": [
+            {"n":106,"aboveLimit":16,"p95":50.125,"max":50.166999999999916},
+            {"n":96,"aboveLimit":20,"p95":50.125,"max":50.18799999999965},
+            {"n":95,"aboveLimit":16,"p95":50.14599999999973,"max":50.25},
+            {"n":96,"aboveLimit":19,"p95":50.125,"max":56.51999999999998},
+            {"n":96,"aboveLimit":13,"p95":50.14599999999973,"max":54.375},
+            {"n":95,"aboveLimit":18,"p95":50.166999999999916,"max":59.18700000000001}
+          ],
+          "seekMs": [600,1500,4100,2050,5600,900]
+        },
+        {
+          "name": "firefox",
+          "kind": "video",
+          "version": "155.0",
+          "withinBudget": true,
+          "errors": [],
+          "absoluteErrorMs": {"n":454,"p50":0.3333333333334849,"p95":33.66666666666697,"max":33.66666666666697},
+          "frameSource": "video frames",
+          "phases": ["warmup","measure","measure","measure","measure","measure"],
+          "observations": [
+            {"n":115,"aboveLimit":1,"p95":33.66666666666674,"max":400},
+            {"n":91,"aboveLimit":0,"p95":33.66666666666674,"max":33.66666666666674},
+            {"n":91,"aboveLimit":0,"p95":33.66666666666697,"max":33.66666666666697},
+            {"n":90,"aboveLimit":0,"p95":33.666666666666515,"max":33.666666666666515},
+            {"n":91,"aboveLimit":0,"p95":33.66666666666697,"max":33.66666666666697},
+            {"n":91,"aboveLimit":0,"p95":33.66666666666674,"max":33.66666666666674}
+          ],
+          "seekMs": [600,1500,4100,2050,5600,900]
+        },
+        {
+          "name": "webkit",
+          "kind": "audio",
+          "version": "26.6",
+          "withinBudget": true,
+          "errors": [],
+          "absoluteErrorMs": {"n":411,"p50":18.54583332897164,"p95":33.65291666705161,"max":35.64408334204927},
+          "frameSource": "currentTime",
+          "phases": ["warmup","measure","measure","measure","measure","measure"],
+          "observations": [
+            {"n":56,"aboveLimit":0,"p95":35.362415992443175,"max":35.54979167529382},
+            {"n":82,"aboveLimit":0,"p95":33.63429167075083,"max":35.545958337024786},
+            {"n":83,"aboveLimit":0,"p95":33.6515416711336,"max":35.64408334204927},
+            {"n":82,"aboveLimit":0,"p95":33.62833333085291,"max":35.46533331973478},
+            {"n":82,"aboveLimit":0,"p95":34.89966665802058,"max":35.43770832766313},
+            {"n":82,"aboveLimit":0,"p95":33.59049999562558,"max":35.636583328596316}
+          ],
+          "seekMs": [600,1500,4100,2050,5600,900]
+        },
+        {
+          "name": "webkit",
+          "kind": "video",
+          "version": "26.6",
+          "withinBudget": true,
+          "errors": [],
+          "absoluteErrorMs": {"n":230,"p50":33.33333333333326,"p95":33.66666666666697,"max":666.6666666666667},
+          "frameSource": "video frames",
+          "phases": ["warmup","measure","measure","measure","measure","measure"],
+          "observations": [
+            {"n":46,"aboveLimit":0,"p95":33.66666666666674,"max":33.66666666666674},
+            {"n":46,"aboveLimit":1,"p95":33.66666666666674,"max":666.6666666666667},
+            {"n":46,"aboveLimit":0,"p95":33.66666666666697,"max":33.66666666666697},
+            {"n":46,"aboveLimit":0,"p95":33.666666666666515,"max":33.666666666666515},
+            {"n":46,"aboveLimit":0,"p95":33.66666666666697,"max":33.66666666666697},
+            {"n":46,"aboveLimit":0,"p95":33.66666666666674,"max":33.66666666666674}
+          ],
+          "seekMs": [600,1500,4100,2050,5600,900]
+        }
+      ]
+    },
+    "control": {
+      "sha256": "14beaab67c4bae4442510c3b4add3fbf9a5da6b21b1a6a66414bcee10e478f45",
+      "complete": true,
+      "passed": false,
+      "start": "2026-12-20T02:40:58.606Z",
+      "end": "2026-12-20T02:42:19.115Z",
+      "host": {"cpu":"Apple M1","os":"darwin","arch":"arm64","release":"27.3.0","node":"v26.14.0"},
+      "script": "b4e72613c616f17414af1594d6b6ee114cde1bdbcce547b014ba309a81db3dd1",
+      "assets": {
+        "/assets/media/tone.wav": {"bytes":128044,"sha256":"ef08857054e4becbde9a50e868b396dc785021952bc54fa1c0c202755720089f"},
+        "/assets/media/playback-link.webm": {"bytes":281883,"sha256":"47426c1024c7691a1056de7e3f531c276e7000931910bf815e083a4b875b79cd"},
+        "/main.js": {"bytes":11448613,"sha256":"ca2b9a2dc14e4c200acb582c61d688fd56c88c324743816547c937ab5535bea0"}
+      },
+      "cases": [
+        {
+          "name": "chromium",
+          "kind": "audio",
+          "version": "153.0.8010.12",
+          "withinBudget": true,
+          "errors": [],
+          "absoluteErrorMs": {"n":470,"p50":16.661000000000058,"p95":18.56399999999985,"max":20.933000000000902},
+          "frameSource": "currentTime",
+          "phases": ["warmup","measure","measure","measure","measure","measure"],
+          "observations": [
+            {"n":93,"aboveLimit":0,"p95":18.054999999999836,"max":20.185999999999922},
+            {"n":94,"aboveLimit":0,"p95":18.533000000000357,"max":19.075999999999567},
+            {"n":94,"aboveLimit":0,"p95":18.94799999999941,"max":20.933000000000902},
+            {"n":94,"aboveLimit":0,"p95":18.864000000000033,"max":20.815999999999804},
+            {"n":94,"aboveLimit":0,"p95":18.355999999999767,"max":18.797999999999774},
+            {"n":94,"aboveLimit":0,"p95":18.595000000000027,"max":19.74499999999989}
+          ],
+          "seekMs": [600,1500,4100,2050,5600,900]
+        },
+        {
+          "name": "chromium",
+          "kind": "video",
+          "version": "153.0.8010.12",
+          "withinBudget": true,
+          "errors": [],
+          "absoluteErrorMs": {"n":451,"p50":33.33333333333326,"p95":33.66666666666697,"max":50.58666666666704},
+          "frameSource": "video frames",
+          "phases": ["warmup","measure","measure","measure","measure","measure"],
+          "observations": [
+            {"n":90,"aboveLimit":0,"p95":33.66666666666674,"max":51.990666666666584},
+            {"n":90,"aboveLimit":0,"p95":33.66666666666674,"max":50.56266666666693},
+            {"n":90,"aboveLimit":0,"p95":33.66666666666697,"max":50.170666666666875},
+            {"n":91,"aboveLimit":0,"p95":33.666666666666515,"max":33.666666666666515},
+            {"n":90,"aboveLimit":0,"p95":33.66666666666697,"max":50.58666666666704},
+            {"n":90,"aboveLimit":0,"p95":33.66666666666674,"max":50.48666666666668}
+          ],
+          "seekMs": [600,1500,4100,2050,5600,900]
+        },
+        {
+          "name": "firefox",
+          "kind": "audio",
+          "version": "155.0",
+          "withinBudget": false,
+          "errors": [],
+          "absoluteErrorMs": {"n":472,"p50":0,"p95":50.14599999999973,"max":57.75},
+          "frameSource": "currentTime",
+          "phases": ["warmup","measure","measure","measure","measure","measure"],
+          "observations": [
+            {"n":104,"aboveLimit":10,"p95":50.125,"max":50.16700000000003},
+            {"n":96,"aboveLimit":19,"p95":50.16599999999994,"max":50.54099999999994},
+            {"n":94,"aboveLimit":2,"p95":48.29199999999946,"max":53.35499999999956},
+            {"n":95,"aboveLimit":12,"p95":50.10399999999936,"max":57.4369999999999},
+            {"n":94,"aboveLimit":17,"p95":50.14599999999973,"max":57.75},
+            {"n":93,"aboveLimit":16,"p95":50.14599999999996,"max":52.18700000000001}
+          ],
+          "seekMs": [600,1500,4100,2050,5600,900]
+        },
+        {
+          "name": "firefox",
+          "kind": "video",
+          "version": "155.0",
+          "withinBudget": true,
+          "errors": [],
+          "absoluteErrorMs": {"n":454,"p50":0.3333333333334849,"p95":33.66666666666697,"max":33.66666666666697},
+          "frameSource": "video frames",
+          "phases": ["warmup","measure","measure","measure","measure","measure"],
+          "observations": [
+            {"n":115,"aboveLimit":1,"p95":33.66666666666674,"max":400},
+            {"n":91,"aboveLimit":0,"p95":33.66666666666674,"max":33.66666666666674},
+            {"n":91,"aboveLimit":0,"p95":33.66666666666697,"max":33.66666666666697},
+            {"n":90,"aboveLimit":0,"p95":33.666666666666515,"max":33.666666666666515},
+            {"n":91,"aboveLimit":0,"p95":33.66666666666697,"max":33.66666666666697},
+            {"n":91,"aboveLimit":0,"p95":33.66666666666674,"max":33.66666666666674}
+          ],
+          "seekMs": [600,1500,4100,2050,5600,900]
+        },
+        {
+          "name": "webkit",
+          "kind": "audio",
+          "version": "26.6",
+          "withinBudget": true,
+          "errors": [],
+          "absoluteErrorMs": {"n":412,"p50":17.509458339191042,"p95":33.7370416673366,"max":35.6748333433643},
+          "frameSource": "currentTime",
+          "phases": ["warmup","measure","measure","measure","measure","measure"],
+          "observations": [
+            {"n":56,"aboveLimit":0,"p95":35.22183334280271,"max":35.59341667278204},
+            {"n":82,"aboveLimit":0,"p95":33.764291656552814,"max":35.6748333433643},
+            {"n":83,"aboveLimit":0,"p95":33.70229166466743,"max":35.62637499999255},
+            {"n":82,"aboveLimit":0,"p95":33.69741667120252,"max":35.636416665511206},
+            {"n":83,"aboveLimit":0,"p95":33.69337499316316,"max":34.97233332018368},
+            {"n":82,"aboveLimit":0,"p95":33.67612499278039,"max":35.300708332215436}
+          ],
+          "seekMs": [600,1500,4100,2050,5600,900]
+        },
+        {
+          "name": "webkit",
+          "kind": "video",
+          "version": "26.6",
+          "withinBudget": true,
+          "errors": [],
+          "absoluteErrorMs": {"n":230,"p50":33.33333333333326,"p95":33.66666666666697,"max":33.66666666666697},
+          "frameSource": "video frames",
+          "phases": ["warmup","measure","measure","measure","measure","measure"],
+          "observations": [
+            {"n":46,"aboveLimit":0,"p95":33.66666666666674,"max":33.66666666666674},
+            {"n":46,"aboveLimit":0,"p95":33.66666666666674,"max":33.66666666666674},
+            {"n":46,"aboveLimit":0,"p95":33.66666666666697,"max":33.66666666666697},
+            {"n":46,"aboveLimit":0,"p95":33.666666666666515,"max":33.666666666666515},
+            {"n":46,"aboveLimit":0,"p95":33.66666666666697,"max":33.66666666666697},
+            {"n":46,"aboveLimit":0,"p95":33.66666666666674,"max":33.66666666666674}
+          ],
+          "seekMs": [600,1500,4100,2050,5600,900]
+        }
+      ]
+    }
+  },
   "entries": [
     {"name":"alert","exercise":"dismissAlert","initialIds":0,"initialGzip":228564,"lazyIds":0,"lazyGzip":0},
     {"name":"all-messages","exercise":"readMessages","initialIds":105,"initialGzip":223738,"lazyIds":0,"lazyGzip":0},
@@ -4350,7 +7066,66 @@
     {"name":"agenda","initialIds":0,"initialGzip":260871,"lazyIds":0,"lazyGzip":0}
   ],
   "priorAppsSha256": "ab21dfc46a87b803cf6807678a0b54f19a4c5d7b92aadd943f1a996a9686e2ab",
-  "served": {"listSha256":"cefebafa8331d253d552b6e250fc255279d4d07ca887b0395121bf3edbe4dd63","files":326},
+  "appLockDigests": {
+    "consumers13": [
+      "b9405eb6410e748cd7985d311dbd76fa0e89adac6babde63cffe419ccf5714fe",
+      "ee926398f8922a039fbfc9076a64f6e5813119bca2aa016932e516fd9b7dfbd1",
+      "36e4217700dfc2a11740dce50aa16f9e3ec13cc94421977ece473520b4bd4a27",
+      "b9405eb6410e748cd7985d311dbd76fa0e89adac6babde63cffe419ccf5714fe",
+      "4b44b9a64c3adee476f988d548cd3e30cc644767abd273406204fb75afcf187e",
+      "01392c97fe817cfd9c2a333ca3a6069ae95852f38bc08814002f1d8d18b11c31",
+      "7f41094ebb9d61d100dee60d025ca79861577924d7c5c2f3b8d0359a202bc6dc",
+      "7f41094ebb9d61d100dee60d025ca79861577924d7c5c2f3b8d0359a202bc6dc",
+      "7f41094ebb9d61d100dee60d025ca79861577924d7c5c2f3b8d0359a202bc6dc",
+      "d4b602b854455c79e682be007e11097fa0ea8a3ea50a6520c6a4aa3a0a1a29dd",
+      "cae46ff6a30dc24ae13b3ee57df240f84ac6b9dda6fd1a92947fd5f189d1db41",
+      "cae46ff6a30dc24ae13b3ee57df240f84ac6b9dda6fd1a92947fd5f189d1db41",
+      "cae46ff6a30dc24ae13b3ee57df240f84ac6b9dda6fd1a92947fd5f189d1db41"
+    ],
+    "consumers14": [
+      "7ec9adb4dde234218978d46377f5614c7ddaa0b869b8fb92d38079b528bbae7e",
+      "fe94344a793e6e5091cc62d211b7ed7bf9d8ead0d0c7150ae49286d1542b2dfd",
+      "d47b3f5809600ac5015654de0ef1ba14a8af7cff7a4ea657fa0056e1fe6bd67d",
+      "7ec9adb4dde234218978d46377f5614c7ddaa0b869b8fb92d38079b528bbae7e",
+      "0f47b782eefd3cc098bd415f212db822723aa1f7247a3659701900608cb4a0b6",
+      "05e5fa9f0eda6dc51128562bf1956598a829429a9190d512a4e110c3997a0e0a",
+      "6decabd6d1bc357b4513325056bc32759c311bdbfa6ed68d338f1a483220f30c",
+      "6decabd6d1bc357b4513325056bc32759c311bdbfa6ed68d338f1a483220f30c",
+      "6decabd6d1bc357b4513325056bc32759c311bdbfa6ed68d338f1a483220f30c",
+      "bfb271718eb40b6bbba71de8b79bcb5ee0cc8e6f3a8d5a635856b4756f1d6735",
+      "cb8748a64ecef9b3054586b861cf13d10e243c923bc5abaad37a693f80f7d0c3",
+      "cb8748a64ecef9b3054586b861cf13d10e243c923bc5abaad37a693f80f7d0c3",
+      "cb8748a64ecef9b3054586b861cf13d10e243c923bc5abaad37a693f80f7d0c3"
+    ],
+    "consumers15": [
+      "7257fa1dc8244a04d8ff3ee3786baa6167f217f78d287245635d17e412d11180",
+      "405f6dfc19be2f720c1fe33d69829e3fc08e270177c2a9afa04e7dc0f9675061",
+      "7ccc19bd4575022e5c06ab497fb06d039dfdf3c501b937e24f810bd6a1f0d0dd",
+      "7257fa1dc8244a04d8ff3ee3786baa6167f217f78d287245635d17e412d11180",
+      "f334752186f6372f231d6dcbfe4df21d8752c7c09398636c1ef2f2766b935371",
+      "dc4ab1322646b49830e9efc59ceb248eb46d28e5997316dae4c8f55589f61ff2",
+      "cd4eb85dfd6a88c2ad0336ae752a8d7bf4775826176782dba86c1fe3db7de383",
+      "cd4eb85dfd6a88c2ad0336ae752a8d7bf4775826176782dba86c1fe3db7de383",
+      "cd4eb85dfd6a88c2ad0336ae752a8d7bf4775826176782dba86c1fe3db7de383",
+      "51b403ddafbdc789594b2a2ac47edcf2832aa81fd7518eebdcf80d41c278efda",
+      "c683ad3988277c623c1f841e63d94ccd4fb68c2aba77c3c52b9ee63bf2cd51c1",
+      "c683ad3988277c623c1f841e63d94ccd4fb68c2aba77c3c52b9ee63bf2cd51c1",
+      "c683ad3988277c623c1f841e63d94ccd4fb68c2aba77c3c52b9ee63bf2cd51c1"
+    ]
+  },
+  "initialThreeEngineAppsSha256": "a9c7d9ccbdc2ecdd181372f70318c982905f9808900ebb246ace34da513c0f2d",
+  "singleEngineAppsSha256": "4237ee094f97feec711d22db5feffa5972370049aecdb44b2f60aa43bb21f442",
+  "cleanPair": {
+    "sha256": "0dc99f932a8d3af4c1c420adf6f21e7e9d03b01f83312133b068b49e9e6ff858",
+    "node": "v26.14.0",
+    "runs": [
+      {"engine":"chromium","version":"153.0.8010.12","posts":0,"frozen":{"timeMs":379.30000000298014,"playing":false,"direction":1,"speed":1,"generation":3,"loop":null}},
+      {"engine":"firefox","version":"155.0","posts":0,"frozen":{"timeMs":341.03999999999996,"playing":false,"direction":1,"speed":1,"generation":3,"loop":null}},
+      {"engine":"webkit","version":"26.6","posts":0,"frozen":{"timeMs":218,"playing":false,"direction":1,"speed":1,"generation":3,"loop":null}}
+    ],
+    "chunks": [{"sha256":"f701ed979fa5197601f142f734e4d2f0bf5bbf88e6917087fab228d201dcd31f","bytes":1858038}]
+  },
+  "served": {"listSha256":"cefebafa8331d253d552b6e250fc255279d4d07ca887b0395121bf3edbe4dd63","files":326,"matched":326},
   "visual": {
     "agents.png": "bfdd8b2b26b80a26d1d5a292ae531d3cd2c22d60e42c3daf365f60c47c90a01e",
     "agents2.png": "10caf73edb9273a872a1c3e712edf2ed945ac9ad79ca5132b3c760366840854d",
@@ -4366,5 +7141,43 @@
     "site.png": "1c006120d33e7211cfa179c6d5df64c4d79f5e7304fb06ba40495d73f27a6c88",
     "site2.png": "58c80e3c67530a4e14092481d592c71c5f492f53563d1e844b88eb426896df2c"
   },
-  "researchAudit": {"vulnerabilities":{"info":0,"low":0,"moderate":0,"high":0,"critical":0,"total":0},"dependencies":{"prod":13,"dev":3,"optional":0,"peer":0,"peerOptional":0,"total":15}}
+  "researchAudit": {"vulnerabilities":{"info":0,"low":0,"moderate":0,"high":0,"critical":0,"total":0},"dependencies":{"prod":13,"dev":3,"optional":0,"peer":0,"peerOptional":0,"total":15}},
+  "audit": {
+    "sha256": "fcd09de9803a758d8447ddaff0423e7acb6edf596613940fca863841988e7963",
+    "status": "Verified",
+    "observedAt": "2026-12-20T01:35:18.594Z",
+    "candidate": "21938181a1b860a54ad826ba5f97c028db1da5120ef9ff73eaf6feb4be850552",
+    "lock": "59ee05c3c09a8457ca4f10fb543371a57e5a2a27f41c449915b29be772bec59b",
+    "security": {
+      "status": "Verified",
+      "command": "npm audit --json --include=dev --include=optional --include=peer --registry=https://registry.npmjs.org",
+      "high": 0,
+      "critical": 0,
+      "count": 1,
+      "findings": [{"name":"semver","version":"7.8.5","scopes":["consumer-build-tool"],"severity":"moderate","fixAvailable":true,"advisories":["https://github.com/advisories/GHSA-rfgr-cjwv-66j6"]}]
+    },
+    "scope": {
+      "bundledCli": 1,
+      "bundledChecker": 11,
+      "runtimeEngines": 24,
+      "foundation": 7,
+      "consumerBuildTools": 8,
+      "consumerBuildToolClosureInstances": 150,
+      "consumerBuildToolMissingDependencies": 5,
+      "generatedAppClosureInstances": 129,
+      "generatedAppMissingDependencies": 0,
+      "inventoryInstances": 296
+    },
+    "notice": [
+      {
+        "name": "@napi-rs/canvas-darwin-arm64",
+        "version": "1.0.10",
+        "status": "Unknown",
+        "reason": "Original license text is Unknown. Exact platform native code is excluded from this measured shipment; see nativeExclusionProof."
+      }
+    ],
+    "nativeExclusion": {"name":"@napi-rs/canvas-darwin-arm64","version":"1.0.10","verified":true,"originalLicenseStatus":"Unknown"}
+  },
+  "svg": {"successful":true,"requiredScenarios":34,"recordedScenarios":34,"allSuccessful":true},
+  "warnings": {"sha256":"58ef13ee0d670e02333dabd489dc5011680d1396abce0d334c158fa91e6aec22","valid":true,"files":340,"checked":9899,"classified":150,"exceptions":210,"unclassified":0,"stale":0}
 }
