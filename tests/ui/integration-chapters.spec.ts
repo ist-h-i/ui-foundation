@@ -3,6 +3,28 @@ import {expect, test} from './catalog-test';
 test.use({viewport: {width: 1280, height: 800}, reducedMotion: 'no-preference'});
 test.use({trace:{mode:'retain-on-failure',snapshots:false}});
 
+test('End reaches the last short chapter even just after a padded jump',async({page})=>{
+  await page.goto('/catalog/integration/site?pane=1');
+  const pane=page.locator('article');
+  await pane.evaluate(el=>{
+    el.style.cssText='height:320px;min-height:0;max-height:none;overflow:auto;scroll-padding-top:80px;display:block;padding:0;border:0';
+    for(const [i,section] of [...el.querySelectorAll('section')].entries()){
+      section.style.cssText='height:'+(i===0?400:70)+'px;min-height:0;overflow:hidden;display:block;margin:0;padding:0;border:0';
+      section.querySelector('h2')!.style.cssText='height:20px;line-height:20px;margin:0;padding:0';
+    }
+  });
+  const current=page.locator('[data-chapter][aria-current]');
+  await page.locator('[data-chapter=cloud]').press('Enter');
+  await expect(current).toHaveAttribute('data-chapter','cloud');
+  await pane.focus();
+  expect(await pane.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop)).toBeGreaterThan(0);
+  await page.keyboard.press('End');
+  await expect.poll(()=>pane.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop)).toBeLessThanOrEqual(1);
+  await expect(current).toHaveAttribute('data-chapter','rain');
+  await expect(pane).toBeFocused();
+  await expect(page).toHaveURL(/#cloud$/);
+});
+
 for (const local of [false, true]) {
   const variant = local ? 'in a reading pane' : 'in the document';
   test('Home changes the current chapter without repeating a jump or rewriting history '+variant, async ({page})=>{

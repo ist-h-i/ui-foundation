@@ -51,13 +51,13 @@ en-category","error",`${d} is not a duration token.`):r.endsWith("-timing-functi
 .`):p("token-category","error",`${d} (${R.category}) does not match ${r} (${v.join(", ")}).`):/^--ui-(color|font|text|leading|weight|space|radius|size|border|motion|opacity)-/.
 test(d)?p("unknown-token","error",`Semantic token ${d} is not defined in the policy.`):p("unresolved","warning",`Local UI custom property ${d} cannot be resolve\
 d to a semantic token.`)}else p("unresolved","warning",`Custom property ${d} cannot be resolved to a semantic token.`)},b=_e(r,a.nodes),o=[...b].some(d=>d.value===
-"100%"),u=d=>d.some(v=>(v.type==="word"||v.type==="div")&&/^[-+*/]$/.test(v.value)),h=d=>[...new Set([...d,...d.includes("space")?["size","border","text"]:[],"l\
-eading"])],w=512,j=(d,v="",R=$.categories,B=!1,H=n,k=[])=>{for(let L of d){if(L.type==="space"||L.type==="comment"||L.type==="div")continue;if(L.type==="functio\
-n"){let x=L.value.toLowerCase();if(L.unclosed&&p("parse-error","error","Unclosed CSS value function."),!x&&le.test(v)){let N=L.nodes.filter(m=>m.type!=="space"&&
-m.type!=="comment"),I=!0,A=!1,M=m=>{I===m&&(A=!0),I=m};for(let m of N)if(m.type==="div")m.value!=="/"&&(A=!0),M(!0);else if(m.type==="word"&&/^[+*\/-]$/.test(m.
-value))M(!0);else if(m.type==="word"){let U=m.value.match(/^([*\/])?([+-]?(?:\d*\.)?\d+(?:[a-z%]+)?)([*\/+-])?$/i);U?.[1]&&M(!0),M(!1),U?.[3]&&M(!0)}else M(!1);
-N.length?(A||I)&&p("parse-error","error","CSS math group has a missing operand or operator."):p("parse-error","error","Empty CSS math group.");let W=o&&u(N)?h(R):
-R;j(L.nodes,v,W,B,H,k);continue}if(x==="var"){let N=L.nodes.find(A=>A.type==="word");if(N){let A=N.value;if(c.policy.semantic[A]||/^--ui-(p|color|font|text|leading|weight|space|radius|size|border|motion|opacity)-/.
+"100%"),u=d=>d.some(v=>(v.type==="word"||v.type==="div")&&/^(?:[-+*/]|[*/][+-]?(?:\d*\.)?\d+)$/.test(v.value)),h=d=>[...new Set([...d,...d.includes("space")?["s\
+ize","border","text"]:[],"leading"])],w=512,j=(d,v="",R=$.categories,B=!1,H=n,k=[])=>{for(let L of d){if(L.type==="space"||L.type==="comment"||L.type==="div")continue;
+if(L.type==="function"){let x=L.value.toLowerCase();if(L.unclosed&&p("parse-error","error","Unclosed CSS value function."),!x&&le.test(v)){let N=L.nodes.filter(
+m=>m.type!=="space"&&m.type!=="comment"),I=!0,A=!1,M=m=>{I===m&&(A=!0),I=m};for(let m of N)if(m.type==="div")m.value!=="/"&&(A=!0),M(!0);else if(m.type==="word"&&
+/^[+*\/-]$/.test(m.value))M(!0);else if(m.type==="word"){let U=m.value.match(/^([*\/])?([+-]?(?:\d*\.)?\d+(?:[a-z%]+)?)([*\/+-])?$/i);U?.[1]&&M(!0),M(!1),U?.[3]&&
+M(!0)}else M(!1);N.length?(A||I)&&p("parse-error","error","CSS math group has a missing operand or operator."):p("parse-error","error","Empty CSS math group.");
+let W=o&&u(N)?h(R):R;j(L.nodes,v,W,B,H,k);continue}if(x==="var"){let N=L.nodes.find(A=>A.type==="word");if(N){let A=N.value;if(c.policy.semantic[A]||/^--ui-(p|color|font|text|leading|weight|space|radius|size|border|motion|opacity)-/.
 test(A)||!H||k.length>=32||w<=0)g(A,R);else{let M=H(A);!k.length&&!M.complete&&!M.candidates.length&&c.documentProperties&&(M=c.documentProperties(A)),M.complete||
 g(A,R);for(let W of M.candidates){if(k.some(se=>se.resolve===W.resolve&&se.name===A)){g(A,R);continue}if(w--<=0){g(A,R);break}let m=C;C=W.root;let U=q,K=z;q=`${U?
 U+" -> ":""}${A}=${W.value}`,z||=!!W.fragments,j((0,Z.default)(W.value).nodes,v,R,B,W.resolve,[...k,{resolve:W.resolve,name:A}]),C=m,q=U,z=K}}}else p("parse-err\

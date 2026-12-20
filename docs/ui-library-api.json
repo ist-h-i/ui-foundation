@@ -2994,7 +2994,7 @@
     },
     {
       "path": "templates/angular/chapter-navigation.ts",
-      "sha256": "3ea0a1fa95f5c26b86b9d3b0c8829b82ffdf9d7e3b27184ff064f9657ada40d9",
+      "sha256": "85f15602c9bbc1eac41711b4ec8e648721b8d30c77f3d6018f108d8c3d17ebb5",
       "declarations": [
         {
           "name": "ChapterNavigation",

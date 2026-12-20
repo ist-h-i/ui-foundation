@@ -193,6 +193,7 @@ export function judge(test,cohort='quality'){
       for(const phase of round?['first','fail','retry','second']:['first','second']){
         check('jobs.'+phase+'.text',phase==='second'?'AB':'A',test.jobs?.[phase]?.text);
         check('jobs.'+phase+'.count',phase==='second'?'2':'1',test.jobs?.[phase]?.count);
+        if(phase==='retry')check('jobs.retry.state','1/2',test.jobs?.retry?.state);
       }
     }
     if(task===3&&round===2){

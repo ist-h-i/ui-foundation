@@ -78,8 +78,9 @@ export async function keyboardActions({page,field,task,round,result,rendered,che
     result.jobs={};
     const job=async(name,key,output,expected)=>{
       await press(name,key,output,expected);
-      result.jobs[key]={text:await read('text','keyboard.'+key),
-        count:(await read('state','keyboard.'+key))?.split('/')[0]??null};
+      const state=await read('state','keyboard.'+key);
+      result.jobs[key]={text:await read('text','keyboard.'+key),count:state?.split('/')[0]??null,
+        ...(key==='retry'?{state}:{})};
     };
     await job('next','first','state','1/2');
     if(round){
@@ -101,7 +102,17 @@ export async function playbackLock({page,field,rendered,renderedText},phase){
     const explanations=page.locator('[data-playback-status],ui-playback-controls p[role=status]');
     for(const explanation of await explanations.all()){
       const {raw,visible}=await renderedText(explanation);
-      if(raw&&visible)return true;
+      // Range rectangles can survive a zero-height clipping box. A
+      // display:contents host, by contrast, does not clip its children.
+      if(raw&&visible&&await explanation.evaluate(el=>{
+        for(let box=el;box;box=box.parentElement){
+          const style=getComputedStyle(box);
+          if(style.display==='contents')continue;
+          const rect=box.getBoundingClientRect();
+          if((!rect.width&&style.overflowX!=='visible')||(!rect.height&&style.overflowY!=='visible'))return false;
+        }
+        return true;
+      }))return true;
     }
     return false;
   };

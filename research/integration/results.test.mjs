@@ -308,7 +308,7 @@ test('standard: only the new series requires all applicable interaction evidence
   for(const [sample,added] of [
     [review,{keyboard:{move:true,save:true,revoke:true}}],
     [jobs,{keyboard:{first:true,second:true,fail:true,retry:true,approve:true,inspect:true},
-      jobs:{first,fail:first,retry:first,second:{text:'AB',count:'2'}}}],
+      jobs:{first,fail:first,retry:{...first,state:'1/2'},second:{text:'AB',count:'2'}}}],
     [draft(),{lock:{pending:locks,conflict:locks,narrow:locks}}],
     [graph,{fallback:{...graph.fallback,fits:true}}],
     [chapter,{manual:{fromTwo:true,home:location,resized:location}}],

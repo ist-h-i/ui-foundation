@@ -68,7 +68,8 @@ export class ChapterNavigation {
             if (destination) {
                 const {target, top: start} = destination;
                 const y = target.getBoundingClientRect().top;
-                if (position > 1 && position >= start && targets.includes(target) && y > line && y < edge() + height()) {
+                const reachedEnd = position > start && position >= extent() - 1;
+                if (!reachedEnd && position > 1 && position >= start && targets.includes(target) && y > line && y < edge() + height()) {
                     publish(target.id);
                     return;
                 }

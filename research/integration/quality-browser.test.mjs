@@ -423,7 +423,7 @@ test('standard: a successful pointer path is insufficient when Enter loses focus
 });
 
 test('standard: a retained draft needs a real playback lock and visible explanation',async()=>{
-  for(const fault of ['child-opacity','parent-aria','none','built-in','inert','aria-only','missing','hidden','narrow']){
+  for(const fault of ['clipped','child-opacity','parent-aria','none','built-in','inert','aria-only','missing','hidden','narrow']){
     const result=await exercise(3,2,`
       <span data-state>10</span><span data-committed-x>10</span>
       <div id="edits"><button data-step>移動</button><button data-undo>戻す</button><button data-redo>やり直す</button></div>
@@ -449,6 +449,7 @@ test('standard: a retained draft needs a real playback lock and visible explanat
         else field('step').disabled=field('undo').disabled=field('redo').disabled=true;
         if(${fault==='missing'})set('playback-status','');
         if(${fault==='hidden'})field('playback-status').style.opacity=0;
+        if(${fault==='clipped'})field('playback-status').style.cssText='height:0;overflow:hidden';
       };
       onresize=()=>{if(innerWidth===320&&${fault==='narrow'})field('playback-status').hidden=true};
       field('load').onclick=()=>lock('pending');
@@ -457,7 +458,7 @@ test('standard: a retained draft needs a real playback lock and visible explanat
     `,undefined,'standard');
     for(const key of ['pending','conflict','narrow']){
       const observed=result.lock[key];
-      assert.equal(observed.reason,!['missing','hidden','child-opacity'].includes(fault)&&!(key==='narrow'&&fault==='narrow'));
+      assert.equal(observed.reason,!['missing','hidden','child-opacity','clipped'].includes(fault)&&!(key==='narrow'&&fault==='narrow'));
       assert.equal(observed.blocked,!['parent-aria','aria-only'].includes(fault));
       assert.equal(observed.stopped,fault!=='aria-only');
       assert.equal(observed.protected,true);
@@ -650,7 +651,7 @@ test('standard: manual Home must not position the first chapter for a broken Bac
 });
 
 test('standard: Enter must retain the first job during failure, even when retry would restore it',async()=>{
-  for(const broken of [true,false]){
+  for(const fault of ['retry','fail','none']){
     const result=await exercise(2,1,`
       <span data-state>0/0</span><span data-text></span><span data-result>ready</span>
       <button data-next>進む</button><button data-fail>失敗</button><button data-retry>再試行</button>`,`
@@ -658,14 +659,15 @@ test('standard: Enter must retain the first job during failure, even when retry 
       field('next').onclick=()=>{set('state',++count+'/2');set('text','AB'.slice(0,count))};
       field('fail').onclick=e=>{
         set('result','partial');
-        if(!e.detail&&${broken}){set('text','');set('state','0/0')}
+        if(!e.detail&&${fault==='fail'}){set('text','');set('state','0/0')}
       };
-      field('retry').onclick=()=>{set('result','done');set('state','1/2');set('text','A')};
+      field('retry').onclick=e=>{set('result','done');set('state',!e.detail&&${fault==='retry'}?'1/0':'1/2');set('text','A')};
     `,undefined,'standard');
     assert.equal(result.measurements.partialText,'A');
     assert.equal(result.measurements.partialCount,'1');
     const first={text:'A',count:'1'};
-    assert.deepEqual(result.jobs,{first,fail:broken?{text:'',count:'0'}:first,retry:first,second:{text:'AB',count:'2'}});
+    const retry={...first,state:fault==='retry'?'1/0':'1/2'};
+    assert.deepEqual(result.jobs,{first,fail:fault==='fail'?{text:'',count:'0'}:first,retry,second:{text:'AB',count:'2'}});
   }
 });
 

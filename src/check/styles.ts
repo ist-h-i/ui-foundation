@@ -151,7 +151,8 @@ export function checkStyle(property: string, value: string, location: SourceLoca
   const bounds = layoutBounds(normalizedProperty, parsed.nodes);
   const parentCap = [...bounds].some(term => term.value === '100%');
   const arithmetic = (nodes: ValueNode[]) => nodes.some(term =>
-    (term.type === 'word' || term.type === 'div') && /^[-+*/]$/.test(term.value));
+    (term.type === 'word' || term.type === 'div') &&
+    /^(?:[-+*/]|[*/][+-]?(?:\d*\.)?\d+)$/.test(term.value));
   const composition = (categories: string[]) =>
     [...new Set([...categories, ...(categories.includes('space') ? ['size', 'border', 'text'] : []), 'leading'])];
   let aliasBudget = 512;
