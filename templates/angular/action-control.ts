@@ -1,6 +1,8 @@
 import { injectComponentMessageText } from './component-message-text';
+import { canFocus } from './focus';
 import { actionControlMessages } from './action-control-messages';
 import {
+  afterNextRender,
   booleanAttribute,
   ChangeDetectionStrategy,
   Component,
@@ -10,7 +12,10 @@ import {
   ElementRef,
   inject,
   input,
+  Injector,
   numberAttribute,
+  type OnChanges,
+  type SimpleChanges,
   Renderer2,
 } from '@angular/core';
 
@@ -87,7 +92,7 @@ const actionContentStyles = `
     '[class.ui-action--disabled]': 'blocked()',
   },
 })
-export class ActionControl {
+export class ActionControl implements OnChanges {
   protected readonly messageText = injectComponentMessageText(actionControlMessages);
   readonly variant = input<ActionVariant>('secondary');
   readonly emphasis = input<ActionEmphasis | null>(null);
@@ -100,20 +105,46 @@ export class ActionControl {
   readonly iconPosition = input<'start' | 'end'>('start');
   readonly busy = input(false, { transform: booleanAttribute });
   readonly retainFocusWhileBusy = input(false, { transform: booleanAttribute });
+  /** A visible result or next action to receive focus when this button becomes disabled. */
+  readonly focusOnDisable = input<HTMLElement | null>(null);
   readonly disabled = input(false, { transform: booleanAttribute });
   readonly type = input<'button' | 'submit' | 'reset'>('button');
   protected readonly blocked = computed(() => this.busy() || this.disabled());
 
+  private readonly button = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (!changes['disabled'] || !this.disabled() || !this.focusOnDisable()) return;
+    // Capture ownership before Angular writes native disabled and the browser blurs.
+    const button = this.button;
+    const doc = button.ownerDocument;
+    if (doc.activeElement !== button) return;
+    afterNextRender(() => {
+      if (!button.isConnected || !button.disabled || !this.disabled()) return;
+      if (doc.activeElement !== button && doc.activeElement !== doc.body) return;
+      const target = this.focusOnDisable();
+      if (!target || target.ownerDocument !== doc || !canFocus(target)) return;
+      const modal = button.closest('dialog:modal');
+      if (!modal || modal.contains(target)) target.focus();
+    }, { injector: this.injector });
+  }
+
   constructor() {
     guardActivation(this.blocked);
-    const button = inject<ElementRef<HTMLButtonElement>>(ElementRef).nativeElement;
+    const button = this.button;
     const renderer = inject(Renderer2);
     effect(onCleanup => {
       if (!this.retainFocusWhileBusy() || !this.busy() || this.disabled()) return;
       // Consumers can supply aria-disabled themselves when this component is idle.
       const previous = button.getAttribute('aria-disabled');
       renderer.setAttribute(button, 'aria-disabled', 'true');
+      // A blocked second click can otherwise blur the focused button in WebKit.
+      const removePress = renderer.listen(button, 'mousedown', (event: MouseEvent) => {
+        if (event.button === 0 && button.ownerDocument.activeElement === button) event.preventDefault();
+      });
       onCleanup(() => {
+        removePress();
         if (button.getAttribute('aria-disabled') !== 'true') return;
         if (previous === null) renderer.removeAttribute(button, 'aria-disabled');
         else renderer.setAttribute(button, 'aria-disabled', previous);
