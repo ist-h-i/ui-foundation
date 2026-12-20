@@ -40,6 +40,8 @@ fixtureは生成した部品をコンパイルし、Tailwind CLIでCSSを作る�
 
 第6段階は[動的 UI 基盤の統合計画](dynamic-ui-integration-plan.ja.md)と[検証仕様](verification/dynamic-ui-integration-spec.ja.md)に従い、5用途で画面間の入力保持、処理結果の照会、未使用機能の分離と担当交代後の改修を確認する。統合試験は `npm run test:cross-browser -- --suite=integration` で実行する。[統合結果と未達項目](verification/integration-2026-12-20.ja.md)と[独立アプリ、比較、AI 評価の再実行手順](../research/integration/README.md)を参照する。
 
+第6段階の標準採用は保留中。[仕上げの詳細設計・実装順](dynamic-ui-integration-quality-plan.ja.md)と[再検証仕様](verification/dynamic-ui-integration-quality-spec.ja.md)に従い、最初に AI 提出稿の判定で下書きと確定値、章の表示とフォーカスを区別する。前回の提出物と測定値は固定したまま、新しい候補の結果を別に記録する。
+
 同期再生と時間軸編集は `npm run test:cross-browser -- --suite=playback` で確認する。[設計](adr/0012-playback.md)と[時刻・描画・媒体の測定条件](verification/playback-2026-12-16.ja.md)に従い、表示時刻と編集内容、保存の副作用を区別する。
 
 図形の編集領域は `npm run test:cross-browser -- --suite=drawing` で、選択、変形、Undo、属性入力、保存失敗時の復旧を確認する。[設計](adr/0011-drawing-editor.md) と [適用範囲・再実行方法](verification/drawing-2026-12-16.ja.md) に従い、同じ文書で SVG と Canvas の描画結果と操作性能を別々に判定する。
