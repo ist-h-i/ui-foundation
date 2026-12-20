@@ -35,7 +35,10 @@ async function trial({path,mode,delay}) {
     if(id>=240)throw Error('Invalid frame number');
     return id;
   }
-  const event=type=>new Promise(resolve=>video.addEventListener(type,resolve,{once:true}));
+  const event=type=>new Promise((resolve,reject)=>{
+    const deadline=setTimeout(()=>reject(Error('Timed out waiting for '+type)),12000);
+    video.addEventListener(type,()=>{clearTimeout(deadline);resolve();},{once:true});
+  });
   const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve));
   const snapshot=()=>({at:performance.now(),currentMs:video.currentTime*1000,
     paused:video.paused,seeking:video.seeking,readyState:video.readyState});
@@ -76,6 +79,8 @@ async function trial({path,mode,delay}) {
   }
 }
 
+// Rotate registration order across matched delays. In the 'before' case the
+// completed seek cancels any pending registration, just like MediaPlaybackSync.
 const modes=['none','before','after'];
 const delays=[0,1,2,4,8];
 const report={engine:values.engine,node:process.version,asset,script:hash(await readFile(new URL(import.meta.url))),
