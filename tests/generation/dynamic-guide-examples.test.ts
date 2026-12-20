@@ -74,9 +74,23 @@ test('the installed keyboard and chapter examples keep the reading location with
       await page.goto(url);
       await page.getByRole('button').press('Enter');
       await expect(page.getByText('Confirmed')).toBeFocused();
+      await page.evaluate(() => document.documentElement.style.setProperty('--ui-size-collection-viewport', '20rem'));
       await page.getByRole('link', { name: 'Details' }).click();
       const section = page.getByRole('heading', { name: 'Details' });
       await expect(section).toBeFocused();
+      const depth = await page.evaluate(() => history.length);
+      for (const distance of [2, 80]) {
+        const movement = await page.locator('article').evaluate(async (el, distance) => {
+          const before = el.scrollTop;
+          el.scrollBy({ top: distance, behavior: 'instant' });
+          await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+          return el.scrollTop - before;
+        }, distance);
+        assert.ok(movement > 0);
+        await expect(page.locator('a[aria-current]')).toHaveText('Details', { timeout: 1500 });
+        await expect(section).toBeFocused();
+      }
+      await page.getByRole('link', { name: 'Details' }).click();
       await page.setViewportSize({ width: 320, height: 850 });
       await page.evaluate(() => document.documentElement.style.fontSize = '200%');
       await expect(section).toBeInViewport();
@@ -85,6 +99,7 @@ test('the installed keyboard and chapter examples keep the reading location with
       await expect(page.locator('a[aria-current]')).toHaveText('Introduction');
       await expect(page.locator('article')).toBeFocused();
       await expect(page).toHaveURL(/#details$/);
+      assert.equal(await page.evaluate(() => history.length), depth);
     } finally { await browser.close(); }
   });
 });

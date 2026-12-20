@@ -149,6 +149,7 @@ export function checkStyle(property: string, value: string, location: SourceLoca
     } else add('unresolved', 'warning', `Custom property ${name} cannot be resolved to a semantic token.`);
   };
   const bounds = layoutBounds(normalizedProperty, parsed.nodes);
+  const parentCap = [...bounds].some(term => term.value === '100%');
   let aliasBudget = 512;
   type AliasStep = { resolve: LocalAliasResolver; name: string };
   const visit = (nodes: ValueNode[], parent = '', categories = spec.categories, coefficients = false, aliases = resolveAlias, seen: readonly AliasStep[] = []): void => {
@@ -261,13 +262,27 @@ export function checkStyle(property: string, value: string, location: SourceLoca
         }
         if (fn === 'env') { add('unresolved', 'warning', 'Environment-dependent CSS value cannot be statically verified.'); continue; }
         if (/^(calc|min|max|clamp|round|mod|rem|abs|sign|pow|sqrt|hypot|log|exp|sin|cos|tan|asin|acos|atan|atan2|linear-gradient|radial-gradient|conic-gradient|repeating-linear-gradient|repeating-radial-gradient|color-mix|drop-shadow|blur|brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia|translate[xyz3d]*|scale[xyz3d]*|rotate[xyz3d]*|skew[xy]*|matrix(?:3d)?|perspective|inset|circle|ellipse|polygon|rect|fit-content|repeat|minmax|cubic-bezier|steps|linear)$/.test(fn)) {
-          // A parent cap compares widths. Only an inner calculation can
-          // compose a measurement from font metrics and spacing.
-          const parentCap = fn === 'min' && node.nodes.some(term => term.value === '100%' && bounds.has(term));
-          const lengthComposition = !parentCap && /^(calc|min|max|clamp)$/.test(fn) && categories.some((category) => ['space', 'size', 'border', 'text', 'radius'].includes(category));
+          // Comparing widths does not turn font tokens into sizes. Keep this
+          // constraint through nested min/max and a redundant calc() wrapper.
+          const lengthComposition = supportedMath.test(fn)
+            && categories.some(category => ['space', 'size', 'border', 'text', 'radius'].includes(category));
           const functionCategories = fn === 'drop-shadow' ? ['size', 'space', 'border', 'color'] : fn === 'blur' ? ['size'] : /^(brightness|contrast|grayscale|invert|opacity|saturate|sepia)$/.test(fn) ? ['opacity'] : categories;
           const composedCategories = lengthComposition ? [...new Set([...categories, ...(categories.includes('space') ? ['size', 'border', 'text'] : []), 'leading'])] : functionCategories;
-          visit(node.nodes, fn, composedCategories, supportedMath.test(fn) && (coefficients || /var\(/.test(valueParser.stringify(node.nodes))), aliases, seen);
+          const allowCoefficients = supportedMath.test(fn) && (coefficients || /var\(/.test(valueParser.stringify(node.nodes)));
+          if (parentCap && lengthComposition) {
+            // An arithmetic operand may compose lengths, without changing
+            // the token categories accepted by its neighbours.
+            const operands: ValueNode[][] = [[]];
+            for (const term of node.nodes) {
+              if (term.type === 'div' && term.value === ',') operands.push([]);
+              else operands[operands.length - 1].push(term);
+            }
+            for (const operand of operands) {
+              const arithmetic = operand.some(term =>
+                (term.type === 'word' || term.type === 'div') && /^[-+*/]$/.test(term.value));
+              visit(operand, fn, arithmetic ? composedCategories : categories, allowCoefficients, aliases, seen);
+            }
+          } else visit(node.nodes, fn, composedCategories, allowCoefficients, aliases, seen);
         } else add('unresolved', 'warning', `CSS/Sass function ${node.value}() cannot be statically resolved.`);
         continue;
       }

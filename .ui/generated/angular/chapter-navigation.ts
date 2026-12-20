@@ -57,9 +57,10 @@ export class ChapterNavigation {
         const followReading = () => {
             const targets = headings();
             if (!targets.length) return;
-            // In the middle of the text the upper third is the reading line.
+            // Match the alignment of an explicit jump. A small forward
+            // scroll must not send the current link back one chapter.
             // The first and last chapters remain reachable even with short pages.
-            const line = edge() + height() / 3;
+            const line = edge() + height() / 2;
             const position = top();
             const first = targets[0];
             const active = position <= 1 ? first : position >= extent() - 1 ? targets.at(-1)
@@ -81,7 +82,8 @@ export class ChapterNavigation {
             if (signal.aborted) return;
             if (jump && document.activeElement === jump.target && canFocus(jump.target)) {
                 const rect = jump.target.getBoundingClientRect();
-                if (rect.top < Math.max(0, edge()) || rect.bottom > Math.min(view.innerHeight, edge() + height()))
+                if (rect.top < Math.max(0, edge()) || rect.top > edge() + height() / 2 + 1
+                    || rect.bottom > Math.min(view.innerHeight, edge() + height()))
                     align(jump.target);
                 else jump = remember(jump.target);
             } else {
