@@ -152,27 +152,31 @@ test('recheck measures the actual chapter after a resize, before a click can res
 });
 
 test('recheck distinguishes hidden specialist and missing fallback at narrow width',async()=>{
-  for(const fault of ['transparent','none','lost','still-on','blank','caption','table-on','table-off','hidden','one-way']){
+  for(const fault of ['nested','not-restored','transparent','none','lost','still-on','blank','caption','table-on','table-off','hidden','one-way']){
     const result=await exercise(4,1,`
       <table><tr><td><button data-pick>選択</button></td></tr></table>
-      <span data-state>10</span><div data-chart><canvas></canvas></div>
+      <span data-state>10</span><div data-chart><ui-chart><canvas></canvas></ui-chart></div>
       <button data-toggle>切替</button><div data-standard><canvas></canvas></div>`,`
       field('pick').onclick=()=>set('state',20);
       const table=document.querySelector('table');
       onresize=()=>{table.hidden=innerWidth===320&&${fault==='table-on'};};
-      const canvas=field('chart').firstElementChild;
+      const specialist=field('chart').firstElementChild;
+      const nested=${['nested','not-restored'].includes(fault)};
+      if(nested)field('chart').append(field('standard'));
       let off=false;
       field('toggle').onclick=()=>{
         if(off){
-          field('chart').replaceChildren(canvas);
+          if(${fault!=='not-restored'})field('chart').prepend(specialist);
           field('chart').hidden=false;
+          table.hidden=false;
           field('state').hidden=field('note').hidden=false;
           field('note').parentElement.style.opacity='';
           return;
         }
         off=true;
         field('toggle').disabled=${fault==='one-way'};
-        if(${fault==='caption'})field('chart').textContent='非表示';
+        if(nested)specialist.remove();
+        else if(${fault==='caption'})field('chart').textContent='非表示';
         else field('chart').hidden=${fault!=='still-on'};
         table.hidden=${fault==='table-off'};
         field('state').hidden=field('note').hidden=${fault==='hidden'};
@@ -192,7 +196,8 @@ test('recheck distinguishes hidden specialist and missing fallback at narrow wid
     assert.equal(result.fallback.selection,'20');
     assert.deepEqual(result.hiddenOutputs,fault==='hidden'?['fallback.state']:[]);
     assert.equal(result.fallback.chartOff,fault!=='still-on');
-    assert.equal(result.fallback.restored,fault!=='one-way');
+    assert.equal(result.fallback.restored,!['one-way','not-restored'].includes(fault));
+    if(fault!=='one-way')assert.equal(result.fallback.restoredTable,true);
     assert.equal(result.fallback.painted,!['lost','blank','transparent'].includes(fault));
   }
 });

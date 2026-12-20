@@ -47,8 +47,7 @@ const displayed=locator=>locator.evaluateAll(elements=>elements.some(el=>
 
 // A vertical stroke may have a zero-width bounding box. Compare actual
 // pixels with the drawing suppressed while keeping text and layout.
-async function standardPaint(page){
-  const surfaces=page.locator('[data-standard] :is(canvas,svg),:is(canvas,svg)[data-standard]');
+async function graphicPaint(surfaces){
   for(const surface of await surfaces.all()){
     if(!await displayed(surface))continue;
     if(await surface.evaluate(el=>el instanceof HTMLCanvasElement)){
@@ -78,6 +77,8 @@ export async function assess(page, url, task, round, result, chart, quality=fals
   const rendered=()=>page.evaluate(()=>new Promise(resolve=>
     requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
   const click=name=>field(name).click();
+  const specialist=page.locator(':is(ui-chart[data-chart],[data-chart] ui-chart) :is(canvas,svg)');
+  const standard=page.locator(':is([data-standard] :is(canvas,svg),:is(canvas,svg)[data-standard]):not(ui-chart *)');
   const narrow=async()=>{
     await page.setViewportSize({width:320,height:850});
     await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
@@ -287,12 +288,12 @@ export async function assess(page, url, task, round, result, chart, quality=fals
     case 4:
       await step('pick',async()=>{await click('pick');await state('20');});
       if(round===1)await step('chart',async()=>{
-        await check(field('chart').locator('svg,canvas').first()).toBeVisible();check(chart()).toBe(true);
+        await check((recheck?specialist:field('chart').locator('svg,canvas')).first()).toBeVisible();check(chart()).toBe(true);
         if(quality){
           const end=Date.now()+2000;
           do{
             await rendered();
-            result.painted=await hasPaint(field('chart'));
+            result.painted=recheck?await graphicPaint(specialist):await hasPaint(field('chart'));
           }while(!result.painted&&Date.now()<end);
         }
       });
@@ -366,8 +367,8 @@ export async function assess(page, url, task, round, result, chart, quality=fals
           await rendered();
         }
         result.fallback={
-          chartOff:!await displayed(page.locator('[data-chart] canvas,[data-chart] svg')),
-          painted:await standardPaint(page),
+          chartOff:!await displayed(specialist),
+          painted:await graphicPaint(standard),
           table:await table(),
           selection:await read('state','fallback'),
           overflow:await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth)),
@@ -382,11 +383,13 @@ export async function assess(page, url, task, round, result, chart, quality=fals
             const end=Date.now()+2000;
             do{
               await rendered();
-              result.fallback.restored=await field('chart').isVisible()&&await hasPaint(field('chart'));
+              result.fallback.restored=await graphicPaint(specialist);
             }while(!result.fallback.restored&&Date.now()<end);
             await note();
             await state('20');
             check(await displayed(field('note'))).toBe(true);
+            result.fallback.restoredTable=await table();
+            result.fallback.restoredOverflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));
           }
         }else if(round===2)result.fallback.removed=await field('toggle').count()===0;
       }

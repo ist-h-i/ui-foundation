@@ -143,7 +143,7 @@ export function judge(test,cohort='quality'){
     if(cohort==='recheck'){
       const expected={chartOff:true,painted:true,table:true,selection:round===2?'27':'20',
         note:'続き Γ',noteVisible:true,overflow:0};
-      if(round===1)expected.restored=true;
+      if(round===1)Object.assign(expected,{restored:true,restoredTable:true,restoredOverflow:0});
       if(round===2)expected.removed=true;
       for(const [key,value] of Object.entries(expected))
         check('fallback.'+key,value,test.fallback?.[key]);
