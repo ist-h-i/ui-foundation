@@ -123,7 +123,21 @@ export class PlaybackScroll {
     this.owner.beginScroll(this);
   }
   protected key(e:KeyboardEvent) {
-    if (e.target===this.host.nativeElement && ['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)) this.take();
+    const el = this.host.nativeElement;
+    if (e.target!==el || e.defaultPrevented) return;
+    if ((e.key==='Home'||e.key==='End') && !e.altKey && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+      if (el.scrollHeight<=el.clientHeight) return;
+      // A boundary command has a known destination. A scroll event can be
+      // coalesced or absent entirely when already at that boundary.
+      e.preventDefault();
+      this.take();
+      const end=e.key==='End';
+      el.scrollTo({top:end?el.scrollHeight:0,behavior:'instant'});
+      this.owner?.scroll(this,end?1:0);
+      this.end();
+      return;
+    }
+    if (['ArrowUp','ArrowDown','PageUp','PageDown','Home','End',' '].includes(e.key)) this.take();
   }
   protected read() {
     const el = this.host.nativeElement;

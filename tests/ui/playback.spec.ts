@@ -14,6 +14,37 @@ const seek=async(page:Page,ms:number)=>{
 const read=async(page:Page)=>JSON.parse((await page.locator('#playback-state').getAttribute('data-value'))!);
 const time=async(page:Page)=>Number(await page.locator('main').getAttribute('data-time'));
 
+test('Home and End synchronize the playback boundaries even without a final scroll event',async({page})=>{
+  await open(page);
+  await page.locator('main > details > summary').first().click();
+  const scroll=page.locator('[data-scroll]');
+  // Simulate a missed final notification. Actual positions must still
+  // agree, including a second End after a manual seek at the bottom.
+  await scroll.evaluate(el=>{
+    el.addEventListener('scroll',event=>{if(event.isTrusted)event.stopImmediatePropagation();},{capture:true});
+  });
+  const at=async(key:'Home'|'End')=>{
+    await scroll.press(key);
+    await expect.poll(()=>scroll.evaluate((el,end)=>end?el.scrollHeight-el.clientHeight-el.scrollTop:el.scrollTop,key==='End')).toBe(0);
+    await expect.poll(()=>time(page)).toBe(key==='End'?8000:0);
+    await expect(scroll).toBeFocused();
+  };
+  await at('End');
+  await seek(page,2300);
+  await at('End');
+  await at('Home');
+  await seek(page,2300);
+  await at('Home');
+  await seek(page,900);
+  await scroll.evaluate(el=>{
+    el.scrollTop=15;
+    el.dispatchEvent(new Event('scroll'));
+    el.dispatchEvent(new Event('scrollend'));
+  });
+  await expect.poll(()=>scroll.evaluate(el=>el.scrollTop)).toBe(15);
+  await expect(page.locator('main')).toHaveAttribute('data-time','900');
+});
+
 test('正逆、速度、区間ループ、スクロールへの介入と動き低減',async({page})=>{
   await open(page);
   const controls=page.locator('[data-playback-controls]');
