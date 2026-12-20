@@ -7,6 +7,7 @@ import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { assertFrozenCandidate, prepareCandidate } from '../../scripts/package-verification/candidate.mjs';
 import { checkoutIsolation, run } from '../../scripts/package-verification/run.mjs';
+import { packOptionalEngines } from '../../scripts/package-verification/optional-engines.mjs';
 
 const repository = fileURLToPath(new URL('../../', import.meta.url)).replace(/\/$/, '');
 
@@ -155,8 +156,10 @@ export class Form { readonly note = new FormControl<string | null>(''); }
 
   // Compare the two entries with the same app and compiler options. The full
   // entry still has the documented specialist type dependencies.
-  await install(versions);
+  const archives = await packOptionalEngines(repository, resolve(app, 'vendor'), execute);
+  await install({ ...versions, ...Object.fromEntries(Object.values(archives).map(pkg => [pkg.name, 'file:vendor/' + pkg.filename])) });
   await cli('sync');
+  await cp(resolve(app, '.ui/generated/angular/engines'), resolve(app, 'compiled/.ui/generated/angular/engines'), { recursive: true });
   assert.deepEqual(await readFile(manifestPath), candidateGenerated);
   await writeFile(mainPath, optionalMain);
   await writeFile(formPath, optionalForm);

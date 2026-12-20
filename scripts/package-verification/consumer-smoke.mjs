@@ -77,6 +77,9 @@ await copyAsset('node_modules/pdfjs-dist/build/pdf.worker.mjs', 'assets/pdf/pdf.
 for (const name of ['cmaps', 'standard_fonts', 'wasm', 'iccs', 'LICENSE']) await copyAsset(`node_modules/pdfjs-dist/${name}`, `assets/pdf/${name}`);
 await copyAsset(`node_modules/${packageName}/assets/pdf-source`, 'assets/pdf/source');
 await copyAsset(`node_modules/${packageName}/assets/third-party`, 'assets/third-party');
+for (const entry of ['qr-code', 'barcode', 'spreadsheet']) {
+  await copyAsset(`node_modules/${packageName}-${entry}/THIRD-PARTY-NOTICES.txt`, `assets/engines/${entry}/THIRD-PARTY-NOTICES.txt`);
+}
 await copyAsset('.ui/generated/CHECKER-NOTICE.txt', 'assets/CHECKER-NOTICE.txt');
 await copyAsset(`node_modules/${packageName}/dist/CLI-NOTICE.txt`, 'assets/CLI-NOTICE.txt');
 await copyAsset('.ui/generated/UI-FOUNDATION-LICENSE.txt', 'ui-foundation/LICENSE.txt');

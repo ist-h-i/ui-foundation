@@ -1,4 +1,5 @@
 import { copyCheckerDependencies } from './checker-dependencies.mjs';
+import { packOptionalEngines } from '../../scripts/package-verification/optional-engines.mjs';
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { chmod, cp, lstat, mkdir, mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
@@ -119,7 +120,7 @@ test('release tarball is isolated from checkout, upgrades safely, and builds/ope
   assert.deepEqual(candidateDetails.paths.filter(path => path.startsWith('docs/')).sort(), allowedDocs, 'the isolated tarball must contain exactly the allowlisted documentation');
   assert.ok(!allowedDocs.some(path => /(?:adr|verification|development|implementation-plan|release-plan|matrix)/.test(path)), 'developer documentation must not be distributed');
   await writeFile(resolve(consumer, 'package.json'), '{"private":true,"type":"module"}');
-  const install = tarball => isolated('npm', ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', '--no-save', tarball]);
+  const install = (...tarballs) => isolated('npm', ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', '--no-save', ...tarballs]);
   await copyCheckerDependencies(repository, root);
   await install(candidate);
   const installed = resolve(consumer, 'node_modules', manifest.name);
@@ -275,7 +276,9 @@ test('release tarball is isolated from checkout, upgrades safely, and builds/ope
   await writeFile(resolve(consumer, 'package.json'), JSON.stringify(runtimeManifest));
   await writeFile(resolve(consumer, 'package-lock.json'), JSON.stringify(lock));
   await isolated('npm', ['ci', '--ignore-scripts', '--no-audit', '--no-fund'], 180_000);
-  await install(candidate);
+  const vendor = resolve(root, 'optional');
+  const engines = await packOptionalEngines(repository, vendor, execute);
+  await install(candidate, ...Object.values(engines).map(pkg => resolve(vendor, pkg.filename)));
   for (const name of ['tailwindcss', '@tailwindcss/cli']) {
     await assert.rejects(lstat(resolve(consumer, 'node_modules', name)), { code: 'ENOENT' });
   }
@@ -331,7 +334,11 @@ test('release tarball is isolated from checkout, upgrades safely, and builds/ope
   }
   assert.ok(outputs.length > 0, 'the bundle must contain emitted files');
   assert.deepEqual(smoke.bundle.outputs, outputs, 'the report must bind every emitted output to its actual delivery bytes');
-  finalReport = { ...smoke, skillReferences };
+  for (const { entry, name } of Object.values(engines)) {
+    assert.deepEqual(await readFile(resolve(delivery, 'assets/engines', entry, 'THIRD-PARTY-NOTICES.txt')),
+      await readFile(resolve(consumer, 'node_modules', name, 'THIRD-PARTY-NOTICES.txt')));
+  }
+  finalReport = { ...smoke, skillReferences, engines };
   await assertFrozenCandidate(candidateDetails);
   t.diagnostic(`candidate origin=${candidateDetails.origin} sha256=${tarballDigest}; ${JSON.stringify(smoke)}`);
 });

@@ -14,6 +14,7 @@ import { needsLinking } from '@angular/compiler-cli/linker';
 import { chromium } from '@playwright/test';
 import { BinaryBitmap, Code128Reader, HybridBinarizer, QRCodeReader, RGBLuminanceSource } from '@zxing/library';
 import { prepareCandidate } from './candidate.mjs';
+import { packOptionalEngines } from './optional-engines.mjs';
 import { measureEntry } from './entry-footprint.mjs';
 import { run } from './run.mjs';
 import { createHash } from 'node:crypto';
@@ -719,10 +720,19 @@ async function verify(app, candidate, name, packages, archives) {
     assert.deepEqual(engine, await readFile(resolve(repository, '.ui/generated/angular/engines', file)));
     const cli = await readFile(resolve(app, 'package/dist/cli.js'), 'utf8');
     assert.ok(!cli.includes(engine.toString()) && !cli.includes(JSON.stringify(engine.toString()).slice(1, -1)));
-    assert.ok((await readFile(resolve(directory, 'THIRD-PARTY-NOTICES.txt'), 'utf8')).includes(engines[name] + '@'));
+    const notices = await readFile(resolve(directory, 'THIRD-PARTY-NOTICES.txt'), 'utf8');
+    assert.ok(notices.includes(engines[name] + '@'));
+    if (name === 'spreadsheet') {
+      const inventory = await readFile(resolve(repository, 'assets/third-party/THIRD-PARTY-NOTICES.txt'), 'utf8');
+      for (const file of ['ROMAN-MIT-PERMISSION.txt', 'ROMAN-ORIGINAL-ATTRIBUTION.txt', 'SSF-APACHE-NOTICE.txt']) {
+        const section = inventory.split(/^={72}\n/m).find(text => text.split('\n', 1)[0].includes(file));
+        assert.ok(section && notices.includes(section), file);
+      }
+    }
     // Use the real export map. An incompatible adapter must fail at bundle time.
-    await assert.rejects(build({ absWorkingDir: app, stdin: { contents: `import '${addon.name}/incompatible'`,
-      resolveDir: app }, bundle: true, write: false, logLevel: 'silent' }), /Could not resolve/);
+    const mismatched = (await readFile(adapter, 'utf8')).replace('/' + candidate.manifest.version + "'", "/0.0.0-mismatch'");
+    await assert.rejects(build({ absWorkingDir: app, stdin: { contents: mismatched,
+      resolveDir: app }, bundle: true, write: false, logLevel: 'silent' }), /Could not resolve.*0\.0\.0-mismatch/);
   }
   for (const pkg of new Set(['@dagrejs/dagre', 'konva', ...Object.values(cases).flat(), ...Object.values(engines)])) {
     if (pkg.startsWith('@codemirror/') && packages.includes('@codemirror/state')) continue;
@@ -861,18 +871,11 @@ try {
   console.log('Candidate SHA256', candidate.sha256);
   await execute('tar', ['-xzf', candidate.tarball], app);
   for (const command of ['init', 'sync']) await execute(process.execPath, ['package/dist/cli.js', command], app);
-  const packed = await execute(process.execPath, ['--import', 'tsx', 'scripts/pack-engines.ts', resolve(app, 'vendor')], repository);
-  const archives = Object.fromEntries(packed.trim().split('\n').map(line => {
-    const archive = JSON.parse(line);
-    return [archive.entry, archive];
-  }));
-  assert.deepEqual(Object.keys(archives).sort(), Object.keys(engines).sort());
+  const archives = await packOptionalEngines(repository, resolve(app, 'vendor'), execute);
   assert.ok(!candidate.paths.some(path => path.startsWith('dist/optional/') || path.endsWith('.tgz')));
   for (const [name, engine] of Object.entries(engines)) {
     const archive = archives[name];
-    const content = await readFile(resolve(app, 'vendor', archive.filename));
-    assert.equal(createHash('sha256').update(content).digest('hex'), archive.sha256);
-    console.log('Optional package', archive.filename, archive.sha256, content.length);
+    console.log('Optional package', archive.filename, archive.sha256, archive.size);
     await assert.rejects(build({ absWorkingDir: app, entryPoints: ['.ui/generated/angular/engines/' + engine + '.mjs'],
       bundle: true, write: false, logLevel: 'silent' }), /Could not resolve/);
   }

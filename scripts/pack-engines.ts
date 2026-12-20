@@ -35,6 +35,21 @@ for (const [entry, engine] of Object.entries(engineEntries)) {
       notices.push(Buffer.from(`${name}@${version} ${file} SHA-256 ${sha256(bytes)}\n`), bytes, Buffer.from('\n\n'));
     }
   }
+  if (entry === 'spreadsheet') {
+    // The parser also incorporates work with its own attribution, not
+    // present in the npm package's top-level license.
+    const separator = '='.repeat(72) + '\n';
+    const inventory = await readFile(join(root, 'assets/third-party/THIRD-PARTY-NOTICES.txt'), 'utf8');
+    const sections = inventory.split(separator).filter(section =>
+      section.split('\n', 1)[0].includes('embedded in fast-formula-parser@'));
+    if (sections.length !== 3) throw new Error('Check formula parser attributions before packing');
+    for (const section of sections) {
+      const content = section.split('-'.repeat(72) + '\n')[1];
+      if (!content?.endsWith('\n\n') || sha256(Buffer.from(content.slice(0, -2))) !== section.match(/Original file SHA256: (\w+)/)?.[1])
+        throw new Error('Changed original text in ' + section.split('\n', 1)[0]);
+      notices.push(Buffer.from(separator + section));
+    }
+  }
   const dir = await mkdtemp(join(destination, 'pack-'));
   try {
     await writeFile(join(dir, 'package.json'), JSON.stringify({
