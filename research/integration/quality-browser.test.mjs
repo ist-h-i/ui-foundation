@@ -152,14 +152,29 @@ test('recheck measures the actual chapter after a resize, before a click can res
 });
 
 test('recheck distinguishes hidden specialist and missing fallback at narrow width',async()=>{
-  for(const fault of ['none','lost','still-on','blank']){
+  for(const fault of ['none','lost','still-on','blank','caption','table-on','table-off','hidden','one-way']){
     const result=await exercise(4,1,`
       <table><tr><td><button data-pick>選択</button></td></tr></table>
       <span data-state>10</span><div data-chart><canvas></canvas></div>
       <button data-toggle>切替</button><div data-standard><canvas></canvas></div>`,`
       field('pick').onclick=()=>set('state',20);
+      const table=document.querySelector('table');
+      onresize=()=>{table.hidden=innerWidth===320&&${fault==='table-on'};};
+      const canvas=field('chart').firstElementChild;
+      let off=false;
       field('toggle').onclick=()=>{
-        field('chart').hidden=${fault!=='still-on'};
+        if(off){
+          field('chart').replaceChildren(canvas);
+          field('chart').hidden=false;
+          field('state').hidden=field('note').hidden=false;
+          return;
+        }
+        off=true;
+        field('toggle').disabled=${fault==='one-way'};
+        if(${fault==='caption'})field('chart').textContent='非表示';
+        else field('chart').hidden=${fault!=='still-on'};
+        table.hidden=${fault==='table-off'};
+        field('state').hidden=field('note').hidden=${fault==='hidden'};
         field('standard').hidden=${fault==='lost'};
       };
       for(const c of document.querySelectorAll('canvas')){
@@ -168,8 +183,34 @@ test('recheck distinguishes hidden specialist and missing fallback at narrow wid
       }
     `,undefined,true);
     assert.equal(result.painted,true);
+    assert.equal(result.table,fault!=='table-on');
+    assert.equal(result.selection,'20');
+    assert.equal(result.fallback.table,fault!=='table-off');
+    assert.equal(result.fallback.noteVisible,fault!=='hidden');
+    assert.equal(result.fallback.selection,'20');
+    assert.deepEqual(result.hiddenOutputs,fault==='hidden'?['fallback.state']:[]);
     assert.equal(result.fallback.chartOff,fault!=='still-on');
+    assert.equal(result.fallback.restored,fault!=='one-way');
     assert.equal(result.fallback.painted,!['lost','blank'].includes(fault));
+  }
+});
+
+test('a stroked vertical SVG line has paint, a zero stroke or a surviving chart switch fails',async()=>{
+  for(const fault of ['none','zero','switch','transparent','no-stroke']){
+    const result=await exercise(4,2,`
+      <table><tr><td><button data-pick>選択</button></td></tr></table>
+      <span data-state>10</span><button data-correct>訂正</button><button data-stale>旧値</button>
+      ${fault==='switch'?'<button data-toggle disabled>旧切替</button>':''}
+      <div data-standard><svg width="90" height="60">
+        ${fault==='transparent'?'<rect width="40" height="40" fill="transparent"/>':
+          fault==='no-stroke'?'<line x1="10" x2="50" y1="0" y2="40"/>':
+          '<line x1="10" x2="10" y1="0" y2="40" stroke="currentColor" stroke-width="'+(fault==='zero'?0:5)+'"/>'}
+      </svg></div>`,`
+      field('pick').onclick=()=>set('state',20);
+      field('correct').onclick=()=>set('state',27);
+    `,undefined,true);
+    assert.equal(result.fallback.painted,['none','switch'].includes(fault));
+    assert.equal(result.fallback.removed,fault!=='switch');
   }
 });
 

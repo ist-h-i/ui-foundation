@@ -84,7 +84,7 @@ test('recheck fails closed on missing or incorrect reflow and fallback evidence 
   const reading=chapters();
   const graph=control(4,2,['initial','pick','correct']);
   for(const [sample,key,evidence] of [[reading,'reflow',reading.staticVisits.chapter],
-    [graph,'fallback',{chartOff:true,painted:true,note:'続き Γ',overflow:0}]]){
+    [graph,'fallback',{chartOff:true,painted:true,table:true,selection:'27',note:'続き Γ',noteVisible:true,overflow:0,removed:true}]]){
     assert.equal(qualityExitCode([sample],'quality'),0);
     assert.equal(qualityExitCode([sample],'recheck'),1);
     const complete={...sample,[key]:evidence};

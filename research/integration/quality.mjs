@@ -141,7 +141,11 @@ export function judge(test,cohort='quality'){
     check('table',true,test.table);
     check('selection',round===2?'27':'20',test.selection);
     if(cohort==='recheck'){
-      for(const [key,value] of Object.entries({chartOff:true,painted:true,note:'続き Γ',overflow:0}))
+      const expected={chartOff:true,painted:true,table:true,selection:round===2?'27':'20',
+        note:'続き Γ',noteVisible:true,overflow:0};
+      if(round===1)expected.restored=true;
+      if(round===2)expected.removed=true;
+      for(const [key,value] of Object.entries(expected))
         check('fallback.'+key,value,test.fallback?.[key]);
     }
   }

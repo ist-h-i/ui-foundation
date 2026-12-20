@@ -183,7 +183,9 @@ node scripts/verification/integration-studio.mjs "$OUT/smoke" --smoke
 node research/integration/quality.mjs recheck > "$OUT/recheck-inputs.json"
 # 各回5稿を凍結後に次を開示。全稿が揃ったら実行する
 (cd research/integration/recheck && shasum -a 256 -c SHA256SUMS)
-node --import tsx research/integration/run.mjs "$OUT/recheck-inputs.json" "$OUT/recheck" recheck
+rc=0
+node --import tsx research/integration/run.mjs "$OUT/recheck-inputs.json" "$OUT/recheck" recheck || rc=$?
+echo "$rc" > "$OUT/recheck.exit"
 node research/integration/results.mjs "$OUT/recheck" "$OUT/recheck.json"
 ```
 

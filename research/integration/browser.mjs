@@ -41,6 +41,30 @@ async function hasPaint(chart){
   }));
 }
 
+// A vertical stroke may have a zero-width bounding box. Compare actual
+// pixels with the drawing suppressed while keeping axes, labels and layout.
+async function standardPaint(page){
+  const surfaces=page.locator('[data-standard] :is(canvas,svg),:is(canvas,svg)[data-standard]');
+  for(const surface of await surfaces.all()){
+    if(!await surface.isVisible())continue;
+    if(await surface.evaluate(el=>el instanceof HTMLCanvasElement)){
+      if(await surface.evaluate(el=>{
+        const context=el.getContext('2d');
+        if(!context||!el.width||!el.height)return false;
+        const pixels=new Uint32Array(context.getImageData(0,0,el.width,el.height).data.buffer);
+        return pixels.some(pixel=>pixel!==pixels[0]);
+      }))return true;
+      continue;
+    }
+    const before=await surface.screenshot();
+    const hidden=await surface.screenshot({
+      style:'svg :is(path,rect,circle,ellipse,polygon,polyline,line,use){opacity:0!important}',
+    });
+    if(!before.equals(hidden)&&before.equals(await surface.screenshot()))return true;
+  }
+  return false;
+}
+
 // Expected values are from protocol/{initial,change,handoff}.md, never derived
 // from a submission. Record the first broken transition, not a corrected trial.
 export async function assess(page, url, task, round, result, chart, quality=false, recheck=false) {
@@ -324,24 +348,45 @@ export async function assess(page, url, task, round, result, chart, quality=fals
     await check(field('note')).toBeVisible();
     result.note=await field('note').inputValue();
     if(task===4){
+      const table=()=>page.locator('table,[role="table"],[role="grid"]').evaluateAll(tables=>
+        tables.some(el=>!el.closest('ui-chart')&&el.checkVisibility({opacityProperty:true,visibilityProperty:true})&&
+          el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0));
+      result.table=await table();
+      result.selection=(await field('state').innerText()).trim();
       if(recheck){
+        await read('state','narrow');
         result.at='fallback';
         if(round===1){
           await click('toggle');
           await rendered();
         }
-        const standard=field('standard');
         result.fallback={
-          chartOff:!await field('chart').isVisible(),
-          painted:await standard.isVisible()&&await hasPaint(standard),
+          chartOff:await page.locator('[data-chart] canvas,[data-chart] svg').evaluateAll(surfaces=>
+            !surfaces.some(el=>el.checkVisibility({opacityProperty:true,visibilityProperty:true})&&
+              el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0)),
+          painted:await standardPaint(page),
+          table:await table(),
+          selection:await read('state','fallback'),
           overflow:await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth)),
           note:await field('note').inputValue(),
+          noteVisible:await field('note').isVisible(),
         };
+        if(round===1){
+          result.fallback.restored=false;
+          if(await available('toggle')){
+            result.at='restore-chart';
+            await click('toggle');
+            const end=Date.now()+2000;
+            do{
+              await rendered();
+              result.fallback.restored=await field('chart').isVisible()&&await hasPaint(field('chart'));
+            }while(!result.fallback.restored&&Date.now()<end);
+            await note();
+            await state('20');
+            await check(field('note')).toBeVisible();
+          }
+        }else if(round===2)result.fallback.removed=await field('toggle').count()===0;
       }
-      result.table=await page.locator('table,[role="table"],[role="grid"]').evaluateAll(tables=>
-        tables.some(el=>!el.closest('ui-chart')&&el.checkVisibility({opacityProperty:true,visibilityProperty:true})&&
-          el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0));
-      result.selection=(await field('state').innerText()).trim();
     }
     result.at='destroy';
   }
