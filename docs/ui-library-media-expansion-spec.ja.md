@@ -16,9 +16,11 @@
 | ImageCompare | `label` / `before` / `after` / `direction` / `position` / `ratio` / `disabled` | `positionChange` |
 | ImageCropper | `label` / `alt` / `file` / `range` / `ratio` / `rotation` / `disabled` | `rangeChange` / `ratioChange` / `rotationChange` / `confirmed` / `loadFailed` |
 | PDFViewer | `controls` / `label` / `source` / `workerUrl` / `assetsBaseUrl` / `page` / `zoom` / `downloadable` / `filename` / `disabled` | `pageChange` / `zoomChange` / `loaded` / `loadFailed` |
-| MediaPlayer | `controls` / `label` / `kind` / `src` / `poster` / `preload` / `captions` / `transcript` / `disabled` | `stateChange` / `playbackFailed` |
+| MediaPlayer | `controls` / `label` / `kind` / `src` / `poster` / `preload` / `captions` / `transcript` / `disabled` | `stateChange` / `stopped` / `playbackFailed` |
 | QRCode | `value` / `description` / `size` / `format` / `errorCorrection` | — |
 | Barcode | `value` / `description` / `format` / `size` / `height` / `moduleWidth` | — |
+
+`stopped` は、停止ボタンまたは公開メソッド `stop()` による明示的な停止を、再生位置を管理する親コンポーネントに通知する。一時停止、非表示時の自動停止、ネイティブの再生イベントでは通知しない。明示的な停止では、メディアを一時停止し、メタデータ取得済みなら先頭に戻してから `stopped` を通知する。更新後の再生状態は、その後の `stateChange` で受け取る。
 
 media-01/02は実Fileの形式/容量/件数を検証し、native picker/dropが同じ経路を通る。CVAは完全受理batch。media-03はファイル情報・個別進捗/失敗/取消/削除/retry。media-04は実PDF worker/canvas/ページ/zoom/元PDF download。media-05はalt/ratio/fit/取得失敗・再取得/native lazy。media-06はDialog内の前後/zoom/回転/終了。media-07はページ/自動送り/間隔/停止。media-08は実clip/native range方向・境界操作。media-09は実PNG crop/比率/90度回転/確定。media-10は同じHTMLMediaElementの再生/停止/音量/速度/字幕/全画面。media-11は実QR/Barcode符号化と全文説明。
 

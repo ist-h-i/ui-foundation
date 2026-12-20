@@ -15959,7 +15959,7 @@
     },
     {
       "path": "templates/angular/media-player.ts",
-      "sha256": "ebb69dd05d9979628f200164c4ded98e961e657f625a4653d4e8ccf2d3e1157f",
+      "sha256": "8e8e028702bd0b098b68b00d5b0b5da92f0f9eb7c183a6c81f990606544dafc0",
       "declarations": [
         {
           "names": [
@@ -15986,6 +15986,12 @@
           ],
           "extends": [],
           "members": [
+            {
+              "name": "stopped",
+              "kind": "output",
+              "declaration": "readonly stopped=output<void>();",
+              "initializer": "output<void>()"
+            },
             {
               "name": "label",
               "kind": "input",
@@ -16045,12 +16051,6 @@
               "kind": "output",
               "declaration": "readonly stateChange=output<MediaPlaybackState>();",
               "initializer": "output<MediaPlaybackState>()"
-            },
-            {
-              "name": "stopped",
-              "kind": "output",
-              "declaration": "readonly stopped=output<void>();",
-              "initializer": "output<void>()"
             },
             {
               "name": "playbackFailed",
