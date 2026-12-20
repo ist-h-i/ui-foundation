@@ -429,3 +429,38 @@ test('unresolved vertex coordinates cannot move to another point on insertion or
   await expect(point).toHaveValue('5');
   await expect(x).not.toHaveValue('-');
 });
+
+test('an older vertex list with the same length never inherits an edited coordinate',async({page})=>{
+  await open(page);
+  await page.locator('[data-mode=base]').click();
+  await page.locator('[data-drawing-tool]').selectOption('polygon');
+  await page.locator('ui-drawing-toolbar [data-action=add]').click();
+  const point=page.locator('[data-field=pointIndex]'),x=page.locator('[data-field=pointX]');
+  const insert=page.locator('[data-action=add-point]'),remove=page.locator('[data-action=remove-point]');
+  async function choose(index:string){
+    await point.fill(index);await point.press('Enter');
+    await expect(point).toHaveValue(index);
+  }
+  await insert.click();
+  await choose('7');
+  await remove.click();
+  await choose('2');
+  await x.fill('-');await x.press('Enter');
+  await expect(remove).toBeDisabled();
+  await undo(page).click();
+  await expect(insert).toBeEnabled();
+  await undo(page).click();
+  await choose('2');
+  await expect(x).toHaveValue('25');
+  await expect(remove).toBeEnabled();
+  await review(page).press('Enter');
+  const parked=modal(page).locator('[data-availability=detached]');
+  await expect(parked).toHaveCount(1);
+  await parked.locator('[data-reveal]').press('Enter');
+  await expect(page.locator('ui-drawing-inspector [data-recovered-draft]')).toHaveValue('-');
+  const redo=page.locator('header [data-action=redo]');
+  await redo.click();await redo.click();
+  await choose('2');
+  await expect(x).toHaveValue('-');
+  await expect(insert).toBeDisabled();
+});

@@ -236,10 +236,10 @@
       "sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b"
     },
     ".ui/generated/angular/drawing-tools-controls.ts": {
-      "sha256": "764f52aa5d93d9b4f7a73371a0a7c3593896308c0a5f63a3d677ac925212529b"
+      "sha256": "720a20e63eee15540d500161165b5646715956176994ebe07ed78c5d26931729"
     },
     ".ui/generated/angular/drawing-tools-inspector.ts": {
-      "sha256": "1dec3f68d1a2f77008edafeb4e6c97adbce99de9811dcf76aa084ba5e8b4606b"
+      "sha256": "1a08474bb765b84249f085132ca0e8493b79e9621e6ab3fffd01df23e2fda330"
     },
     ".ui/generated/angular/drawing-tools-selection.ts": {
       "sha256": "2a0da81fe52290823df48ae280b58444777e346d9e130ea2d79166ff9bf8539b"
@@ -836,7 +836,7 @@
       "sha256": "97f8a336431d1345ffc4eb90190eed037108ecddd95e6ffba3e5a5971a7e1b1f"
     },
     ".ui/generated/checker/scanner.cjs": {
-      "sha256": "46f754e2625b48454ceee03b6d01ea0634d45fe7aca4378fe9b4cae3ba018d79"
+      "sha256": "95609edfa5fc287239b4a71e507715c722ea5f042901578dec94f97a654de9d1"
     },
     ".ui/generated/checker/styles.cjs": {
       "sha256": "2eab66128df6e2d9785409e633517d634d4c5893249cddf931595a0a9224abe6"

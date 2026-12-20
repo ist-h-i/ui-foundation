@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { ActionControl } from './action-control';
 import { currentPage, drawingPoints } from './drawing-model';
 import { drawingIndex } from './drawing-selection';
-import { DrawingChoice, DrawingDrafts, DrawingPanel, DrawingValue, injectDrawingText, panelStyles, type DrawingOption } from './drawing-tools-controls';
+import { pointListId, DrawingChoice, DrawingDrafts, DrawingPanel, DrawingValue, injectDrawingText, panelStyles, type DrawingOption } from './drawing-tools-controls';
 import { searchable, selectionFor } from './drawing-tools-selection';
 import type { DrawingConnection, DrawingIntent, DrawingObjectChange, DrawingState } from './drawing-types';
 
@@ -94,7 +94,7 @@ const pixelsPerMillimeter = 96 / 25.4;
         <div class="pair">
           @for (axis of axes; track axis) {
             <ui-drawing-value [field]="axis === 'x' ? 'pointX' : 'pointY'" [label]="t(axis === 'x' ? 'pointX' : 'pointY')"
-              [value]="points()[pointIndex()][axis] * 100" [scope]="scope() + ':' + points().length + ':' + pointIndex()"
+              [value]="points()[pointIndex()][axis] * 100" [scope]="scope() + ':' + pointList() + ':' + pointIndex()"
               [min]="-10000" [max]="10000" [disabled]="off" (measured)="setPoint(axis, $event)" />
           }
         </div>
@@ -241,11 +241,15 @@ export class DrawingInspector extends DrawingPanel {
     if (point !== undefined) this.activePoint.set(point);
   }
   protected readonly pointIndex = computed(() => Math.min(this.activePoint(), this.points().length - 1));
+  protected readonly pointList = computed(() => {
+    const shape = this.single();
+    return shape ? pointListId(shape) : null;
+  });
   // Vertices are positional. Reindexing would give a different vertex an old draft.
   protected readonly pendingPoint = computed(() => {
     const id = this.single()?.id;
     return !!id && this.drafts.entries().some(({context}) =>
-      context.point !== undefined && context.page === this.page().id && context.ids?.[0] === id);
+      context.pointList === this.pointList() && context.page === this.page().id && context.ids?.[0] === id);
   });
   protected readonly canEditCount = computed(() => ['polygon', 'polyline', 'freehand'].includes(this.single()?.kind ?? ''));
 

@@ -9191,7 +9191,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-controls.ts",
-      "sha256": "764f52aa5d93d9b4f7a73371a0a7c3593896308c0a5f63a3d677ac925212529b",
+      "sha256": "720a20e63eee15540d500161165b5646715956176994ebe07ed78c5d26931729",
       "declarations": [
         {
           "names": [
@@ -9276,6 +9276,13 @@
               "initializer": "output<string>()"
             }
           ]
+        },
+        {
+          "names": [
+            "pointListId"
+          ],
+          "kind": "function",
+          "declaration": "export function pointListId(shape: DrawingObject)"
         },
         {
           "name": "DrawingDrafts",
@@ -9437,7 +9444,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-inspector.ts",
-      "sha256": "1dec3f68d1a2f77008edafeb4e6c97adbce99de9811dcf76aa084ba5e8b4606b",
+      "sha256": "1a08474bb765b84249f085132ca0e8493b79e9621e6ab3fffd01df23e2fda330",
       "declarations": [
         {
           "name": "DrawingInspector",

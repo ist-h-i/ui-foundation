@@ -1,8 +1,7 @@
 import { effect, untracked, inject, ElementRef, ChangeDetectionStrategy, Component, computed, input, output, type OutputEmitterRef, type Signal } from '@angular/core';
 import { caretOf, CompositionGuard, DraftStore, type DraftOwner, type PendingDraft } from './editing-drafts';
-import { drawingPoints } from './drawing-geometry';
 import { drawingIndex, drawingLocked, selectDrawing } from './drawing-selection';
-import type { DrawingIntent, DrawingPageDelta, DrawingState } from './drawing-types';
+import type { DrawingIntent, DrawingObject, DrawingPageDelta, DrawingState } from './drawing-types';
 import { formatColor, parseColor } from './choice-model';
 import { injectUiMessageText } from './locale';
 import type { UiStaticMessageId } from './stable-messages';
@@ -87,8 +86,20 @@ interface DrawingTarget {
   readonly layer?: string;
   readonly unit?: 'px'|'mm';
   readonly point?: number;
-  readonly pointCount?: number;
+  readonly pointList?: number;
   readonly label: string;
+}
+
+// Indices and counts can be reused on another undo branch. History keeps
+// the immutable list (or the shape for its implicit vertices) by reference.
+// Only the small token is retained by a detached draft.
+const pointLists = new WeakMap<object, number>();
+let nextPointList = 0;
+export function pointListId(shape: DrawingObject) {
+  const list = shape.points ?? shape;
+  let id = pointLists.get(list);
+  if (id === undefined) pointLists.set(list, id = ++nextPointList);
+  return id;
 }
 
 function available(state:DrawingState, target:DrawingTarget) {
@@ -99,7 +110,7 @@ function available(state:DrawingState, target:DrawingTarget) {
   if (target.ids.some(id => drawingLocked(page,id))) return false;
   if (target.point !== undefined) {
     const shape = drawingIndex(page).objects.get(target.ids[0]);
-    if (!shape || drawingPoints(shape).length !== target.pointCount) return false;
+    if (!shape || pointListId(shape) !== target.pointList) return false;
   }
   // A selection grouped after the draft was typed must not receive the old delta.
   return selectDrawing(page,target.ids).ids.length === target.ids.length;
@@ -121,8 +132,8 @@ export class DrawingDrafts extends DraftStore<DrawingTarget> {
     const point = field === 'pointX' || field === 'pointY' ? Number(scope.split(':').at(-1)) : undefined;
     const unit = scope === [page,...selection.ids.slice().sort(),'mm'].join(' ') ? 'mm'
       : scope === [page,...selection.ids.slice().sort(),'px'].join(' ') ? 'px' : undefined;
-    const pointCount = point === undefined ? undefined : Number(scope.split(':').at(-2));
-    return {page,ids:selection.ids,unit,point,pointCount,label};
+    const pointList = point === undefined ? undefined : Number(scope.split(':').at(-2));
+    return {page,ids:selection.ids,unit,point,pointList,label};
   }
 }
 
