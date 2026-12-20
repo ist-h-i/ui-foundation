@@ -152,7 +152,7 @@ test('recheck measures the actual chapter after a resize, before a click can res
 });
 
 test('recheck distinguishes hidden specialist and missing fallback at narrow width',async()=>{
-  for(const fault of ['none','lost','still-on','blank','caption','table-on','table-off','hidden','one-way']){
+  for(const fault of ['transparent','none','lost','still-on','blank','caption','table-on','table-off','hidden','one-way']){
     const result=await exercise(4,1,`
       <table><tr><td><button data-pick>選択</button></td></tr></table>
       <span data-state>10</span><div data-chart><canvas></canvas></div>
@@ -167,6 +167,7 @@ test('recheck distinguishes hidden specialist and missing fallback at narrow wid
           field('chart').replaceChildren(canvas);
           field('chart').hidden=false;
           field('state').hidden=field('note').hidden=false;
+          field('note').parentElement.style.opacity='';
           return;
         }
         off=true;
@@ -176,6 +177,7 @@ test('recheck distinguishes hidden specialist and missing fallback at narrow wid
         table.hidden=${fault==='table-off'};
         field('state').hidden=field('note').hidden=${fault==='hidden'};
         field('standard').hidden=${fault==='lost'};
+        if(${fault==='transparent'})field('standard').style.opacity=field('note').parentElement.style.opacity='0';
       };
       for(const c of document.querySelectorAll('canvas')){
         if(${fault==='blank'}&&c.parentElement===field('standard'))continue;
@@ -186,12 +188,12 @@ test('recheck distinguishes hidden specialist and missing fallback at narrow wid
     assert.equal(result.table,fault!=='table-on');
     assert.equal(result.selection,'20');
     assert.equal(result.fallback.table,fault!=='table-off');
-    assert.equal(result.fallback.noteVisible,fault!=='hidden');
+    assert.equal(result.fallback.noteVisible,!['hidden','transparent'].includes(fault));
     assert.equal(result.fallback.selection,'20');
     assert.deepEqual(result.hiddenOutputs,fault==='hidden'?['fallback.state']:[]);
     assert.equal(result.fallback.chartOff,fault!=='still-on');
     assert.equal(result.fallback.restored,fault!=='one-way');
-    assert.equal(result.fallback.painted,!['lost','blank'].includes(fault));
+    assert.equal(result.fallback.painted,!['lost','blank','transparent'].includes(fault));
   }
 });
 

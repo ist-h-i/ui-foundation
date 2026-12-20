@@ -41,12 +41,16 @@ async function hasPaint(chart){
   }));
 }
 
+const displayed=locator=>locator.evaluateAll(elements=>elements.some(el=>
+  el.checkVisibility({opacityProperty:true,visibilityProperty:true})&&
+  el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0));
+
 // A vertical stroke may have a zero-width bounding box. Compare actual
-// pixels with the drawing suppressed while keeping axes, labels and layout.
+// pixels with the drawing suppressed while keeping text and layout.
 async function standardPaint(page){
   const surfaces=page.locator('[data-standard] :is(canvas,svg),:is(canvas,svg)[data-standard]');
   for(const surface of await surfaces.all()){
-    if(!await surface.isVisible())continue;
+    if(!await displayed(surface))continue;
     if(await surface.evaluate(el=>el instanceof HTMLCanvasElement)){
       if(await surface.evaluate(el=>{
         const context=el.getContext('2d');
@@ -354,6 +358,7 @@ export async function assess(page, url, task, round, result, chart, quality=fals
       result.table=await table();
       result.selection=(await field('state').innerText()).trim();
       if(recheck){
+        check(await displayed(field('note'))).toBe(true);
         await read('state','narrow');
         result.at='fallback';
         if(round===1){
@@ -361,15 +366,13 @@ export async function assess(page, url, task, round, result, chart, quality=fals
           await rendered();
         }
         result.fallback={
-          chartOff:await page.locator('[data-chart] canvas,[data-chart] svg').evaluateAll(surfaces=>
-            !surfaces.some(el=>el.checkVisibility({opacityProperty:true,visibilityProperty:true})&&
-              el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0)),
+          chartOff:!await displayed(page.locator('[data-chart] canvas,[data-chart] svg')),
           painted:await standardPaint(page),
           table:await table(),
           selection:await read('state','fallback'),
           overflow:await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth)),
           note:await field('note').inputValue(),
-          noteVisible:await field('note').isVisible(),
+          noteVisible:await displayed(field('note')),
         };
         if(round===1){
           result.fallback.restored=false;
@@ -383,7 +386,7 @@ export async function assess(page, url, task, round, result, chart, quality=fals
             }while(!result.fallback.restored&&Date.now()<end);
             await note();
             await state('20');
-            await check(field('note')).toBeVisible();
+            check(await displayed(field('note'))).toBe(true);
           }
         }else if(round===2)result.fallback.removed=await field('toggle').count()===0;
       }
