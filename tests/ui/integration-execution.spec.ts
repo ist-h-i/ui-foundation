@@ -70,6 +70,18 @@ test('U1 commits only changed order and pane sizes, keeps an adjacent selection 
   await expect(handle).toBeDisabled();
   await page.locator('[data-close-detail]').click();
   await expect(detail).toBeFocused();
+  const checked=page.waitForResponse(r=>r.url().endsWith('/business/permissions')&&r.ok());
+  await detail.click();
+  await checked;
+  await expect(detail).toHaveAttribute('aria-pressed','true');
+  await expect(app.locator('[data-blocked]')).toContainText('閲覧のみ');
+  await expect(handle).toBeDisabled();
+  await expect(splitter).toHaveAttribute('aria-disabled','true');
+  await splitter.press('Space');
+  await splitter.press('ArrowRight');
+  await splitter.press('Enter');
+  await expect(splitter).toHaveAttribute('aria-valuenow','60');
+  await expect(app).toHaveAttribute('data-queued','0');
   await expect(note).toHaveValue('見積を確認する');
   expect(posts).toHaveLength(2);
   expect((await server.summary()).effects).toBe(2);

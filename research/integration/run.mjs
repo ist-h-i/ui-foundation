@@ -11,7 +11,7 @@ import {checkSources} from '../../src/check/scanner.ts';
 import {compile,inventory,withApplication,repository,hash,json} from '../../scripts/verification/integration-browser.mjs';
 import {assess} from './browser.mjs';
 import ts from 'typescript';
-import {judge,qualityInputs,qualityExitCode} from './quality.mjs';
+import {judge,qualityInputs,qualityExitCode,missingSpecialist,verifyGenerated} from './quality.mjs';
 import {withQualityConsumer} from './quality-consumer.mjs';
 
 const base=fileURLToPath(new URL('.',import.meta.url));
@@ -42,6 +42,7 @@ try{
       await cp(resolve(source,'.ui/generated'),resolve(root,'.ui/generated'),{recursive:true});
       current.manifest=hash(await readFile(resolve(root,'.ui/generated/manifest.json')));
       current.skill=hash(await readFile(resolve(source,'.agents/skills/project-ui/SKILL.md')));
+      if(quality)await verifyGenerated(root,inputs['../../.ui/generated/manifest.json']);
     }
     if(arm==='B'||arm==='D')await cp(resolve(base,'vendor'),resolve(root,'vendor'),{recursive:true});
     const rounds=[0,1,2];
@@ -79,6 +80,7 @@ bootstrapApplication(AppComponent).then(app=>{Object.assign(window,{destroyApp:(
       assert.equal(current.checkedFiles,15,'Incomplete source inspection');
       for(const chart of [false,true]){
         await withQualityConsumer(chart,async(app,evidence)=>{
+          await verifyGenerated(app,current.manifest);
           for(const test of current.cases){
             if((test.round===1&&test.task===4)!==chart)continue;
             test.consumer=evidence;
@@ -121,8 +123,7 @@ async function evaluate(root,cases,arm){
       const diagnostic=stripVTControlCharacters(error.message).replaceAll(root,'<app>').replaceAll(repository,'<repo>');
       await writeFile(resolve(output,arm+'-compile-'+(quality?pending[0].name:pending.length)+'.txt'),diagnostic);
       const broken=pending.filter(t=>diagnostic.includes('src/'+t.path+':')||diagnostic.includes(t.name+'.ts:'));
-      if(!broken.length&&quality&&!pending[0].consumer.chart&&
-        /\.ui\/generated\/angular\/.*TS2307: Cannot find module '(echarts|zrender)['/]/.test(diagnostic)){
+      if(!broken.length&&quality&&missingSpecialist(diagnostic,pending[0].consumer.installed)){
         // In an isolated install the missing specialist type can be
         // reported at the generated import rather than at the caller.
         broken.push(pending[0]);
@@ -151,10 +152,14 @@ async function evaluate(root,cases,arm){
         const chart=()=>visible().some(specialist);
         if(quality){
           test.chartBundled=chunks.some(specialist);
-          const paths=new Set(['/','/styles.css',...chunks.map(c=>c.path.slice('dist'.length))]);
+          const scripts=new Set(chunks.map(c=>c.path.slice('dist'.length)));
           const localAsset=req=>{
             const target=new URL(req.url());
-            return req.method()==='GET'&&target.origin===new URL(url).origin&&paths.has(target.pathname);
+            if(req.method()!=='GET'||target.origin!==new URL(url).origin)return false;
+            if(req.isNavigationRequest())return req.frame()===page.mainFrame()&&req.url()===url+'?entry='+test.name;
+            if(target.search)return false;
+            return req.resourceType()==='script'&&scripts.has(target.pathname)||
+              req.resourceType()==='stylesheet'&&target.pathname==='/styles.css';
           };
           page.on('response',res=>{
             if(localAsset(res.request())&&!res.ok())assetFailure=Error('Assessment asset HTTP '+res.status());

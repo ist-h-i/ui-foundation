@@ -1,7 +1,43 @@
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {readFile} from 'node:fs/promises';
+import {readdir,readFile} from 'node:fs/promises';
+import {relative,resolve} from 'node:path';
+import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual} from 'node:util';
 import entries from '../../src/angular-entries.json' with {type:'json'};
+import manifest from '../../package.json' with {type:'json'};
+
+const repository=fileURLToPath(new URL('../../',import.meta.url));
+const digest=data=>createHash('sha256').update(data).digest('hex');
+
+export async function verifyGenerated(root,expected,skill=false){
+  const bytes=await readFile(resolve(root,'.ui/generated/manifest.json'));
+  assert.equal(digest(bytes),expected,'Generated manifest changed');
+  const {files}=JSON.parse(bytes);
+  for(const dir of skill?['.ui/generated','.agents/skills/project-ui']:['.ui/generated']){
+    const names=new Set(Object.keys(files).filter(name=>name.startsWith(dir+'/')));
+    for(const file of await readdir(resolve(root,dir),{recursive:true,withFileTypes:true})){
+      if(file.isDirectory())continue;
+      const name=relative(root,resolve(file.parentPath,file.name)).replaceAll('\\','/');
+      if(name==='.ui/generated/manifest.json')continue;
+      assert.ok(file.isFile()&&names.delete(name),'Unexpected generated input '+name);
+      assert.equal(digest(await readFile(resolve(root,name))),files[name].sha256,'Generated input changed '+name);
+    }
+    assert.equal(names.size,0,'Missing generated input '+[...names].join(', '));
+  }
+}
+
+// ngc reports an omitted engine at the generated import site. A missing
+// installed package or a relative import is a broken environment instead.
+export function missingSpecialist(diagnostic,installed){
+  const missing=diagnostic.matchAll(/\.ui\/generated\/angular\/.*TS2307: Cannot find module '([^']+)'/g);
+  for(const [,specifier] of missing){
+    const pkg=specifier.split('/').slice(0,specifier.startsWith('@')?2:1).join('/');
+    if(!Object.hasOwn(installed,pkg)&&Object.hasOwn(manifest.devDependencies,pkg))return true;
+  }
+  return false;
+}
 
 // The candidate SHA pins the rest of the checkout. Hash the generated
 // consumer inputs and evaluator too, so a change after freezing is evident.
@@ -13,11 +49,15 @@ export async function qualityInputs(){
     '../../.agents/skills/project-ui/references/component-checks.md','../../docs/ui-library-consumer-guide.ja.md',
     '../../docs/ui-library-consumer-guide.en.md','../../scripts/verification/integration-browser.mjs',
     '../../src/angular-entries.json','../../tests/generation/dynamic-guide-examples.test.ts'];
-  const hashes={};
+  const git=(...args)=>execFileSync('git',args,{cwd:repository,encoding:'utf8'}).trim();
+  const hashes={candidate:git('rev-parse','HEAD')};
+  assert.equal(git('status','--porcelain','--','src','examples/ui.config.example.yaml','package.json',
+    'scripts/package-verification/run.mjs'),'','Uncommitted assessor input');
   for(const name of files){
     const data=await readFile(new URL(name,import.meta.url));
-    hashes[name]=createHash('sha256').update(data).digest('hex');
+    hashes[name]=digest(data);
   }
+  await verifyGenerated(repository,hashes['../../.ui/generated/manifest.json'],true);
   return hashes;
 }
 
@@ -59,14 +99,23 @@ export function judge(test){
     check('zrender',chart,!!consumer.installed.zrender);
   }else check('installed',true,null);
   check('chartBundled',chart,test.chartBundled);
+  check('hiddenOutputs',[],test.hiddenOutputs);
   const steps=journey(task,round).filter(Boolean);
   for(const [index,name] of steps.entries()){
     const step=test.steps?.[index];
     check('step.'+name,name,step??(test.at===name?'failed':null));
+    if(name==='revoke')check('reopened','65',measurements?.reopened);
+    if(name==='retry'){
+      check('partialText','A',measurements?.partialText);
+      check('partialCount','1',measurements?.partialCount);
+    }
+    if(name==='approve'){
+      for(const phase of ['unknown','approved'])check(phase,[phase,'1'],measurements?.[phase]);
+    }
     if(task===3&&round===2){
       const expected={
         initial:{initial:'10'},edit:{step:'20',undo:'10',redo:'20'},
-        draft:{reload:'10',input:'10',pending:'10',continued:'10',refocused:true,conflict:'10',draft:'57'},
+        draft:{reload:'10',input:'10',pending:'10',pendingDraft:'57',continued:'10',refocused:true,conflict:'10',draft:'57'},
       };
       for(const [key,value] of Object.entries(expected[name]??{}))check(key,value,measurements?.[key]);
     }
@@ -74,7 +123,7 @@ export function judge(test){
     if(name==='static'){
       for(const [position,id] of [['home','one'],['chapter','two'],['back','one']]){
         const visit=test.staticVisits?.[position];
-        const expected={hash:'#'+id,current:id,visible:true,focused:true,focusVisible:true};
+        const expected={hash:'#'+id,current:id,mode:'static',visible:true,focused:true,focusVisible:true};
         for(const [key,value] of Object.entries(expected))check(position+'.'+key,value,visit?.[key]);
       }
       check('manualReducedMode','static',test.manualReducedMode);

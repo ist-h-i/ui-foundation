@@ -59,9 +59,9 @@ import {judge,qualityExitCode} from './quality.mjs';
 
 // Synthetic observations only. Keep expected outcomes independent of the judge.
 function control(task,round,steps){
-  return {task,round,compiled:true,operations:true,steps,errors:[],unexpectedRequests:[],
+  return {task,round,compiled:true,operations:true,steps,errors:[],hiddenOutputs:[],unexpectedRequests:[],
     specifiers:['../../.ui/generated/angular/core'],diagnostics:[],overflow:0,violations:[],destroyed:true,note:'続き Γ',chartModule:false,chartBundled:false,
-    consumer:{chart:false,installed:{'@angular/core':'22.3.2'}},measurements:{},
+    consumer:{chart:false,installed:{'@angular/core':'22.3.2'}},measurements:{reopened:'65',partialText:'A',partialCount:'1',unknown:['unknown','1'],approved:['approved','1']},
     ...(task===4?{table:true,selection:round===2?'27':'20'}:{})};
 }
 
@@ -69,13 +69,13 @@ function draft(){
   const test=control(3,2,['initial','edit','takeover','draft']);
   test.coordinateDuringDraft='57';
   test.measurements={initial:'10',step:'20',undo:'10',redo:'20',reload:'10',input:'10',
-    pending:'10',continued:'10',conflict:'10',draft:'57',refocused:true};
+    pending:'10',pendingDraft:'57',continued:'10',conflict:'10',draft:'57',refocused:true};
   return test;
 }
 
 function chapters(){
   const test=control(5,2,['initial','two','one','scroll','static']);
-  const visit=id=>({hash:'#'+id,current:id,visible:true,focused:true,focusVisible:true});
+  const visit=id=>({hash:'#'+id,current:id,mode:'static',visible:true,focused:true,focusVisible:true});
   test.staticVisits={home:visit('one'),chapter:visit('two'),back:visit('one')};
   return Object.assign(test,{manualReducedMode:'static',defaultMode:'dynamic',reducedMode:'static'});
 }
@@ -102,7 +102,7 @@ test('a live preview of 57 is valid only while committed x stays 10',()=>{
 test('all three static visits and both reduced motion paths count independently',()=>{
   assert.equal(judge(chapters()).automatedPassed,true);
   for(const position of ['home','chapter','back']){
-    for(const key of ['current','hash','visible','focused','focusVisible']){
+    for(const key of ['current','hash','mode','visible','focused','focusVisible']){
       const bad=chapters();
       bad.staticVisits[position][key]=key==='current'||key==='hash'?'elsewhere':false;
       assert.equal(judge(bad).first,position+'.'+key);
@@ -135,7 +135,7 @@ test('chart installation, delivery and visible paint are separate requirements',
 test('completed operations cannot hide missed checks, later failures, or diagnostics',()=>{
   const result=control(1,0,['initial','BCA','CAB']);
   assert.equal(qualityExitCode([result]),0);
-  for(const change of [{steps:['initial','BCA']},{overflow:1},{destroyed:false},{violations:[{id:'label'}]},
+  for(const change of [{steps:['initial','BCA']},{overflow:1},{hiddenOutputs:['scroll.progress']},{destroyed:false},{violations:[{id:'label'}]},
     {errors:['error']},{unexpectedRequests:['GET /secret']},{diagnostics:[{rule:'literal-token',severity:'error'}]},
     {note:null},{failure:['cleanup'],at:'destroy'}]){
     assert.equal(qualityExitCode([{...result,...change}]),1,JSON.stringify(change));
@@ -175,7 +175,11 @@ test('quality reporting preserves measured failures, rejects incomplete or chang
   }
   const inputs=await qualityInputs();
   assert.deepEqual(inputs,await (await import(pathToFileURL(join(dir,'quality.mjs')))).qualityInputs());
-  const checkpoint={cohort:'quality',complete:true,inputs,arms:{C:{checkedFiles:15,cases}}};
+  const protocol=Object.fromEntries(Object.entries(inputs).filter(([name])=>name.startsWith('protocol/'))
+    .map(([name,sha])=>[name.slice('protocol/'.length),sha]));
+  const manifest=inputs['../../.ui/generated/manifest.json'];
+  const checkpoint={cohort:'quality',complete:true,inputs,protocol,lock:inputs['package-lock.json'],arms:{C:{
+    checkedFiles:15,cases,manifest,skill:inputs['../../.agents/skills/project-ui/SKILL.md']}}};
   const output=join(dir,'summary.json');
   const run=async()=>{
     await writeFile(join(dir,'ai.json'),JSON.stringify(checkpoint));
@@ -191,6 +195,12 @@ test('quality reporting preserves measured failures, rejects incomplete or chang
   checkpoint.complete=false;
   await refuse(/Incomplete assessment/);
   checkpoint.complete=true;
+  checkpoint.inputs={...inputs,candidate:'invalid'};
+  await refuse(/Assessment inputs changed/);
+  checkpoint.inputs=inputs;
+  checkpoint.arms.C.manifest='changed';
+  await refuse(/Manifest mismatch/);
+  checkpoint.arms.C.manifest=manifest;
   const first=cases[0];
   cases[0]=cases[1];
   await refuse(/duplicate submission/);
@@ -218,6 +228,9 @@ test('independent labelled controls distinguish missed violations and false alar
     {...good,specifiers:[...good.specifiers,'echarts/core']},
     {...good,specifiers:[...good.specifiers,'../../.ui/generated/angular/chart-options']},
     {...good,diagnostics:[{rule:'token-category',severity:'error'}]},
+    {...good,measurements:{...good.measurements,partialText:''}},
+    {...good,measurements:{...good.measurements,approved:['review','0']}},
+    {...control(1,2,['initial','BCA','CAB','resize','revoke']),measurements:{reopened:'50'}},
     {...good,steps:good.steps.filter(step=>step!=='retry')},
     {...good,steps:good.steps.filter(step=>step!=='gap')},
     {...good,steps:good.steps.slice(0,-1)},

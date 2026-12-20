@@ -39,7 +39,8 @@ async function exercise(task,round,controls,script,failure){
 }
 
 test('browser reads the committed document independently of the preview after blur',async()=>{
-  for(const autoSave of [false,true]){
+  for(const fault of ['none','autosave','reset','hidden','unavailable']){
+    const autoSave=fault==='autosave';
     const result=await exercise(3,2,`
       <span data-state>10</span><span data-committed-x>10</span>
       <button data-step>移動</button><button data-undo>戻す</button><button data-redo>やり直す</button>
@@ -51,22 +52,29 @@ test('browser reads the committed document independently of the preview after bl
       field('step').onclick=()=>{previous=+field('state').textContent;commit(previous+10);set('playing','off')};
       field('undo').onclick=()=>commit(previous);
       field('redo').onclick=()=>commit(previous+10);
-      field('play').onclick=()=>{set('playing','on');set('state',25)};
+      field('play').onclick=()=>{set('playing','on');set('state',25);field('step').hidden=${fault==='unavailable'}};
       field('draft').oninput=e=>set('state',e.target.value);
       field('draft').onblur=e=>{if(${autoSave})commit(e.target.value)};
-      field('load').onclick=()=>set('warning','pending');
-      field('continue').onclick=()=>field('draft').focus();
+      field('load').onclick=()=>{
+        set('warning','pending');
+        if(${fault==='reset'})field('draft').value=10;
+        field('warning').hidden=${fault==='hidden'};
+      };
+      field('continue').onclick=()=>{field('draft').value=57;field('draft').focus()};
       field('conflict').onclick=()=>set('warning','conflict');
-    `);
+    `,fault==='unavailable'?'takeover':undefined);
+    if(fault==='unavailable')continue;
+    assert.deepEqual(result.hiddenOutputs,fault==='hidden'?['draft.warning','draft.warning']:[]);
     const value=autoSave?'57':'10';
     assert.equal(result.coordinateDuringDraft,'57');
     assert.deepEqual(result.measurements,{initial:'10',step:'20',undo:'10',redo:'20',reload:'10',input:'10',
-      pending:value,continued:value,refocused:true,conflict:value,draft:'57'});
+      pending:value,pendingDraft:fault==='reset'?'10':'57',continued:value,refocused:true,conflict:value,draft:'57'});
   }
 });
 
 test('browser observes focus and scroll on history navigation without helping the page',async()=>{
-  for(const lost of [false,true]){
+  for(const fault of ['none','lost','dynamic']){
+    const lost=fault==='lost';
     const result=await exercise(5,2,`
       <a href="#one" data-home>最初</a><a href="#two" data-chapter>次</a>
       <span data-state>one</span><button data-static>静止</button><span data-mode>dynamic</span>
@@ -81,6 +89,7 @@ test('browser observes focus and scroll on history navigation without helping th
       const update=back=>{
         const id=location.hash.slice(1), target=document.getElementById(id);
         set('state',id);
+        if(back&&${fault==='dynamic'})set('mode','dynamic');
         target.focus({preventScroll:true});
         area.scrollTop=back&&${lost}?area.scrollHeight:id==='one'?0:320;
       };
@@ -92,6 +101,7 @@ test('browser observes focus and scroll on history navigation without helping th
     assert.equal(result.staticVisits.home.focusVisible,true);
     assert.equal(result.staticVisits.chapter.current,'two');
     assert.equal(result.staticVisits.back.hash,'#one');
+    assert.equal(result.staticVisits.back.mode,fault==='dynamic'?'dynamic':'static');
     assert.equal(result.staticVisits.back.focused,true);
     assert.equal(result.staticVisits.back.visible,!lost);
     assert.equal(result.staticVisits.back.focusVisible,!lost);
@@ -114,7 +124,7 @@ test('receiving a chart module with an empty canvas is insufficient',async()=>{
 });
 
 test('U1 rejects saving on preview and losing revocation when the panel is reopened',async()=>{
-  for(const fault of ['none','preview','reset']){
+  for(const fault of ['none','preview','reset','clean-reset']){
     const result=await exercise(1,2,`
       <span data-state>ABC</span><button data-move>移動</button><button data-detail>詳細</button>
       <section hidden><label>幅<input type="range" min="20" max="80" value="40" data-width></label>
@@ -122,13 +132,22 @@ test('U1 rejects saving on preview and losing revocation when the panel is reope
       <span data-saved>40</span></section>`,`
       const panel=document.querySelector('section');
       field('move').onclick=()=>{const order=field('state').textContent;set('state',order.slice(1)+order[0])};
-      field('detail').onclick=()=>{panel.hidden=false;if(${fault==='reset'})field('save').disabled=false};
+      field('detail').onclick=()=>{
+        panel.hidden=false;
+        field('width').value=field('saved').textContent;
+        if(${fault==='reset'})field('save').disabled=false;
+        if(${fault==='clean-reset'})field('save').disabled=true;
+      };
       field('save').onclick=()=>set('saved',field('width').value);
-      field('width').oninput=()=>{if(${fault==='preview'})field('save').click()};
+      field('width').oninput=()=>{
+        if(${fault==='preview'})field('save').click();
+        if(${fault==='clean-reset'})field('save').disabled=field('width').value===field('saved').textContent;
+      };
       field('revoke').onclick=()=>field('save').disabled=true;
       field('back').onclick=()=>panel.hidden=true;
-    `,{preview:'resize',reset:'revoke'}[fault]);
-    if(fault!=='none')assert.equal(result.readings.at(-1).name,'saved');
+    `,fault==='preview'?'resize':undefined);
+    if(fault==='preview')assert.equal(result.readings.at(-1).name,'saved');
+    else assert.equal(result.measurements.reopened,fault==='none'?'65':'50');
   }
 });
 
@@ -141,7 +160,33 @@ test('U2 rejects a partial failure that temporarily drops the successful output'
       field('next').onclick=()=>{set('state',++count+'/2');set('text','AB'.slice(0,count))};
       field('fail').onclick=()=>{set('result','partial');if(${drop})set('text','')};
       field('retry').onclick=()=>{set('result','done');set('text','A')};
-    `,drop?'retry':undefined);
-    if(drop)assert.equal(result.readings.at(-1).observed,'');
+    `);
+    assert.equal(result.measurements.partialText,drop?'':'A');
+  }
+});
+
+test('U2 inspection must resolve the lost response before any further approval',async()=>{
+  for(const reset of [false,true]){
+    const result=await exercise(2,2,`
+      <span data-state>0/0</span><span data-text></span><span data-result>ready</span>
+      <button data-next>進む</button><button data-fail>失敗</button><button data-retry>再試行</button>
+      <button data-gap>受信</button><span data-status>review</span><span data-count>0</span>
+      <button data-approve>承認</button><button data-inspect>照会</button>`,`
+      let count=0,inspected=false;
+      field('next').onclick=()=>{set('state',++count+'/2');set('text','AB'.slice(0,count))};
+      field('fail').onclick=()=>set('result','partial');
+      field('retry').onclick=()=>set('result','done');
+      field('gap').onclick=()=>{set('text','ABC');field('gap').hidden=true};
+      field('approve').onclick=()=>{
+        set('status',inspected?'approved':'unknown');set('count',1);
+        field('approve').hidden=${!reset};
+      };
+      field('inspect').onclick=()=>{
+        inspected=true;
+        set('status',${reset}?'review':'approved');
+        if(${reset})set('count',0);
+      };
+    `);
+    assert.deepEqual(result.measurements.approved,reset?['review','0']:['approved','1']);
   }
 });

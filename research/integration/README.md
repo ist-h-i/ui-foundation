@@ -70,6 +70,8 @@ git rev-parse HEAD > "$OUT/quality-head.txt"
 node research/integration/quality.mjs > "$OUT/quality-inputs.json"
 ~~~
 
+`quality-inputs.json` の `candidate` に対象コミットを含める。対象の checkout は採点・集計まで固定し、次の提出ごとにコミットを進めない。保存場所を分ける場合も採点時は同じコミットの上に提出物を置く。生成されたファイルと Skill の内容・過不足は manifest と照合する。静的検査の実装と設定にも未コミット変更を含めない。
+
 方式 C のみ。各回に使用できるのは利用者向けの資料、今回までの要求、引き継ぐ稿と通常の型検査・ビルド。判定器、過去系列、操作結果は渡さない。各稿1回、1担当の各回上限30分。初稿は [initial](protocol/initial.md)、同じ担当の改修は [change](protocol/change.md)、別の担当への引継ぎは未修正の R1 と [handoff](protocol/handoff.md)・[新系列の追加条件](protocol/quality-handoff.md) を使う。追加条件を R0 や R1 に開示しない。各回の提出直後、次を開示する前に `quality/C/R0/U1.ts` など5ファイルの SHA-256 を、その回の分だけ `quality/SHA256SUMS` に追記して固定する。相対名は `C/R0/U1.ts` 形式、ハッシュとの間は半角空白2個。15稿が揃った時点で次を実行する。
 
 ~~~sh

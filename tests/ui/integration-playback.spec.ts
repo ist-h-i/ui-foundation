@@ -33,6 +33,37 @@ test('pin a reading, reconcile a gap and reject a late stream across A→B→A',
   await expect(page.locator('[data-recorded]')).toHaveText('1');
 });
 
+test('a late pre-correction stream cannot roll back the selected row or its bar',async({page})=>{
+  await page.goto('/catalog/integration/analysis');
+  const point=page.locator('[data-point="2000"]');
+  const cell=page.getByRole('row').filter({has:point}).getByRole('cell');
+  const bar=page.locator('[data-object="bar2000"]');
+  const height=()=>bar.evaluate((el:SVGGraphicsElement)=>el.getBBox().height);
+  await point.click();
+  await expect(cell).toHaveText('32');
+  const initial=await height();
+  await page.locator('[data-series="B"]').click();
+  await page.locator('[data-series="A"]').click();
+  await page.locator('[data-correct]').click();
+  await page.locator('[data-live]').click();
+  await point.click();
+  await expect(point).toHaveAttribute('aria-pressed','true');
+  await expect(cell).toHaveText('39');
+  await expect.poll(height).toBeGreaterThan(initial);
+  const corrected=await height();
+  await page.locator('[data-late]').click();
+  await expect(page.locator('[data-rejected]')).toHaveText('1');
+  await expect(point).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('[data-reading]')).toHaveText('39');
+  await expect(cell).toHaveText('39');
+  await expect.poll(height).toBe(corrected);
+  // A pinned snapshot can hide a stale write to the live series.
+  await page.locator('[data-live]').click();
+  await point.click();
+  await expect(cell).toHaveText('39');
+  await expect.poll(height).toBe(corrected);
+});
+
 test('chapter takes over from scrolling, back restores focus, motion reduction stops tracking',async({page})=>{
   await page.goto('/catalog/integration/site');
   const scroller=page.locator('[data-story-scroll]'), progress=page.locator('[data-progress]');

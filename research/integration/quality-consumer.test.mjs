@@ -5,6 +5,7 @@ import {test} from 'node:test';
 import {stripVTControlCharacters} from 'node:util';
 import {compile,hash,inventory} from '../../scripts/verification/integration-browser.mjs';
 import {withQualityConsumer} from './quality-consumer.mjs';
+import {missingSpecialist,verifyGenerated} from './quality.mjs';
 
 async function bundle(root,chart){
   const source=chart?`
@@ -28,6 +29,10 @@ test('ordinary consumer compiles but cannot resolve ECharts from the checkout',a
     assert.deepEqual(await bundle(root,false),[]);
     await assert.rejects(bundle(root,true),error=>
       /TS2307: Cannot find module 'echarts\/core'/.test(stripVTControlCharacters(error.message)));
+    const manifest=hash(await readFile(resolve(root,'.ui/generated/manifest.json')));
+    await verifyGenerated(root,manifest);
+    await writeFile(resolve(root,'.ui/generated/angular/chart.ts'),'// stale');
+    await assert.rejects(verifyGenerated(root,manifest),/Generated input changed/);
     return root;
   });
   await assert.rejects(access(app),{code:'ENOENT'});
@@ -44,6 +49,14 @@ test('chart consumer compiles the generated Chart with lazy ECharts and cleans u
     assert.ok(!JSON.stringify(evidence).includes(root));
     const chunks=await bundle(root,true);
     assert.ok(chunks.length>0&&chunks.every(chunk=>!chunk.initial));
+    await writeFile(resolve(root,'main.ts'),"export {MapView} from './.ui/generated/angular/map';");
+    await assert.rejects(compile(root,['main.ts'],{main:'compiled/main.js'}),error=>{
+      const diagnostic=stripVTControlCharacters(error.message);
+      assert.match(diagnostic,/TS2307: Cannot find module 'maplibre-gl'/);
+      assert.ok(missingSpecialist(diagnostic,evidence.installed));
+      return true;
+    });
+    assert.equal(missingSpecialist(".ui/generated/angular/chart.ts:1 TS2307: Cannot find module 'echarts/core'",evidence.installed),false);
     throw failure;
   }),error=>error===failure);
   await assert.rejects(access(app),{code:'ENOENT'});

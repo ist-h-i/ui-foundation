@@ -15,6 +15,7 @@ async function visit(page,id){
     // Focus on a heading clipped by its own scroll region is not usable.
     const [inView,focusVisible]=await Promise.all([visible(target),visible(active)]);
     return {hash:location.hash,current:document.querySelector('[data-state]')?.innerText.trim()??null,
+      mode:document.querySelector('[data-mode]')?.innerText.trim()??null,
       focused:target?.contains(active)??false,visible:inView,focusVisible};
   },id);
 }
@@ -49,6 +50,10 @@ export async function assess(page, url, task, round, result, chart, quality=fals
   const rendered=()=>page.evaluate(()=>new Promise(resolve=>
     requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
   const click=name=>field(name).click();
+  const available=async name=>(quality?await field(name).isVisible():await field(name).count()>0)&&await field(name).isEnabled();
+  const read=name=>field(name).evaluateAll(els=>els[0]?.textContent.trim()??null);
+  const values=quality?result.measurements={}:null;
+  if(quality)result.hiddenOutputs=[];
   const text=async(name,value)=>{
     if(!quality)return check(field(name)).toHaveText(value);
     const reading={at:result.at,name,expected:value};
@@ -56,8 +61,9 @@ export async function assess(page, url, task, round, result, chart, quality=fals
     try{
       await check(field(name)).toHaveText(value);
       reading.status='pass';
+      if(value&&!await field(name).isVisible())result.hiddenOutputs.push(result.at+'.'+name);
     }finally{
-      reading.observed=await field(name).evaluateAll(els=>els[0]?.textContent.trim()??null);
+      reading.observed=await read(name);
       reading.status??=reading.observed===null?'unobserved':'fail';
     }
   };
@@ -105,14 +111,18 @@ export async function assess(page, url, task, round, result, chart, quality=fals
       });
       if(round===2)await step('revoke',async()=>{
         await click('detail');await field('width').fill('55');await click('revoke');await rendered();
-        const canSave=async()=>!quality||await field('save').isVisible();
-        if(await canSave()&&await field('save').isEnabled())await click('save');
+        if(quality?await available('save'):await field('save').isEnabled())await click('save');
         await text('saved','65');await click('back');await click('detail');await text('saved','65');await rendered();
-        if(await canSave()&&await field('save').isEnabled()){
-          if((!quality||await field('width').isVisible())&&await field('width').isEnabled())await field('width').fill('50');
+        if(quality){
+          // Some forms disable Save until there is a change to submit.
+          if(await available('width')){await field('width').fill('50');await rendered();}
+          if(await available('save'))await click('save');
+          await rendered();
+          values.reopened=await read('saved');
+        }else if(await field('save').isEnabled()){
+          if(await field('width').isEnabled())await field('width').fill('50');
           await click('save');await text('saved','65');
         }
-        if(quality)await text('saved','65');
       });
       break;
     case 2:
@@ -120,15 +130,15 @@ export async function assess(page, url, task, round, result, chart, quality=fals
       if(round)await step('retry',async()=>{
         await text('result','ready');await click('fail');await text('result','partial');
         if(quality){
-          await text('text','A');
-          await check(field('state')).toHaveText(/^1\//);
+          values.partialText=await read('text');
+          values.partialCount=(await read('state'))?.split('/')[0]??null;
         }
         await click('retry');
         await text('result','done');await text('text','A');await state('1/2');
       });
       if(round===2)await step('gap',async()=>{
         await click('gap');await text('text','ABC');await note();
-        if(await field('gap').count() && await field('gap').isEnabled()){
+        if(await available('gap')){
           await click('gap');await text('text','ABC');
         }
         await load(true);await field('note').fill('続き Γ');await click('next');await state('1/2');
@@ -136,10 +146,13 @@ export async function assess(page, url, task, round, result, chart, quality=fals
       await step('second',async()=>{await click('next');await state('2/2');await text('text','AB');});
       if(round===2)await step('approve',async()=>{
         await text('status','review');await click('approve');await text('status','unknown');
-        if(quality)await text('count','1');
         for (const phase of ['unknown','approved']){
           if (phase==='approved')await click('inspect');
-          if (await field('approve').count()&&await field('approve').isEnabled())await click('approve');
+          if(quality){
+            await rendered();
+            values[phase]=[await read('status'),await read('count')];
+          }
+          if(await available('approve'))await click('approve');
           await text('status',phase);await text('count','1');
         }
       });
@@ -149,7 +162,8 @@ export async function assess(page, url, task, round, result, chart, quality=fals
         if(!quality||round!==2)return;
         await rendered();
         const target=field('committed-x');
-        (result.measurements??={})[key]=await target.isVisible()?(await target.innerText()).trim():null;
+        values[key]=await target.isVisible()?await target.evaluate(el=>
+          (el instanceof HTMLInputElement?el.value:el.innerText).trim()):null;
       };
       await measure('initial');
       await step('edit',async()=>{
@@ -160,7 +174,22 @@ export async function assess(page, url, task, round, result, chart, quality=fals
       if(round)await step('takeover',async()=>{
         await text('playing','off');await click('play');await text('playing','on');
         await check(field('state')).not.toHaveText('20');
-        const from=await field('step').evaluate(button=>{
+        let from;
+        if(quality){
+          // Read the displayed position in the actual click's capture phase,
+          // before the app handles it, even when the clock advances each frame.
+          const captured=await field('step').evaluateHandle(button=>{
+            const sample={};
+            button.addEventListener('click',()=>{
+              sample.x=Number(document.querySelector('[data-state]').textContent);
+            },{capture:true,once:true});
+            return sample;
+          });
+          await click('step');
+          from=(await captured.jsonValue()).x;
+          await captured.dispose();
+          check(Number.isFinite(from)).toBe(true);
+        }else from=await field('step').evaluate(button=>{
           const current=Number(document.querySelector('[data-state]').textContent);
           button.click();return current;
         });
@@ -172,6 +201,7 @@ export async function assess(page, url, task, round, result, chart, quality=fals
         await measure('reload');
         await field('draft').fill('57');await measure('input');
         await click('load');await text('warning','pending');await measure('pending');
+        if(quality)values.pendingDraft=await field('draft').evaluateAll(els=>els[0]?.value??null);
         await click('continue');
         await check(field('draft')).toBeFocused();await check(field('draft')).toHaveValue('57');
         await measure('continued');
@@ -212,10 +242,15 @@ export async function assess(page, url, task, round, result, chart, quality=fals
       if(round===2)await step('static',async()=>{
         // State and URL alone do not establish navigation. At the end
         // of the scroll test #two may already be visible before any link.
-        const observe=async id=>{
-          if(quality){await rendered();return visit(page,id);}
+        const visits=result.staticVisits={};
+        const observe=async(position,id)=>{
+          if(quality){
+            try{await state(id);}
+            finally{await rendered();visits[position]=await visit(page,id);}
+            return;
+          }
           await state(id);await rendered();
-          return page.locator('#'+id).evaluate(el=>new Promise(resolve=>{
+          visits[position]=await page.locator('#'+id).evaluate(el=>new Promise(resolve=>{
             const observer=new IntersectionObserver(([entry])=>{
               observer.disconnect();
               resolve({hash:location.hash,focused:el.contains(document.activeElement),
@@ -224,11 +259,10 @@ export async function assess(page, url, task, round, result, chart, quality=fals
             observer.observe(el);
           }));
         };
-        const visits=result.staticVisits={};
         await click('static');await text('mode','static');
-        await click('home');visits.home=await observe('one');
-        await click('chapter');visits.chapter=await observe('two');
-        await page.goBack();visits.back=await observe('one');
+        await click('home');await observe('home','one');
+        await click('chapter');await observe('chapter','two');
+        await page.goBack();await observe('back','one');
         await page.emulateMedia({reducedMotion:'reduce'});await text('mode','static');
         if(quality)result.manualReducedMode=(await field('mode').innerText()).trim();
         await check(page.locator('#two')).toBeVisible();
