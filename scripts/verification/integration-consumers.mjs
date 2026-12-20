@@ -154,7 +154,19 @@ async function exercise(browser,url,screen,chart,animated,chunks,{denyPlayback=f
         const current=page.locator('[data-chapter][aria-current]');
         await page.setViewportSize({width:320,height:850});
         await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
-        await expect(page.locator('#rain')).toBeInViewport();
+        const heading=page.locator('#rain');
+        await expect(heading).toBeInViewport({ratio:1});
+        // Finish the native Back/resize positioning before exercising a new
+        // keyboard scroll. One intersecting frame can precede a layout shift.
+        await expect.poll(()=>heading.evaluate(async target=>{
+          const position=window.scrollY, top=target.getBoundingClientRect().top;
+          if(position<=0||top<0||target.getBoundingClientRect().bottom>innerHeight)return false;
+          for(let frame=0;frame<3;frame++){
+            await new Promise(resolve=>requestAnimationFrame(resolve));
+            if(window.scrollY!==position||target.getBoundingClientRect().top!==top)return false;
+          }
+          return document.activeElement===target;
+        })).toBe(true);
         await expect(current).toHaveAttribute('data-chapter','rain');
         await page.keyboard.press('Home');
         await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0);
