@@ -94,14 +94,15 @@ const pixelsPerMillimeter = 96 / 25.4;
         <div class="pair">
           @for (axis of axes; track axis) {
             <ui-drawing-value [field]="axis === 'x' ? 'pointX' : 'pointY'" [label]="t(axis === 'x' ? 'pointX' : 'pointY')"
-              [value]="points()[pointIndex()][axis] * 100" [scope]="scope() + ':' + pointIndex()"
+              [value]="points()[pointIndex()][axis] * 100" [scope]="scope() + ':' + points().length + ':' + pointIndex()"
               [min]="-10000" [max]="10000" [disabled]="off" (measured)="setPoint(axis, $event)" />
           }
         </div>
         @if (canEditCount()) {
+          @if (pendingPoint()) { <p class="muted">{{ t('pointPending') }}</p> }
           <div class="row">
-            <button uiAction data-action="add-point" [disabled]="off" (click)="insertPoint()">{{ t('addPoint') }}</button>
-            <button uiAction data-action="remove-point" [disabled]="off || points().length <= (object?.kind === 'polygon' ? 3 : 2)"
+            <button uiAction data-action="add-point" [disabled]="off || pendingPoint()" (click)="insertPoint()">{{ t('addPoint') }}</button>
+            <button uiAction data-action="remove-point" [disabled]="off || pendingPoint() || points().length <= (object?.kind === 'polygon' ? 3 : 2)"
               (click)="removePoint()">{{ t('removePoint') }}</button>
           </div>
         }
@@ -240,6 +241,12 @@ export class DrawingInspector extends DrawingPanel {
     if (point !== undefined) this.activePoint.set(point);
   }
   protected readonly pointIndex = computed(() => Math.min(this.activePoint(), this.points().length - 1));
+  // Vertices are positional. Reindexing would give a different vertex an old draft.
+  protected readonly pendingPoint = computed(() => {
+    const id = this.single()?.id;
+    return !!id && this.drafts.entries().some(({context}) =>
+      context.point !== undefined && context.page === this.page().id && context.ids?.[0] === id);
+  });
   protected readonly canEditCount = computed(() => ['polygon', 'polyline', 'freehand'].includes(this.single()?.kind ?? ''));
 
   protected measureLabel(key: 'width' | 'height' | 'x' | 'y' | 'margin' | 'grid' | 'deltaX' | 'deltaY' | 'fontSize' | 'strokeWidth') {
@@ -284,6 +291,7 @@ export class DrawingInspector extends DrawingPanel {
   }
 
   protected insertPoint() {
+    if (this.pendingPoint()) return;
     const points = this.points().slice();
     const index = this.pointIndex();
     const current = points[index];
@@ -295,6 +303,7 @@ export class DrawingInspector extends DrawingPanel {
   }
 
   protected removePoint() {
+    if (this.pendingPoint()) return;
     this.update({points: this.points().filter((_, index) => index !== this.pointIndex())});
   }
 

@@ -796,6 +796,7 @@
   "uiFoundation.drawing.point": {},
   "uiFoundation.drawing.pointHelp": {},
   "uiFoundation.drawing.pointIndex": {},
+  "uiFoundation.drawing.pointPending": {},
   "uiFoundation.drawing.pointX": {},
   "uiFoundation.drawing.pointY": {},
   "uiFoundation.drawing.portauto": {},

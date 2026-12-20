@@ -122,7 +122,7 @@
       }
     </div>
     <div [hidden]="stage()!=='base'">
-      <aside><ui-drawing-inspector [state]="workspace().drawing" (intent)="draw($event)"/></aside>
+      <aside><ui-drawing-inspector [disabled]="disableFields()" [state]="workspace().drawing" (intent)="draw($event)"/></aside>
     </div>
     @if(stage()!=='base'){
       <aside class="readout">
@@ -178,7 +178,7 @@
     </details>
   }
   <div [hidden]="stage()==='base'">
-    <ui-playback-editor [document]="workspace().playback" [timeMs]="clock().timeMs" [selectedTrack]="selected()"
+    <ui-playback-editor [disabled]="disableFields()" [document]="workspace().playback" [timeMs]="clock().timeMs" [selectedTrack]="selected()"
        [targets]="targets()" [error]="message()" [session]="workspace().drawing.session"
        (seek)="player().seek($event)" (edit)="edit($event)" (trackSelected)="select($event)"/>
   </div>
@@ -190,6 +190,9 @@
       <button uiAction data-import [disabled]="session().pending()||session().conflict()" (click)="request('import')">{{t('JSON を読み込む','Import JSON')}}</button>
       <button uiAction data-reload [disabled]="session().pending()||reading()||!!session().blockedReason()" (click)="request('reload')">{{t('保存版を読み込む','Reload saved version')}}</button>
       @if(probe){
+        <button uiAction data-disable-fields [attr.aria-pressed]="disableFields()" (click)="disableFields.set(!disableFields())">
+          {{t('編集欄を無効化','Disable edit fields')}}
+        </button>
         <select class="ui-field-control" id="fault" aria-label="Save scenario" (change)="fault.set($any($event.target).value)">
           @for(value of ['ok','slow','lost','fail','conflict'];track value){<option>{{value}}</option>}
         </select>

@@ -1,5 +1,6 @@
 import { effect, untracked, inject, ElementRef, ChangeDetectionStrategy, Component, computed, input, output, type OutputEmitterRef, type Signal } from '@angular/core';
 import { caretOf, CompositionGuard, DraftStore, type DraftOwner, type PendingDraft } from './editing-drafts';
+import { drawingPoints } from './drawing-geometry';
 import { drawingIndex, drawingLocked, selectDrawing } from './drawing-selection';
 import type { DrawingIntent, DrawingPageDelta, DrawingState } from './drawing-types';
 import { formatColor, parseColor } from './choice-model';
@@ -86,6 +87,7 @@ interface DrawingTarget {
   readonly layer?: string;
   readonly unit?: 'px'|'mm';
   readonly point?: number;
+  readonly pointCount?: number;
   readonly label: string;
 }
 
@@ -95,13 +97,21 @@ function available(state:DrawingState, target:DrawingTarget) {
   if (target.layer) return drawingIndex(page).layers.has(target.layer);
   if (!target.ids) return true;
   if (target.ids.some(id => drawingLocked(page,id))) return false;
+  if (target.point !== undefined) {
+    const shape = drawingIndex(page).objects.get(target.ids[0]);
+    if (!shape || drawingPoints(shape).length !== target.pointCount) return false;
+  }
   // A selection grouped after the draft was typed must not receive the old delta.
   return selectDrawing(page,target.ids).ids.length === target.ids.length;
 }
 
 export class DrawingDrafts extends DraftStore<DrawingTarget> {
   constructor(readonly state: () => DrawingState) {
-    super(() => state().session, target => target.label, target => available(state(),target));
+    super(() => state().session, target => {
+      const location = target.layer ?? target.ids?.join(', ');
+      const point = target.point === undefined ? '' : ' #' + (target.point + 1);
+      return [target.page,location,target.label + point].filter(Boolean).join(' · ');
+    }, target => available(state(),target));
   }
 
   capture(field:string,scope:string,label:string): DrawingTarget {
@@ -111,7 +121,8 @@ export class DrawingDrafts extends DraftStore<DrawingTarget> {
     const point = field === 'pointX' || field === 'pointY' ? Number(scope.split(':').at(-1)) : undefined;
     const unit = scope === [page,...selection.ids.slice().sort(),'mm'].join(' ') ? 'mm'
       : scope === [page,...selection.ids.slice().sort(),'px'].join(' ') ? 'px' : undefined;
-    return {page,ids:selection.ids,unit,point,label};
+    const pointCount = point === undefined ? undefined : Number(scope.split(':').at(-2));
+    return {page,ids:selection.ids,unit,point,pointCount,label};
   }
 }
 
@@ -277,12 +288,14 @@ export class DrawingValue {
   constructor() {
     effect(() => {
       const target = this.target();
-      if (this.composing && this.composing !== target) untracked(() => this.interruptComposition());
+      const disabled = this.disabled();
+      if (this.composing && (disabled || this.composing !== target)) untracked(() => this.interruptComposition());
     });
   }
   ngOnDestroy() { this.interruptComposition(); }
   protected startComposition(entry: HTMLInputElement | HTMLTextAreaElement) {
     this.interruptComposition();
+    if (this.disabled()) return;
     this.composing = this.target();
     this.deferredBlur = false;
     this.edit(entry.value,entry);

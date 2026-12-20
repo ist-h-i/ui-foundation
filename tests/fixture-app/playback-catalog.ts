@@ -144,6 +144,7 @@ export class PlaybackCatalog {
   readonly answer=signal('');
   readonly amplitude=signal(50);
   readonly probe=query.has('probe');
+  readonly disableFields=signal(false);
   readonly probeValue=computed(()=>JSON.stringify({project:playbackProject(this.workspace()),
     selection:this.display().selection,page:this.page(),saved:this.workspace().savedId,content:this.workspace().contentId}));
   constructor(){

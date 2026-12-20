@@ -123,6 +123,7 @@ export const componentMessages = {
   "uiFoundation.drawing.pointX": {"ja":"X (%)","en":"X (%)","parameters":{}},
   "uiFoundation.drawing.pointY": {"ja":"Y (%)","en":"Y (%)","parameters":{}},
   "uiFoundation.drawing.pointHelp": {"ja":"回転前の左上が原点です。幅と高さの割合で指定します。","en":"Use percentages of width and height from the top left before rotation.","parameters":{}},
+  "uiFoundation.drawing.pointPending": {"ja":"頂点を追加・削除するには、入力中の座標を確定するか、Escで取り消してください。","en":"Apply the pending coordinates or press Escape in the field before inserting or removing a point.","parameters":{}},
   "uiFoundation.drawing.addPoint": {"ja":"頂点を追加","en":"Insert point","parameters":{}},
   "uiFoundation.drawing.removePoint": {"ja":"頂点を削除","en":"Remove point","parameters":{}},
   "uiFoundation.drawing.label": {"ja":"ラベル","en":"Label","parameters":{}},

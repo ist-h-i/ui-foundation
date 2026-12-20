@@ -360,3 +360,72 @@ for(const drawing of [false,true])test('a late composing input keeps the new tar
   await select(true);
   await expect(field).toHaveValue('途中');
 });
+
+test('disabling a field interrupts composition and permits a new edit after re-enabling',async({page})=>{
+  await open(page);
+  // The app can change editability without a pointerdown or a native blur.
+  const toggle=()=>page.locator('[data-disable-fields]').evaluate((button:HTMLButtonElement)=>button.click());
+  for(const drawing of [false,true]){
+    if(drawing){
+      await page.locator('[data-mode=base]').click();
+      await page.locator('[data-object-id=packet]').click();
+    }
+    const field=drawing?page.locator('[data-field=width]'):scene(page);
+    for(const ended of [false,true]){
+      await compose(field,'途中');
+      await toggle();
+      await expect(field).toBeDisabled();
+      if(ended)await field.dispatchEvent('compositionend');
+      await toggle();
+      await expect(field).toBeEnabled();
+      await expect(field).toHaveValue('途中');
+      await field.fill('65');
+      await field.press(ended?'Enter':'Escape');
+      await expect(main(page)).toHaveAttribute('data-drafts','0');
+      if(ended)await expect(field).toHaveValue('65');
+    }
+  }
+});
+
+test('review identifies the object and discards only its invalid width',async({page})=>{
+  await open(page);
+  await page.locator('[data-mode=base]').press('Enter');
+  const width=page.locator('[data-field=width]');
+  for(const [id,text] of [['packet','-3'],['caption','-4']]){
+    await page.locator('[data-object-id='+id+']').press('Enter');
+    await width.fill(text);await width.press('Enter');
+  }
+  await review(page).press('Enter');
+  const rows=modal(page).locator('[data-draft]');
+  await expect(rows).toHaveCount(2);
+  await rows.filter({hasText:'packet'}).locator('[data-discard]').press('Enter');
+  await expect(rows).toHaveCount(1);
+  await rows.filter({hasText:'caption'}).locator('[data-reveal]').press('Enter');
+  await expect(width).toBeFocused();
+  await expect(width).toHaveValue('-4');
+});
+
+test('unresolved vertex coordinates cannot move to another point on insertion or deletion',async({page})=>{
+  await open(page);
+  await page.locator('[data-mode=base]').click();
+  await page.locator('[data-drawing-tool]').selectOption('polygon');
+  await page.locator('ui-drawing-toolbar [data-action=add]').click();
+  const point=page.locator('[data-field=pointIndex]'),x=page.locator('[data-field=pointX]');
+  const insert=page.locator('[data-action=add-point]'),remove=page.locator('[data-action=remove-point]');
+  await point.fill('6');await point.press('Enter');
+  await x.fill('-');await x.press('Enter');
+  await point.fill('1');await point.press('Enter');
+  await expect(x).not.toHaveValue('-');
+  await expect(insert).toBeDisabled();
+  await expect(remove).toBeDisabled();
+  await review(page).press('Enter');
+  await modal(page).locator('[data-reveal]').click();
+  await expect(x).toBeFocused();
+  await expect(point).toHaveValue('6');
+  await expect(x).toHaveValue('-');
+  await x.press('Escape');
+  await expect(insert).toBeEnabled();
+  await remove.click();
+  await expect(point).toHaveValue('5');
+  await expect(x).not.toHaveValue('-');
+});

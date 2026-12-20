@@ -63,7 +63,8 @@ export class EditorDrafts<C> extends DraftStore<C> {
     // Neither transition guarantees delivery of compositionend.
     afterEveryRender(() => {
       const owner = this.composing;
-      if (owner && (!owner.input.isConnected || current() !== owner.session || activeGroup(owner.field) !== owner.group))
+      if (owner && (!owner.input.isConnected || owner.input.matches(':disabled') ||
+          current() !== owner.session || activeGroup(owner.field) !== owner.group))
         this.endComposition();
     });
   }
