@@ -56,8 +56,8 @@ let sums;
 if(quality){
   assert.equal(complete,true,'Incomplete assessment');
   assert.deepEqual(inputs,await qualityInputs(cohort),'Assessment inputs changed');
-  assert.equal(arms.C.manifest,inputs['../../.ui/generated/manifest.json'],'Manifest mismatch');
-  assert.equal(arms.C.skill,inputs['../../.agents/skills/project-ui/SKILL.md'],'Skill mismatch');
+  assert.equal(arms.C.manifest,inputs.consumerManifest??inputs['../../.ui/generated/manifest.json'],'Manifest mismatch');
+  assert.equal(arms.C.skill,inputs.consumerSkill??inputs['../../.agents/skills/project-ui/SKILL.md'],'Skill mismatch');
   assert.equal(lock,inputs['package-lock.json'],'Lock mismatch');
   for(const [name,sha] of Object.entries(inputs)){
     if(name.startsWith('protocol/'))assert.equal(protocol[name.slice('protocol/'.length)],sha,'Protocol mismatch');

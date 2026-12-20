@@ -11,7 +11,7 @@ import {checkSources} from '../../src/check/scanner.ts';
 import {compile,inventory,withApplication,repository,hash,json} from '../../scripts/verification/integration-browser.mjs';
 import {assess} from './browser.mjs';
 import ts from 'typescript';
-import {judge,qualityInputs,qualityExitCode,missingSpecialist,verifyGenerated,standardChartArgs} from './quality.mjs';
+import {judge,qualityInputs,qualityExitCode,missingSpecialist,verifyGenerated,standardChartArgs,consumerSource} from './quality.mjs';
 import {withQualityConsumer} from './quality-consumer.mjs';
 
 const base=fileURLToPath(new URL('.',import.meta.url));
@@ -46,12 +46,12 @@ try{
   for (const arm of arms){
     const root=await mkdtemp(resolve(base,'.local',arm+'-'));
     const current=report.arms[arm]={cases:[]};
-    const source=arm==='A'?resolve(previous):repository;
+    const source=arm==='A'?resolve(previous):consumerSource(cohort);
     if(arm!=='B'){
       await cp(resolve(source,'.ui/generated'),resolve(root,'.ui/generated'),{recursive:true});
       current.manifest=hash(await readFile(resolve(root,'.ui/generated/manifest.json')));
       current.skill=hash(await readFile(resolve(source,'.agents/skills/project-ui/SKILL.md')));
-      if(quality)await verifyGenerated(root,inputs['../../.ui/generated/manifest.json']);
+      if(quality)await verifyGenerated(root,inputs.consumerManifest??inputs['../../.ui/generated/manifest.json']);
     }
     if(arm==='B'||arm==='D')await cp(resolve(base,'vendor'),resolve(root,'vendor'),{recursive:true});
     const rounds=[0,1,2];
@@ -107,7 +107,7 @@ bootstrapApplication(AppComponent).then(app=>{Object.assign(window,{destroyApp:(
             await rm(resolve(app,'src'),{recursive:true});
             await rm(resolve(app,'compiled'),{recursive:true,force:true});
           }
-        });
+        },source);
       }
     }else await evaluate(root,current.cases,arm);
     await json(resolve(output,'ai.json'),report);

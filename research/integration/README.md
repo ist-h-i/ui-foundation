@@ -210,6 +210,10 @@ git archive 202042da63a4b20f44ed4c97cbe522350ef323b2 research/integration/rechec
 
 ~~~sh
 node --test --test-concurrency=1 research/integration/{results,quality-browser,quality-consumer}.test.mjs
+export UI_STANDARD_CONSUMER="$OUT/consumer"
+mkdir "$UI_STANDARD_CONSUMER"
+# OUT と TARBALL は絶対パス。開発用の全エンジン入り fixture を提出先へコピーしない。
+(cd "$UI_STANDARD_CONSUMER" && tar -xzf "$TARBALL" && node package/dist/cli.js init --language ja && node package/dist/cli.js sync)
 node research/integration/quality.mjs standard > "$OUT/standard-inputs.json"
 # SHA-256 の照合対象は standard/C/R0/U1.ts 〜 standard/C/R2/U5.ts の15ファイル
 (cd research/integration/standard && shasum -a 256 -c SHA256SUMS)

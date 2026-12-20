@@ -8,7 +8,7 @@ import {hash,json,repository} from '../../scripts/verification/integration-brows
 
 const base=['@angular/core','@angular/common','@angular/cdk','@angular/forms','@angular/platform-browser','rxjs'];
 
-export async function withQualityConsumer(chart,callback){
+export async function withQualityConsumer(chart,callback,source=repository){
   assert.equal(typeof chart,'boolean');
   const root=await mkdtemp(resolve(await realpath(tmpdir()),'integration-quality-'));
   try{
@@ -42,7 +42,7 @@ export async function withQualityConsumer(chart,callback){
       assert.equal(version,pins[path].version);
       installed[name]=version;
     }
-    await cp(resolve(repository,'.ui/generated'),resolve(root,'.ui/generated'),{recursive:true});
+    await cp(resolve(source,'.ui/generated'),resolve(root,'.ui/generated'),{recursive:true});
     return await callback(root,{chart,lock:hash(bytes),installed});
   }finally{
     await rm(root,{recursive:true,force:true});

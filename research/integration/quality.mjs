@@ -10,6 +10,12 @@ import manifest from '../../package.json' with {type:'json'};
 
 const repository=fileURLToPath(new URL('../../',import.meta.url));
 const digest=data=>createHash('sha256').update(data).digest('hex');
+
+export function consumerSource(cohort) {
+  if(cohort!=='standard')return repository;
+  assert.ok(process.env.UI_STANDARD_CONSUMER,'Run init and sync with the candidate CLI before freezing');
+  return resolve(process.env.UI_STANDARD_CONSUMER);
+}
 // Only standard U4 compares exact restored screenshots in this environment.
 export const standardChartArgs=['--disable-gpu-rasterization'];
 
@@ -64,6 +70,23 @@ export async function qualityInputs(cohort='quality'){
     hashes[name]=digest(data);
   }
   await verifyGenerated(repository,hashes['../../.ui/generated/manifest.json'],true);
+  if(cohort==='standard'){
+    const source=consumerSource(cohort);
+    hashes.consumerManifest=digest(await readFile(resolve(source,'.ui/generated/manifest.json')));
+    hashes.consumerSkill=digest(await readFile(resolve(source,'.agents/skills/project-ui/SKILL.md')));
+    await verifyGenerated(source,hashes.consumerManifest,true);
+    // The checkout contains development engines. The packed product must
+    // supply only adapters and the same component sources to the author.
+    for(const entry of ['qrcode','jsbarcode','fast-formula-parser']){
+      const adapter=await readFile(resolve(source,'.ui/generated/angular/engines/'+entry+'.mjs'),'utf8');
+      assert.match(adapter,/^export \{ default \} from '@hiroshi\.inoue\/ui-foundation-[\w-]+\/[\w.-]+';\n$/);
+    }
+    const catalog=JSON.parse(await readFile(resolve(repository,'.ui/generated/manifest.json'),'utf8'));
+    for(const [path,{sha256}] of Object.entries(catalog.files)){
+      if(path.startsWith('.ui/generated/angular/')&&!path.endsWith('.mjs'))
+        assert.equal(digest(await readFile(resolve(source,path))),sha256,path);
+    }
+  }
   return hashes;
 }
 
