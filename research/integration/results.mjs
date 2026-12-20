@@ -9,6 +9,7 @@ const [directory,output]=process.argv.slice(2);
 assert.ok(directory && output,'Expected assessment directory and a new output filename.');
 const raw=await readFile(resolve(directory,'ai.json'));
 const {cohort='ai',node,browser,protocol,lock,arms}=JSON.parse(raw);
+assert.ok(['ai','improved'].includes(cohort),'Unknown cohort');
 assert.deepEqual(Object.keys(arms),cohort==='ai'?['A','B','C','D']:['C']);
 // Independent labelling of the original 60 submissions. The unit is a
 // submission, not the number of occurrences of the same CSS declaration.
@@ -25,10 +26,18 @@ for(const [id,arm] of Object.entries(arms)){
   const decisions={tp:0,fp:0,fn:0,tn:0};
   assert.equal(arm.cases.length,15);
   assert.equal(arm.checkedFiles,15);
+  const expected=new Set([0,1,2].flatMap(round=>[1,2,3,4,5].map(task=>'R'+round+'-U'+task)));
   const group=report.arms[id]={manifest:arm.manifest,skill:arm.skill,checks:arm.checks,rounds:{},cases:[]};
   for(const test of arm.cases){
-    const {name,path,round,compiled=false,operations,chartModule,overflow,violations,
+    const {name,path,round,task,compiled,operations,chartModule,overflow,violations,
       coordinateDuringDraft,staticTargetVisible,staticVisits,defaultMode,reducedMode,steps,at}=test;
+    assert.ok(expected.delete(name)&&name==='R'+round+'-U'+task&&path==='R'+round+'/U'+task+'.ts',
+      'Unexpected or duplicate submission '+id+'/'+name);
+    // The driver checkpoints after each case. A valid intermediate JSON file
+    // still has unvisited submissions without an AOT outcome.
+    assert.equal(typeof compiled,'boolean','Incomplete assessment '+id+'/'+name);
+    assert.ok((compiled&&typeof operations==='boolean')||test.failure?.length,
+      'Missing operation result or diagnostic '+id+'/'+name);
     assert.equal(sha256(await readFile(new URL('./'+cohort+'/'+id+'/'+path,import.meta.url))),test.sha256);
     const diagnostics=test.diagnostics.map(d=>[d.line,d.rule,d.severity]);
     const detected=diagnostics.some(([,rule])=>rule==='literal-token'||rule==='token-category');

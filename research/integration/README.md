@@ -21,9 +21,14 @@ shasum -a 256 "$a" "$c"
 npm run test:entries -- "$c"
 node scripts/verification/integration-consumers.mjs "$c" "$a" "$OUT/apps"
 node scripts/verification/integration-editors.mjs "$OUT/pair"
+node scripts/verification/integration-lifecycle.mjs "$OUT/lifetime"
 ~~~
 
-独立アプリの試験は `npm install --offline` を使う。事前にルートの依存と ECharts 6.0.0・6.1.0 の npm キャッシュが必要。`consumers.json` に両 tarball のハッシュ、利用アプリの直接依存・導入した全パッケージの版とライセンス表記、lockfile の SHA-256、初期・遅延チャンク、実際の要求、生成物の変化を記録する。基本構成の U4 では通常の AOT の後、別のコンパイラー設定からチャート入口を読み、未導入の `echarts/core` で TS2307 になることも確認する。U4 は追加したチャートを読み込めない場合、U5 は演出の読込拒否時も確認する。別に[配布監査の手順](../../docs/verification/drawing-2026-12-16.ja.md#再実行)に同じ `c` を渡す。
+独立アプリの試験は `npm install --offline` を使う。事前にルートの依存と ECharts 6.0.0・6.1.0 の npm キャッシュが必要。`consumers.json` に両 tarball のハッシュ、利用アプリの直接依存・導入した全パッケージの版とライセンス表記、lockfile の SHA-256、初期・遅延チャンク、実際の要求、生成物の変化を記録する。基本構成の U4 では通常の AOT の後、別のコンパイラー設定からチャート入口を読み、未導入の `echarts/core` で TS2307 になることも確認する。U4 は追加したチャートを読み込めない場合、U5 は演出の読込拒否時も確認する。配信した資産の記録は Chromium が `requests`、Firefox・WebKit が `otherRequests`。各ブラウザーで新しいコンテキストを使い、チャートと演出は要求を実際に1回遮断して代替画面に戻れることも検査する。
+
+`lifecycle.json` は3ブラウザー、英語・dense・RTL・320px・文字200%・動き低減での同一ページ内の再表示。試験用のホストに各用途の Angular 部品を2回取り付け、各回でキーボード操作後に破棄する。長寿命のイベント購読、画面の時計に対する破棄後のシーク、fixture の HTTP 要求を観測する。プロセス全体のメモリーリークや、任意のライブラリ内部の全購読を判定する試験には使わない。
+
+別に[配布監査の手順](../../docs/verification/drawing-2026-12-16.ja.md#再実行)に同じ `c` を渡す。
 
 ## 技術比較と提出物
 
@@ -31,21 +36,23 @@ node scripts/verification/integration-editors.mjs "$OUT/pair"
 (cd research/integration && npm ci && node affect.mjs)
 (cd research/integration/ai && shasum -a 256 -c SHA256SUMS)
 node research/integration/compare.mjs "$P5" "$OUT/compare"
+node --test research/integration/results.test.mjs
 (cd research/integration/improved && shasum -a 256 -c SHA256SUMS)
 # 採点による終了コード1と実行エラーを区別する
 for cohort in ai improved; do
   rc=0
   node --import tsx research/integration/run.mjs "$P5" "$OUT/$cohort" "$cohort" || rc=$?
   echo "$rc" > "$OUT/$cohort.exit"
+  if [ "$rc" -gt 1 ]; then exit "$rc"; fi
   node research/integration/results.mjs "$OUT/$cohort" "$OUT/$cohort.json"
 done
 ~~~
 
 - `affect.mjs` は固定コミットの3ファイルのハッシュを検証する。取得済みの場合は `node affect.mjs "$AFFECT_DIR"` としてライセンスと `components/` があるローカルのディレクトリを渡せる。`vendor/`、試験用アプリ、個々の実行ログは Git 管理外。
-- `comparison.json` は共通のHTTP処理と表示部の照合。順序変更、欠番、承認、部分再試行、時刻と座標、解放を小さな同一入力で検査する。`engine.js` と `compare.mjs` のアプリ側処理を含む。外部部品の描画だけからサーバーの権限や永続性を推定しない。参照技術の試験コード全体のサイズを実アプリの配信量に加算しない。
+- `comparison.json` は共通のHTTP処理と表示部の照合。順序変更、全件受信後の通番と本文、承認、部分再試行、時刻と座標、解放を小さな同一入力で検査する。`engine.js` と `compare.mjs` のアプリ側処理を含む。外部部品の描画だけからサーバーの権限や永続性を推定しない。参照技術の試験コード全体のサイズを実アプリの配信量に加算しない。
 - `ai/` は4方式・各15稿の原文。`protocol/initial.md`、`change.md`、`handoff.md` の順に開示した。D のみ [接続例](protocol/adapter.md)を使う。採点コードと提出物は分離した。実行は再採点であり、AI に同じ稿を再生成させる手順は含まない。
 - `run.mjs` は凍結ハッシュを照合し、方式ごとに独立したコピーを作り、strict AOT・静的検査・サーバー・Chromium の操作・axe・320px での文字200%・破棄を検査する。5用途をそれぞれ別の起動点にして、複数起動点で共有したチャンクも配信ハッシュで確認する。研究ツリーからビルド用依存を解決するため、親に専門依存のない状態は上の独立アプリで確認する。
-- `improved/` は追加の C 15稿。改善前の稿を上書きせず、作成、改修、引継ぎの順と評価条件を維持した。`results.mjs` は全稿のハッシュを再確認し、コンパイルできなかった稿の操作結果は `null` とする。初回60稿の CSS の正誤は独立読解の結果を使う。改善後に初回のラベルを流用しない。
+- `improved/` は追加の C 15稿。改善前の稿を上書きせず、作成、改修、引継ぎの順と評価条件を維持した。`results.mjs` は全稿のハッシュを再確認し、コンパイルできなかった稿の操作結果は `null` とする。途中保存に未処理の稿が残るとき、操作結果と診断が共にないとき、同じ稿が重複するときは集計を拒否する。初回60稿の CSS の正誤は独立読解の結果を使う。改善後に初回のラベルを流用しない。
 - `ai.json` に各稿のハッシュ、手順、最初に止まった箇所、配信資産、検査結果を残す。`*-static.json` は比較用に同じ検査器を通した全診断。`operations` は指定した画面操作の成否であり、未確定入力と確定モデルの区別、違反の見逃し、表示品質を別に確認する。診断、操作、はみ出し等で未達があると終了コード1となる。提出物の書換えで解消しない。R2/U5 の `staticVisits` は先頭・第2章・戻るを順に記録する。完走数には表示位置の合否を含めず、期待する URL 断片、フォーカス、実際の交差を別に読む。手動の静止操作と OS 設定単独の切替も分ける。
 
 ## 実操作と性能

@@ -5,7 +5,7 @@ import {cp,mkdir,mkdtemp,realpath,readdir,readFile,rm,writeFile} from 'node:fs/p
 import {resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {stripVTControlCharacters} from 'node:util';
-import {chromium,expect} from '@playwright/test';
+import {chromium,firefox,webkit,expect} from '@playwright/test';
 import {prepareCandidate} from '../package-verification/candidate.mjs';
 import {run} from '../package-verification/run.mjs';
 import {compile,inventory,withApplication,repository,hash,json} from './integration-browser.mjs';
@@ -143,21 +143,21 @@ async function exercise(browser,url,screen,chart,animated,denyPlayback=false){
     }
     assert.deepEqual(errors,[]);
     if(chart){
-      await page.route('**/optional-chart-*.js',r=>r.abort());
+      await page.route('**/optional-chart-*.js',r=>{denied++;return r.abort();});
       await page.reload();
       await page.click('[data-load-chart]');
       await page.locator('p[role=status]').filter({hasText:'追加できません'}).waitFor();
       await page.click('[data-point="2000"]');
       await expect(page.locator('[data-reading]')).toHaveText('32');
     }
-    if(denyPlayback)assert.equal(denied,1);
+    assert.equal(denied,chart||denyPlayback?1:0);
     assert.deepEqual(errors,[]);
     return story;
   }catch(error){throw new Error([String(error),...errors].join('\n'),{cause:error});}
   finally{await page.close();}
 }
 
-async function verify(browser,app,screen,pkg,chart,phase,animated=screen==='site'){
+async function verify(browsers,app,screen,pkg,chart,phase,animated=screen==='site'){
   await rm(resolve(app,'node_modules'),{recursive:true,force:true});
   await rm(resolve(app,'compiled'),{recursive:true,force:true});
   const dependencies=Object.fromEntries(packages.map(p=>[p,pkg.versions[p]]));
@@ -177,18 +177,25 @@ async function verify(browser,app,screen,pkg,chart,phase,animated=screen==='site
   assert.ok(chartCode.every(c=>!c.initial));
   if(!chart)assert.ok(chunks.every(c=>!c.inputs.some(name=>forbidden.test(name))));
   let story;
-  const requests=await withApplication(app,bundle,'/catalog/integration/'+screen,async(url,calls)=>{
-    story=await exercise(browser,url,screen,chart,animated);
-    const normal=[...calls];
-    if(animated)assert.equal(await exercise(browser,url,screen,chart,false,true),story,'Static fallback changed the story');
-    return normal.sort((a,b)=>a.path.localeCompare(b.path));
+  const delivery={};
+  await withApplication(app,bundle,'/catalog/integration/'+screen,async(url,calls)=>{
+    for(const [engine,browser] of Object.entries(browsers)){
+      const start=calls.length;
+      const content=await exercise(browser,url,screen,chart,animated);
+      if(engine==='chromium')story=content;
+      else assert.equal(content,story,'Different chapter content in '+engine);
+      // A fresh context exercises removal and the fallback independently of cached modules.
+      const requests=delivery[engine]=calls.slice(start).sort((a,b)=>a.path.localeCompare(b.path));
+      if(chart)assert.ok(requests.some(r=>chartCode.some(c=>r.sha256===c.sha256)));
+      if(animated)assert.equal(await exercise(browser,url,screen,chart,false,true),story,'Static fallback changed the story');
+    }
   },screen==='agents'||chart?['angular/specialist.css']:[]);
-  if(chart)assert.ok(requests.some(r=>chartCode.some(c=>r.sha256===c.sha256)));
+  const {chromium:requests,...otherRequests}=delivery;
   const packagesByPath=Object.fromEntries(installed.map(path=>{
     const {version,license}=lock.packages[path];
     return [path,{version,license}];
   }));
-  const record={screen,phase,chart,installed,requests,chunks:chunks.map(({inputs,...c})=>c),
+  const record={screen,phase,chart,installed,requests,otherRequests,chunks:chunks.map(({inputs,...c})=>c),
     direct:dependencies,lockSha256:hash(lockBytes),packagesByPath};
   if(screen==='analysis'&&!chart){
     // Prove that a reference to this optional entry cannot silently resolve
@@ -209,6 +216,8 @@ async function verify(browser,app,screen,pkg,chart,phase,animated=screen==='site
     const modules=chunks=>[...new Set(chunks.flatMap(c=>c.inputs).filter(name=>/\/(?:site-)?playback(?:-[^/]+)?\.js$/.test(name)))].sort();
     const bundled=modules(chunks);
     const transferred=modules(chunks.filter(c=>requests.some(r=>r.sha256===c.sha256)));
+    for(const actual of Object.values(otherRequests))
+      assert.deepEqual(modules(chunks.filter(c=>actual.some(r=>r.sha256===c.sha256))),bundled);
     assert.equal(bundled.some(name=>name.endsWith('/playback.js')),animated);
     if(!animated)assert.deepEqual(bundled,[]);
     assert.deepEqual(transferred,bundled);
@@ -220,8 +229,11 @@ async function verify(browser,app,screen,pkg,chart,phase,animated=screen==='site
 try{
   const candidate=await unpack(source,'candidate');
   const baseline=await unpack(old,'baseline');
-  const browser=await chromium.launch({channel:'chromium'});
+  const browsers={};
   try {
+    for(const [name,launcher] of Object.entries({chromium,firefox,webkit}))
+      browsers[name]=await launcher.launch(name==='chromium'?{channel:'chromium'}:{});
+    evidence.browsers=Object.fromEntries(Object.entries(browsers).map(([k,b])=>[k,b.version()]));
     for(const screen of ['analysis','business','agents','site','editor']){
       const app=await mkdtemp(resolve(temp,screen+'-'));
       let original;
@@ -230,7 +242,7 @@ try{
       for(const [chart,animated] of configurations){
         await prepare(app,screen,chart,animated);
         const generated=await sync(app,candidate,!original);
-        const record=await verify(browser,app,screen,candidate,chart,'candidate',animated);
+        const record=await verify(browsers,app,screen,candidate,chart,'candidate',animated);
         if(original&&screen==='site')assert.equal(record.site.story,original.site.story,'Story content changed');
         if(original&&!chart&&!animated)assert.deepEqual({...record,generated},original,'Removal changed the basic consumer');
         original??={...record,generated};
@@ -243,11 +255,11 @@ try{
     await prepare(app,'site');
     for(const [phase,pkg] of [['baseline',baseline],['candidate',candidate],['restored',baseline]]){
       const generated=await sync(app,pkg,phase==='baseline');
-      const record=await verify(browser,app,'site',pkg,null,phase);
+      const record=await verify(browsers,app,'site',pkg,null,phase);
       evidence.upgrade.push({...record,generated});
       await json(resolve(output,'consumers.json'),evidence);
     }
     const [first,,last]=evidence.upgrade;
     assert.deepEqual({...first,phase:'restored'},last);
-  }finally{await browser.close();}
+  }finally{await Promise.all(Object.values(browsers).map(browser=>browser.close()));}
 }finally{await rm(temp,{recursive:true,force:true});}

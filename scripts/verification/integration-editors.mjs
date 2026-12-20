@@ -9,6 +9,7 @@ import {compile,inventory,withApplication,repository,json} from './integration-b
 const [output]=process.argv.slice(2);
 assert.ok(output,'Expected a fresh directory');
 await mkdir(output);
+await mkdir(resolve(repository,'.local'),{recursive:true});
 const root=await mkdtemp(resolve(repository,'.local/pair-'));
 const fixture='tests/fixture-app';
 const result={node:process.version,runs:[]};
