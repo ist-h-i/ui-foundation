@@ -51,7 +51,10 @@ export async function assess(page, url, task, round, result, chart, quality=fals
     requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
   const click=name=>field(name).click();
   const available=async name=>(quality?await field(name).isVisible():await field(name).count()>0)&&await field(name).isEnabled();
-  const read=name=>field(name).evaluateAll(els=>els[0]?.textContent.trim()??null);
+  const read=async(name,phase)=>{
+    if(phase&&!await field(name).isVisible())result.hiddenOutputs.push(phase+'.'+name);
+    return field(name).evaluateAll(els=>els[0]?.textContent.trim()??null);
+  };
   const values=quality?result.measurements={}:null;
   if(quality)result.hiddenOutputs=[];
   const text=async(name,value)=>{
@@ -118,7 +121,7 @@ export async function assess(page, url, task, round, result, chart, quality=fals
           if(await available('width')){await field('width').fill('50');await rendered();}
           if(await available('save'))await click('save');
           await rendered();
-          values.reopened=await read('saved');
+          values.reopened=await read('saved','reopened');
         }else if(await field('save').isEnabled()){
           if(await field('width').isEnabled())await field('width').fill('50');
           await click('save');await text('saved','65');
@@ -130,8 +133,8 @@ export async function assess(page, url, task, round, result, chart, quality=fals
       if(round)await step('retry',async()=>{
         await text('result','ready');await click('fail');await text('result','partial');
         if(quality){
-          values.partialText=await read('text');
-          values.partialCount=(await read('state'))?.split('/')[0]??null;
+          values.partialText=await read('text','partial');
+          values.partialCount=(await read('state','partial'))?.split('/')[0]??null;
         }
         await click('retry');
         await text('result','done');await text('text','A');await state('1/2');
@@ -150,7 +153,7 @@ export async function assess(page, url, task, round, result, chart, quality=fals
           if (phase==='approved')await click('inspect');
           if(quality){
             await rendered();
-            values[phase]=[await read('status'),await read('count')];
+            values[phase]=[await read('status',phase),await read('count',phase)];
           }
           if(await available('approve'))await click('approve');
           await text('status',phase);await text('count','1');
@@ -180,13 +183,20 @@ export async function assess(page, url, task, round, result, chart, quality=fals
           // before the app handles it, even when the clock advances each frame.
           const captured=await field('step').evaluateHandle(button=>{
             const sample={};
+            // Actionability waits can outlast playback. Sample at the
+            // beginning of the actual pointer gesture, before any handlers.
+            window.addEventListener('pointerdown',event=>{
+              if(button.contains(event.target))sample.playing=document.querySelector('[data-playing]')?.textContent.trim();
+            },{capture:true,once:true});
             button.addEventListener('click',()=>{
               sample.x=Number(document.querySelector('[data-state]').textContent);
             },{capture:true,once:true});
             return sample;
           });
           await click('step');
-          from=(await captured.jsonValue()).x;
+          const sample=await captured.jsonValue();
+          values.takeoverPlaying=sample.playing??null;
+          from=sample.x;
           await captured.dispose();
           check(Number.isFinite(from)).toBe(true);
         }else from=await field('step').evaluate(button=>{

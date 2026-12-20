@@ -23,6 +23,29 @@ const css={
   D:['R1-U5','R2-U5'],
 };
 const sha256=data=>createHash('sha256').update(data).digest('hex');
+
+function verifyConsumer(arm,test){
+  const chart=test.round===1&&test.task===4;
+  const reference=arm.consumers?.[chart?'chart':'basic'];
+  assert.ok(reference?.chart===chart&&reference.installed?.['@angular/core']&&/^[a-f0-9]{64}$/.test(reference.lock),
+    'Missing consumer '+test.name);
+  assert.deepEqual(test.consumer,reference,'Consumer mismatch '+test.name);
+  if(!test.compiled)return;
+  assert.ok(test.delivered?.length&&test.requests?.some(r=>r.path==='/'+test.name+'.js')&&
+    test.requests.some(r=>r.path==='/styles.css'),'Missing delivery '+test.name);
+  // Repeated loads can request a chunk more than once. Compare unique
+  // content and sizes both ways, excluding the separately served stylesheet.
+  const fingerprint=item=>{
+    assert.match(item.sha256,/^[a-f0-9]{64}$/);
+    assert.ok(Number.isInteger(item.bytes)&&item.bytes>0);
+    return item.sha256+':'+item.bytes;
+  };
+  const scripts=test.requests.filter(r=>r.path!=='/styles.css');
+  const delivered=new Set(test.delivered.map(fingerprint));
+  assert.equal(delivered.size,test.delivered.length,'Duplicate asset '+test.name);
+  assert.deepEqual(delivered,new Set(scripts.map(fingerprint)),'Asset mismatch '+test.name);
+}
+
 const report={cohort,node,browser,protocol,lock,source:sha256(raw),arms:{}};
 let sums;
 if(quality){
@@ -59,6 +82,7 @@ for(const [id,arm] of Object.entries(arms)){
     assert.equal(sha256(await readFile(new URL('./'+cohort+'/'+id+'/'+path,import.meta.url))),test.sha256);
     if(quality){
       assert.ok(sums.includes(test.sha256+'  '+id+'/'+path),'Unfrozen input '+id+'/'+path);
+      verifyConsumer(arm,test);
       assert.deepEqual(test.assessment,judge(test),'Inconsistent assessment '+id+'/'+name);
     }
     const diagnostics=test.diagnostics.map(d=>[d.line,d.rule,d.severity]);

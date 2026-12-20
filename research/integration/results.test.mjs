@@ -68,7 +68,7 @@ function control(task,round,steps){
 function draft(){
   const test=control(3,2,['initial','edit','takeover','draft']);
   test.coordinateDuringDraft='57';
-  test.measurements={initial:'10',step:'20',undo:'10',redo:'20',reload:'10',input:'10',
+  test.measurements={initial:'10',step:'20',undo:'10',redo:'20',takeoverPlaying:'on',reload:'10',input:'10',
     pending:'10',pendingDraft:'57',continued:'10',conflict:'10',draft:'57',refocused:true};
   return test;
 }
@@ -160,6 +160,10 @@ test('quality reporting preserves measured failures, rejects incomplete or chang
     'results.test.mjs','quality-browser.test.mjs','quality-consumer.test.mjs','protocol','package-lock.json'])
     await cp(new URL(file,import.meta.url),join(dir,file),{recursive:true});
   const sums=[],cases=[];
+  const consumers={
+    basic:{chart:false,installed:{'@angular/core':'22.3.2'},lock:'a'.repeat(64)},
+    chart:{chart:true,installed:{'@angular/core':'22.3.2',echarts:'6.1.0',zrender:'6.1.0'},lock:'b'.repeat(64)},
+  };
   for(const round of [0,1,2]){
     await mkdir(join(dir,'quality/C/R'+round),{recursive:true});
     for(const task of [1,2,3,4,5]){
@@ -169,7 +173,12 @@ test('quality reporting preserves measured failures, rejects incomplete or chang
       await writeFile(join(dir,'quality/C',path),content);
       sums.push(sha256+'  C/'+path);
       const result=name==='R2-U3'?draft():{task,round,compiled:false,diagnostics:[],failure:['TS2353']};
-      if(name==='R2-U3')result.measurements.pending='57';
+      result.consumer=structuredClone(name==='R1-U4'?consumers.chart:consumers.basic);
+      if(name==='R2-U3'){
+        result.measurements.pending='57';
+        result.requests=[{path:'/R2-U3.js',bytes:32,sha256:'c'.repeat(64)},{path:'/styles.css',bytes:50,sha256:'d'.repeat(64)}];
+        result.delivered=[{initial:true,bytes:32,gzip:18,sha256:'c'.repeat(64)}];
+      }
       cases.push({name,path,sha256,...result,assessment:judge(result)});
     }
   }
@@ -179,7 +188,7 @@ test('quality reporting preserves measured failures, rejects incomplete or chang
     .map(([name,sha])=>[name.slice('protocol/'.length),sha]));
   const manifest=inputs['../../.ui/generated/manifest.json'];
   const checkpoint={cohort:'quality',complete:true,inputs,protocol,lock:inputs['package-lock.json'],arms:{C:{
-    checkedFiles:15,cases,manifest,skill:inputs['../../.agents/skills/project-ui/SKILL.md']}}};
+    checkedFiles:15,cases,consumers,manifest,skill:inputs['../../.agents/skills/project-ui/SKILL.md']}}};
   const output=join(dir,'summary.json');
   const run=async()=>{
     await writeFile(join(dir,'ai.json'),JSON.stringify(checkpoint));
@@ -201,6 +210,19 @@ test('quality reporting preserves measured failures, rejects incomplete or chang
   checkpoint.arms.C.manifest='changed';
   await refuse(/Manifest mismatch/);
   checkpoint.arms.C.manifest=manifest;
+  cases[0].consumer.lock='e'.repeat(64);
+  await refuse(/Consumer mismatch/);
+  cases[0].consumer.lock=consumers.basic.lock;
+  delete cases[8].consumer.installed;
+  await refuse(/Consumer mismatch/);
+  cases[8].consumer.installed=consumers.chart.installed;
+  cases[12].requests[0].sha256='f'.repeat(64);
+  await refuse(/Asset mismatch/);
+  cases[12].requests[0].sha256='c'.repeat(64);
+  const chunks=cases[12].delivered;
+  delete cases[12].delivered;
+  await refuse(/Missing delivery/);
+  cases[12].delivered=chunks;
   const first=cases[0];
   cases[0]=cases[1];
   await refuse(/duplicate submission/);
@@ -235,6 +257,7 @@ test('independent labelled controls distinguish missed violations and false alar
     {...good,steps:good.steps.filter(step=>step!=='gap')},
     {...good,steps:good.steps.slice(0,-1)},
     {...draft(),measurements:{...draft().measurements,conflict:'57'}},
+    {...draft(),measurements:{...draft().measurements,takeoverPlaying:'off'}},
     {...chapters(),reducedMode:'dynamic'},
   ];
   const valid=[good,draft(),chapters(),control(1,2,['initial','BCA','CAB','resize','revoke'])];

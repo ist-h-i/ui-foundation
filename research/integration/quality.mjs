@@ -105,6 +105,7 @@ export function judge(test){
     const step=test.steps?.[index];
     check('step.'+name,name,step??(test.at===name?'failed':null));
     if(name==='revoke')check('reopened','65',measurements?.reopened);
+    if(name==='takeover')check('takeoverPlaying','on',measurements?.takeoverPlaying);
     if(name==='retry'){
       check('partialText','A',measurements?.partialText);
       check('partialCount','1',measurements?.partialCount);

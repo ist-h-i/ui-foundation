@@ -78,9 +78,11 @@ bootstrapApplication(AppComponent).then(app=>{Object.assign(window,{destroyApp:(
       .map(({rule,line,severity})=>({rule,line,severity}));
     if(quality){
       assert.equal(current.checkedFiles,15,'Incomplete source inspection');
+      current.consumers={};
       for(const chart of [false,true]){
         await withQualityConsumer(chart,async(app,evidence)=>{
           await verifyGenerated(app,current.manifest);
+          current.consumers[chart?'chart':'basic']=evidence;
           for(const test of current.cases){
             if((test.round===1&&test.task===4)!==chart)continue;
             test.consumer=evidence;

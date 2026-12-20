@@ -39,7 +39,7 @@ async function exercise(task,round,controls,script,failure){
 }
 
 test('browser reads the committed document independently of the preview after blur',async()=>{
-  for(const fault of ['none','autosave','reset','hidden','unavailable']){
+  for(const fault of ['none','autosave','reset','hidden','unavailable','ended']){
     const autoSave=fault==='autosave';
     const result=await exercise(3,2,`
       <span data-state>10</span><span data-committed-x>10</span>
@@ -52,7 +52,13 @@ test('browser reads the committed document independently of the preview after bl
       field('step').onclick=()=>{previous=+field('state').textContent;commit(previous+10);set('playing','off')};
       field('undo').onclick=()=>commit(previous);
       field('redo').onclick=()=>commit(previous+10);
-      field('play').onclick=()=>{set('playing','on');set('state',25);field('step').hidden=${fault==='unavailable'}};
+      field('play').onclick=()=>{
+        set('playing','on');set('state',25);field('step').hidden=${fault==='unavailable'};
+        if(${fault==='ended'}){
+          field('step').disabled=true;
+          setTimeout(()=>{set('playing','off');field('step').disabled=false},500);
+        }
+      };
       field('draft').oninput=e=>set('state',e.target.value);
       field('draft').onblur=e=>{if(${autoSave})commit(e.target.value)};
       field('load').onclick=()=>{
@@ -68,7 +74,8 @@ test('browser reads the committed document independently of the preview after bl
     const value=autoSave?'57':'10';
     assert.equal(result.coordinateDuringDraft,'57');
     assert.deepEqual(result.measurements,{initial:'10',step:'20',undo:'10',redo:'20',reload:'10',input:'10',
-      pending:value,pendingDraft:fault==='reset'?'10':'57',continued:value,refocused:true,conflict:value,draft:'57'});
+      takeoverPlaying:fault==='ended'?'off':'on',pending:value,pendingDraft:fault==='reset'?'10':'57',
+      continued:value,refocused:true,conflict:value,draft:'57'});
   }
 });
 
@@ -152,16 +159,24 @@ test('U1 rejects saving on preview and losing revocation when the panel is reope
 });
 
 test('U2 rejects a partial failure that temporarily drops the successful output',async()=>{
-  for(const drop of [false,true]){
+  for(const fault of ['none','drop','hide']){
+    const drop=fault==='drop';
     const result=await exercise(2,1,`
       <span data-state>0/0</span><span data-text></span><span data-result>ready</span>
       <button data-next>進む</button><button data-fail>失敗</button><button data-retry>再試行</button>`,`
       let count=0;
       field('next').onclick=()=>{set('state',++count+'/2');set('text','AB'.slice(0,count))};
-      field('fail').onclick=()=>{set('result','partial');if(${drop})set('text','')};
-      field('retry').onclick=()=>{set('result','done');set('text','A')};
+      field('fail').onclick=()=>{
+        set('result','partial');if(${drop})set('text','');
+        if(${fault==='hide'})field('text').hidden=field('state').hidden=true;
+      };
+      field('retry').onclick=()=>{
+        field('text').hidden=field('state').hidden=false;
+        set('result','done');set('text','A');
+      };
     `);
     assert.equal(result.measurements.partialText,drop?'':'A');
+    if(fault==='hide')assert.deepEqual(result.hiddenOutputs,['partial.text','partial.state']);
   }
 });
 
