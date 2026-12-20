@@ -114,4 +114,5 @@ bootstrapApplication(AppComponent).then(app=>{Object.assign(window,{destroyApp:(
 }finally{await browser.close();}
 if(Object.values(report.arms).some(arm=>arm.checkedFiles!==15||arm.cases.some(c=>
   !c.compiled||!c.operations||c.failure||c.overflow||c.violations?.length||c.unexpectedRequests?.length||
+  Object.values(c.staticVisits??{}).some(visit=>!visit.visible)||
   c.diagnostics.some(d=>d.severity==='error')||c.chartModule!==(c.task===4&&c.round===1))))process.exitCode=1;

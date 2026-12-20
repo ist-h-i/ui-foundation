@@ -116,13 +116,24 @@ export async function assess(page, url, task, round, result, chart) {
         await field('scroll').evaluate(el=>{el.scrollTop=el.scrollHeight;});await text('progress','100');
       });
       if(round===2)await step('static',async()=>{
-        await click('static');await text('mode','static');await click('home');await state('one');
-        await click('chapter');await state('two');await rendered();
-        result.staticTargetVisible=await page.locator('#two').evaluate(el=>new Promise(resolve=>{
-          const observer=new IntersectionObserver(([entry])=>{observer.disconnect();resolve(entry.isIntersecting);});
-          observer.observe(el);
-        }));
-        await page.goBack();await state('one');
+        // State and URL alone do not establish navigation. At the end
+        // of the scroll test #two may already be visible before any link.
+        const observe=async id=>{
+          await state(id);await rendered();
+          return page.locator('#'+id).evaluate(el=>new Promise(resolve=>{
+            const observer=new IntersectionObserver(([entry])=>{
+              observer.disconnect();
+              resolve({hash:location.hash,focused:el.contains(document.activeElement),
+                visible:entry.isIntersecting && entry.intersectionRect.height>0 && entry.intersectionRect.width>0});
+            });
+            observer.observe(el);
+          }));
+        };
+        const visits=result.staticVisits={};
+        await click('static');await text('mode','static');
+        await click('home');visits.home=await observe('one');
+        await click('chapter');visits.chapter=await observe('two');
+        await page.goBack();visits.back=await observe('one');
         await page.emulateMedia({reducedMotion:'reduce'});await text('mode','static');
         await check(page.locator('#two')).toBeVisible();
       });
@@ -138,6 +149,19 @@ export async function assess(page, url, task, round, result, chart) {
   await note();
   await page.evaluate(()=>window.destroyApp());
   await check(page.locator('app-root').locator('>*')).toHaveCount(0);
+  if(task===5 && round===2){
+    // Exercise the OS setting on a fresh mount with no manual static request.
+    result.at='motion-preference';
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.goto(url);
+    await check(field('mode')).toBeVisible();
+    result.defaultMode=(await field('mode').textContent()).trim();
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await text('mode','static');
+    result.reducedMode=(await field('mode').textContent()).trim();
+    await page.evaluate(()=>window.destroyApp());
+    await check(page.locator('app-root').locator('>*')).toHaveCount(0);
+  }
   check(errors).toEqual([]);
   delete result.at;
 }

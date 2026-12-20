@@ -28,7 +28,7 @@ for(const [id,arm] of Object.entries(arms)){
   const group=report.arms[id]={manifest:arm.manifest,skill:arm.skill,checks:arm.checks,rounds:{},cases:[]};
   for(const test of arm.cases){
     const {name,path,round,compiled=false,operations,chartModule,overflow,violations,
-      coordinateDuringDraft,staticTargetVisible,steps,at}=test;
+      coordinateDuringDraft,staticTargetVisible,staticVisits,defaultMode,reducedMode,steps,at}=test;
     assert.equal(sha256(await readFile(new URL('./'+cohort+'/'+id+'/'+path,import.meta.url))),test.sha256);
     const diagnostics=test.diagnostics.map(d=>[d.line,d.rule,d.severity]);
     const detected=diagnostics.some(([,rule])=>rule==='literal-token'||rule==='token-category');
@@ -43,7 +43,7 @@ for(const [id,arm] of Object.entries(arms)){
     if(overflow>0)stats.overflow++;
     const codes=test.failure?.flatMap(line=>line.match(/(?:TS|NG)\d{3,6}/g)??[]);
     group.cases.push({name,sha256:test.sha256,compiled,codes,operations:compiled?!!operations:null,steps,at,chartModule,
-      diagnostics,label,coordinateDuringDraft,staticTargetVisible,overflow,violations,
+      diagnostics,label,coordinateDuringDraft,staticTargetVisible,staticVisits,defaultMode,reducedMode,overflow,violations,
       errors:test.errors?.length,unexpectedRequests:compiled?(test.unexpectedRequests?.length??0):null,
       assets:test.requests?.map(r=>r.sha256),gzip:test.delivered?.reduce((n,c)=>n+c.gzip,0)});
   }
