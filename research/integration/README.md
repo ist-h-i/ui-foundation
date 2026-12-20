@@ -193,7 +193,7 @@ node research/integration/results.mjs "$OUT/recheck" "$OUT/recheck.json"
 
 #### 追加15稿の照合
 
-今回の [実施記録](../../docs/verification/dynamic-ui-recheck.ja.md) と [機械判定](../../docs/verification/dynamic-ui-recheck-ai.json) は `8b4f0c52` の判定器と生成物に対する結果。別のクリーンな checkout で、依存を固定し、次の手順で原稿だけを戻す。上記のコマンドで入力を固定し、実施記録の `input` と照合してから別の空の出力先で実行する。新規作成者には渡さない。
+今回の [実施記録](../../docs/verification/dynamic-ui-recheck.ja.md) と [機械判定](../../docs/verification/dynamic-ui-recheck-ai.json) は `8b4f0c52` の判定器と生成物に対する結果。別のクリーンな checkout で、依存を固定し、次の手順で原稿だけを戻す。上記のコマンドで入力を固定し、実施記録 JSON の `input` および機械判定 JSON の `inputs` と照合してから別の空の出力先で実行する。新規作成者には渡さない。
 
 ~~~sh
 test "$(git rev-parse HEAD)" = 8b4f0c520f85c53ac46b96746053059fc5104617 &&
@@ -202,4 +202,4 @@ git archive 202042da63a4b20f44ed4c97cbe522350ef323b2 research/integration/rechec
 (cd research/integration/recheck && shasum -a 256 -c SHA256SUMS)
 ~~~
 
-この採点後、次回の診断用に標準図の観測過程を生の `ai.json` の `standardPaint` へ残すようにした。空配列は対象なし。非表示、Canvas の単色、SVG の図形を隠しても同じ画像、戻すと別の画像に変わった場合を区別する。SVG で確認が成立しないときは実際に比較した PNG を Base64 で保存する。復元画像は通常画像と図形を隠した画像が異なる場合のみ撮る。判定式・撮影回数は維持し、採点後に追加した記録で以前の点数を変えない。
+この採点後、次回の診断用に標準図の観測過程を生の `ai.json` の `standardPaint` へ残すようにした。`fallback.painted` が記録済みの場合に限り空配列は対象なしを表す。撮影途中のエラー等でこの判定が欠けていれば観測未完了。非表示、Canvas の単色、SVG の図形を隠しても同じ画像、戻すと別の画像に変わった場合を区別する。SVG で確認が成立しないときは実際に比較した PNG を Base64 で保存する。復元画像は通常画像と図形を隠した画像が異なる場合のみ撮る。判定式・撮影回数は維持し、採点後に追加した記録で以前の点数を変えない。
