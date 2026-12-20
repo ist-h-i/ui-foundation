@@ -1,0 +1,10 @@
+{
+  "prior_audit_sha256": "f2856285690603600dde15e382c6861c0b7d754ebb84944257dc6fc941082140",
+  "dependencies": {
+    "templates/angular/styles.css": {
+      "prior_sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+      "current_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+      "judgment": "Removing the action background transition and its reduced-motion override leaves the inline checkbox grid at line 187, column 93. It still caps the form or semantic label width at 40%. The field alias and both exception sites are unchanged."
+    }
+  }
+}

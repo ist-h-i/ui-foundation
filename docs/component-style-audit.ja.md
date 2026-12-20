@@ -272,7 +272,7 @@
 | [`styles.css:7`](../templates/angular/styles.css#L7) | `.ui-page-frame, .ui-form-field, .ui-async-region, .ui-action-feedback, .ui-radio-group` | 共有ホスト |
 | [`styles.css:19`](../templates/angular/styles.css#L19) | `.ui-action-feedback [hidden], .ui-async-region [hidden], .ui-page-frame[hidden], .ui-form-field[hidden], .ui-async-region[hidden], .ui-action-feedback[hidden], .ui-radio-group[hidden], .ui-action[hidden]` | 共有ホスト |
 | [`styles.css:22`](../templates/angular/styles.css#L22) | `.ui-sr-only` | 読み上げ本文 |
-| [`styles.css:34`](../templates/angular/styles.css#L34) | `.ui-action` | 操作の共通形 |
+| [`styles.css:34`](../templates/angular/styles.css#L34) | `.ui-action` | 操作の共通形。通常時も動き低減時も文字色と背景色を同時に切り替える。動き低減専用の上書きは廃止。 |
 | [`styles.css:60`](../templates/angular/styles.css#L60) | `.ui-action[data-variant="primary"]` | 操作の共通形 |
 | [`styles.css:65`](../templates/angular/styles.css#L65) | `.ui-action[data-variant="danger"]` | 操作の共通形 |
 | [`styles.css:70`](../templates/angular/styles.css#L70) | `.ui-action:hover` | 操作の共通形 |
@@ -318,9 +318,8 @@
 | [`styles.css:177`](../templates/angular/styles.css#L177) | `.ui-radio-option` | ラジオの投影 |
 | [`styles.css:184`](../templates/angular/styles.css#L184) | `.ui-radio-option__input` | ラジオの投影 |
 | [`styles.css:185`](../templates/angular/styles.css#L185) | `.ui-radio-option__input:focus-visible` | ラジオの投影 |
-| [`styles.css:188`](../templates/angular/styles.css#L188) | `@media (prefers-reduced-motion: reduce)` 内の `.ui-action` | 操作の共通形 |
-| [`styles.css:192`](../templates/angular/styles.css#L192) | `@media (forced-colors: active)` 内の `.ui-action:focus-visible, .ui-field-control:focus-visible` | 共有フォーカス |
-| [`styles.css:193`](../templates/angular/styles.css#L193) | `@media (forced-colors: active)` 内の `.ui-action:disabled, .ui-action--disabled, .ui-action--busy` | 操作の共通形 |
+| [`styles.css:249`](../templates/angular/styles.css#L249) | `@media (forced-colors: active)` 内の `.ui-action:focus-visible, .ui-field-control:focus-visible` | 共有フォーカス |
+| [`styles.css:250`](../templates/angular/styles.css#L250) | `@media (forced-colors: active)` 内の `.ui-action:disabled, .ui-action--disabled, .ui-action--busy` | 操作の共通形 |
 | [`styles.css:197`](../templates/angular/styles.css#L197) | `ui-aspect-ratio > img, ui-aspect-ratio > video, ui-aspect-ratio > iframe` | メディアの投影 |
 | [`styles.css:199`](../templates/angular/styles.css#L199) | `.ui-action[data-size="small"],.ui-button-group[data-size="small"]>.ui-action:not([data-size])` | 操作グループ |
 | [`styles.css:200`](../templates/angular/styles.css#L200) | `.ui-action[data-size="medium"],.ui-button-group[data-size="medium"]>.ui-action:not([data-size])` | 操作グループ |
