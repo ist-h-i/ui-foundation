@@ -36,7 +36,7 @@ Read this only for the controls used by the app. Confirm exact inputs and output
 
 ## Popups, navigation and commands
 
-- Dialog and its Drawer/BottomSheet variants preserve projected inputs across size and position changes. Test their native disabled controls while busy, cumulative move/resize keys, and focus recovery after failed save and successful close. Attach popup anchors with an actual HTMLElement. Use `read: ElementRef` for a directive query when its native element is required.
+- Dialog and its Drawer/BottomSheet variants preserve projected inputs across size and position changes. Test their native disabled controls while busy, cumulative move/resize keys, and focus recovery after failed save and successful close. Attach popup anchors with an actual HTMLElement. For a directive’s host use `viewChild.required(MyDirective, {read: ElementRef})` if always present. See [native element queries](#focus-and-series-examples) for template references.
 - Tooltip only describes its anchor. Verify delay, Escape, timer cleanup, and owned descriptions. Expose HoverCard's supplemental info to keyboard users. Popover lifecycle covers scope loss, hidden anchors, async close handling, and removal. In ConfirmPopover, verify that a requested action blocks closure until busy takes over or the next render releases the guard. Escape respects child key handling and composition. A pending topmost overlay still consumes Escape, so it cannot dismiss a parent. Test actual document-root direction, profile, and inert changes.
 - Use native links for navigation and native disclosure for hierarchy. Preserve the app's URL/current/disabled state. Browser geometry alone is insufficient to identify a usable descendant of a closed disclosure. For Tabs check manual activation, RTL, keyboard order, visibility, and the last-panel focus fallback. Let the app decide whether a tab can close and keep stable panel IDs.
 - For AnchorNavigation verify placement and current section with the actual scroll root, sticky offsets, and scroll padding. Restore owned style properties and selector focus without erasing later app changes. Menubar must handle root roving, nested loops, disabled states, typeahead, and leaving by Tab. MegaMenu exposes group headings and links through ordinary Tab order.
@@ -64,5 +64,98 @@ Read this only for the controls used by the app. Confirm exact inputs and output
 - Test editing while a load or save is pending, composition, invalid fields, Undo then Redo and a new branch. Pending tokens are scoped to their current owner and session. Never persist them. Inspect a detached value without applying it to a new target.
 - Test approval twice, stale permission, lost response, failed lookup then recovery. Confirm the number of actual writes. Keep partial results and retry only failed work.
 - Pause only the active playback on intervention. Stop listeners and media on destruction. Keep manual navigation and static content under reduced motion. Check a missing chart, old data and corrected readings without resetting selection.
-- In a vertical `<ui-stack [wrap]="false">`, put a chart in a block with `inline-size: 100%` and `min-inline-size: 0`. Verify a visible caption and a usable table at 320px with enlarged text. An optional engine can change the intrinsic width after its first paint.
-- Compare active input, unsaved model and saved version separately after a blur, an interrupted composition, or a failed load. Test the next intentional edit in another document. Resolve only the submitted version on acknowledgement.
+- In a vertical `<ui-stack [wrap]="false">`, put a chart in a block with `inline-size: 100%` and `min-inline-size: 0`. Resize from desktop to 320 CSS pixels with 200% text. Measure the outer width before and after the chart loads. Keep the caption, notes and selection usable if it fails or is removed. Limit horizontal scrolling to the table or plot. Clipping page overflow can hide inaccessible controls.
+- Keep each chapter in the document. For example, link `<a href="#methods">Methods</a>` to `<h2 id="methods" tabindex="-1">Methods</h2>`. On entry, link activation and Back or Forward, resolve the current fragment after rendering. Update the current chapter, scroll its heading into view below any sticky header, and focus it with `preventScroll: true`. Handle history traversal without pushing a new entry. Verify the actual viewport and focus before any test-driven scroll. Test a static reading preference, a live change to `prefers-reduced-motion`, and both together. Stop automatic movement and retain all text, diagrams and manual links even if the animation fails.
+- Keep raw text and the optional preview separate from the committed document and saved revision. Read the committed coordinate directly from that document. A reload or confirmation can trigger `change` and `blur`. Neither event may apply a draft. Block replacement, return to the original field, and check text, preview, committed position and history after a conflict. Finish composition and resolve the conflict before explicit Apply. Check that one Undo restores the prior committed position. Resolve only the submitted version on acknowledgement.
+
+## Focus and series examples
+
+Use each template with its own component members. Import the Angular symbols from `@angular/core`. Run strict template compilation in the consumer. A single explicit type argument on `viewChild.required` selects the overload without `read`. When reading another token, let Angular infer both types or provide both.
+
+### Permanent opener
+
+A native button that stays mounted and enabled can take focus immediately.
+
+```html
+<button type="button" #opener (click)="shown.set(true)">Show list</button>
+@if (shown()) {
+  <button type="button" (click)="close()">Close list</button>
+}
+```
+
+```ts
+readonly shown = signal(false);
+readonly opener = viewChild.required<ElementRef<HTMLButtonElement>>('opener');
+
+close() {
+  this.shown.set(false);
+  this.opener().nativeElement.focus();
+}
+```
+
+### Conditional opener
+
+Read optional queries after the list renders again. Keep a focusable heading outside the condition. The parent supplies current availability and edit permission. Recheck permission at submission and on the service. Returning to the list must preserve a revocation.
+
+```html
+<h2 #heading tabindex="-1">Items</h2>
+@if (detail()) {
+  <button type="button" #back (click)="close()">Return</button>
+} @else {
+  @if (available()) {
+    <button type="button" #opener [disabled]="!allowed()" (click)="open('edit')">Edit item</button>
+  }
+  @if (hasNext()) {
+    <button type="button" #next (click)="open('next')">Next item</button>
+  }
+}
+```
+
+```ts
+readonly available = input.required<boolean>();
+readonly allowed = input.required<boolean>();
+readonly hasNext = input.required<boolean>();
+readonly detail = signal<'edit' | 'next' | null>(null);
+readonly opener = viewChild<ElementRef<HTMLButtonElement>>('opener');
+readonly next = viewChild<ElementRef<HTMLButtonElement>>('next');
+readonly back = viewChild<ElementRef<HTMLButtonElement>>('back');
+readonly heading = viewChild.required<ElementRef<HTMLHeadingElement>>('heading');
+private readonly injector = inject(Injector);
+
+open(item: 'edit' | 'next') {
+  this.detail.set(item);
+  afterNextRender(() => this.back()?.nativeElement.focus(), {injector: this.injector});
+}
+
+close() {
+  const item = this.detail();
+  this.detail.set(null);
+  afterNextRender(() => {
+    if (this.detail()) return;
+    const choices = item === 'edit' ? [this.opener(), this.next()] : [this.next()];
+    for (const choice of choices) {
+      const button = choice?.nativeElement;
+      if (!button || button.disabled) continue;
+      button.focus();
+      if (button.ownerDocument.activeElement === button) return;
+    }
+    this.heading().nativeElement.focus();
+  }, {injector: this.injector});
+}
+```
+
+### Sample at or before a time
+
+For ascending finite timestamps, scan backwards in ES2022. The result is a timestamp. Use `null` for missing data and preserve zero. Test an empty series, a time before the first point, exact endpoints, a gap and a time past the end.
+
+```ts
+function atOrBefore(times: readonly number[], t: number): number | null {
+  for (let i = times.length - 1; i >= 0; --i) {
+    const time = times[i];
+    if (time !== undefined && time <= t) return time;
+  }
+  return null;
+}
+```
+
+The parent assigns a new generation on every series switch and correction. Capture it when starting a request or subscription. Reject stale generations and earlier revisions before updating either the chart or the table. Switch away and back, apply a correction and deliver the old response last. Verify the corrected value and current selection in both views.

@@ -8,7 +8,7 @@
       "sha256": "5eeaa3224b9c0f23d2105043399f4e0f512ed8a40ba3ab870b13f848562a1fe0"
     },
     ".agents/skills/project-ui/references/component-checks.md": {
-      "sha256": "c95062f6368368736d205bd7143b2fdca05026748e3be164b5952e1a27d571f9"
+      "sha256": "c3c19a3bb9723376b7817d841e2e0fccdd6c9c8d57463cb606082bd3dbaa2387"
     },
     ".agents/skills/project-ui/references/examples/dialog-retry.ts": {
       "sha256": "8d09a8a1d92106bdb0ca8d31a25045828085a38f9e20113bbbe9313f7d021be9"
@@ -29,7 +29,7 @@
       "sha256": "8e3a78a9988a3cdb59181e2a6957ac59a686f39bfe821a29f4123f6a144dd1e0"
     },
     ".agents/skills/project-ui/SKILL.md": {
-      "sha256": "1a847e5faf866fda280431147dc9084494a3d8f75e9cf18b7df80421ff28748e"
+      "sha256": "ff07040a4044e0fac480ee8bea19f064fbb1c7208d57937a654ebc7da72bbda7"
     },
     ".agents/skills/project-ui/UI-FOUNDATION-LICENSE.txt": {
       "sha256": "8a37eec5a3c72f402f170a31547a367d5d3f8d252538dbc72dfe44d9a088f5cd"
