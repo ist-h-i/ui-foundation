@@ -47,23 +47,36 @@ const displayed=locator=>locator.evaluateAll(elements=>elements.some(el=>
 
 // A vertical stroke may have a zero-width bounding box. Compare actual
 // pixels with the drawing suppressed while keeping text and layout.
-async function graphicPaint(surfaces){
+async function graphicPaint(surfaces,observations){
   for(const surface of await surfaces.all()){
-    if(!await displayed(surface))continue;
+    if(!await displayed(surface)){
+      observations?.push({status:'hidden'});
+      continue;
+    }
     if(await surface.evaluate(el=>el instanceof HTMLCanvasElement)){
-      if(await surface.evaluate(el=>{
+      const status=await surface.evaluate(el=>{
         const context=el.getContext('2d');
-        if(!context||!el.width||!el.height)return false;
+        if(!context||!el.width||!el.height)return 'unavailable-canvas';
         const pixels=new Uint32Array(context.getImageData(0,0,el.width,el.height).data.buffer);
-        return pixels.some(pixel=>pixel!==pixels[0]);
-      }))return true;
+        return pixels.some(pixel=>pixel!==pixels[0])?'painted-canvas':'uniform-canvas';
+      });
+      observations?.push({status});
+      if(status==='painted-canvas')return true;
       continue;
     }
     const before=await surface.screenshot();
     const hidden=await surface.screenshot({
       style:'svg :is(path,rect,circle,ellipse,polygon,polyline,line,use){opacity:0!important}',
     });
-    if(!before.equals(hidden)&&before.equals(await surface.screenshot()))return true;
+    const restored=before.equals(hidden)?null:await surface.screenshot();
+    if(restored&&before.equals(restored)){
+      observations?.push({status:'painted-svg'});
+      return true;
+    }
+    // Preserve the exact comparison, without scrolling again for a diagnostic.
+    observations?.push({status:restored?'unstable-svg':'unchanged-svg',
+      before:before.toString('base64'),hidden:hidden.toString('base64'),
+      ...(restored?{restored:restored.toString('base64')}:{})});
   }
   return false;
 }
@@ -367,9 +380,10 @@ export async function assess(page, url, task, round, result, chart, quality=fals
           await click('toggle');
           await rendered();
         }
+        result.standardPaint=[];
         Object.assign(result.fallback,{
           chartOff:!await displayed(page.locator('ui-chart :is(canvas,svg)')),
-          painted:await graphicPaint(standard),
+          painted:await graphicPaint(standard,result.standardPaint),
           table:await table(),
           selection:await read('state','fallback'),
           overflow:await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth)),

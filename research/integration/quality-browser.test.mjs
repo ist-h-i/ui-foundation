@@ -210,6 +210,8 @@ test('recheck distinguishes hidden specialist and missing fallback at narrow wid
       assert.equal(result.fallback.restoredNote,'続き Γ');
     }
     assert.equal(result.fallback.painted,!['lost','blank','transparent'].includes(fault));
+    assert.deepEqual(result.standardPaint,[['lost','transparent'].includes(fault)
+      ? {status:'hidden'} : {status:fault==='blank'?'uniform-canvas':'painted-canvas'}]);
   }
 });
 
@@ -229,7 +231,35 @@ test('a stroked vertical SVG line has paint, a zero stroke or a surviving chart 
     `,undefined,true);
     assert.equal(result.fallback.painted,['none','switch'].includes(fault));
     assert.equal(result.fallback.removed,fault!=='switch');
+    const [observation]=result.standardPaint;
+    if(result.fallback.painted)assert.deepEqual(observation,{status:'painted-svg'});
+    else{
+      assert.equal(observation.status,'unchanged-svg');
+      assert.match(observation.before,/^iVBOR/);
+      assert.equal(observation.before,observation.hidden);
+      assert.equal(observation.restored,undefined);
+    }
   }
+});
+
+test('an unstable SVG keeps the original comparison images without accepting a new observation',async()=>{
+  const result=await exercise(4,2,`
+    <table><tr><td><button data-pick>選択</button></td></tr></table>
+    <span data-state>10</span><button data-correct>訂正</button><button data-stale>旧値</button>
+    <div data-standard><svg width="90" height="60"><circle cx="22" cy="30" r="12" /></svg></div>`,`
+    field('pick').onclick=()=>set('state',20);
+    field('correct').onclick=()=>set('state',27);
+    const circle=document.querySelector('circle');
+    new MutationObserver(()=>{
+      if(getComputedStyle(circle).opacity==='0')circle.setAttribute('cx','60');
+    }).observe(document.documentElement,{childList:true,subtree:true});
+  `,undefined,true);
+  assert.equal(result.fallback.painted,false);
+  const [observation]=result.standardPaint;
+  assert.equal(observation.status,'unstable-svg');
+  for(const key of ['before','hidden','restored'])assert.match(observation[key],/^iVBOR/);
+  assert.notEqual(observation.before,observation.hidden);
+  assert.notEqual(observation.before,observation.restored);
 });
 
 test('receiving a chart module with an empty canvas is insufficient',async()=>{
