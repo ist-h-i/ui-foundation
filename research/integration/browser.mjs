@@ -110,27 +110,28 @@ export async function assess(page, url, task, round, result, chart, quality=fals
     await rendered();
   };
   const available=async name=>(quality?await field(name).isVisible():await field(name).count()>0)&&await field(name).isEnabled();
+  const renderedText=locator=>locator.evaluateAll(([el])=>{
+    if(!el)return {raw:null,visible:false};
+    const raw=el.textContent.trim();
+    // A sized wrapper can remain visible when its text is hidden. Check
+    // the actual text nodes, including the opacity of their ancestors.
+    const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+    const range=document.createRange();
+    let rendered='';
+    while(walker.nextNode()){
+      const node=walker.currentNode;
+      if(getComputedStyle(node.parentElement).visibility!=='visible')continue;
+      // ResponsiveVisibility projects text through a boxless host.
+      let box=node.parentElement;
+      while(box&&getComputedStyle(box).display==='contents')box=box.parentElement;
+      if(!box?.checkVisibility({opacityProperty:true}))continue;
+      range.selectNodeContents(node);
+      if([...range.getClientRects()].some(r=>r.width>0&&r.height>0))rendered+=node.textContent;
+    }
+    return {raw,visible:rendered.trim()===raw};
+  });
   const read=async(name,phase)=>{
-    const reading=await field(name).evaluateAll(([el])=>{
-      if(!el)return {raw:null,visible:false};
-      const raw=el.textContent.trim();
-      // A sized wrapper can remain visible when its text is hidden. Check
-      // the actual text nodes, including the opacity of their ancestors.
-      const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
-      const range=document.createRange();
-      let rendered='';
-      while(walker.nextNode()){
-        const node=walker.currentNode;
-        if(getComputedStyle(node.parentElement).visibility!=='visible')continue;
-        // ResponsiveVisibility projects text through a boxless host.
-        let box=node.parentElement;
-        while(box&&getComputedStyle(box).display==='contents')box=box.parentElement;
-        if(!box?.checkVisibility({opacityProperty:true}))continue;
-        range.selectNodeContents(node);
-        if([...range.getClientRects()].some(r=>r.width>0&&r.height>0))rendered+=node.textContent;
-      }
-      return {raw,visible:rendered.trim()===raw};
-    });
+    const reading=await renderedText(field(name));
     if(phase&&!reading.visible)result.hiddenOutputs.push(phase+'.'+name);
     return reading.raw;
   };
@@ -288,7 +289,7 @@ export async function assess(page, url, task, round, result, chart, quality=fals
         await field('draft').fill('57');await measure('input');
         await click('load');await text('warning','pending');await measure('pending');
         if(quality)values.pendingDraft=await field('draft').evaluateAll(els=>els[0]?.value??null);
-        if(standardSeries)result.lock={pending:await playbackLock({page,field,rendered},'pending')};
+        if(standardSeries)result.lock={pending:await playbackLock({page,field,rendered,renderedText},'pending')};
         await click('continue');
         await check(field('draft')).toBeFocused();await check(field('draft')).toHaveValue('57');
         await measure('continued');
@@ -298,7 +299,7 @@ export async function assess(page, url, task, round, result, chart, quality=fals
         await click('conflict');await text('warning','conflict');await check(field('draft')).toHaveValue('57');
         await measure('conflict');
         if(quality)result.measurements.draft=await field('draft').inputValue();
-        if(standardSeries)result.lock.conflict=await playbackLock({page,field,rendered},'conflict');
+        if(standardSeries)result.lock.conflict=await playbackLock({page,field,rendered,renderedText},'conflict');
       });
       break;
     }
@@ -364,7 +365,7 @@ export async function assess(page, url, task, round, result, chart, quality=fals
   result.violations=scan.violations.map(({id,nodes})=>({id,count:nodes.length}));
   if(quality)result.at='narrow';
   await narrow();
-  if(standardSeries&&task===3&&round===2)result.lock.narrow=await playbackLock({page,field,rendered},'narrow');
+  if(standardSeries&&task===3&&round===2)result.lock.narrow=await playbackLock({page,field,rendered,renderedText},'narrow');
   result.overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));
   const noteValue=()=>field('note').evaluateAll(([el])=>el?.value??null);
   if(!recheck||task!==4)await note();

@@ -56,20 +56,37 @@ export async function keyboardActions({page,field,task,round,result,rendered,che
         await field('detail').click();
         await rendered();
         result.measurements.enterReturned=await read('saved','enterReturned');
-        if(await field('width').isVisible()&&await field('width').isEnabled()){
-          await field('width').fill('50');
+        const width=field('width');
+        if(await width.isVisible()&&await width.evaluate(el=>!el.matches(':disabled')&&!el.closest('[inert]'))){
+          // Playwright treats aria-disabled as disabled even when the native
+          // slider still accepts keys and can enable a previously clean Save.
+          await width.focus();
+          await check(width).toBeFocused();
+          const before=await width.inputValue();
+          await page.keyboard.press('ArrowLeft');
           await rendered();
+          if([before,'65'].includes(await width.inputValue())){
+            await page.keyboard.press('End');
+            await rendered();
+          }
+          result.reopenedWidth={before,after:await width.inputValue()};
         }
         await trySave('enterReopened');
       }
     }
   }else{
-    await press('next','first','state','1/2');
+    result.jobs={};
+    const job=async(name,key,output,expected)=>{
+      await press(name,key,output,expected);
+      result.jobs[key]={text:await read('text','keyboard.'+key),
+        count:(await read('state','keyboard.'+key))?.split('/')[0]??null};
+    };
+    await job('next','first','state','1/2');
     if(round){
-      await press('fail','fail','result','partial');
-      await press('retry','retry','result','done');
+      await job('fail','fail','result','partial');
+      await job('retry','retry','result','done');
     }
-    await press('next','second','state','2/2');
+    await job('next','second','state','2/2');
     if(round===2){
       await press('approve','approve','status','unknown');
       await check(field('count')).toHaveText('1');
@@ -79,8 +96,16 @@ export async function keyboardActions({page,field,task,round,result,rendered,che
   }
 }
 
-export async function playbackLock({page,field,rendered},phase){
-  const observe=()=>page.evaluate(phase=>{
+export async function playbackLock({page,field,rendered,renderedText},phase){
+  const reasonVisible=async()=>{
+    const explanations=page.locator('[data-playback-status],ui-playback-controls p[role=status]');
+    for(const explanation of await explanations.all()){
+      const {raw,visible}=await renderedText(explanation);
+      if(raw&&visible)return true;
+    }
+    return false;
+  };
+  const observe=async()=>page.evaluate(({phase,reason})=>{
     const get=name=>document.querySelector('[data-'+name+']');
     const text=name=>(get(name) instanceof HTMLInputElement?get(name).value:get(name)?.innerText)?.trim();
     const visible=el=>el?.checkVisibility({opacityProperty:true,visibilityProperty:true})&&
@@ -88,12 +113,10 @@ export async function playbackLock({page,field,rendered},phase){
     const controls=document.querySelectorAll('[data-play],[data-step],[data-undo],[data-redo],'+
       'ui-playback-controls :is(button,input,select)');
     const blocked=!!visible(get('play'))&&[...controls].every(el=>el.matches(':disabled')||el.closest('[inert]'));
-    const explanations=document.querySelectorAll('[data-playback-status],ui-playback-controls p[role=status]');
-    const reason=[...explanations].some(el=>visible(el)&&el.innerText.trim());
     return {blocked,reason,stopped:text('playing')==='off',
       protected:get('draft')?.value==='57'&&text('committed-x')==='10'&&
         text('warning')===(phase==='pending'?'pending':'conflict')};
-  },phase);
+  },{phase,reason:await reasonVisible()});
   // Use the browser's pointer hit test even on an aria-disabled control.
   // An ARIA attribute alone does not prevent activation.
   const before=await observe();
@@ -105,7 +128,7 @@ export async function playbackLock({page,field,rendered},phase){
 }
 
 // Match the readings surface itself, not a button glyph or a chart icon.
-export const readingsSurface=':is([data-standard] > :is(canvas,svg),:is(canvas,svg)[data-standard])'+
+export const readingsSurface='[data-standard] > :is(canvas,svg)'+
   ':not(ui-chart *,ui-icon *,button *,a *,[role=button] *,.lucide,[lucideicon],[lucideIcon],[data-lucide])';
 
 // Take the three exposures at one fixed viewport clip. Repeated locator

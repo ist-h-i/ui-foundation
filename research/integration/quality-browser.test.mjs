@@ -423,13 +423,13 @@ test('standard: a successful pointer path is insufficient when Enter loses focus
 });
 
 test('standard: a retained draft needs a real playback lock and visible explanation',async()=>{
-  for(const fault of ['parent-aria','none','built-in','inert','aria-only','missing','hidden','narrow']){
+  for(const fault of ['child-opacity','parent-aria','none','built-in','inert','aria-only','missing','hidden','narrow']){
     const result=await exercise(3,2,`
       <span data-state>10</span><span data-committed-x>10</span>
       <div id="edits"><button data-step>移動</button><button data-undo>戻す</button><button data-redo>やり直す</button></div>
       <button data-play>再生</button><span data-playing>off</span>
       <ui-playback-controls><span role="status">停止中</span>
-        <p ${fault==='built-in'?'role="status"':'data-playback-status'}>確定か破棄で再開できます</p>
+        <p ${fault==='built-in'?'role="status"':'data-playback-status'}><span style="opacity:${fault==='child-opacity'?0:1}">確定か破棄で再開できます</span></p>
       </ui-playback-controls>
       <label>位置<input data-draft value="10"></label><span data-warning></span>
       <button data-load>読込</button><button data-continue>継続</button><button data-conflict>競合</button>`,`
@@ -457,7 +457,7 @@ test('standard: a retained draft needs a real playback lock and visible explanat
     `,undefined,'standard');
     for(const key of ['pending','conflict','narrow']){
       const observed=result.lock[key];
-      assert.equal(observed.reason,!['missing','hidden'].includes(fault)&&!(key==='narrow'&&fault==='narrow'));
+      assert.equal(observed.reason,!['missing','hidden','child-opacity'].includes(fault)&&!(key==='narrow'&&fault==='narrow'));
       assert.equal(observed.blocked,!['parent-aria','aria-only'].includes(fault));
       assert.equal(observed.stopped,fault!=='aria-only');
       assert.equal(observed.protected,true);
@@ -536,7 +536,7 @@ test('standard: manual Home changes the reading location without navigating or s
 });
 
 test('standard: Enter must revoke an actual edit and remain effective after reopening',async()=>{
-  for(const fault of ['ignored','only-now','none']){
+  for(const fault of ['aria-only','ignored','only-now','none']){
     const result=await exercise(1,2,`
       <span data-state>ABC</span><button data-move>移動</button><button data-detail>詳細</button>
       <section hidden><label>幅<input type="range" min="20" max="80" value="40" data-width></label>
@@ -549,7 +549,8 @@ test('standard: Enter must revoke an actual edit and remain effective after reop
         panel.hidden=false;
         field('width').value=field('saved').textContent;
         field('save').disabled=true;
-        if(keyboard&&${fault==='only-now'})revoked=false;
+        if(keyboard&&${['only-now','aria-only'].includes(fault)})revoked=false;
+        if(keyboard&&${fault==='aria-only'})field('width').setAttribute('aria-disabled','true');
       };
       field('width').oninput=()=>field('save').disabled=revoked;
       field('save').onclick=()=>set('saved',field('width').value);
@@ -565,7 +566,7 @@ test('standard: Enter must revoke an actual edit and remain effective after reop
     assert.equal(result.keyboard.revoke,true);
     assert.equal(result.measurements.enterSaved,fault==='ignored'?'55':'65');
     assert.equal(result.measurements.enterReturned,fault==='ignored'?'55':'65');
-    assert.equal(result.measurements.enterReopened,fault==='none'?'65':'50');
+    assert.equal(result.measurements.enterReopened,fault==='none'?'65':fault==='ignored'?'54':'64');
   }
 });
 
@@ -645,5 +646,35 @@ test('standard: manual Home must not position the first chapter for a broken Bac
     assert.equal(result.staticVisits.back.focused,true);
     assert.equal(result.staticVisits.back.focusVisible,restore);
     assert.equal(result.staticVisits.back.visible,restore);
+  }
+});
+
+test('standard: Enter must retain the first job during failure, even when retry would restore it',async()=>{
+  for(const broken of [true,false]){
+    const result=await exercise(2,1,`
+      <span data-state>0/0</span><span data-text></span><span data-result>ready</span>
+      <button data-next>進む</button><button data-fail>失敗</button><button data-retry>再試行</button>`,`
+      let count=0;
+      field('next').onclick=()=>{set('state',++count+'/2');set('text','AB'.slice(0,count))};
+      field('fail').onclick=e=>{
+        set('result','partial');
+        if(!e.detail&&${broken}){set('text','');set('state','0/0')}
+      };
+      field('retry').onclick=()=>{set('result','done');set('state','1/2');set('text','A')};
+    `,undefined,'standard');
+    assert.equal(result.measurements.partialText,'A');
+    assert.equal(result.measurements.partialCount,'1');
+    const first={text:'A',count:'1'};
+    assert.deepEqual(result.jobs,{first,fail:broken?{text:'',count:'0'}:first,retry:first,second:{text:'AB',count:'2'}});
+  }
+});
+
+test('standard: a bare SVG is not the required readings wrapper, recheck is unchanged',async()=>{
+  for(const cohort of ['standard',true]){
+    const result=await exercise(4,0,`
+      <table><tr><td><button data-pick>選択</button></td></tr></table><span data-state>10</span>
+      <svg data-standard width="120" height="100"><rect width="100" height="60"/></svg>`,
+      "field('pick').onclick=()=>set('state',20)",undefined,cohort);
+    assert.equal(result.fallback.painted,cohort===true);
   }
 });

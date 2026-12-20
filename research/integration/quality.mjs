@@ -189,6 +189,12 @@ export function judge(test,cohort='quality'){
     if(task===1&&round===2){
       for(const phase of ['enterSaved','enterReturned','enterReopened'])check(phase,'65',measurements?.[phase]);
     }
+    if(task===2){
+      for(const phase of round?['first','fail','retry','second']:['first','second']){
+        check('jobs.'+phase+'.text',phase==='second'?'AB':'A',test.jobs?.[phase]?.text);
+        check('jobs.'+phase+'.count',phase==='second'?'2':'1',test.jobs?.[phase]?.count);
+      }
+    }
     if(task===3&&round===2){
       for(const phase of ['pending','conflict','narrow'])
         for(const key of ['blocked','reason','stopped','protected'])

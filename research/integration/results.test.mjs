@@ -301,12 +301,14 @@ test('standard: only the new series requires all applicable interaction evidence
     assert.equal(judge(changed,'standard').first,phase);
   }
   const jobs=control(2,2,['initial','first','retry','gap','second','approve']);
+  const first={text:'A',count:'1'};
   const graph=control(4,0,['initial','pick']);
   graph.fallback={narrowNoteVisible:true,chartOff:true,painted:true,table:true,selection:'20',
     note:'続き Γ',noteVisible:true,overflow:0};
   for(const [sample,added] of [
     [review,{keyboard:{move:true,save:true,revoke:true}}],
-    [jobs,{keyboard:{first:true,second:true,fail:true,retry:true,approve:true,inspect:true}}],
+    [jobs,{keyboard:{first:true,second:true,fail:true,retry:true,approve:true,inspect:true},
+      jobs:{first,fail:first,retry:first,second:{text:'AB',count:'2'}}}],
     [draft(),{lock:{pending:locks,conflict:locks,narrow:locks}}],
     [graph,{fallback:{...graph.fallback,fits:true}}],
     [chapter,{manual:{fromTwo:true,home:location,resized:location}}],
