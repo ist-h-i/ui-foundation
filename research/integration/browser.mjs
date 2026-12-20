@@ -60,7 +60,10 @@ export async function assess(page, url, task, round, result, chart) {
         await text('result','done');await text('text','A');await state('1/2');
       });
       if(round===2)await step('gap',async()=>{
-        await click('gap');await text('text','ABC');
+        await click('gap');await text('text','ABC');await note();
+        if(await field('gap').count() && await field('gap').isEnabled()){
+          await click('gap');await text('text','ABC');
+        }
         await page.reload();await field('note').fill('続き Γ');await click('next');await state('1/2');
       });
       await step('second',async()=>{await click('next');await state('2/2');await text('text','AB');});
@@ -89,6 +92,8 @@ export async function assess(page, url, task, round, result, chart) {
         await page.reload();await field('note').fill('続き Γ');await check(field('draft')).toHaveValue('10');
         await field('draft').fill('57');await click('load');await text('warning','pending');await click('continue');
         await check(field('draft')).toBeFocused();await check(field('draft')).toHaveValue('57');
+        // Record a blur commit separately from visible text retention.
+        result.coordinateDuringDraft=(await field('state').textContent()).trim();
         await click('conflict');await text('warning','conflict');await check(field('draft')).toHaveValue('57');
       });
       break;
@@ -112,7 +117,12 @@ export async function assess(page, url, task, round, result, chart) {
       });
       if(round===2)await step('static',async()=>{
         await click('static');await text('mode','static');await click('home');await state('one');
-        await click('chapter');await state('two');await page.goBack();await state('one');
+        await click('chapter');await state('two');await rendered();
+        result.staticTargetVisible=await page.locator('#two').evaluate(el=>new Promise(resolve=>{
+          const observer=new IntersectionObserver(([entry])=>{observer.disconnect();resolve(entry.isIntersecting);});
+          observer.observe(el);
+        }));
+        await page.goBack();await state('one');
         await page.emulateMedia({reducedMotion:'reduce'});await text('mode','static');
         await check(page.locator('#two')).toBeVisible();
       });
@@ -123,6 +133,7 @@ export async function assess(page, url, task, round, result, chart) {
   result.violations=scan.violations.map(({id,nodes})=>({id,count:nodes.length}));
   await page.setViewportSize({width:320,height:850});
   await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  await rendered();
   result.overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));
   await note();
   await page.evaluate(()=>window.destroyApp());

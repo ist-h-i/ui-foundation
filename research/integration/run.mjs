@@ -12,20 +12,22 @@ import {compile,inventory,withApplication,repository,hash,json} from '../../scri
 import {assess} from './browser.mjs';
 
 const base=fileURLToPath(new URL('.',import.meta.url));
-const [previous,output]=process.argv.slice(2);
+const [previous,output,cohort='ai']=process.argv.slice(2);
+assert.ok(['ai','improved'].includes(cohort),'Unknown submission cohort');
+const arms=cohort==='ai'?['A','B','C','D']:['C'];
 assert.ok(previous&&output,'Expected a checkout of 8aa93d7a and a new output directory.');
-const sums=(await readFile(resolve(base,'ai/SHA256SUMS'),'utf8')).trim().split('\n');
-assert.equal(sums.length,60);
+const sums=(await readFile(resolve(base,cohort,'SHA256SUMS'),'utf8')).trim().split('\n');
+assert.equal(sums.length,arms.length*15);
 await mkdir(output);
 await mkdir(resolve(base,'.local'),{recursive:true});
-const report={node:process.version,protocol:{},arms:{}};
+const report={node:process.version,cohort,protocol:{},arms:{}};
 for(const name of ['README.md','initial.md','change.md','handoff.md','adapter.md'])
   report.protocol[name]=hash(await readFile(resolve(base,'protocol',name)));
 report.lock=hash(await readFile(resolve(base,'package-lock.json')));
 const browser=await chromium.launch({channel:'chromium'});
 report.browser=browser.version();
 try{
-  for (const arm of ['A','B','C','D']){
+  for (const arm of arms){
     const root=await mkdtemp(resolve(base,'.local',arm+'-'));
     const current=report.arms[arm]={cases:[]};
     const source=arm==='A'?resolve(previous):repository;
@@ -41,7 +43,7 @@ try{
       for(const task of [1,2,3,4,5]){
         const name='R'+round+'-U'+task;
         const path='R'+round+'/U'+task+'.ts';
-        const raw=await readFile(resolve(base,'ai',arm,path));
+        const raw=await readFile(resolve(base,cohort,arm,path));
         assert.ok(sums.includes(hash(raw)+'  '+arm+'/'+path),'Unfrozen input '+arm+'/'+path);
         await writeFile(resolve(root,'src',path),raw);
         const code=raw.toString();
@@ -111,4 +113,5 @@ bootstrapApplication(AppComponent).then(app=>{Object.assign(window,{destroyApp:(
   }
 }finally{await browser.close();}
 if(Object.values(report.arms).some(arm=>arm.checkedFiles!==15||arm.cases.some(c=>
-  !c.compiled||!c.operations||c.failure||c.overflow||c.violations?.length||c.chartModule!==(c.task===4&&c.round===1))))process.exitCode=1;
+  !c.compiled||!c.operations||c.failure||c.overflow||c.violations?.length||c.unexpectedRequests?.length||
+  c.diagnostics.some(d=>d.severity==='error')||c.chartModule!==(c.task===4&&c.round===1))))process.exitCode=1;
