@@ -175,9 +175,9 @@ try {
     assert.equal(response.status,200);
     report.assets[path]=sha256(Buffer.from(await response.arrayBuffer()));
   }
-  for(const [engine,kind] of [[firefox,'audio'],[webkit,'video']]){
+  for(const [engine,kind] of [[firefox,'audio'],[firefox,'video'],[webkit,'video']]){
     try {await run(engine,kind);}
-    catch(error){report.errors.push({kind,error:error.message});console.error(error);process.exitCode=1;}
+    catch(error){report.errors.push({engine:engine.name(),kind,error:error.message});console.error(error);process.exitCode=1;}
   }
 } finally {
   report.ended=new Date().toISOString();
