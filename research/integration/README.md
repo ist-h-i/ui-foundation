@@ -1,0 +1,74 @@
+# 動的UIの統合を再検査する
+
+[比較条件](protocol/README.md)の基準、課題、研究用 lockfile は `8f436763` で固定した。D の接続例と採点コードは提出物と同じ `6f5dcdf5` で記録し、操作の観測は `dd9b0a18` までに補った。[検証仕様](../../docs/verification/dynamic-ui-integration-spec.ja.md)の判定基準と[結果](../../docs/verification/integration-2026-12-20.ja.md)を分けて扱う。以下の作業はリポジトリのルートで始める。製品版の依存には研究用パッケージを含めない。
+
+## 準備
+
+Node 26.14.0、Angular 22.3.2、Playwright 1.63.0。第5段階 `8aa93d7ab0b3a304bfe153b2cba1244caa9dfaa4` の同期済みの別 checkout を `P5` に指定し、両方のルートで lockfile に従い開発依存を用意する。`OUT` は毎回新しいディレクトリとする。`npm pack` の実行先はローカルだけでよい。
+
+~~~sh
+set -eu
+test "$(git -C "$P5" rev-parse HEAD)" = 8aa93d7ab0b3a304bfe153b2cba1244caa9dfaa4
+OUT=$(mktemp -d)
+mkdir "$OUT/a" "$OUT/c"
+(cd "$P5" && npm pack --pack-destination "$OUT/a")
+npm run ui:sync
+npm run ui:check
+npm pack --pack-destination "$OUT/c"
+a=$(find "$OUT/a" -name '*.tgz')
+c=$(find "$OUT/c" -name '*.tgz')
+shasum -a 256 "$a" "$c"
+npm run test:entries -- "$c"
+node scripts/verification/integration-consumers.mjs "$c" "$a" "$OUT/apps"
+node scripts/verification/integration-editors.mjs "$OUT/pair"
+~~~
+
+独立アプリの試験は `npm install --offline` を使う。事前にルートの依存と ECharts 6.0.0・6.1.0 の npm キャッシュが必要。`consumers.json` に両 tarball のハッシュ、利用アプリの直接依存・導入した全パッケージの版とライセンス表記、lockfile の SHA-256、初期・遅延チャンク、実際の要求、生成物の変化を記録する。基本構成の U4 では通常の AOT の後、別のコンパイラー設定からチャート入口を読み、未導入の `echarts/core` で TS2307 になることも確認する。U4 は追加したチャートを読み込めない場合、U5 は演出の読込拒否時も確認する。別に[配布監査の手順](../../docs/verification/drawing-2026-12-16.ja.md#再実行)に同じ `c` を渡す。
+
+## 技術比較と提出物
+
+~~~sh
+(cd research/integration && npm ci && node affect.mjs)
+(cd research/integration/ai && shasum -a 256 -c SHA256SUMS)
+node research/integration/compare.mjs "$P5" "$OUT/compare"
+(cd research/integration/improved && shasum -a 256 -c SHA256SUMS)
+# 採点による終了コード1と実行エラーを区別する
+for cohort in ai improved; do
+  rc=0
+  node --import tsx research/integration/run.mjs "$P5" "$OUT/$cohort" "$cohort" || rc=$?
+  echo "$rc" > "$OUT/$cohort.exit"
+  node research/integration/results.mjs "$OUT/$cohort" "$OUT/$cohort.json"
+done
+~~~
+
+- `affect.mjs` は固定コミットの3ファイルのハッシュを検証する。取得済みの場合は `node affect.mjs "$AFFECT_DIR"` としてライセンスと `components/` があるローカルのディレクトリを渡せる。`vendor/`、試験用アプリ、個々の実行ログは Git 管理外。
+- `comparison.json` は共通のHTTP処理と表示部の照合。順序変更、欠番、承認、部分再試行、時刻と座標、解放を小さな同一入力で検査する。`engine.js` と `compare.mjs` のアプリ側処理を含む。外部部品の描画だけからサーバーの権限や永続性を推定しない。参照技術の試験コード全体のサイズを実アプリの配信量に加算しない。
+- `ai/` は4方式・各15稿の原文。`protocol/initial.md`、`change.md`、`handoff.md` の順に開示した。D のみ [接続例](protocol/adapter.md)を使う。採点コードと提出物は分離した。実行は再採点であり、AI に同じ稿を再生成させる手順は含まない。
+- `run.mjs` は凍結ハッシュを照合し、方式ごとに独立したコピーを作り、strict AOT・静的検査・サーバー・Chromium の操作・axe・320px での文字200%・破棄を検査する。5用途をそれぞれ別の起動点にして、複数起動点で共有したチャンクも配信ハッシュで確認する。研究ツリーからビルド用依存を解決するため、親に専門依存のない状態は上の独立アプリで確認する。
+- `improved/` は追加の C 15稿。改善前の稿を上書きせず、作成、改修、引継ぎの順と評価条件を維持した。`results.mjs` は全稿のハッシュを再確認し、コンパイルできなかった稿の操作結果は `null` とする。初回60稿の CSS の正誤は独立読解の結果を使う。改善後に初回のラベルを流用しない。
+- `ai.json` に各稿のハッシュ、手順、最初に止まった箇所、配信資産、検査結果を残す。`*-static.json` は比較用に同じ検査器を通した全診断。`operations` は指定した画面操作の成否であり、未確定入力と確定モデルの区別、違反の見逃し、表示品質を別に確認する。診断、操作、はみ出し等で未達があると終了コード1となる。提出物の書換えで解消しない。R2/U5 の `staticVisits` は先頭・第2章・戻るを順に記録する。完走数には表示位置の合否を含めず、期待する URL 断片、フォーカス、実際の交差を別に読む。手動の静止操作と OS 設定単独の切替も分ける。
+
+## 実操作と性能
+
+~~~sh
+for suite in motion operations drawing playback integration; do
+  UI_CROSS_BROWSER_EVIDENCE="$OUT/$suite" npm run test:cross-browser -- --suite="$suite"
+done
+npm run build
+UI_FIXTURE_PORT=4307 node scripts/serve.mjs
+~~~
+
+サーバーを残し、同じ `OUT` を指定した別の端末で以下を順番に実行する。機能試験・ビルド・別の計測は同時に実行しない。実行前に `/catalog/integration/` の表示と対象ポートを確認する。
+
+~~~sh
+url=http://127.0.0.1:4307
+node scripts/verification/integration-response.mjs "$url" "$OUT/response"
+node scripts/verification/playback-clock.mjs --url "$url" --output "$OUT/clock.json"
+node scripts/verification/playback-media-comparison.mjs --url "$url" --output "$OUT/media.json"
+node scripts/verification/playback-drawing.mjs --url "$url" --output "$OUT/playback-drawing.json"
+node scripts/verification/drawing-comparison.mjs --url "$url" \
+  --konva "$PWD/research/integration/node_modules/konva/konva.min.js" --output "$OUT/drawing.json"
+node scripts/verification/drawing-results.mjs "$OUT/drawing.json" "$OUT/drawing-summary.json"
+~~~
+
+ブラウザーでの実操作と、フレーム計測のために DOM から渡すイベントを分けて記録する。応答の計測外で U1 の保存件数を照合する。他の用途で閲覧・編集だけから送られた POST は失敗とする。実運用の通信遅延、入力機器の遅延、外部サービスの可用性はこの計測に含まれない。
