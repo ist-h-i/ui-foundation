@@ -27,39 +27,42 @@ function format(ms:number) {
     .actions button {padding-inline:var(--ui-space-control-gap);}
     .state {margin-inline-start:auto; color:var(--ui-color-muted);}
     p {margin-block:var(--ui-space-control-gap); color:var(--ui-color-muted);}
+    .disabled-reason {overflow-wrap:anywhere; font-weight:var(--ui-weight-control);}
+    .disabled-reason:empty {margin:0;}
   `],
   template:`
-  <div role="group" [attr.aria-label]="t('group')" data-playback-controls>
+  <div role="group" [attr.aria-label]="t('group')" [attr.aria-disabled]="blocked() ? 'true' : null" data-playback-controls>
+    <p role="status" class="disabled-reason">{{disabledReason()?.trim()}}</p>
     <div class="time" dir="ltr">
       <span data-clock>{{format(state().timeMs)}}</span>
-      <input type="range" step="1" min="0" [max]="controller().duration()" [value]="round(state().timeMs)"
+      <input type="range" [disabled]="blocked()" step="1" min="0" [max]="controller().duration()" [value]="round(state().timeMs)"
         [attr.aria-label]="t('seek')" [attr.aria-valuetext]="format(state().timeMs)" data-seek
-        (pointerdown)="controller().pause()" (input)="controller().seek($any($event.target).valueAsNumber)">
+        (pointerdown)="!blocked() && controller().pause()" (input)="!blocked() && controller().seek($any($event.target).valueAsNumber)">
       <span>{{format(controller().duration())}}</span>
     </div>
     <div class="actions">
-      <button uiAction data-stop (click)="controller().stop()">{{t('start')}}</button>
-      <button uiAction data-reverse [disabled]="controller().media() || controller().reduced()" (click)="controller().play(-1)">{{t('reverse')}}</button>
-      <button uiAction emphasis="primary" data-play [disabled]="controller().reduced() && !state().playing"
+      <button uiAction data-stop [disabled]="blocked()" (click)="controller().stop()">{{t('start')}}</button>
+      <button uiAction data-reverse [disabled]="blocked() || controller().media() || controller().reduced()" (click)="controller().play(-1)">{{t('reverse')}}</button>
+      <button uiAction emphasis="primary" data-play [disabled]="blocked() || (controller().reduced() && !state().playing)"
         (click)="state().playing ? controller().pause() : controller().play()">{{t(state().playing?'pause':'play')}}</button>
       @if(controller().document().scenes.length > 1){
-        <button uiAction (click)="jump(-1)" [disabled]="index()===0">{{t('prev')}}</button>
-        <button uiAction (click)="jump(1)" [disabled]="index()===controller().document().scenes.length-1">{{t('next')}}</button>
+        <button uiAction (click)="jump(-1)" [disabled]="blocked() || index()===0">{{t('prev')}}</button>
+        <button uiAction (click)="jump(1)" [disabled]="blocked() || index()===controller().document().scenes.length-1">{{t('next')}}</button>
       }
-      <select class="ui-field-control" data-speed [attr.aria-label]="t('speed')" (change)="controller().setSpeed(+$any($event.target).value)">
+      <select class="ui-field-control" data-speed [disabled]="blocked()" [attr.aria-label]="t('speed')" (change)="!blocked() && controller().setSpeed(+$any($event.target).value)">
         @for(rate of rates; track rate){<option [value]="rate" [selected]="rate===state().speed">{{rate}}×</option>}
       </select>
       @if (!controller().media()){
-        <label><input type="checkbox" data-loop [checked]="!!state().loop"
-          (change)="loop($any($event.target).checked)">{{t('loop')}}</label>
+        <label><input type="checkbox" data-loop [disabled]="blocked()" [checked]="!!state().loop"
+          (change)="!blocked() && loop($any($event.target).checked)">{{t('loop')}}</label>
       }
       <span class="state" role="status">{{controller().media()?t('media')+' · ':''}}{{controller().frame().scene.name}} · {{t(state().playing?(state().direction===1?'playing':'back'):'paused')}}</span>
     </div>
     @if (state().loop; as bounds) {
       <div class="actions">
-        <label>{{t('from')}}<input class="ui-field-control" type="number" (keydown)="$event.key === 'Enter' && !$event.isComposing ? $event.preventDefault() : undefined" min="0" #a [value]="bounds.startMs"></label>
-        <label>{{t('to')}}<input class="ui-field-control" type="number" (keydown)="$event.key === 'Enter' && !$event.isComposing ? $event.preventDefault() : undefined" min="1" #b [value]="bounds.endMs"></label>
-        <button uiAction (click)="range(a.valueAsNumber,b.valueAsNumber)">{{t('apply')}}</button>
+        <label>{{t('from')}}<input class="ui-field-control" type="number" (keydown)="$event.key === 'Enter' && !$event.isComposing ? $event.preventDefault() : undefined" min="0" [disabled]="blocked()" #a [value]="bounds.startMs"></label>
+        <label>{{t('to')}}<input class="ui-field-control" type="number" (keydown)="$event.key === 'Enter' && !$event.isComposing ? $event.preventDefault() : undefined" min="1" [disabled]="blocked()" #b [value]="bounds.endMs"></label>
+        <button uiAction [disabled]="blocked()" (click)="range(a.valueAsNumber,b.valueAsNumber)">{{t('apply')}}</button>
         @if (invalid()){<span role="alert">{{t('invalid')}}</span>}
       </div>
     }
@@ -68,6 +71,9 @@ function format(ms:number) {
 })
 export class PlaybackControls {
   readonly controller = input.required<PlaybackController>();
+  /** Application-owned reason and recovery action. The owner also controls when playback pauses. */
+  readonly disabledReason = input<string | null>(null);
+  protected readonly blocked = computed(() => !!this.disabledReason()?.trim());
   private readonly text = messageTextFor<keyof typeof playbackMessages>(injectComponentMessageText(playbackMessages));
   protected readonly state = computed(() => this.controller().state());
   protected readonly index = computed(() => this.controller().document().scenes.indexOf(this.controller().frame().scene));

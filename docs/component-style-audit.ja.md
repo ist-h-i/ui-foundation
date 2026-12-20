@@ -8,8 +8,8 @@
 
 | 宣言 | 公開範囲 | 生成元と配置の判断 |
 | --- | --- | --- |
-| `ActionControl` | 全・コア | [`action-control.ts:60`](../templates/angular/action-control.ts#L60)。操作面と文字の基本設定は `styles.css`、アイコンの順序はテンプレートで指定する。操作名とアイコンのまとまり、処理中表示の幅と折り返しは `actionContentStyles` で制御する。 |
-| `ActionLink` | 全・コア | [`action-control.ts:125`](../templates/angular/action-control.ts#L125)。操作面は `styles.css`、処理中の折り返しは `ActionControl` と共有する `actionContentStyles` で制御する。外部リンク表示は部品内で指定する。 |
+| `ActionControl` | 全・コア | [`action-control.ts:65`](../templates/angular/action-control.ts#L65)。操作面と文字の基本設定は `styles.css`、アイコンの順序はテンプレートで指定する。操作名とアイコンのまとまり、処理中表示の幅と折り返しは `actionContentStyles` で制御する。 |
+| `ActionLink` | 全・コア | [`action-control.ts:156`](../templates/angular/action-control.ts#L156)。操作面は `styles.css`、処理中の折り返しは `ActionControl` と共有する `actionContentStyles` で制御する。外部リンク表示は部品内で指定する。 |
 | `ActionFeedback` | 全 | [`action-feedback.ts:12`](../templates/angular/action-feedback.ts#L12)。`styles`。移設済み (#47)。成功と領域の固有規則。通知面・色と非表示は `styles.css`。 |
 | `IconButton` | 全 | [`actions.ts:15`](../templates/angular/actions.ts#L15)。`styles`。移設。アイコン単体の余白・丸型をローカル化。操作面と押下は `styles.css`。 |
 | `ButtonGroup` | 全 | [`actions.ts:35`](../templates/angular/actions.ts#L35)。`styles`、ホストまたは要素への動的指定。移設済み (#49)。ホストの配置・非表示。投影された操作要素は `styles.css`。 |
@@ -19,6 +19,7 @@
 | `FloatingActionButton` | 全 | [`actions.ts:171`](../templates/angular/actions.ts#L171)。`styles`。現配置を維持。部品自身の表示を定義する。 |
 | `CopyButton` | 全 | [`actions.ts:207`](../templates/angular/actions.ts#L207)。`styles`。現配置を維持。部品自身の表示を定義する。 |
 | `Agenda` | 全 | [`agenda.ts:8`](../templates/angular/agenda.ts#L8)。`scheduler-view.ts#schedulerStyles`、部品の `styles` 経由。現配置を維持。部品群で共有する定義を参照する。 |
+| `ChapterNavigation` | 全、navigation | [chapter-navigation.ts](../templates/angular/chapter-navigation.ts)。スクロールと明示操作を区別する。現在地の表示は既存ナビゲーションのスタイルを使う。 |
 | `AnchorNavigation` | 全 | [anchor-navigation.ts](../templates/angular/anchor-navigation.ts)の`styles`と対象要素への動的指定。目次の階層は論理方向の余白・境界線を使用する。 |
 | `StepNavigation` | 全、単独 | [step-navigation.ts](../templates/angular/step-navigation.ts)の`styles`。段階と状態をセマンティックトークンで表示し、追加のCSS読み込みを必要としない。 |
 | `AsyncRegion` | 全 | [`async-region.ts:12`](../templates/angular/async-region.ts#L12)。`styles`。移設済み (#47)。領域の固有余白。通知面・色と非表示は `styles.css`。 |
@@ -155,8 +156,8 @@
 | `SideNav` | 全 | [`navigation-tree.ts:9`](../templates/angular/navigation-tree.ts#L9)。`styles`、テンプレートのスタイル指定。現配置を維持。部品自身の表示を定義する。 |
 | `BottomNavigation` | 全 | [`navigation-tree.ts:82`](../templates/angular/navigation-tree.ts#L82)。`styles`。現配置を維持。部品自身の表示を定義する。 |
 | `NavigationItem` | 全 | [`navigation.ts:88`](../templates/angular/navigation.ts#L88)。共通を維持。投影先にかかわらず `navigation.ts#navigationStyles` がリンクのクラスに適用される。 |
-| `Navigation` | 全 | [`navigation.ts:99`](../templates/angular/navigation.ts#L99)。`navigation.ts#navigationStyles`、部品の `styles` 経由。現配置を維持。投影されたリストとリンクに届く `ViewEncapsulation.None`。 |
-| `Breadcrumb` | 全 | [`navigation.ts:113`](../templates/angular/navigation.ts#L113)。`navigation.ts#navigationStyles`、部品の `styles` 経由。現配置を維持。投影・内部描画の双方を扱う `ViewEncapsulation.None`。 |
+| `Navigation` | 全 | [`navigation.ts:100`](../templates/angular/navigation.ts#L100)。`navigation.ts#navigationStyles`、部品の `styles` 経由。現配置を維持。投影されたリストとリンクに届く `ViewEncapsulation.None`。 |
+| `Breadcrumb` | 全 | [`navigation.ts:114`](../templates/angular/navigation.ts#L114)。`navigation.ts#navigationStyles`、部品の `styles` 経由。現配置を維持。投影・内部描画の双方を扱う `ViewEncapsulation.None`。 |
 | `NotificationCenter` | 全 | [`notification-center.ts:20`](../templates/angular/notification-center.ts#L20)。`styles`。現配置を維持。部品自身の表示を定義する。 |
 | `Snackbar` | 全 | [`notifications.ts:16`](../templates/angular/notifications.ts#L16)。`notifications.ts#positionStyles`、部品の `styles` 経由。現配置を維持。部品群で共有する定義を参照する。 |
 | `NotificationHost` | 全 | [`notifications.ts:114`](../templates/angular/notifications.ts#L114)。`notifications.ts#positionStyles`、部品の `styles` 経由。現配置を維持。部品群で共有する定義を参照する。 |

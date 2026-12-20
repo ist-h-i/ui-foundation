@@ -318,6 +318,12 @@ export function disconnected(job: WritableSignal<ExecutionState>, request: Execu
 
 The app supplies `send`. For inspection, read the original `operationId`. If a response is missing or the connection drops, call `disconnected` with the original request and allow another lookup. Never relabel a stale event with the current ID or restore decision controls without a fresh permission check. When leaving, stop observation and retain the draft and operation identity. Actual cancellation requires service confirmation.
 
+### Keyboard focus, blocked playback and reading position
+
+- On `button[uiAction]`, bind `[focusOnDisable]="result"` and `[disabled]="done()"` to hand focus to a persistent result such as `<p #result tabindex="-1" role="status">{{ message() }}</p>`. This applies when the button owns focus and becomes disabled. The app handles removing the button, hiding a panel and transferring focus between dialogs. For temporary processing, combine `busy` with `retainFocusWhileBusy` and keep the existing request guard.
+- Pause playback before a pending edit or conflict. Pass a localized reason and next step through `[disabledReason]` on `ui-playback-controls`. A nonblank reason disables the controls. Clear it when editing resumes. Guard custom controls and other callers separately. This input does not cancel a request or pause the controller.
+- For native links in a table of contents use `ChapterNavigation` from `angular/navigation` on `nav[uiChapterNavigation]`. Bind `[chapterIds]` to unique, ordered heading IDs and set `tabindex="-1"` on the headings. For an inner scroll area, bind `[chapterRoot]` to the focusable scrolling element. Use `(currentChapterChange)` to set `[currentLocation]` on the current `a[uiNavigationItem]`, including during manual scrolling. Use `[currentPage]` only for a page. Use `(chapterActivated)` for explicit navigation and history only. Keep links, text and reading position available in static mode. Avoid competing focus and history handlers.
+
 ### Synchronized playback
 
 Read one frame per player. Dates in the activity Timeline and relative offsets in a scene have separate meanings. Use `angular/playback-model` for pure `validatePlayback`, `evaluatePlayback` and `appendPlaybackData`. Validation freezes the accepted input. A track targets one property of one object with ascending local millisecond offsets. Endpoints hold. Curves are step, linear, ease, spring or inertia. Text and booleans switch at a key. A color is RGB or RGBA hex.

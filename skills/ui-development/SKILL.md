@@ -45,6 +45,10 @@ When planning a screen, changing a workflow or selecting components, read the [s
 
 ## Implement the interaction
 
+For a review queue, parallel work, editing during playback, measurements or chapter links, read [state changes and reading position](references/component-checks.md#state-changes-and-reading-position) before coding and after each handoff. Use `[focusOnDisable]` on `button[uiAction]` when the active action becomes disabled, `[disabledReason]` on `ui-playback-controls` during a blocked edit and `ChapterNavigation` on a native table of contents. Keep focus, explanation and reading location observable after changes.
+
+Start with a wrapping layout, `min-inline-size: 0` and role-based sizes. For a scrollable reading panel use `block-size: var(--ui-size-collection-viewport)` and `max-block-size: 100dvh`. Avoid fractional viewport heights even inside `clamp()`. Scale an SVG plot with a viewBox and put long numbers in adjacent wrapping text. Give the optional chart its own bounded region.
+
 Before adding a screen or shared component, compare its path with `checks.source_roots` in the app YAML. Use the generated public entry points and app-owned components or wrappers.
 
 For staged adoption, `checks.local_component_roots` identifies app-owned source and `checks.source_roots` selects files for quality inspection. A used component outside the inspection roots produces `unchecked-local-component`. Use the default error for full coverage of local components used by inspected screens, or set `checks.unchecked_local_components: warning` during migration and add the child sources as they are ready. Approval of an external component requires its installed package module and public export. For app-wide inspection with known quality violations, use a reviewed baseline. [Source coverage and staged adoption](../../docs/static-checks.en.md#adopt-checks-screen-by-screen)
@@ -81,6 +85,7 @@ Other entries that use the basic dependencies include:
 - Follow the [graphics and reading checks](references/component-checks.md#graphics-and-reading-after-reflow). Keep the standard diagram and table usable with the chart switched off, failed or uninstalled. Check enlarged labels at the edges. Resize after a chapter jump and verify that the focused destination stays visible before any further interaction.
 
 - For model-only imports such as `ChartSeries`, use `angular/feature-models`.
+- For spreadsheet calculations, QR and barcode rendering install only the matching local engine archives from the CLI build. Verify a production bundle including the worker when applicable. Type declarations do not establish runtime availability.
 
 Check [specialist dependencies by entry point](../../docs/ui-library-consumer-guide.en.md#specialist-dependencies-by-entry-point) before using `angular/chart`, `angular/gantt`, `angular/map`, `angular/scheduler`, `angular/agenda`, `angular/code-editor`, `angular/rich-text-editor`, `angular/markdown-editor`, `angular/spreadsheet` or `angular/pdf-viewer`. Keep spreadsheets separate from basic tables and PDF previews separate from file selection. Import `QRCode` from `angular/qr-code`, `Barcode` from `angular/barcode`, and use `angular/diff-viewer` and `angular/json-viewer` independently. Load the global styles described in the consumer guide. For a few icons use `Icon` and `selected` from `angular/icons`, importing each `shape` from its public file such as `angular/icons/search`. Register lazy-route shapes on that route. For the twelve defaults use `provideUiIcons()` from `angular/icons/defaults`. Apps sharing Lucide DI enable `icons.lucide_interop`, sync, and use the providers in `angular/icons/lucide`. [Registration and migration examples](../../docs/ui-library-consumer-guide.en.md#register-icons)
 

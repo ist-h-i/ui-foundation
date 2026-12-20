@@ -27,16 +27,66 @@ test('generated guidance keeps size and text roles separate in the consumer chec
   await syncProject({ root: app });
   const guide = await readFile(resolve(app, '.agents/skills/project-ui/references/component-checks.md'), 'utf8');
   const css = example(guide, 'Text and box size', 'css');
+  const reading = example(guide, 'Tracking the chapter being read', 'css');
   const input = parseConfig(source);
   input.checks = { source_roots: ['app'], approved_components: [], exceptions: [] };
   const config = resolveConfig(input);
   await mkdir(resolve(app, 'app'));
-  await writeFile(resolve(app, 'app/valid.css'), css);
+  await writeFile(resolve(app, 'app/valid.css'), css + reading);
+  await writeFile(resolve(app, 'app/viewport.css'), reading.replace('100dvh', 'clamp(var(--ui-size-control), 50dvh, 100dvh)'));
   await writeFile(resolve(app, 'app/invalid.css'), css.replace('--ui-size-control', '--ui-text-body'));
   const report = await checkSources({ root: app, config, policy: createSourcePolicy(config) });
-  assert.equal(report.files, 2);
-  assert.deepEqual(report.diagnostics.map(d => [d.file.split('/').pop(), d.rule, d.severity]),
+  assert.equal(report.files, 3);
+  assert.deepEqual(report.diagnostics.filter(d => !d.file.endsWith('viewport.css')).map(d => [d.file.split('/').pop(), d.rule, d.severity]),
     [['invalid.css', 'token-category', 'error']]);
+  assert.ok(report.diagnostics.some(d => d.file.endsWith('viewport.css') && d.rule === 'literal-token' && d.message.includes('50dvh')));
+});
+
+test('the installed keyboard and chapter examples keep the reading location without taking focus', async t => {
+  const app = await mkdtemp(resolve(root, '.local-reader-'));
+  t.after(() => rm(app, { recursive: true, force: true }));
+  const config = await readFile(resolve(root, 'examples/ui.config.example.yaml'), 'utf8');
+  await writeFile(resolve(app, 'ui.config.yaml'), config.replace(/\nchecks:\n[\s\S]*$/, '\n'));
+  await syncProject({ root: app });
+  const guide = await readFile(resolve(app, '.agents/skills/project-ui/references/component-checks.md'), 'utf8');
+  const heading = 'Tracking the chapter being read';
+  const template = example(guide, 'State changes and reading position', 'html') + example(guide, heading, 'html');
+  await writeFile(resolve(app, 'main.ts'), `
+    import { Component, signal } from '@angular/core';
+    import { bootstrapApplication } from '@angular/platform-browser';
+    import { ActionControl } from './.ui/generated/angular/action-control';
+    import { ChapterNavigation, Navigation, NavigationItem } from './.ui/generated/angular/navigation';
+    @Component({ selector: 'app-root', imports: [ActionControl, ChapterNavigation, Navigation, NavigationItem],
+      template: ${JSON.stringify(template)}, styles: ${JSON.stringify(example(guide, heading, 'css'))} })
+    class App {
+      current = signal('intro');
+      complete = signal(false);
+      result() { return this.complete() ? 'Confirmed' : ''; }
+      finish() { this.complete.set(true); }
+    }
+    bootstrapApplication(App);`);
+  const { compile, withApplication } = await import(new URL('../../scripts/verification/integration-browser.mjs', import.meta.url).href);
+  const bundle = await compile(app, ['main.ts'], { main: 'compiled/main.js' });
+  await withApplication(app, bundle, '/', async (url: string) => {
+    const browser = await chromium.launch({ channel: 'chromium' });
+    try {
+      const page = await browser.newPage();
+      await page.goto(url);
+      await page.getByRole('button').press('Enter');
+      await expect(page.getByText('Confirmed')).toBeFocused();
+      await page.getByRole('link', { name: 'Details' }).click();
+      const section = page.getByRole('heading', { name: 'Details' });
+      await expect(section).toBeFocused();
+      await page.setViewportSize({ width: 320, height: 850 });
+      await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+      await expect(section).toBeInViewport();
+      await expect(page.locator('a[aria-current]')).toHaveText('Details');
+      await page.locator('article').press('Home');
+      await expect(page.locator('a[aria-current]')).toHaveText('Introduction');
+      await expect(page.locator('article')).toBeFocused();
+      await expect(page).toHaveURL(/#details$/);
+    } finally { await browser.close(); }
+  });
 });
 
 test('generated focus and series examples run with strict Angular templates and ES2022', async t => {

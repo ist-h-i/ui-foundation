@@ -82,8 +82,54 @@ Choose the semantic role by the CSS property. A text token controls the font. Fo
 
 Check empty, streamed and long text in every profile. Run the app's source check on both template styles and stylesheets. A text token on a minimum dimension still violates the role even when the lengths happen to match.
 
+### State changes and reading position
+
+**Actions and background work.** Keep reorder controls outside a repeated row or track by stable identity. Keep the action available when another activation is meaningful. For a temporary wait, `[busy]` with `retainFocusWhileBusy` suppresses duplicate activations. When an action becomes disabled, pass a rendered native element in the same region. Use `[disabled]` on the directive. For a disappearing action, restore owned focus after rendering as in the conditional opener below. Do not steal focus from someone typing elsewhere.
+
+```html
+<button uiAction type="button" [disabled]="complete()" [focusOnDisable]="feedback"
+        (click)="finish()">Confirm</button>
+<p #feedback tabindex="-1" role="status">{{ result() }}</p>
+```
+
+Give the result a meaningful visible message, visible focus and a next step. Test Enter on the final page of a queue, the last update of a stream, permission changes, retry, approval and recovery. Tab to a different input before an asynchronous result arrives and check it keeps focus. Preserve the operation identity and the user's note across all these transitions.
+
+**Pending edits.** Pause the controller before blocking interaction. Pass `[disabledReason]="blocked() ? reason() : null"` to `ui-playback-controls`. Supply visible localized text describing both the cause and the recovery action. Keep the reason outside hidden or inert subtrees. Disable custom play, step and history buttons too, and guard their handlers. Keep the pending draft, preview and last confirmed value separate. Retain the draft on conflict and move focus back to the field on an explicit request to continue.
+
+### Tracking the chapter being read
+
+Import `ChapterNavigation`, `Navigation` and `NavigationItem` from `angular/navigation`. Use stable heading IDs in document order. Set `current = signal('intro')`. Update the current link from the chapter being read. Reserve `chapterActivated` for explicit navigation. Do not drive the current link from the last clicked URL or register a second scrolling handler for the same links.
+
+```html
+<nav uiNavigation uiChapterNavigation label="Contents" [chapterIds]="['intro', 'details']"
+     [chapterRoot]="reader" (currentChapterChange)="current.set($event)">
+  <ul>
+    <li><a uiNavigationItem href="#intro" [currentLocation]="current() === 'intro'">Introduction</a></li>
+    <li><a uiNavigationItem href="#details" [currentLocation]="current() === 'details'">Details</a></li>
+  </ul>
+</nav>
+<article #reader class="reader" tabindex="0" aria-label="Article">
+  <section><h2 id="intro" tabindex="-1">Introduction</h2><p>…</p></section>
+  <section><h2 id="details" tabindex="-1">Details</h2><p>…</p></section>
+</article>
+```
+
+```css
+.reader {
+  block-size: var(--ui-size-collection-viewport);
+  max-block-size: 100dvh;
+  overflow-y: auto;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
+}
+.reader section { min-block-size: 100%; }
+```
+
+Omit `chapterRoot` for document scrolling. Measure progress against the scrollable extent, including after reflow. Press Home in the scroll area after jumping to a chapter, then resize. Confirm the top link becomes current and progress returns to zero while focus, URL and history remain undisturbed.
+
 ### Graphics and reading after reflow
 
+- For a plot in a narrow column, use a padded SVG viewBox, `display: block; inline-size: 100%; block-size: auto` and a responsive parent. Fit the entire series in view. Use content coordinates for geometry and semantic colors for ink. Keep times and values in matching, wrapping HTML and in the table. Keep an optional specialist view in a separate container. Fit its axes to the available width or offer an overview and a clearly labelled detail view.
 - Derive a standard graphic, selectable table and optional interactive chart from the same accepted data. Turn the chart off, fail its load and remove it. The standard view still needs its own drawing, labels, current selection and notes. A table alone cannot replace a requested diagram. Keep growing labels in normal flow beside the plot, or measure them after text enlargement. Check extrema and both edges for clipping and overlap.
 - Follow an explicit chapter link, then change width and text size without clicking or scrolling. Compare the fragment, current chapter, heading and focused element inside the actual scroll container. Use native anchoring where possible. If layout can move the destination, observe the content that changes height, including preceding sections. While the reader is still at the requested destination, realign only a displaced target, instantly and without a history entry. Release that intent on manual navigation away. Avoid focus theft, resize loops and animation. Disconnect observers on teardown.
 

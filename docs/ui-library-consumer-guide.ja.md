@@ -488,6 +488,12 @@ export function disconnected(job: WritableSignal<ExecutionState>, request: Execu
 
 `send` はアプリ側で用意します。照会では元の `operationId` に対して読み取りを行います。未着や通信切断で結果が確定しないときは、切断した要求に対して `disconnected` を呼び、再照会できるようにします。別の要求への応答を現在の番号に付け替えたり、権限が確認できないまま操作を再表示したりしないでください。画面を閉じるときは購読を終了し、下書きと要求の対応を保持します。実処理の取消しにはサービス側の応答が必要です。
 
+### フォーカス、再生の保留、現在章
+
+- `button[uiAction]` に `[disabled]="done()"` と `[focusOnDisable]="result"` を指定すると、フォーカスを持つボタンが無効になった時に `<p #result tabindex="-1" role="status">{{ message() }}</p>` などの残る要素へフォーカスを移せます。ボタンの撤去、パネルを閉じる操作、ダイアログ間の移動はアプリ側が扱います。一時的な処理中は `busy` と `retainFocusWhileBusy` を併用し、要求の重複もアプリ側で防ぎます。
+- 編集を保留する時や競合時は先に再生を止めます。`ui-playback-controls` の `[disabledReason]` に理由と再開方法を利用者の言語で渡すと、空白以外の文字がある間は操作群が無効になります。再開時に解除します。独自のボタンや他の呼出元にもガードを設けます。この入力だけでは再生の一時停止や通信の取消しは行いません。
+- 章の目次には `angular/navigation` の `ChapterNavigation` を `nav[uiChapterNavigation]` として使います。`[chapterIds]` に一意な見出しの ID を読む順に渡し、見出しには `tabindex="-1"` を付けます。本文だけをスクロールする場合はフォーカス可能なスクロール領域を `[chapterRoot]` に指定します。手動移動も含めた現在章は `(currentChapterChange)` から `a[uiNavigationItem]` の `[currentLocation]` に反映し、明示移動や履歴の通知には `(chapterActivated)` を使います。静止時にもリンク・本文・現在地を残し、履歴やフォーカスの制御を重複させないでください。
+
 ### 同期再生
 
 活動履歴の Timeline は日時を扱います。再生位置は文書の先頭からのミリ秒、キーの時刻はシーン内のミリ秒です。`angular/playback-model` の `validatePlayback` は検証済みの入力を凍結します。`evaluatePlayback` で同じ時刻から表示を復元します。対象と属性ごとにトラックを作り、キーを昇順で指定してください。区間外は端点の値です。補間は step、linear、ease、spring、inertia です。文字・真偽値はキーで切り替わります。色は RGB または RGBA の16進表記です。

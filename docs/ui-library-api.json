@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source": "templates/angular",
   "purpose": "Exact source API inventory; compiler inference, inherited inputs and application correctness require consumer validation.",
-  "source_count": 251,
+  "source_count": 252,
   "public_components": {
     "PageFrame": {
       "entry": "page-frame",
@@ -75,6 +75,12 @@
       "tier": "basic",
       "path": "templates/angular/navigation.ts",
       "declaration": "NavigationItem"
+    },
+    "ChapterNavigation": {
+      "entry": "navigation",
+      "tier": "basic",
+      "path": "templates/angular/chapter-navigation.ts",
+      "declaration": "ChapterNavigation"
     },
     "SideNav": {
       "entry": "navigation-menus",
@@ -1442,7 +1448,7 @@
     },
     {
       "path": "templates/angular/action-control.ts",
-      "sha256": "ebca8546cce1b97b92a24177b3b07396625dc7942c224c017da959b01f5e20ac",
+      "sha256": "75c03e908c3479f331ccb7396c4249796070647229902bb28c04c52c828777c5",
       "declarations": [
         {
           "names": [
@@ -1464,7 +1470,9 @@
               "selector": "'button[uiAction]'"
             }
           ],
-          "extends": [],
+          "extends": [
+            "implements OnChanges"
+          ],
           "members": [
             {
               "name": "variant",
@@ -1521,6 +1529,12 @@
               "initializer": "input(false, { transform: booleanAttribute })"
             },
             {
+              "name": "focusOnDisable",
+              "kind": "input",
+              "declaration": "readonly focusOnDisable = input<HTMLElement | null>(null);",
+              "initializer": "input<HTMLElement | null>(null)"
+            },
+            {
               "name": "disabled",
               "kind": "input",
               "declaration": "readonly disabled = input(false, { transform: booleanAttribute });",
@@ -1531,6 +1545,11 @@
               "kind": "input",
               "declaration": "readonly type = input<'button' | 'submit' | 'reset'>('button');",
               "initializer": "input<'button' | 'submit' | 'reset'>('button')"
+            },
+            {
+              "name": "ngOnChanges",
+              "kind": "method",
+              "declaration": "ngOnChanges(changes: SimpleChanges): void"
             }
           ]
         },
@@ -2968,6 +2987,49 @@
               "name": "validate",
               "kind": "method",
               "declaration": "validate(control:AbstractControl):ValidationErrors|null"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/chapter-navigation.ts",
+      "sha256": "afd5d7c8251c3def5d88a0527dc130f5775893ede0aaba3575d7206b2b5462cf",
+      "declarations": [
+        {
+          "name": "ChapterNavigation",
+          "kind": "class",
+          "decorators": [
+            {
+              "name": "Directive",
+              "selector": "'nav[uiChapterNavigation]'"
+            }
+          ],
+          "extends": [],
+          "members": [
+            {
+              "name": "chapterIds",
+              "kind": "input",
+              "declaration": "readonly chapterIds = input.required<readonly string[]>();",
+              "initializer": "input.required<readonly string[]>()"
+            },
+            {
+              "name": "chapterRoot",
+              "kind": "input",
+              "declaration": "readonly chapterRoot = input<HTMLElement | null>(null);",
+              "initializer": "input<HTMLElement | null>(null)"
+            },
+            {
+              "name": "currentChapterChange",
+              "kind": "output",
+              "declaration": "readonly currentChapterChange = output<string>();",
+              "initializer": "output<string>()"
+            },
+            {
+              "name": "chapterActivated",
+              "kind": "output",
+              "declaration": "readonly chapterActivated = output<string>();",
+              "initializer": "output<string>()"
             }
           ]
         }
@@ -13799,7 +13861,7 @@
     },
     {
       "path": "templates/angular/index.ts",
-      "sha256": "e590e7eb5d3ed68f1104a792cca31f2eaacd00f8e9b95f79a8576bf88817ade8",
+      "sha256": "744acd15170699290d00c9b7e7e27902abd75bb9f9dae4ae596cfc0ed5ed6504",
       "declarations": [
         {
           "kind": "export",
@@ -13831,7 +13893,7 @@
         },
         {
           "kind": "export",
-          "declaration": "export { Navigation, Breadcrumb, NavigationItem } from './navigation';"
+          "declaration": "export { Navigation, Breadcrumb, NavigationItem, ChapterNavigation } from './navigation';"
         },
         {
           "kind": "export",
@@ -17161,7 +17223,7 @@
     },
     {
       "path": "templates/angular/navigation.ts",
-      "sha256": "1b3d1891c1545b79c0739c032294ebf5af1bfb4481eccac99dbd3fb2d27f2e09",
+      "sha256": "29a0bcf6f36ce0eee35c4903928dbbe229a477f8592bf0cfb25b0c4cefd22eb3",
       "declarations": [
         {
           "name": "NavigationItem",
@@ -17178,6 +17240,12 @@
               "name": "currentPage",
               "kind": "input",
               "declaration": "readonly currentPage = input(false, { transform: booleanAttribute });",
+              "initializer": "input(false, { transform: booleanAttribute })"
+            },
+            {
+              "name": "currentLocation",
+              "kind": "input",
+              "declaration": "readonly currentLocation = input(false, { transform: booleanAttribute });",
               "initializer": "input(false, { transform: booleanAttribute })"
             }
           ]
@@ -17265,6 +17333,10 @@
         {
           "kind": "export",
           "declaration": "export type { BreadcrumbItem } from './navigation-model';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export {ChapterNavigation} from './chapter-navigation';"
         }
       ]
     },
@@ -18579,7 +18651,7 @@
     },
     {
       "path": "templates/angular/playback-controls.ts",
-      "sha256": "cf635a9dd9cb0aa7e985a1af80e54c442ec4d681965b02d4c4076fa58fcccc11",
+      "sha256": "ebe363b9516a700ab11a547c75730dfb32608b44efac1b3b911a3ab139b0953b",
       "declarations": [
         {
           "name": "PlaybackControls",
@@ -18597,6 +18669,12 @@
               "kind": "input",
               "declaration": "readonly controller = input.required<PlaybackController>();",
               "initializer": "input.required<PlaybackController>()"
+            },
+            {
+              "name": "disabledReason",
+              "kind": "input",
+              "declaration": "readonly disabledReason = input<string | null>(null);",
+              "initializer": "input<string | null>(null)"
             }
           ]
         },

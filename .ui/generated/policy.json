@@ -2613,6 +2613,12 @@
         "selector": "ui-cascader"
       },
       {
+        "file": ".ui/generated/angular/chapter-navigation.ts",
+        "kind": "directive",
+        "name": "ChapterNavigation",
+        "selector": "nav[uiChapterNavigation]"
+      },
+      {
         "file": ".ui/generated/angular/chart.ts",
         "kind": "component",
         "name": "Chart",
