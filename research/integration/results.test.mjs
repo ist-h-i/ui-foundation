@@ -26,9 +26,17 @@ test('a partial checkpoint cannot become an AOT failure count',async t=>{
   assert.equal(partial.status,1);
   assert.match(partial.stderr,/Incomplete assessment/);
   await assert.rejects(readFile(output),{code:'ENOENT'});
-  Object.assign(cases.at(-1),{compiled:true,operations:true});
+  const last=cases.at(-1);
+  Object.assign(last,{compiled:true,failure:['Test server unavailable']});
+  const unstarted=await run();
+  assert.equal(unstarted.status,1);
+  assert.match(unstarted.stderr,/Operation never started/);
+  await assert.rejects(readFile(output),{code:'ENOENT'});
+  // A failure at a recorded step, in contrast, is a measured operation failure.
+  last.at='load';
   const finished=await run();
   assert.equal(finished.status,0,finished.stderr);
   const report=JSON.parse(await readFile(output,'utf8'));
+  assert.equal(report.arms.C.cases.at(-1).operations,false);
   assert.deepEqual(report.arms.C.cases.filter(c=>!c.compiled).map(c=>c.codes),[['TS2353']]);
 });

@@ -89,17 +89,34 @@ async function prepare(app,screen,chart,animated=screen==='site'){
   await writeFile(resolve(app,'main.ts'),"import {bootstrapApplication} from '@angular/platform-browser';\n"+main);
 }
 
-async function exercise(browser,url,screen,chart,animated,denyPlayback=false){
+async function exercise(browser,url,screen,chart,animated,chunks,denyPlayback=false){
   let story;
   const page=await browser.newPage();
   const errors=[];
   page.on('pageerror',err=>errors.push(err.message));
+  if(screen==='site'||screen==='analysis'){
+    // The HTTP fixture records delivered assets only. Also fail attempted requests
+    // for removed or unknown resources, even if the app catches a loading error.
+    const origin=new URL(url).origin;
+    const resources=new Set([url,origin+'/styles.css',origin+'/favicon.ico',
+      ...chunks.map(chunk=>origin+chunk.path.slice('dist'.length))]);
+    page.on('request',req=>{
+      if(!resources.has(req.url().split('#')[0]))errors.push('Unexpected request '+req.url());
+    });
+    page.on('response',res=>{if(res.status()>=400)errors.push('HTTP '+res.status()+' '+res.url());});
+  }
   try{
     let denied=0;
     if(denyPlayback)await page.route('**/site-playback-*.js',r=>{denied++;return r.abort();});
     page.setDefaultTimeout(12000);
     await page.goto(screen==='site'?url+'#rain':url);
     await page.locator('main h1').first().waitFor();
+    const checkPoint=async(time,value,note)=>{
+      await expect(page.locator('[data-point="'+time+'"]')).toHaveAttribute('aria-pressed','true');
+      await expect(page.locator('[data-seek]')).toHaveValue(String(time));
+      await expect(page.locator('[data-reading]')).toHaveText(value);
+      await expect(page.locator('[data-annotation]')).toHaveValue(note);
+    };
     if(screen==='analysis'){
       await page.click('[data-point="2000"]');
       await page.fill('[data-annotation]','draft');
@@ -107,8 +124,7 @@ async function exercise(browser,url,screen,chart,animated,denyPlayback=false){
         await page.click('[data-load-chart]');
         await page.locator('ui-chart canvas,ui-chart svg').first().waitFor();
       }
-      assert.equal(await page.inputValue('[data-annotation]'),'draft');
-      await expect(page.locator('[data-reading]')).toHaveText('32');
+      await checkPoint(2000,'32','draft');
     } else if(screen==='editor'){
       await page.fill('[data-seek]','2000');
       await page.waitForSelector('main[data-time="2000"]');
@@ -145,10 +161,14 @@ async function exercise(browser,url,screen,chart,animated,denyPlayback=false){
     if(chart){
       await page.route('**/optional-chart-*.js',r=>{denied++;return r.abort();});
       await page.reload();
+      await page.click('[data-point="2000"]');
+      await page.fill('[data-annotation]','retain on failure');
+      await checkPoint(2000,'32','retain on failure');
       await page.click('[data-load-chart]');
       await page.locator('p[role=status]').filter({hasText:'追加できません'}).waitFor();
-      await page.click('[data-point="2000"]');
-      await expect(page.locator('[data-reading]')).toHaveText('32');
+      await checkPoint(2000,'32','retain on failure');
+      await page.click('[data-point="0"]');
+      await checkPoint(0,'12','retain on failure');
     }
     assert.equal(denied,chart||denyPlayback?1:0);
     assert.deepEqual(errors,[]);
@@ -181,13 +201,13 @@ async function verify(browsers,app,screen,pkg,chart,phase,animated=screen==='sit
   await withApplication(app,bundle,'/catalog/integration/'+screen,async(url,calls)=>{
     for(const [engine,browser] of Object.entries(browsers)){
       const start=calls.length;
-      const content=await exercise(browser,url,screen,chart,animated);
+      const content=await exercise(browser,url,screen,chart,animated,chunks);
       if(engine==='chromium')story=content;
       else assert.equal(content,story,'Different chapter content in '+engine);
       // A fresh context exercises removal and the fallback independently of cached modules.
       const requests=delivery[engine]=calls.slice(start).sort((a,b)=>a.path.localeCompare(b.path));
       if(chart)assert.ok(requests.some(r=>chartCode.some(c=>r.sha256===c.sha256)));
-      if(animated)assert.equal(await exercise(browser,url,screen,chart,false,true),story,'Static fallback changed the story');
+      if(animated)assert.equal(await exercise(browser,url,screen,chart,false,chunks,true),story,'Static fallback changed the story');
     }
   },screen==='agents'||chart?['angular/specialist.css']:[]);
   const {chromium:requests,...otherRequests}=delivery;

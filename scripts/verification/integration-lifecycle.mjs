@@ -24,6 +24,7 @@ async function build(){
   await writeFile(resolve(root,'main.ts'),`
     import {createApplication} from '@angular/platform-browser';
     import {type ComponentRef,type Type} from '@angular/core';
+    import {provideUiLocale} from './.ui/generated/angular/core';
     import {type PlaybackController} from './.ui/generated/angular/playback';
     import {BusinessApp} from './tests/fixture-app/integration/business';
     import {AgentsApp} from './tests/fixture-app/integration/agents';
@@ -32,7 +33,7 @@ async function build(){
     import {AnimatedStoryApp} from './tests/fixture-app/integration/site-playback';
     const views:Record<string,Type<unknown>>={business:BusinessApp,agents:AgentsApp,editor:PlaybackCatalog,
       analysis:AnalysisApp,site:AnimatedStoryApp};
-    createApplication().then(app=>{
+    createApplication({providers:provideUiLocale({locale:'en-US',direction:'rtl'})}).then(app=>{
       const screen=location.pathname.split('/').at(-1)!;
       const host=document.querySelector('fixture-app')!;
       document.documentElement.lang='en';
@@ -105,6 +106,10 @@ function observe(){
 async function exercise(page,screen){
   const el=selector=>page.locator(selector);
   const enter=selector=>el(selector).press('Enter');
+  const titles={business:'Request review',agents:'Travel request checks',editor:'Playback studio',
+    analysis:'Inflow over time',site:'A drop of water'};
+  await expect(el('h1')).toHaveText(titles[screen]);
+  assert.equal(await el('h1').evaluate(e=>getComputedStyle(e).direction),'rtl');
   if(screen==='business'){
     await expect(el('[data-business]')).toHaveAttribute('data-ready','true');
     await el('[data-note=B]').fill('Review later');
@@ -162,7 +167,9 @@ async function verify(page,screen,url){
     if(request.method()==='POST')++posts;
   });
   for(const event of ['requestfailed','requestfinished'])page.on(event,request=>pending.delete(request));
-  await page.goto(url+'?actor='+randomUUID()+'&profile=dense&lang=en&dir=rtl');
+  const actor=randomUUID();
+  const service=new URL('/fixture/integration/'+actor+'/business/',url);
+  await page.goto(url+'?actor='+actor+'&profile=dense&lang=en&dir=rtl');
   await page.waitForFunction(()=>!!window.mount);
   await page.evaluate(observe);
   const sample=async()=>{
@@ -179,16 +186,34 @@ async function verify(page,screen,url){
     assert.equal(mounted.mounted,clocks);
     if(clocks)assert.ok(mounted.listeners.includes('pagehide'));
     if(i)assert.deepEqual(mounted.listeners,cycles[0].mounted.listeners);
+    // On the second visit, detach U1 while a real permission check is waiting.
+    // Require a failed request, not a successful reply from the fixture timeout.
+    const interrupt=screen==='business'&&i===1;
+    const waiting=async()=> (await (await page.request.get(service+'summary')).json()).waiting;
+    let held;
+    if(interrupt){
+      assert.ok((await page.request.put(service+'control',{data:{hold:'permissions'}})).ok());
+      await page.locator('[data-refresh]').press('Enter');
+      await expect.poll(waiting).toBe('permissions');
+      assert.equal(pending.size,1);
+      [held]=pending;
+      assert.equal(held.url(),service+'permissions');
+    }
+    const atDetach=pending.size;
     await page.evaluate(()=>window.detach());
     const detached=await sample();
+    if(interrupt){
+      assert.ok(held.failure(),'Expected the pending permission request to be cancelled');
+      await expect.poll(waiting).toBeNull();
+    }
     // CDK's ViewportRuler is an application singleton first used by the sortable list.
     // Its two handlers may live between views, but must not accumulate or survive the app.
     const shared=screen==='business'?['orientationchange','resize']:[];
     assert.deepEqual(detached.listeners,shared);
     assert.equal(detached.disposed,(i+1)*clocks);
     assert.equal(detached.mounted,0);
-    assert.equal(detached.requests,mounted.requests);
-    cycles.push({mounted,detached});
+    assert.equal(detached.requests,mounted.requests+atDetach);
+    cycles.push({mounted,atDetach,cancelled:!!held?.failure(),detached});
   }
   await page.evaluate(()=>window.release());
   const released=await sample();

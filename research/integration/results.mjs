@@ -38,6 +38,8 @@ for(const [id,arm] of Object.entries(arms)){
     assert.equal(typeof compiled,'boolean','Incomplete assessment '+id+'/'+name);
     assert.ok((compiled&&typeof operations==='boolean')||test.failure?.length,
       'Missing operation result or diagnostic '+id+'/'+name);
+    if(compiled&&typeof operations!=='boolean')
+      assert.ok(typeof at==='string'&&at.length>0,'Operation never started '+id+'/'+name);
     assert.equal(sha256(await readFile(new URL('./'+cohort+'/'+id+'/'+path,import.meta.url))),test.sha256);
     const diagnostics=test.diagnostics.map(d=>[d.line,d.rule,d.severity]);
     const detected=diagnostics.some(([,rule])=>rule==='literal-token'||rule==='token-category');
