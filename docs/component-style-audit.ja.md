@@ -287,7 +287,7 @@
 | [`styles.css:93`](../templates/angular/styles.css#L93) | `.ui-form-field-hint, .ui-form-field-error` | フォーム補足 |
 | [`styles.css:97`](../templates/angular/styles.css#L97) | `.ui-form-field-hint` | フォーム補足 |
 | [`styles.css:98`](../templates/angular/styles.css#L98) | `.ui-form-field-error` | フォーム補足 |
-| [`styles.css:99`](../templates/angular/styles.css#L99) | `.ui-form-field:not(:has(input[type="checkbox"]))` | フィールドの投影 |
+| [`styles.css:116`](../templates/angular/styles.css#L116) | `.ui-form-field:not(:has(input[type="checkbox"]))` | フィールドの投影 |
 | [`styles.css:100`](../templates/angular/styles.css#L100) | `.ui-form-field:not(:has(input[type="checkbox"])) > .ui-form-field-label` | フィールドの投影 |
 | [`styles.css:101`](../templates/angular/styles.css#L101) | `.ui-form-field:not(:has(input[type="checkbox"])) > :not(.ui-form-field-label)` | フィールドの投影 |
 | [`styles.css:102`](../templates/angular/styles.css#L102) | `@media (max-width:40rem)` 内の `.ui-form-field:not(:has(input[type="checkbox"]))` | フィールドの投影 |
@@ -306,7 +306,7 @@
 | [`styles.css:149`](../templates/angular/styles.css#L149) | `.ui-form-field[data-label-position="above"]:has(input.ui-field-control[type="checkbox"])` | フィールドの投影 |
 | [`styles.css:150`](../templates/angular/styles.css#L150) | `.ui-form-field[data-label-position="above"]:has(input.ui-field-control[type="checkbox"]) .ui-form-field-label` | フィールドの投影 |
 | [`styles.css:151`](../templates/angular/styles.css#L151) | `.ui-form-field[data-label-position="above"]:has(input.ui-field-control[type="checkbox"]) input` | フィールドの投影 |
-| [`styles.css:152`](../templates/angular/styles.css#L152) | `.ui-form-field[data-label-position="inline"]:has(input.ui-field-control[type="checkbox"])` | フィールドの投影 |
+| [`styles.css:187`](../templates/angular/styles.css#L187) | `.ui-form-field[data-label-position="inline"]:has(input.ui-field-control[type="checkbox"])` | フィールドの投影 |
 | [`styles.css:153`](../templates/angular/styles.css#L153) | `.ui-form-field[data-label-position="inline"]:has(input.ui-field-control[type="checkbox"]) .ui-form-field-label` | フィールドの投影 |
 | [`styles.css:154`](../templates/angular/styles.css#L154) | `.ui-form-field[data-label-position="inline"]:has(input.ui-field-control[type="checkbox"]) input` | フィールドの投影 |
 | [`styles.css:155`](../templates/angular/styles.css#L155) | `.ui-field-control[aria-invalid="true"]` | 入力の共通形 |

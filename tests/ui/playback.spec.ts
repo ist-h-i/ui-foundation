@@ -119,7 +119,7 @@ test('観測版の固定、追従、欠損と訂正、切断、明示的な記�
   await page.getByRole('button',{name:'再接続'}).click();
   await expect(page.locator('main')).toHaveAttribute('data-dirty','false');
   await page.locator('[data-capture]').click();
-  expect((await read(page)).project.data.version).toBe(5);
+  await expect.poll(async () => (await read(page)).project.data.version).toBe(5);
   await page.locator('[data-action="undo"]').click();
   await expect(amount).toHaveText('A 69 · B 44');
   await page.locator('[data-action="redo"]').click();
@@ -169,6 +169,7 @@ test('保存中の編集を保持し、結果不明の照会、失敗の再試�
   const snapshot=(await read(page)).project;
   await page.locator('[data-export]').click();
   const json=page.locator('[data-json]');
+  await expect(json).not.toHaveValue('');
   expect(JSON.parse(await json.inputValue())).toEqual(snapshot);
   await json.fill('{"version":2}');
   await page.locator('[data-import]').click();

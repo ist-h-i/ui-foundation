@@ -70,6 +70,7 @@ test('track search, visibility, locks, ordering and an empty scene with a new ta
   await expect(main(page)).toHaveAttribute('data-time','8000');
   await expect(field(page,'target')).toBeVisible();
   await action(page,'add-track').click();
+  await expect.poll(async () => (await read(page)).scenes[1].tracks.length).toBe(1);
   const added = (await read(page)).scenes[1].tracks[0];
   expect(added.keys[0].timeMs).toBe(0);
   await expect(field(page,'track')).toHaveValue(added.id);
@@ -318,6 +319,7 @@ test('explicit addition reads the current preview property and places it at zero
     target:'line0',property:'width',keys:[{timeMs:0,value:800}],
   });
   await undo(page);
+  await expect(main(page)).toHaveAttribute('data-revision','2');
   expect(await project(page)).toEqual(before.project);
 });
 
