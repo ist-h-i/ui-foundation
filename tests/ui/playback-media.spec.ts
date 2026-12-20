@@ -35,7 +35,7 @@ test('動画の実フレームと説明を正逆シークし、速度・字幕�
   await expect(page.locator('[data-reverse]')).toBeDisabled();
   const video=panel(page).locator('video');
   await panel(page).locator('select').last().selectOption('ja');
-  for(const ms of [5600,1800]) {
+  for(const ms of [600,1500,5600,1800]) {
     await seek(page).fill(String(ms));
     await at(page,ms);
     // Independently read the frame byte baked into this 30 fps movie.
@@ -277,6 +277,78 @@ test('音声の段階的な更新を受け取り、待機・一時停止中は�
     expect(slider,event).toBe(Math.round(positions[i]));
     expect(stamp,event).toBe('00:00.'+Math.floor(positions[i]));
   });
+});
+
+// A paused picture can arrive before seeked. Keep the callback that was
+// registered when the native seek started, including after cancellation.
+test('停止中のシークは最初の正しい画像で確定し、移動中や古い画像の通知では進めない',async({page})=>{
+  await open(page);
+  await choose(page,'video');
+  await at(page,0);
+  const observed=await panel(page).evaluate(root=>{
+    const video=root.querySelector('video')!;
+    type Clock={seek(ms:number):void;state():{timeMs:number}};
+    const {ng}=window as unknown as {ng:{getComponent(root:Element):{controller():Clock}}};
+    const player=ng.getComponent(root).controller();
+    const requests:number[]=[];
+    let position=0,seeking=false,handle=0;
+    let pending:VideoFrameRequestCallback|undefined,atSeek:VideoFrameRequestCallback|undefined;
+    Object.defineProperties(video,{
+      seeking:{get:()=>seeking},
+      currentTime:{get:()=>position,set:(seconds:number)=>{
+        atSeek=pending;
+        requests.push(seconds*1000);
+        position=seconds;
+        seeking=true;
+      }},
+    });
+    video.requestVideoFrameCallback=fn=>{pending=fn;return ++handle;};
+    video.cancelVideoFrameCallback=id=>{if(handle===id)pending=undefined;};
+    const event=(type:string)=>video.dispatchEvent(new Event(type));
+    function move(ms:number) {
+      player.seek(ms);
+      event('seeking');
+      return atSeek;
+    }
+    function deliver(callback:VideoFrameRequestCallback|undefined,ms:number) {
+      if(callback===pending)pending=undefined;
+      callback?.(performance.now(),{mediaTime:ms/1000} as VideoFrameCallbackMetadata);
+      return player.state().timeMs;
+    }
+    const initial=move(600);
+    seeking=false;
+    const correct=deliver(initial,600);
+    event('seeked');
+    const moving=deliver(move(1500),1500);
+    seeking=false;
+    event('seeked');
+    const settled=player.state().timeMs;
+    const mismatched=move(4100);
+    seeking=false;
+    const ahead=deliver(mismatched,4500);
+    event('seeked');
+    const old=move(900);
+    const fresh=move(900);
+    seeking=false;
+    const superseded=deliver(old,900);
+    const reverse=deliver(fresh,900);
+    event('seeked');
+    move(1200);
+    seeking=false;
+    event('seeked');
+    const released=!pending;
+    video.requestVideoFrameCallback=()=>{throw new DOMException('Unsupported while paused','NotSupportedError');};
+    move(2050);
+    seeking=false;
+    event('seeked');
+    const fallback=player.state().timeMs;
+    return {correct,moving,settled,ahead,superseded,reverse,released,fallback,requests};
+  });
+  expect(observed).toEqual({
+    correct:600,moving:600,settled:1500,ahead:1500,superseded:4100,reverse:900,
+    released:true,fallback:2050,requests:[600,1500,4100,900,900,1200,2050],
+  });
+  await expect(clock(page)).toHaveText('2050');
 });
 
 test('再シーク前の登録と新しい登録への古い画像時刻を区別し、正しい後方シークは許可する',async({page})=>{

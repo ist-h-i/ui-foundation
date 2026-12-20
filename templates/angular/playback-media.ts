@@ -132,8 +132,26 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
     }
     queuedSeek = null;
     hold('seeking');
+    const target = Math.min(timeMs / 1000, media.duration);
+    if (video && video.paused) {
+      // Request the paused picture before moving. A decoder can otherwise
+      // skip to a later keyframe even when currentTime reaches the target.
+      const version = generation;
+      try {
+        frameId = video.requestVideoFrameCallback((_, frame) => {
+          if (version !== generation || !current()) return;
+          frameId = null;
+          // Only an exact, completed observation can settle ahead of seeked.
+          if (video.paused && !video.seeking && video.currentTime === target && frame.mediaTime === target) {
+            settled(true);
+          }
+        });
+      } catch {
+        // A player that rejects paused callbacks can still seek normally.
+      }
+    }
     try {
-      if (!player.seek(Math.min(timeMs / 1000, media.duration))) hold('seek-rejected');
+      if (!player.seek(target)) hold('seek-rejected');
       else if (!media.seeking) settled(true);
     } catch {
       hold('seek-rejected');
@@ -186,7 +204,8 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
   });
   listen('loadstart', () => { if (media.readyState < 2) hold('loading'); });
   listen('loadedmetadata', () => { if (queuedSeek !== null) seek(queuedSeek); });
-  listen('seeking', () => { if (media.seeking) hold('seeking'); });
+  // The controller already entered seeking before requesting its paused picture.
+  listen('seeking', () => { if (media.seeking && status !== 'seeking') hold('seeking'); });
   listen('waiting', () => {
     if (!media.seeking && !media.paused && media.readyState < 3) hold('waiting');
   });
