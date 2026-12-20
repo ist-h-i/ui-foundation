@@ -121,6 +121,32 @@ node scripts/verification/integration-studio.mjs "$OUT/studio"
 
 起動から保存・短い再生・復元までを事前に試す場合は出力先を変え、末尾に `--smoke` を指定する。これは採点に含めない。本測定は Chromium で100・1,000・1万件、SVG・Canvas の各条件を1回ウォームアップして5回実行する。各回、異なるシーン名の保存を1回受け付けて応答を保留し、シーク20回と連続再生を行う。応答解放後の保存状態、サーバーの実行回数、文書全体と最後の再読込を照合する。`studio.json` の `runs[].rounds` に本測定の標本、`measured` に全5回の集計、`warmup` に予備実行の集計を保存する。100・1,000件のフレーム間隔または応答の p95 が上限を超えた場合も測定を最後まで実行して終了1を返す。1万件では時間の合否をつけない。
 
+### 仕上げの診断と5画面の比較
+
+[再検証仕様](../../docs/verification/dynamic-ui-integration-quality-spec.ja.md)の Q2〜Q4 は、上記の正式な性能測定の前に、別の出力先と時間帯で確認する。配信する版を切り替える前にサーバーを停止し、対象のビルドを完了させる。
+
+~~~sh
+# 配信中の版ごとに別の OUT を指定する。url は上記と同じ形式。
+node scripts/verification/playback-media-diagnostic.mjs --url "$url" --output "$OUT/events.json"
+node scripts/verification/integration-usability.mjs "$url" "$OUT/screens"
+# macOS のみ。端末の設定を変更せず、別プロセスで比較する。
+node scripts/verification/integration-usability.mjs "$url" "$OUT/keyboard" --webkit-keyboard
+~~~
+
+画面の試験は対象へ Tab で到達しなかった場合も終了1を返す。各試験の終了値と `usability.json` の `tabCount`、操作エラー、横超過、axe と画像を照合する。WebKit のリンク移動は Option+Tab を使う [操作試験](../../tests/ui/integration-navigation.spec.ts) も区別する。媒体の診断は観測処理を追加しており、正式測定の代用にはしない。
+
+~~~sh
+# サーバーと他の試験を止め、順番に実行する。
+base=$(mktemp -d)
+git archive 1be7be9208f0a293d7ace61767d1097d8546790d .ui/generated tests/fixture-app | tar -xf - -C "$base"
+node scripts/verification/integration-studio-diagnose.mjs "$OUT/controls" "$base" --controls
+node scripts/verification/integration-studio-diagnose.mjs "$OUT/initial" "$base"
+node scripts/verification/integration-studio-diagnose.mjs "$OUT/current"
+node scripts/verification/integration-studio.mjs "$OUT/smoke" --smoke
+~~~
+
+`--controls` は旧版の配信ハッシュを照合し、機能を一部止めた対照を診断用の配信にだけ組み込む。通常の診断では、既存トラックの検索が `edit.searchMs`、追加先の絞り込みと解除は `edit.targetSearch`。後者は選択欄がある版だけで測定する。`--smoke` は各規模・描画方式で動作だけを確かめる。正式実行では応答待ち、選択と履歴、各座標・接続、SVG の経路または Canvas の描画点、再読込を検査する。1万件では再読込後、先頭・中央・末尾の図形への追加と取り消しも計測外で確認する。
+
 ### 媒体の対照試験
 
 今回の初回計測とは別に、同じ端末で以前の配信資産の状態を確認した。第5段階の [記録](../../docs/verification/playback-2026-12-16.json) の `media.assets` と一致する配信物がある場合に再現できる。他の試験を止め、別端末で `cd "$P5" && UI_FIXTURE_PORT=4326 node scripts/serve.mjs` を起動する。以下のように初回と出力先を分け、得られた結果の `assets` と `script` を元の記録と照合する。異なる資産は別条件とする。

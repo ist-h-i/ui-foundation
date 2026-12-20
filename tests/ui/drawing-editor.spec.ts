@@ -27,18 +27,20 @@ test('狭幅の拡大表示で Tab 移動した図面のフォーカス枠まで
   // Press the visible part of the drawing directly. Locator.click would
   // scroll it first, concealing a jump under the pointer on focus.
   const bounds=(await stage(page).boundingBox())!;
+  const restingOutline=await stage(page).evaluate(el=>getComputedStyle(el).outline);
   expect(bounds.y+bounds.height).toBeGreaterThan(850);
   await page.mouse.click(bounds.x+bounds.width/2,bounds.y+20);
   await expect(stage(page)).toBeFocused();
   expect((await stage(page).boundingBox())!.y).toBe(bounds.y);
   await page.locator('main nav button').last().press('Tab');
   await expect(stage(page)).toBeFocused();
-  await expect.poll(()=>stage(page).evaluate(el=>{
+  await expect.poll(()=>stage(page).evaluate((el,resting)=>{
     const box=el.getBoundingClientRect(),style=getComputedStyle(el);
     const margin=parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset);
-    return parseFloat(style.outlineWidth)>0&&box.top>=margin&&box.bottom+margin<=innerHeight&&
+    return el.matches(':focus-visible')&&style.outline!==resting&&
+      parseFloat(style.outlineWidth)>0&&box.top>=margin&&box.bottom+margin<=innerHeight&&
       box.left>=margin&&box.right+margin<=innerWidth;
-  })).toBe(true);
+  },restingOutline)).toBe(true);
 });
 
 test('保存中の追記・失敗・応答喪失・版競合を区別して復旧する',async({page})=>{

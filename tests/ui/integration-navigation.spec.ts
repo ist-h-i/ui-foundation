@@ -166,7 +166,8 @@ test.describe('narrow screen at 200% text',()=>{
       await expect.poll(()=>heading.evaluate(el=>{
         const rect=el.getBoundingClientRect(),style=getComputedStyle(el);
         const margin=parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset);
-        return rect.top>=margin&&rect.bottom+margin<=innerHeight;
+        return el.matches(':focus-visible')&&style.outlineStyle==='solid'&&parseFloat(style.outlineWidth)>0&&
+          rect.top>=margin&&rect.bottom+margin<=innerHeight&&rect.left>=margin&&rect.right+margin<=innerWidth;
       })).toBe(true);
     };
     const sea=page.locator('[data-chapter=sea]');

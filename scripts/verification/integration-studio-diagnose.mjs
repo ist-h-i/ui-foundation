@@ -61,6 +61,23 @@ async function edit(){
     search.value='x0';
     search.dispatchEvent(new Event('input',{bubbles:true}));
   },()=>list.querySelector('[data-track]').options.length===1);
+  // The original search above filters existing tracks. Measure the new target
+  // picker separately, and restore it before comparing the same addition.
+  const filter=list.querySelector('[data-target-search]');
+  const targetSearch=[];
+  if(filter){
+    for(const query of ['o9999','o5000','o0','']){
+      const id=JSON.stringify(['test',query||'o0']);
+      const elapsedMs=await until(()=>{
+        filter.value=query;
+        filter.dispatchEvent(new Event('input',{bubbles:true}));
+      },()=>{
+        const targets=list.querySelector('[data-target-object]');
+        return targets.value===id && (query?targets.options.length===1:targets.options.length>1);
+      });
+      targetSearch.push({query,elapsedMs});
+    }
+  }
   const property=JSON.stringify(['test','o0','y']);
   picker().value=property;
   picker().dispatchEvent(new Event('change',{bubbles:true}));
@@ -76,7 +93,7 @@ async function edit(){
   app.select('x0');
   await tick(); await tick();
   if(!details.open||app.workspace().past.length!==before.past.length)throw new Error('Undo failed');
-  return {openMs,settledMs,options,searchMs,addMs};
+  return {openMs,settledMs,options,searchMs,targetSearch,addMs};
 }
 
 async function run(browser,url,mode){

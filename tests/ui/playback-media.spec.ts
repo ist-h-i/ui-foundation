@@ -291,9 +291,9 @@ test('再シーク前の登録と新しい登録への古い画像時刻を区�
     const controller=ng.getComponent(root).controller();
     const time=()=>controller.state().timeMs;
     const callbacks:VideoFrameRequestCallback[]=[];
-    let paused=false,seeking=false,position=.6,rate=1;
+    let paused=false,seeking=false,position=.6,rate=1,ready=4;
     Object.defineProperties(video,{
-      paused:{get:()=>paused},seeking:{get:()=>seeking},readyState:{get:()=>4},currentTime:{get:()=>position},
+      paused:{get:()=>paused},seeking:{get:()=>seeking},readyState:{get:()=>ready},currentTime:{get:()=>position},
       playbackRate:{get:()=>rate},
     });
     // Keep cancelled callbacks available for intentional late delivery.
@@ -342,6 +342,14 @@ test('再シーク前の登録と新しい登録への古い画像時刻を区�
     position=2;
     const fast=deliver(callbacks.at(-1)!,2.041);
     rate=.25;
+    event('ratechange');
+    const slowed=time();
+    const previousPicture=deliver(callbacks.at(-1)!,2.005);
+    ready=2;
+    event('waiting');
+    ready=4;
+    event('playing');
+    const played=time();
     position=2.06;
     const slow=deliver(callbacks.at(-1)!,2.064);
     const early=deliver(callbacks.at(-1)!,2.09);
@@ -349,18 +357,23 @@ test('再シーク前の登録と新しい登録への古い画像時刻を区�
     const reverse=move(.9);
     position=.94;
     const afterReverse=deliver(callbacks.at(-1)!,.933);
+    const successive=[.966,.999,1.032].map(t=>{
+      position=t-.001;
+      return deliver(callbacks.at(-1)!,t);
+    });
     const previous=callbacks.at(-1)!;
     paused=true;
     event('pause');
     const pausedMove=move(.6);
     const pausedLate=deliver(previous,1.566);
     return {moved,late,mismatched,next,first,delayed,resumed,gap,recovered,trailing,
-      ahead,fast,slow,early,reverse,afterReverse,pausedMove,pausedLate};
+      ahead,fast,slowed,previousPicture,played,slow,early,reverse,afterReverse,successive,pausedMove,pausedLate};
   });
   expect(observations).toEqual({
     moved:1500,late:1500,mismatched:1500,next:1533,first:1500,delayed:1500,resumed:1533,
     gap:1533,recovered:1900,trailing:1900,reverse:900,afterReverse:933,pausedMove:600,pausedLate:600,
-    ahead:1960,fast:2041,slow:2064,early:2064,
+    ahead:1960,fast:2041,slowed:2041,previousPicture:2041,played:2041,slow:2064,early:2064,
+    successive:[966,999,1032],
   });
   await expect(clock(page)).toHaveText('600');
 });

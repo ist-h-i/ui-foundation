@@ -110,14 +110,15 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
 
   // The native element owns readiness. currentTime can change while the previous
   // picture is still visible, so seeking must not publish the requested position.
-  function settled() {
+  function settled(newInterval = false) {
     if (!current() || media.error || media.seeking || media.readyState < 2 || queuedSeek !== null) return;
     cancel();
     const phase = media.ended ? 'ended' : media.paused ? (status === 'loading' ? 'ready' : 'paused')
       : media.readyState < 3 ? 'waiting' : 'playing';
-    // Seeking backwards starts a new interval even if reduced motion has
-    // frozen the UI clock. Do not use the previous visible time as its floor.
-    const position = media.currentTime;
+    // A speed change, pause or resume can occur between the compositor's
+    // notification and currentTime catching up. Only a seek, stop or load
+    // establishes a new interval, even when the UI clock is frozen.
+    const position = video && !newInterval ? Math.max(videoFloor, media.currentTime) : media.currentTime;
     if (video && Number.isFinite(position)) videoFloor = position;
     sample(position, phase);
     schedule();
@@ -133,7 +134,7 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
     hold('seeking');
     try {
       if (!player.seek(Math.min(timeMs / 1000, media.duration))) hold('seek-rejected');
-      else if (!media.seeking) settled();
+      else if (!media.seeking) settled(true);
     } catch {
       hold('seek-rejected');
     }
@@ -157,7 +158,7 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
     controller.pause();
     cancel();
     if (media.readyState < 1) hold('loading');
-    else settled();
+    else settled(true);
   });
   const failures = player.playbackFailed.subscribe(reason => {
     if (!sameSource() || reason === 'fullscreen') return;
@@ -196,7 +197,8 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
       sample(media.currentTime, 'playing');
     }
   });
-  for (const event of ['loadeddata', 'seeked', 'playing', 'pause', 'ended', 'ratechange']) {
+  for (const event of ['loadeddata', 'seeked']) listen(event, () => settled(true));
+  for (const event of ['playing', 'pause', 'ended', 'ratechange']) {
     listen(event, settled);
   }
   if (media.error) hold('load-error');
