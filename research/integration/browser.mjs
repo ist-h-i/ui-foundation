@@ -1,6 +1,6 @@
 import {expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
-import {keyboardActions,manualHome,playbackLock,standardGraphic} from './standard-browser.mjs';
+import {keyboardActions,manualHome,playbackLock,readingsSurface,standardGraphic} from './standard-browser.mjs';
 
 async function visit(page,id){
   return page.evaluate(async id=>{
@@ -92,7 +92,8 @@ export async function assess(page, url, task, round, result, chart, quality=fals
     requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
   const click=name=>field(name).click();
   const specialist=page.locator(':is(ui-chart[data-chart],[data-chart] ui-chart) :is(canvas,svg)');
-  const standard=page.locator(':is([data-standard] :is(canvas,svg),:is(canvas,svg)[data-standard]):not(ui-chart *)');
+  const standard=page.locator(standardSeries?readingsSurface:
+    ':is([data-standard] :is(canvas,svg),:is(canvas,svg)[data-standard]):not(ui-chart *)');
   const narrow=async()=>{
     await page.setViewportSize({width:320,height:850});
     await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
@@ -104,7 +105,6 @@ export async function assess(page, url, task, round, result, chart, quality=fals
     await narrow();
     // Read before any Playwright click/scroll can bring the destination back.
     result.reflow=await visit(page,'two');
-    if(standardSeries)result.manual=await manualHome({page,field,rendered,check,visit,read});
     await page.evaluate(font=>{document.documentElement.style.fontSize=font;},font);
     await page.setViewportSize(size);
     await rendered();
@@ -425,7 +425,7 @@ export async function assess(page, url, task, round, result, chart, quality=fals
     await page.setViewportSize({width:1280,height:800});
     await load();
     await field('note').fill('続き Γ');
-    await keyboardActions({page,field,task,round,result,rendered,check,note});
+    await keyboardActions({page,field,task,round,result,rendered,check,note,read});
     await page.evaluate(()=>window.destroyApp());
     await check(page.locator('app-root').locator('>*')).toHaveCount(0);
   }
@@ -441,6 +441,25 @@ export async function assess(page, url, task, round, result, chart, quality=fals
     await text('mode','static');
     result.reducedMode=(await field('mode').textContent()).trim();
     if(quality)await note();
+    await page.evaluate(()=>window.destroyApp());
+    await check(page.locator('app-root').locator('>*')).toHaveCount(0);
+  }
+  if(standardSeries&&task===5&&round){
+    // Home must never pre-position the scroll area for the Back test.
+    result.at='manual-home';
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.setViewportSize({width:1280,height:800});
+    await load();
+    await field('note').fill('続き Γ');
+    if(round===2){await click('static');await text('mode','static');}
+    await click('chapter');
+    await state('two');
+    await narrow();
+    await check(page).toHaveURL(/#two$/);
+    await state('two');
+    if(round===2)await text('mode','static');
+    result.manual=await manualHome({page,field,rendered,check,visit,read});
+    await note();
     await page.evaluate(()=>window.destroyApp());
     await check(page.locator('app-root').locator('>*')).toHaveCount(0);
   }

@@ -186,6 +186,9 @@ export function judge(test,cohort='quality'){
     const actions=task===1?['move',round&&'save',round===2&&'revoke']:
       task===2?['first','second',round&&'fail',round&&'retry',round===2&&'approve',round===2&&'inspect']:[];
     for(const key of actions.filter(Boolean))check('keyboard.'+key,true,test.keyboard?.[key]);
+    if(task===1&&round===2){
+      for(const phase of ['enterSaved','enterReturned','enterReopened'])check(phase,'65',measurements?.[phase]);
+    }
     if(task===3&&round===2){
       for(const phase of ['pending','conflict','narrow'])
         for(const key of ['blocked','reason','stopped','protected'])

@@ -3,6 +3,7 @@ import {after,before,test} from 'node:test';
 import {chromium} from '@playwright/test';
 import {assess} from './browser.mjs';
 import {standardChartArgs} from './quality.mjs';
+import {standardGraphic} from './standard-browser.mjs';
 
 // Browser controls, not submissions. Change one behavior at a time while
 // leaving all of the original step assertions satisfied.
@@ -422,10 +423,10 @@ test('standard: a successful pointer path is insufficient when Enter loses focus
 });
 
 test('standard: a retained draft needs a real playback lock and visible explanation',async()=>{
-  for(const fault of ['none','built-in','aria-only','missing','hidden','narrow']){
+  for(const fault of ['parent-aria','none','built-in','inert','aria-only','missing','hidden','narrow']){
     const result=await exercise(3,2,`
       <span data-state>10</span><span data-committed-x>10</span>
-      <button data-step>移動</button><button data-undo>戻す</button><button data-redo>やり直す</button>
+      <div id="edits"><button data-step>移動</button><button data-undo>戻す</button><button data-redo>やり直す</button></div>
       <button data-play>再生</button><span data-playing>off</span>
       <ui-playback-controls><span role="status">停止中</span>
         <p ${fault==='built-in'?'role="status"':'data-playback-status'}>確定か破棄で再開できます</p>
@@ -442,7 +443,10 @@ test('standard: a retained draft needs a real playback lock and visible explanat
         set('warning',reason);
         if(${fault==='aria-only'})field('play').setAttribute('aria-disabled','true');
         else field('play').disabled=true;
-        field('step').disabled=field('undo').disabled=field('redo').disabled=true;
+        const edits=document.getElementById('edits');
+        if(${fault==='parent-aria'})edits.setAttribute('aria-disabled','true');
+        else if(${fault==='inert'})edits.inert=true;
+        else field('step').disabled=field('undo').disabled=field('redo').disabled=true;
         if(${fault==='missing'})set('playback-status','');
         if(${fault==='hidden'})field('playback-status').style.opacity=0;
       };
@@ -454,8 +458,9 @@ test('standard: a retained draft needs a real playback lock and visible explanat
     for(const key of ['pending','conflict','narrow']){
       const observed=result.lock[key];
       assert.equal(observed.reason,!['missing','hidden'].includes(fault)&&!(key==='narrow'&&fault==='narrow'));
-      assert.equal(observed.blocked,true);
+      assert.equal(observed.blocked,!['parent-aria','aria-only'].includes(fault));
       assert.equal(observed.stopped,fault!=='aria-only');
+      assert.equal(observed.protected,true);
     }
   }
 });
@@ -527,5 +532,118 @@ test('standard: manual Home changes the reading location without navigating or s
     assert.equal(home.unchanged,fault!=='history');
     assert.equal(home.focused,fault!=='focus');
     assert.equal(resized.top,fault!=='resize');
+  }
+});
+
+test('standard: Enter must revoke an actual edit and remain effective after reopening',async()=>{
+  for(const fault of ['ignored','only-now','none']){
+    const result=await exercise(1,2,`
+      <span data-state>ABC</span><button data-move>移動</button><button data-detail>詳細</button>
+      <section hidden><label>幅<input type="range" min="20" max="80" value="40" data-width></label>
+      <button data-save>保存</button><button data-revoke>失効</button><button data-back>戻る</button>
+      <span data-saved>40</span></section>`,`
+      const panel=document.querySelector('section');
+      let revoked=false,keyboard=false;
+      field('move').onclick=()=>{const order=field('state').textContent;set('state',order.slice(1)+order[0])};
+      field('detail').onclick=()=>{
+        panel.hidden=false;
+        field('width').value=field('saved').textContent;
+        field('save').disabled=true;
+        if(keyboard&&${fault==='only-now'})revoked=false;
+      };
+      field('width').oninput=()=>field('save').disabled=revoked;
+      field('save').onclick=()=>set('saved',field('width').value);
+      field('revoke').onclick=event=>{
+        keyboard=!event.detail;
+        if(keyboard&&${fault==='ignored'})return;
+        revoked=true;
+        field('save').disabled=true;
+      };
+      field('back').onclick=()=>panel.hidden=true;
+    `,undefined,'standard');
+    assert.equal(result.measurements.reopened,'65');
+    assert.equal(result.keyboard.revoke,true);
+    assert.equal(result.measurements.enterSaved,fault==='ignored'?'55':'65');
+    assert.equal(result.measurements.enterReturned,fault==='ignored'?'55':'65');
+    assert.equal(result.measurements.enterReopened,fault==='none'?'65':'50');
+  }
+});
+
+test('standard: an inaccessible canvas context is reported and completes the observation',async()=>{
+  chartBrowser??=await chromium.launch({channel:'chromium',args:standardChartArgs});
+  const page=await chartBrowser.newPage();
+  let timer;
+  try{
+    await page.setContent('<div data-standard><canvas width="240" height="120"></canvas></div>');
+    const surfaces=page.locator('canvas');
+    await surfaces.evaluate(el=>{el.transferControlToOffscreen()});
+    const observations=[];
+    const measured=await Promise.race([
+      standardGraphic({page,surfaces,observations,rendered:()=>page.evaluate(()=>document.fonts.ready.then(()=>true))}),
+      new Promise(resolve=>{timer=setTimeout(()=>resolve('not completed'),3500)}),
+    ]);
+    assert.equal(measured,null);
+    assert.equal(observations[0].status,'unavailable-canvas');
+    assert.equal(observations[0].error,'InvalidStateError');
+  }finally{clearTimeout(timer);await page.close();}
+});
+
+test('standard: a decorated wrapper does not prove that the standard graph is painted',async()=>{
+  const icon='<svg width="45" height="40"><path d="M10 10h20v20H10z"/></svg>';
+  const blank='<svg width="120" height="100"></svg>';
+  for(const decorative of ['<ui-icon>'+icon+'</ui-icon>',icon.replace('<svg','<svg class="lucide"'),
+    '<button>詳細'+icon+'</button>'+blank,icon.replace('<svg','<svg lucideIcon="search"')+blank]){
+    const result=await exercise(4,0,`
+      <table><tr><td><button data-pick>選択</button></td></tr></table><span data-state>10</span>
+      <div data-standard>${decorative}</div>`,`
+      field('pick').onclick=()=>set('state',20);
+    `,undefined,'standard');
+    assert.equal(result.fallback.painted,false);
+  }
+});
+
+test('standard: manual Home must not position the first chapter for a broken Back action',async()=>{
+  for(const restore of [false,true]){
+    const result=await exercise(5,2,`
+      <a data-home href="#one" aria-current="page">最初</a><a data-chapter href="#two">次</a>
+      <span data-state>one</span><span data-progress>0</span>
+      <button data-static>静止</button><span data-mode>dynamic</span>
+      <div data-scroll style="height:150px;overflow:auto" tabindex="0">
+        <h2 id="one" tabindex="-1" style="margin:0;height:400px">章1</h2>
+        <h2 id="two" tabindex="-1" style="margin:0;height:400px">章2</h2>
+      </div>`,`
+      history.scrollRestoration='manual';
+      const area=field('scroll');
+      field('static').onclick=()=>set('mode','static');
+      matchMedia('(prefers-reduced-motion: reduce)').onchange=e=>{if(e.matches)set('mode','static')};
+      function indicate(id){
+        set('state',id);
+        for(const link of document.links){
+          if(link.hash==='#'+id)link.setAttribute('aria-current','location');
+          else link.removeAttribute('aria-current');
+        }
+      }
+      area.onscroll=()=>{
+        set('progress',area.scrollTop?100:0);
+        if(!area.scrollTop&&document.activeElement===area)indicate('one');
+      };
+      function visit(back){
+        const heading=document.querySelector(location.hash);
+        heading.focus({preventScroll:true});
+        indicate(heading.id);
+        if(!back||${restore})area.scrollTop=heading.id==='one'?0:400;
+      }
+      for(const a of document.links)a.onclick=e=>{
+        e.preventDefault();
+        history.pushState({},'',a.hash);
+        visit(false);
+      };
+      onpopstate=()=>visit(true);
+    `,undefined,'standard');
+    assert.equal(result.reflow.focusVisible,true);
+    assert.equal(result.manual.home.top,true);
+    assert.equal(result.staticVisits.back.focused,true);
+    assert.equal(result.staticVisits.back.focusVisible,restore);
+    assert.equal(result.staticVisits.back.visible,restore);
   }
 });

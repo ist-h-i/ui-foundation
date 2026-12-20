@@ -293,6 +293,13 @@ test('standard: only the new series requires all applicable interaction evidence
   const location={top:true,current:'one',indicated:true,unchanged:true,focused:true,progress:'0',visible:true};
   const chapter={...chapters(),reflow:chapters().staticVisits.chapter};
   const review=control(1,2,['initial','BCA','CAB','resize','revoke']);
+  Object.assign(review.measurements,{enterSaved:'65',enterReturned:'65',enterReopened:'65'});
+  for(const phase of ['enterSaved','enterReturned','enterReopened']){
+    const changed={...review,keyboard:{move:true,save:true,revoke:true},
+      measurements:{...review.measurements,[phase]:'50'}};
+    assert.equal(judge(changed,'recheck').automatedPassed,true);
+    assert.equal(judge(changed,'standard').first,phase);
+  }
   const jobs=control(2,2,['initial','first','retry','gap','second','approve']);
   const graph=control(4,0,['initial','pick']);
   graph.fallback={narrowNoteVisible:true,chartOff:true,painted:true,table:true,selection:'20',

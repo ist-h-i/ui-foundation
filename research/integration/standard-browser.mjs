@@ -1,7 +1,7 @@
 // Additional observations for the standard series. The original click path
 // runs on its own mount. Focus a button directly to isolate Enter and its
 // aftermath from the separate tests for sequential keyboard navigation.
-export async function keyboardActions({page,field,task,round,result,rendered,check,note}){
+export async function keyboardActions({page,field,task,round,result,rendered,check,note,read}){
   result.keyboard={};
   result.focusTargets={};
   const press=async(name,key,output,expected)=>{
@@ -38,6 +38,29 @@ export async function keyboardActions({page,field,task,round,result,rendered,che
       if(round===2){
         await field('width').fill('55');
         await press('revoke','revoke','saved','65');
+        // The value immediately after Enter is unchanged even if the command
+        // was ignored. Exercise Save with a dirty value on both visits.
+        const trySave=async phase=>{
+          const save=field('save');
+          if(await save.isVisible()&&await save.evaluate(el=>!el.matches(':disabled')&&!el.closest('[inert]'))){
+            await save.focus();
+            await check(save).toBeFocused();
+            await page.keyboard.press('Enter');
+            await rendered();
+          }
+          await note();
+          result.measurements[phase]=await read('saved',phase);
+        };
+        await trySave('enterSaved');
+        await field('back').click();
+        await field('detail').click();
+        await rendered();
+        result.measurements.enterReturned=await read('saved','enterReturned');
+        if(await field('width').isVisible()&&await field('width').isEnabled()){
+          await field('width').fill('50');
+          await rendered();
+        }
+        await trySave('enterReopened');
       }
     }
   }else{
@@ -64,8 +87,7 @@ export async function playbackLock({page,field,rendered},phase){
       el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0;
     const controls=document.querySelectorAll('[data-play],[data-step],[data-undo],[data-redo],'+
       'ui-playback-controls :is(button,input,select)');
-    const blocked=!!visible(get('play'))&&[...controls].every(el=>
-      !visible(el)||el.matches(':disabled')||el.closest('[inert],[aria-disabled=true]'));
+    const blocked=!!visible(get('play'))&&[...controls].every(el=>el.matches(':disabled')||el.closest('[inert]'));
     const explanations=document.querySelectorAll('[data-playback-status],ui-playback-controls p[role=status]');
     const reason=[...explanations].some(el=>visible(el)&&el.innerText.trim());
     return {blocked,reason,stopped:text('playing')==='off',
@@ -82,47 +104,65 @@ export async function playbackLock({page,field,rendered},phase){
   return Object.fromEntries(Object.keys(before).map(key=>[key,before[key]&&after[key]]));
 }
 
+// Match the readings surface itself, not a button glyph or a chart icon.
+export const readingsSurface=':is([data-standard] > :is(canvas,svg),:is(canvas,svg)[data-standard])'+
+  ':not(ui-chart *,ui-icon *,button *,a *,[role=button] *,.lucide,[lucideicon],[lucideIcon],[data-lucide])';
+
 // Take the three exposures at one fixed viewport clip. Repeated locator
 // screenshots may independently scroll a fractional-sized surface. Keep
 // every exposure for inspection, even on success. No recapture on mismatch.
 export async function standardGraphic({page,surfaces,observations,rendered}){
-  for(const surface of await surfaces.all()){
-    await surface.evaluate(async el=>{
-      await document.fonts.ready;
-      el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
-    });
-    await rendered();
-    const sample=await surface.evaluate(el=>new Promise(resolve=>{
+  const count=await surfaces.count();
+  if(count!==1){
+    observations.push({status:count?'ambiguous-graphic':'missing-graphic',count});
+    return false;
+  }
+  const surface=surfaces.first();
+  await surface.evaluate(async el=>{
+    await document.fonts.ready;
+    el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
+  });
+  await rendered();
+  const sample=await surface.evaluate(async el=>{
+    const entry=await new Promise(resolve=>{
       const observer=new IntersectionObserver(([entry])=>{
         observer.disconnect();
-        const rect=entry.boundingClientRect,visible=entry.intersectionRect;
-        const fits=el.checkVisibility({opacityProperty:true,visibilityProperty:true})&&
-          visible.height>0&&visible.width>0&&visible.width>=rect.width-1;
-        const x=Math.floor(visible.x),y=Math.floor(visible.y);
-        const clip={x,y,width:Math.ceil(visible.right)-x,height:Math.ceil(visible.bottom)-y};
-        const canvas=el instanceof HTMLCanvasElement;
-        const context=canvas&&el.width&&el.height&&el.getContext('2d');
-        const pixels=context&&new Uint32Array(context.getImageData(0,0,el.width,el.height).data.buffer);
-        resolve({fits,clip,canvas,uniform:canvas&&(!pixels||!pixels.some(pixel=>pixel!==pixels[0]))});
+        resolve(entry);
       });
       observer.observe(el);
-    }));
-    observations.push(sample);
-    if(!sample.fits||sample.uniform)continue;
-    const capture=async()=> (await page.screenshot({clip:sample.clip,animations:'disabled',caret:'hide'})).toString('base64');
-    const selector=sample.canvas?':is([data-standard] canvas,canvas[data-standard])':
-      ':is([data-standard] svg,svg[data-standard]) :is(path,rect,circle,ellipse,polygon,polyline,line,use)';
-    sample.before=await capture();
-    const style=await page.addStyleTag({content:selector+'{transition:none!important;opacity:0!important}'});
+    });
+    const rect=entry.boundingClientRect,visible=entry.intersectionRect;
+    const fits=el.checkVisibility({opacityProperty:true,visibilityProperty:true})&&
+      visible.height>0&&visible.width>0&&visible.width>=rect.width-1;
+    const x=Math.floor(visible.x),y=Math.floor(visible.y);
+    const clip={x,y,width:Math.ceil(visible.right)-x,height:Math.ceil(visible.bottom)-y};
+    const canvas=el instanceof HTMLCanvasElement;
+    if(!canvas)return {fits,clip,canvas};
+    // A transferred canvas can throw on getContext, and a tainted canvas
+    // can throw on getImageData. Neither can prove or disprove paint.
     try{
-      await rendered();
-      sample.hidden=await capture();
-    }finally{await style.evaluate(el=>el.remove());}
+      const context=el.getContext('2d');
+      if(!context)return {fits,clip,canvas,status:'unavailable-canvas',error:'No2DContext'};
+      const pixels=new Uint32Array(context.getImageData(0,0,el.width,el.height).data.buffer);
+      return {fits,clip,canvas,uniform:!pixels.some(pixel=>pixel!==pixels[0])};
+    }catch(error){
+      return {fits,clip,canvas,status:'unavailable-canvas',error:error.name};
+    }
+  });
+  observations.push(sample);
+  if(sample.status==='unavailable-canvas')return null;
+  if(!sample.fits||sample.uniform)return false;
+  const capture=async()=> (await page.screenshot({clip:sample.clip,animations:'disabled',caret:'hide'})).toString('base64');
+  const selector=sample.canvas?readingsSurface:readingsSurface+' :is(path,rect,circle,ellipse,polygon,polyline,line,use)';
+  sample.before=await capture();
+  const style=await page.addStyleTag({content:selector+'{transition:none!important;opacity:0!important}'});
+  try{
     await rendered();
-    sample.restored=await capture();
-    if(sample.before!==sample.hidden&&sample.before===sample.restored)return true;
-  }
-  return false;
+    sample.hidden=await capture();
+  }finally{await style.evaluate(el=>el.remove());}
+  await rendered();
+  sample.restored=await capture();
+  return sample.before!==sample.hidden&&sample.before===sample.restored;
 }
 
 // Observe manual reading immediately after the original #two reflow. The
