@@ -546,6 +546,7 @@ test('an inline size constrained by its parent checks every operand of min()', (
   }
   for (const value of ['min(100%,var(--ui-text-test))', 'min(100%,calc(var(--ui-text-test)))',
     'min(100%,min(var(--ui-text-test),var(--ui-size-test)))',
+    'min(100%,calc((var(--ui-text-test))))',
     'min(100%,var(--ui-text-test) * var(--ui-leading-test),var(--ui-text-test))',
     'min(min(100%,var(--ui-text-test)),var(--ui-size-test))',
     'min(100%,var(--ui-size-test,var(--ui-text-test)))']) {
@@ -553,6 +554,7 @@ test('an inline size constrained by its parent checks every operand of min()', (
   }
   assert.deepEqual(run('a{width:min(100%,calc(var(--ui-text-test) * var(--ui-leading-test)))}').diagnostics, []);
   assert.deepEqual(run('a{width:min(100%,var(--ui-text-test) * var(--ui-leading-test))}').diagnostics, []);
+  assert.deepEqual(run('a{width:min(100%,calc((var(--ui-text-test) * var(--ui-leading-test))))}').diagnostics, []);
   assert.ok(run('a{padding:min(100%,var(--ui-size-test))}').diagnostics.some(d => d.rule === 'literal-token'));
 });
 

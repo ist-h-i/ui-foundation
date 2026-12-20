@@ -75,6 +75,7 @@ test('the installed keyboard and chapter examples keep the reading location with
       await page.getByRole('button').press('Enter');
       await expect(page.getByText('Confirmed')).toBeFocused();
       await page.evaluate(() => document.documentElement.style.setProperty('--ui-size-collection-viewport', '20rem'));
+      await page.locator('article').evaluate(el => el.style.scrollPaddingBlockStart = '80px');
       await page.getByRole('link', { name: 'Details' }).click();
       const section = page.getByRole('heading', { name: 'Details' });
       await expect(section).toBeFocused();

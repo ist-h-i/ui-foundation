@@ -54,6 +54,9 @@ export class ChapterNavigation {
         const height = () => root?.clientHeight ?? view.innerHeight;
         const extent = () => (root ?? document.documentElement).scrollHeight - height();
         const edge = () => root ? root.getBoundingClientRect().top + root.clientTop : 0;
+        // scrollIntoView accounts for asymmetric scroll padding and margins.
+        // Keep the actual destination until we pass it or scroll back.
+        let destination: {target: HTMLElement; top: number} | null = null;
         const followReading = () => {
             const targets = headings();
             if (!targets.length) return;
@@ -62,6 +65,15 @@ export class ChapterNavigation {
             // The first and last chapters remain reachable even with short pages.
             const line = edge() + height() / 2;
             const position = top();
+            if (destination) {
+                const {target, top: start} = destination;
+                const y = target.getBoundingClientRect().top;
+                if (position > 1 && position >= start && targets.includes(target) && y > line && y < edge() + height()) {
+                    publish(target.id);
+                    return;
+                }
+                destination = null;
+            }
             const first = targets[0];
             const active = position <= 1 ? first : position >= extent() - 1 ? targets.at(-1)
                 : targets.reverse().find(target => target.getBoundingClientRect().top <= line);
@@ -77,6 +89,7 @@ export class ChapterNavigation {
         const align = (target: HTMLElement) => {
             target.scrollIntoView({block: 'center', inline: 'nearest', behavior: 'instant'});
             jump = remember(target);
+            destination = jump;
         };
         const reflow = () => {
             if (signal.aborted) return;

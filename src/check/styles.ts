@@ -150,6 +150,10 @@ export function checkStyle(property: string, value: string, location: SourceLoca
   };
   const bounds = layoutBounds(normalizedProperty, parsed.nodes);
   const parentCap = [...bounds].some(term => term.value === '100%');
+  const arithmetic = (nodes: ValueNode[]) => nodes.some(term =>
+    (term.type === 'word' || term.type === 'div') && /^[-+*/]$/.test(term.value));
+  const composition = (categories: string[]) =>
+    [...new Set([...categories, ...(categories.includes('space') ? ['size', 'border', 'text'] : []), 'leading'])];
   let aliasBudget = 512;
   type AliasStep = { resolve: LocalAliasResolver; name: string };
   const visit = (nodes: ValueNode[], parent = '', categories = spec.categories, coefficients = false, aliases = resolveAlias, seen: readonly AliasStep[] = []): void => {
@@ -174,7 +178,8 @@ export function checkStyle(property: string, value: string, location: SourceLoca
           }
           if (!terms.length) add('parse-error', 'error', 'Empty CSS math group.');
           else if (malformed || needsOperand) add('parse-error', 'error', 'CSS math group has a missing operand or operator.');
-          visit(node.nodes, parent, categories, coefficients, aliases, seen);
+          const groupCategories = parentCap && arithmetic(terms) ? composition(categories) : categories;
+          visit(node.nodes, parent, groupCategories, coefficients, aliases, seen);
           continue;
         }
         if (fn === 'var') {
@@ -267,7 +272,7 @@ export function checkStyle(property: string, value: string, location: SourceLoca
           const lengthComposition = supportedMath.test(fn)
             && categories.some(category => ['space', 'size', 'border', 'text', 'radius'].includes(category));
           const functionCategories = fn === 'drop-shadow' ? ['size', 'space', 'border', 'color'] : fn === 'blur' ? ['size'] : /^(brightness|contrast|grayscale|invert|opacity|saturate|sepia)$/.test(fn) ? ['opacity'] : categories;
-          const composedCategories = lengthComposition ? [...new Set([...categories, ...(categories.includes('space') ? ['size', 'border', 'text'] : []), 'leading'])] : functionCategories;
+          const composedCategories = lengthComposition ? composition(categories) : functionCategories;
           const allowCoefficients = supportedMath.test(fn) && (coefficients || /var\(/.test(valueParser.stringify(node.nodes)));
           if (parentCap && lengthComposition) {
             // An arithmetic operand may compose lengths, without changing
@@ -278,9 +283,7 @@ export function checkStyle(property: string, value: string, location: SourceLoca
               else operands[operands.length - 1].push(term);
             }
             for (const operand of operands) {
-              const arithmetic = operand.some(term =>
-                (term.type === 'word' || term.type === 'div') && /^[-+*/]$/.test(term.value));
-              visit(operand, fn, arithmetic ? composedCategories : categories, allowCoefficients, aliases, seen);
+              visit(operand, fn, arithmetic(operand) ? composedCategories : categories, allowCoefficients, aliases, seen);
             }
           } else visit(node.nodes, fn, composedCategories, allowCoefficients, aliases, seen);
         } else add('unresolved', 'warning', `CSS/Sass function ${node.value}() cannot be statically resolved.`);
