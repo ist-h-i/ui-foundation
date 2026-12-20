@@ -47,8 +47,8 @@ function project(id:Station) {
       <section class="stack">
         <div class="row">
           <div>
-            <span class="metric" data-reading>{{reading() ?? '—'}}</span> L/s
-            <p>{{time()}} ms · {{t('観測版','Version')}} {{clock.data()?.version}}</p>
+            <bdi><span class="metric" data-reading>{{reading() ?? '—'}}</span> {{reading() == null?t('欠測','No data'):'L/s'}}</bdi>
+            <p><bdi dir="ltr">{{time()}} ms</bdi> · <bdi>{{t('観測版','Version')}} {{clock.data()?.version}}</bdi></p>
           </div>
           <span role="status">{{clock.hasUpdates()?t('新しい観測があります','New readings available'):
             clock.live()?t('最新を追従中','Following latest'):t('比較する版を固定中','Snapshot pinned')}}</span>
@@ -80,7 +80,7 @@ function project(id:Station) {
             <tbody>
               @for(point of rows(); track point.timeMs) {
                 <tr><th scope="row"><button uiAction [attr.aria-pressed]="activeTime()===point.timeMs"
-                  [attr.data-point]="point.timeMs" (click)="clock.seek(point.timeMs)">{{point.timeMs/1000}} s</button></th>
+                  dir="ltr" [attr.data-point]="point.timeMs" (click)="clock.seek(point.timeMs)">{{point.timeMs/1000}} s</button></th>
                   <td>{{point.value ?? t('欠測','No data')}}</td></tr>
               }
             </tbody>

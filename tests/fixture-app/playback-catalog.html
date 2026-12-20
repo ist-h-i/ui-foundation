@@ -14,7 +14,7 @@
     }
     <button uiAction data-action="undo" [disabled]="!workspace().past.length" (click)="apply({type:'undo'})">{{t('元に戻す','Undo')}}</button>
     <button uiAction data-action="redo" [disabled]="!workspace().future.length" (click)="apply({type:'redo'})">{{t('やり直す','Redo')}}</button>
-    <button uiAction data-save [disabled]="!!session().blockedReason() || (!session().dirty() && phase()!=='unknown' && !session().conflict())"
+    <button uiAction emphasis="primary" data-save [disabled]="!!session().blockedReason() || (!session().dirty() && phase()!=='unknown' && !session().conflict())"
       [busy]="pending()" [retainFocusWhileBusy]="true" (click)="save()">
       {{phase()==='unknown'?t('保存結果を照会','Check outcome'):session().conflict()?t('手元の版で上書き','Overwrite with local version'):phase()==='failed'?t('再試行','Retry'):t('保存','Save')}}</button>
     @if(integration){<button uiAction data-leave (click)="request('leave')">{{t('一覧へ戻る','Back to applications')}}</button>}
@@ -91,12 +91,16 @@
         {{m==='preview'?t('プレビュー','Preview'):m==='base'?t('図面を編集','Edit drawing'):t('動きを編集','Edit motion')}}
       </button>
     }
-    <span class="grow"></span>
-    <button uiAction [attr.aria-pressed]="canvas()" data-renderer-toggle (click)="canvas.set(!canvas())">Canvas</button>
     <button uiAction (click)="fit()">{{t('全体表示','Fit page')}}</button>
-    <button uiAction id="dense" [attr.aria-pressed]="dense()" (click)="dense.set(!dense())">{{t('コンパクト','Compact')}}</button>
-    <button uiAction id="lang" (click)="english.set(!english())">{{t('English','日本語')}}</button>
-    <button uiAction id="rtl" [attr.aria-pressed]="rtl()" (click)="rtl.set(!rtl())">RTL</button>
+    <details data-display-options [open]="!integration">
+      <summary>{{t('表示設定','Display options')}}</summary>
+      <div class="row">
+        <button uiAction [attr.aria-pressed]="canvas()" data-renderer-toggle (click)="canvas.set(!canvas())">Canvas</button>
+        <button uiAction id="dense" [attr.aria-pressed]="dense()" (click)="dense.set(!dense())">{{t('コンパクト','Compact')}}</button>
+        <button uiAction id="lang" (click)="english.set(!english())">{{t('English','日本語')}}</button>
+        <button uiAction id="rtl" [attr.aria-pressed]="rtl()" (click)="rtl.set(!rtl())">RTL</button>
+      </div>
+    </details>
   </div>
   <div [hidden]="stage()!=='base'">
     <ui-drawing-toolbar [showHistory]="false" [state]="workspace().drawing" (intent)="draw($event)" (fitRequested)="$event==='selection'?surface()?.fitSelection():fit()"/>

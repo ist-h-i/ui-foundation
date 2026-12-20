@@ -24,14 +24,17 @@ const pages = [
     :host {display:block}
     .frame {color:var(--ui-color-text);background:var(--ui-color-surface);font-family:var(--ui-font-body);min-block-size:100dvh;overflow-wrap:anywhere}
     main,header {max-inline-size:var(--ui-size-content);margin-inline:auto;padding:var(--ui-space-field)}
-    header {display:flex;align-items:center;flex-wrap:wrap;gap:var(--ui-space-control-gap);border-block-end:var(--ui-border-control) solid var(--ui-color-border)}
+    header {padding-block:var(--ui-space-control-gap);display:flex;align-items:center;flex-wrap:wrap;gap:var(--ui-space-control-gap);border-block-end:var(--ui-border-control) solid var(--ui-color-border)}
     a {color:var(--ui-color-link)}
-    header > a {font-weight:var(--ui-weight-heading);text-decoration:none;margin-inline-end:auto}
-    a:focus-visible {outline:var(--ui-border-focus) solid var(--ui-color-focus)}
+    header > a, summary {min-block-size:var(--ui-size-control);color:var(--ui-color-link);font-weight:var(--ui-weight-heading)}
+    header > a {display:inline-flex;align-items:center;text-decoration:none;margin-inline-end:auto}
+    details {min-inline-size:0;max-inline-size:100%}
+    summary {box-sizing:border-box;padding-block:var(--ui-space-control-y);cursor:pointer}
+    a:focus-visible,summary:focus-visible {outline:var(--ui-border-focus) solid var(--ui-color-focus);outline-offset:var(--ui-border-focus-offset)}
     h1 {font-size:var(--ui-text-heading);font-weight:var(--ui-weight-heading)}
     ol {list-style:none;padding:0}
-    li > a {padding-block:var(--ui-space-field);display:flex;align-items:baseline;gap:var(--ui-space-field);flex-wrap:wrap;border-block-end:var(--ui-border-control) solid var(--ui-color-border);text-decoration:none}
-    li > a:hover strong {text-decoration:underline}
+    ol li > a {padding-block:var(--ui-space-field);display:flex;align-items:baseline;gap:var(--ui-space-field);flex-wrap:wrap;border-block-end:var(--ui-border-control) solid var(--ui-color-border);text-decoration:none}
+    ol li > a:hover strong {text-decoration:underline}
     span {color:var(--ui-color-muted);font-variant-numeric:tabular-nums}
     strong {flex:1 1 var(--ui-size-sidebar)}
   `],
@@ -41,11 +44,14 @@ const pages = [
       <header>
         <a [href]="url('')">{{t('動的 UI','Dynamic UI')}}</a>
         @if (view) {
-          <nav uiNavigation [label]="t('アプリ','Applications')"><ul>
-            @for (item of pages; track item[0]) {
-              <li><a uiNavigationItem [currentPage]="active===item[0]" [href]="url(item[0])">{{t(item[1],item[2])}}</a></li>
-            }
-          </ul></nav>
+          <details>
+            <summary>{{t('アプリ','Apps')}}</summary>
+            <nav uiNavigation [label]="t('アプリ','Applications')"><ul>
+              @for (item of pages; track item[0]) {
+                <li><a uiNavigationItem [currentPage]="active===item[0]" [href]="url(item[0])">{{t(item[1],item[2])}}</a></li>
+              }
+            </ul></nav>
+          </details>
         }
       </header>
       <main>

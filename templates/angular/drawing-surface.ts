@@ -46,7 +46,7 @@ const directions: Record<string,DrawingPoint> = {
     }
     [data-surface]::before { content: ''; display: block; block-size: var(--ui-size-visualization-viewport); }
     [data-surface]:focus-visible { outline: var(--ui-border-focus) solid var(--ui-color-focus);
-      outline-offset: var(--ui-border-focus-offset); }
+      outline-offset: calc(-1 * var(--ui-border-focus)); }
     [data-surface][aria-disabled=true] { touch-action: auto; cursor: not-allowed; }
     [data-surface] > svg, [data-surface] > canvas {
       position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none;
@@ -67,7 +67,7 @@ const directions: Record<string,DrawingPoint> = {
       [attr.aria-label]="label().trim() || text('uiFoundation.drawing.surfaceLabel')"
       [attr.aria-describedby]="helpId" [attr.aria-disabled]="blocked()" [attr.aria-busy]="busy()"
       [attr.data-renderer]="usingCanvas()?'canvas':'svg'" [attr.data-preview]="previewing()"
-      (keydown)="key($event)" (pointerdown)="down($event)" (pointerup)="up($event)"
+      (focus)="revealOnFocus(surface)" (keydown)="key($event)" (pointerdown)="down($event)" (pointerup)="up($event)"
       (pointercancel)="abort($event,'pointercancel')" (lostpointercapture)="abort($event,'capture-lost')"
       (blur)="cancel('blur')" (window:blur)="cancel('blur')" (window:pagehide)="cancel('blur')" (document:visibilitychange)="visibility()"
       (wheel)="wheel($event)">
@@ -199,8 +199,18 @@ export class DrawingSurface {
     });
   }
 
+  private preventScroll=false;
   focus(): void {
-    if (!this.disabled()) this.surface().nativeElement.focus({preventScroll:true});
+    if (this.disabled()) return;
+    this.preventScroll=true;
+    try { this.surface().nativeElement.focus({preventScroll:true}); }
+    finally { this.preventScroll=false; }
+  }
+  protected revealOnFocus(surface:HTMLElement): void {
+    // Tab can leave a partially visible drawing clipped. Keep pointer coordinates
+    // and the public focus() method's scroll position intact.
+    if (!this.preventScroll && surface.matches(':focus-visible'))
+      surface.scrollIntoView({block:'nearest',inline:'nearest'});
   }
   contentSize(): DrawingSize {
     const rect=this.surface().nativeElement.getBoundingClientRect();

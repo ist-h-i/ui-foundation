@@ -3,6 +3,11 @@ import {MediaPlayer} from './media-player';
 import {isMediaVisible} from './media-dom';
 import type {PlaybackController, PlaybackMediaConnection} from './playback';
 
+// A compositor can deliver a picture before currentTime catches up. Allow
+// one 30 Hz display interval of lead, scaled to media time at the actual rate.
+// This bounds acceptance only. The clock always uses the decoded timestamp.
+const presentationLeadSeconds = 1 / 30;
+
 export type PlaybackMediaStatus =
   | 'detached' | 'loading' | 'ready' | 'playing' | 'paused' | 'seeking' | 'waiting' | 'ended'
   | 'load-error' | 'play-rejected' | 'seek-rejected';
@@ -88,10 +93,9 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
       if (media.paused || media.ended || media.seeking || media.readyState < 2) return;
       if (video) {
         // Pictures may arrive out of order, even after a valid first frame.
-        // Use the native playhead as an upper bound. A long callback gap
-        // does not make a future picture valid.
-        const position = media.currentTime;
-        if (!Number.isFinite(seconds) || !Number.isFinite(position) || seconds < videoFloor || seconds > position) {
+        // A long callback gap does not widen the presentation window.
+        const ceiling = media.currentTime + media.playbackRate * presentationLeadSeconds;
+        if (!Number.isFinite(seconds) || !Number.isFinite(ceiling) || seconds < videoFloor || seconds > ceiling) {
           schedule();
           return;
         }

@@ -291,9 +291,10 @@ test('再シーク前の登録と新しい登録への古い画像時刻を区�
     const controller=ng.getComponent(root).controller();
     const time=()=>controller.state().timeMs;
     const callbacks:VideoFrameRequestCallback[]=[];
-    let paused=false,seeking=false,position=.6;
+    let paused=false,seeking=false,position=.6,rate=1;
     Object.defineProperties(video,{
       paused:{get:()=>paused},seeking:{get:()=>seeking},readyState:{get:()=>4},currentTime:{get:()=>position},
+      playbackRate:{get:()=>rate},
     });
     // Keep cancelled callbacks available for intentional late delivery.
     video.requestVideoFrameCallback=fn=>callbacks.push(fn);
@@ -335,6 +336,16 @@ test('再シーク前の登録と新しい登録への古い画像時刻を区�
     const recovered=deliver(callbacks.at(-1)!,1.9);
     position=1.94;
     const trailing=deliver(callbacks.at(-1)!,1.88);
+    // A decoded picture can legitimately lead currentTime at display time.
+    const ahead=deliver(callbacks.at(-1)!,1.96);
+    rate=2;
+    position=2;
+    const fast=deliver(callbacks.at(-1)!,2.041);
+    rate=.25;
+    position=2.06;
+    const slow=deliver(callbacks.at(-1)!,2.064);
+    const early=deliver(callbacks.at(-1)!,2.09);
+    rate=1;
     const reverse=move(.9);
     position=.94;
     const afterReverse=deliver(callbacks.at(-1)!,.933);
@@ -343,11 +354,13 @@ test('再シーク前の登録と新しい登録への古い画像時刻を区�
     event('pause');
     const pausedMove=move(.6);
     const pausedLate=deliver(previous,1.566);
-    return {moved,late,mismatched,next,first,delayed,resumed,gap,recovered,trailing,reverse,afterReverse,pausedMove,pausedLate};
+    return {moved,late,mismatched,next,first,delayed,resumed,gap,recovered,trailing,
+      ahead,fast,slow,early,reverse,afterReverse,pausedMove,pausedLate};
   });
   expect(observations).toEqual({
     moved:1500,late:1500,mismatched:1500,next:1533,first:1500,delayed:1500,resumed:1533,
     gap:1533,recovered:1900,trailing:1900,reverse:900,afterReverse:933,pausedMove:600,pausedLate:600,
+    ahead:1960,fast:2041,slow:2064,early:2064,
   });
   await expect(clock(page)).toHaveText('600');
 });

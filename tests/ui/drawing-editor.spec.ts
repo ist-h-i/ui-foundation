@@ -24,12 +24,20 @@ test('狭幅の拡大表示で Tab 移動した図面のフォーカス枠まで
   await page.setViewportSize({width:320,height:850});
   await open(page);
   await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  // Press the visible part of the drawing directly. Locator.click would
+  // scroll it first, concealing a jump under the pointer on focus.
+  const bounds=(await stage(page).boundingBox())!;
+  expect(bounds.y+bounds.height).toBeGreaterThan(850);
+  await page.mouse.click(bounds.x+bounds.width/2,bounds.y+20);
+  await expect(stage(page)).toBeFocused();
+  expect((await stage(page).boundingBox())!.y).toBe(bounds.y);
   await page.locator('main nav button').last().press('Tab');
   await expect(stage(page)).toBeFocused();
   await expect.poll(()=>stage(page).evaluate(el=>{
     const box=el.getBoundingClientRect(),style=getComputedStyle(el);
     const margin=parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset);
-    return box.top>=margin&&box.bottom+margin<=innerHeight;
+    return parseFloat(style.outlineWidth)>0&&box.top>=margin&&box.bottom+margin<=innerHeight&&
+      box.left>=margin&&box.right+margin<=innerWidth;
   })).toBe(true);
 });
 

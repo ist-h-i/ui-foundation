@@ -14,6 +14,7 @@ const chapters=[
 @Component({
   selector:'integration-site',standalone:true,changeDetection:ChangeDetectionStrategy.OnPush,
   imports:[Navigation,NavigationItem],styleUrl:'./reading.css',
+  styles:'h2 {scroll-margin-block:var(--ui-space-field)}',
   template:`
     <h1>{{t('ひとしずくの旅','A drop of water')}}</h1>
     <nav uiNavigation [label]="t('章を選ぶ','Chapters')">
@@ -63,11 +64,15 @@ export class StoryApp {
     return drop?Math.round(drop.progress/50):chapters.findIndex(p=>p.id===this.selected());
   });
   constructor(){
+    // History entries should restore their chapter, not a previously scrolled link list.
+    const previous=history.scrollRestoration;
+    history.scrollRestoration='manual';
     const restore=()=>this.show(location.hash.slice(1),true);
     window.addEventListener('hashchange',restore);
     afterNextRender(()=>this.show(location.hash.slice(1),!!location.hash));
     inject(DestroyRef).onDestroy(()=>{
       window.removeEventListener('hashchange',restore);
+      history.scrollRestoration=previous;
     });
   }
   navigate(event:MouseEvent,id:string){
@@ -84,6 +89,8 @@ export class StoryApp {
     if(focus)this.focusChapter();
   }
   focusChapter(){
-    this.host.nativeElement.querySelector<HTMLElement>('#'+this.selected())?.focus();
+    const heading=this.host.nativeElement.querySelector<HTMLElement>('#'+this.selected());
+    heading?.focus({preventScroll:true});
+    heading?.scrollIntoView({block:'center',inline:'nearest'});
   }
 }

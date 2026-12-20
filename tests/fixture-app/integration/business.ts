@@ -26,24 +26,17 @@ function layout(value:unknown): Layout {
       <header>
         <div>
           <h1>{{t('申請の審査','Request review')}}</h1>
-          <p>{{t('優先順と区切り位置は自動保存。メモはこのタブに残ります。',
-                  'Priority and pane size save automatically. Notes stay in this tab.')}}</p>
+          <p><bdi>{{t('優先順と区切り位置は自動保存。メモはこのタブに残ります。',
+                  'Priority and pane size save automatically. Notes stay in this tab.')}}</bdi></p>
         </div>
         <button uiAction data-refresh (click)="refresh()">{{t('権限を確認','Check access')}}</button>
       </header>
-      @if (save.blockedReason(); as reason) {
-        <p role="alert" data-blocked>{{reason==='permission' ?
-          t('閲覧のみです。変更は送信しません。審査責任者に権限を確認してください。',
-            'View only. Ask the review lead for edit access. Changes are on hold.') :
-          t('保存先に接続できません。接続後に権限を確認してください。',
-            'Storage unavailable. Reconnect and check access.')}}</p>
-      }
       <ui-splitter [splitterId]="'review-'+generation()" [primaryLabel]="t('審査一覧','Queue')"
         [secondaryLabel]="t('申請の詳細','Request details')" [orientation]="narrow()?'vertical':'horizontal'"
         [ratio]="ratio()" [minRatio]="30" [maxRatio]="75" [disabled]="!editable()" [collapsible]="false"
         (ratioChange)="ratio.set($event)" (ratioCommitted)="resize($event)">
         <div uiSplitPrimary>
-          <ui-sortable-list controlId="requests" keyField="id" labelField="name" [label]="t('審査の優先順','Review priority')"
+          <ui-sortable-list (focusin)="revealControl($event)" controlId="requests" keyField="id" labelField="name" [label]="t('審査の優先順','Review priority')"
             uiMotion="standard" [items]="rows()" [disabled]="!editable()" (itemsChange)="reorder($event)" (moved)="commit()">
             <ng-template uiCollectionItem [uiCollectionItemOf]="rows()" let-item>
               <div class="actions">
@@ -60,19 +53,26 @@ function layout(value:unknown): Layout {
           </ui-sortable-list>
         </div>
         <div id="review-details">
-          <h2 #heading tabindex="-1">{{detail()?.name??t('申請を選択','Choose a request')}}</h2>
+          <h2 #heading tabindex="-1" [attr.aria-describedby]="save.blockedReason()?'review-access':null">{{detail()?.name??t('申請を選択','Choose a request')}}</h2>
           @if (detail(); as item) {
             <p class="amount"><bdi>{{item.amount}}</bdi></p>
             <p>{{item.team}}</p>
             <button uiAction data-close-detail (click)="close()">{{t('詳細を閉じる','Close details')}}</button>
             <ui-disclosure [title]="t('審査の確認事項','Review checklist')" uiMotion="standard"
               [open]="expanded()" (openChange)="expanded.set($event)">
-              <p>{{item.check}}</p>
-              <p>{{item.proof}}</p>
+              <p><bdi>{{item.check}}</bdi></p>
+              <p><bdi>{{item.proof}}</bdi></p>
             </ui-disclosure>
           }
         </div>
       </ui-splitter>
+      @if (save.blockedReason(); as reason) {
+        <p id="review-access" role="alert" data-blocked>{{reason==='permission' ?
+          t('表示設定は閲覧のみです。変更は送信しません。審査責任者に権限を確認してください。',
+            'Queue settings are view only. Changes are on hold. Ask the review lead for edit access.') :
+          t('保存先に接続できません。接続後に権限を確認してください。',
+            'Storage unavailable. Reconnect and check access.')}}</p>
+      }
       @if (save.job(); as job) {
         <ui-execution-status [state]="job" [allowed]="save.allowed()" (intent)="recover($event)"
           [label]="t('審査一覧の表示設定','Queue settings')" [message]="message()" />
@@ -101,6 +101,7 @@ function layout(value:unknown): Layout {
     h1, h2 { font-weight:var(--ui-weight-heading); line-height:var(--ui-leading-heading); }
     h1 { font-size:var(--ui-text-page-title); }
     h2, .amount { font-size:var(--ui-text-section-title); }
+    h2 { scroll-margin-block:var(--ui-space-control-gap); }
     h2:focus-visible { outline:var(--ui-border-focus) solid var(--ui-color-focus); }
     header p { color:var(--ui-color-muted); margin-block-start:var(--ui-space-control-gap); }
     section > * + * { margin-block-start:var(--ui-space-field); }
@@ -209,12 +210,20 @@ export class BusinessApp {
     // Invalidate a list preview without replacing keyed inputs.
     this.order.update(order=>[...order]);
   }
+  protected revealControl(event:FocusEvent) {
+    const target=event.target;
+    if(target instanceof HTMLElement && target.matches(':focus-visible')) {
+      const move=this.narrow() && target.hasAttribute('data-collection-control');
+      target.scrollIntoView({block:move?'center':'nearest',inline:'nearest'});
+    }
+  }
   protected open(id:Id,event:Event,heading:HTMLElement) {
     this.invalidate();
     this.active.set(id);
     this.origin=event.currentTarget as HTMLButtonElement;
     this.expanded.set(true);
-    heading.focus();
+    heading.focus({preventScroll:true});
+    heading.scrollIntoView({block:'center',inline:'nearest'});
     void this.refresh();
   }
   protected close() {

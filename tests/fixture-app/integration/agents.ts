@@ -33,7 +33,7 @@ const graph=()=>signal(createDrawingState({version:1,pages:[{...newDrawingPage('
             <h2>
               <button uiAction [attr.data-select]="job.key" [attr.aria-pressed]="job===current()"
                 aria-controls="job-details" (click)="select(job)">
-                {{name(job)}} · {{job.done().length}} / {{job===brief ? 2 : 3}}
+                {{name(job)}} · <bdi dir="ltr">{{job.done().length}}/{{job===brief ? 2 : 3}}</bdi>
               </button>
             </h2>
             @if (job.blockedReason(); as reason) {
@@ -42,7 +42,7 @@ const graph=()=>signal(createDrawingState({version:1,pages:[{...newDrawingPage('
                 t('処理に接続できません。権限を再確認してください。','Disconnected. Recheck access.')}}</p>
             }
             @if (job.job(); as state) {
-              <ui-execution-status [state]="state" [label]="name(job)" [message]="message(job)"
+              <ui-execution-status (focusin)="revealStatus($event)" [state]="state" [label]="name(job)" [message]="message(job)"
                 [allowed]="job.allowed()" (intent)="act(job,$event)"/>
             } @else {
               <p role="status">{{job.busy()?t('接続中','Connecting'):t('未開始','Not started')}}</p>
@@ -102,6 +102,7 @@ const graph=()=>signal(createDrawingState({version:1,pages:[{...newDrawingPage('
       gap:var(--ui-space-section);margin-block-start:var(--ui-space-field)}
     .columns > * {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-space-control-gap);align-content:start}
     .columns > section > button {justify-self:start}
+    [data-select] bdi {white-space:nowrap}
     #job-details {margin-block-start:var(--ui-space-section);border-block-start:var(--ui-border-control) solid var(--ui-color-border);
       padding-block-start:var(--ui-space-field)}
     [aria-pressed=true] {border-color:var(--ui-color-tab-selected);color:var(--ui-color-tab-selected);font-weight:var(--ui-weight-heading)}
@@ -140,6 +141,10 @@ export class AgentsApp {
     this.destroy.onDestroy(()=>this.jobs.forEach(channel=>channel.stop()));
   }
 
+  protected revealStatus(event:FocusEvent) {
+    if(event.target instanceof HTMLElement && event.target.matches('[role=status]:focus-visible'))
+      event.target.scrollIntoView({block:'center',inline:'nearest'});
+  }
   protected name(job:ExecutionChannel) {
     return job===this.brief?this.t('申請内容','Request'):this.t('領収書','Receipts');
   }
@@ -149,7 +154,9 @@ export class AgentsApp {
         'Rail and hotel verified. Retry the taxi receipt only.');
       case 'review':return this.t('日程と規程を照合しました。申請内容の確認を承認するか、申請者へ差し戻してください。',
         'Dates and policy checked. Approve the request review or return it to the applicant.');
-      case 'unknown':return this.t('結果が届いていません。元の処理を照会してください。','Result unavailable. Check the original operation.');
+      case 'unknown':return job===this.brief?
+        this.t('申請内容の審査結果を照会してください。','Check the result of the original request review.'):
+        this.t('領収書の確認結果を照会してください。','Check the result of the original receipt checks.');
       case 'failed':return this.t('処理が完了しませんでした。未完了分を再試行できます。','Retry the incomplete checks.');
       case 'succeeded':return job===this.brief?this.t('申請内容の確認を承認しました。','Request review approved.'):
         this.t('領収書3件の確認が完了しました。','All three receipts verified.');

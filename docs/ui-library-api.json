@@ -9079,7 +9079,7 @@
     },
     {
       "path": "templates/angular/drawing-surface.ts",
-      "sha256": "edc5baac2856b90430af8d3ee7f801eb909a62464f504f1e6a7171938ef42a2f",
+      "sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
       "declarations": [
         {
           "name": "DrawingSurface",
@@ -19190,7 +19190,7 @@
     },
     {
       "path": "templates/angular/playback-media.ts",
-      "sha256": "1a1b7227a03d1a9fc417d7ac0d49f38d2f33031cd07e3b3b739b9cc501821804",
+      "sha256": "d05a29e6bde80ee136e0c80c1809f64a9a0c7170bfae51028232a1a2991c75d9",
       "declarations": [
         {
           "names": [
