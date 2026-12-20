@@ -1,5 +1,7 @@
 # 第6段階の仕上げ　動的 UI の品質改善と実装計画
 
+Q1〜Q5の[実施記録](verification/integration-quality-2026-12-20.ja.md)を受けて、[Q6〜Q8の追加条件](verification/dynamic-ui-recheck-spec.ja.md)で媒体同期、[ライブラリごとの依存と置換の判断](verification/dynamic-ui-dependencies.ja.md)、[AIによる新規15稿](verification/dynamic-ui-recheck-ai.ja.md)、全体回帰を確認した。最新の採否と適用範囲は[追加の実施記録](verification/dynamic-ui-recheck.ja.md)を参照する。
+
 2026年12月20日策定。起点は `feat/dynamic-ui-phase-6` の `b5167b9f477b084882a43f13d72c2c1f774413c1`。これは[当初の計画](dynamic-ui-integration-plan.ja.md)の 6.5 後の設計で、[検証時点の標準採用保留](adr/0013-dynamic-ui-integration.md)を維持する。[実測記録](verification/integration-2026-12-20.ja.md)と[次回の検証仕様](verification/dynamic-ui-integration-quality-spec.ja.md)を分けて参照する。
 
 **最初の変更は、入力が残っていても未確定値が文書に反映されたら検出する試験にする。** 同じ問題が起きた場合に改修の効果を見分けられる状態を先に作る。続いて生成先だけで改修・引継ぎができるようにし、媒体同期、編集負荷、5用途の使い勝手を改善する。最終候補で新たに15稿を評価する。
