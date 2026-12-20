@@ -286,17 +286,21 @@ for (const mode of ['ドラッグ','キー調整']) {
     await el.press('ArrowRight');
     await expect(main(page)).toHaveAttribute('data-dirty','true');
     const saved=await snapshot(page);
-    let release!: ()=>void;
-    const held=new Promise<void>(resolve=>{release=resolve;});
-    await page.route('**/fixture/drawing/**',async route=>{
-      const response=await route.fetch();
-      await held;
-      await route.fulfill({response});
-    },{times:1});
+    // Each document allocates its own actor. Arm that actor's delivery gate
+    // before issuing the operation, then let the browser send both POST and ack.
+    let service='';
+    const control=async(data:object)=>expect((await page.request.put(service+'/control',{data})).ok()).toBe(true);
+    const summary=async()=> (await page.request.get(service+'/summary')).json();
+    await page.route('**/fixture/integration/*/drawing/issue',async route=>{
+      service=new URL('.',route.request().url()).href.slice(0,-1);
+      await control({hold:'delivery'});
+      await route.continue();
+    });
     const status=page.locator('#save-status');
     try {
       await page.locator('#save').click();
       await expect(status).toHaveAttribute('data-phase','running');
+      await expect.poll(async()=>service && (await summary()).waiting).toBe('delivery');
       await el.scrollIntoViewIfNeeded();
       if (mode==='ドラッグ') {
         const p=await center(object(page,'router'));
@@ -308,8 +312,11 @@ for (const mode of ['ドラッグ','キー調整']) {
         await page.keyboard.press('Shift+ArrowRight');
       }
       await expect(el).toHaveAttribute('data-preview','true');
-    } finally { release(); }
+    } finally { if(service)await control({release:true}); }
     await expect(status).toHaveAttribute('data-phase','succeeded');
+    const receipt=await summary();
+    expect(receipt).toMatchObject({posts:1,effects:1,pending:null});
+    expect(receipt.document.pages[0]).toEqual(saved);
     await expect(main(page)).toHaveAttribute('data-dirty','false');
     await expect(el).toHaveAttribute('data-preview','true');
     expect(await snapshot(page)).toEqual(saved);

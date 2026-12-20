@@ -109,7 +109,10 @@ test('長い文字と接続ラベル、再配置、ページ切替と不正デ�
   await expect(page.locator('[data-object="review"] text')).toContainText('見積');
   await item(page,'review').click();
   for(const dir of ['lr','tb']){
+    const main=page.locator('main');
+    const revision=await main.getAttribute('data-revision');
     await page.locator('#layout-'+dir).click();
+    await expect(main).not.toHaveAttribute('data-revision',revision!);
     const before=long.pages[0],after=(await read(page)).pages[0];
     expect(after.connections).toEqual(before.connections);
     expect(after.objects).not.toEqual(before.objects);
@@ -121,12 +124,12 @@ test('長い文字と接続ラベル、再配置、ページ切替と不正デ�
     await expect.poll(()=>read(page)).toEqual(long);
   }
   await page.locator('#example').selectOption('form');
-  expect((await read(page)).pages[0].width).toBeCloseTo(210*96/25.4);
+  await expect.poll(async()=>(await read(page)).pages[0].width).toBeCloseTo(210*96/25.4);
   await page.locator('#example').selectOption('board');
-  expect((await read(page)).pages[0].objects.map(o=>o.kind)).toContain('freehand');
+  await expect.poll(async()=>(await read(page)).pages[0].objects.map(o=>o.kind)).toContain('freehand');
   await page.locator('#example').selectOption('layout');
   await item(page,'panel-0').click();
-  expect((await page.locator('main').getAttribute('data-selected'))!.split(',')).toHaveLength(4);
+  await expect.poll(async()=>(await page.locator('main').getAttribute('data-selected'))!.split(',')).toHaveLength(4);
   await page.locator('#example').selectOption('flow');
   await expect.poll(()=>read(page)).toEqual(long);
 });

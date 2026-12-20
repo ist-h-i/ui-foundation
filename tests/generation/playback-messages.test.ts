@@ -13,10 +13,20 @@ import { playbackEditorMessages } from '../../.ui/generated/angular/playback-edi
 const defaults = { ...playbackMessages, ...playbackEditorMessages };
 const requests = Object.keys(defaults).map(id => ({ id })) as core.UiMessageRequest<keyof typeof defaults>[];
 
-test('generated defaults retain the exact phase 5 IDs, Japanese and English copy, and argument maps', () => {
+test('generated defaults preserve phase 5 and add only the three track target messages', () => {
+  const additions = {
+    'uiFoundation.playbackEditor.searchTarget': { ja: '対象名・IDで検索', en: 'Find targets by name or ID', parameters: {} },
+    'uiFoundation.playbackEditor.targetRange': { ja: '対象の表示範囲', en: 'Target range', parameters: {} },
+    'uiFoundation.playbackEditor.object': { ja: '追加先の対象', en: 'Track target', parameters: {} },
+  };
   assert.equal(Object.keys(playbackMessages).length, 20);
-  assert.equal(Object.keys(playbackEditorMessages).length, 85);
-  const entries = Object.entries(defaults).sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+  assert.equal(Object.keys(playbackEditorMessages).length, 85 + Object.keys(additions).length);
+  for (const id of Object.keys(additions) as (keyof typeof additions)[]) {
+    assert.deepEqual(playbackEditorMessages[id], additions[id], id);
+  }
+  const entries = Object.entries(defaults)
+    .filter(([id]) => !Object.hasOwn(additions, id))
+    .sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
   // Sorted playback entries from component-messages.ts at 8aa93d7a.
   assert.equal(createHash('sha256').update(JSON.stringify(entries)).digest('hex'),
     'cc2b82608240f6f93559732cae0cbd86599b86c1fc7487388d68fb2b312f500e');

@@ -634,10 +634,13 @@ function splitOutputs(outputs, entryPoints) {
   return { initial: [...initial], lazy: Object.values(outputs).filter(output => !initial.has(output)) };
 }
 
-// Compare the actual JavaScript to the complete phase 5 ID set. Type-only
+// Compare the actual JavaScript to the complete playback ID set. Type-only
 // catalog imports can reach ngc without contributing to any delivered chunk.
 const catalogIds = Object.keys(messageArguments).filter(id => /^uiFoundation\.playback(Editor)?\./.test(id)).sort();
-assert.equal(createHash('sha256').update(catalogIds.join('\n')).digest('hex'),
+const trackTargetIds = ['object', 'searchTarget', 'targetRange'].map(key => 'uiFoundation.playbackEditor.' + key);
+for (const id of trackTargetIds) assert.ok(catalogIds.includes(id), id);
+const phase5Ids = catalogIds.filter(id => !trackTargetIds.includes(id));
+assert.equal(createHash('sha256').update(phase5Ids.join('\n')).digest('hex'),
   '186c73aed6064e1d5ac9b90b2bdda9d92150b135f69143b4aff7037cdb48a55f', 'phase 5 playback IDs');
 const controlIds = catalogIds.filter(id => id.startsWith('uiFoundation.playback.'));
 const editorIds = catalogIds.filter(id => id.startsWith('uiFoundation.playbackEditor.'));

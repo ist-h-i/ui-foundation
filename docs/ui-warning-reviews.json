@@ -9915,7 +9915,7 @@
         {
           "file": "tests/ui/drawing-surface.spec.ts",
           "anchor": "タップ選択とポインター位置を固定した拡大後",
-          "sha256": "0dd8a0c4d3a414c2cec5194c20647a0448f136c4cdd76f547df4593f2f084e94",
+          "sha256": "353056e5ac2477214e47f76e28f5d390240cae6555eb076ad3b804caf8d41fc4",
           "scope": "拡大時の図形の中心とCanvasの画素を比較する試験。"
         }
       ],
@@ -9980,7 +9980,7 @@
         {
           "file": "tests/ui/drawing-surface.spec.ts",
           "anchor": "タップ選択とポインター位置を固定した拡大後",
-          "sha256": "0dd8a0c4d3a414c2cec5194c20647a0448f136c4cdd76f547df4593f2f084e94",
+          "sha256": "353056e5ac2477214e47f76e28f5d390240cae6555eb076ad3b804caf8d41fc4",
           "scope": "拡大時の図形の中心とCanvasの画素を比較する試験。"
         }
       ],
@@ -10175,7 +10175,7 @@
         {
           "file": "tests/ui/drawing-surface.spec.ts",
           "anchor": "角・辺・回転ハンドルは反対側の位置と比率指定を守る",
-          "sha256": "0dd8a0c4d3a414c2cec5194c20647a0448f136c4cdd76f547df4593f2f084e94",
+          "sha256": "353056e5ac2477214e47f76e28f5d390240cae6555eb076ad3b804caf8d41fc4",
           "scope": "ハンドルをドラッグして変形を確認する試験。"
         }
       ],
@@ -10252,7 +10252,7 @@
         {
           "file": "tests/ui/drawing-surface.spec.ts",
           "anchor": "SVGの対象を維持し、捕捉喪失とEscでドラッグを取り消す",
-          "sha256": "0dd8a0c4d3a414c2cec5194c20647a0448f136c4cdd76f547df4593f2f084e94",
+          "sha256": "353056e5ac2477214e47f76e28f5d390240cae6555eb076ad3b804caf8d41fc4",
           "scope": "別の図形を移動しても既存の対象が保持されることを確認する試験。"
         }
       ],
