@@ -5,7 +5,7 @@ export * from './execution';
 export { AsyncRegion, type AsyncRegionState } from './async-region';
 export { ActionFeedback, type ActionFeedbackState } from './action-feedback';
 export { RadioGroup, RadioOption } from './radio-group';
-export { Navigation, Breadcrumb, NavigationItem } from './navigation';
+export { Navigation, Breadcrumb, NavigationItem, ChapterNavigation } from './navigation';
 export {SideNav,BottomNavigation} from './navigation-tree';
 export {AnchorNavigation,type AnchorNavigationItem} from './anchor-navigation';
 export {type NavigationNode,type BreadcrumbItem,type MegaMenuGroup,type PaletteCommand} from './navigation-model';

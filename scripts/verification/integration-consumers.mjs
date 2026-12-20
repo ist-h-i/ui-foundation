@@ -89,7 +89,7 @@ async function prepare(app,screen,chart,animated=screen==='site'){
   await writeFile(resolve(app,'main.ts'),"import {bootstrapApplication} from '@angular/platform-browser';\n"+main);
 }
 
-async function exercise(browser,url,screen,chart,animated,chunks,denyPlayback=false){
+async function exercise(browser,url,screen,chart,animated,chunks,{denyPlayback=false,trackChapters=false}={}){
   let story;
   const page=await browser.newPage();
   const errors=[];
@@ -150,6 +150,20 @@ async function exercise(browser,url,screen,chart,animated,chunks,denyPlayback=fa
       await expect(page.locator('#rain')).toBeFocused();
       await expect(page.locator('figcaption')).toContainText(headings[2]);
       if(animated)await expect(page.locator('[data-progress]')).toHaveText('100');
+      if(trackChapters){
+        const current=page.locator('[data-chapter][aria-current]');
+        await page.setViewportSize({width:320,height:850});
+        await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+        await expect(page.locator('#rain')).toBeInViewport();
+        await expect(current).toHaveAttribute('data-chapter','rain');
+        await page.keyboard.press('Home');
+        await expect.poll(()=>page.evaluate(()=>scrollY)).toBe(0);
+        await expect(current).toHaveAttribute('data-chapter','sea');
+        await expect(page.locator('#rain')).toBeFocused();
+        await expect(page).toHaveURL(/#rain$/);
+        if(animated)await expect(page.locator('[data-progress]')).toHaveText('100');
+        else await expect(page.locator('figcaption')).toContainText(headings[0]);
+      }
     } else if(screen==='agents'){
       await page.click('[data-select=evidence]');
       await page.waitForSelector('[data-agents][data-selected=evidence]');
@@ -177,7 +191,8 @@ async function exercise(browser,url,screen,chart,animated,chunks,denyPlayback=fa
   finally{await page.close();}
 }
 
-async function verify(browsers,app,screen,pkg,chart,phase,animated=screen==='site'){
+async function verify(browsers,app,screen,pkg,chart,phase,{animated=screen==='site',upgrade=false}={}){
+  const trackChapters=screen==='site'&&!upgrade;
   await rm(resolve(app,'node_modules'),{recursive:true,force:true});
   await rm(resolve(app,'compiled'),{recursive:true,force:true});
   const dependencies=Object.fromEntries(packages.map(p=>[p,pkg.versions[p]]));
@@ -201,13 +216,13 @@ async function verify(browsers,app,screen,pkg,chart,phase,animated=screen==='sit
   await withApplication(app,bundle,'/catalog/integration/'+screen,async(url,calls)=>{
     for(const [engine,browser] of Object.entries(browsers)){
       const start=calls.length;
-      const content=await exercise(browser,url,screen,chart,animated,chunks);
+      const content=await exercise(browser,url,screen,chart,animated,chunks,{trackChapters});
       if(engine==='chromium')story=content;
       else assert.equal(content,story,'Different chapter content in '+engine);
       // A fresh context exercises removal and the fallback independently of cached modules.
       const requests=delivery[engine]=calls.slice(start).sort((a,b)=>a.path.localeCompare(b.path));
       if(chart)assert.ok(requests.some(r=>chartCode.some(c=>r.sha256===c.sha256)));
-      if(animated)assert.equal(await exercise(browser,url,screen,chart,false,chunks,true),story,'Static fallback changed the story');
+      if(animated)assert.equal(await exercise(browser,url,screen,chart,false,chunks,{trackChapters,denyPlayback:true}),story,'Static fallback changed the story');
     }
   },screen==='agents'||chart?['angular/specialist.css']:[]);
   const {chromium:requests,...otherRequests}=delivery;
@@ -241,12 +256,18 @@ async function verify(browsers,app,screen,pkg,chart,phase,animated=screen==='sit
     assert.equal(bundled.some(name=>name.endsWith('/playback.js')),animated);
     if(!animated)assert.deepEqual(bundled,[]);
     assert.deepEqual(transferred,bundled);
-    record.site={animated,story,bundled,transferred,fallbackTested:animated};
+    record.site={animated,story,bundled,transferred,fallbackTested:animated,trackChapters};
   }
   console.log(screen,phase,animated?'animated':chart||'basic',record.chunks.reduce((n,c)=>n+c.gzip,0),'gzip');
   return record;
 }
 try{
+  // Keep exactly the same app across upgrade and rollback. The new chapter
+  // directive isn't available in the baseline and is exercised separately.
+  const revision='6f48d9c8f3c3b4380cd2313ce40db30ebb4af50c';
+  const path='tests/fixture-app/integration/site.ts';
+  const previous=await execute('git',['show',revision+':'+path],repository);
+  evidence.upgradeStory={revision,path,sha256:hash(previous)};
   const candidate=await unpack(source,'candidate');
   const baseline=await unpack(old,'baseline');
   const browsers={};
@@ -262,7 +283,7 @@ try{
       for(const [chart,animated] of configurations){
         await prepare(app,screen,chart,animated);
         const generated=await sync(app,candidate,!original);
-        const record=await verify(browsers,app,screen,candidate,chart,'candidate',animated);
+        const record=await verify(browsers,app,screen,candidate,chart,'candidate',{animated});
         if(original&&screen==='site')assert.equal(record.site.story,original.site.story,'Story content changed');
         if(original&&!chart&&!animated)assert.deepEqual({...record,generated},original,'Removal changed the basic consumer');
         original??={...record,generated};
@@ -273,9 +294,10 @@ try{
     }
     const app=await mkdtemp(resolve(temp,'upgrade-'));
     await prepare(app,'site');
+    await writeFile(resolve(app,path),previous);
     for(const [phase,pkg] of [['baseline',baseline],['candidate',candidate],['restored',baseline]]){
       const generated=await sync(app,pkg,phase==='baseline');
-      const record=await verify(browsers,app,'site',pkg,null,phase);
+      const record=await verify(browsers,app,'site',pkg,null,phase,{upgrade:true});
       evidence.upgrade.push({...record,generated});
       await json(resolve(output,'consumers.json'),evidence);
     }

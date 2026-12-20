@@ -1,5 +1,5 @@
-import {afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, output, signal} from '@angular/core';
-import {Navigation, NavigationItem} from '../../../.ui/generated/angular/navigation';
+import {ChangeDetectionStrategy, Component, computed, ElementRef, inject, input, output, signal} from '@angular/core';
+import {ChapterNavigation, Navigation, NavigationItem} from '../../../.ui/generated/angular/navigation';
 import {t} from './shell';
 
 const chapters=[
@@ -13,14 +13,25 @@ const chapters=[
 
 @Component({
   selector:'integration-site',standalone:true,changeDetection:ChangeDetectionStrategy.OnPush,
-  imports:[Navigation,NavigationItem],styleUrl:'./reading.css',
-  styles:'h2 {scroll-margin-block:var(--ui-space-field)}',
+  imports:[Navigation,NavigationItem,ChapterNavigation],styleUrl:'./reading.css',
+  styles:`
+    h2 {scroll-margin-block:var(--ui-space-field)}
+    article[tabindex] {
+      block-size:var(--ui-size-collection-viewport);
+      max-block-size:100dvh;
+      overflow-y:auto;
+      display:block;
+      padding:var(--ui-space-field)
+    }
+    article[tabindex] section {min-block-size:100%;padding-block-end:var(--ui-space-field);box-sizing:border-box}
+  `,
   template:`
     <h1>{{t('ひとしずくの旅','A drop of water')}}</h1>
-    <nav uiNavigation [label]="t('章を選ぶ','Chapters')">
+    <nav uiNavigation uiChapterNavigation [chapterIds]="ids" [chapterRoot]="pane ? reader : null"
+         (currentChapterChange)="current.set($event)" (chapterActivated)="activate($event)" [label]="t('章を選ぶ','Chapters')">
       <ul>@for (part of chapters; track part.id) {
-        <li><a uiNavigationItem [currentPage]="selected()===part.id" [attr.data-chapter]="part.id"
-          [href]="'#'+part.id" (click)="navigate($event,part.id)">{{part.heading}}</a></li>
+        <li><a uiNavigationItem [attr.aria-current]="current()===part.id ? (pane?'location':'page') : null" [attr.data-chapter]="part.id"
+          [href]="'#'+part.id">{{part.heading}}</a></li>
       }</ul>
     </nav>
     <div class="columns story">
@@ -40,9 +51,9 @@ const chapters=[
           {{chapters[step()].heading}}
         </figcaption>
       </figure>
-      <article>
+      <article #reader [attr.tabindex]="pane ? 0 : null">
         @for (part of chapters; track part.id) {
-          <section [class.active]="selected()===part.id">
+          <section [class.active]="current()===part.id">
             <h2 tabindex="-1" [id]="part.id">{{part.heading}}</h2>
             <p>{{part.body}}</p>
           </section>
@@ -56,41 +67,24 @@ export class StoryApp {
   private readonly host=inject<ElementRef<HTMLElement>>(ElementRef);
   readonly chapters=chapters;
   readonly t=t;
-  readonly selected=signal('sea');
+  readonly ids=chapters.map(part=>part.id);
+  readonly pane=new URLSearchParams(location.search).has('pane');
+  readonly current=signal('sea');
   readonly diagram=input<{progress:number;x:number;y:number}|null>(null);
   readonly chapter=output<number>();
   readonly step=computed(()=>{
     const drop=this.diagram();
-    return drop?Math.round(drop.progress/50):chapters.findIndex(p=>p.id===this.selected());
+    return drop?Math.round(drop.progress/50):chapters.findIndex(p=>p.id===this.current());
   });
-  constructor(){
-    // History entries should restore their chapter, not a previously scrolled link list.
-    const previous=history.scrollRestoration;
-    history.scrollRestoration='manual';
-    const restore=()=>this.show(location.hash.slice(1),true);
-    window.addEventListener('hashchange',restore);
-    afterNextRender(()=>this.show(location.hash.slice(1),!!location.hash));
-    inject(DestroyRef).onDestroy(()=>{
-      window.removeEventListener('hashchange',restore);
-      history.scrollRestoration=previous;
-    });
-  }
-  navigate(event:MouseEvent,id:string){
-    if(event.ctrlKey||event.metaKey||event.altKey||event.shiftKey||event.button!==0)return;
-    event.preventDefault();
-    if(location.hash!=='#'+id)history.pushState(null,'','#'+id);
-    this.show(id,true);
-  }
-  private show(key:string,focus:boolean){
-    const index=Math.max(0,chapters.findIndex(p=>p.id===key));
-    const id=chapters[index].id;
-    this.chapter.emit(index);
-    this.selected.set(id);
-    if(focus)this.focusChapter();
+  // The diagram follows explicit navigation. Reading does not seek it.
+  private activated=chapters[0].id;
+  activate(id:string){
+    this.activated=id;
+    this.chapter.emit(this.ids.indexOf(id));
   }
   focusChapter(){
-    const heading=this.host.nativeElement.querySelector<HTMLElement>('#'+this.selected());
+    const heading=this.host.nativeElement.querySelector<HTMLElement>('#'+this.activated);
     heading?.focus({preventScroll:true});
-    heading?.scrollIntoView({block:'center',inline:'nearest'});
+    heading?.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'});
   }
 }

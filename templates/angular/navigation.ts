@@ -58,7 +58,7 @@ const navigationStyles = `
     background: var(--ui-color-background);
     text-decoration-thickness: var(--ui-border-control);
   }
-  .ui-navigation-item[aria-current="page"] {
+  .ui-navigation-item[aria-current="page"], nav[uiChapterNavigation] .ui-navigation-item[aria-current="location"] {
     background: var(--ui-color-background);
     font-weight: var(--ui-weight-heading);
     text-decoration: underline;
@@ -165,3 +165,5 @@ export class Breadcrumb {
 }
 
 export type { BreadcrumbItem } from './navigation-model';
+
+export {ChapterNavigation} from './chapter-navigation';
