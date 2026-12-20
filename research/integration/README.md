@@ -18,6 +18,8 @@ npm pack --pack-destination "$OUT/c"
 a=$(find "$OUT/a" -name '*.tgz')
 c=$(find "$OUT/c" -name '*.tgz')
 shasum -a 256 "$a" "$c"
+export UI_FOUNDATION_PACKAGE_TARBALL="$c"
+export UI_FOUNDATION_PACKAGE_SHA256=$(shasum -a 256 "$c" | awk '{print $1}')
 npm run test:entries -- "$c"
 node scripts/verification/integration-consumers.mjs "$c" "$a" "$OUT/apps"
 node scripts/verification/integration-editors.mjs "$OUT/pair"
@@ -86,6 +88,21 @@ node research/integration/results.mjs "$OUT/quality" "$OUT/quality.json"
 - 実行は機械判定に未達・未観測があれば終了1。集計の終了0は記録の整合を示す。環境障害、処理途中の保存、提出稿の重複、入力・判定の不一致では集計を作らない。ビルド失敗時は `compiled=false`、操作は `null`。操作完走の `operations` と各適用要件の `assessment.checks` を分け、最初の未達・未観測を `assessment.first`、中断した操作を `at` に残す。対象外の条件は出力しない。
 - `automatedPasses` は機械検査だけの件数。独立レビューで、実際の公開部品の利用と警告、操作後の権限、成功側の処理回数と依存グラフ、確定文書への結び付きと図形の移動、標準図と表とチャートの内容、図解と章の同期、本文の欠けや重なりをソースと画面で照合する。未確認の項目を合格や総合点に換算しない。新系列に過去の正誤ラベルを適用しない。
 
+#### 2026年12月20日の固定稿を照合する場合
+
+[仕上げの検証記録](../../docs/verification/integration-quality-2026-12-20.ja.md)の `inputs` と `series` は `821ab7b8` の生成物に対する15稿。以後の共通 CSS を含む `d2282d46` は別候補で、5画面・配布・性能の再検証に使う。どちらもパッケージ表示は0.7.0であり、版番号だけでは特定できない。
+
+新しい稿を依頼する場合は、既存の `quality/` を提出者に渡さない。既に固定した稿の照合だけを行う場合は、`821ab7b864f4d67a7c2597cc0f03c94a14e1159d` の独立したクリーンな checkout に依存を用意する。上記の入力固定の手順を実行し、`OUT` を新規ディレクトリとして次を実行する。
+
+~~~sh
+test "$(git rev-parse HEAD)" = 821ab7b864f4d67a7c2597cc0f03c94a14e1159d &&
+test ! -e research/integration/quality &&
+git archive a42fd16a543551e6e6fdec29633d52cc32b3bdf6 research/integration/quality | tar -xf - &&
+(cd research/integration/quality && shasum -a 256 -c SHA256SUMS)
+~~~
+
+`quality-head.txt` と `quality-inputs.json` のハッシュ・対象を照合する。`inputs` の各値は[集計 JSON](../../docs/verification/integration-quality-2026-12-20.json)にある。既存の採点記録は維持する。比較のために再検査した結果は別の出力先と実行日時を付け、当時の結果と合算しない。
+
 ## 実操作と性能
 
 ~~~sh
@@ -132,6 +149,8 @@ node scripts/verification/integration-usability.mjs "$url" "$OUT/screens"
 # macOS のみ。端末の設定を変更せず、別プロセスで比較する。
 node scripts/verification/integration-usability.mjs "$url" "$OUT/keyboard" --webkit-keyboard
 ~~~
+
+媒体の追加診断は Firefox と WebKit でそれぞれ音声と映像を同じブラウザーの別コンテキストで順に開く。計測に影響する処理を含むため、正式測定の判定とは分ける。2026年12月20日の追加診断で媒体ごとに別のブラウザーを使った版は `9141d33a`。
 
 画面の試験は対象へ Tab で到達しなかった場合も終了1を返す。各試験の終了値と `usability.json` の `tabCount`、操作エラー、横超過、axe と画像を照合する。WebKit のリンク移動は Option+Tab を使う [操作試験](../../tests/ui/integration-navigation.spec.ts) も区別する。媒体の診断は観測処理を追加しており、正式測定の代用にはしない。
 
