@@ -103,7 +103,7 @@ ui-foundation check --config ui.config.yml
 
 ## `sync`：設定と生成物を同期する
 
-QRコード、バーコード、表計算の数式処理に使う ESM ファイルは、生成先の `angular/engines/` に出力されます。Angular CLI で生成ソースを直接ビルドする場合は追加設定不要です。`ngc` の出力を別途バンドルする場合は、バンドル前にこのディレクトリをコンパイル先の同じ相対位置にコピーしてください。配布時には生成先の `THIRD-PARTY-NOTICES.txt` を同梱してください。
+生成先の `angular/engines/` は QR・バーコード・表計算の接続用 ESM と型宣言を含みます。使用する機能ごとに[利用ガイド](ui-library-consumer-guide.ja.md)で指定する同じ版のエンジンを導入してください。`ngc` の出力を別途バンドルする場合は、このディレクトリをコンパイル先の同じ相対位置にコピーします。配布時は生成先と各アーカイブの通知を保持してください。
 
 ```sh
 ./node_modules/.bin/ui-foundation sync --dry-run

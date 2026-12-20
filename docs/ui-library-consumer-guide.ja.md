@@ -685,11 +685,13 @@ import { shape as search } from '../.ui/generated/angular/icons/search';
 | `angular/diff-viewer` | `@codemirror/{merge,state,view}` |
 | `angular/json-viewer` | `jsonc-parser` |
 | `angular/scheduler`, `angular/agenda` | `temporal-polyfill` |
-| `angular/spreadsheet` | `fast-formula-parser` は同梱。数式ワーカーを別途ビルドして配布 |
-| `angular/qr-code` | `qrcode` は同梱 |
-| `angular/barcode` | `jsbarcode` は同梱 |
+| `angular/spreadsheet` | `@hiroshi.inoue/ui-foundation-spreadsheet` (`fast-formula-parser`) 数式ワーカーを別途ビルドして配布。 |
+| `angular/qr-code` | `@hiroshi.inoue/ui-foundation-qr-code` (`qrcode`) |
+| `angular/barcode` | `@hiroshi.inoue/ui-foundation-barcode` (`jsbarcode`) |
 
-同梱の3エンジンは生成コードに型定義も含むため、アプリ側での追加インストールは不要です。従来 `angular/barcode` から `QRCode` を直接読み込んでいた場合は `angular/qr-code` に変更します。全件入口の `QRCode` と `Barcode` はそのまま使えます。
+この開発版では機能ごとにローカルの npm アーカイブを選べます。CLI をビルドしたチェックアウトで `node --import tsx scripts/pack-engines.ts` を実行し、`dist/optional` から必要なものだけを利用先の `vendor` にコピーしてください。例えば手元でビルドした 0.7.0 の QR 用なら `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.7.0.tgz` を実行し、選んだアーカイブと lockfile を一緒に管理します。この開発版の追加パッケージは npm 未公開です。
+
+上表の用途別入口を使います。全件入口は未使用機能の依存解決も必要になる場合があります。`angular/engines` には型宣言と、同じ版を指定する短い ESM ファイルを生成します。欠落や版違いはバンドル時に失敗します。型検査だけでは導入を確認できません。`ngc` の出力を別途バンドルする場合は `angular/engines` をコンパイル先の同じ相対位置にコピーします。撤去時は利用箇所・ワーカー・配布資産を先に外します。配布する各アーカイブの原文と生成先の通知を保持してください。リポジトリ内の検証アプリでは同じエンジン本体を直接使います。
 
 ### 追加パッケージのバージョン
 

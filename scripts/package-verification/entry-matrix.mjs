@@ -12,6 +12,7 @@ import { transformAsync } from '@babel/core';
 import linkerPlugin from '@angular/compiler-cli/linker/babel';
 import { needsLinking } from '@angular/compiler-cli/linker';
 import { chromium } from '@playwright/test';
+import { BinaryBitmap, Code128Reader, HybridBinarizer, QRCodeReader, RGBLuminanceSource } from '@zxing/library';
 import { prepareCandidate } from './candidate.mjs';
 import { measureEntry } from './entry-footprint.mjs';
 import { run } from './run.mjs';
@@ -653,13 +654,76 @@ function checkMessages(name, phase, files, expected) {
   return `${phase}: ${delivered.size} playback IDs, gzip ${gzip} bytes`;
 }
 
-async function verify(app, candidate, name, packages) {
+// Exercise the optional archives in the isolated app. The decoder stays in
+// the test process and never enters the browser bundle.
+function codeExample(entry) {
+  const component = entry === 'barcode' ? 'Barcode' : 'QRCode';
+  return `import { Component } from '@angular/core';
+    import { bootstrapApplication } from '@angular/platform-browser';
+    import { ${component} } from './.ui/generated/angular/${entry}';
+    @Component({selector:'app-root', imports:[${component}],
+      template:'<ui-${entry} value="123456" description="Sample" [size]="320" />'})
+    class App {}
+    void bootstrapApplication(App);`;
+}
+
+async function checkRaster(page, name) {
+  await page.waitForFunction(() => document.querySelector('canvas')?.width === 320);
+  const { pixels, width, height } = await page.locator('canvas').evaluate(canvas => {
+    const { width, height } = canvas;
+    const data = canvas.getContext('2d').getImageData(0, 0, width, height).data;
+    return { width, height, pixels: Array.from({length:width*height}, (_,i) =>
+      data[i*4] << 16 | data[i*4+1] << 8 | data[i*4+2]) };
+  });
+  const bitmap = new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(Int32Array.from(pixels), width, height)));
+  const reader = name === 'barcode' ? new Code128Reader() : new QRCodeReader();
+  assert.equal(reader.decode(bitmap).getText(), '123456');
+}
+
+async function checkWorker(page) {
+  await page.evaluate(() => {
+    const worker = new Worker('/worker.js', { type: 'module' });
+    worker.onmessage = ({data}) => {
+      if (data.type === 'sheet-ready') worker.postMessage({requestId:42, sheet:{rows:[[3,4,'=SUM(A1:B1)']]}});
+      else {
+        document.body.dataset.answer = JSON.stringify(data);
+        worker.terminate();
+      }
+    };
+  });
+  await page.waitForFunction(() => document.body.dataset.answer);
+  const result = JSON.parse(await page.locator('body').getAttribute('data-answer'));
+  assert.equal(result.requestId, 42);
+  assert.deepEqual(result.results[0][2], { value: 7, error: null });
+}
+
+async function verify(app, candidate, name, packages, archives) {
   const execute = (file, args) => run(file, args, { cwd: app });
   const versions = candidate.manifest.devDependencies;
   const dependencies = Object.fromEntries([...foundation, ...packages].map(pkg => [pkg, versions[pkg]]));
+  const addon = archives[name];
+  if (addon) dependencies[addon.name] = 'file:vendor/' + addon.filename;
   await writeFile(resolve(app, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies }));
   await cp(resolve(repository, 'package-lock.json'), resolve(app, 'package-lock.json'));
   await execute('npm', ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--omit=optional']);
+  for (const archive of Object.values(archives)) {
+    const directory = resolve(app, 'node_modules', archive.name);
+    if (archive !== addon) {
+      await assert.rejects(readFile(resolve(directory, 'package.json')), { code: 'ENOENT' });
+      continue;
+    }
+    const file = engines[name] + '.mjs';
+    const adapter = resolve(app, '.ui/generated/angular/engines', file);
+    assert.equal(await readFile(adapter, 'utf8'), `export { default } from '${addon.name}/${candidate.manifest.version}';\n`);
+    const engine = await readFile(resolve(directory, 'engine.mjs'));
+    assert.deepEqual(engine, await readFile(resolve(repository, '.ui/generated/angular/engines', file)));
+    const cli = await readFile(resolve(app, 'package/dist/cli.js'), 'utf8');
+    assert.ok(!cli.includes(engine.toString()) && !cli.includes(JSON.stringify(engine.toString()).slice(1, -1)));
+    assert.ok((await readFile(resolve(directory, 'THIRD-PARTY-NOTICES.txt'), 'utf8')).includes(engines[name] + '@'));
+    // Use the real export map. An incompatible adapter must fail at bundle time.
+    await assert.rejects(build({ absWorkingDir: app, stdin: { contents: `import '${addon.name}/incompatible'`,
+      resolveDir: app }, bundle: true, write: false, logLevel: 'silent' }), /Could not resolve/);
+  }
   for (const pkg of new Set(['@dagrejs/dagre', 'konva', ...Object.values(cases).flat(), ...Object.values(engines)])) {
     if (pkg.startsWith('@codemirror/') && packages.includes('@codemirror/state')) continue;
     if (!packages.includes(pkg)) await assert.rejects(readFile(resolve(app, 'node_modules', pkg, 'package.json')), { code: 'ENOENT' });
@@ -668,7 +732,8 @@ async function verify(app, candidate, name, packages) {
   const worker = name === 'spreadsheet';
   const scenario = interactive[name];
   if (scenario?.deferred) await writeFile(resolve(app, 'editor.ts'), scenario.deferred);
-  await writeFile(resolve(app, 'main.ts'), scenario?.source ?? `export * from './.ui/generated/angular/${name}';\n`);
+  const entrySource = addon && !worker ? codeExample(name) : `export * from './.ui/generated/angular/${name}';\n`;
+  await writeFile(resolve(app, 'main.ts'), scenario?.source ?? entrySource);
   await writeFile(resolve(app, 'tsconfig.json'), JSON.stringify({
     compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', lib: ['ES2022', 'DOM'],
       strict: true, experimentalDecorators: true, skipLibCheck: true, noEmitOnError: true, rootDir: '.', outDir: 'compiled' },
@@ -686,6 +751,9 @@ async function verify(app, candidate, name, packages) {
   assert.ok(inputs.every(path => !path.startsWith('../') && !path.startsWith('/')), 'input outside the isolated app');
   assert.deepEqual(inputs.filter(path => path.includes('/angular/engines/')),
     engines[name] ? [`compiled/.ui/generated/angular/engines/${engines[name]}.mjs`] : [], name);
+  assert.deepEqual(inputs.filter(path => path.includes('node_modules/@hiroshi.inoue/')),
+    addon ? [`node_modules/${addon.name}/engine.mjs`] : [], name);
+  if (addon) await smoke(app, bundle.outputFiles, worker ? checkWorker : page => checkRaster(page, name));
   if (packages.length) assert.ok(inputs.some(path => path.includes(`node_modules/${packages[0]}/`)), `missing engine for ${name}`);
   // Type-only references can pull in ngc inputs without contributing any bytes.
   const compiled = (await readdir(resolve(app, 'compiled/.ui/generated/angular'))).map(file => '/angular/' + file);
@@ -768,7 +836,7 @@ async function verify(app, candidate, name, packages) {
       assert.deepEqual(after, new Set(bundle.outputFiles.map(file => file.path)), name + ': unused lazy chunk');
     }
   }
-  console.log(`${name}: ngc + bundle (${inputs.length} inputs)${scenario ? ' + Chromium ' + scenario.exercise.name : ''}`);
+  console.log(`${name}: ngc + bundle (${inputs.length} inputs)${scenario ? ' + Chromium ' + scenario.exercise.name : addon ? ' + Chromium engine' : ''}`);
   console.log(`  ${initialMessages}, ${lazyMessages}`);
   const size = chunks => chunks.reduce((total, file) => total + file.bytes, 0);
   console.log(`  Initial: ${size(initial)} bytes, lazy: ${size(lazy)} bytes,`
@@ -777,7 +845,7 @@ async function verify(app, candidate, name, packages) {
     + ` async region: ${regionBytes} bytes, execution modules: ${executionBytes} bytes, interaction model: ${interactionBytes} bytes, drawing: ${drawingBytes} bytes, canvas: ${canvasBytes} bytes`);
   if (footprint) {
     const gzip = chunks => files(chunks).reduce((sum, file) => sum + gzipSync(file.contents).byteLength, 0);
-    return { ...await measureEntry(app, dependencies, initial, lazy), exercised: !!scenario,
+    return { ...await measureEntry(app, dependencies, initial, lazy), exercised: !!scenario || !!addon,
       initialGzip: gzip(initial), lazyGzip: gzip(lazy) };
   }
 }
@@ -793,9 +861,24 @@ try {
   console.log('Candidate SHA256', candidate.sha256);
   await execute('tar', ['-xzf', candidate.tarball], app);
   for (const command of ['init', 'sync']) await execute(process.execPath, ['package/dist/cli.js', command], app);
+  const packed = await execute(process.execPath, ['--import', 'tsx', 'scripts/pack-engines.ts', resolve(app, 'vendor')], repository);
+  const archives = Object.fromEntries(packed.trim().split('\n').map(line => {
+    const archive = JSON.parse(line);
+    return [archive.entry, archive];
+  }));
+  assert.deepEqual(Object.keys(archives).sort(), Object.keys(engines).sort());
+  assert.ok(!candidate.paths.some(path => path.startsWith('dist/optional/') || path.endsWith('.tgz')));
+  for (const [name, engine] of Object.entries(engines)) {
+    const archive = archives[name];
+    const content = await readFile(resolve(app, 'vendor', archive.filename));
+    assert.equal(createHash('sha256').update(content).digest('hex'), archive.sha256);
+    console.log('Optional package', archive.filename, archive.sha256, content.length);
+    await assert.rejects(build({ absWorkingDir: app, entryPoints: ['.ui/generated/angular/engines/' + engine + '.mjs'],
+      bundle: true, write: false, logLevel: 'silent' }), /Could not resolve/);
+  }
   const entries = {};
-  for (const [name, packages] of Object.entries(cases)) entries[name] = await verify(app, candidate, name, packages);
-  if (footprint) await writeFile(footprint, JSON.stringify({ candidate: candidate.sha256, entries }, null, 2) + '\n', { flag: 'wx' });
+  for (const [name, packages] of Object.entries(cases)) entries[name] = await verify(app, candidate, name, packages, archives);
+  if (footprint) await writeFile(footprint, JSON.stringify({ candidate: candidate.sha256, archives, entries }, null, 2) + '\n', { flag: 'wx' });
 } finally {
   await rm(app, { recursive: true, force: true });
 }

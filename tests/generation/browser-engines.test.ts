@@ -2,6 +2,16 @@ import { readdir, readFile } from 'node:fs/promises';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { build } from 'esbuild';
+import { browserEngines } from '../../src/browser-engines.ts';
+
+test('consumer engine adapters only import the matching optional package', async () => {
+  const adapters = await browserEngines();
+  for (const [name, entry] of [['qrcode', 'qr-code'], ['jsbarcode', 'barcode'], ['fast-formula-parser', 'spreadsheet']]) {
+    const source = adapters['engines/' + name + '.mjs'];
+    assert.ok(source.length < 200, name + ' still embedded');
+    assert.ok(source.startsWith("export { default } from '@hiroshi.inoue/ui-foundation-" + entry + "/"), source);
+  }
+});
 
 test('generated canvas and worker graphs use separate self-contained ESM engines', async () => {
   const { metafile, warnings } = await build({

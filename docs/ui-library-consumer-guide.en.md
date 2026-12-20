@@ -523,11 +523,13 @@ Install only the packages for the entries you use. The version table below lists
 | `angular/diff-viewer` | `@codemirror/{merge,state,view}` |
 | `angular/json-viewer` | `jsonc-parser` |
 | `angular/scheduler`, `angular/agenda` | `temporal-polyfill` |
-| `angular/spreadsheet` | Bundled `fast-formula-parser`. Build and serve the formula worker separately. |
-| `angular/qr-code` | Bundled `qrcode` |
-| `angular/barcode` | Bundled `jsbarcode` |
+| `angular/spreadsheet` | `@hiroshi.inoue/ui-foundation-spreadsheet` (`fast-formula-parser`) Build and serve the formula worker separately. |
+| `angular/qr-code` | `@hiroshi.inoue/ui-foundation-qr-code` (`qrcode`) |
+| `angular/barcode` | `@hiroshi.inoue/ui-foundation-barcode` (`jsbarcode`) |
 
-The three bundled engines include generated type declarations and require no additional npm install. Move any direct `QRCode` imports from `angular/barcode` to `angular/qr-code`. Both `QRCode` and `Barcode` remain available through the full entry.
+In this development version each engine is an optional local npm archive. Run `node --import tsx scripts/pack-engines.ts` in the source checkout used to build the CLI. From `dist/optional`, copy only the archives your app needs into its `vendor` directory. For example, install the QR archive with `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.7.0.tgz` for a local 0.7.0 build. Commit the chosen archives and lockfile together. These development archives have not been published.
+
+Use the feature entries above. The full index can require resolution of all of them. The generated type declarations and small ESM files under `angular/engines` reference versioned exports. An absent or mismatched engine fails during bundling. A type check alone cannot prove the engine is installed. When bundling `ngc` output separately, copy `angular/engines` alongside the emitted modules before bundling. Remove the feature, worker and deployment assets before uninstalling its engine. Retain the notices of each distributed archive and the generated notices. The repository's own fixture uses the same engine bytes directly for development.
 
 ### Additional package versions
 

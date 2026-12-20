@@ -8,7 +8,7 @@ export function inputOwner(source) {
   const nested = path.split('node_modules/');
   if (nested.length > 1) return nested.at(-1).match(/^(?:@[^/]+\/)?[^/]+/)?.[0];
   const engine = path.match(/\/angular\/engines\/([^/]+?)(?:\.d\.mts|\.mjs)$/);
-  if (engine) return 'embedded:' + engine[1];
+  if (engine) return 'adapter:' + engine[1];
 }
 
 // esbuild attributes uncompressed bytes to inputs. Per-library gzip savings
