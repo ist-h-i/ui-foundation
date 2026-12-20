@@ -29,10 +29,24 @@ export function classifyAudit(result, requiredDevCount = 1) {
 }
 
 export function noticeContainsOriginal(notice, name, version, bytes) {
-  // Header presence and byte preservation are separate requirements. Buffer
-  // comparison preserves CRLF as well as copyright/license wording.
-  const header = `${name}@${version}`.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-  return new RegExp(`(?:^|\\n)${header}(?=\\s|$)`).test(notice.toString('utf8')) && notice.includes(bytes);
+  const header = `${name}@${version}`;
+  // Latin-1 keeps match offsets aligned with the original bytes, including CRLF.
+  const text = notice.toString('latin1');
+  if (text.includes('Original file SHA256: ')) {
+    // Runtime notices may credit several packages for one identical original.
+    // Separators can also occur inside an original, so match the complete heading.
+    const sections = /^={72}\r?\n((?:\S+@\d\S* [^\r\n]+\r?\n)+)Original file SHA256: ([a-f0-9]{64})\r?\n-{72}\r?\n/gm;
+    for (const match of text.matchAll(sections)) {
+      if (!match[1].split('\n').some(line => line.startsWith(header + ' '))) continue;
+      const start = match.index + match[0].length;
+      if (match[2] === sha256(bytes) && notice.subarray(start, start + bytes.length).equals(bytes)) return true;
+    }
+    return false;
+  }
+  // CLI and checker notices list one or more files under each package header.
+  const headers = [...text.matchAll(/^(\S+@\d\S*)\r?\n/gm)];
+  return headers.some((match, i) => match[1] === header &&
+    notice.subarray(match.index + match[0].length, headers[i + 1]?.index).includes(bytes));
 }
 
 export function inventoryMatchesNotice(dependencies, noticePackages) {
@@ -218,7 +232,7 @@ export async function auditPackage({ root, packageRoot, delivery, tarball, skipN
   if (!packages?.[''] || lock.lockfileVersion < 2) throw new Error('A package-lock with packages is required');
   const cliNotice = await readFile(join(packageRoot, 'dist/CLI-NOTICE.txt'));
   const checkerNotice = await readFile(join(packageRoot, 'dist/CHECKER-NOTICE.txt'));
-  const runtimeNotice = Buffer.concat(await Promise.all((await regularFiles(join(packageRoot, 'assets/third-party'))).map(name => readFile(join(packageRoot, 'assets/third-party', name)))));
+  const runtimeNotices = await Promise.all((await regularFiles(join(packageRoot, 'assets/third-party'))).map(name => readFile(join(packageRoot, 'assets/third-party', name))));
   const noticePackages = bytes => [...bytes.toString('utf8').matchAll(/^(@?[^\s]+)@(\d[^\s]*)$/gm)].map(match => ({ name: match[1], version: match[2] }));
   const cli = noticePackages(cliNotice);
   const checker = noticePackages(checkerNotice);
@@ -253,19 +267,28 @@ export async function auditPackage({ root, packageRoot, delivery, tarball, skipN
   }
   const runtime = dependencyClosure(packages, [...runtimeEngines, ...foundation]);
   const toolchain = dependencyClosure(packages, consumerBuildTools);
-  const bundled = new Set([...cli, ...checker].map(item => `node_modules/${item.name}`));
   const inventory = [];
   const noticeChecks = [];
+  const iconPath = 'node_modules/@lucide/icons';
+  if (!packages[iconPath]) noticeChecks.push({ kind: 'generated-icon-data', name: '@lucide/icons', path: iconPath, status: 'Unknown', reason: 'Generated icon source missing from lock' });
   const nativeProof = await nativeExclusionProof(root, packageRoot, delivery, tarball);
   for (const [path, item] of Object.entries(packages).sort(([a], [b]) => a.localeCompare(b))) {
     if (!path) continue;
     const name = path.slice(path.lastIndexOf('node_modules/') + 'node_modules/'.length);
     let installed;
     try { installed = await json(join(root, path, 'package.json')); } catch { /* Platform-optional packages can be absent. */ }
-    const scopes = [bundled.has(path) && 'cli/checker', runtime.paths.includes(path) && 'generated-app', toolchain.paths.includes(path) && 'consumer-build-tool', !bundled.has(path) && !runtime.paths.includes(path) && !toolchain.paths.includes(path) && 'development/fixture'].filter(Boolean);
+    // Derive the inventory and the checks from the same distribution targets.
+    const targets = [];
+    if (cli.some(p => path === `node_modules/${p.name}`)) targets.push(['cli', [cliNotice]]);
+    if (checker.some(p => path === `node_modules/${p.name}`)) targets.push(['checker', [checkerNotice]]);
+    if (runtime.paths.includes(path)) targets.push(['generated-app', runtimeNotices]);
+    if (path === iconPath) targets.push(['generated-icon-data', runtimeNotices]);
+    const scopes = [...new Set(targets.map(([kind]) => kind === 'cli' || kind === 'checker' ? 'cli/checker' : kind))];
+    if (toolchain.paths.includes(path)) scopes.push('consumer-build-tool');
+    if (!scopes.length) scopes.push('development/fixture');
     const license = item.license ?? installed?.license ?? installed?.licenses?.map(value => value.type).join(' OR ') ?? null;
     inventory.push({ path, name, version: item.version, license, licenseMetadataSource: item.license ? 'package-lock' : installed?.license || installed?.licenses ? 'installed-package.json' : 'Unknown', integrity: item.integrity ?? null, optional: !!item.optional, installed: !!installed, installedVersionMatches: installed ? installed.version === item.version : null, scopes });
-    if (!installed || (!bundled.has(path) && !runtime.paths.includes(path))) continue;
+    if (!installed || !targets.length) continue;
     const files = await originalNoticeFiles(join(root, path), name, item.version);
     if (!files.length) {
       const shippingGateExcluded = nativeProof.verified && name === nativeProof.name && item.version === nativeProof.version;
@@ -274,8 +297,8 @@ export async function auditPackage({ root, packageRoot, delivery, tarball, skipN
     }
     for (const file of files) {
       const original = await readFile(join(root, path, file.path));
-      for (const [kind, notice, selected] of [['cli', cliNotice, cli.some(p => p.name === name)], ['checker', checkerNotice, checker.some(p => p.name === name)], ['generated-app', runtimeNotice, runtime.paths.includes(path)], ['generated-icon-data', runtimeNotice, name === '@lucide/icons']]) {
-        if (selected) noticeChecks.push({ kind, name, version: item.version, path, file: file.path, sourceKind: file.kind, sha256: sha256(original), exact: noticeContainsOriginal(notice, name, item.version, original) });
+      for (const [kind, notices] of targets) {
+        noticeChecks.push({ kind, name, version: item.version, path, file: file.path, sourceKind: file.kind, sha256: sha256(original), exact: notices.some(notice => noticeContainsOriginal(notice, name, item.version, original)) });
       }
     }
   }

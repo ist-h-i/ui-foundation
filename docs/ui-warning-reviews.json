@@ -3,7 +3,7 @@
   "inputs": {
     "examples/ui.config.repository.yaml": "cc602200e60ddbeb82b3ab14dfd1ebf37cfd93f03680b2c8cdfc4b6a45488c7f",
     "package.json": "6544e5c353764934cead25c6558b00b70377658905fdc8fa85d5eae060d602b7",
-    "package-lock.json": "59ee05c3c09a8457ca4f10fb543371a57e5a2a27f41c449915b29be772bec59b",
+    "package-lock.json": "d9a49ff87f09a3aa8ece4b76e9ca03091907140d45a706a118a97ac957ff4432",
     "src/config.ts": "0b2ac13db837046007154c8bddfb8981b8c2168962ed43aa7578a44cee81708d",
     "src/roles.ts": "14c9e255cb95b779b72d0768f3b32bbe44219fa20769eae006457eb8e98d5d4d",
     "src/sync.ts": "ac003516f3d1597f1cc0a654c15247c4a38e822c19190e15c9c900ab931059a9",
