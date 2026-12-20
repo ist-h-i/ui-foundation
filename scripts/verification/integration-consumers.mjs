@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {cp,mkdir,mkdtemp,realpath,readdir,readFile,rm,writeFile} from 'node:fs/promises';
 import {resolve} from 'node:path';
 import {tmpdir} from 'node:os';
+import {stripVTControlCharacters} from 'node:util';
 import {chromium,expect} from '@playwright/test';
 import {prepareCandidate} from '../package-verification/candidate.mjs';
 import {run} from '../package-verification/run.mjs';
@@ -164,7 +165,8 @@ async function verify(browser,app,screen,pkg,chart,phase,animated=screen==='site
   await json(resolve(app,'package.json'),{private:true,type:'module',dependencies});
   await cp(resolve(repository,'package-lock.json'),resolve(app,'package-lock.json'));
   await execute('npm',['install','--offline','--omit=optional','--ignore-scripts','--no-fund','--no-audit'],app);
-  const lock=JSON.parse(await readFile(resolve(app,'package-lock.json'),'utf8'));
+  const lockBytes=await readFile(resolve(app,'package-lock.json'));
+  const lock=JSON.parse(lockBytes);
   const installed=Object.keys(lock.packages).filter(Boolean).sort();
   const forbidden=/node_modules\/(?:echarts|zrender|konva|animejs|motion|@motion-canvas|@codemirror|pdfjs-dist|maplibre-gl|@dagrejs)(?:\/|$)/;
   assert.deepEqual(installed.filter(p=>forbidden.test(p)&&!p.endsWith('/node_modules/tslib')),chart?['node_modules/echarts','node_modules/zrender']:[]);
@@ -182,7 +184,27 @@ async function verify(browser,app,screen,pkg,chart,phase,animated=screen==='site
     return normal.sort((a,b)=>a.path.localeCompare(b.path));
   },screen==='agents'||chart?['angular/specialist.css']:[]);
   if(chart)assert.ok(requests.some(r=>chartCode.some(c=>r.sha256===c.sha256)));
-  const record={screen,phase,chart,installed,requests,chunks:chunks.map(({inputs,...c})=>c)};
+  const packagesByPath=Object.fromEntries(installed.map(path=>{
+    const {version,license}=lock.packages[path];
+    return [path,{version,license}];
+  }));
+  const record={screen,phase,chart,installed,requests,chunks:chunks.map(({inputs,...c})=>c),
+    direct:dependencies,lockSha256:hash(lockBytes),packagesByPath};
+  if(screen==='analysis'&&!chart){
+    // Prove that a reference to this optional entry cannot silently resolve
+    // via a parent checkout. Keep the positive app and compiled files intact.
+    await json(resolve(app,'tsconfig.absent.json'),{
+      extends:'./tsconfig.json',files:['.ui/generated/angular/chart.ts'],compilerOptions:{noEmit:true},
+    });
+    await assert.rejects(execute(process.execPath,[
+      resolve(repository,'node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js'),'-p','tsconfig.absent.json',
+    ],app),error=>{
+      assert.equal(error.code,1);
+      assert.match(stripVTControlCharacters(error.stderr),/TS2307: Cannot find module 'echarts\/core'/);
+      return true;
+    });
+    record.absentImport='TS2307 echarts/core';
+  }
   if(screen==='site'){
     const modules=chunks=>[...new Set(chunks.flatMap(c=>c.inputs).filter(name=>/\/(?:site-)?playback(?:-[^/]+)?\.js$/.test(name)))].sort();
     const bundled=modules(chunks);
