@@ -1082,12 +1082,6 @@
           "source": "50%{opacity:.5}"
         },
         {
-          "file": "templates/angular/image-cropper.ts",
-          "reason": "実viewport／親領域を上限とする配置比率。狭幅・文字拡大で内容を表示領域内に保ち、内側の余白や部品寸法は意味トークンへ接続する。",
-          "rule": "literal-token",
-          "source": ".ui-crop-frame{inline-size:min(100%,calc(var(--ui-size-media-viewport) * var(--ui-crop-ratio,1)))}"
-        },
-        {
           "file": "templates/angular/kanban.ts",
           "reason": "移動中の元位置を示すCDK placeholderだけの一時透明度。通常のsurfaceや業務状態色には適用しない。",
           "rule": "literal-token",
@@ -2466,7 +2460,7 @@
       ],
       "tsconfig": "tsconfig.json"
     },
-    "configuration_hash": "3767978ee8edc1fe8ae508987f839e50d89a29ffef7d718b1fe9050a8586526e",
+    "configuration_hash": "d76753ceedf604b859869984105428919c5af487f36d0573ff088a90aef92c6a",
     "generated_components": [
       {
         "file": ".ui/generated/angular/action-control.ts",

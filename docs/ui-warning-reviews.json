@@ -40,7 +40,7 @@
     "src/angular-entries.json": "5418205c4d72279b7a0b49b76b1f37aa26db617a692e1570175e50e7fd468ecd",
     "src/angular-entries.ts": "78b48230a49003e5f666200ba808148f99864ee414783e85542dceb945cd7b54",
     "src/check/generated-imports.ts": "61525765ce6945d31d9ea16d0d0e9322fb906c882d184535be5a52b94cea6ebc",
-    "examples/checks/exceptions.yaml": "6f957bd052737f3d911388ce024f8975a426354491748405547d53d8a213ef0d",
+    "examples/checks/exceptions.yaml": "7f3043352487f2822430ff029056e9e62689300ef8bf9c313e182f1758ffb020",
     "src/config-sources.ts": "6269fc1767994738bae3eacd14a2521b9c6fbf656e1f4000fdccd65e4fafd101"
   },
   "reviews": [
