@@ -15,7 +15,7 @@ const result={node:process.version,runs:[]};
 try{
   await cp(resolve(repository,'.ui/generated'),resolve(root,'.ui/generated'),{recursive:true});
   const files=(await readdir(resolve(repository,fixture))).filter(f=>f.startsWith('playback-'));
-  for(const file of [...files,'drawing-save.ts','integration/transport.ts'])
+  for(const file of [...files,'drawing-save.ts','integration/url.ts','integration/transport.ts'])
     await cp(resolve(repository,fixture,file),resolve(root,fixture,file));
   await writeFile(resolve(root,'main.ts'),`
     import {bootstrapApplication} from '@angular/platform-browser';
