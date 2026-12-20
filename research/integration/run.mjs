@@ -149,7 +149,8 @@ async function evaluate(root,cases,arm){
     try{
       await withApplication(root,bundle,'/',async(url,calls)=>{
         test.requests=calls;
-        const visible=()=>chunks.filter(c=>calls.some(req=>req.sha256===c.sha256));
+        const visible=()=>chunks.filter(c=>calls.some(req=>req.sha256===c.sha256&&
+          (!quality||c.path==='dist'+req.path)));
         const specialist=c=>c.inputs.some(f=>/\/(echarts|zrender)\//.test(f));
         const chart=()=>visible().some(specialist);
         if(quality){
@@ -180,7 +181,9 @@ async function evaluate(root,cases,arm){
           await assess(page,url+'?entry='+test.name,test.task,test.round,test,chart,quality);
         }finally{
           test.chartModule=chart();
-          test.delivered=visible().map(({initial,bytes,gzip,sha256})=>({initial,bytes,gzip,sha256}));
+            test.delivered=visible().map(({initial,bytes,gzip,sha256,path})=>({
+              initial,bytes,gzip,sha256,...(quality?{path:path.slice('dist'.length)}:{}),
+            }));
         }
       },test.round===1&&test.task===4?['angular/specialist.css']:[],arm!=='B');
     }catch(error){

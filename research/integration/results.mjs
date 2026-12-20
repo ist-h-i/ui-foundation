@@ -33,17 +33,18 @@ function verifyConsumer(arm,test){
   if(!test.compiled)return;
   assert.ok(test.delivered?.length&&test.requests?.some(r=>r.path==='/'+test.name+'.js')&&
     test.requests.some(r=>r.path==='/styles.css'),'Missing delivery '+test.name);
-  // Repeated loads can request a chunk more than once. Compare unique
-  // content and sizes both ways, excluding the separately served stylesheet.
+  // A reload may request a path repeatedly, always with the same bytes.
   const fingerprint=item=>{
+    assert.ok(item.path.startsWith('/')&&item.path.endsWith('.js'));
     assert.match(item.sha256,/^[a-f0-9]{64}$/);
     assert.ok(Number.isInteger(item.bytes)&&item.bytes>0);
     return item.sha256+':'+item.bytes;
   };
   const scripts=test.requests.filter(r=>r.path!=='/styles.css');
-  const delivered=new Set(test.delivered.map(fingerprint));
+  const delivered=new Map(test.delivered.map(item=>[item.path,fingerprint(item)]));
   assert.equal(delivered.size,test.delivered.length,'Duplicate asset '+test.name);
-  assert.deepEqual(delivered,new Set(scripts.map(fingerprint)),'Asset mismatch '+test.name);
+  for(const item of scripts)assert.equal(delivered.get(item.path),fingerprint(item),'Asset mismatch '+test.name);
+  assert.equal(delivered.size,new Set(scripts.map(item=>item.path)).size,'Asset mismatch '+test.name);
 }
 
 const report={cohort,node,browser,protocol,lock,source:sha256(raw),arms:{}};

@@ -52,8 +52,24 @@ export async function assess(page, url, task, round, result, chart, quality=fals
   const click=name=>field(name).click();
   const available=async name=>(quality?await field(name).isVisible():await field(name).count()>0)&&await field(name).isEnabled();
   const read=async(name,phase)=>{
-    if(phase&&!await field(name).isVisible())result.hiddenOutputs.push(phase+'.'+name);
-    return field(name).evaluateAll(els=>els[0]?.textContent.trim()??null);
+    const reading=await field(name).evaluateAll(([el])=>{
+      if(!el)return {raw:null,visible:false};
+      const raw=el.textContent.trim();
+      // A sized wrapper can remain visible when its text is hidden. Check
+      // the actual text nodes, including the opacity of their ancestors.
+      const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT);
+      const range=document.createRange();
+      let rendered='';
+      while(walker.nextNode()){
+        const node=walker.currentNode;
+        if(!node.parentElement.checkVisibility({opacityProperty:true,visibilityProperty:true}))continue;
+        range.selectNodeContents(node);
+        if([...range.getClientRects()].some(r=>r.width>0&&r.height>0))rendered+=node.textContent;
+      }
+      return {raw,visible:rendered.trim()===raw};
+    });
+    if(phase&&!reading.visible)result.hiddenOutputs.push(phase+'.'+name);
+    return reading.raw;
   };
   const values=quality?result.measurements={}:null;
   if(quality)result.hiddenOutputs=[];
@@ -64,9 +80,8 @@ export async function assess(page, url, task, round, result, chart, quality=fals
     try{
       await check(field(name)).toHaveText(value);
       reading.status='pass';
-      if(value&&!await field(name).isVisible())result.hiddenOutputs.push(result.at+'.'+name);
     }finally{
-      reading.observed=await read(name);
+      reading.observed=await read(name,value&&result.at);
       reading.status??=reading.observed===null?'unobserved':'fail';
     }
   };
@@ -179,24 +194,22 @@ export async function assess(page, url, task, round, result, chart, quality=fals
         await check(field('state')).not.toHaveText('20');
         let from;
         if(quality){
-          // Read the displayed position in the actual click's capture phase,
-          // before the app handles it, even when the clock advances each frame.
+          // Capture both values together. If pressing pauses playback, the
+          // coordinate may already be replaced by the time click fires.
           const captured=await field('step').evaluateHandle(button=>{
             const sample={};
-            // Actionability waits can outlast playback. Sample at the
-            // beginning of the actual pointer gesture, before any handlers.
-            window.addEventListener('pointerdown',event=>{
-              if(button.contains(event.target))sample.playing=document.querySelector('[data-playing]')?.textContent.trim();
-            },{capture:true,once:true});
-            button.addEventListener('click',()=>{
-              sample.x=Number(document.querySelector('[data-state]').textContent);
+            for(const eventName of ['pointerdown','click'])window.addEventListener(eventName,event=>{
+              if(button.contains(event.target))sample[eventName]={
+                playing:document.querySelector('[data-playing]')?.textContent.trim(),
+                x:Number(document.querySelector('[data-state]').textContent),
+              };
             },{capture:true,once:true});
             return sample;
           });
           await click('step');
           const sample=await captured.jsonValue();
-          values.takeoverPlaying=sample.playing??null;
-          from=sample.x;
+          values.takeoverPlaying=sample.pointerdown?.playing??null;
+          from=sample.click?.playing==='on'?sample.click.x:sample.pointerdown?.x;
           await captured.dispose();
           check(Number.isFinite(from)).toBe(true);
         }else from=await field('step').evaluate(button=>{

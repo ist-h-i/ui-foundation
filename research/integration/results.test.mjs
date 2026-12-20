@@ -177,7 +177,8 @@ test('quality reporting preserves measured failures, rejects incomplete or chang
       if(name==='R2-U3'){
         result.measurements.pending='57';
         result.requests=[{path:'/R2-U3.js',bytes:32,sha256:'c'.repeat(64)},{path:'/styles.css',bytes:50,sha256:'d'.repeat(64)}];
-        result.delivered=[{initial:true,bytes:32,gzip:18,sha256:'c'.repeat(64)}];
+        result.requests.push({path:'/chunk.js',bytes:20,sha256:'e'.repeat(64)});
+        result.delivered=[{...result.requests[0],initial:true,gzip:18},{...result.requests[2],initial:false,gzip:12}];
       }
       cases.push({name,path,sha256,...result,assessment:judge(result)});
     }
@@ -219,6 +220,11 @@ test('quality reporting preserves measured failures, rejects incomplete or chang
   cases[12].requests[0].sha256='f'.repeat(64);
   await refuse(/Asset mismatch/);
   cases[12].requests[0].sha256='c'.repeat(64);
+  const [entry,,chunk]=cases[12].requests;
+  entry.path='/chunk.js';chunk.path='/R2-U3.js';
+  await refuse(/Asset mismatch/);
+  entry.path='/R2-U3.js';chunk.path='/chunk.js';
+  cases[12].requests.push({...entry});
   const chunks=cases[12].delivered;
   delete cases[12].delivered;
   await refuse(/Missing delivery/);

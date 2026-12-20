@@ -39,7 +39,7 @@ async function exercise(task,round,controls,script,failure){
 }
 
 test('browser reads the committed document independently of the preview after blur',async()=>{
-  for(const fault of ['none','autosave','reset','hidden','unavailable','ended']){
+  for(const fault of ['none','autosave','reset','hidden','unavailable','ended','rewind']){
     const autoSave=fault==='autosave';
     const result=await exercise(3,2,`
       <span data-state>10</span><span data-committed-x>10</span>
@@ -49,6 +49,11 @@ test('browser reads the committed document independently of the preview after bl
       <button data-load>読込</button><button data-continue>継続</button><button data-conflict>競合</button>`,`
       let previous=10;
       const commit=x=>{set('state',x);set('committed-x',x)};
+      field('step').onpointerdown=()=>{
+        if(${fault==='rewind'}&&field('playing').textContent==='on'){
+          set('playing','off');set('state',20);
+        }
+      };
       field('step').onclick=()=>{previous=+field('state').textContent;commit(previous+10);set('playing','off')};
       field('undo').onclick=()=>commit(previous);
       field('redo').onclick=()=>commit(previous+10);
@@ -68,8 +73,8 @@ test('browser reads the committed document independently of the preview after bl
       };
       field('continue').onclick=()=>{field('draft').value=57;field('draft').focus()};
       field('conflict').onclick=()=>set('warning','conflict');
-    `,fault==='unavailable'?'takeover':undefined);
-    if(fault==='unavailable')continue;
+    `,['unavailable','rewind'].includes(fault)?'takeover':undefined);
+    if(['unavailable','rewind'].includes(fault))continue;
     assert.deepEqual(result.hiddenOutputs,fault==='hidden'?['draft.warning','draft.warning']:[]);
     const value=autoSave?'57':'10';
     assert.equal(result.coordinateDuringDraft,'57');
@@ -159,7 +164,7 @@ test('U1 rejects saving on preview and losing revocation when the panel is reope
 });
 
 test('U2 rejects a partial failure that temporarily drops the successful output',async()=>{
-  for(const fault of ['none','drop','hide']){
+  for(const fault of ['none','drop','hide','transparent','child']){
     const drop=fault==='drop';
     const result=await exercise(2,1,`
       <span data-state>0/0</span><span data-text></span><span data-result>ready</span>
@@ -169,14 +174,23 @@ test('U2 rejects a partial failure that temporarily drops the successful output'
       field('fail').onclick=()=>{
         set('result','partial');if(${drop})set('text','');
         if(${fault==='hide'})field('text').hidden=field('state').hidden=true;
+        if(${fault==='transparent'})field('text').style.opacity=field('state').style.opacity='0';
+        if(${fault==='child'}){
+          for(const name of ['text','state']){
+            field(name).style.cssText='display:inline-block;width:60px;height:30px';
+            field(name).innerHTML='<span hidden>'+field(name).textContent+'</span>';
+          }
+        }
       };
       field('retry').onclick=()=>{
         field('text').hidden=field('state').hidden=false;
+        field('text').style.opacity=field('state').style.opacity='1';
+        set('state','1/2');
         set('result','done');set('text','A');
       };
     `);
     assert.equal(result.measurements.partialText,drop?'':'A');
-    if(fault==='hide')assert.deepEqual(result.hiddenOutputs,['partial.text','partial.state']);
+    if(['hide','transparent','child'].includes(fault))assert.deepEqual(result.hiddenOutputs,['partial.text','partial.state']);
   }
 });
 
