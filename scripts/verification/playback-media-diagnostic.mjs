@@ -120,12 +120,11 @@ function instrument(kind) {
   };
 }
 
-async function run(engine,kind) {
-  const browser=await engine.launch();
-  const result={engine:engine.name(),version:browser.version(),kind,errors:[],rows:[]};
+async function run(browser,kind) {
+  const result={engine:browser.browserType().name(),version:browser.version(),kind,errors:[],rows:[]};
   report.runs.push(result);
+  const page=await browser.newPage({viewport,deviceScaleFactor:1,locale:'ja-JP',reducedMotion:'no-preference'});
   try {
-    const page=await browser.newPage({viewport,deviceScaleFactor:1,locale:'ja-JP',reducedMotion:'no-preference'});
     page.setDefaultTimeout(12000);
     page.on('pageerror',e=>result.errors.push(e.message));
     page.on('console',m=>{if(['error','warning'].includes(m.type()))result.errors.push(m.text());});
@@ -165,7 +164,7 @@ async function run(engine,kind) {
     assert(kind!=='video' || result.rows.some(r=>r.frame!==null));
     assert.deepEqual(result.errors,[]);
     console.log(result.engine,kind,result.rows.length,'diagnostic events');
-  } finally {await browser.close();}
+  } finally {await page.close();}
 }
 
 const output=await open(values.output,'wx');
@@ -175,9 +174,15 @@ try {
     assert.equal(response.status,200);
     report.assets[path]=sha256(Buffer.from(await response.arrayBuffer()));
   }
-  for(const [engine,kind] of [[firefox,'audio'],[firefox,'video'],[webkit,'video']]){
-    try {await run(engine,kind);}
-    catch(error){report.errors.push({engine:engine.name(),kind,error:error.message});console.error(error);process.exitCode=1;}
+  // Keep the comparison's audio → video order, using a new context in the same browser.
+  for(const engine of [firefox,webkit]){
+    const browser=await engine.launch();
+    try {
+      for(const kind of ['audio','video']){
+        try {await run(browser,kind);}
+        catch(error){report.errors.push({engine:engine.name(),kind,error:error.message});console.error(error);process.exitCode=1;}
+      }
+    } finally {await browser.close();}
   }
 } finally {
   report.ended=new Date().toISOString();
