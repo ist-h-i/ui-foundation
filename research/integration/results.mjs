@@ -4,14 +4,14 @@ import assert from 'node:assert/strict';
 import {readFile,writeFile} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {resolve} from 'node:path';
-import {judge,qualityInputs} from './quality.mjs';
+import {judge,qualityInputs,standardChartArgs} from './quality.mjs';
 
 const [directory,output]=process.argv.slice(2);
 assert.ok(directory && output,'Expected assessment directory and a new output filename.');
 const raw=await readFile(resolve(directory,'ai.json'));
-const {cohort='ai',node,browser,protocol,lock,arms,inputs,complete}=JSON.parse(raw);
-assert.ok(['ai','improved','quality','recheck'].includes(cohort),'Unknown cohort');
-const quality=cohort==='quality'||cohort==='recheck';
+const {cohort='ai',node,browser,protocol,lock,arms,inputs,complete,chartArgs}=JSON.parse(raw);
+assert.ok(['ai','improved','quality','recheck','standard'].includes(cohort),'Unknown cohort');
+const quality=cohort==='quality'||cohort==='recheck'||cohort==='standard';
 assert.deepEqual(Object.keys(arms),cohort==='ai'?['A','B','C','D']:['C']);
 // Independent labelling of the original 60 submissions. The unit is a
 // submission, not the number of occurrences of the same CSS declaration.
@@ -48,6 +48,10 @@ function verifyConsumer(arm,test){
 }
 
 const report={cohort,node,browser,protocol,lock,source:sha256(raw),arms:{}};
+if(cohort==='standard'){
+  assert.deepEqual(chartArgs,standardChartArgs,'Chart rendering mode changed');
+  report.chartArgs=chartArgs;
+}
 let sums;
 if(quality){
   assert.equal(complete,true,'Incomplete assessment');

@@ -1,5 +1,6 @@
 import {expect} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
+import {keyboardActions,manualHome,playbackLock,standardGraphic} from './standard-browser.mjs';
 
 async function visit(page,id){
   return page.evaluate(async id=>{
@@ -83,7 +84,7 @@ async function graphicPaint(surfaces,observations){
 
 // Expected values are from protocol/{initial,change,handoff}.md, never derived
 // from a submission. Record the first broken transition, not a corrected trial.
-export async function assess(page, url, task, round, result, chart, quality=false, recheck=false) {
+export async function assess(page, url, task, round, result, chart, quality=false, recheck=false, standardSeries=false) {
   page.setDefaultTimeout(4000);
   const check=expect.configure({timeout:3500});
   const field=name=>page.locator((name==='width'?'input[type=range]':'')+'[data-'+name+']').first();
@@ -103,6 +104,7 @@ export async function assess(page, url, task, round, result, chart, quality=fals
     await narrow();
     // Read before any Playwright click/scroll can bring the destination back.
     result.reflow=await visit(page,'two');
+    if(standardSeries)result.manual=await manualHome({page,field,rendered,check,visit,read});
     await page.evaluate(font=>{document.documentElement.style.fontSize=font;},font);
     await page.setViewportSize(size);
     await rendered();
@@ -286,6 +288,7 @@ export async function assess(page, url, task, round, result, chart, quality=fals
         await field('draft').fill('57');await measure('input');
         await click('load');await text('warning','pending');await measure('pending');
         if(quality)values.pendingDraft=await field('draft').evaluateAll(els=>els[0]?.value??null);
+        if(standardSeries)result.lock={pending:await playbackLock({page,field,rendered},'pending')};
         await click('continue');
         await check(field('draft')).toBeFocused();await check(field('draft')).toHaveValue('57');
         await measure('continued');
@@ -295,6 +298,7 @@ export async function assess(page, url, task, round, result, chart, quality=fals
         await click('conflict');await text('warning','conflict');await check(field('draft')).toHaveValue('57');
         await measure('conflict');
         if(quality)result.measurements.draft=await field('draft').inputValue();
+        if(standardSeries)result.lock.conflict=await playbackLock({page,field,rendered},'conflict');
       });
       break;
     }
@@ -360,6 +364,7 @@ export async function assess(page, url, task, round, result, chart, quality=fals
   result.violations=scan.violations.map(({id,nodes})=>({id,count:nodes.length}));
   if(quality)result.at='narrow';
   await narrow();
+  if(standardSeries&&task===3&&round===2)result.lock.narrow=await playbackLock({page,field,rendered},'narrow');
   result.overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));
   const noteValue=()=>field('note').evaluateAll(([el])=>el?.value??null);
   if(!recheck||task!==4)await note();
@@ -383,13 +388,15 @@ export async function assess(page, url, task, round, result, chart, quality=fals
         result.standardPaint=[];
         Object.assign(result.fallback,{
           chartOff:!await displayed(page.locator('ui-chart :is(canvas,svg)')),
-          painted:await graphicPaint(standard,result.standardPaint),
+          painted:standardSeries?await standardGraphic({page,surfaces:standard,observations:result.standardPaint,rendered}):
+            await graphicPaint(standard,result.standardPaint),
           table:await table(),
           selection:await read('state','fallback'),
           overflow:await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth)),
           note:await noteValue(),
           noteVisible:await displayed(field('note')),
         });
+        if(standardSeries)result.fallback.fits=result.standardPaint.some(item=>item.fits);
         if(round===1){
           result.fallback.restored=false;
           if(await available('toggle')){
@@ -413,6 +420,15 @@ export async function assess(page, url, task, round, result, chart, quality=fals
   }
   await page.evaluate(()=>window.destroyApp());
   await check(page.locator('app-root').locator('>*')).toHaveCount(0);
+  if(standardSeries&&(task===1||task===2)){
+    result.at='keyboard';
+    await page.setViewportSize({width:1280,height:800});
+    await load();
+    await field('note').fill('続き Γ');
+    await keyboardActions({page,field,task,round,result,rendered,check,note});
+    await page.evaluate(()=>window.destroyApp());
+    await check(page.locator('app-root').locator('>*')).toHaveCount(0);
+  }
   if(task===5 && round===2){
     // Exercise the OS setting on a fresh mount with no manual static request.
     result.at='motion-preference';

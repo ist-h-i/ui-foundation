@@ -287,3 +287,39 @@ test('independent labelled controls distinguish missed violations and false alar
   const falseNegatives=failures.filter(test=>judge(test).automatedPassed).length;
   assert.deepEqual({falsePositives,falseNegatives},{falsePositives:0,falseNegatives:0});
 });
+
+test('standard: only the new series requires all applicable interaction evidence',()=>{
+  const locks={blocked:true,reason:true,stopped:true,protected:true};
+  const location={top:true,current:'one',indicated:true,unchanged:true,focused:true,progress:'0',visible:true};
+  const chapter={...chapters(),reflow:chapters().staticVisits.chapter};
+  const review=control(1,2,['initial','BCA','CAB','resize','revoke']);
+  const jobs=control(2,2,['initial','first','retry','gap','second','approve']);
+  const graph=control(4,0,['initial','pick']);
+  graph.fallback={narrowNoteVisible:true,chartOff:true,painted:true,table:true,selection:'20',
+    note:'続き Γ',noteVisible:true,overflow:0};
+  for(const [sample,added] of [
+    [review,{keyboard:{move:true,save:true,revoke:true}}],
+    [jobs,{keyboard:{first:true,second:true,fail:true,retry:true,approve:true,inspect:true}}],
+    [draft(),{lock:{pending:locks,conflict:locks,narrow:locks}}],
+    [graph,{fallback:{...graph.fallback,fits:true}}],
+    [chapter,{manual:{fromTwo:true,home:location,resized:location}}],
+  ]){
+    assert.equal(judge(sample,'recheck').automatedPassed,true);
+    assert.equal(judge(sample,'standard').automatedPassed,false);
+    const complete={...sample,...added};
+    assert.equal(judge(complete,'standard').first,null);
+    for(const [key,group] of Object.entries(added)){
+      for(const [field,value] of Object.entries(group)){
+        const missing={...complete,[key]:{...group}};
+        delete missing[key][field];
+        assert.equal(qualityExitCode([missing],'standard'),1,field);
+        if(typeof value==='object'){
+          for(const child of Object.keys(value)){
+            const changed={...complete,[key]:{...group,[field]:{...value,[child]:false}}};
+            assert.equal(judge(changed,'standard').first,[key,field,child].join('.'));
+          }
+        }
+      }
+    }
+  }
+});

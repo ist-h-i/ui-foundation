@@ -203,3 +203,33 @@ git archive 202042da63a4b20f44ed4c97cbe522350ef323b2 research/integration/rechec
 ~~~
 
 この採点後、次回の診断用に標準図の観測過程を生の `ai.json` の `standardPaint` へ残すようにした。`fallback.painted` が記録済みの場合に限り空配列は対象なしを表す。撮影途中のエラー等でこの判定が欠けていれば観測未完了。非表示、Canvas の単色、SVG の図形を隠しても同じ画像、戻すと別の画像に変わった場合を区別する。SVG で確認が成立しないときは実際に比較した PNG を Base64 で保存する。復元画像は通常画像と図形を隠した画像が異なる場合のみ撮る。判定式・撮影回数は維持し、採点後に追加した記録で以前の点数を変えない。
+
+## 5用途の標準採用を調べる standard
+
+[事前の検証契約](../../docs/verification/dynamic-ui-standard-spec.ja.md)の S1〜S5 を検査する。`recheck` の操作・評価と隔離方法を引き継ぐ。各回に渡す資料は以前の補足に加え、R0 で [standard-initial](protocol/standard-initial.md)、R1 で [standard-change](protocol/standard-change.md)、R2 で [standard-handoff](protocol/standard-handoff.md)。その時点までの要求だけを開示し、各回の提出物を先に固定する。既存稿の再採点は行わない。
+
+~~~sh
+node --test --test-concurrency=1 research/integration/{results,quality-browser,quality-consumer}.test.mjs
+node research/integration/quality.mjs standard > "$OUT/standard-inputs.json"
+# SHA-256 の照合対象は standard/C/R0/U1.ts 〜 standard/C/R2/U5.ts の15ファイル
+(cd research/integration/standard && shasum -a 256 -c SHA256SUMS)
+rc=0
+node --import tsx research/integration/run.mjs "$OUT/standard-inputs.json" "$OUT/standard" standard || rc=$?
+echo "$rc" > "$OUT/standard.exit"
+node research/integration/results.mjs "$OUT/standard" "$OUT/standard.json"
+~~~
+
+新しい試験も1稿につき1回。失敗を含む完全な観測を集計できる。`operations` は従来の操作列の完走を示す。`assessment` の未達・未観測、独立した画面とソースの読解を別々に扱う。後で手直しする場合は別の作業コピー・出力先で同じ候補と条件を使い、元の原稿・判定・分母を変更しない。
+
+- **S1・S2**　ポインター操作とは別に初期化し、移動・保存・失効、ジョブの進行・部分失敗・再試行・承認・照会を該当する回で実施。ボタンへ直接フォーカスして Enter を押す。応答とメモを調べ、次の操作を始める前に有効で画面に見える対象にフォーカスがあるかを記録する。`ai.json` の `focusTargets` も参照し、移動先が適切かは独立レビューする。Tab での到達は別の試験。
+- **S3**　引継ぎの保留時・競合時・狭幅で再生ボタンをポインターで押し、無効状態、停止、表示された理由、入力・確定値・警告を確認する。実際の解除方法や再生側からの読みやすさは目視でも調べる。
+- **S4**　標準図と専門図は別に検査する。U4 だけ Chromium に `--disable-gpu-rasterization` を指定し、`chartArgs` に保存する。狭幅でフォントの準備を待ち、標準図の全幅がクリップされていないかを確認する（端数の丸めは1 CSS pxまで）。画面内の同じ位置を、アニメーションとキャレットを抑えて1回ずつ撮影する。SVG の図形または Canvas を隠すと変わり、戻すと PNG が完全一致することを要求する。Canvas は内容が一色でも未達。生の `ai.json` の `standardPaint` に撮影範囲、原画・対照・復元の PNG を Base64 で保存する。図の値、ラベル、選択と訂正の意味、通常の描画環境での見え方は別に確認する。
+- **S5**　第2章への明示移動直後のリサイズで従来の検査を終えた後、幅320 CSS px・文字200%のままスクロール領域にフォーカスし、Home で先頭に移動する。第1章、現在地のリンク、進捗0、見える位置、フォーカス、URL と履歴数を幅490 CSS pxへの変更後にも確認する。R1 は通常、R2 は静止状態で調べる。
+
+### 標準図の撮影方法を比較する
+
+~~~sh
+node research/integration/standard-rendering.mjs "$OUT/rendering"
+~~~
+
+提出物を使わない合成対照。静止した折れ線と3点の SVG を15通りの縦位置に置き、ボタンの操作後に320 CSS px・文字200%へ切り替える。通常の Chromium と U4 の指定のそれぞれで、要素ごとの撮影、画面内の固定範囲の撮影を順に実行する。元、図を隠した状態、復元後の PNG と各 SHA-256 を保存する。復元時の不一致は `comparison.json` の `difference` に復号後の差分ピクセル数と最大チャンネル差を記録する。これを許容差に使わない。U4 の指定と固定範囲で図を検出できないか復元が不一致なら終了1。以前の原稿で検出できなかった原因、実機での GPU 利用、描画性能を判定する試験ではない。

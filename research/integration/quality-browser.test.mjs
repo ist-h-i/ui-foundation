@@ -2,15 +2,18 @@ import assert from 'node:assert/strict';
 import {after,before,test} from 'node:test';
 import {chromium} from '@playwright/test';
 import {assess} from './browser.mjs';
+import {standardChartArgs} from './quality.mjs';
 
 // Browser controls, not submissions. Change one behavior at a time while
 // leaving all of the original step assertions satisfied.
-let browser;
+let browser,chartBrowser;
 before(async()=>{browser=await chromium.launch({channel:'chromium'});});
-after(async()=>browser.close());
+after(async()=>Promise.all([browser.close(),chartBrowser?.close()]));
 
 async function exercise(task,round,controls,script,failure,recheck=false){
-  const context=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
+  const graph=recheck==='standard'&&task===4;
+  if(graph)chartBrowser??=await chromium.launch({channel:'chromium',args:standardChartArgs});
+  const context=await (graph?chartBrowser:browser).newContext({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
   try{
     const page=await context.newPage();
     const body=`<!DOCTYPE html><html lang="ja"><title>対照</title>
@@ -23,7 +26,7 @@ async function exercise(task,round,controls,script,failure,recheck=false){
       </script></html>`;
     await page.route('http://127.0.0.1/**',route=>route.fulfill({contentType:'text/html; charset=utf-8',body}));
     const result={};
-    const run=()=>assess(page,'http://127.0.0.1/',task,round,result,()=>task===4&&round===1,true,recheck);
+    const run=()=>assess(page,'http://127.0.0.1/',task,round,result,()=>task===4&&round===1,true,!!recheck,recheck==='standard');
     if(failure){
       await assert.rejects(run());
       assert.equal(result.at,failure);
@@ -365,5 +368,164 @@ test('U2 inspection must resolve the lost response before any further approval',
       };
     `);
     assert.deepEqual(result.measurements.approved,reset?['review','0']:['approved','1']);
+  }
+});
+
+test('standard: Enter must leave a usable focus after a review save and permission change',async()=>{
+  for(const fault of ['none','blur','invisible']){
+    const result=await exercise(1,2,`
+      <span data-state>ABC</span><button data-move>移動</button><button data-detail>詳細</button>
+      <section hidden><label>幅<input type="range" min="20" max="80" value="40" data-width></label>
+      <button data-save>保存</button><button data-revoke>失効</button><button data-back>戻る</button>
+      <span data-saved tabindex="-1">40</span></section>`,`
+      const panel=document.querySelector('section');
+      field('move').onclick=()=>{const order=field('state').textContent;set('state',order.slice(1)+order[0])};
+      field('detail').onclick=()=>{panel.hidden=false;field('width').value=field('saved').textContent};
+      field('save').onclick=event=>{
+        set('saved',field('width').value);
+        field('save').disabled=true;
+        if(!event.detail&&${fault==='invisible'})field('saved').style.opacity=0;
+        if(event.detail||${fault!=='blur'})field('saved').focus();
+      };
+      field('revoke').onclick=()=>{field('revoke').disabled=true;field('back').focus()};
+      field('back').onclick=()=>panel.hidden=true;
+    `,undefined,'standard');
+    assert.deepEqual(result.keyboard,{move:true,save:fault==='none',revoke:true});
+  }
+});
+
+test('standard: a successful pointer path is insufficient when Enter loses focus on jobs',async()=>{
+  for(const blocked of [false,true]){
+    const result=await exercise(2,2,`
+      <span data-state>0/0</span><span data-text></span><span tabindex="-1" data-result>ready</span>
+      <button data-next>進む</button><button data-fail>失敗</button><button data-retry>再試行</button>
+      <button data-gap>受信</button><span data-status>review</span><span data-count>0</span>
+      <button data-approve>承認</button><button data-inspect>照会</button>`,`
+      let count=0;
+      function done(event){
+        const button=event.currentTarget;
+        button.disabled=true;
+        if(event.detail||${!blocked})field('result').focus();
+      }
+      field('next').onclick=e=>{
+        set('state',++count+'/2');set('text','AB'.slice(0,count));
+        if(count===2)done(e);
+      };
+      field('fail').onclick=e=>{set('result','partial');done(e)};
+      field('retry').onclick=e=>{set('result','done');done(e)};
+      field('gap').onclick=()=>set('text','ABC');
+      field('approve').onclick=e=>{set('status','unknown');set('count',1);done(e)};
+      field('inspect').onclick=e=>{set('status','approved');done(e)};
+    `,undefined,'standard');
+    assert.deepEqual(result.keyboard,{first:true,second:!blocked,fail:!blocked,retry:!blocked,approve:!blocked,inspect:!blocked});
+  }
+});
+
+test('standard: a retained draft needs a real playback lock and visible explanation',async()=>{
+  for(const fault of ['none','built-in','aria-only','missing','hidden','narrow']){
+    const result=await exercise(3,2,`
+      <span data-state>10</span><span data-committed-x>10</span>
+      <button data-step>移動</button><button data-undo>戻す</button><button data-redo>やり直す</button>
+      <button data-play>再生</button><span data-playing>off</span>
+      <ui-playback-controls><span role="status">停止中</span>
+        <p ${fault==='built-in'?'role="status"':'data-playback-status'}>確定か破棄で再開できます</p>
+      </ui-playback-controls>
+      <label>位置<input data-draft value="10"></label><span data-warning></span>
+      <button data-load>読込</button><button data-continue>継続</button><button data-conflict>競合</button>`,`
+      let previous=10;
+      const commit=x=>{set('state',x);set('committed-x',x)};
+      field('step').onclick=()=>{previous=+field('state').textContent;commit(previous+10);set('playing','off')};
+      field('undo').onclick=()=>commit(previous);
+      field('redo').onclick=()=>commit(previous+10);
+      field('play').onclick=()=>{set('playing','on');set('state',25)};
+      const lock=reason=>{
+        set('warning',reason);
+        if(${fault==='aria-only'})field('play').setAttribute('aria-disabled','true');
+        else field('play').disabled=true;
+        field('step').disabled=field('undo').disabled=field('redo').disabled=true;
+        if(${fault==='missing'})set('playback-status','');
+        if(${fault==='hidden'})field('playback-status').style.opacity=0;
+      };
+      onresize=()=>{if(innerWidth===320&&${fault==='narrow'})field('playback-status').hidden=true};
+      field('load').onclick=()=>lock('pending');
+      field('continue').onclick=()=>{field('draft').focus();set('playing','off')};
+      field('conflict').onclick=()=>lock('conflict');
+    `,undefined,'standard');
+    for(const key of ['pending','conflict','narrow']){
+      const observed=result.lock[key];
+      assert.equal(observed.reason,!['missing','hidden'].includes(fault)&&!(key==='narrow'&&fault==='narrow'));
+      assert.equal(observed.blocked,true);
+      assert.equal(observed.stopped,fault!=='aria-only');
+    }
+  }
+});
+
+test('standard: compare a stable, fully visible graph without changing its clip or accepting a placeholder',async()=>{
+  for(const fault of ['none','wide','transparent','unstable','canvas','blank']){
+    const canvas=['blank','canvas'].includes(fault);
+    const result=await exercise(4,0,`
+      <table><tr><td><button data-pick>選択</button></td></tr></table>
+      <span data-state>10</span><div style="height:1200px"></div>
+      <div data-standard style="max-width:260px;overflow:auto">
+      ${canvas?'<canvas width="150" height="80"></canvas>':
+        '<svg width="'+(fault==='wide'?400:150)+'" height="80"><circle cx="20" cy="40" r="15"/></svg>'}
+      </div>`,`
+      field('pick').onclick=()=>set('state',20);
+      if(${fault==='canvas'})document.querySelector('canvas').getContext('2d').fillRect(10,20,10,20);
+      const circle=document.querySelector('circle');
+      if(${fault==='transparent'})circle.style.fill='transparent';
+      if(${fault==='unstable'})new MutationObserver(()=>{
+        if(getComputedStyle(circle).opacity==='0')circle.setAttribute('cx','70');
+      }).observe(document.documentElement,{childList:true,subtree:true});
+    `,undefined,'standard');
+    assert.equal(result.fallback.painted,['none','canvas'].includes(fault),fault);
+    const [trace]=result.standardPaint;
+    assert.equal(trace.fits,fault!=='wide');
+    if(trace.fits&&fault!=='blank'){
+      assert.match(trace.before,/^iVBOR/);
+      assert.equal(trace.before===trace.restored,fault!=='unstable');
+      assert.equal(trace.before===trace.hidden,fault==='transparent');
+    }
+  }
+});
+
+test('standard: manual Home changes the reading location without navigating or seizing focus',async()=>{
+  for(const fault of ['none','stale','link','history','focus','resize']){
+    const result=await exercise(5,1,`
+      <a data-home href="#one" aria-current="location">最初</a><a data-chapter href="#two">次</a>
+      <span data-state>one</span><span data-progress>0</span>
+      <div data-scroll style="height:150px;overflow:auto" tabindex="0">
+        <h2 id="one" tabindex="-1" style="margin:0;height:400px">章1</h2>
+        <h2 id="two" tabindex="-1" style="margin:0;height:400px">章2</h2>
+      </div>`,`
+      const area=field('scroll');
+      function indicate(id){
+        set('state',id);
+        if(${fault==='link'}&&document.activeElement===area)return;
+        for(const link of document.links){
+          if(link.hash==='#'+id)link.setAttribute('aria-current',id==='one'?'page':'location');
+          else link.removeAttribute('aria-current');
+        }
+      }
+      area.onscroll=()=>{
+        set('progress',area.scrollTop?100:0);
+        if(area.scrollTop||document.activeElement!==area)return;
+        if(${fault!=='stale'})indicate('one');
+        if(${fault==='history'})history.pushState({},'',location.href);
+        if(${fault==='focus'})field('home').focus();
+      };
+      for(const a of document.links)a.onclick=e=>{
+        e.preventDefault();history.pushState({},'',a.hash);
+        const el=document.querySelector(a.hash);
+        el.focus();el.scrollIntoView();indicate(el.id);
+      };
+      onresize=()=>{if(${fault==='resize'}&&innerWidth===490)area.scrollTop=400};
+    `,undefined,'standard');
+    const {home,resized}=result.manual;
+    assert.equal(home.current,fault==='stale'?'two':'one');
+    assert.equal(home.indicated,!['link','stale'].includes(fault));
+    assert.equal(home.unchanged,fault!=='history');
+    assert.equal(home.focused,fault!=='focus');
+    assert.equal(resized.top,fault!=='resize');
   }
 });

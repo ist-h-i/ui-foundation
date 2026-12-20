@@ -11,13 +11,14 @@ import {checkSources} from '../../src/check/scanner.ts';
 import {compile,inventory,withApplication,repository,hash,json} from '../../scripts/verification/integration-browser.mjs';
 import {assess} from './browser.mjs';
 import ts from 'typescript';
-import {judge,qualityInputs,qualityExitCode,missingSpecialist,verifyGenerated} from './quality.mjs';
+import {judge,qualityInputs,qualityExitCode,missingSpecialist,verifyGenerated,standardChartArgs} from './quality.mjs';
 import {withQualityConsumer} from './quality-consumer.mjs';
 
 const base=fileURLToPath(new URL('.',import.meta.url));
 const [previous,output,cohort='ai']=process.argv.slice(2);
-const quality=cohort==='quality'||cohort==='recheck';
-assert.ok(['ai','improved','quality','recheck'].includes(cohort),'Unknown submission cohort');
+const recheck=cohort==='recheck'||cohort==='standard';
+const quality=cohort==='quality'||recheck;
+assert.ok(['ai','improved','quality','recheck','standard'].includes(cohort),'Unknown submission cohort');
 const arms=cohort==='ai'?['A','B','C','D']:['C'];
 assert.ok(previous&&output,'Expected a baseline checkout (quality: frozen inputs) and a new output directory.');
 const sums=(await readFile(resolve(base,cohort,'SHA256SUMS'),'utf8')).trim().split('\n');
@@ -35,7 +36,13 @@ if(quality)for(const [name,sha] of Object.entries(inputs)){
 report.lock=hash(await readFile(resolve(base,'package-lock.json')));
 const browser=await chromium.launch({channel:'chromium'});
 report.browser=browser.version();
+let chartBrowser;
 try{
+  if(cohort==='standard'){
+    chartBrowser=await chromium.launch({channel:'chromium',args:standardChartArgs});
+    assert.equal(chartBrowser.version(),report.browser);
+    report.chartArgs=standardChartArgs;
+  }
   for (const arm of arms){
     const root=await mkdtemp(resolve(base,'.local',arm+'-'));
     const current=report.arms[arm]={cases:[]};
@@ -106,7 +113,7 @@ bootstrapApplication(AppComponent).then(app=>{Object.assign(window,{destroyApp:(
     await json(resolve(output,'ai.json'),report);
     console.log(arm,current.cases.filter(t=>t.compiled).length,'compiled of 15,',current.checkedFiles,'files scanned');
   }
-}finally{await browser.close();}
+}finally{await Promise.all([chartBrowser?.close(),browser.close()]);}
 if(quality){
   report.complete=true;
   await json(resolve(output,'ai.json'),report);
@@ -145,7 +152,8 @@ async function evaluate(root,cases,arm){
   for(const test of pending){
     test.compiled=true;
     const chunks=inventory(root,bundle,test.name);
-    const context=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
+    const engine=test.task===4&&chartBrowser?chartBrowser:browser;
+    const context=await engine.newContext({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
     const page=await context.newPage();
     let assetFailure;
     try{
@@ -180,7 +188,7 @@ async function evaluate(root,cases,arm){
           });
         }
         try{
-          await assess(page,url+'?entry='+test.name,test.task,test.round,test,chart,quality,cohort==='recheck');
+          await assess(page,url+'?entry='+test.name,test.task,test.round,test,chart,quality,recheck,cohort==='standard');
         }finally{
           test.chartModule=chart();
             test.delivered=visible().map(({initial,bytes,gzip,sha256,path})=>({
@@ -189,7 +197,7 @@ async function evaluate(root,cases,arm){
         }
       },test.round===1&&test.task===4?['angular/specialist.css']:[],arm!=='B');
     }catch(error){
-      if(quality&&(!test.at||test.at==='accessibility'||page.isClosed()||!browser.isConnected()))throw error;
+      if(quality&&(!test.at||test.at==='accessibility'||page.isClosed()||!engine.isConnected()))throw error;
       test.failure=stripVTControlCharacters(error.message).split('\n').filter(Boolean).slice(0,6);
     }finally{await context.close();}
     if(assetFailure)throw assetFailure;

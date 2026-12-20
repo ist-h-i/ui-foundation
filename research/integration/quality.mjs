@@ -10,6 +10,8 @@ import manifest from '../../package.json' with {type:'json'};
 
 const repository=fileURLToPath(new URL('../../',import.meta.url));
 const digest=data=>createHash('sha256').update(data).digest('hex');
+// Only standard U4 compares exact restored screenshots in this environment.
+export const standardChartArgs=['--disable-gpu-rasterization'];
 
 export async function verifyGenerated(root,expected,skill=false){
   const bytes=await readFile(resolve(root,'.ui/generated/manifest.json'));
@@ -49,8 +51,10 @@ export async function qualityInputs(cohort='quality'){
     '../../.agents/skills/project-ui/references/component-checks.md','../../docs/ui-library-consumer-guide.ja.md',
     '../../docs/ui-library-consumer-guide.en.md','../../scripts/verification/integration-browser.mjs',
     '../../src/angular-entries.json','../../tests/generation/dynamic-guide-examples.test.ts'];
-  if(cohort==='recheck')files.push('protocol/recheck-initial.md','protocol/recheck-change.md',
+  if(cohort==='recheck'||cohort==='standard')files.push('protocol/recheck-initial.md','protocol/recheck-change.md',
     '../../docs/verification/dynamic-ui-recheck-spec.ja.md');
+  if(cohort==='standard')files.push('protocol/standard-initial.md','protocol/standard-change.md',
+    'protocol/standard-handoff.md','standard-browser.mjs','../../docs/verification/dynamic-ui-standard-spec.ja.md');
   const git=(...args)=>execFileSync('git',args,{cwd:repository,encoding:'utf8'}).trim();
   const hashes={candidate:git('rev-parse','HEAD')};
   assert.equal(git('status','--porcelain','--','src','examples/ui.config.example.yaml','package.json',
@@ -140,7 +144,7 @@ export function judge(test,cohort='quality'){
   if(task===4){
     check('table',true,test.table);
     check('selection',round===2?'27':'20',test.selection);
-    if(cohort==='recheck'){
+    if(cohort==='recheck'||cohort==='standard'){
       const expected={narrowNoteVisible:true,chartOff:true,painted:true,table:true,selection:round===2?'27':'20',
         note:'続き Γ',noteVisible:true,overflow:0};
       if(round===1)Object.assign(expected,{restored:true,restoredNote:'続き Γ',restoredNoteVisible:true,
@@ -150,10 +154,28 @@ export function judge(test,cohort='quality'){
         check('fallback.'+key,value,test.fallback?.[key]);
     }
   }
-  if(cohort==='recheck'&&task===5&&round>0){
+  if((cohort==='recheck'||cohort==='standard')&&task===5&&round>0){
     const expected={current:'two',hash:'#two',visible:true,focused:true,focusVisible:true};
     if(round===2)expected.mode='static';
     for(const [key,value] of Object.entries(expected))check('reflow.'+key,value,test.reflow?.[key]);
+  }
+  if(cohort==='standard'){
+    const actions=task===1?['move',round&&'save',round===2&&'revoke']:
+      task===2?['first','second',round&&'fail',round&&'retry',round===2&&'approve',round===2&&'inspect']:[];
+    for(const key of actions.filter(Boolean))check('keyboard.'+key,true,test.keyboard?.[key]);
+    if(task===3&&round===2){
+      for(const phase of ['pending','conflict','narrow'])
+        for(const key of ['blocked','reason','stopped','protected'])
+          check('lock.'+phase+'.'+key,true,test.lock?.[phase]?.[key]);
+    }
+    if(task===4)check('fallback.fits',true,test.fallback?.fits);
+    if(task===5&&round>0){
+      check('manual.fromTwo',true,test.manual?.fromTwo);
+      for(const phase of ['home','resized']){
+        const expected={top:true,current:'one',indicated:true,unchanged:true,focused:true,progress:'0',visible:true};
+        for(const [key,value] of Object.entries(expected))check('manual.'+phase+'.'+key,value,test.manual?.[phase]?.[key]);
+      }
+    }
   }
   check('destroyed',true,test.destroyed);
   if(task===5&&round===2){
