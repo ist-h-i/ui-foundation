@@ -77,7 +77,16 @@ test.describe('narrow screen at 200% text',()=>{
     const detail=page.getByRole('region',{name:'申請の詳細',exact:true});
     const edges=async(pane:typeof list)=>{
       await pane.press('End');
-      await expect.poll(()=>pane.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop)).toBeLessThanOrEqual(1);
+      // Wait for the native End scroll to settle before reversing direction.
+      await expect.poll(()=>pane.evaluate(async el=>{
+        const top=el.scrollTop;
+        if(top<=0||el.scrollHeight-el.clientHeight-top>1)return false;
+        for(let frame=0;frame<3;frame++){
+          await new Promise<void>(resolve=>requestAnimationFrame(()=>resolve()));
+          if(el.scrollTop!==top||el.scrollHeight-el.clientHeight-top>1)return false;
+        }
+        return true;
+      })).toBe(true);
       await pane.press('Home');
       await expect.poll(()=>pane.evaluate(el=>el.scrollTop)).toBe(0);
     };

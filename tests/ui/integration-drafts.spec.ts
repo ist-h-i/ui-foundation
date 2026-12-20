@@ -392,7 +392,11 @@ test('review identifies the object and discards only its invalid width',async({p
   await page.locator('[data-mode=base]').press('Enter');
   const width=page.locator('[data-field=width]');
   for(const [id,text] of [['packet','-3'],['caption','-4']]){
-    await page.locator('[data-object-id='+id+']').press('Enter');
+    const object=page.locator('[data-object-id='+id+']');
+    await expect(object).toBeVisible();
+    await object.press('Enter');
+    // The page and a selected object both expose a width field.
+    await expect(object).toHaveAttribute('aria-pressed','true');
     await width.fill(text);await width.press('Enter');
   }
   await review(page).press('Enter');
