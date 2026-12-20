@@ -79,7 +79,7 @@ function layout(value:unknown): Layout {
       } @else if (!ready()) {
         <p role="status">{{t('保存した表示設定を確認しています。','Checking saved settings.')}}</p>
       }
-      @if (paused() && !save.blockedReason() && save.job()?.phase!=='unknown') {
+      @if (ready() && paused() && !save.blockedReason() && save.job()?.phase!=='unknown') {
         <div class="actions">
           <p data-unsent>{{t('未送信の変更','Pending changes')}} · {{queue().length}}</p>
           @if (remote(); as copy) {
@@ -162,6 +162,11 @@ export class BusinessApp {
   }
 
   private async restore() {
+    if (this.save.busy() || this.lifetime.signal.aborted) return;
+    // Keep a shared layout and its revision together. If reading the new
+    // revision fails, refresh must read the state before either choice returns.
+    this.ready.set(false);
+    this.remote.set(null);
     const saved=sessionStorage.getItem(this.save.base+'/queue');
     const cache=saved?JSON.parse(saved):null;
     await this.save.restore((document,pending,confirmed)=>{
@@ -218,7 +223,7 @@ export class BusinessApp {
     (this.origin??document.querySelector<HTMLButtonElement>('[data-detail=A]'))?.focus();
   }
   protected async refresh() {
-    if (!this.ready() || this.save.conflict() && !this.remote()) {await this.restore();return;}
+    if (!this.ready()) {await this.restore();return;}
     await this.save.refreshPermission();
     if (this.save.blockedReason()) this.invalidate();
   }
@@ -256,6 +261,7 @@ export class BusinessApp {
     this.paused.set(false);
   }
   protected continueQueue() {
+    if (!this.ready() || this.save.busy() || (this.save.conflict() && !this.remote())) return;
     this.paused.set(false);
     void this.drain();
   }
@@ -278,18 +284,9 @@ export class BusinessApp {
         return;
       }
       if (!matchesAttempt(this.attempt,result)) {
-        // A different tab's success does not acknowledge this queue.
+        // Reconcile the local queue against the other tab's revision.
         this.paused.set(true);
-        await this.save.restore(document=>{
-          const shared=layout(document);
-          if (this.queue().length) {
-            this.remote.set(shared);
-            this.save.conflict.set(true);
-          } else {
-            this.apply(shared);
-            this.paused.set(false);
-          }
-        });
+        await this.restore();
         return;
       }
       intent=undefined;

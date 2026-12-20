@@ -488,3 +488,27 @@ test('U3 inspecting an earlier receipt keeps the conflict with a newer shared re
   expect(await server.summary()).toMatchObject({posts:2,effects:2,inspections:1});
   await second.close();
 });
+
+test('U1 refreshes the shared content and version together after a second conflict lookup fails',async({page,context})=>{
+  const actor=randomUUID(),server=service(page,actor,'business'),second=await context.newPage();
+  const url='/catalog/integration/business?actor='+actor;
+  await page.goto(url);
+  await expect(page.locator('[data-business]')).toHaveAttribute('data-ready','true');
+  await server.set({fault:'conflict'});
+  await move(page,'A').last().click();
+  await expect(page.locator('[data-use-remote]')).toBeVisible();
+  await second.goto(url);
+  await expect(second.locator('[data-business]')).toHaveAttribute('data-ready','true');
+  await second.getByRole('separator').press('ArrowRight');
+  await expect.poll(server.summary).toMatchObject({version:2,pending:null,document:{ratio:45}});
+  await page.route('**/business/state*',route=>route.fulfill({json:{}}),{times:1});
+  await page.locator('[data-resume]').click();
+  await expect(page.locator('[data-blocked]')).toBeVisible();
+  await expect(page.locator('[data-use-remote]')).toHaveCount(0);
+  await page.locator('[data-refresh]').click();
+  await page.locator('[data-use-remote]').click();
+  await expect(page.getByRole('separator')).toHaveAttribute('aria-valuenow','45');
+  await expect(page.locator('[data-business]')).toHaveAttribute('data-version','2');
+  expect(await server.summary()).toMatchObject({posts:2,effects:1});
+  await second.close();
+});

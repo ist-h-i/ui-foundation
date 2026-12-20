@@ -181,7 +181,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "f06ec64ae8bc1b3e4242aaa5be16ccb09ed06d79966691c102090fc4a863bb6a",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -295,7 +295,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "f06ec64ae8bc1b3e4242aaa5be16ccb09ed06d79966691c102090fc4a863bb6a",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -421,7 +421,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "f06ec64ae8bc1b3e4242aaa5be16ccb09ed06d79966691c102090fc4a863bb6a",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -7757,7 +7757,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "f06ec64ae8bc1b3e4242aaa5be16ccb09ed06d79966691c102090fc4a863bb6a",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -7859,7 +7859,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "f06ec64ae8bc1b3e4242aaa5be16ccb09ed06d79966691c102090fc4a863bb6a",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -7961,7 +7961,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "f06ec64ae8bc1b3e4242aaa5be16ccb09ed06d79966691c102090fc4a863bb6a",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8075,7 +8075,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "f06ec64ae8bc1b3e4242aaa5be16ccb09ed06d79966691c102090fc4a863bb6a",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8189,7 +8189,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "f06ec64ae8bc1b3e4242aaa5be16ccb09ed06d79966691c102090fc4a863bb6a",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8297,7 +8297,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "f06ec64ae8bc1b3e4242aaa5be16ccb09ed06d79966691c102090fc4a863bb6a",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8381,7 +8381,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "f06ec64ae8bc1b3e4242aaa5be16ccb09ed06d79966691c102090fc4a863bb6a",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8477,7 +8477,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "f06ec64ae8bc1b3e4242aaa5be16ccb09ed06d79966691c102090fc4a863bb6a",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8573,7 +8573,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "f06ec64ae8bc1b3e4242aaa5be16ccb09ed06d79966691c102090fc4a863bb6a",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8669,7 +8669,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "f06ec64ae8bc1b3e4242aaa5be16ccb09ed06d79966691c102090fc4a863bb6a",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9785,7 +9785,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "if (result.dynamic && !classProved)",
-          "sha256": "f06ec64ae8bc1b3e4242aaa5be16ccb09ed06d79966691c102090fc4a863bb6a",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "動的なクラス集合を証明できなければ未解決の警告を返す。"
         },
         {
