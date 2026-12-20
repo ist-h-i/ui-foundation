@@ -15,3 +15,26 @@ test('attribute third-party output once to the innermost package or embedded eng
   } }, { inputs: { 'node_modules/echarts/extra.js': { bytesInOutput: 3 } } }]),
   { echarts: 10, 'embedded:qrcode': 24 });
 });
+
+test('a type-only package under a linked temp root is measured without any JavaScript bytes', async t => {
+  const { mkdir, mkdtemp, realpath, rm, symlink, writeFile } = await import('node:fs/promises');
+  const { tmpdir } = await import('node:os');
+  const { resolve } = await import('node:path');
+  const { measureEntry } = await import('../../scripts/package-verification/entry-footprint.mjs');
+  const root = await mkdtemp(resolve(await realpath(tmpdir()), 'entry-types-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const app = resolve(root, 'app');
+  const link = resolve(root, 'link');
+  await mkdir(resolve(app, 'node_modules/shape'), { recursive: true });
+  await symlink(app, link, 'junction');
+  const save = (file, content) => writeFile(resolve(app, file), typeof content === 'string' ? content : JSON.stringify(content));
+  await save('tsconfig.json', { compilerOptions: { module: 'esnext', moduleResolution: 'bundler' }, files: ['main.ts'] });
+  await save('package-lock.json', { packages: { 'node_modules/shape': { version: '1.0.0' } } });
+  await save('node_modules/shape/package.json', { name: 'shape', version: '1.0.0', types: 'index.d.ts' });
+  await save('node_modules/shape/index.d.ts', 'export type Shape = string;');
+  await save('main.ts', "export type { Shape } from 'shape';");
+  const report = await measureEntry(link, { shape: '1.0.0' }, [], []);
+  assert.deepEqual(report.typeInputs, ['shape']);
+  assert.deepEqual(report.initial, {});
+  assert.deepEqual(report.lazy, {});
+});
