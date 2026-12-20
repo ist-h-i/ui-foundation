@@ -58,7 +58,7 @@ index 66204722..4ac8fa0a 100644
                  <div class="layout" aria-hidden="true">
                    <div class="sample" [style.inline-size.%]="preview()">{{ queue()[0].id }}</div>
 diff --git a/research/integration/standard/C/R1/U4.ts b/research/integration/standard/C/R1/U4.ts
-index aa064616..7f7bfe0a 100644
+index aa064616..dbd6ce55 100644
 --- a/research/integration/standard/C/R1/U4.ts
 +++ b/research/integration/standard/C/R1/U4.ts
 @@ -51,6 +51,6 @@ const samples = [
@@ -82,7 +82,7 @@ index aa064616..7f7bfe0a 100644
 @@ -84,4 +85,5 @@ const samples = [
              </button>
              @if (showChart()) {
-+              <p>棒グラフと付表は左右にスクロールできます。上の折れ線図では全時刻の値を一覧できます。</p>
++              <p>棒グラフや付表が収まらない場合は、左右にスクロールしてください。上の折れ線図では全時刻の値を一覧できます。</p>
                <div data-chart>
                  <ui-chart label="経過時間ごとの測定値" kind="bar" [legend]="false"
 @@ -101,4 +103,5 @@ const samples = [
@@ -182,7 +182,7 @@ index f3991dac..15eef6b7 100644
              </ul>
            </nav>
 diff --git a/research/integration/standard/SHA256SUMS b/research/integration/standard/SHA256SUMS
-index 056960a7..f1dd357d 100644
+index 056960a7..db6158d1 100644
 --- a/research/integration/standard/SHA256SUMS
 +++ b/research/integration/standard/SHA256SUMS
 @@ -2,14 +2,14 @@
@@ -200,7 +200,7 @@ index 056960a7..f1dd357d 100644
 -c6313fa8f6bd6786c11fb97aae3bfe03c7f2f5fe968ded2e3ffab6d97ef1a06c  C/R1/U5.ts
 -8da0c63c8a6e8263f3dff9e2c6a801352e054dbbef00099cc5a1152c04ce90fc  C/R2/U1.ts
 -e1bd8527171fc651b276b51f185eb413adbfc50136dea835e94a1f9d88cdc4b9  C/R2/U2.ts
-+153d61d41ae12e569a1b76d4970cae35ff88ebaf1cfa9ab1c8dc60d5f99dae64  C/R1/U4.ts
++afdac6efa9b150bae63612a2ec2b42a65fdeb0cdc22826c6383826c963eddcef  C/R1/U4.ts
 +efc74f93415107939584cae5a83604315ddbd5a1c6630d6cc6ca8001d898751f  C/R1/U5.ts
 +fc2dfc63f9957485091bd3ad6258fadf79f1d0d0f61faa04c5810aefd20f97bf  C/R2/U1.ts
 +510e1a5072bb76f03f2ed82ca49f486fc46c8f085bb87f9ee3a2a64468936b7d  C/R2/U2.ts
