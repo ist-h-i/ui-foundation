@@ -6,15 +6,38 @@ import { fileURLToPath } from 'node:url';
 import { stripVTControlCharacters } from 'node:util';
 import { chromium, expect } from '@playwright/test';
 import { syncProject } from '../../src/sync.ts';
+import { parseConfig, resolveConfig } from '../../src/config.ts';
+import { createSourcePolicy } from '../../src/check/policy.ts';
+import { checkSources } from '../../src/check/scanner.ts';
 
 const root = fileURLToPath(new URL('../../', import.meta.url));
 
-function example(markdown: string, heading: string, language: 'ts' | 'html') {
+function example(markdown: string, heading: string, language: 'ts' | 'html' | 'css') {
   const section = markdown.split('\n### ' + heading + '\n')[1]?.split(/\n##+ /)[0];
   const code = section?.split('```' + language + '\n')[1]?.split('\n```')[0];
   assert.ok(code, `Missing generated example: ${heading} (${language})`);
   return code;
 }
+
+test('generated guidance keeps size and text roles separate in the consumer checker', async t => {
+  const app = await mkdtemp(resolve(root, '.local-guide-'));
+  t.after(() => rm(app, { recursive: true, force: true }));
+  const source = await readFile(resolve(root, 'examples/ui.config.example.yaml'), 'utf8');
+  await writeFile(resolve(app, 'ui.config.yaml'), source.replace(/\nchecks:\n[\s\S]*$/, '\n'));
+  await syncProject({ root: app });
+  const guide = await readFile(resolve(app, '.agents/skills/project-ui/references/component-checks.md'), 'utf8');
+  const css = example(guide, 'Text and box size', 'css');
+  const input = parseConfig(source);
+  input.checks = { source_roots: ['app'], approved_components: [], exceptions: [] };
+  const config = resolveConfig(input);
+  await mkdir(resolve(app, 'app'));
+  await writeFile(resolve(app, 'app/valid.css'), css);
+  await writeFile(resolve(app, 'app/invalid.css'), css.replace('--ui-size-control', '--ui-text-body'));
+  const report = await checkSources({ root: app, config, policy: createSourcePolicy(config) });
+  assert.equal(report.files, 2);
+  assert.deepEqual(report.diagnostics.map(d => [d.file.split('/').pop(), d.rule, d.severity]),
+    [['invalid.css', 'token-category', 'error']]);
+});
 
 test('generated focus and series examples run with strict Angular templates and ES2022', async t => {
   const local = resolve(root, '.local');

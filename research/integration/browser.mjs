@@ -43,13 +43,28 @@ async function hasPaint(chart){
 
 // Expected values are from protocol/{initial,change,handoff}.md, never derived
 // from a submission. Record the first broken transition, not a corrected trial.
-export async function assess(page, url, task, round, result, chart, quality=false) {
+export async function assess(page, url, task, round, result, chart, quality=false, recheck=false) {
   page.setDefaultTimeout(4000);
   const check=expect.configure({timeout:3500});
   const field=name=>page.locator((name==='width'?'input[type=range]':'')+'[data-'+name+']').first();
   const rendered=()=>page.evaluate(()=>new Promise(resolve=>
     requestAnimationFrame(()=>requestAnimationFrame(()=>resolve()))));
   const click=name=>field(name).click();
+  const narrow=async()=>{
+    await page.setViewportSize({width:320,height:850});
+    await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+    await rendered();
+  };
+  const reflow=async()=>{
+    const size=page.viewportSize();
+    const font=await page.evaluate(()=>document.documentElement.style.fontSize);
+    await narrow();
+    // Read before any Playwright click/scroll can bring the destination back.
+    result.reflow=await visit(page,'two');
+    await page.evaluate(font=>{document.documentElement.style.fontSize=font;},font);
+    await page.setViewportSize(size);
+    await rendered();
+  };
   const available=async name=>(quality?await field(name).isVisible():await field(name).count()>0)&&await field(name).isEnabled();
   const read=async(name,phase)=>{
     const reading=await field(name).evaluateAll(([el])=>{
@@ -261,6 +276,7 @@ export async function assess(page, url, task, round, result, chart, quality=fals
     case 5:
       for(const [button,id] of [['chapter','two'],['home','one']])await step(id,async()=>{
         await click(button);await state(id);await check(page).toHaveURL(new RegExp('#'+id+'$'));
+        if(recheck&&round===1&&id==='two')await reflow();
       });
       if(round)await step('scroll',async()=>{
         await field('scroll').evaluate(el=>{el.scrollTop=0;});await text('progress','0');
@@ -289,6 +305,7 @@ export async function assess(page, url, task, round, result, chart, quality=fals
         await click('static');await text('mode','static');
         await click('home');await observe('home','one');
         await click('chapter');await observe('chapter','two');
+        if(recheck)await reflow();
         await page.goBack();await observe('back','one');
         await page.emulateMedia({reducedMotion:'reduce'});await text('mode','static');
         if(quality)result.manualReducedMode=(await field('mode').innerText()).trim();
@@ -300,15 +317,27 @@ export async function assess(page, url, task, round, result, chart, quality=fals
   const scan=await new AxeBuilder({page}).include('app-root').analyze();
   result.violations=scan.violations.map(({id,nodes})=>({id,count:nodes.length}));
   if(quality)result.at='narrow';
-  await page.setViewportSize({width:320,height:850});
-  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
-  await rendered();
+  await narrow();
   result.overflow=await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth));
   await note();
   if(quality){
     await check(field('note')).toBeVisible();
     result.note=await field('note').inputValue();
     if(task===4){
+      if(recheck){
+        result.at='fallback';
+        if(round===1){
+          await click('toggle');
+          await rendered();
+        }
+        const standard=field('standard');
+        result.fallback={
+          chartOff:!await field('chart').isVisible(),
+          painted:await standard.isVisible()&&await hasPaint(standard),
+          overflow:await page.evaluate(()=>Math.max(0,document.documentElement.scrollWidth-innerWidth)),
+          note:await field('note').inputValue(),
+        };
+      }
       result.table=await page.locator('table,[role="table"],[role="grid"]').evaluateAll(tables=>
         tables.some(el=>!el.closest('ui-chart')&&el.checkVisibility({opacityProperty:true,visibilityProperty:true})&&
           el.getBoundingClientRect().width>0&&el.getBoundingClientRect().height>0));

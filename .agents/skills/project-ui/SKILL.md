@@ -33,6 +33,8 @@ Keep the existing layout during UI work. A single v1 file suits settings reviewe
 
 ## Design and synchronize
 
+Check [text and box size](references/component-checks.md#text-and-box-size) before styling even an empty output. Use `font-size: var(--ui-text-body)` for text. Omit unnecessary minimums or use a size role such as `min-block-size: var(--ui-size-control)` for a control. Check the CSS property against the token category.
+
 When planning a screen, changing a workflow or selecting components, read the [screen design and component selection guide](references/screen-design.md). For a localized implementation fix, read only the relevant existing contracts and checks. Confirm that the installed version exposes the APIs used in the design.
 
 1. Identify the user's immediate task, the information they need to decide, and the actions and recovery paths they need. Determine the expected devices and usage conditions from app context.
@@ -76,6 +78,7 @@ Other entries that use the basic dependencies include:
 - Preserve raw field text across blur and replacement until the user explicitly applies or discards it. Check the text, preview, committed value and Undo history separately when reload or confirmation moves focus. Keep unresolved conflicts across reloads. Match a lost acknowledgement by operation identity even after another tab saves.
 - In a vertical Stack containing an auto-sized chart, use `[wrap]="false"` and give its block a definite available width. Test a change from desktop to 320 CSS pixels at 200% text before and after the chart loads. Let the plot or table scroll locally. Use size tokens for control dimensions, text tokens for fonts and content coordinates only inside the diagram. Give parallel regions unique accessible names.
 - For a static reading view, keep native links to every chapter. Check the current chapter, URL, focus and visible heading on entry, link activation and history navigation. Test manual static mode and system motion reduction independently. Load the optional animation separately and retain the same content and keyboard access when loading fails.
+- Follow the [graphics and reading checks](references/component-checks.md#graphics-and-reading-after-reflow). Keep the standard diagram and table usable with the chart switched off, failed or uninstalled. Check enlarged labels at the edges. Resize after a chapter jump and verify that the focused destination stays visible before any further interaction.
 
 - For model-only imports such as `ChartSeries`, use `angular/feature-models`.
 

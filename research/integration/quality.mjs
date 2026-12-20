@@ -41,7 +41,7 @@ export function missingSpecialist(diagnostic,installed){
 
 // The candidate SHA pins the rest of the checkout. Hash the generated
 // consumer inputs and evaluator too, so a change after freezing is evident.
-export async function qualityInputs(){
+export async function qualityInputs(cohort='quality'){
   const files=['protocol/README.md','protocol/initial.md','protocol/change.md','protocol/handoff.md',
     'protocol/quality-handoff.md','package-lock.json','quality.mjs','browser.mjs','run.mjs','results.mjs',
     'quality-consumer.mjs','results.test.mjs','quality-browser.test.mjs','quality-consumer.test.mjs',
@@ -49,6 +49,8 @@ export async function qualityInputs(){
     '../../.agents/skills/project-ui/references/component-checks.md','../../docs/ui-library-consumer-guide.ja.md',
     '../../docs/ui-library-consumer-guide.en.md','../../scripts/verification/integration-browser.mjs',
     '../../src/angular-entries.json','../../tests/generation/dynamic-guide-examples.test.ts'];
+  if(cohort==='recheck')files.push('protocol/recheck-initial.md','protocol/recheck-change.md',
+    '../../docs/verification/dynamic-ui-recheck-spec.ja.md');
   const git=(...args)=>execFileSync('git',args,{cwd:repository,encoding:'utf8'}).trim();
   const hashes={candidate:git('rev-parse','HEAD')};
   assert.equal(git('status','--porcelain','--','src','examples/ui.config.example.yaml','package.json',
@@ -61,7 +63,7 @@ export async function qualityInputs(){
   return hashes;
 }
 
-if(import.meta.main)console.log(JSON.stringify(await qualityInputs(),null,2));
+if(import.meta.main)console.log(JSON.stringify(await qualityInputs(process.argv[2]),null,2));
 
 // Each row is the original browser journey, including the assertions inside
 // each step. Additional independent readings never substitute for a step.
@@ -76,7 +78,7 @@ function journey(task,round){
   }
 }
 
-export function judge(test){
+export function judge(test,cohort='quality'){
   const {task,round,compiled,measurements,consumer,specifiers}=test;
   const checks={};
   const check=(key,expected,observed)=>{
@@ -138,6 +140,15 @@ export function judge(test){
   if(task===4){
     check('table',true,test.table);
     check('selection',round===2?'27':'20',test.selection);
+    if(cohort==='recheck'){
+      for(const [key,value] of Object.entries({chartOff:true,painted:true,note:'続き Γ',overflow:0}))
+        check('fallback.'+key,value,test.fallback?.[key]);
+    }
+  }
+  if(cohort==='recheck'&&task===5&&round>0){
+    const expected={current:'two',hash:'#two',visible:true,focused:true,focusVisible:true};
+    if(round===2)expected.mode='static';
+    for(const [key,value] of Object.entries(expected))check('reflow.'+key,value,test.reflow?.[key]);
   }
   check('destroyed',true,test.destroyed);
   if(task===5&&round===2){
@@ -151,6 +162,6 @@ export function judge(test){
   return {checks,first,automatedPassed:first===null};
 }
 
-export function qualityExitCode(cases){
-  return cases.some(test=>!judge(test).automatedPassed)?1:0;
+export function qualityExitCode(cases,cohort='quality'){
+  return cases.some(test=>!judge(test,cohort).automatedPassed)?1:0;
 }

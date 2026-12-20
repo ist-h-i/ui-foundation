@@ -68,6 +68,25 @@ Read this only for the controls used by the app. Confirm exact inputs and output
 - Keep each chapter in the document. For example, link `<a href="#methods">Methods</a>` to `<h2 id="methods" tabindex="-1">Methods</h2>`. On entry, link activation and Back or Forward, resolve the current fragment after rendering. Update the current chapter, scroll its heading into view below any sticky header, and focus it with `preventScroll: true`. Handle history traversal without pushing a new entry. Verify the actual viewport and focus before any test-driven scroll. Test a static reading preference, a live change to `prefers-reduced-motion`, and both together. Stop automatic movement and retain all text, diagrams and manual links even if the animation fails.
 - Keep raw text and the optional preview separate from the committed document and saved revision. Read the committed coordinate directly from that document. A reload or confirmation can trigger `change` and `blur`. Neither event may apply a draft. Block replacement, return to the original field, and check text, preview, committed position and history after a conflict. Finish composition and resolve the conflict before explicit Apply. Check that one Undo restores the prior committed position. Resolve only the submitted version on acknowledgement.
 
+### Text and box size
+
+Choose the semantic role by the CSS property. A text token controls the font. For a live output that starts empty, allow natural growth. If it must align with an adjacent control, use a size token for its minimum.
+
+```css
+.progress-output {
+  font-size: var(--ui-text-body);
+  min-block-size: var(--ui-size-control);
+  overflow-wrap: anywhere;
+}
+```
+
+Check empty, streamed and long text in every profile. Run the app's source check on both template styles and stylesheets. A text token on a minimum dimension still violates the role even when the lengths happen to match.
+
+### Graphics and reading after reflow
+
+- Derive a standard graphic, selectable table and optional interactive chart from the same accepted data. Turn the chart off, fail its load and remove it. The standard view still needs its own drawing, labels, current selection and notes. A table alone cannot replace a requested diagram. Keep growing labels in normal flow beside the plot, or measure them after text enlargement. Check extrema and both edges for clipping and overlap.
+- Follow an explicit chapter link, then change width and text size without clicking or scrolling. Compare the fragment, current chapter, heading and focused element inside the actual scroll container. Use native anchoring where possible. If layout can move the destination, observe the content that changes height, including preceding sections. While the reader is still at the requested destination, realign only a displaced target, instantly and without a history entry. Release that intent on manual navigation away. Avoid focus theft, resize loops and animation. Disconnect observers on teardown.
+
 ## Focus and series examples
 
 Use each template with its own component members. Import the Angular symbols from `@angular/core`. Run strict template compilation in the consumer. A single explicit type argument on `viewChild.required` selects the overload without `read`. When reading another token, let Angular infer both types or provide both.

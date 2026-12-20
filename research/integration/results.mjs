@@ -10,8 +10,8 @@ const [directory,output]=process.argv.slice(2);
 assert.ok(directory && output,'Expected assessment directory and a new output filename.');
 const raw=await readFile(resolve(directory,'ai.json'));
 const {cohort='ai',node,browser,protocol,lock,arms,inputs,complete}=JSON.parse(raw);
-assert.ok(['ai','improved','quality'].includes(cohort),'Unknown cohort');
-const quality=cohort==='quality';
+assert.ok(['ai','improved','quality','recheck'].includes(cohort),'Unknown cohort');
+const quality=cohort==='quality'||cohort==='recheck';
 assert.deepEqual(Object.keys(arms),cohort==='ai'?['A','B','C','D']:['C']);
 // Independent labelling of the original 60 submissions. The unit is a
 // submission, not the number of occurrences of the same CSS declaration.
@@ -51,7 +51,7 @@ const report={cohort,node,browser,protocol,lock,source:sha256(raw),arms:{}};
 let sums;
 if(quality){
   assert.equal(complete,true,'Incomplete assessment');
-  assert.deepEqual(inputs,await qualityInputs(),'Assessment inputs changed');
+  assert.deepEqual(inputs,await qualityInputs(cohort),'Assessment inputs changed');
   assert.equal(arms.C.manifest,inputs['../../.ui/generated/manifest.json'],'Manifest mismatch');
   assert.equal(arms.C.skill,inputs['../../.agents/skills/project-ui/SKILL.md'],'Skill mismatch');
   assert.equal(lock,inputs['package-lock.json'],'Lock mismatch');
@@ -59,7 +59,7 @@ if(quality){
     if(name.startsWith('protocol/'))assert.equal(protocol[name.slice('protocol/'.length)],sha,'Protocol mismatch');
   }
   report.inputs=inputs;
-  sums=(await readFile(new URL('quality/SHA256SUMS',import.meta.url),'utf8')).trim().split('\n');
+  sums=(await readFile(new URL(cohort+'/SHA256SUMS',import.meta.url),'utf8')).trim().split('\n');
   assert.equal(sums.length,15);
 }
 for(const [id,arm] of Object.entries(arms)){
@@ -84,7 +84,7 @@ for(const [id,arm] of Object.entries(arms)){
     if(quality){
       assert.ok(sums.includes(test.sha256+'  '+id+'/'+path),'Unfrozen input '+id+'/'+path);
       verifyConsumer(arm,test);
-      assert.deepEqual(test.assessment,judge(test),'Inconsistent assessment '+id+'/'+name);
+      assert.deepEqual(test.assessment,judge(test,cohort),'Inconsistent assessment '+id+'/'+name);
     }
     const diagnostics=test.diagnostics.map(d=>[d.line,d.rule,d.severity]);
     const detected=diagnostics.some(([,rule])=>rule==='literal-token'||rule==='token-category');

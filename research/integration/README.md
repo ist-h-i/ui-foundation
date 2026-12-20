@@ -174,3 +174,17 @@ node scripts/verification/integration-studio.mjs "$OUT/smoke" --smoke
 (cd "$P5" && node scripts/verification/playback-media-comparison.mjs \
   --url http://127.0.0.1:4326 --output "$OUT/baseline-media.json")
 ~~~
+
+## 再評価 recheck
+
+[追加検証の条件](../../docs/verification/dynamic-ui-recheck-spec.ja.md)を参照。上記 quality の隔離、凍結、提出回数、モデルと判定方法を維持し、提出先だけを `recheck/C/R0` などに分ける。R0 に [初稿補足](protocol/recheck-initial.md)、R1 に [改修補足](protocol/recheck-change.md) を追加し、次の回ではそれまでの補足を渡す。R2 は quality と同じ引継ぎ補足も使う。保存先の変更だけでは追加判定が働かないため、凍結と実行の両方で系列を指定する。
+
+```sh
+node research/integration/quality.mjs recheck > "$OUT/recheck-inputs.json"
+# 各回5稿を凍結後に次を開示。全稿が揃ったら実行する
+(cd research/integration/recheck && shasum -a 256 -c SHA256SUMS)
+node --import tsx research/integration/run.mjs "$OUT/recheck-inputs.json" "$OUT/recheck" recheck
+node research/integration/results.mjs "$OUT/recheck" "$OUT/recheck.json"
+```
+
+未達がある場合、実行は終了1になる。完全な観測であれば集計はできる。再現時は対象の候補コミットに当該提出ディレクトリだけを復元する。後の Git 先端から別の候補を作って元の結果に合算しない。

@@ -80,6 +80,22 @@ function chapters(){
   return Object.assign(test,{manualReducedMode:'static',defaultMode:'dynamic',reducedMode:'static'});
 }
 
+test('recheck fails closed on missing or incorrect reflow and fallback evidence without rescoring quality',()=>{
+  const reading=chapters();
+  const graph=control(4,2,['initial','pick','correct']);
+  for(const [sample,key,evidence] of [[reading,'reflow',reading.staticVisits.chapter],
+    [graph,'fallback',{chartOff:true,painted:true,note:'続き Γ',overflow:0}]]){
+    assert.equal(qualityExitCode([sample],'quality'),0);
+    assert.equal(qualityExitCode([sample],'recheck'),1);
+    const complete={...sample,[key]:evidence};
+    assert.equal(qualityExitCode([complete],'recheck'),0);
+    for(const field of Object.keys(evidence)){
+      const faulty={...sample,[key]:{...evidence,[field]:false}};
+      assert.equal(judge(faulty,'recheck').first,key+'.'+field);
+    }
+  }
+});
+
 test('a live preview of 57 is valid only while committed x stays 10',()=>{
   const good=draft();
   const bad=draft();

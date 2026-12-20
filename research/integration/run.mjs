@@ -16,20 +16,22 @@ import {withQualityConsumer} from './quality-consumer.mjs';
 
 const base=fileURLToPath(new URL('.',import.meta.url));
 const [previous,output,cohort='ai']=process.argv.slice(2);
-const quality=cohort==='quality';
-assert.ok(['ai','improved','quality'].includes(cohort),'Unknown submission cohort');
+const quality=cohort==='quality'||cohort==='recheck';
+assert.ok(['ai','improved','quality','recheck'].includes(cohort),'Unknown submission cohort');
 const arms=cohort==='ai'?['A','B','C','D']:['C'];
 assert.ok(previous&&output,'Expected a baseline checkout (quality: frozen inputs) and a new output directory.');
 const sums=(await readFile(resolve(base,cohort,'SHA256SUMS'),'utf8')).trim().split('\n');
 assert.equal(sums.length,arms.length*15);
-const inputs=quality?await qualityInputs():undefined;
+const inputs=quality?await qualityInputs(cohort):undefined;
 if(quality)assert.deepEqual(inputs,JSON.parse(await readFile(previous,'utf8')),'Assessment inputs changed');
 await mkdir(output);
 await mkdir(resolve(base,'.local'),{recursive:true});
 const report={node:process.version,cohort,protocol:{},arms:{},inputs};
 for(const name of ['README.md','initial.md','change.md','handoff.md','adapter.md'])
   report.protocol[name]=hash(await readFile(resolve(base,'protocol',name)));
-if(quality)report.protocol['quality-handoff.md']=inputs['protocol/quality-handoff.md'];
+if(quality)for(const [name,sha] of Object.entries(inputs)){
+  if(name.startsWith('protocol/'))report.protocol[name.slice('protocol/'.length)]=sha;
+}
 report.lock=hash(await readFile(resolve(base,'package-lock.json')));
 const browser=await chromium.launch({channel:'chromium'});
 report.browser=browser.version();
@@ -92,7 +94,7 @@ bootstrapApplication(AppComponent).then(app=>{Object.assign(window,{destroyApp:(
             await cp(resolve(root,input),resolve(app,input));
             await cp(resolve(root,entry),resolve(app,entry));
             await evaluate(app,[test],arm);
-            test.assessment=judge(test);
+            test.assessment=judge(test,cohort);
             await json(resolve(output,'ai.json'),report);
             await rm(resolve(app,entry));
             await rm(resolve(app,'src'),{recursive:true});
@@ -108,7 +110,7 @@ bootstrapApplication(AppComponent).then(app=>{Object.assign(window,{destroyApp:(
 if(quality){
   report.complete=true;
   await json(resolve(output,'ai.json'),report);
-  process.exitCode=qualityExitCode(report.arms.C.cases);
+  process.exitCode=qualityExitCode(report.arms.C.cases,cohort);
 }else if(Object.values(report.arms).some(arm=>arm.checkedFiles!==15||arm.cases.some(c=>
   !c.compiled||!c.operations||c.failure||c.overflow||c.violations?.length||c.unexpectedRequests?.length||
   Object.values(c.staticVisits??{}).some(visit=>!visit.visible)||
@@ -178,7 +180,7 @@ async function evaluate(root,cases,arm){
           });
         }
         try{
-          await assess(page,url+'?entry='+test.name,test.task,test.round,test,chart,quality);
+          await assess(page,url+'?entry='+test.name,test.task,test.round,test,chart,quality,cohort==='recheck');
         }finally{
           test.chartModule=chart();
             test.delivered=visible().map(({initial,bytes,gzip,sha256,path})=>({
@@ -191,7 +193,7 @@ async function evaluate(root,cases,arm){
       test.failure=stripVTControlCharacters(error.message).split('\n').filter(Boolean).slice(0,6);
     }finally{await context.close();}
     if(assetFailure)throw assetFailure;
-    console.log(arm,test.name,(quality?judge(test).first:test.at)??'passed',test.operations??false);
+    console.log(arm,test.name,(quality?judge(test,cohort).first:test.at)??'passed',test.operations??false);
     if(!quality)await json(resolve(output,'ai.json'),report);
   }
 }

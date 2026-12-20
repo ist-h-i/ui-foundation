@@ -9,7 +9,7 @@ let browser;
 before(async()=>{browser=await chromium.launch({channel:'chromium'});});
 after(async()=>browser.close());
 
-async function exercise(task,round,controls,script,failure){
+async function exercise(task,round,controls,script,failure,recheck=false){
   const context=await browser.newContext({viewport:{width:1280,height:800},reducedMotion:'no-preference'});
   try{
     const page=await context.newPage();
@@ -23,7 +23,7 @@ async function exercise(task,round,controls,script,failure){
       </script></html>`;
     await page.route('http://127.0.0.1/**',route=>route.fulfill({contentType:'text/html; charset=utf-8',body}));
     const result={};
-    const run=()=>assess(page,'http://127.0.0.1/',task,round,result,()=>task===4&&round===1,true);
+    const run=()=>assess(page,'http://127.0.0.1/',task,round,result,()=>task===4&&round===1,true,recheck);
     if(failure){
       await assert.rejects(run());
       assert.equal(result.at,failure);
@@ -118,6 +118,58 @@ test('browser observes focus and scroll on history navigation without helping th
     assert.equal(result.staticVisits.back.visible,!lost);
     assert.equal(result.staticVisits.back.focusVisible,!lost);
     assert.deepEqual([result.manualReducedMode,result.defaultMode,result.reducedMode],['static','dynamic','static']);
+  }
+});
+
+test('recheck measures the actual chapter after a resize, before a click can restore focus',async()=>{
+  for(const lost of [false,true]){
+    const result=await exercise(5,1,`
+      <a data-home href="#one">最初</a><a data-chapter href="#two">次</a>
+      <span data-state>one</span><span data-progress>0</span>
+      <div data-scroll style="height:150px;overflow:auto" tabindex="0">
+        <h2 id="one" tabindex="-1" style="height:400px">章1</h2>
+        <h2 id="two" tabindex="-1" style="height:400px">章2</h2>
+      </div>`,`
+      const area=field('scroll');
+      area.onscroll=()=>set('progress',area.scrollTop?100:0);
+      for(const a of document.links)a.onclick=e=>{
+        e.preventDefault();history.pushState({},'',a.hash);set('state',a.hash.slice(1));
+        const el=document.querySelector(a.hash);el.focus();el.scrollIntoView();
+      };
+      new ResizeObserver(()=>{
+        if(innerWidth===320&&location.hash==='#two'){
+          if(${lost})area.scrollTop=0;
+          else document.querySelector('#two').scrollIntoView();
+        }
+      }).observe(document.documentElement);
+    `,undefined,true);
+    assert.equal(result.reflow.current,'two');
+    assert.equal(result.reflow.hash,'#two');
+    assert.equal(result.reflow.focused,true);
+    assert.equal(result.reflow.focusVisible,!lost);
+    assert.equal(result.reflow.visible,!lost);
+  }
+});
+
+test('recheck distinguishes hidden specialist and missing fallback at narrow width',async()=>{
+  for(const fault of ['none','lost','still-on','blank']){
+    const result=await exercise(4,1,`
+      <table><tr><td><button data-pick>選択</button></td></tr></table>
+      <span data-state>10</span><div data-chart><canvas></canvas></div>
+      <button data-toggle>切替</button><div data-standard><canvas></canvas></div>`,`
+      field('pick').onclick=()=>set('state',20);
+      field('toggle').onclick=()=>{
+        field('chart').hidden=${fault!=='still-on'};
+        field('standard').hidden=${fault==='lost'};
+      };
+      for(const c of document.querySelectorAll('canvas')){
+        if(${fault==='blank'}&&c.parentElement===field('standard'))continue;
+        c.getContext('2d').fillRect(10,10,25,35);
+      }
+    `,undefined,true);
+    assert.equal(result.painted,true);
+    assert.equal(result.fallback.chartOff,fault!=='still-on');
+    assert.equal(result.fallback.painted,!['lost','blank'].includes(fault));
   }
 });
 
