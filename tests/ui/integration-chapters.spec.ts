@@ -14,6 +14,8 @@ for (const local of [false, true]) {
     const heading=page.locator('#cloud');
     const pane=page.locator('article');
     await link.waitFor();
+    await expect(current).toHaveAttribute('data-chapter','sea');
+    await expect(current).toHaveAttribute('aria-current',local?'location':'page');
     await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
     await link.press('Enter');
     await expect(heading).toBeFocused();

@@ -30,7 +30,8 @@ const chapters=[
     <nav uiNavigation uiChapterNavigation [chapterIds]="ids" [chapterRoot]="pane ? reader : null"
          (currentChapterChange)="current.set($event)" (chapterActivated)="activate($event)" [label]="t('章を選ぶ','Chapters')">
       <ul>@for (part of chapters; track part.id) {
-        <li><a uiNavigationItem [attr.aria-current]="current()===part.id ? (pane?'location':'page') : null" [attr.data-chapter]="part.id"
+        <li><a uiNavigationItem [currentPage]="!pane && current()===part.id" [currentLocation]="pane && current()===part.id"
+          [attr.data-chapter]="part.id"
           [href]="'#'+part.id">{{part.heading}}</a></li>
       }</ul>
     </nav>

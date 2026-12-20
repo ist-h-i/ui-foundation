@@ -58,7 +58,7 @@ const navigationStyles = `
     background: var(--ui-color-background);
     text-decoration-thickness: var(--ui-border-control);
   }
-  .ui-navigation-item[aria-current="page"], nav[uiChapterNavigation] .ui-navigation-item[aria-current="location"] {
+  .ui-navigation-item[aria-current="page"], .ui-navigation .ui-navigation-item[aria-current="location"] {
     background: var(--ui-color-background);
     font-weight: var(--ui-weight-heading);
     text-decoration: underline;
@@ -90,11 +90,12 @@ const navigationStyles = `
     standalone: true,
     host: {
         class: 'ui-navigation-item',
-        '[attr.aria-current]': 'currentPage() ? "page" : null',
+        '[attr.aria-current]': 'currentPage() ? "page" : currentLocation() ? "location" : null',
     },
 })
 export class NavigationItem {
     readonly currentPage = input(false, { transform: booleanAttribute });
+    readonly currentLocation = input(false, { transform: booleanAttribute });
 }
 @Component({
     selector: 'nav[uiNavigation]',
