@@ -328,6 +328,13 @@ test('再シーク前の登録と新しい登録への古い画像時刻を区�
     position=1.54;
     const delayed=deliver(callbacks.at(-1)!,2.2);
     const resumed=deliver(callbacks.at(-1)!,1.533);
+    // A gap in callback delivery can leave a stale future picture closer
+    // to the native position than the last accepted picture.
+    position=1.9;
+    const gap=deliver(callbacks.at(-1)!,2.2);
+    const recovered=deliver(callbacks.at(-1)!,1.9);
+    position=1.94;
+    const trailing=deliver(callbacks.at(-1)!,1.88);
     const reverse=move(.9);
     position=.94;
     const afterReverse=deliver(callbacks.at(-1)!,.933);
@@ -336,11 +343,11 @@ test('再シーク前の登録と新しい登録への古い画像時刻を区�
     event('pause');
     const pausedMove=move(.6);
     const pausedLate=deliver(previous,1.566);
-    return {moved,late,mismatched,next,first,delayed,resumed,reverse,afterReverse,pausedMove,pausedLate};
+    return {moved,late,mismatched,next,first,delayed,resumed,gap,recovered,trailing,reverse,afterReverse,pausedMove,pausedLate};
   });
   expect(observations).toEqual({
     moved:1500,late:1500,mismatched:1500,next:1533,first:1500,delayed:1500,resumed:1533,
-    reverse:900,afterReverse:933,pausedMove:600,pausedLate:600,
+    gap:1533,recovered:1900,trailing:1900,reverse:900,afterReverse:933,pausedMove:600,pausedLate:600,
   });
   await expect(clock(page)).toHaveText('600');
 });

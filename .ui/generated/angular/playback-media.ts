@@ -48,6 +48,7 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
   let subscription: PlaybackMediaConnection;
   let queuedSeek: number | null = null;
   let last = controller.state().timeMs;
+  let videoFloor = 0;
   let frameId: number | null = null;
   let generation = 0;
   const sameSource = () => !life.signal.aborted && source === player.src() && media.src === url
@@ -86,14 +87,15 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
       frameId = null;
       if (media.paused || media.ended || media.seeking || media.readyState < 2) return;
       if (video) {
-        // Old pictures can arrive even after the first correct post-seek frame.
-        // A picture further from the playhead than the current sample would
-        // make sync worse. A new seek establishes its own position in settled().
+        // Pictures may arrive out of order, even after a valid first frame.
+        // Use the native playhead as an upper bound. A long callback gap
+        // does not make a future picture valid.
         const position = media.currentTime;
-        if (!Number.isFinite(position) || Math.abs(seconds - position) > Math.abs(last / 1000 - position)) {
+        if (!Number.isFinite(seconds) || !Number.isFinite(position) || seconds < videoFloor || seconds > position) {
           schedule();
           return;
         }
+        videoFloor = seconds;
       }
       sample(seconds, 'playing');
       schedule();
@@ -109,7 +111,11 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
     cancel();
     const phase = media.ended ? 'ended' : media.paused ? (status === 'loading' ? 'ready' : 'paused')
       : media.readyState < 3 ? 'waiting' : 'playing';
-    sample(media.currentTime, phase);
+    // Seeking backwards starts a new interval even if reduced motion has
+    // frozen the UI clock. Do not use the previous visible time as its floor.
+    const position = media.currentTime;
+    if (video && Number.isFinite(position)) videoFloor = position;
+    sample(position, phase);
     schedule();
   }
   function seek(timeMs: number) {

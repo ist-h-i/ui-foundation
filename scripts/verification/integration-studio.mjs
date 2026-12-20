@@ -2,94 +2,106 @@
 // application while its server has applied a save but withheld the response.
 import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
-import {cp,mkdir,mkdtemp,readdir,readFile,rm,writeFile} from 'node:fs/promises';
+import {mkdir,readFile} from 'node:fs/promises';
 import {cpus,loadavg,release} from 'node:os';
 import {resolve} from 'node:path';
 import {chromium,expect} from '@playwright/test';
-import {compile,hash,inventory,withApplication,repository,json} from './integration-browser.mjs';
+import {studioBundle,prepareStudio,context,measure,stats} from './integration-studio-app.mjs';
+import {hash,inventory,withApplication,repository,json} from './integration-browser.mjs';
 
 const [output,flag,...extra]=process.argv.slice(2);
 assert(output && (!flag || flag==='--smoke') && !extra.length,'Expected a fresh directory [--smoke]');
 const smoke=flag==='--smoke';
-const context={viewport:{width:1280,height:900},deviceScaleFactor:1,locale:'ja-JP',
-  timezoneId:'Asia/Tokyo',reducedMotion:'no-preference',serviceWorkers:'block'};
 const settings={smoke,rounds:smoke?0:5,seeks:smoke?2:20,span:smoke?250:1500};
-const result={script:hash(await readFile(new URL(import.meta.url))),node:process.version,cpu:cpus()[0].model,os:release(),context,settings,runs:[]};
+const result={script:hash(await readFile(new URL(import.meta.url))),
+  applicationScript:hash(await readFile(new URL('./integration-studio-app.mjs',import.meta.url))),node:process.version,cpu:cpus()[0].model,os:release(),context,settings,runs:[]};
 
-function stats(values){
-  assert(values.length && values.every(v=>Number.isFinite(v)&&v>=0));
-  const sorted=values.slice().sort((a,b)=>a-b);
-  const at=q=>sorted[Math.ceil(q*values.length)-1];
-  return {n:values.length,p50:at(.5),p95:at(.95),max:at(1)};
+// Independent checks after timing. Inspect the selected drawing and track separately,
+// the whole mixed document, SVG endpoints and actual Canvas pixels at known positions.
+async function proof({count,renderer,rounds}){
+  const app=window.studio, studio=app.workspace();
+  const surface=document.querySelector('[data-stage] [data-surface]');
+  const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve));
+  const check=(ok,message)=>{if(!ok)throw new Error(message);};
+  check(studio.revision===rounds && studio.past.length===rounds && !studio.future.length,'Unexpected edit history');
+  const checks=[];
+  for(const [time,offset] of [[0,0],[1500,24],[4500,-12]]){
+    app.player().seek(time);
+    await tick(); await tick();
+    const page=app.page(), state=app.surface().state(), selection=state.selection;
+    check(app.player().frame().timeMs===time && state===app.display() && surface.dataset.renderer===renderer,'Wrong frame');
+    check(app.workspace()===studio && !app.pending() && !app.session().dirty(),'Seek changed history or save state');
+    check(app.selected()==='x0' && document.querySelector('[data-track]').value==='x0','Track selection changed');
+    for(const selected of [studio.drawing.selection,selection]){
+      check(selected.primary==='o0' && selected.ids.length===1 && selected.ids[0]==='o0','Drawing selection changed');
+    }
+    check(page.objects.length===count && page.connections.length===count/10,'Projection omitted objects or connections');
+    const columns=count===100?10:40;
+    for(let i=0;i<count;i++){
+      const moving=count===10000?i<1000:i%10===Math.floor(i/10)%10;
+      const x=(i%columns)*118+16+(moving?offset:0), y=Math.floor(i/columns)*124+30;
+      const item=page.objects[i];
+      check(item.id==='o'+i && item.x===x && item.y===y,'Incorrect projection of o'+i);
+      if(i%10===0){
+        const edge=page.connections[i/10];
+        check(edge.id==='e'+(i+1) && edge.from===item.id && edge.to==='o'+(i+1),'Incorrect connection from '+item.id);
+      }
+    }
+    const x=16+offset,nextX=134+(count===10000?offset:0);
+    const record={time,x,nextX,object:selection.primary,track:app.selected()};
+    if(renderer==='svg'){
+      const shape=surface.querySelector('[data-object="o0"] path');
+      const edge=surface.querySelector('[data-edge="e1"] path');
+      const box=shape.getBBox();
+      check(box.x===x && box.y===30 && box.width===76 && box.height===56,'Wrong SVG node');
+      const route=edge.getAttribute('d').split('M')[1].trim().split(/\s*L/);
+      check(route[0]===(x+76)+',58' && route.at(-1)===nextX+',58','Wrong SVG connection '+route);
+      record.route=route;
+    }else{
+      const bitmap=surface.querySelector('canvas');
+      const ctx=bitmap.getContext('2d');
+      const pixel=(x,y)=>Array.from(ctx.getImageData(Math.floor(x*.25),Math.floor(y*.25),1,1).data);
+      record.inside=pixel(x+8,46);
+      // At x=4 use the right margin, above the connection label and its leader.
+      record.outside=pixel(x<8?x+84:x-8,38);
+      check(record.inside.join(',')==='219,234,254,255' && record.outside[3]===0,
+        'Canvas node missing or misplaced '+JSON.stringify(record));
+    }
+    checks.push(record);
+  }
+  return {revision:studio.revision,edits:studio.past.length,checks};
 }
 
-// In-page. Read scalar values only during timing. Observe the editor's clock,
-// the actual range control and the drawing input, not just the player state.
-async function measure({seeks,span,renderer,direction}){
-  const app=window.studio, player=app.player(), main=document.querySelector('main');
-  const range=main.querySelector('[data-seek]'), surface=main.querySelector('[data-stage] [data-surface]');
-  const first=renderer==='svg'?surface.querySelector('[data-object="o0"]'):null;
-  const bitmap=surface.querySelector('canvas');
-  const check=(ok,message)=>{if(!ok)throw new Error(message);};
-  const tick=()=>new Promise(resolve=>requestAnimationFrame(()=>resolve(performance.now())));
-  const sync=t=>Number(main.dataset.time)===t && player.frame().timeMs===t &&
-    range.valueAsNumber===Math.round(t) && app.surface().state()===app.display();
-  function verify(t){
-    const x=16+(t<=3000?24*(1-Math.abs(t-1500)/1500):-12*(1-Math.abs(t-4500)/1500));
-    const item=app.page().objects[0];
-    check(sync(t) && item.id==='o0' && Math.abs(item.x-x)<1e-6,'Position or time out of sync');
-    check(surface.dataset.renderer===renderer && app.selected()==='x0','Renderer or selection changed');
-    check(renderer!=='canvas' || bitmap && bitmap.isConnected && bitmap.width>0 && bitmap.height>0,'Missing canvas');
-    check(renderer!=='svg' || first && first.isConnected &&
-      Math.abs(parseFloat(first.querySelector('path').getAttribute('d').slice(1))-12-x)<.001,'Wrong SVG position');
-    check(app.pending() && app.session().dirty(),'Lost pending save');
-  }
-  const responses=[];
-  for(let i=1;i<=seeks;i++){
-    const t=(i*2417)%6000;
-    await tick();
-    const start=performance.now();
-    range.valueAsNumber=t;
-    range.dispatchEvent(new Event('input',{bubbles:true}));
-    let end;
-    do{
-      end=await tick();
-      check(end-start<5000,'Seek expired');
-    }while(!sync(t));
-    responses.push(end-start);
-    verify(t);
-  }
-  const origin=direction===1?0:6000;
-  player.seek(origin);
-  await tick(); await tick();
-  verify(origin);
-  const commits=[];
-  await new Promise((resolve,reject)=>{
-    const observer=new MutationObserver(()=>{
-      const elapsed=performance.now()-start;
-      const t=Number(main.dataset.time), distance=(t-origin)*direction;
-      try{
-        verify(t);
-        check(distance>(commits.at(-1)?.distance??0),'Wrong playback direction');
-        commits.push({elapsed,distance});
-        if(distance>=span)finish();
-      }catch(error){finish(error);}
+// After reload, exercise first, middle and last objects without another save.
+async function additions(page,saved){
+  const list=page.locator('ui-playback-track-list'), records=[];
+  await list.locator('summary').press('Enter');
+  for(const index of [0,5000,9999]){
+    const target='o'+index;
+    await list.locator('[data-target-search]').fill(target);
+    await list.locator('[data-target-object]').selectOption(JSON.stringify(['test',target]));
+    await list.locator('[data-target]').selectOption(JSON.stringify(['test',target,'y']));
+    await list.locator('[data-edit=add-track]').press('Enter');
+    // Track selection is published after the application accepts the edit and renders.
+    await page.waitForFunction(()=>{
+      const app=window.studio;
+      return app.workspace().past.length===1 && app.selected()===app.frame().scene.tracks.at(-1)?.id;
     });
-    function finish(error){
-      clearTimeout(timeout);
-      observer.disconnect();
-      player.pause();
-      if(error)reject(error);else resolve();
-    }
-    const timeout=setTimeout(()=>finish(new Error('Playback expired')),9000);
-    observer.observe(main,{attributes:true,attributeFilter:['data-time']});
-    const start=performance.now();
-    player.play(direction);
-  });
-  await tick();
-  verify(player.frame().timeMs);
-  check(!player.state().playing && commits.length>1,'No observable progress');
-  return {responses,commits};
+    const added=await page.evaluate(()=>{
+      const app=window.studio, ws=app.workspace();
+      return {track:app.frame().scene.tracks.at(-1),selected:app.selected(),edits:ws.past.length};
+    });
+    assert.equal(added.edits,1);
+    assert.equal(added.selected,added.track.id);
+    assert.equal(added.track.pageId,'test');
+    assert.equal(added.track.target,target);
+    assert.equal(added.track.property,'y');
+    assert.deepEqual(added.track.keys,[{timeMs:0,value:Math.floor(index/40)*124+30}]);
+    records.push(added);
+    await page.locator('header [data-action=undo]').press('Enter');
+    assert.equal(hash(await page.evaluate(()=>window.project())),saved);
+  }
+  return records;
 }
 
 async function run(browser,url,count,renderer){
@@ -108,43 +120,7 @@ async function run(browser,url,count,renderer){
     finally{await response.dispose();}
   }
   try{
-    await page.goto(url+'?example=product&actor='+actor+'&count='+count+'&renderer='+renderer);
-    await page.waitForFunction(()=>window.studio && !window.studio.session().pending());
-    await page.locator('[data-mode=base]').click();
-    const initial=await page.evaluate(()=>{
-      const app=window.studio;
-      app.session().transfer.set(window.initial);
-      app.request('import');
-      app.select('x0');
-      return window.initial;
-    });
-    row.source=hash(initial);
-    const expected=JSON.parse(initial), drawing=expected.drawing.pages[0], scene=expected.playback.scenes[0];
-    assert.equal(drawing.objects.length,count);
-    assert.equal(drawing.connections.length,count/10);
-    assert.equal(scene.tracks.length,count/10);
-    for(const selector of ['ui-drawing-object-list','ui-drawing-inspector'])await expect(page.locator(selector)).toBeVisible();
-    await page.locator('[data-mode=keys]').click();
-    for(const selector of ['ui-playback-editor','ui-playback-controls','[data-stage] [data-surface]'])
-      await expect(page.locator(selector)).toBeVisible();
-    row.geometry=await page.evaluate(async()=>{
-      const app=window.studio;
-      await document.fonts.ready;
-      const tick=()=>new Promise(resolve=>requestAnimationFrame(resolve));
-      await tick(); await tick();
-      app.draw({type:'viewport',viewport:{x:0,y:0,zoom:.25}});
-      await tick(); await tick();
-      const {width,height}=app.surface().contentSize(), viewport=app.display().viewport;
-      const moving=new Set(app.frame().scene.tracks.map(track=>track.target));
-      const visible=app.page().objects.filter(o=>{
-        const x=viewport.x+(o.x+o.width/2)*viewport.zoom, y=viewport.y+(o.y+o.height/2)*viewport.zoom;
-        return x>=0 && x<width && y>=0 && y<height;
-      });
-      return {width,height,viewport,visible:visible.length,moving:moving.size,
-        visibleMoving:visible.filter(o=>moving.has(o.id)).length};
-    });
-    assert.equal(row.geometry.moving,count/10);
-    assert(row.geometry.visibleMoving>0);
+    const {expected,scene}=await prepareStudio(page,url,actor,row);
     for(let round=0;round<=settings.rounds;round++){
       const direction=round%2===0?-1:1;
       scene.name='Run '+round;
@@ -174,6 +150,8 @@ async function run(browser,url,count,renderer){
       if(!round)row.warmup=samples;
       else rounds.push({...samples,...timed});
     }
+    row.proof=await page.evaluate(proof,{count,renderer,rounds:settings.rounds+1});
+    assert.equal(hash(await page.evaluate(()=>window.project())),hash(JSON.stringify(expected)));
     await page.evaluate(()=>{
       window.before=window.studio.workspace().drawing.session;
       window.studio.request('reload');
@@ -181,6 +159,11 @@ async function run(browser,url,count,renderer){
     await page.waitForFunction(()=>!window.studio.reading() && window.before!==window.studio.workspace().drawing.session);
     row.reloaded=hash(await page.evaluate(()=>window.project()));
     assert.equal(row.reloaded,hash(JSON.stringify(expected)));
+    if(count===10000)row.additions=await additions(page,row.reloaded);
+    const final=await summary();
+    assert.equal(final.posts,settings.rounds+1);
+    assert.equal(final.effects,settings.rounds+1);
+    assert.equal(hash(JSON.stringify(final.document)),row.reloaded);
     await page.evaluate(()=>window.release());
     await expect(page.locator('fixture-app main')).toHaveCount(0);
     assert.equal(posts.length,settings.rounds+1);
@@ -198,48 +181,26 @@ async function run(browser,url,count,renderer){
 }
 
 await mkdir(output);
-await mkdir(resolve(repository,'.local'),{recursive:true});
-const root=await mkdtemp(resolve(repository,'.local/studio-'));
-const fixture='tests/fixture-app';
 try{
-  await cp(resolve(repository,'.ui/generated'),resolve(root,'.ui/generated'),{recursive:true});
-  const files=(await readdir(resolve(repository,fixture))).filter(f=>f.startsWith('playback-'));
-  for(const file of [...files,'drawing-save.ts','integration/url.ts','integration/transport.ts'])
-    await cp(resolve(repository,fixture,file),resolve(root,fixture,file));
-  await writeFile(resolve(root,'main.ts'),`
-    import {createApplication} from '@angular/platform-browser';
-    import {createComponent} from '@angular/core';
-    import {PlaybackCatalog} from './tests/fixture-app/playback-catalog';
-    import {PlaybackBenchmark} from './tests/fixture-app/playback-benchmark';
-    import {playbackProject} from './.ui/generated/angular/playback-drawing';
-    createApplication().then(app=>{
-      const generator=createComponent(PlaybackBenchmark,{environmentInjector:app.injector});
-      const initial=JSON.stringify({version:1,drawing:generator.instance.source.document,
-        playback:generator.instance.controller.document()});
-      generator.destroy();
-      const studio=app.bootstrap(PlaybackCatalog).instance;
-      Object.assign(window,{studio,initial,project:()=>JSON.stringify(playbackProject(studio.workspace())),
-        release:()=>app.destroy()});
-    });`);
-  const bundle=await compile(root,['main.ts'],{main:'compiled/main.js'});
-  result.chunks=inventory(root,bundle).map(({sha256,bytes})=>({sha256,bytes}));
-  await withApplication(root,bundle,'/catalog/integration/editor',async url=>{
-    const browser=await chromium.launch({channel:'chromium'});
-    result.browser=browser.version();
-    result.load=loadavg();
-    try{
-      for(const count of [100,1000,10000]){
-        for(const renderer of ['svg','canvas'])await run(browser,url,count,renderer);
-        const [a,b]=result.runs.slice(-2);
-        assert.equal(a.source,b.source);
-        assert.deepEqual(a.geometry,b.geometry);
-        assert.equal(a.reloaded,b.reloaded);
-      }
-      result.complete=true;
-      if(!smoke && result.runs.some(row=>row.withinBudget===false))process.exitCode=1;
-    }finally{await browser.close();}
+  await studioBundle(repository,async(root,bundle)=>{
+    result.chunks=inventory(root,bundle).map(({sha256,bytes})=>({sha256,bytes}));
+    await withApplication(root,bundle,'/catalog/integration/editor',async url=>{
+      const browser=await chromium.launch({channel:'chromium'});
+      result.browser=browser.version();
+      result.load=loadavg();
+      try{
+        for(const count of [100,1000,10000]){
+          for(const renderer of ['svg','canvas'])await run(browser,url,count,renderer);
+          const [a,b]=result.runs.slice(-2);
+          assert.equal(a.source,b.source);
+          assert.deepEqual(a.geometry,b.geometry);
+          assert.equal(a.reloaded,b.reloaded);
+        }
+        result.complete=true;
+        if(!smoke && result.runs.some(row=>row.withinBudget===false))process.exitCode=1;
+      }finally{await browser.close();}
+    });
   });
 }finally{
   await json(resolve(output,'studio.json'),result);
-  await rm(root,{force:true,recursive:true});
 }

@@ -97,14 +97,16 @@ test('closed track settings release candidate options and keep the search and se
   await expect(target).toHaveValue(property);
   await expect(main(page)).toHaveAttribute('data-revision','0');
   await action(page,'add-track').press('Enter');
+  await expect(main(page)).toHaveAttribute('data-revision','1');
   const changed=await read(page);
   expect(changed.scenes[0].tracks.at(-1)).toMatchObject({
     pageId:'network',target:'node0',property:'y',keys:[{timeMs:0,value:103}],
   });
-  await expect(main(page)).toHaveAttribute('data-revision','1');
   await undo(page);
+  await expect(main(page)).toHaveAttribute('data-revision','2');
   expect((await read(page)).scenes[0].tracks).toHaveLength(4);
   await page.locator('header [data-action="redo"]').click();
+  await expect(main(page)).toHaveAttribute('data-revision','3');
   expect(await read(page)).toEqual(changed);
 });
 
@@ -166,6 +168,32 @@ test('a hidden or missing target never falls through to the neighbouring propert
   expect((await read(page)).scenes[0].tracks.at(-1)).toMatchObject({target:'node0',property:'y'});
 });
 
+test('losing all candidates requires a fresh selection when the only object returns',async({page})=>{
+  await open(page);
+  const document=await project(page),drawing=document.drawing.pages[0],scene=document.playback.scenes[0];
+  drawing.objects=[drawing.objects[0]];
+  drawing.connections=[];
+  scene.tracks=[scene.tracks[1],{
+    id:'show',pageId:'network',name:'Visibility',target:'node0',property:'visible',kind:'boolean',
+    keys:[{timeMs:0,value:true},{timeMs:1000,value:false},{timeMs:2000,value:true}],
+  }];
+  await load(page,document);
+  await editor(page).locator('ui-playback-track-list summary').press('Enter');
+  const property=field(page,'target'),object=field(page,'target-object');
+  await property.selectOption(JSON.stringify(['network','node0','y']));
+  await page.locator('[data-seek]').fill('1000');
+  await expect(object).toHaveCount(0);
+  await page.locator('[data-seek]').fill('2000');
+  await expect(object).toHaveValue('');
+  await expect(action(page,'add-track')).toHaveCount(0);
+  await expect(main(page)).toHaveAttribute('data-revision','0');
+  await object.selectOption(JSON.stringify(['network','node0']));
+  await property.selectOption(JSON.stringify(['network','node0','y']));
+  await action(page,'add-track').press('Enter');
+  await expect(main(page)).toHaveAttribute('data-revision','1');
+  expect((await read(page)).scenes[0].tracks.at(-1)).toMatchObject({target:'node0',property:'y'});
+});
+
 test('target ranges, name and ID reach offscreen objects and reload clears the old session selection',async({page})=>{
   await open(page);
   const document=await project(page),objects=document.drawing.pages[0].objects;
@@ -207,11 +235,68 @@ test('target ranges, name and ID reach offscreen objects and reload clears the o
   await property.selectOption(JSON.stringify(['network','off204','y']));
   await page.locator('[data-save]').click();
   await expect(main(page)).toHaveAttribute('data-dirty','false');
+  const another=await project(page);
+  another.drawing.pages[0].objects.at(-1).y=313;
+  await page.locator('[data-json]').fill(JSON.stringify(another));
+  await page.locator('[data-import]').click();
+  await expect(main(page)).toHaveAttribute('data-dirty','true');
+  await expect(search).toHaveValue('');
+  await expect(object).toHaveValue(JSON.stringify(['network','node0']));
+  const addY=async(value:number)=>{
+    await search.fill('off204');
+    await property.selectOption(JSON.stringify(['network','off204','y']));
+    await action(page,'add-track').press('Enter');
+    await expect(main(page)).toHaveAttribute('data-revision','1');
+    expect((await read(page)).scenes[0].tracks.at(-1)).toMatchObject({
+      target:'off204',property:'y',keys:[{timeMs:0,value}],
+    });
+    await undo(page);
+    await expect(main(page)).toHaveAttribute('data-revision','2');
+    expect(await read(page)).toEqual(edited);
+  };
+  await addY(313);
+  await property.selectOption(JSON.stringify(['network','off204','y']));
   await page.locator('[data-reload]').click();
+  await page.locator('[data-proceed]').click();
+  await expect(main(page)).toHaveAttribute('data-dirty','false');
   await expect(main(page)).toHaveAttribute('data-revision','0');
   await expect(search).toHaveValue('');
   await expect(object).toHaveValue(JSON.stringify(['network','node0']));
-  expect(await read(page)).toEqual(edited);
+  await addY(103);
+});
+
+test('a preview split at a data gap never impersonates a hidden drawing target',async({page})=>{
+  await page.goto('/catalog/playback?example=series&probe=1');
+  const document=await project(page),drawing=document.drawing.pages[0];
+  document.data.series.A[3].value=null;
+  drawing.objects.push({...drawing.objects[2],id:'line0-run-1',name:'Actual',width:35});
+  drawing.layers.push({id:'line0-run-2',name:'Another layer',visible:true,locked:false});
+  drawing.groups.push({id:'line0-run-3'});
+  drawing.connections.push({id:'line0-run-4',from:'line0',to:'line1',layerId:'drawing',start:'auto',end:'auto',
+    route:'line',startMarker:'none',endMarker:'none',stroke:'#123456',strokeWidth:1,label:''});
+  document.playback.scenes[0].tracks.push({
+    id:'show',name:'Visibility',pageId:'network',target:'line0-run-1',property:'visible',kind:'boolean',
+    keys:[{timeMs:0,value:false},{timeMs:2000,value:true}],
+  });
+  await load(page,document);
+  await editor(page).locator('ui-playback-track-list summary').press('Enter');
+  const object=field(page,'target-object');
+  await expect(object.locator('option').filter({hasText:'line0-run-1'})).toHaveCount(0);
+  const split=JSON.parse((await page.locator('#playback-state').getAttribute('data-value'))!).page;
+  const parts=split.objects.filter((o:{name:string})=>o.name==='A');
+  expect(parts).toHaveLength(2);
+  expect(['line0-run-1','line0-run-2','line0-run-3','line0-run-4']).not.toContain(parts[1].id);
+  await page.locator('[data-seek]').fill('2000');
+  await object.selectOption(JSON.stringify(['network','line0-run-1']));
+  await field(page,'target').selectOption(JSON.stringify(['network','line0-run-1','width']));
+  await action(page,'add-track').press('Enter');
+  await expect(main(page)).toHaveAttribute('data-revision','1');
+  expect((await read(page)).scenes[0].tracks.at(-1)).toMatchObject({
+    target:'line0-run-1',property:'width',keys:[{timeMs:0,value:35}],
+  });
+  await undo(page);
+  await expect(main(page)).toHaveAttribute('data-revision','2');
+  expect((await read(page)).scenes[0].tracks).toHaveLength(4);
 });
 
 test('explicit addition reads the current preview property and places it at zero',async({page})=>{

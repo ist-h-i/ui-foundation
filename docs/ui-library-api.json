@@ -18776,7 +18776,7 @@
     },
     {
       "path": "templates/angular/playback-editor-lists.ts",
-      "sha256": "f3779d1230706bca8df95c750a1c4b761cb70b59a343b874e4991415746305b8",
+      "sha256": "2c7feb62beb01c1a615f9d53e6ecc118d80b47c2dbf648e0cd69be50022af848",
       "declarations": [
         {
           "name": "SceneList",
@@ -19190,7 +19190,7 @@
     },
     {
       "path": "templates/angular/playback-media.ts",
-      "sha256": "37628a5acd61b7bf45c93a59f0584473b0963a02b4e8f3bca1ea8f3f81940a4f",
+      "sha256": "1a1b7227a03d1a9fc417d7ac0d49f38d2f33031cd07e3b3b739b9cc501821804",
       "declarations": [
         {
           "names": [

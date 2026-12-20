@@ -136,7 +136,7 @@ export class PlaybackCatalog {
     const base=this.workspace().drawing;
     if(this.stage()==='base')return base;
     const view=projectDrawing(base,this.frame());
-    return this.stage()==='preview' ? compareExample(view,this.active(),this.amplitude(),this.player().data()) : view;
+    return this.stage()==='preview' ? compareExample(view,base,this.active(),this.amplitude(),this.player().data()) : view;
   });
   // Only rebuild the picker when the saved geometry or the set of displayed
   // objects changes. A time sample can remove an object or split a data series.

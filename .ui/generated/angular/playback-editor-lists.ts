@@ -214,6 +214,8 @@ function candidateId(t: PlaybackTrackTarget | PlaybackTrack) {
           </div>
         }
         @if (expanded()) {
+          <!-- Reconcile selection even when no candidate survives this frame. -->
+          @let selected = choice();
           @if (available().length) {
             <label>{{t('searchTarget')}}
               <input type="search" class="ui-field-control" data-target-search [disabled]="disabled()"
@@ -232,9 +234,9 @@ function candidateId(t: PlaybackTrackTarget | PlaybackTrack) {
             <label>{{t('object')}}
               <select #object class="ui-field-control" data-target-object [disabled]="disabled() || !groups().length"
                 (change)="choose(object.value)">
-                @if (!choice()) { <option value="" disabled selected>{{t('selection')}}</option> }
+                @if (!selected) { <option value="" disabled selected>{{t('selection')}}</option> }
                 @for (group of visibleGroups(); track group.id) {
-                  <option [value]="group.id" [selected]="group.id === choice()?.group">{{group.label}}</option>
+                  <option [value]="group.id" [selected]="group.id === selected?.group">{{group.label}}</option>
                 }
               </select>
             </label>
@@ -242,13 +244,13 @@ function candidateId(t: PlaybackTrackTarget | PlaybackTrack) {
               <label>{{t('target')}}
                 <select #property class="ui-field-control" data-target [disabled]="disabled()"
                   (change)="choice.set({group:current.id, property:property.value})">
-                  @if (!choice()?.property) { <option value="" disabled selected>{{t('selection')}}</option> }
+                  @if (!selected?.property) { <option value="" disabled selected>{{t('selection')}}</option> }
                   @for (candidate of current.properties; track candidate.id) {
-                    <option [value]="candidate.id" [selected]="candidate.id === choice()?.property">{{candidate.target.name}}</option>
+                    <option [value]="candidate.id" [selected]="candidate.id === selected?.property">{{candidate.target.name}}</option>
                   }
                 </select>
               </label>
-              <button uiAction data-edit="add-track" [disabled]="disabled() || !choice()?.property" (click)="add(property.value)">{{t('addTrack')}}</button>
+              <button uiAction data-edit="add-track" [disabled]="disabled() || !selected?.property" (click)="add(property.value)">{{t('addTrack')}}</button>
             } @else {
               <p class="note" role="status">{{t(groups().length ? 'selection' : 'noTargets')}}</p>
             }
