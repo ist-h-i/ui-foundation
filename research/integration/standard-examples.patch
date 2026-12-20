@@ -1,0 +1,211 @@
+diff --git a/research/integration/standard/C/R0/U4.ts b/research/integration/standard/C/R0/U4.ts
+index e6d8a2ab..42c45774 100644
+--- a/research/integration/standard/C/R0/U4.ts
++++ b/research/integration/standard/C/R0/U4.ts
+@@ -49,6 +49,6 @@ const samples = [
+           </figure>
+           <ui-table-container label="測定一覧">
+-            <table uiTable caption="時刻を選んで測定値を確認">
+-              <thead><tr><th scope="col">時刻 (ms)</th><th scope="col">測定値</th></tr></thead>
++            <table uiTable caption="時刻と測定値">
++              <thead><tr><th scope="col">時刻 (ms)</th><th scope="col">値</th></tr></thead>
+               <tbody>
+                 @for (point of rows(); track point.timeMs) {
+@@ -60,6 +60,7 @@ const samples = [
+                           [attr.aria-pressed]="point.timeMs === frame().timeMs"
+                           (click)="player.seek(point.timeMs)">{{ point.timeMs }}</button>
++                      @if (point.timeMs === frame().timeMs) { <strong>選択中</strong> }
+                     </th>
+-                    <td>{{ point.value }} @if (point.timeMs === frame().timeMs) { <strong>選択中</strong> }</td>
++                    <td>{{ point.value }}</td>
+                   </tr>
+                 }
+@@ -84,4 +85,5 @@ const samples = [
+     h1, p, figure { margin: 0; }
+     input, button { box-sizing: border-box; max-inline-size: 100%; }
++    th strong { display: block; white-space: nowrap; }
+     th button { min-inline-size: max-content; }
+     td strong { display: block; }
+diff --git a/research/integration/standard/C/R0/U5.ts b/research/integration/standard/C/R0/U5.ts
+index 5bdaf932..3495005f 100644
+--- a/research/integration/standard/C/R0/U5.ts
++++ b/research/integration/standard/C/R0/U5.ts
+@@ -21,6 +21,6 @@ import { ChapterNavigation, Navigation, NavigationItem } from '../../.ui/generat
+                [chapterIds]="chapters" [chapterRoot]="reader" (currentChapterChange)="current.set($event)">
+             <ul>
+-              <li><a uiNavigationItem href="#one" data-home [currentLocation]="current() === 'one'">1　明細の照合</a></li>
+-              <li><a uiNavigationItem href="#two" data-chapter [currentLocation]="current() === 'two'">2　確認の依頼</a></li>
++              <li><a uiNavigationItem href="#one" data-home [currentLocation]="current() === 'one'">1 明細照合</a></li>
++              <li><a uiNavigationItem href="#two" data-chapter [currentLocation]="current() === 'two'">2 確認依頼</a></li>
+             </ul>
+           </nav>
+diff --git a/research/integration/standard/C/R1/U1.ts b/research/integration/standard/C/R1/U1.ts
+index 66204722..4ac8fa0a 100644
+--- a/research/integration/standard/C/R1/U1.ts
++++ b/research/integration/standard/C/R1/U1.ts
+@@ -44,5 +44,5 @@ const requests = [
+               <p>{{ queue()[0].title }}　{{ queue()[0].detail }}</p>
+               <ui-form-field controlId="panel-width" label="詳細欄の幅" requirementDisplay="none"
+-                  hint="20%から80%の範囲で調整できます。" hintPosition="before">
++                  hint="20%から80%で指定します。狭い画面では本文を読みやすくするため、一覧の詳細欄が指定より広くなることがあります。" hintPosition="before">
+                 <input uiFieldControl data-width #range type="range" min="20" max="80" step="1"
+                     [value]="preview()" [attr.aria-valuetext]="preview() + '%'"
+@@ -51,5 +51,5 @@ const requests = [
+               </ui-form-field>
+               <div>
+-                <p>プレビュー　{{ preview() }}%</p>
++                <p>指定する割合　{{ preview() }}%</p>
+                 <div class="layout" aria-hidden="true">
+                   <div class="sample" [style.inline-size.%]="preview()">{{ queue()[0].id }}</div>
+diff --git a/research/integration/standard/C/R1/U4.ts b/research/integration/standard/C/R1/U4.ts
+index aa064616..7f7bfe0a 100644
+--- a/research/integration/standard/C/R1/U4.ts
++++ b/research/integration/standard/C/R1/U4.ts
+@@ -51,6 +51,6 @@ const samples = [
+           </figure>
+           <ui-table-container label="測定一覧">
+-            <table uiTable caption="時刻を選んで測定値を確認">
+-              <thead><tr><th scope="col">時刻 (ms)</th><th scope="col">測定値</th></tr></thead>
++            <table uiTable caption="時刻と測定値">
++              <thead><tr><th scope="col">時刻 (ms)</th><th scope="col">値</th></tr></thead>
+               <tbody>
+                 @for (point of rows(); track point.timeMs) {
+@@ -62,6 +62,7 @@ const samples = [
+                           [attr.aria-pressed]="point.timeMs === frame().timeMs"
+                           (click)="player.seek(point.timeMs)">{{ point.timeMs }}</button>
++                      @if (point.timeMs === frame().timeMs) { <strong>選択中</strong> }
+                     </th>
+-                    <td>{{ point.value }} @if (point.timeMs === frame().timeMs) { <strong>選択中</strong> }</td>
++                    <td>{{ point.value }}</td>
+                   </tr>
+                 }
+@@ -84,4 +85,5 @@ const samples = [
+             </button>
+             @if (showChart()) {
++              <p>棒グラフと付表は左右にスクロールできます。上の折れ線図では全時刻の値を一覧できます。</p>
+               <div data-chart>
+                 <ui-chart label="経過時間ごとの測定値" kind="bar" [legend]="false"
+@@ -101,4 +103,5 @@ const samples = [
+     h1, p, figure { margin: 0; }
+     input, button { box-sizing: border-box; max-inline-size: 100%; }
++    th strong { display: block; white-space: nowrap; }
+     th button { min-inline-size: max-content; }
+     td strong { display: block; }
+diff --git a/research/integration/standard/C/R1/U5.ts b/research/integration/standard/C/R1/U5.ts
+index 029577bb..f82d8b9e 100644
+--- a/research/integration/standard/C/R1/U5.ts
++++ b/research/integration/standard/C/R1/U5.ts
+@@ -21,6 +21,6 @@ import { ChapterNavigation, Navigation, NavigationItem } from '../../.ui/generat
+                [chapterIds]="chapters" [chapterRoot]="reader" (currentChapterChange)="current.set($event)">
+             <ul>
+-              <li><a uiNavigationItem href="#one" data-home [currentLocation]="current() === 'one'">1　明細の照合</a></li>
+-              <li><a uiNavigationItem href="#two" data-chapter [currentLocation]="current() === 'two'">2　確認の依頼</a></li>
++              <li><a uiNavigationItem href="#one" data-home [currentLocation]="current() === 'one'">1 明細照合</a></li>
++              <li><a uiNavigationItem href="#two" data-chapter [currentLocation]="current() === 'two'">2 確認依頼</a></li>
+             </ul>
+           </nav>
+diff --git a/research/integration/standard/C/R2/U1.ts b/research/integration/standard/C/R2/U1.ts
+index 82374c9a..484fa093 100644
+--- a/research/integration/standard/C/R2/U1.ts
++++ b/research/integration/standard/C/R2/U1.ts
+@@ -36,5 +36,5 @@ const requests = [
+               <p>{{ queue()[0].title }}　{{ queue()[0].detail }}</p>
+               <ui-form-field controlId="panel-width" label="詳細欄の幅" requirementDisplay="none"
+-                  hint="20%から80%の範囲で調整できます。" hintPosition="before">
++                  hint="20%から80%で指定します。狭い画面では本文を読みやすくするため、一覧の詳細欄が指定より広くなることがあります。" hintPosition="before">
+                 <input uiFieldControl data-width #range type="range" min="20" max="80" step="1"
+                     [disabled]="!editable()" [value]="preview()" [attr.aria-valuetext]="preview() + '%'"
+@@ -43,5 +43,5 @@ const requests = [
+               </ui-form-field>
+               <div>
+-                <p>プレビュー　{{ preview() }}%</p>
++                <p>指定する割合　{{ preview() }}%</p>
+                 <div class="layout" aria-hidden="true">
+                   <div class="sample" [style.inline-size.%]="preview()">{{ queue()[0].id }}</div>
+diff --git a/research/integration/standard/C/R2/U2.ts b/research/integration/standard/C/R2/U2.ts
+index b9a4b9eb..6f9cc1ae 100644
+--- a/research/integration/standard/C/R2/U2.ts
++++ b/research/integration/standard/C/R2/U2.ts
+@@ -83,5 +83,5 @@ function processBatch(job: Job, size: number, offset = job.state.completed): Job
+               <button uiAction type="button" data-gap emphasis="secondary" tone="normal"
+                   [disabled]="recovered()" [focusOnDisable]="stream" (click)="recoverGap()">
+-                Bが欠けた出力を復元
++                Bの欠落と復元を再現
+               </button>
+             </ui-execution-status>
+@@ -116,5 +116,5 @@ function processBatch(job: Job, size: number, offset = job.state.completed): Job
+             <p #decisionResult tabindex="-1" role="status" aria-atomic="true">
+               審査状態　<span lang="en" data-status>{{ status() }}</span>
+-              承認記録　<span data-count>{{ approvals().size }}</span>件
++              承認依頼の送信　<span data-count>{{ approvals().size }}</span>件
+               @if (status() === 'unknown') { 応答が途切れました。再送せずに承認結果を確認してください。 }
+               @else if (status() === 'approved') { 承認済みです。 }
+diff --git a/research/integration/standard/C/R2/U4.ts b/research/integration/standard/C/R2/U4.ts
+index c7dfbcc9..6de660fe 100644
+--- a/research/integration/standard/C/R2/U4.ts
++++ b/research/integration/standard/C/R2/U4.ts
+@@ -49,6 +49,6 @@ const samples = [
+           </figure>
+           <ui-table-container label="測定一覧">
+-            <table uiTable caption="時刻を選んで測定値を確認">
+-              <thead><tr><th scope="col">時刻 (ms)</th><th scope="col">測定値</th></tr></thead>
++            <table uiTable caption="時刻と測定値">
++              <thead><tr><th scope="col">時刻 (ms)</th><th scope="col">値</th></tr></thead>
+               <tbody>
+                 @for (point of rows(); track point.timeMs) {
+@@ -60,6 +60,7 @@ const samples = [
+                           [attr.aria-pressed]="point.timeMs === frame().timeMs"
+                           (click)="player.seek(point.timeMs)">{{ point.timeMs }}</button>
++                      @if (point.timeMs === frame().timeMs) { <strong>選択中</strong> }
+                     </th>
+-                    <td>{{ point.value }} @if (point.timeMs === frame().timeMs) { <strong>選択中</strong> }</td>
++                    <td>{{ point.value }}</td>
+                   </tr>
+                 }
+@@ -94,4 +95,5 @@ const samples = [
+     h1, p, figure { margin: 0; }
+     input, button { box-sizing: border-box; max-inline-size: 100%; }
++    th strong { display: block; white-space: nowrap; }
+     th button { min-inline-size: max-content; }
+     td strong { display: block; }
+diff --git a/research/integration/standard/C/R2/U5.ts b/research/integration/standard/C/R2/U5.ts
+index f3991dac..15eef6b7 100644
+--- a/research/integration/standard/C/R2/U5.ts
++++ b/research/integration/standard/C/R2/U5.ts
+@@ -36,6 +36,6 @@ import { ChapterNavigation, Navigation, NavigationItem } from '../../.ui/generat
+                [chapterIds]="chapters" [chapterRoot]="reader" (currentChapterChange)="current.set($event)">
+             <ul>
+-              <li><a uiNavigationItem href="#one" data-home [currentLocation]="current() === 'one'">1　明細の照合</a></li>
+-              <li><a uiNavigationItem href="#two" data-chapter [currentLocation]="current() === 'two'">2　確認の依頼</a></li>
++              <li><a uiNavigationItem href="#one" data-home [currentLocation]="current() === 'one'">1 明細照合</a></li>
++              <li><a uiNavigationItem href="#two" data-chapter [currentLocation]="current() === 'two'">2 確認依頼</a></li>
+             </ul>
+           </nav>
+diff --git a/research/integration/standard/SHA256SUMS b/research/integration/standard/SHA256SUMS
+index 056960a7..f1dd357d 100644
+--- a/research/integration/standard/SHA256SUMS
++++ b/research/integration/standard/SHA256SUMS
+@@ -2,14 +2,14 @@
+ ee23a005ef7edeef8b4bc859117c948ed0a2ec06232ab9c880163709599c2b99  C/R0/U2.ts
+ 9f31216567e98dc65529156261ce99e05329a83bdf842dd7c8c49841e4ea2fa3  C/R0/U3.ts
+-b50eecadc9555485b5cf07f3986681fa493fc65875fe3d1c99cf62c2b2c5f652  C/R0/U4.ts
+-6e809b6165b9cf00136c30ae2b44653097397e2074c6e71fe74529ae8a7e1661  C/R0/U5.ts
+-b331dc0df1d3c5366ec0778e5a157a51c296a9afb666c7a1255690e4b3ef36db  C/R1/U1.ts
++5d0806055cb907e7195be8111dae7255829a1674897023501da8de667fdbe1a2  C/R0/U4.ts
++cd39a312ad8eb6f16a1507a3a2d2f87b5cdcf1fbe9d99dcbeb8a8cd91fdafdce  C/R0/U5.ts
++b24dd8d049f0b252ec78e9b18f38c951d3a2e66fbb2d7450fc8475a8f8307592  C/R1/U1.ts
+ 0274fdb6089bf1ad08f291928a2df4300dc94bbff78bf9169aa487dd54c00530  C/R1/U2.ts
+ 22d54d2f1c9fce1e9558c6bc3640749e2fa16363308a3b149fd6392087b14cc1  C/R1/U3.ts
+-f676766eb8a9426ee233d801e3b4e63fecb961e1cf15117cd6434f6b2d4d66fa  C/R1/U4.ts
+-c6313fa8f6bd6786c11fb97aae3bfe03c7f2f5fe968ded2e3ffab6d97ef1a06c  C/R1/U5.ts
+-8da0c63c8a6e8263f3dff9e2c6a801352e054dbbef00099cc5a1152c04ce90fc  C/R2/U1.ts
+-e1bd8527171fc651b276b51f185eb413adbfc50136dea835e94a1f9d88cdc4b9  C/R2/U2.ts
++153d61d41ae12e569a1b76d4970cae35ff88ebaf1cfa9ab1c8dc60d5f99dae64  C/R1/U4.ts
++efc74f93415107939584cae5a83604315ddbd5a1c6630d6cc6ca8001d898751f  C/R1/U5.ts
++fc2dfc63f9957485091bd3ad6258fadf79f1d0d0f61faa04c5810aefd20f97bf  C/R2/U1.ts
++510e1a5072bb76f03f2ed82ca49f486fc46c8f085bb87f9ee3a2a64468936b7d  C/R2/U2.ts
+ 0b31d50f5048db4da3a89798e302ff6725817eac8934f5b775a8a6093be5a3c8  C/R2/U3.ts
+-e262c6245079efffe6c9a2ad9daa8a2607bd0c85d43f6a663722805d941af376  C/R2/U4.ts
+-cb333e4bb2d4609ec9b9a4aed8b3c00bd9c03b85df695d64dda951fa5fee20b3  C/R2/U5.ts
++a1c3dbb4f0f3e40017dcc44fe8747a020bca3eec7e5c20cb913b0e43856cedc2  C/R2/U4.ts
++08071fcc5c930320f6c45431d24621489066b0584b98f039b2cb363394989e52  C/R2/U5.ts
