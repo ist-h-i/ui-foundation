@@ -3,9 +3,10 @@ import {beginExecution,requestExecution,receiveExecution,stopExecutionObservatio
 import {createDrawingState,markDrawingSaved,parseDrawing,serializeDrawing,type DrawingState} from '../../.ui/generated/angular/drawing-model';
 
 // A document and its save attempts stay together when the user switches tabs.
-export class DrawingSession {
-  constructor(initial:DrawingState){this.state=signal(initial);}
-  readonly state:WritableSignal<DrawingState>;
+export class DocumentSession<S extends {contentId:number; savedId:number}> {
+  constructor(initial:S, private readonly payload:(s:S)=>unknown,
+              private readonly saved:(s:S, id:number)=>S){this.state=signal(initial);}
+  readonly state:WritableSignal<S>;
   readonly job=signal<ExecutionState|null>(null);
   readonly conflict=signal(false);
   readonly dirty=computed(()=>this.state().contentId!==this.state().savedId);
@@ -39,7 +40,7 @@ export class DrawingSession {
       const url='/fixture/drawing/'+this.key+'/'+job.operationId;
       const response=await fetch(checking?url:url+'?mode='+mode,{signal:observer.signal,
         method:checking?'GET':'POST',headers:{'Content-Type':'application/json'},
-        body:checking?undefined:JSON.stringify({version:this.version,document:this.state().document})});
+        body:checking?undefined:JSON.stringify({version:this.version,document:this.payload(this.state())})});
       const value=await response.json();
       if(this.job()!==job)return;
       if(!response.ok||value.key!==job.key||value.operationId!==job.operationId||
@@ -52,13 +53,24 @@ export class DrawingSession {
       if(conflict){this.conflictVersion=value.version;this.conflict.set(true);}
       if(outcome.phase==='succeeded'){
         this.version=value.version;
-        this.state.update(state=>markDrawingSaved(state,this.sentId));
+        this.state.update(state=>this.saved(state,this.sentId));
       }
     } catch {
       if(this.job()===job)this.job.set(stopExecutionObservation(job,job));
     } finally { clearTimeout(timer); }
   }
 
+  async load() {
+    const response=await fetch('/fixture/drawing/'+this.key+'/0');
+    if(!response.ok)throw new Error('load');
+    const value=await response.json();
+    if(value.version!==this.version||!value.document)throw new Error('version');
+    return value.document as unknown;
+  }
+}
+
+export class DrawingSession extends DocumentSession<DrawingState> {
+  constructor(initial:DrawingState){super(initial,s=>s.document,markDrawingSaved);}
   export(){return serializeDrawing(this.state().document);}
   import(value:string) {
     if(this.pending())return false;

@@ -184,7 +184,10 @@ function edit(state:DrawingState,intent:DrawingIntent):DrawingState {
     }
     case 'move':case 'rotate':case 'scale':case 'align':{
       requireDrawing(objects.length,'selection');
-      if(intent.type==='move' && intent.targets!==undefined){
+      if(intent.type==='move'||intent.type==='rotate'){
+        requireDrawing(intent.pageId===undefined || intent.pageId===page.id,'selection');
+      }
+      if((intent.type==='move'||intent.type==='rotate') && intent.targets!==undefined){
         // The parent can reject, defer or replace the selection sent at pointer release.
         const targets=new Set(intent.targets);
         requireDrawing(targets.size===objects.length && objects.every(o=>targets.has(o.id)),'selection');

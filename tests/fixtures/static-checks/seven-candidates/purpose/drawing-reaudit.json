@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "templates/angular/specialist-model.ts": {
+      "prior_sha256": "4abfdef16cb6d421c88a0734b885d4f116e43297b23e6666db282f19bc7122b5",
+      "current_sha256": "2785cd2432724009e1026c165eebce4b750a47f97529c61774fce5e05677f795",
+      "judgment": "09ee596c removed the diagram types, validation and change helper. The chart depth and cycle checks for R009 and the file explorer depth and repeated ID checks for R083 are unchanged. Neither indentation value depends on the removed functions."
+    }
+  }
+}

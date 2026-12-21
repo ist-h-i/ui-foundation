@@ -95,13 +95,18 @@ function edit(objects: readonly DrawingObject[], changes: readonly DrawingObject
 export function movedObjects(page: DrawingPage,objects: readonly DrawingObject[],dx: number, dy: number,
   snap: boolean, zoom: number): Adjustment {
   const delta=snap ? snapDrawing(page,objects.map(o=>o.id),dx,dy,zoom) : {dx,dy};
-  const intent={type:'move' as const,dx:delta.dx,dy:delta.dy,targets:objects.map(o=>o.id)};
+  const intent={type:'move' as const,dx:delta.dx,dy:delta.dy,targets:objects.map(o=>o.id),pageId:page.id};
   return {intent,objects:objects.map(o=>({...o,x:o.x+delta.dx,y:o.y+delta.dy})),
     guideX:delta.guideX,guideY:delta.guideY};
 }
 
+export function rotationStep(center: DrawingPoint,start: DrawingPoint,end: DrawingPoint) {
+  const angle=(p: DrawingPoint)=>Math.atan2(p.y-center.y,p.x-center.x)*180/Math.PI;
+  return ((angle(end)-angle(start)+540)%360)-180;
+}
+
 export function adjustedObjects(page: DrawingPage,objects: readonly DrawingObject[],handle: Handle,
-  start: DrawingPoint,end: DrawingPoint,shift: boolean): Adjustment {
+  start: DrawingPoint,end: DrawingPoint,shift: boolean,rotation?: number): Adjustment {
   const one=objects.length===1?objects[0]:undefined;
   if (one && handle.key.startsWith('point-')) {
     const points=drawingPoints(one);
@@ -120,10 +125,11 @@ export function adjustedObjects(page: DrawingPage,objects: readonly DrawingObjec
   }
   const box=one??drawingBounds(objects), center=boxCenter(box);
   if (handle.key==='rotate') {
-    const angle=(p: DrawingPoint)=>Math.atan2(p.y-center.y,p.x-center.x)*180/Math.PI;
-    const turn=angle(end)-angle(start);
+    const turn=rotation??rotationStep(center,start,end);
     const degrees=shift?Math.round(turn/15)*15:turn;
-    return edit(objects,transformDrawing(page,objects,{type:'rotate',degrees}));
+    const intent={type:'rotate' as const,degrees,targets:objects.map(o=>o.id),pageId:page.id};
+    // Keep the relative turn so animation keys can retain previous revolutions.
+    return {...edit(objects,transformDrawing(page,objects,intent)),intent};
   }
   // Work in unrotated coordinates. Reposition the centre to leave the opposite edge fixed.
   const anchor=anchors[handle.key as keyof typeof anchors];

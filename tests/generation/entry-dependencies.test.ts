@@ -57,7 +57,7 @@ test('public Angular entries reach only their own specialist dependencies', () =
     'scheduler-template': allowed.scheduler, 'scheduler-model': allowed.scheduler, 'pdf-adapter': allowed['pdf-viewer'],
     'sheet-formula': allowed.spreadsheet, 'json-model': allowed['json-viewer'],
   });
-  const entries = new Set(['core', 'drawing', 'drawing-model', 'drawing-tools', 'drawing-layout', 'drawing-canvas', 'forms', 'layout', 'selection', ...Object.keys(allowed)]);
+  const entries = new Set(['core', 'playback-model', 'playback', 'playback-editor', 'playback-drawing', 'playback-media', 'drawing', 'drawing-model', 'drawing-tools', 'drawing-layout', 'drawing-canvas', 'forms', 'layout', 'selection', ...Object.keys(allowed)]);
   for (const specifier of read('index.ts')) entries.add(specifier.slice(2));
   for (const entry of entries) assert.deepEqual(dependencies(entry), allowed[entry] ?? [], entry);
 });

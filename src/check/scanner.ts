@@ -1308,12 +1308,15 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     fileKey, within, resolveModule, projectPath: file => relative(root, file),
     reviewValueImport(source, module, target) {
       const drawing = /^(konva|@dagrejs\/dagre|dagre)(?:\/|$)/.test(module.text);
-      if (!drawing && !/^(motion|motion-dom|framer-motion|animejs|ola|shifty|tweenjs)(?:\/|$)/.test(module.text)) return;
+      const playback = /^(@motion-canvas\/[^/]+|remotion|@remotion\/[^/]+)(?:\/|$)/.test(module.text);
+      if (!drawing && !playback && !/^(motion|motion-dom|framer-motion|animejs|ola|shifty|tweenjs)(?:\/|$)/.test(module.text)) return;
       if (target && !target.isExternalLibraryImport) return; // A local paths mapping can use the same name.
       checked++;
       emit(diagnostic(loc(source.fileName, source.text, module.getStart(source)), 'unresolved', 'warning',
+        playback ? `Review the direct playback engine reference to '${module.text}'.` :
         drawing ? `Review the direct drawing engine reference to '${module.text}'. Angular component approvals do not cover this API.` :
         `Review the direct motion engine reference to '${module.text}'. Angular component approvals do not cover this API.`,
+        playback ? 'Prefer the generated playback entry for scenes and timed content.' :
         drawing ? 'Use drawing and drawing-layout for editing and layout. Review any specialist adapter separately.' :
         'Prefer the generated motion entry. Check dependency approval and reduced motion for specialist integrations.',
         module.getText(source)));
@@ -3298,6 +3301,19 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       const declaration = executionDeclaration(symbol);
       if (!declaration || !ts.isFunctionDeclaration(declaration)) return;
       const name = declaration.name?.text;
+      const playbackSources:Record<string,string> = {
+        applyPlaybackIntent:'playback-model', appendPlaybackData:'playback-model',
+        applyPlaybackEdit:'playback-editor-model', keyframeDrawing:'playback-drawing-model',
+        applyPlaybackProjectIntent:'playback-project', markPlaybackSaved:'playback-project',
+      };
+      if (name && Object.hasOwn(playbackSources,name) &&
+          fileKey(declaration.getSourceFile().fileName) === fileKey(path.join(angularOutput, playbackSources[name]+'.ts'))) {
+        checked++;
+        emit(diagnostic(loc(file, text, call.getStart()), 'unresolved', 'warning',
+          `The playback state returned by ${name} is discarded.`,
+          'Retain the accepted version. Check rejected edits and save outcomes separately.'));
+        return;
+      }
       if ((name === 'applyDrawingIntent' || name === 'markDrawingSaved') &&
           fileKey(declaration.getSourceFile().fileName) === fileKey(path.join(angularOutput, 'drawing-model.ts'))) {
         checked++;
@@ -3316,11 +3332,44 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           : name === 'stopExecutionObservation' ? 'Keep the unknown outcome available for a lookup of the original operation.'
           : 'Apply only accepted updates to the current job. Ignore duplicate or stale responses.'));
     }
+    // Inspect only a directly observed generated clock. A timer in an unrelated
+    // component, a business method named frame(), or a type-only import is insufficient.
+    function reviewClockCallback(call:ts.CallExpression) {
+      const target = unwrapExpression(call.expression);
+      const method = ts.isIdentifier(target) ? target.text : staticMember(target,checker)?.name;
+      if (!method || !['effect','computed','setInterval','requestAnimationFrame'].includes(method)) return;
+      const body = call.arguments[0] && unwrapExpression(call.arguments[0]);
+      if (!body || !(ts.isArrowFunction(body) || ts.isFunctionExpression(body))) return;
+      let readsFrame = false;
+      const actions:ts.CallExpression[] = [];
+      function collect(n:ts.Node) {
+        if (ts.isFunctionLike(n)) return;
+        if (ts.isCallExpression(n)) {
+          const expr = unwrapExpression(n.expression);
+          const member = staticMember(expr,checker);
+          const name = ts.isIdentifier(expr) ? expr.text : member?.name;
+          if (member && (name==='frame' || name==='state')) {
+            const symbol=checker.getTypeAtLocation(member.receiver).getProperty(name);
+            const from=symbol?.valueDeclaration?.getSourceFile().fileName;
+            if (from && fileKey(from)===fileKey(path.join(angularOutput,'playback.ts'))) readsFrame=true;
+          }
+          if (name && ['save','approve','notify','send','submit','setInterval','requestAnimationFrame'].includes(name)) actions.push(n);
+        }
+        ts.forEachChild(n,collect);
+      }
+      collect(body.body);
+      if (!readsFrame) return;
+      checked++;
+      if (method==='requestAnimationFrame' || method==='setInterval') actions.unshift(call);
+      for (const action of actions) emit(diagnostic(loc(file,text,action.getStart()),'unresolved','warning',
+        'Review this timer or side effect in a playback observer.',
+        'Use one clock. Seeking and replay must not repeat storage, approval or notification requests.'));
+    }
     function visit(node: ts.Node, classes = globalClasses) {
       if (ts.isExpressionStatement(node)) reviewExecutionStatement(node);
       if (ts.isClassDeclaration(node)) classes = componentClasses.get(node) ?? globalClasses;
       if (ts.isAwaitExpression(node)) reviewFinishedPromise(node, node.expression);
-      if (ts.isCallExpression(node)) reviewMotionCall(node);
+      if (ts.isCallExpression(node)) { reviewMotionCall(node); reviewClockCallback(node); }
       if (ts.isBinaryExpression(node) && [ts.SyntaxKind.EqualsToken, ts.SyntaxKind.QuestionQuestionEqualsToken,
         ts.SyntaxKind.BarBarEqualsToken, ts.SyntaxKind.AmpersandAmpersandEqualsToken].includes(node.operatorToken.kind)) {
         const target = staticMember(unwrapExpression(node.left), checker);

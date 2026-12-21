@@ -17,7 +17,7 @@
     "src/check/entry.ts": "f37cd4736cb614296f18fa87e537918278a9c265ab7b5f0af6bb70230edc1594",
     "src/check/policy.ts": "9c87e8daa422850b09058aa5440645106d8a1c5fcf631953717587c7d03eedbd",
     "src/check/report.ts": "6ca8415ea40e96beb4c4ae7aec0f4c89898ccf86e285342bed3469791a2c8e17",
-    "src/check/scanner.ts": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+    "src/check/scanner.ts": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
     "src/check/styles.ts": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
     "src/check/tailwind.ts": "7d4147bee78cc6a70abed1f149297139909c684b459603670b3a0f79b8696802",
     "src/check/types.ts": "99dfc828f2a1b8e4428457f4121f406942ffac375e933fee87da9f3f802e2016",
@@ -37,10 +37,10 @@
     "scripts/compiler-plugin.mjs": "5908da442871b83af0629e85164ce2cf2a3f475234914556393334f8b9dce4f8",
     "tests/static/compiler-workspace.ts": "5150ec8aefad25ac7c9424f782d91e069f192f8e6c729b4c7e5d423a2afa73e4",
     "scripts/build-checker.mjs": "0d8f40c84c387b62d243ad6cf0bd611da47d11b2701ec365ac5cf53ffe05b94c",
-    "src/angular-entries.json": "a72b694f2f0c45edb3973e6a19d8ee5bf72e8c47bdfc6843fad3c8512368e786",
+    "src/angular-entries.json": "5418205c4d72279b7a0b49b76b1f37aa26db617a692e1570175e50e7fd468ecd",
     "src/angular-entries.ts": "78b48230a49003e5f666200ba808148f99864ee414783e85542dceb945cd7b54",
     "src/check/generated-imports.ts": "61525765ce6945d31d9ea16d0d0e9322fb906c882d184535be5a52b94cea6ebc",
-    "examples/checks/exceptions.yaml": "b2d4fbac99d1403366461c767a6a2dffc4721be41163de4e6555c06cf7041f7c",
+    "examples/checks/exceptions.yaml": "6f957bd052737f3d911388ce024f8975a426354491748405547d53d8a213ef0d",
     "src/config-sources.ts": "6269fc1767994738bae3eacd14a2521b9c6fbf656e1f4000fdccd65e4fafd101"
   },
   "reviews": [
@@ -181,7 +181,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -295,7 +295,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -421,7 +421,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -7757,7 +7757,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -7859,7 +7859,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -7961,7 +7961,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8075,7 +8075,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8189,7 +8189,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8297,7 +8297,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8381,7 +8381,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8477,7 +8477,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8573,7 +8573,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8669,7 +8669,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9785,7 +9785,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "if (result.dynamic && !classProved)",
-          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
           "scope": "動的なクラス集合を証明できなければ未解決の警告を返す。"
         },
         {
@@ -9897,13 +9897,13 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
+          "sha256": "9e6c389c3f7500a2d4fbdf09758697c2a73ba22fe9186dba4115cc75538e8499",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "zoom=Math.min(4,Math.max(.25,zoom))",
-          "sha256": "7a18cdd054cc2ded801dd502ee3b92e12671057a82686401356e55d97e3a12f1",
+          "sha256": "10576c79f189babc1512786a54bd2692e9f9fe1f4e7b42198a2aa993cbdda2b5",
           "scope": "ポインターを基準に変える仮の倍率にも同じ下限と上限を使う。"
         },
         {
@@ -9962,13 +9962,13 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
+          "sha256": "9e6c389c3f7500a2d4fbdf09758697c2a73ba22fe9186dba4115cc75538e8499",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "zoom=Math.min(4,Math.max(.25,zoom))",
-          "sha256": "7a18cdd054cc2ded801dd502ee3b92e12671057a82686401356e55d97e3a12f1",
+          "sha256": "10576c79f189babc1512786a54bd2692e9f9fe1f4e7b42198a2aa993cbdda2b5",
           "scope": "ポインターを基準に変える仮の倍率にも同じ下限と上限を使う。"
         },
         {
@@ -10033,7 +10033,7 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
+          "sha256": "9e6c389c3f7500a2d4fbdf09758697c2a73ba22fe9186dba4115cc75538e8499",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
@@ -10104,7 +10104,7 @@
         {
           "file": "templates/angular/drawing-model.ts",
           "anchor": "zoom>=.25&&zoom<=4",
-          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
+          "sha256": "9e6c389c3f7500a2d4fbdf09758697c2a73ba22fe9186dba4115cc75538e8499",
           "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
         },
         {
@@ -10163,13 +10163,13 @@
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "cursor:key+'-resize'",
-          "sha256": "7a18cdd054cc2ded801dd502ee3b92e12671057a82686401356e55d97e3a12f1",
+          "sha256": "10576c79f189babc1512786a54bd2692e9f9fe1f4e7b42198a2aa993cbdda2b5",
           "scope": "方向名から辺と角のカーソルを作り、回転と制御点には固定値を使う。"
         },
         {
           "file": "templates/angular/drawing-surface-geometry.ts",
           "anchor": "export function hitHandle",
-          "sha256": "7a18cdd054cc2ded801dd502ee3b92e12671057a82686401356e55d97e3a12f1",
+          "sha256": "10576c79f189babc1512786a54bd2692e9f9fe1f4e7b42198a2aa993cbdda2b5",
           "scope": "表示上の距離からハンドルを求める。"
         },
         {
@@ -10306,6 +10306,170 @@
           "anchor": "changes:{opacity:.35}",
           "sha256": "e86fd87f88b1587cc96a4ff49f54807da260d58b46c9710c52579ab28abb2020",
           "scope": "図形の一括編集を取り消し、やり直した状態を照合する。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "T001",
+      "diagnostic": {
+        "file": "templates/angular/playback-editor-timeline.ts",
+        "line": 99,
+        "column": 25,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
+        "suggestion": "Use semantic tokens and review unresolved runtime values.",
+        "source": "<div class=\"axis\" [style.width.%]=\"zoom() * 100\"> :: [style.width.%]=\"zoom() * 100\">"
+      },
+      "category": "runtime-input",
+      "detail": "playback-zoom",
+      "disposition": "retained-warning",
+      "source_sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+      "producer": "タイムラインの表示倍率を1、2、4、8、16、32から選び、幅を百分率に変換する。",
+      "reason": "倍率を上げても同じ時刻を画面に残すため、時間軸の幅を表示領域に対する比率で決める。",
+      "verified_scope": "倍率の選択肢、幅への換算とスクロール位置の補正を確認した。",
+      "remaining_scope": "すべての表示倍率、端末幅、時刻の組合せでの端数処理や重なりは未確認。",
+      "recheck_when": [
+        "倍率、幅の下限、補正方法を変更したとき",
+        "時間軸の向き、領域の寸法や表示倍率を変更したとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/playback-editor-timeline.ts",
+          "anchor": "protected readonly factors = [1,2,4,8,16,32]",
+          "sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+          "scope": "倍率の選択肢、幅への換算とスクロール位置の補正を確認した。"
+        },
+        {
+          "file": "tests/ui/playback-editor.spec.ts",
+          "anchor": "a draft survives a parent rejection",
+          "sha256": "7ea95fa247350d9aa4d46c4bd22b47eda3e04bf47261e8b8a12914807a5d7128",
+          "scope": "狭い画面での編集と表示変更。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "T002",
+      "diagnostic": {
+        "file": "templates/angular/playback-editor-timeline.ts",
+        "line": 101,
+        "column": 56,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
+        "suggestion": "Use semantic tokens and review unresolved runtime values.",
+        "source": "<span [style.left.%]=\"100 * tick / scene().durationMs\"> :: [style.left.%]=\"100 * tick / scene().durationMs\">{{tick}}</span> }"
+      },
+      "category": "runtime-input",
+      "detail": "playback-tick",
+      "disposition": "retained-warning",
+      "source_sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+      "producer": "シーンの長さから目盛りの数を決め、各時刻を全体の長さで割る。",
+      "reason": "目盛りを各シーンに合わせて置く。静的検査の時点では長さが決まらない。",
+      "verified_scope": "目盛りの両端と整数への丸め、および正の長さの検査を確認した。",
+      "remaining_scope": "すべての表示倍率、端末幅、時刻の組合せでの端数処理や重なりは未確認。",
+      "recheck_when": [
+        "目盛りの間隔、時刻の単位、端点の丸め方を変更したとき",
+        "時間軸の向き、領域の寸法や表示倍率を変更したとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/playback-editor-timeline.ts",
+          "anchor": "Math.round(length * i / count)",
+          "sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+          "scope": "目盛りの両端と整数への丸め、および正の長さの検査を確認した。"
+        },
+        {
+          "file": "tests/ui/playback-editor.spec.ts",
+          "anchor": "keyboard scene changes reject truncation",
+          "sha256": "7ea95fa247350d9aa4d46c4bd22b47eda3e04bf47261e8b8a12914807a5d7128",
+          "scope": "シーンの長さ変更の検証。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "T003",
+      "diagnostic": {
+        "file": "templates/angular/playback-editor-timeline.ts",
+        "line": 119,
+        "column": 19,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
+        "suggestion": "Use semantic tokens and review unresolved runtime values.",
+        "source": "<button uiAction class=\"marker\" [class.fixed]=\"row.track.locked || row.track.seriesId\" [attr.data-key]=\"key.timeMs\" [disabled]=\"disabled()\"\n                  [attr.aria-label]=\"row.track.name + ' · ' + key.timeMs + ' ms · ' + key.value\"\n                  [attr.title]=\"key.timeMs + ' ms · ' + key.value\" [attr.aria-pressed]=\"on\"\n                  [style.left.%]=\"percent(row.track,key.timeMs)\"\n                  (pointerdown)=\"begin($event,row.track,key.timeMs)\" (pointermove)=\"preview($event)\"\n                  (pointerup)=\"finish($event)\" (pointercancel)=\"lost($event,'pointercancel')\"\n                  (lostpointercapture)=\"lost($event,'capture-lost')\" (blur)=\"cancel('blur')\"\n                  (keydown)=\"keyDown($event,row.track,key.timeMs)\" (click)=\"activate($event,row.track,key.timeMs)\"> :: [style.left.%]=\"percent(row.track,key.timeMs)\""
+      },
+      "category": "runtime-input",
+      "detail": "playback-key",
+      "disposition": "retained-warning",
+      "source_sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+      "producer": "キーの時刻とドラッグ中の仮移動量を足し、シーンの長さで割る。",
+      "reason": "複数のキーを同時に動かす間も、その相対位置を示す。確定時の衝突検査は独立して行う。",
+      "verified_scope": "選択中の時刻の最小・最大で移動量を制限する処理と、取消し時の復帰を確認した。",
+      "remaining_scope": "すべての表示倍率、端末幅、時刻の組合せでの端数処理や重なりは未確認。",
+      "recheck_when": [
+        "選択範囲、スナップ、位置の算出または取消しを変更したとき",
+        "時間軸の向き、領域の寸法や表示倍率を変更したとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/playback-editor-timeline.ts",
+          "anchor": "delta = Math.max(-min,Math.min(drag.scene.durationMs - max,delta))",
+          "sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+          "scope": "選択中の時刻の最小・最大で移動量を制限する処理と、取消し時の復帰を確認した。"
+        },
+        {
+          "file": "tests/ui/playback-editor.spec.ts",
+          "anchor": "drag preview is reversible",
+          "sha256": "7ea95fa247350d9aa4d46c4bd22b47eda3e04bf47261e8b8a12914807a5d7128",
+          "scope": "ドラッグ、取消しとキーボード移動。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "T004",
+      "diagnostic": {
+        "file": "templates/angular/playback-editor-timeline.ts",
+        "line": 129,
+        "column": 33,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
+        "suggestion": "Use semantic tokens and review unresolved runtime values.",
+        "source": "<div class=\"playhead\" [style.left.%]=\"100 * timeMs() / scene().durationMs\"> :: [style.left.%]=\"100 * timeMs() / scene().durationMs\"></div>"
+      },
+      "category": "runtime-input",
+      "detail": "playback-playhead",
+      "disposition": "retained-warning",
+      "source_sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+      "producer": "シーン内の現在時刻をシーンの長さで割って再生位置を置く。",
+      "reason": "表示位置はシーク、逆再生とシーン境界で変わる。各時刻の値は静的には決まらない。",
+      "verified_scope": "シーン内の時刻を入力し、キーフレームと同じ軸で位置を計算する処理を確認した。",
+      "remaining_scope": "すべての表示倍率、端末幅、時刻の組合せでの端数処理や重なりは未確認。",
+      "recheck_when": [
+        "再生位置、時刻の単位またはシーンの境界を変更したとき",
+        "時間軸の向き、領域の寸法や表示倍率を変更したとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/playback-editor-timeline.ts",
+          "anchor": "[style.left.%]=\"100 * timeMs() / scene().durationMs\"",
+          "sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+          "scope": "シーン内の時刻を入力し、キーフレームと同じ軸で位置を計算する処理を確認した。"
+        },
+        {
+          "file": "tests/ui/playback-editor.spec.ts",
+          "anchor": "the inspector keeps rejected times",
+          "sha256": "7ea95fa247350d9aa4d46c4bd22b47eda3e04bf47261e8b8a12914807a5d7128",
+          "scope": "時刻変更の拒否と再適用。"
         }
       ],
       "producer_static_status": "Unknown",

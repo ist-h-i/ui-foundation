@@ -151,6 +151,10 @@ DOMの `Element.animate()` を直接呼ぶとき、第2引数の数値と、オ�
 
 `angular/drawing-model` の `applyDrawingIntent` と `markDrawingSaved` も返り値を捨てる式文を同じ規則で警告します。`konva`・`dagre`・`@dagrejs/dagre` とそのサブパスの直接の値の import・再公開・文字列リテラルの動的 import は確認を求めます。型だけの参照と同名のローカル解決は除きます。ラッパーを介した呼出し、変数で組み立てるパス、変更要求を受け入れたか、保存応答と送信版が一致するか、操作説明が実際の挙動と合うかは別途確認します。
 
+時間軸では `@motion-canvas/*`、`remotion`、`@remotion/*` への直接の値参照を警告します。型専用の参照や同名のローカルモジュールは対象外です。生成した `applyPlaybackIntent`、`appendPlaybackData`、`applyPlaybackEdit`、`keyframeDrawing`、`applyPlaybackProjectIntent`、`markPlaybackSaved` を宣言まで解決でき、式文で戻り値を捨てた場合も警告します。
+
+`effect`、`computed`、`requestAnimationFrame`、`setInterval` の第1引数に直接書いた関数内で、生成済みコントローラーの `frame()` または `state()` を読み、タイマーや `save`、`approve`、`notify`、`send`、`submit` を呼ぶ場合は確認を促します。タイマー自体が観測元の場合も対象です。名前で探すため同名の無関係な処理を含む可能性があります。別名・関数の引き渡し・入れ子・ラッパー経由の検出、再生時の通信や副作用の不在は保証しません。実際のシーク、逆再生、破棄時の要求を別に検証します。
+
 `motion`・`motion-dom`・`framer-motion`・`animejs`・`ola`・`shifty`・`tweenjs` とそのサブパスから値を直接import、再exportした場合や、文字列リテラルで動的importした場合は、確認を促す警告を出します。型専用と明示した参照と、ローカルの実装に解決できた名前は除きます。一致する名前の解決先が不明な場合も警告します。必要な操作に対応している場合は生成された `angular/motion` を使い、専門機能の依存は `approved_components` と分けて判断してください。
 
 DOMの `Animation` に対する `await animation.finished`、`animation.finished.then(handler)`、`onfinish` へのハンドラー代入、`addEventListener('finish', handler)` は `unresolved` 警告になります。DOM の `finished` を継承した型と `onfinish` への論理代入も確認します。表示の後片付けにも使うため、この警告だけで誤用とは判定できません。保存や承認の成功は、アニメーションが中断・省略された場合も含め、業務処理の結果を根拠にしているか確認してください。ハンドラーの解除、`finished()` のようなシグナル呼び出しは対象外です。別の変数に移したPromiseや関数間の制御フロー、`transitionend`・`animationend` は追跡しません。

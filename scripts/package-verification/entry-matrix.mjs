@@ -2,7 +2,7 @@
 // The checkout supplies build tools. Apps use a separate, pruned npm tree and
 // the generated output of the packed CLI, never templates from the checkout.
 import assert from 'node:assert/strict';
-import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
@@ -39,7 +39,9 @@ const specialists = {
 };
 const engines = { spreadsheet: 'fast-formula-parser', 'qr-code': 'qrcode', barcode: 'jsbarcode' };
 assert.deepEqual(Object.keys(specialists).sort(), [...entries.specialist].sort());
-for (const name of ['sortable-list', 'motion', 'async-region', 'interaction', 'execution', 'drawing', 'drawing-canvas', 'drawing-layout', 'drawing-model', 'drawing-tools']) {
+for (const name of ['sortable-list', 'motion', 'async-region', 'interaction', 'execution',
+  'drawing', 'drawing-canvas', 'drawing-layout', 'drawing-model', 'drawing-tools',
+  'playback-model', 'playback', 'playback-editor', 'playback-drawing', 'playback-media']) {
   assert.ok(entries.basic.includes(name), `missing basic entry: ${name}`);
 }
 
@@ -62,14 +64,15 @@ void bootstrapApplication(App);
 
 // Keep all basic entries reachable from the packed app, without a source glob
 // or export-name collisions. Dedicated cases cover the named dialog and the
-// opt-in motion and execution features. Basic includes panel handles via overlays.
+// opt-in features. Basic includes panel handles via overlays and the existing media players.
 const basic = `
 import { Component } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { DataTable, TableContainer, type TableColumn } from './.ui/generated/angular/data-table';
 import { FileUpload } from './.ui/generated/angular/file-upload';
 import { Alert } from './.ui/generated/angular/feedback';
-${entries.basic.filter(name => !Object.hasOwn(entries.named, name) && name !== 'motion' && name !== 'execution' && !name.startsWith('drawing')).map((name, i) =>
+${entries.basic.filter(name => !Object.hasOwn(entries.named, name) && name !== 'motion' && name !== 'execution'
+    && !name.startsWith('drawing') && !name.startsWith('playback')).map((name, i) =>
     `export * as feature${i} from './.ui/generated/angular/${name}';`).join('\n')}
 export { ActionControl, Card } from './.ui/generated/angular/core';
 export { TextInput } from './.ui/generated/angular/forms';
@@ -356,7 +359,163 @@ class App {
 }
 void bootstrapApplication(App);
 `;
+
+const story = `
+import type { PlaybackDocument } from './.ui/generated/angular/playback-model';
+function example(pageId?: string): PlaybackDocument {
+  return { version: 1, scenes: [{ id: 'intro', name: 'Delivery', durationMs: 4000, tracks: [{
+    id: 'move', name: 'Position', pageId, target: 'parcel', property: 'x', kind: 'number',
+    keys: [{ timeMs: 0, value: 20 }, { timeMs: 4000, value: 420 }],
+  }] }] };
+}
+`;
+const player = `
+import { Component } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { PlaybackController, PlaybackControls } from './.ui/generated/angular/playback';
+${story}
+`;
+const playback = `${player}
+@Component({
+  selector: 'app-root', imports: [PlaybackControls],
+  template: '<ui-playback-controls [controller]="player" />'
+    + '<output>{{ player.state().timeMs }}/{{ player.frame().samples[0].value }}</output>',
+})
+class App {
+  readonly player = new PlaybackController(example());
+  ngOnDestroy() { this.player.destroy(); }
+}
+void bootstrapApplication(App);
+`;
+async function seek(page) {
+  await page.locator('[data-seek]').fill('2000');
+  await page.getByText('2000/220', { exact: true }).waitFor();
+  await page.locator('[data-stop]').click();
+  await page.getByText('0/20', { exact: true }).waitFor();
+}
+
+// Defer the editor as an Angular consumer would. Neither the shell nor the
+// editor needs a controller, transport controls, a drawing or a media player.
+const editorShell = `
+import { Component } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { SceneEditor } from './editor';
+@Component({
+  selector: 'app-root', imports: [SceneEditor],
+  template: '@defer (on interaction) { <scene-editor /> } @placeholder { <button>Open editor</button> }',
+})
+class App {}
+void bootstrapApplication(App);
+`;
+const playbackEditor = `
+import { Component, computed, signal } from '@angular/core';
+import { evaluatePlayback } from './.ui/generated/angular/playback-model';
+import { PlaybackEditor, applyPlaybackEdit, type PlaybackEdit } from './.ui/generated/angular/playback-editor';
+${story}
+@Component({
+  selector: 'scene-editor', imports: [PlaybackEditor],
+  template: '<ui-playback-editor [document]="doc()" [timeMs]="time()" (seek)="time.set($event)" (edit)="update($event)" />'
+    + '<output>{{ time() }}/{{ value() }}</output>',
+})
+export class SceneEditor {
+  readonly doc = signal(example());
+  readonly time = signal(0);
+  readonly value = computed(() => evaluatePlayback(this.doc(), this.time()).samples[0].value);
+  update(edit: PlaybackEdit) { this.doc.update(doc => applyPlaybackEdit(doc, edit)); }
+}
+`;
+async function editKey(page) {
+  await page.getByRole('button', { name: 'Open editor' }).click();
+  await page.locator('[data-key="4000"]').press('Enter');
+  await page.getByText('4000/420', { exact: true }).waitFor();
+  await page.locator('[data-key-value]').fill('520');
+  await page.locator('[data-edit="apply-key"]').click();
+  await page.getByText('4000/520', { exact: true }).waitFor();
+}
+
+function playbackDrawing(canvas) {
+  return `${player}
+import { computed, signal } from '@angular/core';
+import { DrawingSurface, makeDrawingObject, newDrawingPage, type DrawingCanvasFactory } from './.ui/generated/angular/drawing';
+import { createPlaybackWorkspace, projectDrawing } from './.ui/generated/angular/playback-drawing';
+const sheet = newDrawingPage('Delivery');
+const parcel = makeDrawingObject('rect', sheet.layers[0].id, { x: 20, y: 40, width: 40, height: 40 }, { id: 'parcel' });
+const workspace = createPlaybackWorkspace({
+  version: 1, drawing: { version: 1, pages: [{ ...sheet, objects: [parcel] }] }, playback: example(sheet.id),
+});
+@Component({
+  selector: 'app-root', imports: [PlaybackControls, DrawingSurface],
+  template: '<ui-playback-controls [controller]="player" />'
+    ${canvas ? `+ '<button (click)="load()">Use Canvas</button>'` : ''}
+    + '<ui-drawing-surface readonly [state]="frame()" ${canvas ? '[canvas]="canvas()"' : ''} />',
+})
+class App {
+  readonly player = new PlaybackController(workspace.playback);
+  readonly frame = computed(() => projectDrawing(workspace.drawing, this.player.frame()));
+  ${canvas ? `readonly canvas = signal<DrawingCanvasFactory | null>(null);
+  async load() { this.canvas.set((await import('./.ui/generated/angular/drawing-canvas')).drawingCanvas); }` : ''}
+  ngOnDestroy() { this.player.destroy(); }
+}
+void bootstrapApplication(App);
+`;
+}
+async function projectSvg(page) {
+  const at = x => page.waitForFunction(x =>
+    document.querySelector('[data-renderer="svg"] [data-object="parcel"] path')?.getBBox().x === x, x);
+  await at(20);
+  await page.locator('[data-seek]').fill('2000');
+  await at(220);
+}
+async function projectCanvas(page) {
+  await page.locator('[data-renderer="svg"]').waitFor();
+  await page.getByRole('button', { name: 'Use Canvas' }).click();
+  const painted = (x, empty) => page.waitForFunction(([x, empty]) => {
+    const canvas = document.querySelector('[data-renderer="canvas"] canvas');
+    if (!canvas) return false;
+    const alpha = at => canvas.getContext('2d').getImageData(at, 60, 1, 1).data[3];
+    return alpha(x) === 255 && alpha(empty) === 0;
+  }, [x, empty]);
+  await painted(40, 240);
+  await page.locator('[data-seek]').fill('2000');
+  await painted(240, 40);
+}
+
+const playbackMedia = `${player}
+import { AudioPlayer } from './.ui/generated/angular/media';
+import { MediaPlaybackSync, type PlaybackMediaStatus } from './.ui/generated/angular/playback-media';
+@Component({
+  selector: 'app-root', imports: [PlaybackControls, AudioPlayer, MediaPlaybackSync],
+  template: '<ui-playback-controls [controller]="player" />'
+    + '<ui-audio-player label="Delivery" src="/tone.wav" preload="auto" controls="native"'
+    + ' [uiPlaybackMedia]="player" (mediaSyncChange)="status=$event" />'
+    + '<output [attr.data-sync]="status">{{ player.state().timeMs }}</output>',
+})
+class App {
+  readonly player = new PlaybackController(example());
+  status: PlaybackMediaStatus = 'detached';
+  ngOnDestroy() { this.player.destroy(); }
+}
+void bootstrapApplication(App);
+`;
+async function playAudio(page) {
+  await page.locator('output[data-sync="ready"], output[data-sync="paused"]').waitFor();
+  const toggle = page.locator('[data-play]');
+  await toggle.click();
+  await page.waitForFunction(() => Number(document.querySelector('output[data-sync="playing"]')?.textContent) > 100);
+  await toggle.click();
+  await page.waitForFunction(() => {
+    const audio = document.querySelector('audio');
+    const ms = Number(document.querySelector('output[data-sync="paused"]')?.textContent);
+    return audio.paused && ms > 100 && Math.abs(audio.currentTime * 1000 - ms) < 1;
+  });
+}
+
 const interactive = {
+  playback: { source: playback, exercise: seek },
+  'playback-editor': { source: editorShell, deferred: playbackEditor, exercise: editKey },
+  'playback-drawing': { source: playbackDrawing(false), exercise: projectSvg },
+  'playback-drawing-canvas': { source: playbackDrawing(true), exercise: projectCanvas },
+  'playback-media': { source: playbackMedia, exercise: playAudio },
   'drawing-layout':{source:arrangement,exercise:async function arrange(page){
     await page.getByText('false',{exact:true}).waitFor();
     await page.getByRole('button',{name:'Layout'}).click();
@@ -386,6 +545,7 @@ async function smoke(app, files, exercise) {
     await page.route('**/*', route => {
       const url = new URL(route.request().url());
       if (url.origin !== 'http://entry.test') return route.abort();
+      if (url.pathname === '/tone.wav') return route.fulfill({ contentType: 'audio/wav', path: resolve(repository, 'assets/media/tone.wav') });
       if (url.pathname === '/') return route.fulfill({ contentType: 'text/html',
         body: `<!doctype html><style>${tokens}\n${styles}</style><app-root></app-root><script type="module" src="/main.js"></script>` });
       const file = files.find(item => item.path.endsWith('/dist' + url.pathname));
@@ -412,6 +572,23 @@ const linker = { name: 'angular-linker', setup(builder) {
   });
 } };
 
+// Shared chunks imported statically by an entry belong to its initial load.
+// A chunk reached only through import() is deferred, even if ngc emitted its types.
+function splitOutputs(outputs, entryPoints) {
+  const initial = new Set();
+  function visit(path) {
+    const output = outputs[path];
+    assert.ok(output, `missing output: ${path}`);
+    if (initial.has(output)) return;
+    initial.add(output);
+    for (const item of output.imports) {
+      if (!item.external && item.kind !== 'dynamic-import') visit(item.path);
+    }
+  }
+  for (const entry of Object.keys(entryPoints)) visit(`dist/${entry}.js`);
+  return { initial: [...initial], lazy: Object.values(outputs).filter(output => !initial.has(output)) };
+}
+
 async function verify(app, candidate, name, packages) {
   const execute = (file, args) => run(file, args, { cwd: app });
   const versions = candidate.manifest.devDependencies;
@@ -426,6 +603,7 @@ async function verify(app, candidate, name, packages) {
 
   const worker = name === 'spreadsheet';
   const scenario = interactive[name];
+  if (scenario?.deferred) await writeFile(resolve(app, 'editor.ts'), scenario.deferred);
   await writeFile(resolve(app, 'main.ts'), scenario?.source ?? `export * from './.ui/generated/angular/${name}';\n`);
   await writeFile(resolve(app, 'tsconfig.json'), JSON.stringify({
     compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', lib: ['ES2022', 'DOM'],
@@ -445,44 +623,73 @@ async function verify(app, candidate, name, packages) {
   assert.deepEqual(inputs.filter(path => path.includes('/angular/engines/')),
     engines[name] ? [`compiled/.ui/generated/angular/engines/${engines[name]}.mjs`] : [], name);
   if (packages.length) assert.ok(inputs.some(path => path.includes(`node_modules/${packages[0]}/`)), `missing engine for ${name}`);
-  // Check all chunks, including lazy ones. A type-only import contributes no bytes.
+  // Type-only references can pull in ngc inputs without contributing any bytes.
+  const compiled = (await readdir(resolve(app, 'compiled/.ui/generated/angular'))).map(file => '/angular/' + file);
   const outputs = Object.values(bundle.metafile.outputs);
-  const modules = outputs.flatMap(output => Object.entries(output.inputs));
-  const bytes = pattern => modules.filter(([path]) => pattern.test(path))
+  const { initial, lazy } = splitOutputs(bundle.metafile.outputs, entryPoints);
+  const bytes = (pattern, chunks = outputs) => chunks.flatMap(output => Object.entries(output.inputs))
+    .filter(([path]) => pattern.test(path))
     .reduce((total, [, info]) => total + info.bytesInOutput, 0);
+  function checkDelivery(pattern, used, deferred = false) {
+    assert.equal(compiled.some(file => pattern.test(file)), used, `${name}: ngc ${pattern}`);
+    assert.equal(bytes(pattern, initial) > 0, used && !deferred, `${name}: initial ${pattern}`);
+    assert.equal(bytes(pattern, lazy) > 0, used && deferred, `${name}: lazy ${pattern}`);
+  }
+  const usesPlayback = name.startsWith('playback');
+  const editor = name === 'playback-editor';
+  const projection = name === 'playback-drawing' || name === 'playback-drawing-canvas';
+  const media = name === 'playback-media';
+  const lazyCanvas = name === 'playback-drawing-canvas';
+  const playbackPattern = /\/angular\/playback(?:-[^/]+)?\.js$/;
+  checkDelivery(playbackPattern, usesPlayback, editor);
+  checkDelivery(/\/angular\/playback-model\.js$/, usesPlayback, editor);
+  checkDelivery(/\/angular\/playback(?:-controls)?\.js$/, usesPlayback && !editor);
+  // The project reducer references playback-editor-model without importing editor UI.
+  checkDelivery(/\/angular\/playback-editor(?:-(?!model\.)[^/]+)?\.js$/, editor, editor);
+  checkDelivery(/\/angular\/playback-(?:drawing(?:-model)?|project)\.js$/, projection);
+  checkDelivery(/\/angular\/playback-media\.js$/, media);
+  checkDelivery(/\/angular\/motion-model\.js$/, name === 'motion' || usesPlayback, editor);
+  checkDelivery(/\/angular\/motion(?:-(?!model\.)[^/]+)?\.js$/, name === 'motion');
+  checkDelivery(/\/angular\/drawing-canvas\.js$/, name === 'drawing-canvas' || lazyCanvas, lazyCanvas);
+  if (scenario) {
+    checkDelivery(/\/angular\/media-player\.js$/, media || name === 'basic');
+    checkDelivery(/\/angular\/drawing-tools(?:-[^/]+)?\.js$/, name === 'drawing' || name === 'drawing-canvas');
+  }
   const motionBytes = bytes(/\/angular\/motion(?:-[^/]+)?\.js$/);
   const regionBytes = bytes(/\/angular\/async-region\.js$/);
   const executionBytes = bytes(/\/angular\/execution(?:-[^/]+)?\.js$/);
   const interactionBytes = bytes(/\/angular\/interaction-model\.js$/);
   const usesRegion = name === 'async-region' || name === 'basic';
-  const usesSurface = name==='drawing'||name==='drawing-canvas';
-  const usesDrawing = usesSurface||name==='drawing-layout';
-  const drawingBytes=bytes(/\/angular\/drawing(?:-[^/]+)?\.js$/);
-  const canvasBytes=bytes(/\/angular\/drawing-canvas\.js$/);
-  assert.equal(drawingBytes>0,usesDrawing,'unexpected drawing delivery for '+name);
-  assert.equal(canvasBytes>0,name==='drawing-canvas','unexpected Canvas delivery for '+name);
-  assert.equal(bytes(/\/angular\/drawing-layout\.js$/)>0,name==='drawing-layout','unexpected layout delivery for '+name);
-  const usesInteraction = usesSurface||['dialog', 'basic', 'interaction'].includes(name);
-  assert.equal(motionBytes > 0, name === 'motion', `unexpected motion delivery for ${name}`);
+  const usesSurface = projection || name === 'drawing' || name === 'drawing-canvas';
+  const usesDrawing = usesSurface || name === 'drawing-layout';
+  const drawingBytes = bytes(/\/angular\/drawing(?:-[^/]+)?\.js$/);
+  const canvasBytes = bytes(/\/angular\/drawing-canvas\.js$/);
+  assert.equal(drawingBytes > 0, usesDrawing, 'unexpected drawing delivery for ' + name);
+  assert.equal(bytes(/\/angular\/drawing-layout\.js$/) > 0, name === 'drawing-layout', 'unexpected layout delivery for ' + name);
+  const usesInteraction = usesSurface || editor || ['dialog', 'basic', 'interaction'].includes(name);
   assert.equal(regionBytes > 0, usesRegion, `unexpected async region delivery for ${name}`);
   assert.equal(executionBytes > 0, name === 'execution', `unexpected execution delivery for ${name}`);
   assert.equal(interactionBytes > 0, usesInteraction, `unexpected interaction model delivery for ${name}`);
   if (scenario) {
     const excluded = ['index', ...entries.specialist];
-    if (name !== 'motion') excluded.push('motion', 'motion-model', 'motion-runtime');
-    if(!usesDrawing)excluded.push('drawing-model');
-    if(!usesSurface)excluded.push('drawing','drawing-tools','drawing-surface');
-    if(name!=='drawing-canvas')excluded.push('drawing-canvas');
-    if(name!=='drawing-layout')excluded.push('drawing-layout');
+    if (!usesDrawing) excluded.push('drawing-model');
+    if (!usesSurface) excluded.push('drawing', 'drawing-surface');
+    if (name !== 'drawing-layout') excluded.push('drawing-layout');
     if (!usesRegion) excluded.push('async-region');
     if (name !== 'execution') excluded.push('execution', 'execution-model');
-    if (!usesInteraction) excluded.push('interaction', 'interaction-model');
+    if (!usesInteraction || usesPlayback) excluded.push('interaction');
+    // The existing media barrel also exports ImageCropper. Its interaction
+    // model is type-checked, but must not ship with the audio player.
+    if (!usesInteraction && !media) excluded.push('interaction-model');
     for (const module of excluded) {
       await assert.rejects(readFile(resolve(app, 'compiled/.ui/generated/angular', module + '.js')), { code: 'ENOENT' });
     }
     await smoke(app, bundle.outputFiles, scenario.exercise);
   }
   console.log(`${name}: ngc + bundle (${inputs.length} inputs)${scenario ? ' + Chromium ' + scenario.exercise.name : ''}`);
+  const size = chunks => chunks.reduce((total, file) => total + file.bytes, 0);
+  console.log(`  Initial: ${size(initial)} bytes, lazy: ${size(lazy)} bytes,`
+    + ` playback: ${bytes(playbackPattern, initial)} initial + ${bytes(playbackPattern, lazy)} lazy bytes`);
   console.log(`  All chunks: ${outputs.reduce((total, file) => total + file.bytes, 0)} bytes, motion modules: ${motionBytes} bytes,`
     + ` async region: ${regionBytes} bytes, execution modules: ${executionBytes} bytes, interaction model: ${interactionBytes} bytes, drawing: ${drawingBytes} bytes, canvas: ${canvasBytes} bytes`);
 }

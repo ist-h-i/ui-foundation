@@ -25,7 +25,7 @@ export async function serveDrawing(request,response){
   const mode=url.searchParams.get('mode');
   if(!record.journal.has(operation)){
     if(mode==='conflict'){
-      record.document={...document,pages:document.pages.map(page=>({...page,name:'共有版'}))};
+      record.document=document.playback?document:{...document,pages:document.pages.map(page=>({...page,name:'共有版'}))};
       record.version++;
     }
     const phase=version!==record.version?'conflict':mode==='fail'?'failed':'succeeded';

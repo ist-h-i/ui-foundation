@@ -52,12 +52,14 @@ type Command = typeof editGroups[number]['items'][number];
                   [attr.title]="t('insertHint')" (click)="add()">{{ t('insert') }}</button>
         }
       </div>
-      <div class="row">
-        <button uiAction data-action="undo" [disabled]="!editable() || !state().history.past.length"
-                (click)="intent.emit({type: 'undo'})">{{ t('undo') }}</button>
-        <button uiAction data-action="redo" [disabled]="!editable() || !state().history.future.length"
-                (click)="intent.emit({type: 'redo'})">{{ t('redo') }}</button>
-      </div>
+      @if (showHistory()) {
+        <div class="row">
+          <button uiAction data-action="undo" [disabled]="!editable() || !state().history.past.length"
+                  (click)="intent.emit({type: 'undo'})">{{ t('undo') }}</button>
+          <button uiAction data-action="redo" [disabled]="!editable() || !state().history.future.length"
+                  (click)="intent.emit({type: 'redo'})">{{ t('redo') }}</button>
+        </div>
+      }
       <div class="row">
         <select #edit class="ui-field-control" data-drawing-edit [attr.aria-label]="t('command')"
                 [disabled]="blocked()" (change)="choose(edit.value)">
@@ -89,6 +91,8 @@ type Command = typeof editGroups[number]['items'][number];
   `,
 })
 export class DrawingToolbar {
+  /** Set false when a surrounding project owns undo and redo. */
+  readonly showHistory = input(true);
   readonly state = input.required<DrawingState>();
   readonly intent = output<DrawingIntent>();
   readonly fitRequested = output<'page' | 'selection'>();

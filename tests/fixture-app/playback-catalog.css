@@ -1,0 +1,31 @@
+main {font-family:var(--ui-font-body); display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-space-control-gap);
+  padding:var(--ui-space-field);background:var(--ui-color-surface);color:var(--ui-color-text);overflow-wrap:anywhere}
+h1,h2,p {margin:0}
+h1,h2 {font-weight:var(--ui-weight-heading);font-size:var(--ui-text-heading)}
+h1,strong {color:var(--ui-color-link)}
+strong {font-size:calc(var(--ui-text-heading) * 1.25);font-variant-numeric:tabular-nums}
+.row {display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);align-items:center}
+.grow {flex:1 1 auto;font-size:var(--ui-text-small);color:var(--ui-color-muted)}
+.bar {background:var(--ui-color-background);padding:var(--ui-space-control-gap);border-radius:var(--ui-radius-control)}
+button.ui-action,select.ui-field-control {font-size:var(--ui-text-small);padding-inline:var(--ui-space-control-gap)}
+button[aria-pressed=true] {background:var(--ui-color-action);color:var(--ui-color-on-action)}
+.row > *,select.ui-field-control {max-inline-size:100%;min-inline-size:0;inline-size:auto}
+.work {display:grid;grid-template-columns:minmax(0,1fr) var(--ui-size-sidebar);gap:var(--ui-space-field)}
+.work.editing {grid-template-columns:var(--ui-size-sidebar) minmax(0,1fr) var(--ui-size-sidebar)}
+.preview,aside,label {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--ui-space-control-gap);min-inline-size:0}
+aside {padding:var(--ui-space-control-gap);max-block-size:var(--ui-size-visualization-viewport);overflow:auto}
+.readout {border-inline-start:var(--ui-border-control) solid var(--ui-color-border);padding-inline-start:var(--ui-space-field)}
+ui-drawing-surface {min-inline-size:0;min-block-size:0;block-size:calc(var(--ui-size-visualization-viewport) * .75)}
+details,ui-playback-editor {border-block-start:var(--ui-border-control) solid var(--ui-color-border);padding-block:var(--ui-space-control-gap)}
+summary {cursor:pointer;color:var(--ui-color-link);font-size:var(--ui-text-small)}
+[data-scroll] {max-block-size:calc(var(--ui-size-control) * 2);overflow:auto}
+[data-scroll] p {block-size:calc(var(--ui-size-control) * 2)}
+.problem {color:var(--ui-color-danger)}
+label,textarea,input {max-inline-size:100%;min-inline-size:0}
+@media(max-width: 64rem) {
+  main {padding:var(--ui-space-control-gap)}
+  .work,.work.editing {grid-template-columns:minmax(0,1fr)}
+  .preview {grid-row:1}
+  .readout {border-inline-start:0;padding-inline:0;max-block-size:none}
+  ui-drawing-surface {block-size:min(calc(var(--ui-size-control) * 6),var(--ui-size-visualization-viewport))}
+}

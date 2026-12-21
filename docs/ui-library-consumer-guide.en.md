@@ -169,6 +169,11 @@ Choose the generated public entry point for your app. This table describes the d
 | `angular/execution.ts` | `ExecutionStatus` and state transitions for requests and snapshots. |
 | `angular/sortable-list.ts` | Reorder rows with `SortableList`, its row template, types and helper. |
 | `angular/motion.ts` | Opt in to `DisclosureMotion` or `SortableListMotion`. |
+| `angular/playback-model.ts` | Validate a `PlaybackDocument` and evaluate it at a given time. |
+| `angular/playback.ts` | Share one clock with `PlaybackController`, `PlaybackControls` and `PlaybackScroll`. |
+| `angular/playback-editor.ts` | Edit scenes, tracks and keyframes with `PlaybackEditor`. |
+| `angular/playback-media.ts` | Follow one audio or video player with `MediaPlaybackSync`. |
+| `angular/playback-drawing.ts` | Use `projectDrawing` only for display. Apply edits to the original workspace with `applyPlaybackProjectIntent`. |
 | `angular/drawing.ts` | Edit SVG with `DrawingSurface`. |
 | `angular/drawing-model.ts` | Use `DrawingState`, `DrawingIntent`, history, validation and document JSON. |
 | `angular/drawing-tools.ts` | Place `DrawingToolbar`, `DrawingObjectList`, `DrawingLayers` and `DrawingInspector`. |
@@ -312,6 +317,37 @@ export function disconnected(job: WritableSignal<ExecutionState>, request: Execu
 ```
 
 The app supplies `send`. For inspection, read the original `operationId`. If a response is missing or the connection drops, call `disconnected` with the original request and allow another lookup. Never relabel a stale event with the current ID or restore decision controls without a fresh permission check. When leaving, stop observation and retain the draft and operation identity. Actual cancellation requires service confirmation.
+
+### Synchronized playback
+
+Read one frame per player. Dates in the activity Timeline and relative offsets in a scene have separate meanings. Use `angular/playback-model` for pure `validatePlayback`, `evaluatePlayback` and `appendPlaybackData`. Validation freezes the accepted input. A track targets one property of one object with ascending local millisecond offsets. Endpoints hold. Curves are step, linear, ease, spring or inertia. Text and booleans switch at a key. A color is RGB or RGBA hex.
+
+```ts
+import {Component, DestroyRef, inject} from '@angular/core';
+import {PlaybackController, PlaybackControls} from '../.ui/generated/angular/playback';
+
+@Component({
+  selector: 'app-player', standalone: true, imports: [PlaybackControls],
+  template: `<ui-playback-controls [controller]="player" />
+    <span>{{ player.frame().samples[0].value }}%</span>`,
+})
+export class Player {
+  readonly player = new PlaybackController({version:1, scenes:[{
+    id:'one', name:'Transfer', durationMs:4000, tracks:[{
+      id:'count', name:'Progress', target:'info', property:'value', kind:'number',
+      keys:[{timeMs:0,value:0},{timeMs:4000,value:100}]
+    }]
+  }]});
+  constructor() { inject(DestroyRef).onDestroy(() => this.player.destroy()); }
+}
+```
+
+- Use `play(-1)`, `pause()`, `seek(ms)`, `stop()`, `setSpeed(rate)` and `setLoop({startMs,endMs})`. Attach `[uiPlaybackScroll]="player"` to a focusable scroll region. Explicit commands take priority. Use scene navigation and the range when motion is reduced.
+- `player.receive(data)` accepts a newer immutable version. Call `goLive()` to follow it. Seeking or pausing pins the current version. A missing reading stays null. Never send a request from a frame evaluation.
+- Use `PlaybackEditor` from `angular/playback-editor` with document, timeMs, session and targets. Handle edit, seek and trackSelected. Update the accepted document with `player.replace(next)`. Keep time drafts on rejection. Tracks with a pageId refer to a drawing on that page, others to app values.
+- Use `angular/playback-drawing` to createPlaybackWorkspace, applyPlaybackProjectIntent, projectDrawing and markPlaybackSaved. Pass the projection to DrawingSurface. Forward edits to the original workspace. Persist only playbackProject(state) and match a successful response to the sent contentId. Pass drawingCanvas to the surface only when needed. Set `[showHistory]="false"` on the drawing toolbar and offer undo and redo for the entire project.
+- Apply `{type:'capture', data}` to the project to persist a chosen snapshot. Duplicating a position driven by a data series is rejected to avoid overlap. Under reduced motion the user can still listen via the media controls and inspect the linked scene with manual seeks.
+- For one existing audio or video player, import MediaPlaybackSync from `angular/playback-media` and bind `[uiPlaybackMedia]="player"`. Observe mediaSyncChange. The actual position drives playback. Reverse and looping controls are unavailable while attached. Use pause and seek to inspect an earlier frame. Handle permissions, storage, request outcomes and recovery in the app.
 
 ### Drawing editor
 

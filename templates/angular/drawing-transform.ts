@@ -15,6 +15,11 @@ export function transformDrawing(page:DrawingPage,objects:readonly DrawingObject
     const degrees=intent.type==='rotate'?intent.degrees:0;
     requireDrawing(factor>0&&Number.isFinite(factor)&&Number.isFinite(degrees),'range');
     return objects.map(o=>{
+      // A rotation about the object's own centre or a whole number of turns cannot
+      // translate it. Avoid creating tiny x/y edits on locked animation channels.
+      if(intent.type==='rotate' && (objects.length===1 || Math.abs(degrees-360*Math.round(degrees/360))<1e-9)){
+        return {id:o.id,changes:{rotation:o.rotation+degrees}};
+      }
       const p=rotatePoint(boxCenter(o),centre,degrees);
       const width=o.width*factor,height=o.height*factor;
       return {id:o.id,changes:{width,height,rotation:o.rotation+degrees,

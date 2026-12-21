@@ -970,7 +970,7 @@ test('icon entries are public individually and the optional Lucide entry follows
 
 test('feature entries are public while their implementation modules remain internal', async t => {
   const entries = [
-    'page-frame', 'navigation', 'feedback', 'data-table', 'selection', 'display', 'file-upload', 'sortable-list', 'motion', 'async-region', 'interaction', 'execution',
+    'page-frame', 'navigation', 'feedback', 'data-table', 'selection', 'display', 'file-upload', 'sortable-list', 'motion', 'async-region', 'interaction', 'execution', 'playback', 'playback-model', 'playback-drawing', 'playback-editor', 'playback-media',
     'map', 'chart', 'gantt', 'pdf-viewer', 'spreadsheet', 'drawing', 'drawing-model', 'drawing-canvas', 'drawing-tools', 'drawing-layout', 'scheduler', 'agenda',
     'code-editor', 'rich-text-editor', 'markdown-editor', 'diff-viewer', 'json-viewer', 'qr-code', 'barcode',
   ];
@@ -1846,4 +1846,27 @@ test('drawing flags discarded immutable results and direct engines without flagg
   const results=warnings(await scan());
   assert.deepEqual(results.filter(d=>d.message.includes('drawing engine')).map(d=>d.line),[3,5]);
   assert.deepEqual(results.filter(d=>d.message.includes('drawing state')).map(d=>d.line),[6,7]);
+});
+
+test('playback checks track discarded values and actual frame observers without warning about unrelated clocks', async t => {
+  const {scan}=await fixture(t,{
+    '.ui/generated/angular/playback.ts': 'export class PlaybackController {frame=()=>({timeMs:0})}',
+    '.ui/generated/angular/playback-model.ts': 'export function applyPlaybackIntent(){return 1;}',
+    'app/scene.ts': [
+      "import {PlaybackController} from '../.ui/generated/angular/playback';",
+      "import {applyPlaybackIntent as update} from '../.ui/generated/angular/playback-model';",
+      "import {tween} from '@motion-canvas/core';",
+      "import type {Video} from 'remotion';",
+      "const player=new PlaybackController();",
+      "void update(); const next=update();",
+      "effect(()=>save(player.frame().timeMs));",
+      "requestAnimationFrame(()=>player.frame());",
+      "const local={frame:()=>0}; effect(()=>save(local.frame()));",
+      "setInterval(()=>notify(),100);",
+    ].join('\n'),
+  });
+  const results=warnings(await scan());
+  assert.deepEqual(results.filter(d=>d.message.includes('playback engine')).map(d=>d.line),[3]);
+  assert.deepEqual(results.filter(d=>d.message.includes('playback state')).map(d=>d.line),[6]);
+  assert.deepEqual(results.filter(d=>d.message.includes('playback observer')).map(d=>d.line),[7,8]);
 });

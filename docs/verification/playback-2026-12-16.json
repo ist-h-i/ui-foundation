@@ -1,0 +1,1069 @@
+{
+  "revision": "0d5bd15a5b1359208f8c9c6271a46739c4ea9ff5",
+  "clockProbeRevision": "ab91fdca643194cc6978cc9da762860e51c57244",
+  "warmup": 1,
+  "measured": 5,
+  "clock": {
+    "rawSha256": "e7b0cf06f4c1948f53510de2165522caaa047c7a4a8facc43d9b85408ed9561d",
+    "suite": "playback-clock",
+    "start": "2026-12-16T04:37:24.533Z",
+    "quick": false,
+    "engines": [
+      "chromium",
+      "firefox",
+      "webkit"
+    ],
+    "scriptSha256": "f93b85aae20b77d2c1089ac20210c232728198521144703c4d76ecf827b4be1a",
+    "context": {
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "locale": "ja-JP",
+      "timezoneId": "Asia/Tokyo",
+      "reducedMotion": "no-preference",
+      "serviceWorkers": "block"
+    },
+    "limits": {
+      "clockMs": 34,
+      "units": 1,
+      "x": 1
+    },
+    "host": {
+      "platform": "darwin",
+      "release": "27.2.0",
+      "arch": "arm64",
+      "cpu": "Apple M1",
+      "logical": 8,
+      "memoryBytes": 17179869184,
+      "node": "v26.14.0"
+    },
+    "method": "DOM commits via MutationObserver. Clock error compares visible ms to elapsed time since a trusted click times the chosen rate. Seek measures range input to DOM commit. Nearest rank, excluding warmup. Heap via Chromium CDP without forced GC. No physical input, compositor or display latency.",
+    "complete": true,
+    "passed": true,
+    "correctness": true,
+    "withinBudget": true,
+    "end": "2026-12-16T04:39:10.886Z",
+    "cases": [
+      {
+        "name": "chromium",
+        "errors": [],
+        "version": "153.0.8010.12",
+        "assetHash": "8ed43d8722c6e83968ae25f6941996095a924a05be5cdf7a822a6bdf61e4fccd",
+        "correctness": true,
+        "summary": {
+          "clockErrorMs": {
+            "n": 1359,
+            "p50": 2.700000047683716,
+            "p95": 4.1000001430511475,
+            "max": 12.200000047683716
+          },
+          "frameMs": {
+            "n": 1344,
+            "p50": 16.699999809265137,
+            "p95": 18.40000009536743,
+            "max": 23.799999952316284
+          },
+          "seekMs": {
+            "n": 5,
+            "p50": 0.6000001430511475,
+            "p95": 1,
+            "max": 1
+          },
+          "unitsError": {
+            "n": 1359,
+            "p50": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "xError": {
+            "n": 1359,
+            "p50": 0,
+            "p95": 5.684341886080802e-14,
+            "max": 5.684341886080802e-14
+          },
+          "heapAfterBytes": {
+            "n": 5,
+            "p50": 25820068,
+            "p95": 27988028,
+            "max": 27988028
+          }
+        },
+        "withinBudget": true,
+        "checked": [
+          "motion",
+          "forward",
+          "reversePause",
+          "seek",
+          "scroll",
+          "takeover"
+        ],
+        "loadAverage": [
+          9.14111328125,
+          9.93017578125,
+          9.935546875,
+          9.7001953125,
+          11.08544921875
+        ]
+      },
+      {
+        "name": "firefox",
+        "errors": [],
+        "version": "155.0",
+        "assetHash": "8ed43d8722c6e83968ae25f6941996095a924a05be5cdf7a822a6bdf61e4fccd",
+        "correctness": true,
+        "summary": {
+          "clockErrorMs": {
+            "n": 1360,
+            "p50": 4,
+            "p95": 6,
+            "max": 20
+          },
+          "frameMs": {
+            "n": 1345,
+            "p50": 17,
+            "p95": 18,
+            "max": 24
+          },
+          "seekMs": {
+            "n": 5,
+            "p50": 1,
+            "p95": 1,
+            "max": 1
+          },
+          "unitsError": {
+            "n": 1360,
+            "p50": 0,
+            "p95": 0,
+            "max": 0
+          },
+          "xError": {
+            "n": 1360,
+            "p50": 0,
+            "p95": 5.684341886080802e-14,
+            "max": 5.684341886080802e-14
+          },
+          "heapAfterBytes": null
+        },
+        "withinBudget": true,
+        "checked": [
+          "motion",
+          "forward",
+          "reversePause",
+          "seek",
+          "scroll",
+          "takeover"
+        ],
+        "loadAverage": [
+          10.6201171875,
+          9.9296875,
+          9.37451171875,
+          9.02392578125,
+          8.62158203125
+        ]
+      },
+      {
+        "name": "webkit",
+        "errors": [],
+        "version": "26.6",
+        "assetHash": "8ed43d8722c6e83968ae25f6941996095a924a05be5cdf7a822a6bdf61e4fccd",
+        "correctness": true,
+        "summary": {
+          "clockErrorMs": {
+            "n": 682,
+            "p50": 2,
+            "p95": 3,
+            "max": 33
+          },
+          "frameMs": {
+            "n": 667,
+            "p50": 33,
+            "p95": 35,
+            "max": 36
+          },
+          "seekMs": {
+            "n": 5,
+            "p50": 1,
+            "p95": 2,
+            "max": 2
+          },
+          "unitsError": {
+            "n": 682,
+            "p50": 0,
+            "p95": 0,
+            "max": 1
+          },
+          "xError": {
+            "n": 682,
+            "p50": 0,
+            "p95": 5.684341886080802e-14,
+            "max": 5.684341886080802e-14
+          },
+          "heapAfterBytes": null
+        },
+        "withinBudget": true,
+        "checked": [
+          "motion",
+          "forward",
+          "reversePause",
+          "seek",
+          "scroll",
+          "takeover"
+        ],
+        "loadAverage": [
+          8.04541015625,
+          7.64111328125,
+          7.62841796875,
+          7.09716796875,
+          6.68896484375
+        ]
+      }
+    ]
+  },
+  "media": {
+    "rawSha256": "d398f703fd359e72d2586ab3f1a8bfa989603f3512fa406b68fd7b14a23480fb",
+    "suite": "playback-media",
+    "started": "2026-12-16T04:33:45.780Z",
+    "script": "b4e72613c616f17414af1594d6b6ee114cde1bdbcce547b014ba309a81db3dd1",
+    "quick": false,
+    "host": {
+      "cpu": "Apple M1",
+      "os": "darwin",
+      "arch": "arm64",
+      "release": "27.2.0",
+      "node": "v26.14.0"
+    },
+    "setup": {
+      "engines": [
+        "chromium",
+        "firefox",
+        "webkit"
+      ],
+      "viewport": {
+        "width": 1440,
+        "height": 960
+      },
+      "deviceScaleFactor": 1,
+      "locale": "ja-JP",
+      "fps": 30,
+      "normalSpeed": 1,
+      "limitsMs": {
+        "audio": 50,
+        "video": 66.66666666666667
+      },
+      "samples": "Absolute ms between rendered clock and audio.currentTime or decoded frame ID at each independent rAF. Warmup excluded. Nearest rank.",
+      "scope": "Does not measure audio hardware, display latency or video compositor completion."
+    },
+    "assets": {
+      "/assets/media/tone.wav": {
+        "bytes": 128044,
+        "sha256": "ef08857054e4becbde9a50e868b396dc785021952bc54fa1c0c202755720089f"
+      },
+      "/assets/media/playback-link.webm": {
+        "bytes": 281883,
+        "sha256": "47426c1024c7691a1056de7e3f531c276e7000931910bf815e083a4b875b79cd"
+      },
+      "/main.js": {
+        "bytes": 11448613,
+        "sha256": "ca2b9a2dc14e4c200acb582c61d688fd56c88c324743816547c937ab5535bea0"
+      }
+    },
+    "errors": [],
+    "complete": true,
+    "passed": true,
+    "operationsPassed": true,
+    "ended": "2026-12-16T04:35:18.676Z",
+    "runs": [
+      {
+        "name": "chromium",
+        "version": "153.0.8010.12",
+        "kind": "audio",
+        "loadAverage": [
+          10.345703125,
+          117.5498046875,
+          214.1044921875
+        ],
+        "errors": [],
+        "frameSource": "currentTime",
+        "absoluteErrorMs": {
+          "n": 469,
+          "p50": 16.733000000000175,
+          "p95": 17.40099999999984,
+          "max": 18.139000000000124
+        },
+        "withinBudget": true,
+        "heapAfterBytes": {
+          "n": 5,
+          "p50": 45411821,
+          "p95": 51261785,
+          "max": 51261785
+        },
+        "domNodesAfter": {
+          "n": 5,
+          "p50": 773,
+          "p95": 773,
+          "max": 773
+        },
+        "decoded": null,
+        "dropped": null
+      },
+      {
+        "name": "chromium",
+        "version": "153.0.8010.12",
+        "kind": "video",
+        "loadAverage": [
+          10.05908203125,
+          112.232421875,
+          210.51953125
+        ],
+        "errors": [],
+        "frameSource": "video frames",
+        "absoluteErrorMs": {
+          "n": 451,
+          "p50": 33.33333333333326,
+          "p95": 33.66666666666697,
+          "max": 51.287666666667064
+        },
+        "withinBudget": true,
+        "heapAfterBytes": {
+          "n": 5,
+          "p50": 44133724,
+          "p95": 46498484,
+          "max": 46498484
+        },
+        "domNodesAfter": {
+          "n": 5,
+          "p50": 777,
+          "p95": 777,
+          "max": 777
+        },
+        "decoded": 237,
+        "dropped": 1
+      },
+      {
+        "name": "firefox",
+        "version": "155.0",
+        "kind": "audio",
+        "loadAverage": [
+          9.92333984375,
+          107.19287109375,
+          207.0029296875
+        ],
+        "errors": [],
+        "frameSource": "currentTime",
+        "absoluteErrorMs": {
+          "n": 456,
+          "p50": 0,
+          "p95": 45.228999999999814,
+          "max": 51.125
+        },
+        "withinBudget": true,
+        "heapAfterBytes": null,
+        "domNodesAfter": {
+          "n": 5,
+          "p50": 773,
+          "p95": 773,
+          "max": 773
+        },
+        "decoded": null,
+        "dropped": null
+      },
+      {
+        "name": "firefox",
+        "version": "155.0",
+        "kind": "video",
+        "loadAverage": [
+          9.49072265625,
+          102.3330078125,
+          203.52392578125
+        ],
+        "errors": [],
+        "frameSource": "video frames",
+        "absoluteErrorMs": {
+          "n": 450,
+          "p50": 0.3333333333334849,
+          "p95": 33.66666666666697,
+          "max": 33.66666666666697
+        },
+        "withinBudget": true,
+        "heapAfterBytes": null,
+        "domNodesAfter": {
+          "n": 5,
+          "p50": 777,
+          "p95": 777,
+          "max": 777
+        },
+        "decoded": 232,
+        "dropped": 0
+      },
+      {
+        "name": "webkit",
+        "version": "26.6",
+        "kind": "audio",
+        "loadAverage": [
+          9.43603515625,
+          97.77587890625,
+          200.12939453125
+        ],
+        "errors": [],
+        "frameSource": "currentTime",
+        "absoluteErrorMs": {
+          "n": 410,
+          "p50": 17.638208344578743,
+          "p95": 34.383541671559215,
+          "max": 34.600374987348914
+        },
+        "withinBudget": true,
+        "heapAfterBytes": null,
+        "domNodesAfter": {
+          "n": 5,
+          "p50": 773,
+          "p95": 773,
+          "max": 773
+        },
+        "decoded": null,
+        "dropped": null
+      },
+      {
+        "name": "webkit",
+        "version": "26.6",
+        "kind": "video",
+        "loadAverage": [
+          9.0654296875,
+          91.974609375,
+          195.67041015625
+        ],
+        "errors": [],
+        "frameSource": "video frames",
+        "absoluteErrorMs": {
+          "n": 230,
+          "p50": 33.33333333333326,
+          "p95": 33.66666666666697,
+          "max": 33.66666666666697
+        },
+        "withinBudget": true,
+        "heapAfterBytes": null,
+        "domNodesAfter": {
+          "n": 5,
+          "p50": 777,
+          "p95": 777,
+          "max": 777
+        },
+        "decoded": 300,
+        "dropped": 0
+      }
+    ]
+  },
+  "drawing": {
+    "rawSha256": "4a0b62e3bd147ea8978c1187aaf8c34884a0d57c30fb6e760dbf774346931d26",
+    "kind": "comparison",
+    "start": "2026-12-16T04:35:19.350Z",
+    "scriptSha256": "02522f74f92948c6f24c6b6ad0afac6124086230f6c240f69693b2eda533f5eb",
+    "host": {
+      "platform": "darwin",
+      "release": "27.2.0",
+      "arch": "arm64",
+      "cpu": "Apple M1",
+      "logical": 8,
+      "memoryBytes": 17179869184,
+      "node": "v26.14.0",
+      "browser": "153.0.8010.12"
+    },
+    "context": {
+      "viewport": {
+        "width": 1280,
+        "height": 900
+      },
+      "deviceScaleFactor": 1,
+      "locale": "ja-JP",
+      "timezoneId": "Asia/Tokyo",
+      "reducedMotion": "no-preference",
+      "serviceWorkers": "block"
+    },
+    "thresholds": {
+      "frame": 34,
+      "response": 100
+    },
+    "units": "ms. frame: DOM time commits after Angular rendering. response: seek to first rAF observing matching state and surface. clockError: wall elapsed versus displayed distance at commit. No compositor or physical input delay. Heap sampled via CDP without forced GC.",
+    "complete": true,
+    "passed": true,
+    "end": "2026-12-16T04:37:16.987Z",
+    "cases": [
+      {
+        "count": 100,
+        "renderer": "svg",
+        "quick": false,
+        "load": [
+          10.24365234375,
+          88.158203125,
+          192.4951171875
+        ],
+        "initial": {
+          "initial": "3f43503de5e63f9a0f59b68250a2380af243a69832ce281ea0882e586a27602a",
+          "visibleCentres": 100,
+          "active": 10,
+          "size": {
+            "width": 1280,
+            "height": 900
+          },
+          "viewport": {
+            "x": 280,
+            "y": 55,
+            "zoom": 0.6
+          }
+        },
+        "assetHash": "8ed43d8722c6e83968ae25f6941996095a924a05be5cdf7a822a6bdf61e4fccd",
+        "summary": {
+          "frame": {
+            "n": 450,
+            "p50": 16.699999809265137,
+            "p95": 17.799999952316284,
+            "max": 37.30000019073486
+          },
+          "response": {
+            "n": 100,
+            "p50": 16.600000143051147,
+            "p95": 17.399999856948853,
+            "max": 18.600000143051147
+          },
+          "clockError": {
+            "n": 455,
+            "p50": 4.2000000953676135,
+            "p95": 5.200000047683716,
+            "max": 25.20000014305151
+          },
+          "heapAfterBytes": {
+            "n": 5,
+            "p50": 31663868,
+            "p95": 40513556,
+            "max": 40513556
+          }
+        },
+        "withinBudget": true,
+        "paint": {
+          "times": [
+            1514.3999999046318,
+            0,
+            750,
+            1500,
+            3000,
+            4500,
+            1500,
+            0
+          ],
+          "centres": [
+            100
+          ],
+          "visibleConnections": [
+            10
+          ],
+          "fixedSeeksSha256": "e3cde22565282e4b289285fc155876cc85942e4bdfcddd5cb672ba09d21aee34",
+          "comparedToSvg": 0,
+          "repaintChanges": null
+        }
+      },
+      {
+        "count": 100,
+        "renderer": "canvas",
+        "quick": false,
+        "load": [
+          9.06982421875,
+          84.08349609375,
+          189.21826171875
+        ],
+        "initial": {
+          "initial": "3f43503de5e63f9a0f59b68250a2380af243a69832ce281ea0882e586a27602a",
+          "visibleCentres": 100,
+          "active": 10,
+          "size": {
+            "width": 1280,
+            "height": 900
+          },
+          "viewport": {
+            "x": 280,
+            "y": 55,
+            "zoom": 0.6
+          }
+        },
+        "assetHash": "8ed43d8722c6e83968ae25f6941996095a924a05be5cdf7a822a6bdf61e4fccd",
+        "summary": {
+          "frame": {
+            "n": 450,
+            "p50": 16.700000047683716,
+            "p95": 17.100000143051147,
+            "max": 19.90000009536743
+          },
+          "response": {
+            "n": 100,
+            "p50": 16.699999809265137,
+            "p95": 16.800000190734863,
+            "max": 17.90000009536743
+          },
+          "clockError": {
+            "n": 455,
+            "p50": 2.4000000476844434,
+            "p95": 3.3999999046318408,
+            "max": 5.30000004768408
+          },
+          "heapAfterBytes": {
+            "n": 5,
+            "p50": 34632132,
+            "p95": 36199648,
+            "max": 36199648
+          }
+        },
+        "withinBudget": true,
+        "paint": {
+          "times": [
+            1515.2999999999993,
+            0,
+            750,
+            1500,
+            3000,
+            4500,
+            1500,
+            0
+          ],
+          "centres": [
+            100
+          ],
+          "visibleConnections": [
+            10
+          ],
+          "fixedSeeksSha256": "e3cde22565282e4b289285fc155876cc85942e4bdfcddd5cb672ba09d21aee34",
+          "comparedToSvg": 8,
+          "repaintChanges": 0
+        }
+      },
+      {
+        "count": 1000,
+        "renderer": "canvas",
+        "quick": false,
+        "load": [
+          9.34326171875,
+          80.47021484375,
+          186.09130859375
+        ],
+        "initial": {
+          "initial": "755a0e83f687a42bcb3b2a3f78191c0a83a8a48d276fba5988dca43d59289484",
+          "visibleCentres": 1000,
+          "active": 100,
+          "size": {
+            "width": 1280,
+            "height": 900
+          },
+          "viewport": {
+            "x": 40,
+            "y": 55,
+            "zoom": 0.25
+          }
+        },
+        "assetHash": "8ed43d8722c6e83968ae25f6941996095a924a05be5cdf7a822a6bdf61e4fccd",
+        "summary": {
+          "frame": {
+            "n": 450,
+            "p50": 16.600000143051147,
+            "p95": 18.399999856948853,
+            "max": 35.200000047683716
+          },
+          "response": {
+            "n": 100,
+            "p50": 16.699999809265137,
+            "p95": 16.799999952316284,
+            "max": 18.799999952316284
+          },
+          "clockError": {
+            "n": 455,
+            "p50": 9.299999952316284,
+            "p95": 12.299999952316284,
+            "max": 32.20000000000073
+          },
+          "heapAfterBytes": {
+            "n": 5,
+            "p50": 49721372,
+            "p95": 50560964,
+            "max": 50560964
+          }
+        },
+        "withinBudget": true,
+        "paint": {
+          "times": [
+            1514.199999952316,
+            0,
+            750,
+            1500,
+            3000,
+            4500,
+            1500,
+            0
+          ],
+          "centres": [
+            1000
+          ],
+          "visibleConnections": [
+            100
+          ],
+          "fixedSeeksSha256": "75a775514c2348ef2236d1d69f6ccd1a0fb26171cdb5ded0e011754beea51365",
+          "comparedToSvg": 8,
+          "repaintChanges": 0
+        }
+      },
+      {
+        "count": 1000,
+        "renderer": "svg",
+        "quick": false,
+        "load": [
+          10.05126953125,
+          76.0068359375,
+          182.0341796875
+        ],
+        "initial": {
+          "initial": "755a0e83f687a42bcb3b2a3f78191c0a83a8a48d276fba5988dca43d59289484",
+          "visibleCentres": 1000,
+          "active": 100,
+          "size": {
+            "width": 1280,
+            "height": 900
+          },
+          "viewport": {
+            "x": 40,
+            "y": 55,
+            "zoom": 0.25
+          }
+        },
+        "assetHash": "8ed43d8722c6e83968ae25f6941996095a924a05be5cdf7a822a6bdf61e4fccd",
+        "summary": {
+          "frame": {
+            "n": 446,
+            "p50": 16.699999809265137,
+            "p95": 19.600000143051147,
+            "max": 46.299999952316284
+          },
+          "response": {
+            "n": 100,
+            "p50": 16.699999809265137,
+            "p95": 18.200000047683716,
+            "max": 40.799999952316284
+          },
+          "clockError": {
+            "n": 451,
+            "p50": 13.800000143050966,
+            "p95": 31.90000014305133,
+            "max": 53.200000047683716
+          },
+          "heapAfterBytes": {
+            "n": 5,
+            "p50": 56888848,
+            "p95": 84668176,
+            "max": 84668176
+          }
+        },
+        "withinBudget": true,
+        "paint": {
+          "times": [
+            1515.6000000476834,
+            0,
+            750,
+            1500,
+            3000,
+            4500,
+            1500,
+            0
+          ],
+          "centres": [
+            1000
+          ],
+          "visibleConnections": [
+            100
+          ],
+          "fixedSeeksSha256": "75a775514c2348ef2236d1d69f6ccd1a0fb26171cdb5ded0e011754beea51365",
+          "comparedToSvg": 0,
+          "repaintChanges": null
+        }
+      },
+      {
+        "count": 10000,
+        "renderer": "svg",
+        "quick": false,
+        "load": [
+          9.79345703125,
+          72.7099609375,
+          179.00390625
+        ],
+        "initial": {
+          "initial": "2d9288162911d2713f66814207786cb0a60810a24e1c2279781075c45f5a73bf",
+          "visibleCentres": 1080,
+          "active": 1000,
+          "size": {
+            "width": 1280,
+            "height": 900
+          },
+          "viewport": {
+            "x": 40,
+            "y": 55,
+            "zoom": 0.25
+          }
+        },
+        "assetHash": "8ed43d8722c6e83968ae25f6941996095a924a05be5cdf7a822a6bdf61e4fccd",
+        "summary": {
+          "frame": {
+            "n": 106,
+            "p50": 72,
+            "p95": 96.79999995231628,
+            "max": 175.19999980926514
+          },
+          "response": {
+            "n": 100,
+            "p50": 45.5,
+            "p95": 63.60000014305115,
+            "max": 186.59999990463257
+          },
+          "clockError": {
+            "n": 111,
+            "p50": 130.30000014305188,
+            "p95": 173.9999998092644,
+            "max": 239.10000004768517
+          },
+          "heapAfterBytes": {
+            "n": 5,
+            "p50": 111434308,
+            "p95": 156103260,
+            "max": 156103260
+          }
+        },
+        "withinBudget": null,
+        "paint": {
+          "times": [
+            1538.499999904634,
+            0,
+            750,
+            1500,
+            3000,
+            4500,
+            1500,
+            0
+          ],
+          "centres": [
+            1080
+          ],
+          "visibleConnections": [
+            108
+          ],
+          "fixedSeeksSha256": "2d659f18e5cbe10d7749d3989ed3d24a889fea702c20b78662e26290b8bb3532",
+          "comparedToSvg": 0,
+          "repaintChanges": null
+        }
+      },
+      {
+        "count": 10000,
+        "renderer": "canvas",
+        "quick": false,
+        "load": [
+          9.6943359375,
+          67.65283203125,
+          174.10205078125
+        ],
+        "initial": {
+          "initial": "2d9288162911d2713f66814207786cb0a60810a24e1c2279781075c45f5a73bf",
+          "visibleCentres": 1080,
+          "active": 1000,
+          "size": {
+            "width": 1280,
+            "height": 900
+          },
+          "viewport": {
+            "x": 40,
+            "y": 55,
+            "zoom": 0.25
+          }
+        },
+        "assetHash": "8ed43d8722c6e83968ae25f6941996095a924a05be5cdf7a822a6bdf61e4fccd",
+        "summary": {
+          "frame": {
+            "n": 167,
+            "p50": 45.40000009536743,
+            "p95": 54,
+            "max": 141.20000004768372
+          },
+          "response": {
+            "n": 100,
+            "p50": 42.90000009536743,
+            "p95": 57.39999985694885,
+            "max": 152.40000009536743
+          },
+          "clockError": {
+            "n": 172,
+            "p50": 97.50000014305078,
+            "p95": 166.90000019073523,
+            "max": 201.20000000000073
+          },
+          "heapAfterBytes": {
+            "n": 5,
+            "p50": 103237876,
+            "p95": 142754504,
+            "max": 142754504
+          }
+        },
+        "withinBudget": null,
+        "paint": {
+          "times": [
+            1624.7999999523163,
+            0,
+            750,
+            1500,
+            3000,
+            4500,
+            1500,
+            0
+          ],
+          "centres": [
+            1080
+          ],
+          "visibleConnections": [
+            108
+          ],
+          "fixedSeeksSha256": "2d659f18e5cbe10d7749d3989ed3d24a889fea702c20b78662e26290b8bb3532",
+          "comparedToSvg": 8,
+          "repaintChanges": 0
+        }
+      }
+    ]
+  },
+  "packages": {
+    "revision": "ffaa25921f1da7a93a69c947b1ab07ca3ef12399",
+    "sha256": "793f6a03ece51db74600c3f4cb28d3ffca49d285f9494589aa152329683cdbda",
+    "bytes": 4504409,
+    "fileCount": 334,
+    "entryBundles": [
+      {
+        "entry": "playback",
+        "operation": "seek",
+        "initial": 1171469,
+        "lazy": 0,
+        "playbackInitial": 30430,
+        "playbackLazy": 0,
+        "drawing": 0,
+        "canvas": 0
+      },
+      {
+        "entry": "playback-editor",
+        "operation": "editKey",
+        "initial": 840439,
+        "lazy": 439502,
+        "playbackInitial": 0,
+        "playbackLazy": 127005,
+        "drawing": 0,
+        "canvas": 0
+      },
+      {
+        "entry": "playback-drawing",
+        "operation": "projectSvg",
+        "initial": 1302014,
+        "lazy": 0,
+        "playbackInitial": 37343,
+        "playbackLazy": 0,
+        "drawing": 108880,
+        "canvas": 0
+      },
+      {
+        "entry": "playback-drawing-canvas",
+        "operation": "projectCanvas",
+        "initial": 1302971,
+        "lazy": 3020,
+        "playbackInitial": 37343,
+        "playbackLazy": 0,
+        "drawing": 111734,
+        "canvas": 2888
+      },
+      {
+        "entry": "playback-media",
+        "operation": "playAudio",
+        "initial": 1235084,
+        "lazy": 0,
+        "playbackInitial": 36915,
+        "playbackLazy": 0,
+        "drawing": 0,
+        "canvas": 0
+      },
+      {
+        "entry": "drawing",
+        "operation": "drawSvg",
+        "initial": 1398382,
+        "lazy": 0,
+        "playbackInitial": 0,
+        "playbackLazy": 0,
+        "drawing": 238691,
+        "canvas": 0
+      },
+      {
+        "entry": "drawing-canvas",
+        "operation": "drawCanvas",
+        "initial": 1401443,
+        "lazy": 0,
+        "playbackInitial": 0,
+        "playbackLazy": 0,
+        "drawing": 241617,
+        "canvas": 2926
+      },
+      {
+        "entry": "basic",
+        "operation": "upload",
+        "initial": 3924903,
+        "lazy": 0,
+        "playbackInitial": 0,
+        "playbackLazy": 0,
+        "drawing": 0,
+        "canvas": 0
+      }
+    ],
+    "alertComparison": [
+      {
+        "rev": "94e19aac",
+        "bytes": 223667,
+        "gzip": 50678,
+        "sha256": "173077059c146a72c3804659f624bfbf94be0f366b21bf29fe17d08f2d336b3a",
+        "count": 0,
+        "playbackModules": []
+      },
+      {
+        "rev": "ffaa2592",
+        "bytes": 234356,
+        "gzip": 52841,
+        "sha256": "a44dee8a39323adfbf1b4bde39dabef9d730fca05ce85c7949e89f3fa752689a",
+        "count": 105,
+        "playbackModules": []
+      }
+    ],
+    "documentationUpdate": {
+      "revision": "1950878414ae55f9540c73fbfb75c333d2c0831c",
+      "sha256": "476173d1cf5064323647aee7c6ba1bc485d00d012b7092bee7ac296f4e18b3f1",
+      "bytes": 4504524,
+      "fileCount": 334,
+      "changedFiles": [
+        "docs/ui-library-consumer-guide.en.md",
+        "docs/ui-library-consumer-guide.ja.md"
+      ]
+    },
+    "audit": {
+      "observedAt": "2026-12-16T04:17:50.433Z",
+      "lockSha256": "59ee05c3c09a8457ca4f10fb543371a57e5a2a27f41c449915b29be772bec59b",
+      "status": "Verified",
+      "counts": {
+        "info": 0,
+        "low": 0,
+        "moderate": 1,
+        "high": 0,
+        "critical": 0,
+        "total": 1
+      },
+      "noticesWithUnknownLicense": [
+        {
+          "name": "@napi-rs/canvas-darwin-arm64",
+          "version": "1.0.10",
+          "shippingGateExcluded": true
+        }
+      ]
+    }
+  }
+}
