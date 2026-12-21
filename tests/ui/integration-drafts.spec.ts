@@ -69,7 +69,9 @@ for(const applied of [false,true])for(const draft of [false,true]){
       expect(await read(page)).toEqual(before);
       await reload.press('Enter');
       if(draft)await page.locator('[data-mark]').check();
-      await page.locator('[data-proceed]').press('Enter');
+      const proceed=page.locator('[data-proceed]');
+      await expect(proceed).toBeEnabled();
+      await proceed.press('Enter');
     }
     await expect(main(page)).toHaveAttribute('data-time','0');
     await expect(main(page)).toHaveAttribute('data-revision','0');
