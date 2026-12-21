@@ -573,6 +573,27 @@ test('multiplication in min() checks the same operands with or without spaces an
   assert.deepEqual(rules('2*theme("size"),var(--ui-size-test)'), ['unresolved']);
 });
 
+test('a product supplied by a fallback or alias keeps its own category and literal checks', () => {
+  const options = { customPropertyWrites: new Set<string>() };
+  for (const prefix of ['2*', '2* ', '2 *', '2 * ']) {
+    for (const [token, expected] of [
+      ['var(--ui-color-test)', ['token-category']],
+      ['var(--ui-size-test,16px)', ['literal-token']],
+      ['var(--ui-text-test)', []],
+      ['var(--ui-text-test),var(--ui-text-test)', ['token-category']]
+    ] as const) {
+      const expression = prefix + token;
+      for (const css of [
+        `a{width:min(100%,var(--ui-size-test,${expression}))}`,
+        `a{--ui-alias:${expression};width:min(100%,var(--ui-alias))}`
+      ]) {
+        const errors = run(css, false, options).diagnostics.filter(d => d.severity === 'error');
+        assert.deepEqual(errors.map(d => d.rule), expected, css);
+      }
+    }
+  }
+});
+
 test('grid track min() accepts a parent-width cap and still checks the other operands', () => {
   assert.deepEqual(run('a{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-test)),1fr))}').diagnostics, []);
   for (const value of ['min(75%,var(--ui-size-test))', 'min(100%,12rem)', 'min(100%,var(--ui-color-test))', 'max(100%,var(--ui-size-test))', 'min(calc(100% * 2),var(--ui-size-test))']) {

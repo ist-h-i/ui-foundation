@@ -1,7 +1,7 @@
 "use strict";var Ue=Object.create;var ae=Object.defineProperty;var De=Object.getOwnPropertyDescriptor;var Ie=Object.getOwnPropertyNames;var Oe=Object.getPrototypeOf,Fe=Object.prototype.hasOwnProperty;var ve=(t,e)=>()=>{try{return e||t((e={exports:{}}).exports,e),e.exports}catch(r){throw e=0,r}},He=(t,e)=>{for(var r in e)ae(t,r,{get:e[r],enumerable:!0})},$e=(t,e,r,c)=>{
-if(e&&typeof e=="object"||typeof e=="function")for(let o of Ie(e))!Fe.call(t,o)&&o!==r&&ae(t,o,{get:()=>e[o],enumerable:!(c=De(e,o))||c.enumerable});return t};var le=(t,e,r)=>(r=t!=null?Ue(Oe(t)):{},$e(e||!t||!t.__esModule?ae(r,"default",{value:t,enumerable:!0}):r,t)),Ke=t=>$e(ae({},"__esModule",{value:!0}),t);var xe=ve((ot,ke)=>{ke.exports=require("./vendor/postcss.cjs").postcss});var ze=ve((nt,Se)=>{Se.exports=require("./vendor/postcss.cjs")["postcss-scss"]});var tt={};He(tt,{checkCSS:()=>Ge,checkClasses:()=>Ze,checkStyle:()=>oe,collectLocalClasses:()=>et,customPropertyResolver:()=>Te,diagnostic:()=>Q,fallbackUtilityRoots:()=>Xe});
-module.exports=Ke(tt);var ee=le(xe(),1),ue=le(ze(),1),Z=le(require("./vendor/postcss-value-parser.cjs"),1),he=le(require("./vendor/postcss-selector-parser.cjs"),1),
-te=require("./application.cjs"),ne=/^(calc|min|max|clamp)$/,pe=new Set(["inherit","initial","unset","revert","revert-layer"]),ge=["none","hidden","solid","dashe\
+if(e&&typeof e=="object"||typeof e=="function")for(let o of Ie(e))!Fe.call(t,o)&&o!==r&&ae(t,o,{get:()=>e[o],enumerable:!(c=De(e,o))||c.enumerable});return t};var le=(t,e,r)=>(r=t!=null?Ue(Oe(t)):{},$e(e||!t||!t.__esModule?ae(r,"default",{value:t,enumerable:!0}):r,t)),Ke=t=>$e(ae({},"__esModule",{value:!0}),t);var Se=ve((ot,ke)=>{ke.exports=require("./vendor/postcss.cjs").postcss});var ze=ve((nt,xe)=>{xe.exports=require("./vendor/postcss.cjs")["postcss-scss"]});var tt={};He(tt,{checkCSS:()=>Ge,checkClasses:()=>Ze,checkStyle:()=>oe,collectLocalClasses:()=>et,customPropertyResolver:()=>Te,diagnostic:()=>Q,fallbackUtilityRoots:()=>Xe});
+module.exports=Ke(tt);var te=le(Se(),1),fe=le(ze(),1),ee=le(require("./vendor/postcss-value-parser.cjs"),1),be=le(require("./vendor/postcss-selector-parser.cjs"),1),
+re=require("./application.cjs"),ce=/^(calc|min|max|clamp)$/,ge=new Set(["inherit","initial","unset","revert","revert-layer"]),me=["none","hidden","solid","dashe\
 d","dotted","double","groove","ridge","inset","outset"],G=["transparent","currentcolor"],Le=["min-content","max-content","fit-content"],Ce=["auto","none",...Le,
 "stretch","contain"],je={categories:["color"],keywords:G};function _e(t){let e=t.toLowerCase();if(/^(fill|stroke)$/.test(e))return{categories:["color"],keywords:[
 ...G,"none"]};if(/^(color|text-fill-color|background-color|accent-color|caret-color|fill|stroke|stop-color|flood-color|lighting-color|text-decoration-color|text-emphasis-color|column-rule-color|scrollbar-color)$/.
@@ -16,7 +16,7 @@ test(e)||/^(gap|row-gap|column-gap)$/.test(e))return{categories:["space","border
 test(e)||e==="border-radius")return{categories:["radius"]};if(/^(border|outline|column-rule)(?:-(?:top|right|bottom|left|block|inline|start|end))*(?:-color)$/.test(
 e))return je;if(/^(border|outline|column-rule)(?:-(?:top|right|bottom|left|block|inline|start|end))*(?:-width)$/.test(e)||/^(outline-offset|text-decoration-thickness|text-underline-offset|stroke-width)$/.
 test(e))return{categories:["border"],keywords:["auto","from-font"]};if(/^(border|outline|column-rule)(?:-(?:top|right|bottom|left|block|inline|start|end))*$/.test(
-e))return{categories:["border","color"],keywords:[...ge,...G]};if(/^border-spacing(?:-[xy])?$/.test(e))return{categories:["space","border"]};if(/^border-image(?:-source)?$/.
+e))return{categories:["border","color"],keywords:[...me,...G]};if(/^border-spacing(?:-[xy])?$/.test(e))return{categories:["space","border"]};if(/^border-image(?:-source)?$/.
 test(e))return{categories:["color","border","size","space"],keywords:[...G,"none","fill","stretch","repeat","round","space","auto"]};if(/^border-image-(?:slice|width|outset)$/.
 test(e))return{categories:["border","size","space"],keywords:["auto","fill"]};if(/^(?:min-|max-)?(?:width|height|inline-size|block-size)$/.test(e)||e==="flex-ba\
 sis")return{categories:["size","space","border"],keywords:Ce,full:!0};if(/^(?:top|right|bottom|left|inset(?:-(?:block|inline)(?:-(?:start|end))?)?)$/.test(e))return{
@@ -30,135 +30,135 @@ test(e))return{categories:["color","size","space","border"],keywords:["none","in
 categories:["opacity"],identity:!0};if(/^(animation|transition)(?:-(?:duration|delay|timing-function))?$/.test(e))return{categories:["motion"],keywords:["none"],
 identity:!1};if(e==="transform"||e==="translate"||e==="scale"||e==="rotate"||e==="perspective")return{categories:["size","space"],keywords:["none"],identity:!0};
 if(e==="filter"||e==="backdrop-filter")return{categories:["size","color","opacity"],keywords:["none"],identity:!0};if(e==="clip"||e==="clip-path")return{categories:[
-"size"],keywords:["auto","none"]}}function Q(t,e,r,c,o,s=""){let a=t.text.slice(0,Math.max(0,t.offset)),W=a.lastIndexOf(`
+"size"],keywords:["auto","none"]}}function Q(t,e,r,c,o,s=""){let a=t.text.slice(0,Math.max(0,t.offset)),L=a.lastIndexOf(`
 `);return{file:t.file,line:a.split(`
-`).length,column:a.length-W,rule:e,severity:r,message:c,suggestion:o,source:s}}var me=t=>t.filter(e=>e.type!=="space"&&e.type!=="comment");function Re(t){return t.
+`).length,column:a.length-L,rule:e,severity:r,message:c,suggestion:o,source:s}}var he=t=>t.filter(e=>e.type!=="space"&&e.type!=="comment");function Re(t){return t.
 flatMap(e=>{if(e.type!=="word"&&e.type!=="function"||!e.value.includes("*"))return[e];let r=e.value.split(/(?<!\\)(\*)/),c=e.sourceIndex;return r.flatMap((o,s)=>{
 let a=c;return c+=o.length,e.type==="function"&&s===r.length-1?[{...e,value:o,sourceIndex:a}]:o?[{type:"word",value:o,sourceIndex:a,sourceEndIndex:c}]:[]})})}function Be(t,e){
 let r=new Set,c=/^(?:min-|max-)?(width|height|inline-size|block-size)$/.exec(t)?.[1],o=/^grid-(?:template|auto)-(?:columns|rows)$/.test(t);if(!c&&!o)return r;let s=c===
-"width"||c==="inline-size"?/^100[lsd]?vw$/i:/^100[lsd]?vh$/i;function a(q){if(q.type==="word"&&!o&&s.test(q.value)&&r.add(q),q.type!=="function"||q.unclosed)return;
-let k=q.value.toLowerCase(),f=me(q.nodes);if(o&&(k==="repeat"||k==="minmax"))f.forEach(a);else if(k==="min"&&f.some(y=>y.type==="div"&&y.value===","))f.forEach(
-(y,C)=>{C&&f[C-1].value!==","||C+1<f.length&&f[C+1].value!==","||(y.type==="word"&&y.value==="100%"&&(o||c==="width"||c==="inline-size")?r.add(y):o||a(y))});else if(!o&&
-k==="calc"&&f[0]?.type==="word"&&s.test(f[0].value)&&f.length>1){for(let y=1;y<f.length;)if(f[y++].value!=="-"||(f[y]?.type==="word"&&/^\d+$/.test(f[y].value)&&
-f[y+1]?.value==="*"&&(y+=2),f[y]?.type!=="function"||f[y++].value!=="var"))return;r.add(f[0])}}let W=me(e);return o?W.forEach(a):W.length===1&&a(W[0]),r}function oe(t,e,r,c,o){
-let s=t.startsWith("--")?t:t.replace(/[A-Z]/g,d=>`-${d.toLowerCase()}`).toLowerCase().replace(/^-(?:webkit|moz|ms|o)-/,""),a=c.policy.semantic[s],W=a?{categories:[
-a.category]}:_e(s),q=!W,k=W??(/var\(\s*--ui-/.test(e)?{categories:["color","font","text","leading","weight","space","radius","size","border","motion","opacity"]}:
-void 0);if(!k)return;c.checked();let f=`${t}:${e}`,y=new Map,C,A="",z=!1,p=(d,v,R)=>{let B=/^Concrete value (.+?) in /.exec(R)?.[1],H=B&&/^(?:#[a-f\d]{3,8}|[+-]?(?:\d*\.)?\d+(?:[a-z]+|%)?|red|blue|green|white|black|yellow|orange|purple|pink|gray|grey|cyan|magenta|transparent)$/i.
-test(B);z&&(d==="parse-error"||d==="literal-token"&&B&&!H||d==="unknown-token"&&/Semantic token --ui-[\w-]*- is not defined/.test(R))&&(d="unresolved",v="warnin\
-g",R="Incomplete dynamic alias fragment: "+R);let x=v==="error"&&A?`${R} Via ${A}.`:R,L=v==="error"&&(A||c.separateLiteralValues&&d==="literal-token")?`${d}:${x}`:
-d;y.has(L)||y.set(L,{rule:d,severity:v,message:x,root:C,alias:v==="error"&&A?A:void 0})},l=(0,Z.default)(e),D=new Set([...k.keywords??[],...pe]),T=s==="transiti\
-on"||s==="animation",g=(d,v=k.categories)=>{if(d.startsWith("--ui-p-"))p("primitive-reference","error",`Primitive ${d} must be accessed through a semantic token\
-.`);else if(d.startsWith("--ui-")){let R=c.policy.semantic[d];R?v.includes(R.category)?s.endsWith("-duration")||s.endsWith("-delay")?R.type!=="duration"&&p("tok\
-en-category","error",`${d} is not a duration token.`):s.endsWith("-timing-function")&&R.type!=="easing"&&p("token-category","error",`${d} is not an easing token\
-.`):p("token-category","error",`${d} (${R.category}) does not match ${s} (${v.join(", ")}).`):/^--ui-(color|font|text|leading|weight|space|radius|size|border|motion|opacity)-/.
-test(d)?p("unknown-token","error",`Semantic token ${d} is not defined in the policy.`):p("unresolved","warning",`Local UI custom property ${d} cannot be resolve\
-d to a semantic token.`)}else p("unresolved","warning",`Custom property ${d} cannot be resolved to a semantic token.`)},b=Be(s,l.nodes),n=[...b].some(d=>d.value===
-"100%"),u=d=>d.some(v=>(v.type==="word"||v.type==="div")&&/^[-+*/]$/.test(v.value)),h=d=>[...new Set([...d,...d.includes("space")?["size","border","text"]:[],"l\
-eading"])],w=512,j=(d,v="",R=k.categories,B=!1,H=o,x=[])=>{for(let L of d){if(L.type==="space"||L.type==="comment"||L.type==="div")continue;if(L.type==="functio\
-n"){let $=L.value.toLowerCase();if(L.unclosed&&p("parse-error","error","Unclosed CSS value function."),!$&&ne.test(v)){let M=me(Re(L.nodes)),I=!0,N=!1,V=m=>{I===
-m&&(N=!0),I=m};for(let m of M)if(m.type==="div")m.value!=="/"&&(N=!0),V(!0);else if(m.type==="word"&&/^[+*\/-]$/.test(m.value))V(!0);else if(m.type==="word"){let E=m.
-value.match(/^([*\/])?([+-]?(?:\d*\.)?\d+(?:[a-z%]+)?)([*\/+-])?$/i);E?.[1]&&V(!0),V(!1),E?.[3]&&V(!0)}else V(!1);M.length?(N||I)&&p("parse-error","error","CSS \
-math group has a missing operand or operator."):p("parse-error","error","Empty CSS math group.");let P=n&&u(M)?h(R):R;j(M,v,P,B,H,x);continue}if($==="var"){let M=L.
-nodes.find(N=>N.type==="word");if(M){let N=M.value;if(c.policy.semantic[N]||/^--ui-(p|color|font|text|leading|weight|space|radius|size|border|motion|opacity)-/.
-test(N)||!H||x.length>=32||w<=0)g(N,R);else{let V=H(N);!x.length&&!V.complete&&!V.candidates.length&&c.documentProperties&&(V=c.documentProperties(N)),V.complete||
-g(N,R);for(let P of V.candidates){if(x.some(re=>re.resolve===P.resolve&&re.name===N)){g(N,R);continue}if(w--<=0){g(N,R);break}let m=C;C=P.root;let E=A,K=z;A=`${E?
-E+" -> ":""}${N}=${P.value}`,z||=!!P.fragments,j((0,Z.default)(P.value).nodes,v,R,B,P.resolve,[...x,{resolve:P.resolve,name:N}]),C=m,A=E,z=K}}}else p("parse-err\
-or","error","var() requires a custom property.");let I=L.nodes.findIndex(N=>N.type==="div"&&N.value===",");I>=0&&j(L.nodes.slice(I+1),v||$,R,B,H,x);continue}if($===
-"url")continue;if(["rgb","rgba","hsl","hsla","hwb","lab","lch","oklab","oklch","color"].includes($)){R.includes("color")||p("token-category","error",`${$}() col\
-or does not match ${s} (${R.join(", ")}).`);let M=L.nodes.findIndex(m=>m.type==="div"&&m.value==="/"),I=L.nodes.map((m,E)=>m.type==="div"&&m.value===","?E:-1).filter(
-m=>m>=0),N=M>=0?M:/^(rgba|hsla)$/.test($)&&I.length?I[I.length-1]:-1,V=N<0?L.nodes:L.nodes.slice(0,N),P=!1;(0,Z.default)(Z.default.stringify(V)).walk(m=>{m.type===
-"function"&&(m.value==="var"||m.value==="env")&&(P=!0),m.type==="word"&&/\$|#\{/.test(m.value)&&(P=!0)}),P||p("literal-token","error",`Concrete ${$}() color nee\
-ds a semantic color token.`),j(V,$,["color"],!1,H,x),N>=0&&j(L.nodes.slice(N+1),$,["opacity"],!1,H,x);continue}if($==="color-mix"||/^(?:repeating-)?(?:linear|radial|conic)-gradient$/.
-test($)){R.includes("color")||p("token-category","error",`${$}() image/color does not match ${s} (${R.join(", ")}).`);let M=[[]];for(let m of L.nodes)m.type==="\
-div"&&m.value===","?M.push([]):M[M.length-1].push(m);let I=m=>m.filter(E=>E.type!=="space"&&E.type!=="comment"),N=m=>{if(!m)return!1;if(m.type==="word")return/^[+-]?(?:\d*\.)?\d+(?:px|rem|em|%|vh|vw|ch|lh)$/.
-test(m.value);if(m.type==="function"&&m.value==="var"){let E=m.nodes.find(K=>K.type==="word")?.value;return!!E&&["size","space"].includes(c.policy.semantic[E]?.
-category)}return!1},V=0,P=I(M[0])[0];$==="color-mix"?(j(M[0],$,[],!1,H,x),V=1):(P?.type==="word"&&/^(to|in|from|at|circle|ellipse|closest-side|closest-corner|farthest-side|farthest-corner)$/.
-test(P.value)||P?.type==="word"&&/^[+-]?(?:\d*\.)?\d+(?:deg|rad|grad|turn)$/.test(P.value)||$.includes("radial")&&M.length>=2&&N(P))&&(j(M[0],$,["size","space"],
-!1,H,x),V=1);for(let m=V;m<M.length;m++){let E=I(M[m]);if($!=="color-mix"&&m>V&&m<M.length-1&&E.length===1&&N(E[0])){j(E,$,["size","space"],!1,H,x);continue}E.length&&
-j([E[0]],$,["color"],!1,H,x),j(E.slice(1),$,$==="color-mix"?["opacity"]:["size","space"],!1,H,x)}continue}if($==="env"){p("unresolved","warning","Environment-de\
+"width"||c==="inline-size"?/^100[lsd]?vw$/i:/^100[lsd]?vh$/i;function a(V){if(V.type==="word"&&!o&&s.test(V.value)&&r.add(V),V.type!=="function"||V.unclosed)return;
+let S=V.value.toLowerCase(),u=he(V.nodes);if(o&&(S==="repeat"||S==="minmax"))u.forEach(a);else if(S==="min"&&u.some(w=>w.type==="div"&&w.value===","))u.forEach(
+(w,R)=>{R&&u[R-1].value!==","||R+1<u.length&&u[R+1].value!==","||(w.type==="word"&&w.value==="100%"&&(o||c==="width"||c==="inline-size")?r.add(w):o||a(w))});else if(!o&&
+S==="calc"&&u[0]?.type==="word"&&s.test(u[0].value)&&u.length>1){for(let w=1;w<u.length;)if(u[w++].value!=="-"||(u[w]?.type==="word"&&/^\d+$/.test(u[w].value)&&
+u[w+1]?.value==="*"&&(w+=2),u[w]?.type!=="function"||u[w++].value!=="var"))return;r.add(u[0])}}let L=he(e);return o?L.forEach(a):L.length===1&&a(L[0]),r}function oe(t,e,r,c,o){
+let s=t.startsWith("--")?t:t.replace(/[A-Z]/g,g=>`-${g.toLowerCase()}`).toLowerCase().replace(/^-(?:webkit|moz|ms|o)-/,""),a=c.policy.semantic[s],L=a?{categories:[
+a.category]}:_e(s),V=!L,S=L??(/var\(\s*--ui-/.test(e)?{categories:["color","font","text","leading","weight","space","radius","size","border","motion","opacity"]}:
+void 0);if(!S)return;c.checked();let u=`${t}:${e}`,w=new Map,R,A="",z=!1,f=(g,k,$)=>{let _=/^Concrete value (.+?) in /.exec($)?.[1],x=_&&/^(?:#[a-f\d]{3,8}|[+-]?(?:\d*\.)?\d+(?:[a-z]+|%)?|red|blue|green|white|black|yellow|orange|purple|pink|gray|grey|cyan|magenta|transparent)$/i.
+test(_);z&&(g==="parse-error"||g==="literal-token"&&_&&!x||g==="unknown-token"&&/Semantic token --ui-[\w-]*- is not defined/.test($))&&(g="unresolved",k="warnin\
+g",$="Incomplete dynamic alias fragment: "+$);let U=k==="error"&&A?`${$} Via ${A}.`:$,h=k==="error"&&(A||c.separateLiteralValues&&g==="literal-token")?`${g}:${U}`:
+g;w.has(h)||w.set(h,{rule:g,severity:k,message:U,root:R,alias:k==="error"&&A?A:void 0})},l=(0,ee.default)(e),I=new Set([...S.keywords??[],...ge]),T=s==="transit\
+ion"||s==="animation",p=(g,k=S.categories)=>{if(g.startsWith("--ui-p-"))f("primitive-reference","error",`Primitive ${g} must be accessed through a semantic toke\
+n.`);else if(g.startsWith("--ui-")){let $=c.policy.semantic[g];$?k.includes($.category)?s.endsWith("-duration")||s.endsWith("-delay")?$.type!=="duration"&&f("to\
+ken-category","error",`${g} is not a duration token.`):s.endsWith("-timing-function")&&$.type!=="easing"&&f("token-category","error",`${g} is not an easing toke\
+n.`):f("token-category","error",`${g} (${$.category}) does not match ${s} (${k.join(", ")}).`):/^--ui-(color|font|text|leading|weight|space|radius|size|border|motion|opacity)-/.
+test(g)?f("unknown-token","error",`Semantic token ${g} is not defined in the policy.`):f("unresolved","warning",`Local UI custom property ${g} cannot be resolve\
+d to a semantic token.`)}else f("unresolved","warning",`Custom property ${g} cannot be resolved to a semantic token.`)},b=Be(s,l.nodes),n=[...b].some(g=>g.value===
+"100%"),d=g=>g.some(k=>(k.type==="word"||k.type==="div")&&/^[-+*/]$/.test(k.value)),m=g=>[...new Set([...g,...g.includes("space")?["size","border","text"]:[],"l\
+eading"])],v=512,M=(g,k,$,_,x,U)=>{if(!ce.test(k))return W(g,k,$,_,x,U);let h=Re(g),j=$.some(C=>["space","size","border","text","radius"].includes(C));if(!j||!n)
+return W(h,k,j?m($):$,_,x,U);let P=0;for(let C=0;C<=h.length;C++){if(C<h.length&&!(h[C].type==="div"&&h[C].value===","))continue;let H=h.slice(P,C);W(H,k,d(H)?m(
+$):$,_,x,U),P=C+1}},W=(g,k="",$=S.categories,_=!1,x=o,U=[])=>{for(let h of g){if(h.type==="space"||h.type==="comment"||h.type==="div")continue;if(h.type==="func\
+tion"){let P=h.value.toLowerCase();if(h.unclosed&&f("parse-error","error","Unclosed CSS value function."),!P&&ce.test(k)){let C=he(Re(h.nodes)),H=!0,q=!1,E=y=>{
+H===y&&(q=!0),H=y};for(let y of C)if(y.type==="div")y.value!=="/"&&(q=!0),E(!0);else if(y.type==="word"&&/^[+*\/-]$/.test(y.value))E(!0);else if(y.type==="word"){
+let N=y.value.match(/^([*\/])?([+-]?(?:\d*\.)?\d+(?:[a-z%]+)?)([*\/+-])?$/i);N?.[1]&&E(!0),E(!1),N?.[3]&&E(!0)}else E(!1);C.length?(q||H)&&f("parse-error","erro\
+r","CSS math group has a missing operand or operator."):f("parse-error","error","Empty CSS math group.");let O=n&&d(C)?m($):$;W(C,k,O,_,x,U);continue}if(P==="va\
+r"){let C=h.nodes.find(q=>q.type==="word");if(C){let q=C.value;if(c.policy.semantic[q]||/^--ui-(p|color|font|text|leading|weight|space|radius|size|border|motion|opacity)-/.
+test(q)||!x||U.length>=32||v<=0)p(q,$);else{let E=x(q);!U.length&&!E.complete&&!E.candidates.length&&c.documentProperties&&(E=c.documentProperties(q)),E.complete||
+p(q,$);for(let O of E.candidates){if(U.some(ne=>ne.resolve===O.resolve&&ne.name===q)){p(q,$);continue}if(v--<=0){p(q,$);break}let y=R;R=O.root;let N=A,X=z;A=`${N?
+N+" -> ":""}${q}=${O.value}`,z||=!!O.fragments,M((0,ee.default)(O.value).nodes,k,$,_,O.resolve,[...U,{resolve:O.resolve,name:q}]),R=y,A=N,z=X}}}else f("parse-er\
+ror","error","var() requires a custom property.");let H=h.nodes.findIndex(q=>q.type==="div"&&q.value===",");H>=0&&M(h.nodes.slice(H+1),k||P,$,_,x,U);continue}if(P===
+"url")continue;if(["rgb","rgba","hsl","hsla","hwb","lab","lch","oklab","oklch","color"].includes(P)){$.includes("color")||f("token-category","error",`${P}() col\
+or does not match ${s} (${$.join(", ")}).`);let C=h.nodes.findIndex(y=>y.type==="div"&&y.value==="/"),H=h.nodes.map((y,N)=>y.type==="div"&&y.value===","?N:-1).filter(
+y=>y>=0),q=C>=0?C:/^(rgba|hsla)$/.test(P)&&H.length?H[H.length-1]:-1,E=q<0?h.nodes:h.nodes.slice(0,q),O=!1;(0,ee.default)(ee.default.stringify(E)).walk(y=>{y.type===
+"function"&&(y.value==="var"||y.value==="env")&&(O=!0),y.type==="word"&&/\$|#\{/.test(y.value)&&(O=!0)}),O||f("literal-token","error",`Concrete ${P}() color nee\
+ds a semantic color token.`),W(E,P,["color"],!1,x,U),q>=0&&W(h.nodes.slice(q+1),P,["opacity"],!1,x,U);continue}if(P==="color-mix"||/^(?:repeating-)?(?:linear|radial|conic)-gradient$/.
+test(P)){$.includes("color")||f("token-category","error",`${P}() image/color does not match ${s} (${$.join(", ")}).`);let C=[[]];for(let y of h.nodes)y.type==="\
+div"&&y.value===","?C.push([]):C[C.length-1].push(y);let H=y=>y.filter(N=>N.type!=="space"&&N.type!=="comment"),q=y=>{if(!y)return!1;if(y.type==="word")return/^[+-]?(?:\d*\.)?\d+(?:px|rem|em|%|vh|vw|ch|lh)$/.
+test(y.value);if(y.type==="function"&&y.value==="var"){let N=y.nodes.find(X=>X.type==="word")?.value;return!!N&&["size","space"].includes(c.policy.semantic[N]?.
+category)}return!1},E=0,O=H(C[0])[0];P==="color-mix"?(W(C[0],P,[],!1,x,U),E=1):(O?.type==="word"&&/^(to|in|from|at|circle|ellipse|closest-side|closest-corner|farthest-side|farthest-corner)$/.
+test(O.value)||O?.type==="word"&&/^[+-]?(?:\d*\.)?\d+(?:deg|rad|grad|turn)$/.test(O.value)||P.includes("radial")&&C.length>=2&&q(O))&&(W(C[0],P,["size","space"],
+!1,x,U),E=1);for(let y=E;y<C.length;y++){let N=H(C[y]);if(P!=="color-mix"&&y>E&&y<C.length-1&&N.length===1&&q(N[0])){W(N,P,["size","space"],!1,x,U);continue}N.length&&
+W([N[0]],P,["color"],!1,x,U),W(N.slice(1),P,P==="color-mix"?["opacity"]:["size","space"],!1,x,U)}continue}if(P==="env"){f("unresolved","warning","Environment-de\
 pendent CSS value cannot be statically verified.");continue}if(/^(calc|min|max|clamp|round|mod|rem|abs|sign|pow|sqrt|hypot|log|exp|sin|cos|tan|asin|acos|atan|atan2|linear-gradient|radial-gradient|conic-gradient|repeating-linear-gradient|repeating-radial-gradient|color-mix|drop-shadow|blur|brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia|translate[xyz3d]*|scale[xyz3d]*|rotate[xyz3d]*|skew[xy]*|matrix(?:3d)?|perspective|inset|circle|ellipse|polygon|rect|fit-content|repeat|minmax|cubic-bezier|steps|linear)$/.
-test($)){let M=ne.test($)&&R.some(m=>["space","size","border","text","radius"].includes(m)),I=$==="drop-shadow"?["size","space","border","color"]:$==="blur"?["s\
-ize"]:/^(brightness|contrast|grayscale|invert|opacity|saturate|sepia)$/.test($)?["opacity"]:R,N=M?h(R):I,V=ne.test($)&&(B||/var\(/.test(Z.default.stringify(L.nodes))),
-P=ne.test($)?Re(L.nodes):L.nodes;if(n&&M){let m=[[]];for(let E of P)E.type==="div"&&E.value===","?m.push([]):m[m.length-1].push(E);for(let E of m)j(E,$,u(E)?N:R,
-V,H,x)}else j(P,$,N,V,H,x)}else p("unresolved","warning",`CSS/Sass function ${L.value}() cannot be statically resolved.`);continue}let S=L.value.toLowerCase();if(L.
-type==="string"){L.unclosed&&p("parse-error","error","Unclosed CSS string."),(s==="font-family"||s==="font")&&p("literal-token","error","Concrete font family ne\
-eds a semantic font token.");continue}if(/\$|#\{|\{\{|\$\{/.test(S)){p("unresolved","warning","Sass or dynamic CSS value cannot be statically resolved.");continue}
-if(S.startsWith("--")){g(S,R);continue}q||/^(aspect-ratio|columns|tab-size)$/.test(s)&&/^[+]?(?:\d*\.)?\d+$/.test(S)||s==="animation"&&!v&&(/^[+]?(?:\d*\.)?\d+$/.
-test(S)||/^(infinite|normal|reverse|alternate|alternate-reverse|forwards|backwards|both|running|paused)$/.test(S))||/^(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)$/.
-test(v)&&/^(from|r|g|b|h|s|l|w|a|c|x|y|z|none|srgb|srgb-linear|display-p3|a98-rgb|prophoto-rgb|rec2020|xyz|xyz-d50|xyz-d65)$/.test(S)||R.length===1&&R[0]==="opa\
-city"&&/^(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)$/.test(v)&&/^(1|100%)$/.test(S)||D.has(S)||/^(?:[+-]?0(?:\.0+)?)(?:[a-z%]+)?$/.test(S)||b.has(L)||k.full&&
-S==="100%"&&!v||k.identity&&/^(?:[+]?1(?:\.0+)?|100%)$/.test(S)&&(!v||/^(scale|brightness|contrast|saturate|opacity)/.test(v))||/^[+*/-]$/.test(S)||s==="flex"&&
-/^[+-]?(?:\d*\.)?\d+$/.test(S)||/^grid-/.test(s)&&(/^(?:\d*\.)?\d+fr$/.test(S)||v==="repeat"&&/^\d+$/.test(S)||v==="repeat"&&/^(auto-fit|auto-fill)$/.test(S))||
-(/gradient$/.test(v)||/^(rotate|skew)/.test(v)||s==="rotate")&&/^[+-]?(?:\d*\.)?\d+(?:deg|rad|grad|turn)$/.test(S)||R.length===1&&R[0]==="opacity"&&S==="100%"&&
-(v==="color-mix"||/^(calc|min|max|clamp)$/.test(v)&&B)||B&&ne.test(v)&&/^(?:[*\/])?[+-]?(?:\d*\.)?\d+(?:[*\/+-])?$/.test(S)||v==="color-mix"&&/^(in|srgb|srgb-linear|lab|oklab|xyz|xyz-d50|xyz-d65|hsl|hwb|lch|oklch|shorter|longer|increasing|decreasing|hue)$/.
-test(S)||/gradient$/.test(v)&&/^(to|in|left|right|top|bottom|circle|ellipse|closest-side|closest-corner|farthest-side|farthest-corner|at|center|srgb|srgb-linear|lab|oklab|xyz|xyz-d50|xyz-d65|hsl|hwb|lch|oklch|shorter|longer|increasing|decreasing|hue)$/.
-test(S)||T&&!/^(?:[+-]?(?:\d*\.)?\d+(?:[a-z%]+)?|#[\da-f]+)$/.test(S)&&(s==="transition"&&/^(?:all|opacity|color|background(?:-color)?|border(?:-color)?|transform|width|height|[a-z]+(?:-[a-z]+)+)$/.
-test(S)&&!/^(ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end)$/.test(S)||s==="animation"&&!/^(ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end|infinite|normal|reverse|alternate|alternate-reverse|forwards|backwards|both|running|paused)$/.
-test(S))||p("literal-token","error",`Concrete value ${L.value} in ${s} needs a semantic token or a justified exception.`)}};j(l.nodes);for(let d of y.values()){
-let v=Q(r,d.rule,d.severity,d.message,d.rule==="unresolved"?"Review this unresolved value; use an explicit semantic token where possible.":"Use a semantic token\
- of the matching category, or record a narrow reasoned exception.",f+(d.alias?" :: "+d.alias:""));if(d.root&&d.severity==="error"&&(v.document_root=d.root),d.severity!==
-"error"){c.emit(v);continue}let R=d.alias?d.message.slice(0,-(d.alias.length+6)):d.message;c.emit((0,te.withBaselineSubject)(v,"CSS declaration",s,ie(e),ie(R),ie(
-d.alias??"")))}}var We=()=>({anchors:[],terminal:[],required:[],wildcard:!0,excluded:[],selector:"",conditions:[],simple:!1,controlled:!1,subjectKnown:!1});function ce(t){
-if(!t)return[We()];try{let e=[];(0,he.default)(r=>{for(let c of r.nodes){let o=[],s=[],a=[],W=[],q=[],k=!1,f=!1,y=[],C=[],A=!1,z=t.parent?.type!=="rule",p=t.parent?.
-type!=="rule",l,D,T=()=>{a=s,q=W,f=k,C=y,o.push(...s),s.length!==1&&(z=!1),D=l,s=[],W=[],k=!1,y=[],l=void 0};for(let g of c.nodes)if(g.type==="combinator")T(),p=
-!1,/^\s*$|^\s*>\s*$/.test(g.value)||(z=!1);else if(g.type==="class"||g.type==="id"||g.type==="tag"){let b=`${g.type}:${g.value}`;s.push(b),W.push(b),g.type==="t\
-ag"&&g.namespace&&(z=!1,p=!1)}else if(g.type==="pseudo")if((g.value.startsWith("::")||/^:(before|after|first-line|first-letter)$/i.test(g.value))&&(l=g.value.toLowerCase().
-replace(/^:(?!:)/,"::")),g.value===":host"){if(s.push(":host"),W.push(":host"),g.nodes?.length&&(A=!0,p=!1),g.nodes?.length===1&&g.nodes[0].nodes.every(b=>["cla\
-ss","id","tag","attribute","comment"].includes(b.type))){for(let b of g.nodes[0].nodes)if(b.type==="class"||b.type==="id"||b.type==="tag"){let n=`${b.type}:${b.
-value}`;s.push(n),W.push(n)}}g.nodes?.some(b=>b.nodes.some(n=>n.type!=="attribute"))&&(z=!1)}else{if(A=!0,g.value===":not"){(g.nodes?.length!==1||g.nodes[0].nodes.
-length!==1||!["class","id","tag"].includes(g.nodes[0].nodes[0].type))&&(p=!1);for(let b of g.nodes??[])if(b.nodes.length===1){let n=b.nodes[0];(n.type==="class"||
-n.type==="id"||n.type==="tag")&&y.push(`${n.type}:${n.value}`),n.type==="tag"&&n.namespace&&(p=!1)}}else if(g.nodes?.length){p=!1,g.walk(b=>{(b.type==="class"||
-b.type==="id"||b.type==="tag")&&s.push(`${b.type}:${b.value}`)});for(let b of g.nodes)b.nodes.some(n=>n.type==="class"||n.type==="id"||n.type==="tag")||(k=!0)}g.
-nodes?.length&&(g.value!==":not"||g.nodes.some(b=>b.nodes.some(n=>n.type!=="attribute")))&&(z=!1)}else g.type==="attribute"?(A=!0,p=!1):g.type!=="comment"&&(z=!1,
-p=!1);T(),e.push({anchors:o,terminal:a,required:q,wildcard:f,excluded:C,selector:c.toString(),conditions:[],simple:o.length===1&&!A,controlled:z,subjectKnown:p,
-pseudoElement:D})}}).processSync(t.selector);for(let r=t.parent;r;r=r.parent)if(r.type==="atrule"){let c=r;for(let o of e)/^(media|container|supports|layer)$/.test(
+test(P)){let C=P==="drop-shadow"?["size","space","border","color"]:P==="blur"?["size"]:/^(brightness|contrast|grayscale|invert|opacity|saturate|sepia)$/.test(P)?
+["opacity"]:$,H=ce.test(P)&&(_||/var\(/.test(ee.default.stringify(h.nodes)));M(h.nodes,P,C,H,x,U)}else f("unresolved","warning",`CSS/Sass function ${h.value}() \
+cannot be statically resolved.`);continue}let j=h.value.toLowerCase();if(h.type==="string"){h.unclosed&&f("parse-error","error","Unclosed CSS string."),(s==="fo\
+nt-family"||s==="font")&&f("literal-token","error","Concrete font family needs a semantic font token.");continue}if(/\$|#\{|\{\{|\$\{/.test(j)){f("unresolved","\
+warning","Sass or dynamic CSS value cannot be statically resolved.");continue}if(j.startsWith("--")){p(j,$);continue}V||/^(aspect-ratio|columns|tab-size)$/.test(
+s)&&/^[+]?(?:\d*\.)?\d+$/.test(j)||s==="animation"&&!k&&(/^[+]?(?:\d*\.)?\d+$/.test(j)||/^(infinite|normal|reverse|alternate|alternate-reverse|forwards|backwards|both|running|paused)$/.
+test(j))||/^(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)$/.test(k)&&/^(from|r|g|b|h|s|l|w|a|c|x|y|z|none|srgb|srgb-linear|display-p3|a98-rgb|prophoto-rgb|rec2020|xyz|xyz-d50|xyz-d65)$/.
+test(j)||$.length===1&&$[0]==="opacity"&&/^(rgb|rgba|hsl|hsla|hwb|lab|lch|oklab|oklch|color)$/.test(k)&&/^(1|100%)$/.test(j)||I.has(j)||/^(?:[+-]?0(?:\.0+)?)(?:[a-z%]+)?$/.
+test(j)||b.has(h)||S.full&&j==="100%"&&!k||S.identity&&/^(?:[+]?1(?:\.0+)?|100%)$/.test(j)&&(!k||/^(scale|brightness|contrast|saturate|opacity)/.test(k))||/^[+*/-]$/.
+test(j)||s==="flex"&&/^[+-]?(?:\d*\.)?\d+$/.test(j)||/^grid-/.test(s)&&(/^(?:\d*\.)?\d+fr$/.test(j)||k==="repeat"&&/^\d+$/.test(j)||k==="repeat"&&/^(auto-fit|auto-fill)$/.
+test(j))||(/gradient$/.test(k)||/^(rotate|skew)/.test(k)||s==="rotate")&&/^[+-]?(?:\d*\.)?\d+(?:deg|rad|grad|turn)$/.test(j)||$.length===1&&$[0]==="opacity"&&j===
+"100%"&&(k==="color-mix"||/^(calc|min|max|clamp)$/.test(k)&&_)||_&&ce.test(k)&&/^(?:[*\/])?[+-]?(?:\d*\.)?\d+(?:[*\/+-])?$/.test(j)||k==="color-mix"&&/^(in|srgb|srgb-linear|lab|oklab|xyz|xyz-d50|xyz-d65|hsl|hwb|lch|oklch|shorter|longer|increasing|decreasing|hue)$/.
+test(j)||/gradient$/.test(k)&&/^(to|in|left|right|top|bottom|circle|ellipse|closest-side|closest-corner|farthest-side|farthest-corner|at|center|srgb|srgb-linear|lab|oklab|xyz|xyz-d50|xyz-d65|hsl|hwb|lch|oklch|shorter|longer|increasing|decreasing|hue)$/.
+test(j)||T&&!/^(?:[+-]?(?:\d*\.)?\d+(?:[a-z%]+)?|#[\da-f]+)$/.test(j)&&(s==="transition"&&/^(?:all|opacity|color|background(?:-color)?|border(?:-color)?|transform|width|height|[a-z]+(?:-[a-z]+)+)$/.
+test(j)&&!/^(ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end)$/.test(j)||s==="animation"&&!/^(ease|ease-in|ease-out|ease-in-out|linear|step-start|step-end|infinite|normal|reverse|alternate|alternate-reverse|forwards|backwards|both|running|paused)$/.
+test(j))||f("literal-token","error",`Concrete value ${h.value} in ${s} needs a semantic token or a justified exception.`)}};W(l.nodes);for(let g of w.values()){
+let k=Q(r,g.rule,g.severity,g.message,g.rule==="unresolved"?"Review this unresolved value; use an explicit semantic token where possible.":"Use a semantic token\
+ of the matching category, or record a narrow reasoned exception.",u+(g.alias?" :: "+g.alias:""));if(g.root&&g.severity==="error"&&(k.document_root=g.root),g.severity!==
+"error"){c.emit(k);continue}let $=g.alias?g.message.slice(0,-(g.alias.length+6)):g.message;c.emit((0,re.withBaselineSubject)(k,"CSS declaration",s,ie(e),ie($),ie(
+g.alias??"")))}}var We=()=>({anchors:[],terminal:[],required:[],wildcard:!0,excluded:[],selector:"",conditions:[],simple:!1,controlled:!1,subjectKnown:!1});function de(t){
+if(!t)return[We()];try{let e=[];(0,be.default)(r=>{for(let c of r.nodes){let o=[],s=[],a=[],L=[],V=[],S=!1,u=!1,w=[],R=[],A=!1,z=t.parent?.type!=="rule",f=t.parent?.
+type!=="rule",l,I,T=()=>{a=s,V=L,u=S,R=w,o.push(...s),s.length!==1&&(z=!1),I=l,s=[],L=[],S=!1,w=[],l=void 0};for(let p of c.nodes)if(p.type==="combinator")T(),f=
+!1,/^\s*$|^\s*>\s*$/.test(p.value)||(z=!1);else if(p.type==="class"||p.type==="id"||p.type==="tag"){let b=`${p.type}:${p.value}`;s.push(b),L.push(b),p.type==="t\
+ag"&&p.namespace&&(z=!1,f=!1)}else if(p.type==="pseudo")if((p.value.startsWith("::")||/^:(before|after|first-line|first-letter)$/i.test(p.value))&&(l=p.value.toLowerCase().
+replace(/^:(?!:)/,"::")),p.value===":host"){if(s.push(":host"),L.push(":host"),p.nodes?.length&&(A=!0,f=!1),p.nodes?.length===1&&p.nodes[0].nodes.every(b=>["cla\
+ss","id","tag","attribute","comment"].includes(b.type))){for(let b of p.nodes[0].nodes)if(b.type==="class"||b.type==="id"||b.type==="tag"){let n=`${b.type}:${b.
+value}`;s.push(n),L.push(n)}}p.nodes?.some(b=>b.nodes.some(n=>n.type!=="attribute"))&&(z=!1)}else{if(A=!0,p.value===":not"){(p.nodes?.length!==1||p.nodes[0].nodes.
+length!==1||!["class","id","tag"].includes(p.nodes[0].nodes[0].type))&&(f=!1);for(let b of p.nodes??[])if(b.nodes.length===1){let n=b.nodes[0];(n.type==="class"||
+n.type==="id"||n.type==="tag")&&w.push(`${n.type}:${n.value}`),n.type==="tag"&&n.namespace&&(f=!1)}}else if(p.nodes?.length){f=!1,p.walk(b=>{(b.type==="class"||
+b.type==="id"||b.type==="tag")&&s.push(`${b.type}:${b.value}`)});for(let b of p.nodes)b.nodes.some(n=>n.type==="class"||n.type==="id"||n.type==="tag")||(S=!0)}p.
+nodes?.length&&(p.value!==":not"||p.nodes.some(b=>b.nodes.some(n=>n.type!=="attribute")))&&(z=!1)}else p.type==="attribute"?(A=!0,f=!1):p.type!=="comment"&&(z=!1,
+f=!1);T(),e.push({anchors:o,terminal:a,required:V,wildcard:u,excluded:R,selector:c.toString(),conditions:[],simple:o.length===1&&!A,controlled:z,subjectKnown:f,
+pseudoElement:I})}}).processSync(t.selector);for(let r=t.parent;r;r=r.parent)if(r.type==="atrule"){let c=r;for(let o of e)/^(media|container|supports|layer)$/.test(
 c.name)||(o.controlled=!1),c.name!=="layer"&&o.conditions.push(`${c.name}:${c.params}`)}return e}catch{return[We()]}}function Ne(t,e,r,c,o="all"){let s=new Map,
-a=n=>{let u=s.get(n);return u||(u=ce(ee.default.rule({selector:n})),s.set(n,u)),u},W=new Map,q=(n,u)=>n.walkDecls(h=>{if(!h.prop.startsWith("--"))return;for(let d=h.
-parent;d;d=d.parent)if(d.type==="atrule"&&/^(mixin|function)$/.test(d.name))return;let w=ce(h.parent?.type==="rule"?h.parent:void 0),j=W.get(h.prop)??[];j.push(
-{value:h.value,scopes:w,candidateOnly:u}),W.set(h.prop,j)});q(t,!1);for(let n of e.siblingStyles??[])try{q(n.scss?ue.default.parse(n.css):ee.default.parse(n.css),
-!0)}catch{}let k=new Set(e.registeredCustomProperties);t.walkAtRules("property",n=>{k.add(n.params.trim())});let f=n=>({subjectSelectors:n.selectors,partialSubject:!0,
-subjectClassesUnknown:n.subjectClassesUnknown,subjectIdUnknown:n.subjectIdUnknown,subjectOptionalSelectors:n.subjectOptionalSelectors}),y=(n,u)=>!!n.subjectClassesUnknown&&
-u.startsWith("class:")||!!n.subjectIdUnknown&&u.startsWith("id:")||!!n.subjectOptionalSelectors?.some(h=>a(h).some(w=>w.terminal.includes(u))),C=(n,u)=>{let h=n.
-subjectSelectors;if(!h)return!0;if(!u.subjectKnown&&!n.partialSubject)return!1;let w=new Set(h.flatMap(d=>a(d).flatMap(v=>v.terminal))),j=d=>y(n,d);return u.required.
-every(d=>j(d)||w.has(d))&&!u.excluded.some(d=>!j(d)&&w.has(d))},A=(n,u)=>{let h=n.selector;return!C(n,u)||!u.controlled?!1:h===":host"?!!e.componentStyles&&u.anchors.
-length===1&&u.terminal[0]===":host":h===u.selector&&u.simple},z=(n,u)=>{let h=n.selector;if(!C(n,u))return!1;if(h===":host")return e.componentStyles?!0:n.origin?.
-host?C(f(n.origin),u)||!!e.nativeSubjects?.some(j=>!j.hostDetached&&j.applicationId===n.applicationId&&C(f(j),u)):!1;if((n.partialSubject||n.subjectClassesUnknown||
-n.subjectIdUnknown||n.subjectOptionalSelectors?.length)&&(u.anchors.some(d=>y(n,d))||!u.required.length))return!0;let w=a(h);return w.length===1&&w[0].simple&&w[0].
-controlled&&w[0].terminal.some(j=>u.anchors.includes(j)||u.wildcard&&!u.required.length)},p=new WeakMap,l=1,D=n=>{if(!n)return 0;let u=p.get(n);return u||(u=l++,
-p.set(n,u)),u},T=new Map,g=new Map,b=(n,u,h,w,j="all")=>{let d=`${D(w)}:${D(u)}:${D(h)}:${j}:${JSON.stringify(n)}`,v=T.get(d);if(v)return v;let R=x=>{let L=(e.scopedCustomProperties??
-[]).filter(i=>(j!=="own"||!i.incomingHost)&&(!w||!i.applicationId||i.applicationId===w)),S=u&&e.nativeSubjects?.find(i=>i.subjectId===u&&(!w||i.applicationId===
-w)),$=e.hostSubjects?.find(i=>i.applicationId===w),M=h&&w&&$?$:h,I=M?f(M):u&&(L.find(i=>i.subjectId===u&&!i.inherited&&i.partialSubject)??L.find(i=>i.subjectId===
-u&&!i.inherited)??(S?f(S):void 0));g.has(w)||g.set(w,{selectors:[":host"],host:!0,applicationId:w});let N=$??h??g.get(w),V=W.get(x)??[],P=[],m=new Map,E=e.customPropertyWrites!==
-void 0&&e.customPropertyWrites!=="unknown",K=!r&&n.every(i=>i.controlled)&&E&&!k.has(x),re=M?n.some(i=>C(f(M),i)):S?n.some(i=>C(f(S),i)):!!$&&n.some(i=>C(f($),i)||
-e.nativeSubjects?.some(_=>!_.hostDetached&&_.applicationId===w&&C(f(_),i)));if((S?.untrackedSupply||$?.untrackedSupply&&!S?.hostDetached&&re)&&(K=!1),j!=="own"&&
-$?.supply&&!S?.hostDetached&&re&&!(k.has(x)&&(u||n.every(i=>!!i.pseudoElement)))){let i=$.supply(x);P.push(...i.candidates),i.candidates.length&&(K=!1)}if(j==="\
-all"&&S?.sameHost&&re&&!(k.has(x)&&n.every(i=>!!i.pseudoElement))){let i=S.sameHost(x);P.push(...i.candidates),i.candidates.length&&(K=!1)}if(j==="all"&&S&&!S.hostDetached&&
-!k.has(x)){let i=e.hostInheritance?.get(S)?.(x);i?.candidates.length&&(P.push(...i.candidates),K=!1)}if(!k.has(x))for(let i of S?.nativeAncestors??[]){i.untrackedSupply&&
-(K=!1);let _=i.sameHost?.(x);_?.candidates.length&&(P.push(..._.candidates),K=!1);for(let F of V)for(let J of F.scopes)!J.subjectKnown||J.pseudoElement||J.terminal.
-includes(":host")||!C(f(i),J)||(P.push({value:F.value,resolve:b([J],i.subjectId,void 0,i.applicationId)}),K=!1);for(let F of L)if(F.name===x&&F.subjectId===i.subjectId&&
-!F.inherited){for(let J of F.values)P.push({value:J,resolve:b(i.selectors.flatMap(a),i.subjectId,void 0,i.applicationId),fragments:!!F.fragments&&!F.wholeValues?.
-includes(J)});K=!1}}let be=new Set;for(let i of n){let _=L.filter(U=>U.name===x&&(h?U.selector===":host":!u||U.subjectId===u||U.selector===":host"&&!S?.hostDetached)),
-F=_.filter(U=>A(U,i)),J=F.length>0&&F.every(U=>U.complete&&U.values.length>0&&U.values.every(X=>!!X.trim()&&!pe.has(X.trim().toLowerCase())));for(let U of _){let X=!!h||
-!u&&(i.terminal.includes(":host")||!e.componentStyles&&!!U.origin?.host&&C(f(U.origin),i));!((U.inherited||i.pseudoElement||U.selector===":host"&&!X)&&k.has(x))&&
-z(U,i)&&be.add(U)}(F.length&&!J||E&&e.customPropertyWrites!=="unknown"&&e.customPropertyWrites?.has(x)&&!J)&&(K=!1);let ye=J;for(let U of V){let X=!1;for(let O of U.
-scopes){if(!e.componentStyles&&O.terminal.includes(":host"))continue;let se=!!e.componentStyles&&O.terminal.includes(":host")&&!i.terminal.includes(":host");if(se&&
-S?.hostDetached||e.componentStyles&&h&&!O.terminal.includes(":host")||U.candidateOnly&&e.componentStyles&&!I&&!i.terminal.includes(":host")&&!se||O.pseudoElement&&
-O.pseudoElement!==i.pseudoElement||!O.pseudoElement&&i.pseudoElement&&k.has(x)||se&&k.has(x))continue;O.controlled||(K=!1);let Ee=i.simple&&O.excluded.some(Y=>i.
-terminal.includes(Y)),we=O.required.length?O.required:O.terminal;if(se&&$?C(f($),O):I?se||C({...I,partialSubject:!0},O):!Ee&&(!O.required.length&&O.wildcard||!we.
-length||we.some(Y=>Y===":host"?e.componentStyles:i.anchors.includes(Y)))){X=!0;let Y=m.get(U)??new Set;Y.add(O),m.set(U,Y);let qe=O.conditions.every(fe=>i.conditions.
-includes(fe)),Me=!!I&&[...O.required,...O.excluded].some(fe=>y(I,fe)),Ve=!I||!se&&!Me&&C({...I,partialSubject:!1,subjectClassesUnknown:!1,subjectIdUnknown:!1,subjectOptionalSelectors:[]},
-O);!U.candidateOnly&&O.controlled&&qe&&Ve&&(O.simple||O.selector===i.selector)&&(ye=!0)}}X&&pe.has(U.value.trim().toLowerCase())&&(K=!1)}ye||(K=!1)}for(let[i,_]of m)
-if(u)for(let F of _)P.push({value:i.value,resolve:b([F],F.terminal.includes(":host")?void 0:u,F.terminal.includes(":host")?N:h,w)});else P.push({value:i.value,resolve:b(
-[..._],void 0,h,w)});for(let i of be)for(let _ of i.values){let F=i.origin?i.origin.selectors.flatMap(a):n;P.push({value:_,resolve:b(F,i.origin?i.origin.subjectId:
-i.subjectId??u,i.origin?i.origin.host?i.origin:void 0:h,i.origin?.applicationId??i.applicationId??w),fragments:!!i.fragments&&!i.wholeValues?.includes(_)})}if(!(k.
-has(x)&&n.every(i=>i.pseudoElement)))for(let i of e.customPropertyValues?.get(x)??[])P.push({value:i,resolve:b(n,u,h,w)});return{complete:K,candidates:P}},B=new Set,
-H=x=>{if(B.has(x))return{complete:!1,candidates:[]};B.add(x);try{return R(x)}finally{B.delete(x)}};return T.set(d,H),H};return n=>{if(c)return b(n,c.subjectId,c.
-host?c:void 0,c.applicationId,o);if(!e.hostSubjects?.length)return b(n);let u=e.hostSubjects.flatMap(h=>n.flatMap(w=>{if(e.componentStyles&&w.terminal.includes(
-":host"))return[b([w],void 0,h,h.applicationId)];let d=(e.nativeSubjects?.filter(v=>v.applicationId===h.applicationId&&C(f(v),w))??[]).map(v=>b([w],v.subjectId,
-void 0,h.applicationId));return e.componentStyles&&d.length||!e.componentStyles&&e.hostConsumers&&!e.hostConsumers.has(h)?d:!e.componentStyles&&d.length?[b([w],
-void 0,void 0,h.applicationId),...d]:[b([w],void 0,void 0,h.applicationId)]}));return h=>{let w=u.map(j=>j(h));return{complete:w.length>0&&w.every(j=>j.complete),
-candidates:w.flatMap(j=>j.candidates)}}}}function Te(t,e,r="all"){let c=e.selectors.flatMap(o=>ce(ee.default.rule({selector:o})));return Ne(ee.default.root(),t,
-!1,e,r)(c)}function ie(t){return(0,Z.default)(t).walk(e=>{if(e.type==="function"&&e.value.toLowerCase()==="selector")return!1;if(e.type==="function"&&e.value.toLowerCase()===
+a=n=>{let d=s.get(n);return d||(d=de(te.default.rule({selector:n})),s.set(n,d)),d},L=new Map,V=(n,d)=>n.walkDecls(m=>{if(!m.prop.startsWith("--"))return;for(let W=m.
+parent;W;W=W.parent)if(W.type==="atrule"&&/^(mixin|function)$/.test(W.name))return;let v=de(m.parent?.type==="rule"?m.parent:void 0),M=L.get(m.prop)??[];M.push(
+{value:m.value,scopes:v,candidateOnly:d}),L.set(m.prop,M)});V(t,!1);for(let n of e.siblingStyles??[])try{V(n.scss?fe.default.parse(n.css):te.default.parse(n.css),
+!0)}catch{}let S=new Set(e.registeredCustomProperties);t.walkAtRules("property",n=>{S.add(n.params.trim())});let u=n=>({subjectSelectors:n.selectors,partialSubject:!0,
+subjectClassesUnknown:n.subjectClassesUnknown,subjectIdUnknown:n.subjectIdUnknown,subjectOptionalSelectors:n.subjectOptionalSelectors}),w=(n,d)=>!!n.subjectClassesUnknown&&
+d.startsWith("class:")||!!n.subjectIdUnknown&&d.startsWith("id:")||!!n.subjectOptionalSelectors?.some(m=>a(m).some(v=>v.terminal.includes(d))),R=(n,d)=>{let m=n.
+subjectSelectors;if(!m)return!0;if(!d.subjectKnown&&!n.partialSubject)return!1;let v=new Set(m.flatMap(W=>a(W).flatMap(g=>g.terminal))),M=W=>w(n,W);return d.required.
+every(W=>M(W)||v.has(W))&&!d.excluded.some(W=>!M(W)&&v.has(W))},A=(n,d)=>{let m=n.selector;return!R(n,d)||!d.controlled?!1:m===":host"?!!e.componentStyles&&d.anchors.
+length===1&&d.terminal[0]===":host":m===d.selector&&d.simple},z=(n,d)=>{let m=n.selector;if(!R(n,d))return!1;if(m===":host")return e.componentStyles?!0:n.origin?.
+host?R(u(n.origin),d)||!!e.nativeSubjects?.some(M=>!M.hostDetached&&M.applicationId===n.applicationId&&R(u(M),d)):!1;if((n.partialSubject||n.subjectClassesUnknown||
+n.subjectIdUnknown||n.subjectOptionalSelectors?.length)&&(d.anchors.some(W=>w(n,W))||!d.required.length))return!0;let v=a(m);return v.length===1&&v[0].simple&&v[0].
+controlled&&v[0].terminal.some(M=>d.anchors.includes(M)||d.wildcard&&!d.required.length)},f=new WeakMap,l=1,I=n=>{if(!n)return 0;let d=f.get(n);return d||(d=l++,
+f.set(n,d)),d},T=new Map,p=new Map,b=(n,d,m,v,M="all")=>{let W=`${I(v)}:${I(d)}:${I(m)}:${M}:${JSON.stringify(n)}`,g=T.get(W);if(g)return g;let k=x=>{let U=(e.scopedCustomProperties??
+[]).filter(i=>(M!=="own"||!i.incomingHost)&&(!v||!i.applicationId||i.applicationId===v)),h=d&&e.nativeSubjects?.find(i=>i.subjectId===d&&(!v||i.applicationId===
+v)),j=e.hostSubjects?.find(i=>i.applicationId===v),P=m&&v&&j?j:m,C=P?u(P):d&&(U.find(i=>i.subjectId===d&&!i.inherited&&i.partialSubject)??U.find(i=>i.subjectId===
+d&&!i.inherited)??(h?u(h):void 0));p.has(v)||p.set(v,{selectors:[":host"],host:!0,applicationId:v});let H=j??m??p.get(v),q=L.get(x)??[],E=[],O=new Map,y=e.customPropertyWrites!==
+void 0&&e.customPropertyWrites!=="unknown",N=!r&&n.every(i=>i.controlled)&&y&&!S.has(x),X=P?n.some(i=>R(u(P),i)):h?n.some(i=>R(u(h),i)):!!j&&n.some(i=>R(u(j),i)||
+e.nativeSubjects?.some(B=>!B.hostDetached&&B.applicationId===v&&R(u(B),i)));if((h?.untrackedSupply||j?.untrackedSupply&&!h?.hostDetached&&X)&&(N=!1),M!=="own"&&
+j?.supply&&!h?.hostDetached&&X&&!(S.has(x)&&(d||n.every(i=>!!i.pseudoElement)))){let i=j.supply(x);E.push(...i.candidates),i.candidates.length&&(N=!1)}if(M==="a\
+ll"&&h?.sameHost&&X&&!(S.has(x)&&n.every(i=>!!i.pseudoElement))){let i=h.sameHost(x);E.push(...i.candidates),i.candidates.length&&(N=!1)}if(M==="all"&&h&&!h.hostDetached&&
+!S.has(x)){let i=e.hostInheritance?.get(h)?.(x);i?.candidates.length&&(E.push(...i.candidates),N=!1)}if(!S.has(x))for(let i of h?.nativeAncestors??[]){i.untrackedSupply&&
+(N=!1);let B=i.sameHost?.(x);B?.candidates.length&&(E.push(...B.candidates),N=!1);for(let K of q)for(let J of K.scopes)!J.subjectKnown||J.pseudoElement||J.terminal.
+includes(":host")||!R(u(i),J)||(E.push({value:K.value,resolve:b([J],i.subjectId,void 0,i.applicationId)}),N=!1);for(let K of U)if(K.name===x&&K.subjectId===i.subjectId&&
+!K.inherited){for(let J of K.values)E.push({value:J,resolve:b(i.selectors.flatMap(a),i.subjectId,void 0,i.applicationId),fragments:!!K.fragments&&!K.wholeValues?.
+includes(J)});N=!1}}let ne=new Set;for(let i of n){let B=U.filter(D=>D.name===x&&(m?D.selector===":host":!d||D.subjectId===d||D.selector===":host"&&!h?.hostDetached)),
+K=B.filter(D=>A(D,i)),J=K.length>0&&K.every(D=>D.complete&&D.values.length>0&&D.values.every(Y=>!!Y.trim()&&!ge.has(Y.trim().toLowerCase())));for(let D of B){let Y=!!m||
+!d&&(i.terminal.includes(":host")||!e.componentStyles&&!!D.origin?.host&&R(u(D.origin),i));!((D.inherited||i.pseudoElement||D.selector===":host"&&!Y)&&S.has(x))&&
+z(D,i)&&ne.add(D)}(K.length&&!J||y&&e.customPropertyWrites!=="unknown"&&e.customPropertyWrites?.has(x)&&!J)&&(N=!1);let ye=J;for(let D of q){let Y=!1;for(let F of D.
+scopes){if(!e.componentStyles&&F.terminal.includes(":host"))continue;let se=!!e.componentStyles&&F.terminal.includes(":host")&&!i.terminal.includes(":host");if(se&&
+h?.hostDetached||e.componentStyles&&m&&!F.terminal.includes(":host")||D.candidateOnly&&e.componentStyles&&!C&&!i.terminal.includes(":host")&&!se||F.pseudoElement&&
+F.pseudoElement!==i.pseudoElement||!F.pseudoElement&&i.pseudoElement&&S.has(x)||se&&S.has(x))continue;F.controlled||(N=!1);let Ee=i.simple&&F.excluded.some(Z=>i.
+terminal.includes(Z)),we=F.required.length?F.required:F.terminal;if(se&&j?R(u(j),F):C?se||R({...C,partialSubject:!0},F):!Ee&&(!F.required.length&&F.wildcard||!we.
+length||we.some(Z=>Z===":host"?e.componentStyles:i.anchors.includes(Z)))){Y=!0;let Z=O.get(D)??new Set;Z.add(F),O.set(D,Z);let qe=F.conditions.every(pe=>i.conditions.
+includes(pe)),Ve=!!C&&[...F.required,...F.excluded].some(pe=>w(C,pe)),Me=!C||!se&&!Ve&&R({...C,partialSubject:!1,subjectClassesUnknown:!1,subjectIdUnknown:!1,subjectOptionalSelectors:[]},
+F);!D.candidateOnly&&F.controlled&&qe&&Me&&(F.simple||F.selector===i.selector)&&(ye=!0)}}Y&&ge.has(D.value.trim().toLowerCase())&&(N=!1)}ye||(N=!1)}for(let[i,B]of O)
+if(d)for(let K of B)E.push({value:i.value,resolve:b([K],K.terminal.includes(":host")?void 0:d,K.terminal.includes(":host")?H:m,v)});else E.push({value:i.value,resolve:b(
+[...B],void 0,m,v)});for(let i of ne)for(let B of i.values){let K=i.origin?i.origin.selectors.flatMap(a):n;E.push({value:B,resolve:b(K,i.origin?i.origin.subjectId:
+i.subjectId??d,i.origin?i.origin.host?i.origin:void 0:m,i.origin?.applicationId??i.applicationId??v),fragments:!!i.fragments&&!i.wholeValues?.includes(B)})}if(!(S.
+has(x)&&n.every(i=>i.pseudoElement)))for(let i of e.customPropertyValues?.get(x)??[])E.push({value:i,resolve:b(n,d,m,v)});return{complete:N,candidates:E}},$=new Set,
+_=x=>{if($.has(x))return{complete:!1,candidates:[]};$.add(x);try{return k(x)}finally{$.delete(x)}};return T.set(W,_),_};return n=>{if(c)return b(n,c.subjectId,c.
+host?c:void 0,c.applicationId,o);if(!e.hostSubjects?.length)return b(n);let d=e.hostSubjects.flatMap(m=>n.flatMap(v=>{if(e.componentStyles&&v.terminal.includes(
+":host"))return[b([v],void 0,m,m.applicationId)];let W=(e.nativeSubjects?.filter(g=>g.applicationId===m.applicationId&&R(u(g),v))??[]).map(g=>b([v],g.subjectId,
+void 0,m.applicationId));return e.componentStyles&&W.length||!e.componentStyles&&e.hostConsumers&&!e.hostConsumers.has(m)?W:!e.componentStyles&&W.length?[b([v],
+void 0,void 0,m.applicationId),...W]:[b([v],void 0,void 0,m.applicationId)]}));return m=>{let v=d.map(M=>M(m));return{complete:v.length>0&&v.every(M=>M.complete),
+candidates:v.flatMap(M=>M.candidates)}}}}function Te(t,e,r="all"){let c=e.selectors.flatMap(o=>de(te.default.rule({selector:o})));return Ne(te.default.root(),t,
+!1,e,r)(c)}function ie(t){return(0,ee.default)(t).walk(e=>{if(e.type==="function"&&e.value.toLowerCase()==="selector")return!1;if(e.type==="function"&&e.value.toLowerCase()===
 "style"){e.before="",e.after="";let r=e.nodes.find(c=>c.type==="div"&&c.value===":");return r?.type==="div"&&(r.before="",r.after=""),!1}e.type==="space"&&(e.value=
 " "),(e.type==="function"||e.type==="div")&&(e.before="",e.after="")}).toString().trim()}function Pe(t){let e=[];for(let r=t.parent;r;r=r.parent)if(r.type==="ru\
 le"&&e.push(JSON.stringify(["selector",r.selector])),r.type==="atrule"){let c=r,o=/^(media|container)$/i.test(c.name)?ie(c.params):c.params;e.push(JSON.stringify(
@@ -166,23 +166,23 @@ le"&&e.push(JSON.stringify(["selector",r.selector])),r.type==="atrule"){let c=r,
 for(let s of t.parent.nodes){if(s.type==="comment")continue;if(s.type!=="decl")return!1;let a=s.prop.toLowerCase();if(e.has(a)||/^(?:all|overflow-.+|white-space-.+|text-wrap.*)$/.
 test(a))return!1;e.set(a,s.value)}let r=(s,a)=>e.get(s)===a,c=r("width","1px")&&r("height","1px"),o=r("inline-size","1px")&&r("block-size","1px");return!(c||o)||
 !r("position","absolute")||!r("overflow","hidden")||!r("clip-path","inset(50%)")||!r("white-space","nowrap")?!1:c&&/^(width|height)$/.test(t.prop)||o&&/^(inline-size|block-size)$/.
-test(t.prop)||t.prop==="clip-path"||t.prop==="margin"&&t.value==="-1px"}function Ge(t,e,r,c=!1){try{let o=c?ue.default.parse(t):ee.default.parse(t),s=Ne(o,r,c);
-o.walkAtRules(a=>{if(/^(media|container)$/.test(a.name)){let W=`@${a.name} ${a.params}`,q={...e,offset:e.offset+(a.source?.start?.offset??0)};if(/\$|#\{/.test(a.
-params))r.emit(Q(q,"unresolved","warning","Dynamic query threshold cannot be resolved without Sass expansion.","Review compiled queries separately.",W));else if(/[+-]?(?:\d*\.)?\d+(?:px|em|rem|vw|vh|vmin|vmax|cm|mm|in|pt|pc)\b/i.
-test(a.params)){let k=Q(q,"literal-token","error","Fixed query dimensions need an explicit geometry exception.","Record a narrow exception explaining the respon\
-sive threshold.",W),f=(0,te.withBaselineSubject)(k,"CSS at-rule",a.name,ie(a.params));r.emit((0,te.withBaselineContext)(f,...Pe(a)))}}if(/^(mixin|include|extend|function|if|else|for|each|while|use|forward|import)$/.
-test(a.name)&&(c||/\$|#\{/.test(a.params))){let W=a.source?.start?.offset??0;r.emit(Q({...e,offset:e.offset+W},"unresolved","warning",`Sass @${a.name} requires \
+test(t.prop)||t.prop==="clip-path"||t.prop==="margin"&&t.value==="-1px"}function Ge(t,e,r,c=!1){try{let o=c?fe.default.parse(t):te.default.parse(t),s=Ne(o,r,c);
+o.walkAtRules(a=>{if(/^(media|container)$/.test(a.name)){let L=`@${a.name} ${a.params}`,V={...e,offset:e.offset+(a.source?.start?.offset??0)};if(/\$|#\{/.test(a.
+params))r.emit(Q(V,"unresolved","warning","Dynamic query threshold cannot be resolved without Sass expansion.","Review compiled queries separately.",L));else if(/[+-]?(?:\d*\.)?\d+(?:px|em|rem|vw|vh|vmin|vmax|cm|mm|in|pt|pc)\b/i.
+test(a.params)){let S=Q(V,"literal-token","error","Fixed query dimensions need an explicit geometry exception.","Record a narrow exception explaining the respon\
+sive threshold.",L),u=(0,re.withBaselineSubject)(S,"CSS at-rule",a.name,ie(a.params));r.emit((0,re.withBaselineContext)(u,...Pe(a)))}}if(/^(mixin|include|extend|function|if|else|for|each|while|use|forward|import)$/.
+test(a.name)&&(c||/\$|#\{/.test(a.params))){let L=a.source?.start?.offset??0;r.emit(Q({...e,offset:e.offset+L},"unresolved","warning",`Sass @${a.name} requires \
 expansion; its resulting declarations are unverified.`,"Review compiled styles separately or replace with statically inspectable declarations.",a.toString()))}}),
 o.walkDecls(a=>{if(c&&a.prop.startsWith("$")){r.emit(Q({...e,offset:e.offset+(a.source?.start?.offset??0)},"unresolved","warning","Sass variable requires expans\
-ion before its use can be verified.","Review compiled styles separately.",a.toString()));return}let W=a.source?.start?.offset??0;a.prop.startsWith("--")&&r.recordProperty?.(
-a.prop,e.file);let q=a.parent?.type==="rule"?a.parent.selector:void 0;if(Je(a)){r.checked();return}let k=q?`${q}{${a.toString()}}`:a.toString(),f=`${a.prop}:${a.
-value} :: `,y={...r,emit:C=>{let A={...C,source:k+(C.source.startsWith(f)?" :: "+C.source.slice(f.length):"")};r.emit(C.severity==="error"?(0,te.withBaselineContext)(
-A,...Pe(a)):A)}};oe(a.prop,a.value,{...e,offset:e.offset+W},y,s(ce(a.parent?.type==="rule"?a.parent:void 0)))})}catch(o){let s=o,W=t.split(`
-`).slice(0,Math.max(0,(s.line??1)-1)).reduce((q,k)=>q+k.length+1,0)+(s.column??1)-1;r.emit(Q({...e,offset:e.offset+W},"parse-error","error",s.reason??s.message??
+ion before its use can be verified.","Review compiled styles separately.",a.toString()));return}let L=a.source?.start?.offset??0;a.prop.startsWith("--")&&r.recordProperty?.(
+a.prop,e.file);let V=a.parent?.type==="rule"?a.parent.selector:void 0;if(Je(a)){r.checked();return}let S=V?`${V}{${a.toString()}}`:a.toString(),u=`${a.prop}:${a.
+value} :: `,w={...r,emit:R=>{let A={...R,source:S+(R.source.startsWith(u)?" :: "+R.source.slice(u.length):"")};r.emit(R.severity==="error"?(0,re.withBaselineContext)(
+A,...Pe(a)):A)}};oe(a.prop,a.value,{...e,offset:e.offset+L},w,s(de(a.parent?.type==="rule"?a.parent:void 0)))})}catch(o){let s=o,L=t.split(`
+`).slice(0,Math.max(0,(s.line??1)-1)).reduce((V,S)=>V+S.length+1,0)+(s.column??1)-1;r.emit(Q({...e,offset:e.offset+L},"parse-error","error",s.reason??s.message??
 "Cannot parse CSS.","Repair CSS syntax before rerunning the check.",t))}}function Qe(t){let e=0,r=0;for(let c=0;c<t.length;c++)t[c]==="["||t[c]==="("?e++:t[c]===
-"]"||t[c]===")"?e--:t[c]===":"&&e===0&&(r=c+1);return t.slice(r).replace(/^!/,"").replace(/!$/,"")}var de={"sr-only":["width","1px"],border:["border-width","1px"],
+"]"||t[c]===")"?e--:t[c]===":"&&e===0&&(r=c+1);return t.slice(r).replace(/^!/,"").replace(/!$/,"")}var ue={"sr-only":["width","1px"],border:["border-width","1px"],
 ring:["border-width","1px"],outline:["border-width","1px"],rounded:["border-radius","default"],shadow:["box-shadow","default"],blur:["filter","default"],"backdr\
-op-blur":["filter","default"]};for(let t of["grayscale","invert","sepia","backdrop-grayscale","backdrop-invert","backdrop-sepia"])de[t]=[t.startsWith("backdrop-")?
+op-blur":["filter","default"]};for(let t of["grayscale","invert","sepia","backdrop-grayscale","backdrop-invert","backdrop-sepia"])ue[t]=[t.startsWith("backdrop-")?
 "backdrop-filter":"filter",`${t.replace(/^backdrop-/,"")}(1)`];function Ae(){let t={p:"padding",px:"padding-inline",py:"padding-block",pt:"padding-top",pr:"padd\
 ing-right",pb:"padding-bottom",pl:"padding-left",ps:"padding-inline-start",pe:"padding-inline-end",m:"margin",mx:"margin-inline",my:"margin-block",mt:"margin-to\
 p",mr:"margin-right",mb:"margin-bottom",ml:"margin-left",ms:"margin-inline-start",me:"margin-inline-end",gap:"gap","gap-x":"column-gap","gap-y":"row-gap","space\
@@ -211,52 +211,52 @@ dow":"box-shadow","inset-ring":"outline-width"});for(let[r,c]of Object.entries({
 `scroll-padding-${c}`,t[`scroll-m${r}`]=`scroll-margin-${c}`;for(let r of["brightness","contrast","grayscale","hue-rotate","invert","opacity","saturate","sepia",
 "blur"])r!=="opacity"&&(t[r]="filter"),t[`backdrop-${r}`]="backdrop-filter";for(let r of["x","y","t","r","b","l"])for(let c of["from","to"])t[`mask-${r}-${c}`]=
 "mask-position";return t["mask-radial-at"]="mask-position",e.push(...Object.keys(t),"border-bs","border-be","divide-bs","divide-be"),{mapping:t,prefixes:e}}function Xe(){
-return[...Object.keys(de),...Ae().prefixes]}function Ye(t){if(t==="sr-only")return de[t];let e=/^\[([\w-]+):(.+)\]$/.exec(t);if(e)return[e[1],e[2].replace(/_/g,
-" ")];let r=/^-?(bg|mask)-(linear|radial|conic)(?:-(.+))?$/.exec(t);if(r){let[,D,T,g]=r;if(D==="mask"&&/^(from|to)(?:-|$)/.test(g??"")){let u=g.replace(/^(from|to)-/,
-""),h=/^[[(]([a-z-]+):/.exec(u)?.[1],w=u.startsWith("(")?`var(${u.slice(1,-1).replace(/^[a-z-]+:/,"")})`:u.startsWith("[")?u.slice(1,-1).replace(/^[a-z-]+:/,"").
-replace(/_/g," "):u;return[h==="color"?"color":"mask-position",w]}if(D==="mask"&&T==="radial"&&g){if(["circle","ellipse"].includes(g))return;let u=g.startsWith(
-"at-"),h=u?g.slice(3):g,w=h.startsWith("(")?`var(${h.slice(1,-1).replace(/^[a-z-]+:/,"")})`:h.startsWith("[")?h.slice(1,-1).replace(/^[a-z-]+:/,"").replace(/_/g,
-" "):h;return[u?"mask-position":"mask-size",w]}let b=D==="mask"?"mask-image":"background-image",n=`${T}-gradient`;return g?.startsWith("[")&&g.endsWith("]")?[b,
-`${n}(${g.slice(1,-1).replace(/_/g," ")})`]:g?.startsWith("(")&&g.endsWith(")")?[b,`${n}(var(${g.slice(1,-1)}))`]:T==="linear"&&/^to-(t|tr|r|br|b|bl|l|tl)$/.test(
-g??"")?[b,`linear-gradient(to ${{t:"top",tr:"top right",r:"right",br:"bottom right",b:"bottom",bl:"bottom left",l:"left",tl:"top left"}[g.slice(3)]})`]:/^\d+(?:\.\d+)?$/.
-test(g??"")?[b,`${n}(${t.startsWith("-")?"-":""}${g}deg)`]:g?[b,`${n}(${g})`]:[b,`${n}(transparent)`]}let c=/^-?([a-z][a-z-]*?)-(.+)$/.exec(t);if(!c)return de[t];
-let[,o,s]=c,{mapping:a,prefixes:W}=Ae(),q=t.replace(/^-/,""),k=W.sort((D,T)=>T.length-D.length).find(D=>q.startsWith(`${D}-`));k&&(o=k,s=q.slice(k.length+1));let f=/^[[(]([a-z-]+):/.
-exec(s)?.[1],y=s.startsWith("[")&&s.endsWith("]")?s.slice(1,-1).replace(/_/g," ").replace(/^[a-z-]+:/,""):void 0,C=y!==void 0&&!y.startsWith("var(")&&/\b(?:calc|min|max|clamp|mod|rem|sin|cos|tan|asin|acos|atan|atan2|pow|sqrt|hypot|log|exp|round)\(/.
-test(y),A=C||y!==void 0&&/^[+-]?(?:\d*\.)?\d+(?:[eE][+-]?\d+)?(?:cm|mm|Q|in|pc|pt|px|em|ex|ch|rem|lh|rlh|vw|vh|vmin|vmax|vb|vi|svw|svh|lvw|lvh|dvw|dvh|cqw|cqh|cqi|cqb|cqmin|cqmax)$/.
-test(y),z=y!==void 0&&/^[+-]?(?:\d*\.)?\d+%$/.test(y),p=a[o];if(o==="decoration"&&(p=f?["length","number"].includes(f)?"text-decoration-thickness":"text-decorat\
-ion-color":A||/^(?:\d|\[\d|auto$|from-font$)/.test(s)?"text-decoration-thickness":"text-decoration-color"),o==="stroke"&&(p=f?["length","number","percentage"].includes(
-f)?"stroke-width":"stroke":A||z||/^\d|^\[\d/.test(s)?"stroke-width":"stroke"),/^mask-[xytblr]-(from|to)$/.test(o)&&f==="color"&&(p="color"),/^(from|via|to)$/.test(
-o)&&(p=f?["length","percentage"].includes(f)?"background-position":"background-color":A||z?"background-position":"background-color"),o==="bg"){if(/^(auto|cover|contain)$/.
-test(s))return["background-size",s];if(/^(fixed|local|scroll|clip-|origin-|repeat|no-repeat|gradient-to-|center|top|bottom|left|right|none)/.test(s))return;p=f?
+return[...Object.keys(ue),...Ae().prefixes]}function Ye(t){if(t==="sr-only")return ue[t];let e=/^\[([\w-]+):(.+)\]$/.exec(t);if(e)return[e[1],e[2].replace(/_/g,
+" ")];let r=/^-?(bg|mask)-(linear|radial|conic)(?:-(.+))?$/.exec(t);if(r){let[,I,T,p]=r;if(I==="mask"&&/^(from|to)(?:-|$)/.test(p??"")){let d=p.replace(/^(from|to)-/,
+""),m=/^[[(]([a-z-]+):/.exec(d)?.[1],v=d.startsWith("(")?`var(${d.slice(1,-1).replace(/^[a-z-]+:/,"")})`:d.startsWith("[")?d.slice(1,-1).replace(/^[a-z-]+:/,"").
+replace(/_/g," "):d;return[m==="color"?"color":"mask-position",v]}if(I==="mask"&&T==="radial"&&p){if(["circle","ellipse"].includes(p))return;let d=p.startsWith(
+"at-"),m=d?p.slice(3):p,v=m.startsWith("(")?`var(${m.slice(1,-1).replace(/^[a-z-]+:/,"")})`:m.startsWith("[")?m.slice(1,-1).replace(/^[a-z-]+:/,"").replace(/_/g,
+" "):m;return[d?"mask-position":"mask-size",v]}let b=I==="mask"?"mask-image":"background-image",n=`${T}-gradient`;return p?.startsWith("[")&&p.endsWith("]")?[b,
+`${n}(${p.slice(1,-1).replace(/_/g," ")})`]:p?.startsWith("(")&&p.endsWith(")")?[b,`${n}(var(${p.slice(1,-1)}))`]:T==="linear"&&/^to-(t|tr|r|br|b|bl|l|tl)$/.test(
+p??"")?[b,`linear-gradient(to ${{t:"top",tr:"top right",r:"right",br:"bottom right",b:"bottom",bl:"bottom left",l:"left",tl:"top left"}[p.slice(3)]})`]:/^\d+(?:\.\d+)?$/.
+test(p??"")?[b,`${n}(${t.startsWith("-")?"-":""}${p}deg)`]:p?[b,`${n}(${p})`]:[b,`${n}(transparent)`]}let c=/^-?([a-z][a-z-]*?)-(.+)$/.exec(t);if(!c)return ue[t];
+let[,o,s]=c,{mapping:a,prefixes:L}=Ae(),V=t.replace(/^-/,""),S=L.sort((I,T)=>T.length-I.length).find(I=>V.startsWith(`${I}-`));S&&(o=S,s=V.slice(S.length+1));let u=/^[[(]([a-z-]+):/.
+exec(s)?.[1],w=s.startsWith("[")&&s.endsWith("]")?s.slice(1,-1).replace(/_/g," ").replace(/^[a-z-]+:/,""):void 0,R=w!==void 0&&!w.startsWith("var(")&&/\b(?:calc|min|max|clamp|mod|rem|sin|cos|tan|asin|acos|atan|atan2|pow|sqrt|hypot|log|exp|round)\(/.
+test(w),A=R||w!==void 0&&/^[+-]?(?:\d*\.)?\d+(?:[eE][+-]?\d+)?(?:cm|mm|Q|in|pc|pt|px|em|ex|ch|rem|lh|rlh|vw|vh|vmin|vmax|vb|vi|svw|svh|lvw|lvh|dvw|dvh|cqw|cqh|cqi|cqb|cqmin|cqmax)$/.
+test(w),z=w!==void 0&&/^[+-]?(?:\d*\.)?\d+%$/.test(w),f=a[o];if(o==="decoration"&&(f=u?["length","number"].includes(u)?"text-decoration-thickness":"text-decorat\
+ion-color":A||/^(?:\d|\[\d|auto$|from-font$)/.test(s)?"text-decoration-thickness":"text-decoration-color"),o==="stroke"&&(f=u?["length","number","percentage"].includes(
+u)?"stroke-width":"stroke":A||z||/^\d|^\[\d/.test(s)?"stroke-width":"stroke"),/^mask-[xytblr]-(from|to)$/.test(o)&&u==="color"&&(f="color"),/^(from|via|to)$/.test(
+o)&&(f=u?["length","percentage"].includes(u)?"background-position":"background-color":A||z?"background-position":"background-color"),o==="bg"){if(/^(auto|cover|contain)$/.
+test(s))return["background-size",s];if(/^(fixed|local|scroll|clip-|origin-|repeat|no-repeat|gradient-to-|center|top|bottom|left|right|none)/.test(s))return;f=u?
 {image:"background-image",length:"background-size",size:"background-size","bg-size":"background-size",percentage:"background-position",position:"background-posi\
-tion"}[f]??"background-color":/^\[(?:repeating-)?(?:linear|radial|conic)-gradient\(|^\[url\(/.test(s)?"background-image":A||z?"background-position":"background-\
-color"}if(o==="text"){if(/^(left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)$/.test(s))return;p=f?["length","percentage","absolute-\
-size","relative-size"].includes(f)?"font-size":"color":/^(?:size-|xs(?:\/|$)|sm(?:\/|$)|base(?:\/|$)|lg(?:\/|$)|[2-9]?xl(?:\/|$))/.test(s)||A||z||y!==void 0&&/^(xx?-small|small|medium|large|xx?-large|xxx-large|larger|smaller)$/.
-test(y)?"font-size":"color"}if(o==="font"&&(p=f?["family-name","generic-name"].includes(f)?"font-family":"font-weight":/^(family-|sans$|serif$|mono$)/.test(s)||
-y!==void 0&&!y.startsWith("var(")&&!C&&!/^[\d.]/.test(y)?"font-family":"font-weight"),/^rounded(?:-(?:s|e|t|r|b|l|ss|se|es|ee|tl|tr|bl|br))?$/.test(o)&&(p="bord\
-er-radius"),/^divide-(x|y)$/.test(o)&&s==="reverse"||o==="ring"&&s==="inset")return;if(/^(?:border|divide)(?:-(?:x|y|t|r|b|l|s|e|bs|be))?$/.test(o)){if(ge.includes(
-s))return;p=f?f==="length"?"border-width":"border-color":A||/^(?:\d+|\[\d.*\])$/.test(s)?"border-width":"border-color"}if(/^(ring|ring-offset|outline|outline-offset)$/.
-test(o)){if(ge.includes(s))return;p=o==="outline-offset"?"outline-width":f?f==="length"?"outline-width":"outline-color":A||/^(?:\d+|\[\d.*\])$/.test(s)?"outline\
--width":"outline-color"}if(["shadow","text-shadow","inset-shadow","drop-shadow"].includes(o)&&f==="color"&&(p="color"),o==="inset-ring"&&f==="color"&&(p="outlin\
-e-color"),!p)return;let l=s;if(l.startsWith("[")&&l.endsWith("]")?l=l.slice(1,-1).replace(/_/g," ").replace(/^(color|length|number|percentage|family-name|generic-name|absolute-size|relative-size|image|url|size|bg-size|position):/,
+tion"}[u]??"background-color":/^\[(?:repeating-)?(?:linear|radial|conic)-gradient\(|^\[url\(/.test(s)?"background-image":A||z?"background-position":"background-\
+color"}if(o==="text"){if(/^(left|center|right|justify|start|end|wrap|nowrap|balance|pretty|ellipsis|clip)$/.test(s))return;f=u?["length","percentage","absolute-\
+size","relative-size"].includes(u)?"font-size":"color":/^(?:size-|xs(?:\/|$)|sm(?:\/|$)|base(?:\/|$)|lg(?:\/|$)|[2-9]?xl(?:\/|$))/.test(s)||A||z||w!==void 0&&/^(xx?-small|small|medium|large|xx?-large|xxx-large|larger|smaller)$/.
+test(w)?"font-size":"color"}if(o==="font"&&(f=u?["family-name","generic-name"].includes(u)?"font-family":"font-weight":/^(family-|sans$|serif$|mono$)/.test(s)||
+w!==void 0&&!w.startsWith("var(")&&!R&&!/^[\d.]/.test(w)?"font-family":"font-weight"),/^rounded(?:-(?:s|e|t|r|b|l|ss|se|es|ee|tl|tr|bl|br))?$/.test(o)&&(f="bord\
+er-radius"),/^divide-(x|y)$/.test(o)&&s==="reverse"||o==="ring"&&s==="inset")return;if(/^(?:border|divide)(?:-(?:x|y|t|r|b|l|s|e|bs|be))?$/.test(o)){if(me.includes(
+s))return;f=u?u==="length"?"border-width":"border-color":A||/^(?:\d+|\[\d.*\])$/.test(s)?"border-width":"border-color"}if(/^(ring|ring-offset|outline|outline-offset)$/.
+test(o)){if(me.includes(s))return;f=o==="outline-offset"?"outline-width":u?u==="length"?"outline-width":"outline-color":A||/^(?:\d+|\[\d.*\])$/.test(s)?"outline\
+-width":"outline-color"}if(["shadow","text-shadow","inset-shadow","drop-shadow"].includes(o)&&u==="color"&&(f="color"),o==="inset-ring"&&u==="color"&&(f="outlin\
+e-color"),!f)return;let l=s;if(l.startsWith("[")&&l.endsWith("]")?l=l.slice(1,-1).replace(/_/g," ").replace(/^(color|length|number|percentage|family-name|generic-name|absolute-size|relative-size|image|url|size|bg-size|position):/,
 ""):l.startsWith("(")&&l.endsWith(")")?l=`var(${l.slice(1,-1).replace(/^(color|length|number|percentage|family-name|generic-name|absolute-size|relative-size|image|url|size|bg-size|position):/,
-"")})`:/^color-/.test(l)?l=`var(--ui-color-${l.slice(6)})`:/^size-/.test(l)?l=`var(--ui-${p==="font-size"?"text":"size"}-${l.slice(5)})`:o==="font"&&l.startsWith(
+"")})`:/^color-/.test(l)?l=`var(--ui-color-${l.slice(6)})`:/^size-/.test(l)?l=`var(--ui-${f==="font-size"?"text":"size"}-${l.slice(5)})`:o==="font"&&l.startsWith(
 "family-")?l=`var(--ui-font-${l.slice(7)})`:o==="font"&&l.startsWith("weight-")?l=`var(--ui-weight-${l.slice(7)})`:/^(p(?:[xytrblse]|bs|be)?|m(?:[xytrblse]|bs|be)?|gap(?:-[xy])?|space-[xy]|scroll-[pm](?:[xytrblse]|bs|be)?|border-spacing(?:-[xy])?)$/.
 test(o)&&!/^\d|auto$/.test(l)?l=`var(--ui-space-${l})`:o==="leading"&&!/^\d|none$|tight$|snug$|normal$|relaxed$|loose$/.test(l)?l=`var(--ui-leading-${l})`:o.startsWith(
 "rounded")&&!/^(none|sm|md|lg|xl|[2-4]xl|full)$/.test(l)&&(l=`var(--ui-radius-${l})`),/^grid-(cols|rows)$/.test(o)&&/^\d+$/.test(l)&&(l=`repeat(${l},minmax(0,1f\
 r))`),/^auto-(cols|rows)$/.test(o)&&l==="fr"&&(l="minmax(0,1fr)"),/^auto-(cols|rows)$/.test(o)&&l==="min"&&(l="min-content"),/^auto-(cols|rows)$/.test(o)&&l==="\
-max"&&(l="max-content"),o==="aspect"&&l==="square"&&(l="1/1"),o==="aspect"&&l==="video"&&(l="16/9"),l==="full"&&/^(width|height|.*-width|.*-height)$/.test(p)&&(l=
-"100%"),l==="min"&&/width|height/.test(p)&&(l="min-content"),l==="max"&&/width|height/.test(p)&&(l="max-content"),l==="fit"&&/width|height/.test(p)&&(l="fit-con\
-tent"),l==="none"&&p==="border-radius"&&(l="0"),p==="opacity"&&l==="100"&&(l="1"),/^scale(?:-[xyz])?$/.test(o)&&/^\d+(?:\.\d+)?$/.test(l)&&(l=String(Number(l)/100)),
+max"&&(l="max-content"),o==="aspect"&&l==="square"&&(l="1/1"),o==="aspect"&&l==="video"&&(l="16/9"),l==="full"&&/^(width|height|.*-width|.*-height)$/.test(f)&&(l=
+"100%"),l==="min"&&/width|height/.test(f)&&(l="min-content"),l==="max"&&/width|height/.test(f)&&(l="max-content"),l==="fit"&&/width|height/.test(f)&&(l="fit-con\
+tent"),l==="none"&&f==="border-radius"&&(l="0"),f==="opacity"&&l==="100"&&(l="1"),/^scale(?:-[xyz])?$/.test(o)&&/^\d+(?:\.\d+)?$/.test(l)&&(l=String(Number(l)/100)),
 /^(rotate(?:-[xyz])?|skew(?:-[xy])?|hue-rotate|backdrop-hue-rotate)$/.test(o)&&/^\d+(?:\.\d+)?$/.test(l)&&(l+="deg"),/^skew(?:-[xy])?$/.test(o)&&(l=`${o==="skew\
--x"?"skewX":o==="skew-y"?"skewY":"skew"}(${l})`),o!=="opacity"&&!(o==="drop-shadow"&&f==="color")&&/^(?:backdrop-)?(?:blur|brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia|drop-shadow)$/.
-test(o)){let D=o.replace(/^backdrop-/,"");D!=="blur"&&D!=="drop-shadow"&&D!=="hue-rotate"&&/^\d+(?:\.\d+)?$/.test(l)&&(l=String(Number(l)/100)),l=`${D}(${l})`}return t.
-startsWith("-")&&(l=`calc(-1 * ${l})`),[p,l]}function Ze(t,e,r,c){for(let o of t.matchAll(/\S+/g)){let s=o[0],a={...e,offset:e.offset+(o.index??0)};if(c?.has(s))
-continue;let W=Qe(s),q=new Set,k=z=>{q.has(z.rule)||(q.add(z.rule),r.emit((0,te.withBaselineSubject)({...z,source:s},"CSS utility",s)))},f=0,y=0;for(let z=0;z<s.
-length;z++){let p=s[z];if(p==="["||p==="(")f++;else if(p==="]"||p===")")f--;else if(p===":"&&f===0){let l=s.slice(y,z);for(let D of r.utilities?.variantThresholds(
-l)??[])oe("width",D,a,{...r,emit:k});y=z+1}}let C;try{C=r.utilities?.(W)}catch(z){k(Q(a,"parse-error","error",`Cannot parse utility: ${z instanceof Error?z.message:
-String(z)}`,"Repair the utility syntax before rerunning the check.",s));continue}if(C){for(let[z,p]of C)oe(z,p,a,{...r,emit:k});continue}let A=Ye(W.replace(/\/(\d+|\[.+\])$/,
-""));if(A){oe(A[0],A[1],a,{...r,emit:k});let z=/\/(\d+|\[.+\])$/.exec(W);z&&oe(A[0]==="font-size"?"line-height":"opacity",A[0]==="font-size"?z[1].replace(/^\[|\]$/g,
-""):/^\d+$/.test(z[1])?String(Number(z[1])/100):z[1].replace(/^\[|\]$/g,""),a,{...r,emit:k})}}}function et(t,e=!1){let r=new Set;try{(e?ue.default.parse(t):ee.default.
+-x"?"skewX":o==="skew-y"?"skewY":"skew"}(${l})`),o!=="opacity"&&!(o==="drop-shadow"&&u==="color")&&/^(?:backdrop-)?(?:blur|brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia|drop-shadow)$/.
+test(o)){let I=o.replace(/^backdrop-/,"");I!=="blur"&&I!=="drop-shadow"&&I!=="hue-rotate"&&/^\d+(?:\.\d+)?$/.test(l)&&(l=String(Number(l)/100)),l=`${I}(${l})`}return t.
+startsWith("-")&&(l=`calc(-1 * ${l})`),[f,l]}function Ze(t,e,r,c){for(let o of t.matchAll(/\S+/g)){let s=o[0],a={...e,offset:e.offset+(o.index??0)};if(c?.has(s))
+continue;let L=Qe(s),V=new Set,S=z=>{V.has(z.rule)||(V.add(z.rule),r.emit((0,re.withBaselineSubject)({...z,source:s},"CSS utility",s)))},u=0,w=0;for(let z=0;z<s.
+length;z++){let f=s[z];if(f==="["||f==="(")u++;else if(f==="]"||f===")")u--;else if(f===":"&&u===0){let l=s.slice(w,z);for(let I of r.utilities?.variantThresholds(
+l)??[])oe("width",I,a,{...r,emit:S});w=z+1}}let R;try{R=r.utilities?.(L)}catch(z){S(Q(a,"parse-error","error",`Cannot parse utility: ${z instanceof Error?z.message:
+String(z)}`,"Repair the utility syntax before rerunning the check.",s));continue}if(R){for(let[z,f]of R)oe(z,f,a,{...r,emit:S});continue}let A=Ye(L.replace(/\/(\d+|\[.+\])$/,
+""));if(A){oe(A[0],A[1],a,{...r,emit:S});let z=/\/(\d+|\[.+\])$/.exec(L);z&&oe(A[0]==="font-size"?"line-height":"opacity",A[0]==="font-size"?z[1].replace(/^\[|\]$/g,
+""):/^\d+$/.test(z[1])?String(Number(z[1])/100):z[1].replace(/^\[|\]$/g,""),a,{...r,emit:S})}}}function et(t,e=!1){let r=new Set;try{(e?fe.default.parse(t):te.default.
 parse(t)).walkRules(o=>{let s=o;for(;s;){if(s.type==="rule"){let a=s.selector;if(/\$|#\{/.test(a)||e&&a.includes("&"))return}if(e&&s.type==="atrule"){let a=s;if(/^(mixin|function|if|else|for|each|while)$/.
-test(a.name)||/\$|#\{/.test(a.params))return}s=s.parent}try{(0,he.default)(a=>{a.walkClasses(W=>{r.add(W.value)})}).processSync(o.selector)}catch{}})}catch{}return r}0&&(module.exports={checkCSS,checkClasses,checkStyle,collectLocalClasses,customPropertyResolver,diagnostic,fallbackUtilityRoots});
+test(a.name)||/\$|#\{/.test(a.params))return}s=s.parent}try{(0,be.default)(a=>{a.walkClasses(L=>{r.add(L.value)})}).processSync(o.selector)}catch{}})}catch{}return r}0&&(module.exports={checkCSS,checkClasses,checkStyle,collectLocalClasses,customPropertyResolver,diagnostic,fallbackUtilityRoots});
