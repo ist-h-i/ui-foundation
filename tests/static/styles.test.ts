@@ -555,10 +555,22 @@ test('an inline size constrained by its parent checks every operand of min()', (
   assert.deepEqual(run('a{width:min(100%,calc(var(--ui-text-test) * var(--ui-leading-test)))}').diagnostics, []);
   assert.deepEqual(run('a{width:min(100%,var(--ui-text-test) * var(--ui-leading-test))}').diagnostics, []);
   assert.deepEqual(run('a{width:min(100%,calc((var(--ui-text-test) * var(--ui-leading-test))))}').diagnostics, []);
-  for (const coefficient of [' * 2', '*2', '/2']) {
-    assert.deepEqual(run('a{width:min(100%,calc((var(--ui-text-test)' + coefficient + ')))}').diagnostics, []);
-  }
   assert.ok(run('a{padding:min(100%,var(--ui-size-test))}').diagnostics.some(d => d.rule === 'literal-token'));
+});
+
+test('multiplication in min() checks the same operands with or without spaces and grouping', () => {
+  const rules = (operand: string) => run(`a{width:min(100%,${operand})}`).diagnostics.map(d => d.rule);
+  const text = 'var(--ui-text-test)';
+  const products = ['* ', ' *', '*', ' * '].flatMap(op => [`2${op}${text}`, `2${op}(${text})`, `${text}${op}2`]);
+  for (const product of [...products, `${text}/2`, `${text}*var(--ui-leading-test)`]) {
+    assert.deepEqual(rules(product), [], product);
+    assert.deepEqual(rules(`calc((${product}))`), [], product);
+  }
+  assert.deepEqual(rules('2*var(--ui-size-test,16px)'), ['literal-token']);
+  assert.deepEqual(rules('16px*var(--ui-leading-test)'), ['literal-token']);
+  assert.deepEqual(rules('calc((2*var(--ui-color-test)))'), ['token-category']);
+  assert.deepEqual(rules(`2*${text},${text}`), ['token-category']);
+  assert.deepEqual(rules('2*theme("size"),var(--ui-size-test)'), ['unresolved']);
 });
 
 test('grid track min() accepts a parent-width cap and still checks the other operands', () => {

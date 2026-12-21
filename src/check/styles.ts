@@ -65,6 +65,22 @@ export function diagnostic(location: SourceLocation, rule: string, severity: 'er
 type ValueNode = ReturnType<typeof valueParser>['nodes'][number];
 const termsOf = (nodes: ValueNode[]) => nodes.filter(node => node.type !== 'space' && node.type !== 'comment');
 
+// The parser splits * only directly inside calc(). In min() and nested
+// parentheses it can instead return a word "2*" or a function named "2*var".
+function mathTerms(nodes: ValueNode[]): ValueNode[] {
+  return nodes.flatMap((node): ValueNode[] => {
+    if ((node.type !== 'word' && node.type !== 'function') || !node.value.includes('*')) return [node];
+    const parts = node.value.split(/(?<!\\)(\*)/);
+    let offset = node.sourceIndex;
+    return parts.flatMap((value, index): ValueNode[] => {
+      const sourceIndex = offset;
+      offset += value.length;
+      if (node.type === 'function' && index === parts.length - 1) return [{ ...node, value, sourceIndex }];
+      return value ? [{ type: 'word', value, sourceIndex, sourceEndIndex: offset }] : [];
+    });
+  });
+}
+
 // Mark only the bound itself. The normal visitor must still check every other
 // operand, alias writer and fallback, even when the expression is unresolved.
 function layoutBounds(property: string, nodes: ValueNode[]): Set<ValueNode> {
@@ -151,8 +167,7 @@ export function checkStyle(property: string, value: string, location: SourceLoca
   const bounds = layoutBounds(normalizedProperty, parsed.nodes);
   const parentCap = [...bounds].some(term => term.value === '100%');
   const arithmetic = (nodes: ValueNode[]) => nodes.some(term =>
-    (term.type === 'word' || term.type === 'div') &&
-    /^(?:[-+*/]|[*/][+-]?(?:\d*\.)?\d+)$/.test(term.value));
+    (term.type === 'word' || term.type === 'div') && /^[-+*/]$/.test(term.value));
   const composition = (categories: string[]) =>
     [...new Set([...categories, ...(categories.includes('space') ? ['size', 'border', 'text'] : []), 'leading'])];
   let aliasBudget = 512;
@@ -164,7 +179,7 @@ export function checkStyle(property: string, value: string, location: SourceLoca
         const fn = node.value.toLowerCase();
         if (node.unclosed) add('parse-error', 'error', 'Unclosed CSS value function.');
         if (!fn && supportedMath.test(parent)) {
-          const terms = node.nodes.filter(child => child.type !== 'space' && child.type !== 'comment');
+          const terms = termsOf(mathTerms(node.nodes));
           let needsOperand = true, malformed = false;
           const consume = (operator: boolean) => { if (needsOperand === operator) malformed = true; needsOperand = operator; };
           for (const term of terms) {
@@ -180,7 +195,7 @@ export function checkStyle(property: string, value: string, location: SourceLoca
           if (!terms.length) add('parse-error', 'error', 'Empty CSS math group.');
           else if (malformed || needsOperand) add('parse-error', 'error', 'CSS math group has a missing operand or operator.');
           const groupCategories = parentCap && arithmetic(terms) ? composition(categories) : categories;
-          visit(node.nodes, parent, groupCategories, coefficients, aliases, seen);
+          visit(terms, parent, groupCategories, coefficients, aliases, seen);
           continue;
         }
         if (fn === 'var') {
@@ -275,18 +290,19 @@ export function checkStyle(property: string, value: string, location: SourceLoca
           const functionCategories = fn === 'drop-shadow' ? ['size', 'space', 'border', 'color'] : fn === 'blur' ? ['size'] : /^(brightness|contrast|grayscale|invert|opacity|saturate|sepia)$/.test(fn) ? ['opacity'] : categories;
           const composedCategories = lengthComposition ? composition(categories) : functionCategories;
           const allowCoefficients = supportedMath.test(fn) && (coefficients || /var\(/.test(valueParser.stringify(node.nodes)));
+          const children = supportedMath.test(fn) ? mathTerms(node.nodes) : node.nodes;
           if (parentCap && lengthComposition) {
             // An arithmetic operand may compose lengths, without changing
             // the token categories accepted by its neighbours.
             const operands: ValueNode[][] = [[]];
-            for (const term of node.nodes) {
+            for (const term of children) {
               if (term.type === 'div' && term.value === ',') operands.push([]);
               else operands[operands.length - 1].push(term);
             }
             for (const operand of operands) {
               visit(operand, fn, arithmetic(operand) ? composedCategories : categories, allowCoefficients, aliases, seen);
             }
-          } else visit(node.nodes, fn, composedCategories, allowCoefficients, aliases, seen);
+          } else visit(children, fn, composedCategories, allowCoefficients, aliases, seen);
         } else add('unresolved', 'warning', `CSS/Sass function ${node.value}() cannot be statically resolved.`);
         continue;
       }
