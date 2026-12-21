@@ -2,7 +2,12 @@
 
 [English](npm-beta-release-notes.en.md)
 
-`@hiroshi.inoue/ui-foundation@0.7.0` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+`@hiroshi.inoue/ui-foundation@0.8.0` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+
+## 0.8.0
+
+- 必要な画面にモーション、直接操作、並列処理の状態表示、SVG・Canvas の図面編集、時間軸と媒体の同期再生を追加できます。静的な画面に再生制御の導入は不要です。
+- 更新前に YAML、生成物、Skill と lockfile を保存してください。数式・QR・バーコードのエンジンを分離しました。利用する場合は [導入ガイド](ui-library-consumer-guide.ja.md#専門機能ごとの追加依存) に従って同じ版のローカルアーカイブを用意し、同期後にバンドルと実操作を確認してください。全件入口でも追加依存の解決が必要になる場合があります。
 
 ## 0.7.0
 

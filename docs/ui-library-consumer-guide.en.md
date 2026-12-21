@@ -9,12 +9,12 @@ UI Foundation generates Angular components, design tokens, a Tailwind theme, a p
 From the app root, install the exact package version and initialize the configuration. Commit `package.json` and `package-lock.json` together so teammates and CI can install the same version with `npm ci`.
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.7.0
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.8.0
 ./node_modules/.bin/ui-foundation --help
 ./node_modules/.bin/ui-foundation init
 ```
 
-The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.7.0` is Node.js 26.14.0, Angular and CDK 22.3.2, and TypeScript 6.0.3. Install the required dependencies before compiling the generated Angular code. [Application dependencies](#application-dependencies) · [Compatibility and recovery](npm-beta-readiness.en.md)
+The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.8.0` is Node.js 26.14.0, Angular and CDK 22.3.2, and TypeScript 6.0.3. Install the required dependencies before compiling the generated Angular code. [Application dependencies](#application-dependencies) · [Compatibility and recovery](npm-beta-readiness.en.md)
 
 `init` creates `ui.config.yaml` and refuses to overwrite an existing configuration. Edit the YAML before generating. English is the default configuration language. Use `init --language ja` for Japanese. `init` stores `default_language: en` (or `ja` with `--language ja`), selecting both starter prose and the generated built-in language/Intl defaults. New English apps need no locale provider for English built-in text. Existing YAML remains unchanged by sync; if it omits this setting, generated defaults stay Japanese. Use the bundled examples as schema references. [English example](../examples/ui.config.example.en.yaml) · [日本語の例](../examples/ui.config.example.yaml)
 
@@ -155,7 +155,7 @@ The generated TypeScript contains inline templates, so include it in Tailwind's 
 
 ## Import generated components
 
-Choose the generated public entry point for your app. This table describes the development version. In 0.7.0, import `SortableList` from `angular/collections`. Versions 0.6.0 and 0.7.0 treat `angular/sortable-list` as internal and have no `angular/motion` entry. The `angular/dialog` and `angular/dialog-variants` entries are public from 0.7.0 onward. Check the guide shipped with your installed version for supported paths.
+Choose the generated public entry point for your app. This table describes version 0.8.0. In 0.7.0, import `SortableList` from `angular/collections`. Versions 0.6.0 and 0.7.0 treat `angular/sortable-list` as internal and have no `angular/motion` entry. The `angular/dialog` and `angular/dialog-variants` entries are public from 0.7.0 onward. Check the guide shipped with your installed version for supported paths.
 
 | Entry point | When to use it |
 | --- | --- |
@@ -276,7 +276,7 @@ Keep `strictTemplates` and `strictInjectionParameters` enabled. The Angular buil
 
 ### Commit a layout change and check an operation
 
-These entries describe the development version. In 0.7.0 use `angular/containers` for `Splitter`, `angular/overlays` for the handles and `angular/notices` for `AsyncRegion`. Use the commit outputs and execution API below only when your generator supports them.
+These entries describe version 0.8.0. In 0.7.0 use `angular/containers` for `Splitter`, `angular/overlays` for the handles and `angular/notices` for `AsyncRegion`. Use the commit outputs and execution API below only when your generator supports them.
 
 Keep the settled ratio in the parent and let the splitter display intermediate values. Arrows commit a step. After Space, press Enter to commit or Escape to cancel. The [panel handles](ui-components.en.md#interactionsession) follow the same convention.
 
@@ -442,7 +442,7 @@ export class AppDrawing {
 
 ### Animate disclosure and reordering
 
-This example requires the development version with public `angular/motion` and `angular/sortable-list` entries. Import each directive on the screen that needs it. This example keeps the note mounted and applies the review order locally.
+This example requires version 0.8.0 with public `angular/motion` and `angular/sortable-list` entries. Import each directive on the screen that needs it. This example keeps the note mounted and applies the review order locally.
 
 ```ts
 import { Component, signal } from '@angular/core';
@@ -512,7 +512,7 @@ At the application root, combining plain `selected(...)` with an empty `provideL
 
 ## Application dependencies
 
-The npm package installs the CLI. Install the dependencies for the generated code in the consuming app and record the exact versions in its lockfile. The `0.7.0` verification setup uses Angular and CDK `22.3.2`, RxJS `7.8.2`, `@lucide/angular@1.52.0`, TypeScript `6.0.3`, and, when Tailwind is used, `tailwindcss@4.3.0`. Use your Angular compiler and builder to compile the app.
+The npm package installs the CLI. Install the dependencies for the generated code in the consuming app and record the exact versions in its lockfile. The `0.8.0` verification setup uses Angular and CDK `22.3.2`, RxJS `7.8.2`, `@lucide/angular@1.52.0`, TypeScript `6.0.3`, and, when Tailwind is used, `tailwindcss@4.3.0`. Use your Angular compiler and builder to compile the app.
 
 ### Specialist dependencies by entry point
 
@@ -533,7 +533,7 @@ Install only the packages for the entries you use. The version table below lists
 | `angular/qr-code` | `@hiroshi.inoue/ui-foundation-qr-code` (`qrcode`) |
 | `angular/barcode` | `@hiroshi.inoue/ui-foundation-barcode` (`jsbarcode`) |
 
-In this development version each engine is an optional local npm archive. Run `node --import tsx scripts/pack-engines.ts` in the source checkout used to build the CLI. From `dist/optional`, copy only the archives your app needs into its `vendor` directory. For example, install the QR archive with `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.7.0.tgz` for a local 0.7.0 build. Commit the chosen archives and lockfile together. These development archives have not been published.
+In 0.8.0 each engine is an optional local npm archive. Run `node --import tsx scripts/pack-engines.ts` in the source checkout used to build the CLI. From `dist/optional`, copy only the archives your app needs into its `vendor` directory. For example, install the QR archive with `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.8.0.tgz` for a local 0.8.0 build. Commit the chosen archives and lockfile together. These optional packages have not been published.
 
 Use the feature entries above. The full index can require resolution of all of them. The generated type declarations and small ESM files under `angular/engines` reference versioned exports. An absent or mismatched engine fails during bundling. A type check alone cannot prove the engine is installed. When bundling `ngc` output separately, copy `angular/engines` alongside the emitted modules before bundling. Remove the feature, worker and deployment assets before uninstalling its engine. Retain the notices of each distributed archive and the generated notices. The repository's own fixture uses the same engine bytes directly for development.
 

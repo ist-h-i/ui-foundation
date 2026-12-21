@@ -21,12 +21,12 @@
 アプリのルートでパッケージの版を指定してインストールし、設定を初期化します。`package.json` と `package-lock.json` を一緒に Git へ登録すると、開発環境や CI で `npm ci` を使って同じ版を導入できます。
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.7.0
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.8.0
 ./node_modules/.bin/ui-foundation --help
 ./node_modules/.bin/ui-foundation init --language ja
 ```
 
-CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.7.0` の検証環境は Node.js 26.14.0、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。**生成 UI に必要な依存関係は、アプリ側で導入します。** 全件入口を使う場合は、画面で使う部品の数にかかわらず、専門部品のエンジンまで型解決できる必要があります。 [依存関係](#依存関係) · [利用契約](npm-beta-readiness.ja.md)
+CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.8.0` の検証環境は Node.js 26.14.0、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。**生成 UI に必要な依存関係は、アプリ側で導入します。** 全件入口を使う場合は、画面で使う部品の数にかかわらず、専門部品のエンジンまで型解決できる必要があります。 [依存関係](#依存関係) · [利用契約](npm-beta-readiness.ja.md)
 
 npm install後は`node_modules/@hiroshi.inoue/ui-foundation/docs/`で、導入した版の利用者文書を読めます。`sync`すると同じ文書が`.agents/skills/project-ui/references/docs/`へコピーされ、アプリ用のSkillと`project-context.md`も生成されます。開発元の計画・ADR・要求マトリクス・監査・検証履歴は配布せず、導入時の必須入力にはしません。
 
@@ -267,7 +267,7 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 
 ## 公開入口と Angular のビルド
 
-利用する部品に応じて、生成先の公開入口を選びます。以下は開発版の一覧です。0.7.0 では `SortableList` を `angular/collections` から読み込みます。0.6.0 と 0.7.0 では `angular/sortable-list` は内部実装で、`angular/motion` は含まれません。`angular/dialog` と `angular/dialog-variants` は 0.7.0 から公開しています。導入済みの版に同梱された利用ガイドで、対応する入口を確認してください。
+利用する部品に応じて、生成先の公開入口を選びます。以下は 0.8.0 の一覧です。0.7.0 では `SortableList` を `angular/collections` から読み込みます。0.6.0 と 0.7.0 では `angular/sortable-list` は内部実装で、`angular/motion` は含まれません。`angular/dialog` と `angular/dialog-variants` は 0.7.0 から公開しています。導入済みの版に同梱された利用ガイドで、対応する入口を確認してください。
 
 | 公開入口 | 用途 |
 | --- | --- |
@@ -446,7 +446,7 @@ export class DepartmentScreen {
 
 ### 配置を確定する、処理の結果を照会する
 
-開発版で使える入口です。0.7.0 では `Splitter` は `angular/containers`、`MoveHandle` と `ResizeHandle` は `angular/overlays`、`AsyncRegion` は `angular/notices` から読み込みます。ここで紹介する確定通知と実行状態は、生成した版が対応している場合に使ってください。
+0.8.0 で使える入口です。0.7.0 では `Splitter` は `angular/containers`、`MoveHandle` と `ResizeHandle` は `angular/overlays`、`AsyncRegion` は `angular/notices` から読み込みます。ここで紹介する確定通知と実行状態は、生成した版が対応している場合に使ってください。
 
 分割領域では、親が確定済みの比率を持ち、変更を確定したときだけ更新します。操作中の比率は部品が表示します。矢印キーで一段階ずつ変更できます。Space の後は Enter で確定、Escape で取消しです。[移動とサイズ変更の契約](ui-components.md#interactionsession) も同じです。
 
@@ -547,7 +547,7 @@ export class Player {
 
 ### 図形編集
 
-ネットワーク図、付箋ボード、帳票、画面レイアウト、承認フローは同じ編集領域で扱えます。次の例は開発版の生成先が `.ui/generated` の場合です。空のページから始め、ツールでノードを選んで「追加」を2回押してください。対象一覧で複数選択を有効にしてもう一方を選び、「接続線を追加」を実行します。左から右に配置した後に「元に戻す」を押すと、配置だけを取り消せます。
+ネットワーク図、付箋ボード、帳票、画面レイアウト、承認フローは同じ編集領域で扱えます。次の例は0.8.0 の生成先が `.ui/generated` の場合です。空のページから始め、ツールでノードを選んで「追加」を2回押してください。対象一覧で複数選択を有効にしてもう一方を選び、「接続線を追加」を実行します。左から右に配置した後に「元に戻す」を押すと、配置だけを取り消せます。
 
 編集領域と各パネルは親の `DrawingState` を共有します。各部品は確定した操作を `intent` で通知します。親で権限や業務条件を確認し、`applyDrawingIntent` が受け付けた状態を渡し直します。この例では編集を許可した文書を開いています。
 
@@ -612,7 +612,7 @@ export class AppDrawing {
 
 ### 開閉と並べ替えに動きを付ける
 
-この例は `angular/motion` と `angular/sortable-list` を公開する開発版で使えます。必要な画面だけでディレクティブを読み込みます。次の例では、メモを閉じても入力を保持し、確認順の変更を画面内に反映します。
+この例は `angular/motion` と `angular/sortable-list` を公開する 0.8.0 で使えます。必要な画面だけでディレクティブを読み込みます。次の例では、メモを閉じても入力を保持し、確認順の変更を画面内に反映します。
 
 ```ts
 import { Component, signal } from '@angular/core';
@@ -674,7 +674,7 @@ import { shape as search } from '../.ui/generated/angular/icons/search';
 
 ## 依存関係
 
-`0.7.0` の検証構成は Angular/CDK `22.3.2`、RxJS `7.8.2`、TypeScript `6.0.3` を使用します。Node の要求版は `package.json` の `engines` に従います。Tailwindを使う場合の検証版は`tailwindcss@4.3.0`です。リポジトリ上の `devDependencies` 分類だけを見て生成部品の runtime engine を省かないでください。利用する生成ソースをアプリで解決できる依存と、再現可能な lockfile が必要です。
+`0.8.0` の検証構成は Angular/CDK `22.3.2`、RxJS `7.8.2`、TypeScript `6.0.3` を使用します。Node の要求版は `package.json` の `engines` に従います。Tailwindを使う場合の検証版は`tailwindcss@4.3.0`です。リポジトリ上の `devDependencies` 分類だけを見て生成部品の runtime engine を省かないでください。利用する生成ソースをアプリで解決できる依存と、再現可能な lockfile が必要です。
 
 ### 専門機能ごとの追加依存
 
@@ -695,7 +695,7 @@ import { shape as search } from '../.ui/generated/angular/icons/search';
 | `angular/qr-code` | `@hiroshi.inoue/ui-foundation-qr-code` (`qrcode`) |
 | `angular/barcode` | `@hiroshi.inoue/ui-foundation-barcode` (`jsbarcode`) |
 
-この開発版では機能ごとにローカルの npm アーカイブを選べます。CLI をビルドしたチェックアウトで `node --import tsx scripts/pack-engines.ts` を実行し、`dist/optional` から必要なものだけを利用先の `vendor` にコピーしてください。例えば手元でビルドした 0.7.0 の QR 用なら `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.7.0.tgz` を実行し、選んだアーカイブと lockfile を一緒に管理します。この開発版の追加パッケージは npm 未公開です。
+0.8.0 では機能ごとにローカルの npm アーカイブを選べます。CLI をビルドしたチェックアウトで `node --import tsx scripts/pack-engines.ts` を実行し、`dist/optional` から必要なものだけを利用先の `vendor` にコピーしてください。例えば手元でビルドした 0.8.0 の QR 用なら `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.8.0.tgz` を実行し、選んだアーカイブと lockfile を一緒に管理します。0.8.0 の追加パッケージは npm 未公開です。
 
 上表の用途別入口を使います。全件入口は未使用機能の依存解決も必要になる場合があります。`angular/engines` には型宣言と、同じ版を指定する短い ESM ファイルを生成します。欠落や版違いはバンドル時に失敗します。型検査だけでは導入を確認できません。`ngc` の出力を別途バンドルする場合は `angular/engines` をコンパイル先の同じ相対位置にコピーします。撤去時は利用箇所・ワーカー・配布資産を先に外します。配布する各アーカイブの原文と生成先の通知を保持してください。リポジトリ内の検証アプリでは同じエンジン本体を直接使います。
 
