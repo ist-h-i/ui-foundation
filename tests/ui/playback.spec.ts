@@ -178,9 +178,12 @@ test('保存中の編集を保持し、結果不明の照会、失敗の再試�
   await seek(page,4000);
   const save=page.locator('[data-save]'),status=page.locator('[data-save-status]');
   const edit=async()=>{await page.locator('[data-stage] [data-surface]').press('ArrowRight');};
-  const packet=await page.locator('[data-object=packet] path').first().boundingBox();
+  const projected=page.locator('[data-object=packet] path').first();
+  await expect.poll(()=>projected.evaluate(path=>(path as SVGGraphicsElement).getBBox().x)).toBeCloseTo(450);
+  const packet=await projected.boundingBox();
   if(!packet)throw new Error('packet unavailable');
   await page.mouse.click(packet.x+packet.width/2,packet.y+packet.height/2);
+  await expect(page.locator('[data-stage] [data-handle="rotate"]')).toBeVisible();
   await edit();
   await expect(status).toHaveText('未保存');
   await page.locator('main > details > summary').last().click();

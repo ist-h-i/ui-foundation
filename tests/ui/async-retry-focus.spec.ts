@@ -37,14 +37,26 @@ async function recordClip(page:Page,durationMs=350):Promise<Buffer>{
   const canvas=document.createElement('canvas');canvas.width=100;canvas.height=80;
   const context=canvas.getContext('2d');if(!context)throw new Error('Expected a native canvas context');
   const stream=canvas.captureStream(10),recorder=new MediaRecorder(stream,{mimeType:'video/webm'}),chunks:Blob[]=[];
-  recorder.ondataavailable=event=>chunks.push(event.data);
+  // A cold encoder can still have only a WebM header when the timer expires.
+  const recorded=new Promise<void>((resolve,reject)=>{
+   recorder.ondataavailable=event=>{
+    if(event.data.size){chunks.push(event.data);resolve();}
+   };
+   recorder.onerror=()=>reject(new Error('Unable to record the video fixture'));
+  });
   const result=new Promise<string>(resolve=>{recorder.onstop=()=>{
    stream.getTracks().forEach(track=>track.stop());
    const reader=new FileReader();reader.onload=()=>resolve(String(reader.result).split(',')[1]!);
    reader.readAsDataURL(new Blob(chunks,{type:'video/webm'}));
   };});
-  recorder.start();let frame=0;const paint=()=>{context.fillStyle=frame++%2?'blue':'navy';context.fillRect(0,0,100,80);};paint();const animation=setInterval(paint,100);
-  await new Promise(resolve=>setTimeout(resolve,durationMs));clearInterval(animation);recorder.stop();return result;
+  recorder.start(100);let frame=0;const paint=()=>{context.fillStyle=frame++%2?'blue':'navy';context.fillRect(0,0,100,80);};paint();const animation=setInterval(paint,100);
+  try{
+   await Promise.all([recorded,new Promise(resolve=>setTimeout(resolve,durationMs))]);
+  }finally{
+   clearInterval(animation);
+   if(recorder.state!=='inactive')recorder.stop();
+  }
+  return result;
  },durationMs);
  return Buffer.from(encoded,'base64');
 }
