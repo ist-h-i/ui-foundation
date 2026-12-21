@@ -206,6 +206,29 @@ git archive 202042da63a4b20f44ed4c97cbe522350ef323b2 research/integration/rechec
 
 ## 5用途の標準採用を調べる standard
 
+[結果と適用範囲](../../docs/verification/dynamic-ui-standard.ja.md)に初回の提出とレビュー後の標準例を分けて記録した。
+
+### 5用途を試す
+
+`standard/C` にあるのは採点時の原稿。標準例を使うときは、リポジトリのルートで次の手順を実行する。コピーにだけ[画面レビューを反映する差分](standard-examples.patch)を適用する。
+
+~~~sh
+set -eu
+mkdir -p .local
+sample=$(mktemp -d .local/standard-XXXXXX)
+git archive HEAD research/integration/standard | tar xf - -C "$sample"
+git apply --directory="$sample" research/integration/standard-examples.patch
+examples="$sample/research/integration/standard"
+(cd "$examples" && shasum -a 256 -c SHA256SUMS)
+echo "$examples/C/R2"
+~~~
+
+`R2/U1.ts` は審査、`U2.ts` は並列実行、`U3.ts` は図面と再生、`U4.ts` は観測、`U5.ts` は読み物。日本語で初期化・同期した独立アプリで、選んだ1ファイルを `src/R2/` に置き、`AppComponent` を起動する。`.ui/generated` への相対位置を維持する。専門図を追加する例は `R1/U4.ts`。この稿だけは [Chart の依存](../../docs/ui-library-consumer-guide.ja.md#専門機能ごとの追加依存)も用意する。通信や権限の変化は模擬している。
+
+### 原稿と標準例の検査
+
+下記は原稿を対象とする。標準例を検査する場合は同じコミットの独立した作業コピーで `git apply research/integration/standard-examples.patch` を行い、そのコピーのルートで実行する。`OUT` は検査ごとに空の絶対パスにする。配布物と `quality.mjs` の入力は同じ候補を使う。
+
 [事前の検証契約](../../docs/verification/dynamic-ui-standard-spec.ja.md)の S1〜S5 を検査する。`recheck` の操作・評価と隔離方法を引き継ぐ。各回に渡す資料は以前の補足に加え、R0 で [standard-initial](protocol/standard-initial.md)、R1 で [standard-change](protocol/standard-change.md)、R2 で [standard-handoff](protocol/standard-handoff.md)。その時点までの要求だけを開示し、各回の提出物を先に固定する。既存稿の再採点は行わない。
 
 ~~~sh

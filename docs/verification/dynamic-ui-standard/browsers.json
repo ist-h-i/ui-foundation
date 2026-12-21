@@ -1,0 +1,330 @@
+{
+  "product": "d055302405b497f2e8758feedb69434bda2b27a9",
+  "cli": "d5aa30807e7b260f78553aa9485087c1aeb9b691537c7df4d8b8f7ca22911a1f",
+  "browsers": {
+    "chromium": "153.0.8010.12",
+    "firefox": "155.0",
+    "webkit": "26.6"
+  },
+  "fixture": {
+    "count": 326,
+    "sha256": "7e315fde76d4252e9969987810861fa8f7e50d89361feccbdde925d27e346ed3",
+    "main": "8b9ca5c641f000b2f9f0c9ba0e9fa38cf4641ad9836de9e40f603b72aa90c49c",
+    "html": "372da4417e1eee17078f9ec7802bfd91fcd0458babdb934e966402005070d0e7",
+    "css": "df39bad3fe6c24e2bbf6d754820ba0dec937c2f244ebca7eb1484b44611050d1"
+  },
+  "runs": {
+    "playback": {
+      "revision": "d055302405b497f2e8758feedb69434bda2b27a9",
+      "started": "2026-12-20T22:55:19Z",
+      "ended": "2026-12-20T23:04:59Z",
+      "exitCode": 1,
+      "logSha256": "2f4f1553e9a3333a92259f77c6c339d0cc0110feb9f62090a1d00182b4dc90cd",
+      "stats": {
+        "startTime": "2026-12-20T22:55:21.178Z",
+        "duration": 578220.547,
+        "expected": 104,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "passed": {
+        "chromium": 35,
+        "firefox": 34,
+        "webkit": 35
+      },
+      "exceptions": [
+        {
+          "file": "playback.spec.ts",
+          "line": 227,
+          "title": "プレビューと編集のアクセシビリティ、RTL・両プロファイル・320px・文字200%",
+          "project": "firefox",
+          "status": "unexpected"
+        }
+      ],
+      "sourceSha256": "53f68f35c581ba7fcf2bba716e2090b38c835d05925d6daf18f268375161584f"
+    },
+    "integration": {
+      "revision": "d055302405b497f2e8758feedb69434bda2b27a9",
+      "started": "2026-12-20T23:04:59Z",
+      "ended": "2026-12-20T23:26:41Z",
+      "exitCode": 0,
+      "logSha256": "2f6943f457a6222334c0c059cb99878f207806528bf9deef0c0014bfb522a00d",
+      "stats": {
+        "startTime": "2026-12-20T23:05:02.888Z",
+        "duration": 1298488.254,
+        "expected": 186,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "passed": {
+        "chromium": 62,
+        "firefox": 62,
+        "webkit": 62
+      },
+      "exceptions": [],
+      "sourceSha256": "fb44d0cfccd4b0b62fe8a52dd8daea63b6316e8235343a3bdd6d31a962b5cbc3"
+    },
+    "actions": {
+      "revision": "d055302405b497f2e8758feedb69434bda2b27a9",
+      "started": "2026-12-20T23:26:41Z",
+      "ended": "2026-12-20T23:30:07Z",
+      "exitCode": 0,
+      "logSha256": "a2f975c1cc367c1ed29754d148cb185220b68e19194f0a9273cf3b5c9be8e184",
+      "stats": {
+        "startTime": "2026-12-20T23:26:42.492Z",
+        "duration": 205071.925,
+        "expected": 36,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "passed": {
+        "chromium": 12,
+        "firefox": 12,
+        "webkit": 12
+      },
+      "exceptions": [],
+      "sourceSha256": "14ae2e86f6689dd50c3885d8197feefe0030c0cca4cb4b62d7c93c704d7f3861"
+    },
+    "operations": {
+      "revision": "d055302405b497f2e8758feedb69434bda2b27a9",
+      "started": "2026-12-20T23:30:07Z",
+      "ended": "2026-12-20T23:43:54Z",
+      "exitCode": 0,
+      "logSha256": "eea0ea3e75f59258bd40706a47a93b7293b5107fa6de79173176f4fbe951065e",
+      "stats": {
+        "startTime": "2026-12-20T23:30:09.343Z",
+        "duration": 825286.1410000001,
+        "expected": 129,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "passed": {
+        "chromium": 43,
+        "firefox": 43,
+        "webkit": 43
+      },
+      "exceptions": [],
+      "sourceSha256": "48d2c43ed58715afbccad721ede79a1b034ba1b61404eb5c079f45dde9ab4bb3"
+    },
+    "motion": {
+      "revision": "d055302405b497f2e8758feedb69434bda2b27a9",
+      "started": "2026-12-20T23:43:54Z",
+      "ended": "2026-12-20T23:52:35Z",
+      "exitCode": 0,
+      "logSha256": "b5d1efbf2dd3bb3f549c2aaffbc7f77952b3797bd3b901e6ad10e527db08f1c3",
+      "stats": {
+        "startTime": "2026-12-20T23:43:56.984Z",
+        "duration": 518831.782,
+        "expected": 174,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "passed": {
+        "chromium": 58,
+        "firefox": 58,
+        "webkit": 58
+      },
+      "exceptions": [],
+      "sourceSha256": "340105ecd4a1375f3621f72b3a2069fb61ef8b69b7acfee7029c36803afd3c4e"
+    },
+    "drawing": {
+      "revision": "d055302405b497f2e8758feedb69434bda2b27a9",
+      "started": "2026-12-20T23:52:35Z",
+      "ended": "2026-12-20T23:59:30Z",
+      "exitCode": 0,
+      "logSha256": "cc38622a08fe73047726930dd73451cf3472592ea7c8bf64b8958b745b98eb99",
+      "stats": {
+        "startTime": "2026-12-20T23:52:38.773Z",
+        "duration": 412057.905,
+        "expected": 111,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "passed": {
+        "chromium": 37,
+        "firefox": 37,
+        "webkit": 37
+      },
+      "exceptions": [],
+      "sourceSha256": "7fd991175fb6e70217f125d8c459c18800d301037573be5a9a73c8cd456979c4"
+    }
+  },
+  "isolatedFirefox": {
+    "revision": "d055302405b497f2e8758feedb69434bda2b27a9",
+    "started": "2026-12-20T23:22:26Z",
+    "ended": "2026-12-20T23:22:52Z",
+    "exitCode": 0,
+    "logSha256": "d2455b2c0c70b7dc75aff19304bfebbb2817497060caace7f2697e8b50c7aa8d",
+    "stats": {
+      "startTime": "2026-12-20T23:22:27.780Z",
+      "duration": 24781.147,
+      "expected": 1,
+      "skipped": 0,
+      "unexpected": 0,
+      "flaky": 0
+    },
+    "passed": {
+      "firefox": 1
+    },
+    "exceptions": [],
+    "sourceSha256": "2063c5dde1a0f5864b6b93e16e5e546e2278e8bfcff10a83fd62036c251edfb8",
+    "row": {
+      "file": "playback.spec.ts",
+      "line": 227,
+      "title": "プレビューと編集のアクセシビリティ、RTL・両プロファイル・320px・文字200%",
+      "project": "firefox",
+      "status": "expected"
+    }
+  },
+  "earlierDiagnostics": {
+    "cross-playback": {
+      "stats": {
+        "startTime": "2026-12-20T22:37:12.985Z",
+        "duration": 273335.168,
+        "expected": 101,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "passed": {
+        "chromium": 34,
+        "firefox": 34,
+        "webkit": 33
+      },
+      "exceptions": [
+        {
+          "file": "playback.spec.ts",
+          "line": 17,
+          "title": "正逆、速度、区間ループ、スクロールへの介入と動き低減",
+          "project": "webkit",
+          "status": "unexpected"
+        }
+      ],
+      "sourceSha256": "4f4091f674508b0d03f41ffbccd129a430609079916a6f7015ef7faa7164072a"
+    },
+    "end-cross": {
+      "stats": {
+        "startTime": "2026-12-20T22:44:58.295Z",
+        "duration": 30750.564,
+        "expected": 5,
+        "skipped": 0,
+        "unexpected": 0,
+        "flaky": 0
+      },
+      "passed": {
+        "webkit": 5
+      },
+      "exceptions": [],
+      "sourceSha256": "d99ad3635983e0a876b61c819052bbaab308445a3304a3a6d72f250f8dfef9e4"
+    },
+    "bound-before": {
+      "stats": {
+        "startTime": "2026-12-20T22:46:49.494Z",
+        "duration": 34093.581,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 3,
+        "flaky": 0
+      },
+      "passed": {
+        "chromium": 0,
+        "firefox": 0,
+        "webkit": 0
+      },
+      "exceptions": [
+        {
+          "file": "playback.spec.ts",
+          "line": 17,
+          "title": "Home and End synchronize the playback boundaries even without a final scroll event",
+          "project": "chromium",
+          "status": "unexpected"
+        },
+        {
+          "file": "playback.spec.ts",
+          "line": 17,
+          "title": "Home and End synchronize the playback boundaries even without a final scroll event",
+          "project": "firefox",
+          "status": "unexpected"
+        },
+        {
+          "file": "playback.spec.ts",
+          "line": 17,
+          "title": "Home and End synchronize the playback boundaries even without a final scroll event",
+          "project": "webkit",
+          "status": "unexpected"
+        }
+      ],
+      "sourceSha256": "abaabda577fdaeb8e9a0081159942db0ec78082fe15166873c3d2f4eb8bd5c66"
+    },
+    "verified/wheel-before": {
+      "stats": {
+        "startTime": "2026-12-20T22:51:04.812Z",
+        "duration": 11277.037,
+        "expected": 0,
+        "skipped": 0,
+        "unexpected": 1,
+        "flaky": 0
+      },
+      "passed": {
+        "chromium": 0
+      },
+      "exceptions": [
+        {
+          "file": "playback.spec.ts",
+          "line": 17,
+          "title": "Home and End synchronize the playback boundaries even without a final scroll event",
+          "project": "chromium",
+          "status": "unexpected"
+        }
+      ],
+      "sourceSha256": "ec5015c65edac519ca6ddbdbd778f01c45150de9a1bd7e366511a928cabea5a0"
+    }
+  },
+  "focused": {
+    "verify": {
+      "revision": "f1b1ec2675126391406c9c60bedad58cf907e4bd",
+      "started": "2026-12-20T22:24:19Z",
+      "ended": "2026-12-20T22:25:51Z",
+      "exitCode": 0,
+      "logSha256": "91c07f88b4995a51dd09033ff7708d4430e96c8efcb55499ddd674878c259bec",
+      "tests": 88,
+      "pass": 88,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "audit-tools": {
+      "revision": "f1b1ec2675126391406c9c60bedad58cf907e4bd",
+      "started": "2026-12-20T22:25:51Z",
+      "ended": "2026-12-20T22:25:59Z",
+      "exitCode": 0,
+      "logSha256": "a82fbf04e93dfc62ac45c5675f2e4fdd59115a2b2ca3f4818dba32e5747abfbc",
+      "tests": 37,
+      "pass": 37,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "probe-tests": {
+      "revision": "f1b1ec2675126391406c9c60bedad58cf907e4bd",
+      "started": "2026-12-20T22:23:29Z",
+      "ended": "2026-12-20T22:28:04Z",
+      "exitCode": 0,
+      "logSha256": "51240686f21388d90e123eb8b2757c2d12301856c72d1d27eaa6997c0c445a2c",
+      "tests": 33,
+      "pass": 33,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  }
+}

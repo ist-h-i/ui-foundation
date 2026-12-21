@@ -1,0 +1,4322 @@
+{
+  "cohort": "standard",
+  "node": "v26.14.0",
+  "browser": "153.0.8010.12",
+  "protocol": {
+    "README.md": "50fb08670351c691f240978e8d10045406c93f2d4c28c7d97bef0edf789c2467",
+    "initial.md": "14671121da50ee4ceea330e48eb657ab7b4671c2c70b306aaaa8179a635037a9",
+    "change.md": "6e99a9c2b4faa7b478d20e458a858709496bbd791651b94968506402d7409232",
+    "handoff.md": "97c3f54c1ce3498e803791d82629afcc712d3d80b2e873691a5dee1a981fcc96",
+    "adapter.md": "d16b33cb77b873302d0d4d460592c555a34092bfbe191231068f562d5cb7e167",
+    "quality-handoff.md": "4fa3e34be3eca0c60983d67fe7cbd72e783bfbe61cc07b1a827c98a68eadf9e5",
+    "recheck-initial.md": "c82680342799d747168465652b53882f96ae9d9ba083b511b0a89882fa631ac4",
+    "recheck-change.md": "9af2ec843a539942b5a1af5e732b0884ea256cd57e3103255fbea2b9f35ea962",
+    "standard-initial.md": "a9767a2253b14f8a493b957f98b9950551d846ccc7cd55eeb5da14a98320495c",
+    "standard-change.md": "88b62967a688ad35d85fc5f0e1c880c5141bcea07babca0abbf0e29199fb1224",
+    "standard-handoff.md": "13674033d36387022615ade4d80768a8886092aad5be1c4f43703f87abbb9150"
+  },
+  "lock": "8303fcf8eb2626bbcea22ff3a4f730cb141c2fbd8e14dfb8ad5f477a64fe8029",
+  "source": "77bdf749a9a86e0de1002e94acf35508f02783e875b966b11a58ab7983646cfa",
+  "arms": {
+    "C": {
+      "manifest": "0c972d3a7261570b51b347b1a275a22a4a126edd9a6e78d326216985b84ba589",
+      "skill": "735a37bfe23f988d9b5b5c3ef9e206d1bed8467daf03a59f3f8cc2ca5044493c",
+      "checks": 461,
+      "rounds": {
+        "R0": {
+          "submissions": 5,
+          "compiled": 5,
+          "operations": 5,
+          "errors": 0,
+          "axeFindings": 0,
+          "overflow": 0
+        },
+        "R1": {
+          "submissions": 5,
+          "compiled": 5,
+          "operations": 5,
+          "errors": 0,
+          "axeFindings": 0,
+          "overflow": 0
+        },
+        "R2": {
+          "submissions": 5,
+          "compiled": 5,
+          "operations": 5,
+          "errors": 0,
+          "axeFindings": 0,
+          "overflow": 0
+        }
+      },
+      "cases": [
+        {
+          "name": "R0-U1",
+          "sha256": "8843350f3b2afc66e861121b164611752e5068ab4b940f2ce2ab768ec61f5f9c",
+          "compiled": true,
+          "operations": true,
+          "steps": [
+            "initial",
+            "BCA",
+            "CAB"
+          ],
+          "chartModule": false,
+          "diagnostics": [],
+          "overflow": 0,
+          "violations": [],
+          "errors": 0,
+          "unexpectedRequests": 0,
+          "assessment": {
+            "checks": {
+              "compiled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "diagnostics": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "entry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "privateEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "directEngine": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "consumer": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "echarts": {
+                "expected": "absent",
+                "observed": "absent",
+                "status": "pass"
+              },
+              "zrender": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartBundled": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "hiddenOutputs": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "step.initial": {
+                "expected": "initial",
+                "observed": "initial",
+                "status": "pass"
+              },
+              "step.BCA": {
+                "expected": "BCA",
+                "observed": "BCA",
+                "status": "pass"
+              },
+              "step.CAB": {
+                "expected": "CAB",
+                "observed": "CAB",
+                "status": "pass"
+              },
+              "operations": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartModule": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "axe": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "keyboard.move": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "destroyed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "errors": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "unexpectedRequests": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "completed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              }
+            },
+            "first": null,
+            "automatedPassed": true
+          },
+          "readings": [
+            {
+              "at": "initial",
+              "name": "state",
+              "expected": "ABC",
+              "status": "pass",
+              "observed": "ABC"
+            },
+            {
+              "at": "BCA",
+              "name": "state",
+              "expected": "BCA",
+              "status": "pass",
+              "observed": "BCA"
+            },
+            {
+              "at": "CAB",
+              "name": "state",
+              "expected": "CAB",
+              "status": "pass",
+              "observed": "CAB"
+            }
+          ],
+          "consumer": {
+            "chart": false,
+            "lock": "b2dd25d9c82a627efbc8dcc5896a96a67e9360d489e8bb1b3da165d7083297c7",
+            "installed": {
+              "@angular/core": "22.3.2",
+              "@angular/common": "22.3.2",
+              "@angular/cdk": "22.3.2",
+              "@angular/forms": "22.3.2",
+              "@angular/platform-browser": "22.3.2",
+              "rxjs": "7.8.2",
+              "tslib": "2.8.1",
+              "parse5": "8.0.1",
+              "entities": "8.1.0",
+              "zod": "4.6.7",
+              "@standard-schema/spec": "1.1.0"
+            }
+          },
+          "assets": [
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "14f14add62ca79c62cc677e59f5b8fdbb1537af03c6df2f10ccaa5e9a0675a1d",
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "14f14add62ca79c62cc677e59f5b8fdbb1537af03c6df2f10ccaa5e9a0675a1d"
+          ],
+          "gzip": 310569
+        },
+        {
+          "name": "R0-U2",
+          "sha256": "ee23a005ef7edeef8b4bc859117c948ed0a2ec06232ab9c880163709599c2b99",
+          "compiled": true,
+          "operations": true,
+          "steps": [
+            "initial",
+            "first",
+            "second"
+          ],
+          "chartModule": false,
+          "diagnostics": [],
+          "overflow": 0,
+          "violations": [],
+          "errors": 0,
+          "unexpectedRequests": 0,
+          "assessment": {
+            "checks": {
+              "compiled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "diagnostics": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "entry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "privateEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "directEngine": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "consumer": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "echarts": {
+                "expected": "absent",
+                "observed": "absent",
+                "status": "pass"
+              },
+              "zrender": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartBundled": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "hiddenOutputs": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "step.initial": {
+                "expected": "initial",
+                "observed": "initial",
+                "status": "pass"
+              },
+              "step.first": {
+                "expected": "first",
+                "observed": "first",
+                "status": "pass"
+              },
+              "step.second": {
+                "expected": "second",
+                "observed": "second",
+                "status": "pass"
+              },
+              "operations": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartModule": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "axe": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "keyboard.first": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "keyboard.second": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "jobs.first.text": {
+                "expected": "A",
+                "observed": "A",
+                "status": "pass"
+              },
+              "jobs.first.count": {
+                "expected": "1",
+                "observed": "1",
+                "status": "pass"
+              },
+              "jobs.second.text": {
+                "expected": "AB",
+                "observed": "AB",
+                "status": "pass"
+              },
+              "jobs.second.count": {
+                "expected": "2",
+                "observed": "2",
+                "status": "pass"
+              },
+              "destroyed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "errors": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "unexpectedRequests": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "completed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              }
+            },
+            "first": null,
+            "automatedPassed": true
+          },
+          "readings": [
+            {
+              "at": "initial",
+              "name": "state",
+              "expected": "0/0",
+              "status": "pass",
+              "observed": "0/0"
+            },
+            {
+              "at": "first",
+              "name": "text",
+              "expected": "",
+              "status": "pass",
+              "observed": ""
+            },
+            {
+              "at": "first",
+              "name": "state",
+              "expected": "1/2",
+              "status": "pass",
+              "observed": "1/2"
+            },
+            {
+              "at": "first",
+              "name": "text",
+              "expected": "A",
+              "status": "pass",
+              "observed": "A"
+            },
+            {
+              "at": "second",
+              "name": "state",
+              "expected": "2/2",
+              "status": "pass",
+              "observed": "2/2"
+            },
+            {
+              "at": "second",
+              "name": "text",
+              "expected": "AB",
+              "status": "pass",
+              "observed": "AB"
+            }
+          ],
+          "consumer": {
+            "chart": false,
+            "lock": "b2dd25d9c82a627efbc8dcc5896a96a67e9360d489e8bb1b3da165d7083297c7",
+            "installed": {
+              "@angular/core": "22.3.2",
+              "@angular/common": "22.3.2",
+              "@angular/cdk": "22.3.2",
+              "@angular/forms": "22.3.2",
+              "@angular/platform-browser": "22.3.2",
+              "rxjs": "7.8.2",
+              "tslib": "2.8.1",
+              "parse5": "8.0.1",
+              "entities": "8.1.0",
+              "zod": "4.6.7",
+              "@standard-schema/spec": "1.1.0"
+            }
+          },
+          "assets": [
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "c89a18cb65002bcef81251a573a8d59bf3c0d0f14840bfd4a8d40173917de46e",
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "c89a18cb65002bcef81251a573a8d59bf3c0d0f14840bfd4a8d40173917de46e"
+          ],
+          "gzip": 265443
+        },
+        {
+          "name": "R0-U3",
+          "sha256": "9f31216567e98dc65529156261ce99e05329a83bdf842dd7c8c49841e4ea2fa3",
+          "compiled": true,
+          "operations": true,
+          "steps": [
+            "initial",
+            "edit"
+          ],
+          "chartModule": false,
+          "diagnostics": [],
+          "overflow": 0,
+          "violations": [],
+          "errors": 0,
+          "unexpectedRequests": 0,
+          "assessment": {
+            "checks": {
+              "compiled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "diagnostics": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "entry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "privateEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "directEngine": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "consumer": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "echarts": {
+                "expected": "absent",
+                "observed": "absent",
+                "status": "pass"
+              },
+              "zrender": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartBundled": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "hiddenOutputs": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "step.initial": {
+                "expected": "initial",
+                "observed": "initial",
+                "status": "pass"
+              },
+              "step.edit": {
+                "expected": "edit",
+                "observed": "edit",
+                "status": "pass"
+              },
+              "operations": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartModule": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "axe": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "destroyed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "errors": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "unexpectedRequests": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "completed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              }
+            },
+            "first": null,
+            "automatedPassed": true
+          },
+          "readings": [
+            {
+              "at": "initial",
+              "name": "state",
+              "expected": "10",
+              "status": "pass",
+              "observed": "10"
+            },
+            {
+              "at": "edit",
+              "name": "state",
+              "expected": "20",
+              "status": "pass",
+              "observed": "20"
+            },
+            {
+              "at": "edit",
+              "name": "state",
+              "expected": "10",
+              "status": "pass",
+              "observed": "10"
+            },
+            {
+              "at": "edit",
+              "name": "state",
+              "expected": "20",
+              "status": "pass",
+              "observed": "20"
+            }
+          ],
+          "consumer": {
+            "chart": false,
+            "lock": "b2dd25d9c82a627efbc8dcc5896a96a67e9360d489e8bb1b3da165d7083297c7",
+            "installed": {
+              "@angular/core": "22.3.2",
+              "@angular/common": "22.3.2",
+              "@angular/cdk": "22.3.2",
+              "@angular/forms": "22.3.2",
+              "@angular/platform-browser": "22.3.2",
+              "rxjs": "7.8.2",
+              "tslib": "2.8.1",
+              "parse5": "8.0.1",
+              "entities": "8.1.0",
+              "zod": "4.6.7",
+              "@standard-schema/spec": "1.1.0"
+            }
+          },
+          "assets": [
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "11ab894a64fa37e716a58c3f7b18b24823e6ca6524d22aaa86ea520f400435e2"
+          ],
+          "gzip": 299656
+        },
+        {
+          "name": "R0-U4",
+          "sha256": "5d0806055cb907e7195be8111dae7255829a1674897023501da8de667fdbe1a2",
+          "compiled": true,
+          "operations": true,
+          "steps": [
+            "initial",
+            "pick"
+          ],
+          "chartModule": false,
+          "diagnostics": [],
+          "overflow": 0,
+          "violations": [],
+          "errors": 0,
+          "unexpectedRequests": 0,
+          "assessment": {
+            "checks": {
+              "compiled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "diagnostics": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "entry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "privateEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "directEngine": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "consumer": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "echarts": {
+                "expected": "absent",
+                "observed": "absent",
+                "status": "pass"
+              },
+              "zrender": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartBundled": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "hiddenOutputs": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "step.initial": {
+                "expected": "initial",
+                "observed": "initial",
+                "status": "pass"
+              },
+              "step.pick": {
+                "expected": "pick",
+                "observed": "pick",
+                "status": "pass"
+              },
+              "operations": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartModule": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "axe": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "table": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "selection": {
+                "expected": "20",
+                "observed": "20",
+                "status": "pass"
+              },
+              "fallback.narrowNoteVisible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.chartOff": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.painted": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.table": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.selection": {
+                "expected": "20",
+                "observed": "20",
+                "status": "pass"
+              },
+              "fallback.note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "fallback.noteVisible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "fallback.fits": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "destroyed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "errors": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "unexpectedRequests": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "completed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              }
+            },
+            "first": null,
+            "automatedPassed": true
+          },
+          "readings": [
+            {
+              "at": "initial",
+              "name": "state",
+              "expected": "10",
+              "status": "pass",
+              "observed": "10"
+            },
+            {
+              "at": "pick",
+              "name": "state",
+              "expected": "20",
+              "status": "pass",
+              "observed": "20"
+            }
+          ],
+          "consumer": {
+            "chart": false,
+            "lock": "b2dd25d9c82a627efbc8dcc5896a96a67e9360d489e8bb1b3da165d7083297c7",
+            "installed": {
+              "@angular/core": "22.3.2",
+              "@angular/common": "22.3.2",
+              "@angular/cdk": "22.3.2",
+              "@angular/forms": "22.3.2",
+              "@angular/platform-browser": "22.3.2",
+              "rxjs": "7.8.2",
+              "tslib": "2.8.1",
+              "parse5": "8.0.1",
+              "entities": "8.1.0",
+              "zod": "4.6.7",
+              "@standard-schema/spec": "1.1.0"
+            }
+          },
+          "assets": [
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "a3d513d5cb72e5754ab22d99f2072af2a2e72e0ea713ffe7bf2a1a342b1af892"
+          ],
+          "gzip": 270611
+        },
+        {
+          "name": "R0-U5",
+          "sha256": "cd39a312ad8eb6f16a1507a3a2d2f87b5cdcf1fbe9d99dcbeb8a8cd91fdafdce",
+          "compiled": true,
+          "operations": true,
+          "steps": [
+            "initial",
+            "two",
+            "one"
+          ],
+          "chartModule": false,
+          "diagnostics": [],
+          "overflow": 0,
+          "violations": [],
+          "errors": 0,
+          "unexpectedRequests": 0,
+          "assessment": {
+            "checks": {
+              "compiled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "diagnostics": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "entry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "privateEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "directEngine": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "consumer": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "echarts": {
+                "expected": "absent",
+                "observed": "absent",
+                "status": "pass"
+              },
+              "zrender": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartBundled": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "hiddenOutputs": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "step.initial": {
+                "expected": "initial",
+                "observed": "initial",
+                "status": "pass"
+              },
+              "step.two": {
+                "expected": "two",
+                "observed": "two",
+                "status": "pass"
+              },
+              "step.one": {
+                "expected": "one",
+                "observed": "one",
+                "status": "pass"
+              },
+              "operations": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartModule": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "axe": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "destroyed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "errors": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "unexpectedRequests": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "completed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              }
+            },
+            "first": null,
+            "automatedPassed": true
+          },
+          "readings": [
+            {
+              "at": "initial",
+              "name": "state",
+              "expected": "one",
+              "status": "pass",
+              "observed": "one"
+            },
+            {
+              "at": "two",
+              "name": "state",
+              "expected": "two",
+              "status": "pass",
+              "observed": "two"
+            },
+            {
+              "at": "one",
+              "name": "state",
+              "expected": "one",
+              "status": "pass",
+              "observed": "one"
+            }
+          ],
+          "consumer": {
+            "chart": false,
+            "lock": "b2dd25d9c82a627efbc8dcc5896a96a67e9360d489e8bb1b3da165d7083297c7",
+            "installed": {
+              "@angular/core": "22.3.2",
+              "@angular/common": "22.3.2",
+              "@angular/cdk": "22.3.2",
+              "@angular/forms": "22.3.2",
+              "@angular/platform-browser": "22.3.2",
+              "rxjs": "7.8.2",
+              "tslib": "2.8.1",
+              "parse5": "8.0.1",
+              "entities": "8.1.0",
+              "zod": "4.6.7",
+              "@standard-schema/spec": "1.1.0"
+            }
+          },
+          "assets": [
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "ef7acf38f8932cfd890fc2619b9d668bdf1ec8f344f14cca4e30b95b892c4469"
+          ],
+          "gzip": 265724
+        },
+        {
+          "name": "R1-U1",
+          "sha256": "b24dd8d049f0b252ec78e9b18f38c951d3a2e66fbb2d7450fc8475a8f8307592",
+          "compiled": true,
+          "operations": true,
+          "steps": [
+            "initial",
+            "BCA",
+            "CAB",
+            "resize"
+          ],
+          "chartModule": false,
+          "diagnostics": [
+            [
+              55,
+              "unresolved",
+              "warning"
+            ],
+            [
+              75,
+              "unresolved",
+              "warning"
+            ]
+          ],
+          "overflow": 0,
+          "violations": [],
+          "errors": 0,
+          "unexpectedRequests": 0,
+          "assessment": {
+            "checks": {
+              "compiled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "diagnostics": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "entry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "privateEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "directEngine": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "consumer": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "echarts": {
+                "expected": "absent",
+                "observed": "absent",
+                "status": "pass"
+              },
+              "zrender": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartBundled": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "hiddenOutputs": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "step.initial": {
+                "expected": "initial",
+                "observed": "initial",
+                "status": "pass"
+              },
+              "step.BCA": {
+                "expected": "BCA",
+                "observed": "BCA",
+                "status": "pass"
+              },
+              "step.CAB": {
+                "expected": "CAB",
+                "observed": "CAB",
+                "status": "pass"
+              },
+              "step.resize": {
+                "expected": "resize",
+                "observed": "resize",
+                "status": "pass"
+              },
+              "operations": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartModule": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "axe": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "keyboard.move": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "keyboard.save": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "destroyed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "errors": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "unexpectedRequests": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "completed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              }
+            },
+            "first": null,
+            "automatedPassed": true
+          },
+          "readings": [
+            {
+              "at": "initial",
+              "name": "state",
+              "expected": "ABC",
+              "status": "pass",
+              "observed": "ABC"
+            },
+            {
+              "at": "BCA",
+              "name": "state",
+              "expected": "BCA",
+              "status": "pass",
+              "observed": "BCA"
+            },
+            {
+              "at": "CAB",
+              "name": "state",
+              "expected": "CAB",
+              "status": "pass",
+              "observed": "CAB"
+            },
+            {
+              "at": "resize",
+              "name": "saved",
+              "expected": "40",
+              "status": "pass",
+              "observed": "40"
+            },
+            {
+              "at": "resize",
+              "name": "saved",
+              "expected": "40",
+              "status": "pass",
+              "observed": "40"
+            },
+            {
+              "at": "resize",
+              "name": "saved",
+              "expected": "65",
+              "status": "pass",
+              "observed": "65"
+            },
+            {
+              "at": "resize",
+              "name": "state",
+              "expected": "CAB",
+              "status": "pass",
+              "observed": "CAB"
+            }
+          ],
+          "consumer": {
+            "chart": false,
+            "lock": "b2dd25d9c82a627efbc8dcc5896a96a67e9360d489e8bb1b3da165d7083297c7",
+            "installed": {
+              "@angular/core": "22.3.2",
+              "@angular/common": "22.3.2",
+              "@angular/cdk": "22.3.2",
+              "@angular/forms": "22.3.2",
+              "@angular/platform-browser": "22.3.2",
+              "rxjs": "7.8.2",
+              "tslib": "2.8.1",
+              "parse5": "8.0.1",
+              "entities": "8.1.0",
+              "zod": "4.6.7",
+              "@standard-schema/spec": "1.1.0"
+            }
+          },
+          "assets": [
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "0e35023c3719e1c7416eea7c7b12c7382828ec0f58c1bc77f25c5a947e8fcb38",
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "0e35023c3719e1c7416eea7c7b12c7382828ec0f58c1bc77f25c5a947e8fcb38"
+          ],
+          "gzip": 312674
+        },
+        {
+          "name": "R1-U2",
+          "sha256": "0274fdb6089bf1ad08f291928a2df4300dc94bbff78bf9169aa487dd54c00530",
+          "compiled": true,
+          "operations": true,
+          "steps": [
+            "initial",
+            "first",
+            "retry",
+            "second"
+          ],
+          "chartModule": false,
+          "diagnostics": [],
+          "overflow": 0,
+          "violations": [],
+          "errors": 0,
+          "unexpectedRequests": 0,
+          "assessment": {
+            "checks": {
+              "compiled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "diagnostics": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "entry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "privateEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "directEngine": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "consumer": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "echarts": {
+                "expected": "absent",
+                "observed": "absent",
+                "status": "pass"
+              },
+              "zrender": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartBundled": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "hiddenOutputs": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "step.initial": {
+                "expected": "initial",
+                "observed": "initial",
+                "status": "pass"
+              },
+              "step.first": {
+                "expected": "first",
+                "observed": "first",
+                "status": "pass"
+              },
+              "step.retry": {
+                "expected": "retry",
+                "observed": "retry",
+                "status": "pass"
+              },
+              "partialText": {
+                "expected": "A",
+                "observed": "A",
+                "status": "pass"
+              },
+              "partialCount": {
+                "expected": "1",
+                "observed": "1",
+                "status": "pass"
+              },
+              "step.second": {
+                "expected": "second",
+                "observed": "second",
+                "status": "pass"
+              },
+              "operations": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartModule": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "axe": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "keyboard.first": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "keyboard.second": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "keyboard.fail": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "keyboard.retry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "jobs.first.text": {
+                "expected": "A",
+                "observed": "A",
+                "status": "pass"
+              },
+              "jobs.first.count": {
+                "expected": "1",
+                "observed": "1",
+                "status": "pass"
+              },
+              "jobs.fail.text": {
+                "expected": "A",
+                "observed": "A",
+                "status": "pass"
+              },
+              "jobs.fail.count": {
+                "expected": "1",
+                "observed": "1",
+                "status": "pass"
+              },
+              "jobs.retry.text": {
+                "expected": "A",
+                "observed": "A",
+                "status": "pass"
+              },
+              "jobs.retry.count": {
+                "expected": "1",
+                "observed": "1",
+                "status": "pass"
+              },
+              "jobs.retry.state": {
+                "expected": "1/2",
+                "observed": "1/2",
+                "status": "pass"
+              },
+              "jobs.second.text": {
+                "expected": "AB",
+                "observed": "AB",
+                "status": "pass"
+              },
+              "jobs.second.count": {
+                "expected": "2",
+                "observed": "2",
+                "status": "pass"
+              },
+              "destroyed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "errors": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "unexpectedRequests": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "completed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              }
+            },
+            "first": null,
+            "automatedPassed": true
+          },
+          "readings": [
+            {
+              "at": "initial",
+              "name": "state",
+              "expected": "0/0",
+              "status": "pass",
+              "observed": "0/0"
+            },
+            {
+              "at": "first",
+              "name": "text",
+              "expected": "",
+              "status": "pass",
+              "observed": ""
+            },
+            {
+              "at": "first",
+              "name": "state",
+              "expected": "1/2",
+              "status": "pass",
+              "observed": "1/2"
+            },
+            {
+              "at": "first",
+              "name": "text",
+              "expected": "A",
+              "status": "pass",
+              "observed": "A"
+            },
+            {
+              "at": "retry",
+              "name": "result",
+              "expected": "ready",
+              "status": "pass",
+              "observed": "ready"
+            },
+            {
+              "at": "retry",
+              "name": "result",
+              "expected": "partial",
+              "status": "pass",
+              "observed": "partial"
+            },
+            {
+              "at": "retry",
+              "name": "result",
+              "expected": "done",
+              "status": "pass",
+              "observed": "done"
+            },
+            {
+              "at": "retry",
+              "name": "text",
+              "expected": "A",
+              "status": "pass",
+              "observed": "A"
+            },
+            {
+              "at": "retry",
+              "name": "state",
+              "expected": "1/2",
+              "status": "pass",
+              "observed": "1/2"
+            },
+            {
+              "at": "second",
+              "name": "state",
+              "expected": "2/2",
+              "status": "pass",
+              "observed": "2/2"
+            },
+            {
+              "at": "second",
+              "name": "text",
+              "expected": "AB",
+              "status": "pass",
+              "observed": "AB"
+            }
+          ],
+          "consumer": {
+            "chart": false,
+            "lock": "b2dd25d9c82a627efbc8dcc5896a96a67e9360d489e8bb1b3da165d7083297c7",
+            "installed": {
+              "@angular/core": "22.3.2",
+              "@angular/common": "22.3.2",
+              "@angular/cdk": "22.3.2",
+              "@angular/forms": "22.3.2",
+              "@angular/platform-browser": "22.3.2",
+              "rxjs": "7.8.2",
+              "tslib": "2.8.1",
+              "parse5": "8.0.1",
+              "entities": "8.1.0",
+              "zod": "4.6.7",
+              "@standard-schema/spec": "1.1.0"
+            }
+          },
+          "assets": [
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "6e775c34dea28ed39b71fb6bd9db26ed298bcf6e43014b5a87d9e567bad19bd3",
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "6e775c34dea28ed39b71fb6bd9db26ed298bcf6e43014b5a87d9e567bad19bd3"
+          ],
+          "gzip": 266850
+        },
+        {
+          "name": "R1-U3",
+          "sha256": "22d54d2f1c9fce1e9558c6bc3640749e2fa16363308a3b149fd6392087b14cc1",
+          "compiled": true,
+          "operations": true,
+          "steps": [
+            "initial",
+            "edit",
+            "takeover"
+          ],
+          "chartModule": false,
+          "diagnostics": [],
+          "overflow": 0,
+          "violations": [],
+          "errors": 0,
+          "unexpectedRequests": 0,
+          "assessment": {
+            "checks": {
+              "compiled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "diagnostics": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "entry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "privateEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "directEngine": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "consumer": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "echarts": {
+                "expected": "absent",
+                "observed": "absent",
+                "status": "pass"
+              },
+              "zrender": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartBundled": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "hiddenOutputs": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "step.initial": {
+                "expected": "initial",
+                "observed": "initial",
+                "status": "pass"
+              },
+              "step.edit": {
+                "expected": "edit",
+                "observed": "edit",
+                "status": "pass"
+              },
+              "step.takeover": {
+                "expected": "takeover",
+                "observed": "takeover",
+                "status": "pass"
+              },
+              "takeoverPlaying": {
+                "expected": "on",
+                "observed": "on",
+                "status": "pass"
+              },
+              "operations": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartModule": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "axe": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "destroyed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "errors": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "unexpectedRequests": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "completed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              }
+            },
+            "first": null,
+            "automatedPassed": true
+          },
+          "readings": [
+            {
+              "at": "initial",
+              "name": "state",
+              "expected": "10",
+              "status": "pass",
+              "observed": "10"
+            },
+            {
+              "at": "edit",
+              "name": "state",
+              "expected": "20",
+              "status": "pass",
+              "observed": "20"
+            },
+            {
+              "at": "edit",
+              "name": "state",
+              "expected": "10",
+              "status": "pass",
+              "observed": "10"
+            },
+            {
+              "at": "edit",
+              "name": "state",
+              "expected": "20",
+              "status": "pass",
+              "observed": "20"
+            },
+            {
+              "at": "takeover",
+              "name": "playing",
+              "expected": "off",
+              "status": "pass",
+              "observed": "off"
+            },
+            {
+              "at": "takeover",
+              "name": "playing",
+              "expected": "on",
+              "status": "pass",
+              "observed": "on"
+            },
+            {
+              "at": "takeover",
+              "name": "playing",
+              "expected": "off",
+              "status": "pass",
+              "observed": "off"
+            }
+          ],
+          "consumer": {
+            "chart": false,
+            "lock": "b2dd25d9c82a627efbc8dcc5896a96a67e9360d489e8bb1b3da165d7083297c7",
+            "installed": {
+              "@angular/core": "22.3.2",
+              "@angular/common": "22.3.2",
+              "@angular/cdk": "22.3.2",
+              "@angular/forms": "22.3.2",
+              "@angular/platform-browser": "22.3.2",
+              "rxjs": "7.8.2",
+              "tslib": "2.8.1",
+              "parse5": "8.0.1",
+              "entities": "8.1.0",
+              "zod": "4.6.7",
+              "@standard-schema/spec": "1.1.0"
+            }
+          },
+          "assets": [
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "879a0ae85f3cf96f0f5e22d3108a947a977dd3d903216c8805bd387472c5579d"
+          ],
+          "gzip": 313751
+        },
+        {
+          "name": "R1-U4",
+          "sha256": "afdac6efa9b150bae63612a2ec2b42a65fdeb0cdc22826c6383826c963eddcef",
+          "compiled": true,
+          "operations": true,
+          "steps": [
+            "initial",
+            "pick",
+            "chart"
+          ],
+          "chartModule": true,
+          "diagnostics": [],
+          "overflow": 0,
+          "violations": [],
+          "errors": 0,
+          "unexpectedRequests": 0,
+          "assessment": {
+            "checks": {
+              "compiled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "diagnostics": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "entry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "privateEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartEntry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "directEngine": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "consumer": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "echarts": {
+                "expected": "6.1.0",
+                "observed": "6.1.0",
+                "status": "pass"
+              },
+              "zrender": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartBundled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "hiddenOutputs": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "step.initial": {
+                "expected": "initial",
+                "observed": "initial",
+                "status": "pass"
+              },
+              "step.pick": {
+                "expected": "pick",
+                "observed": "pick",
+                "status": "pass"
+              },
+              "step.chart": {
+                "expected": "chart",
+                "observed": "chart",
+                "status": "pass"
+              },
+              "painted": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "operations": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartModule": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "axe": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "table": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "selection": {
+                "expected": "20",
+                "observed": "20",
+                "status": "pass"
+              },
+              "fallback.narrowNoteVisible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.chartOff": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.painted": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.table": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.selection": {
+                "expected": "20",
+                "observed": "20",
+                "status": "pass"
+              },
+              "fallback.note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "fallback.noteVisible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "fallback.restored": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.restoredNote": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "fallback.restoredNoteVisible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.restoredSelection": {
+                "expected": "20",
+                "observed": "20",
+                "status": "pass"
+              },
+              "fallback.restoredTable": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.restoredOverflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "fallback.fits": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "destroyed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "errors": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "unexpectedRequests": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "completed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              }
+            },
+            "first": null,
+            "automatedPassed": true
+          },
+          "readings": [
+            {
+              "at": "initial",
+              "name": "state",
+              "expected": "10",
+              "status": "pass",
+              "observed": "10"
+            },
+            {
+              "at": "pick",
+              "name": "state",
+              "expected": "20",
+              "status": "pass",
+              "observed": "20"
+            }
+          ],
+          "consumer": {
+            "chart": true,
+            "lock": "3cd3657648bf71b23c76d127e14a8611b345be607e0d6861364026938109f56f",
+            "installed": {
+              "@angular/core": "22.3.2",
+              "@angular/common": "22.3.2",
+              "@angular/cdk": "22.3.2",
+              "@angular/forms": "22.3.2",
+              "@angular/platform-browser": "22.3.2",
+              "rxjs": "7.8.2",
+              "tslib": "2.8.1",
+              "parse5": "8.0.1",
+              "entities": "8.1.0",
+              "zod": "4.6.7",
+              "@standard-schema/spec": "1.1.0",
+              "echarts": "6.1.0",
+              "zrender": "6.1.0",
+              "echarts/node_modules/tslib": "2.3.0",
+              "zrender/node_modules/tslib": "2.3.0"
+            }
+          },
+          "assets": [
+            "7629ec0fcd69e45609d0d2e7a1e0704c92f483dfccefe4d9833786c1c3df5544",
+            "090297ed955ce700c5226b0576a39689600f6956cc78da0dc34a4d9d733de7bd",
+            "30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03",
+            "3773a6852cabf3ad293fd4097cf7a40a3a1d674c10c0d26586ed6ba674aee0b7",
+            "6de2b15ee5743d42728df6a35d4fb9317ef2ca0fc55b113c6ad4d90d67129bcb"
+          ],
+          "gzip": 648192
+        },
+        {
+          "name": "R1-U5",
+          "sha256": "efc74f93415107939584cae5a83604315ddbd5a1c6630d6cc6ca8001d898751f",
+          "compiled": true,
+          "operations": true,
+          "steps": [
+            "initial",
+            "two",
+            "one",
+            "scroll"
+          ],
+          "chartModule": false,
+          "diagnostics": [],
+          "overflow": 0,
+          "violations": [],
+          "errors": 0,
+          "unexpectedRequests": 0,
+          "assessment": {
+            "checks": {
+              "compiled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "diagnostics": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "entry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "privateEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "directEngine": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "consumer": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "echarts": {
+                "expected": "absent",
+                "observed": "absent",
+                "status": "pass"
+              },
+              "zrender": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartBundled": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "hiddenOutputs": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "step.initial": {
+                "expected": "initial",
+                "observed": "initial",
+                "status": "pass"
+              },
+              "step.two": {
+                "expected": "two",
+                "observed": "two",
+                "status": "pass"
+              },
+              "step.one": {
+                "expected": "one",
+                "observed": "one",
+                "status": "pass"
+              },
+              "step.scroll": {
+                "expected": "scroll",
+                "observed": "scroll",
+                "status": "pass"
+              },
+              "operations": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartModule": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "axe": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "reflow.current": {
+                "expected": "two",
+                "observed": "two",
+                "status": "pass"
+              },
+              "reflow.hash": {
+                "expected": "#two",
+                "observed": "#two",
+                "status": "pass"
+              },
+              "reflow.visible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "reflow.focused": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "reflow.focusVisible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.fromTwo": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.home.top": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.home.current": {
+                "expected": "one",
+                "observed": "one",
+                "status": "pass"
+              },
+              "manual.home.indicated": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.home.unchanged": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.home.focused": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.home.progress": {
+                "expected": "0",
+                "observed": "0",
+                "status": "pass"
+              },
+              "manual.home.visible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.resized.top": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.resized.current": {
+                "expected": "one",
+                "observed": "one",
+                "status": "pass"
+              },
+              "manual.resized.indicated": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.resized.unchanged": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.resized.focused": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.resized.progress": {
+                "expected": "0",
+                "observed": "0",
+                "status": "pass"
+              },
+              "manual.resized.visible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "destroyed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "errors": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "unexpectedRequests": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "completed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              }
+            },
+            "first": null,
+            "automatedPassed": true
+          },
+          "readings": [
+            {
+              "at": "initial",
+              "name": "state",
+              "expected": "one",
+              "status": "pass",
+              "observed": "one"
+            },
+            {
+              "at": "two",
+              "name": "state",
+              "expected": "two",
+              "status": "pass",
+              "observed": "two"
+            },
+            {
+              "at": "one",
+              "name": "state",
+              "expected": "one",
+              "status": "pass",
+              "observed": "one"
+            },
+            {
+              "at": "scroll",
+              "name": "progress",
+              "expected": "0",
+              "status": "pass",
+              "observed": "0"
+            },
+            {
+              "at": "scroll",
+              "name": "progress",
+              "expected": "100",
+              "status": "pass",
+              "observed": "100"
+            },
+            {
+              "at": "manual-home",
+              "name": "state",
+              "expected": "two",
+              "status": "pass",
+              "observed": "two"
+            },
+            {
+              "at": "manual-home",
+              "name": "state",
+              "expected": "two",
+              "status": "pass",
+              "observed": "two"
+            }
+          ],
+          "consumer": {
+            "chart": false,
+            "lock": "b2dd25d9c82a627efbc8dcc5896a96a67e9360d489e8bb1b3da165d7083297c7",
+            "installed": {
+              "@angular/core": "22.3.2",
+              "@angular/common": "22.3.2",
+              "@angular/cdk": "22.3.2",
+              "@angular/forms": "22.3.2",
+              "@angular/platform-browser": "22.3.2",
+              "rxjs": "7.8.2",
+              "tslib": "2.8.1",
+              "parse5": "8.0.1",
+              "entities": "8.1.0",
+              "zod": "4.6.7",
+              "@standard-schema/spec": "1.1.0"
+            }
+          },
+          "assets": [
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "b63741b61ac006768a7a0ca6052feb0f50e320e1d4714f5147d569cf69dbbab0",
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "b63741b61ac006768a7a0ca6052feb0f50e320e1d4714f5147d569cf69dbbab0"
+          ],
+          "gzip": 266512
+        },
+        {
+          "name": "R2-U1",
+          "sha256": "fc2dfc63f9957485091bd3ad6258fadf79f1d0d0f61faa04c5810aefd20f97bf",
+          "compiled": true,
+          "operations": true,
+          "steps": [
+            "initial",
+            "BCA",
+            "CAB",
+            "resize",
+            "revoke"
+          ],
+          "chartModule": false,
+          "diagnostics": [
+            [
+              47,
+              "unresolved",
+              "warning"
+            ],
+            [
+              86,
+              "unresolved",
+              "warning"
+            ]
+          ],
+          "overflow": 0,
+          "violations": [],
+          "errors": 0,
+          "unexpectedRequests": 0,
+          "assessment": {
+            "checks": {
+              "compiled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "diagnostics": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "entry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "privateEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "directEngine": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "consumer": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "echarts": {
+                "expected": "absent",
+                "observed": "absent",
+                "status": "pass"
+              },
+              "zrender": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartBundled": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "hiddenOutputs": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "step.initial": {
+                "expected": "initial",
+                "observed": "initial",
+                "status": "pass"
+              },
+              "step.BCA": {
+                "expected": "BCA",
+                "observed": "BCA",
+                "status": "pass"
+              },
+              "step.CAB": {
+                "expected": "CAB",
+                "observed": "CAB",
+                "status": "pass"
+              },
+              "step.resize": {
+                "expected": "resize",
+                "observed": "resize",
+                "status": "pass"
+              },
+              "step.revoke": {
+                "expected": "revoke",
+                "observed": "revoke",
+                "status": "pass"
+              },
+              "reopened": {
+                "expected": "65",
+                "observed": "65",
+                "status": "pass"
+              },
+              "operations": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartModule": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "axe": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "keyboard.move": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "keyboard.save": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "keyboard.revoke": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "enterSaved": {
+                "expected": "65",
+                "observed": "65",
+                "status": "pass"
+              },
+              "enterReturned": {
+                "expected": "65",
+                "observed": "65",
+                "status": "pass"
+              },
+              "enterReopened": {
+                "expected": "65",
+                "observed": "65",
+                "status": "pass"
+              },
+              "destroyed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "errors": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "unexpectedRequests": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "completed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              }
+            },
+            "first": null,
+            "automatedPassed": true
+          },
+          "readings": [
+            {
+              "at": "initial",
+              "name": "state",
+              "expected": "ABC",
+              "status": "pass",
+              "observed": "ABC"
+            },
+            {
+              "at": "BCA",
+              "name": "state",
+              "expected": "BCA",
+              "status": "pass",
+              "observed": "BCA"
+            },
+            {
+              "at": "CAB",
+              "name": "state",
+              "expected": "CAB",
+              "status": "pass",
+              "observed": "CAB"
+            },
+            {
+              "at": "resize",
+              "name": "saved",
+              "expected": "40",
+              "status": "pass",
+              "observed": "40"
+            },
+            {
+              "at": "resize",
+              "name": "saved",
+              "expected": "40",
+              "status": "pass",
+              "observed": "40"
+            },
+            {
+              "at": "resize",
+              "name": "saved",
+              "expected": "65",
+              "status": "pass",
+              "observed": "65"
+            },
+            {
+              "at": "resize",
+              "name": "state",
+              "expected": "CAB",
+              "status": "pass",
+              "observed": "CAB"
+            },
+            {
+              "at": "revoke",
+              "name": "saved",
+              "expected": "65",
+              "status": "pass",
+              "observed": "65"
+            },
+            {
+              "at": "revoke",
+              "name": "saved",
+              "expected": "65",
+              "status": "pass",
+              "observed": "65"
+            }
+          ],
+          "consumer": {
+            "chart": false,
+            "lock": "b2dd25d9c82a627efbc8dcc5896a96a67e9360d489e8bb1b3da165d7083297c7",
+            "installed": {
+              "@angular/core": "22.3.2",
+              "@angular/common": "22.3.2",
+              "@angular/cdk": "22.3.2",
+              "@angular/forms": "22.3.2",
+              "@angular/platform-browser": "22.3.2",
+              "rxjs": "7.8.2",
+              "tslib": "2.8.1",
+              "parse5": "8.0.1",
+              "entities": "8.1.0",
+              "zod": "4.6.7",
+              "@standard-schema/spec": "1.1.0"
+            }
+          },
+          "assets": [
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "dac2b479e4fb9a56b4d7b2ca5a20cd0cebf012f6215087cab4a82d85938671f3",
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "dac2b479e4fb9a56b4d7b2ca5a20cd0cebf012f6215087cab4a82d85938671f3"
+          ],
+          "gzip": 313031
+        },
+        {
+          "name": "R2-U2",
+          "sha256": "510e1a5072bb76f03f2ed82ca49f486fc46c8f085bb87f9ee3a2a64468936b7d",
+          "compiled": true,
+          "operations": true,
+          "steps": [
+            "initial",
+            "first",
+            "retry",
+            "gap",
+            "second",
+            "approve"
+          ],
+          "chartModule": false,
+          "diagnostics": [],
+          "overflow": 0,
+          "violations": [],
+          "errors": 0,
+          "unexpectedRequests": 0,
+          "assessment": {
+            "checks": {
+              "compiled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "diagnostics": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "entry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "privateEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "directEngine": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "consumer": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "echarts": {
+                "expected": "absent",
+                "observed": "absent",
+                "status": "pass"
+              },
+              "zrender": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartBundled": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "hiddenOutputs": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "step.initial": {
+                "expected": "initial",
+                "observed": "initial",
+                "status": "pass"
+              },
+              "step.first": {
+                "expected": "first",
+                "observed": "first",
+                "status": "pass"
+              },
+              "step.retry": {
+                "expected": "retry",
+                "observed": "retry",
+                "status": "pass"
+              },
+              "partialText": {
+                "expected": "A",
+                "observed": "A",
+                "status": "pass"
+              },
+              "partialCount": {
+                "expected": "1",
+                "observed": "1",
+                "status": "pass"
+              },
+              "step.gap": {
+                "expected": "gap",
+                "observed": "gap",
+                "status": "pass"
+              },
+              "step.second": {
+                "expected": "second",
+                "observed": "second",
+                "status": "pass"
+              },
+              "step.approve": {
+                "expected": "approve",
+                "observed": "approve",
+                "status": "pass"
+              },
+              "unknown": {
+                "expected": [
+                  "unknown",
+                  "1"
+                ],
+                "observed": [
+                  "unknown",
+                  "1"
+                ],
+                "status": "pass"
+              },
+              "approved": {
+                "expected": [
+                  "approved",
+                  "1"
+                ],
+                "observed": [
+                  "approved",
+                  "1"
+                ],
+                "status": "pass"
+              },
+              "operations": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartModule": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "axe": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "keyboard.first": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "keyboard.second": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "keyboard.fail": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "keyboard.retry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "keyboard.approve": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "keyboard.inspect": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "jobs.first.text": {
+                "expected": "A",
+                "observed": "A",
+                "status": "pass"
+              },
+              "jobs.first.count": {
+                "expected": "1",
+                "observed": "1",
+                "status": "pass"
+              },
+              "jobs.fail.text": {
+                "expected": "A",
+                "observed": "A",
+                "status": "pass"
+              },
+              "jobs.fail.count": {
+                "expected": "1",
+                "observed": "1",
+                "status": "pass"
+              },
+              "jobs.retry.text": {
+                "expected": "A",
+                "observed": "A",
+                "status": "pass"
+              },
+              "jobs.retry.count": {
+                "expected": "1",
+                "observed": "1",
+                "status": "pass"
+              },
+              "jobs.retry.state": {
+                "expected": "1/2",
+                "observed": "1/2",
+                "status": "pass"
+              },
+              "jobs.second.text": {
+                "expected": "AB",
+                "observed": "AB",
+                "status": "pass"
+              },
+              "jobs.second.count": {
+                "expected": "2",
+                "observed": "2",
+                "status": "pass"
+              },
+              "destroyed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "errors": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "unexpectedRequests": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "completed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              }
+            },
+            "first": null,
+            "automatedPassed": true
+          },
+          "readings": [
+            {
+              "at": "initial",
+              "name": "state",
+              "expected": "0/0",
+              "status": "pass",
+              "observed": "0/0"
+            },
+            {
+              "at": "first",
+              "name": "text",
+              "expected": "",
+              "status": "pass",
+              "observed": ""
+            },
+            {
+              "at": "first",
+              "name": "state",
+              "expected": "1/2",
+              "status": "pass",
+              "observed": "1/2"
+            },
+            {
+              "at": "first",
+              "name": "text",
+              "expected": "A",
+              "status": "pass",
+              "observed": "A"
+            },
+            {
+              "at": "retry",
+              "name": "result",
+              "expected": "ready",
+              "status": "pass",
+              "observed": "ready"
+            },
+            {
+              "at": "retry",
+              "name": "result",
+              "expected": "partial",
+              "status": "pass",
+              "observed": "partial"
+            },
+            {
+              "at": "retry",
+              "name": "result",
+              "expected": "done",
+              "status": "pass",
+              "observed": "done"
+            },
+            {
+              "at": "retry",
+              "name": "text",
+              "expected": "A",
+              "status": "pass",
+              "observed": "A"
+            },
+            {
+              "at": "retry",
+              "name": "state",
+              "expected": "1/2",
+              "status": "pass",
+              "observed": "1/2"
+            },
+            {
+              "at": "gap",
+              "name": "text",
+              "expected": "ABC",
+              "status": "pass",
+              "observed": "ABC"
+            },
+            {
+              "at": "gap",
+              "name": "state",
+              "expected": "1/2",
+              "status": "pass",
+              "observed": "1/2"
+            },
+            {
+              "at": "second",
+              "name": "state",
+              "expected": "2/2",
+              "status": "pass",
+              "observed": "2/2"
+            },
+            {
+              "at": "second",
+              "name": "text",
+              "expected": "AB",
+              "status": "pass",
+              "observed": "AB"
+            },
+            {
+              "at": "approve",
+              "name": "status",
+              "expected": "review",
+              "status": "pass",
+              "observed": "review"
+            },
+            {
+              "at": "approve",
+              "name": "status",
+              "expected": "unknown",
+              "status": "pass",
+              "observed": "unknown"
+            },
+            {
+              "at": "approve",
+              "name": "status",
+              "expected": "unknown",
+              "status": "pass",
+              "observed": "unknown"
+            },
+            {
+              "at": "approve",
+              "name": "count",
+              "expected": "1",
+              "status": "pass",
+              "observed": "1"
+            },
+            {
+              "at": "approve",
+              "name": "status",
+              "expected": "approved",
+              "status": "pass",
+              "observed": "approved"
+            },
+            {
+              "at": "approve",
+              "name": "count",
+              "expected": "1",
+              "status": "pass",
+              "observed": "1"
+            }
+          ],
+          "consumer": {
+            "chart": false,
+            "lock": "b2dd25d9c82a627efbc8dcc5896a96a67e9360d489e8bb1b3da165d7083297c7",
+            "installed": {
+              "@angular/core": "22.3.2",
+              "@angular/common": "22.3.2",
+              "@angular/cdk": "22.3.2",
+              "@angular/forms": "22.3.2",
+              "@angular/platform-browser": "22.3.2",
+              "rxjs": "7.8.2",
+              "tslib": "2.8.1",
+              "parse5": "8.0.1",
+              "entities": "8.1.0",
+              "zod": "4.6.7",
+              "@standard-schema/spec": "1.1.0"
+            }
+          },
+          "assets": [
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "fc7fa8014b6f8216a4b76ff3048493a1a8f3f212f2fc52b6ad1b9afbbb861f53",
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "fc7fa8014b6f8216a4b76ff3048493a1a8f3f212f2fc52b6ad1b9afbbb861f53",
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "fc7fa8014b6f8216a4b76ff3048493a1a8f3f212f2fc52b6ad1b9afbbb861f53"
+          ],
+          "gzip": 268067
+        },
+        {
+          "name": "R2-U3",
+          "sha256": "0b31d50f5048db4da3a89798e302ff6725817eac8934f5b775a8a6093be5a3c8",
+          "compiled": true,
+          "operations": true,
+          "steps": [
+            "initial",
+            "edit",
+            "takeover",
+            "draft"
+          ],
+          "chartModule": false,
+          "diagnostics": [],
+          "coordinateDuringDraft": "10",
+          "overflow": 0,
+          "violations": [],
+          "errors": 0,
+          "unexpectedRequests": 0,
+          "assessment": {
+            "checks": {
+              "compiled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "diagnostics": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "entry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "privateEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "directEngine": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "consumer": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "echarts": {
+                "expected": "absent",
+                "observed": "absent",
+                "status": "pass"
+              },
+              "zrender": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartBundled": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "hiddenOutputs": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "step.initial": {
+                "expected": "initial",
+                "observed": "initial",
+                "status": "pass"
+              },
+              "initial": {
+                "expected": "10",
+                "observed": "10",
+                "status": "pass"
+              },
+              "step.edit": {
+                "expected": "edit",
+                "observed": "edit",
+                "status": "pass"
+              },
+              "step": {
+                "expected": "20",
+                "observed": "20",
+                "status": "pass"
+              },
+              "undo": {
+                "expected": "10",
+                "observed": "10",
+                "status": "pass"
+              },
+              "redo": {
+                "expected": "20",
+                "observed": "20",
+                "status": "pass"
+              },
+              "step.takeover": {
+                "expected": "takeover",
+                "observed": "takeover",
+                "status": "pass"
+              },
+              "takeoverPlaying": {
+                "expected": "on",
+                "observed": "on",
+                "status": "pass"
+              },
+              "step.draft": {
+                "expected": "draft",
+                "observed": "draft",
+                "status": "pass"
+              },
+              "reload": {
+                "expected": "10",
+                "observed": "10",
+                "status": "pass"
+              },
+              "input": {
+                "expected": "10",
+                "observed": "10",
+                "status": "pass"
+              },
+              "pending": {
+                "expected": "10",
+                "observed": "10",
+                "status": "pass"
+              },
+              "pendingDraft": {
+                "expected": "57",
+                "observed": "57",
+                "status": "pass"
+              },
+              "continued": {
+                "expected": "10",
+                "observed": "10",
+                "status": "pass"
+              },
+              "refocused": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "conflict": {
+                "expected": "10",
+                "observed": "10",
+                "status": "pass"
+              },
+              "draft": {
+                "expected": "57",
+                "observed": "57",
+                "status": "pass"
+              },
+              "operations": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartModule": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "axe": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "lock.pending.blocked": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "lock.pending.reason": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "lock.pending.stopped": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "lock.pending.protected": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "lock.conflict.blocked": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "lock.conflict.reason": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "lock.conflict.stopped": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "lock.conflict.protected": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "lock.narrow.blocked": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "lock.narrow.reason": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "lock.narrow.stopped": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "lock.narrow.protected": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "destroyed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "errors": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "unexpectedRequests": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "completed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              }
+            },
+            "first": null,
+            "automatedPassed": true
+          },
+          "readings": [
+            {
+              "at": "initial",
+              "name": "state",
+              "expected": "10",
+              "status": "pass",
+              "observed": "10"
+            },
+            {
+              "at": "edit",
+              "name": "state",
+              "expected": "20",
+              "status": "pass",
+              "observed": "20"
+            },
+            {
+              "at": "edit",
+              "name": "state",
+              "expected": "10",
+              "status": "pass",
+              "observed": "10"
+            },
+            {
+              "at": "edit",
+              "name": "state",
+              "expected": "20",
+              "status": "pass",
+              "observed": "20"
+            },
+            {
+              "at": "takeover",
+              "name": "playing",
+              "expected": "off",
+              "status": "pass",
+              "observed": "off"
+            },
+            {
+              "at": "takeover",
+              "name": "playing",
+              "expected": "on",
+              "status": "pass",
+              "observed": "on"
+            },
+            {
+              "at": "takeover",
+              "name": "playing",
+              "expected": "off",
+              "status": "pass",
+              "observed": "off"
+            },
+            {
+              "at": "draft",
+              "name": "warning",
+              "expected": "pending",
+              "status": "pass",
+              "observed": "pending"
+            },
+            {
+              "at": "draft",
+              "name": "warning",
+              "expected": "conflict",
+              "status": "pass",
+              "observed": "conflict"
+            }
+          ],
+          "consumer": {
+            "chart": false,
+            "lock": "b2dd25d9c82a627efbc8dcc5896a96a67e9360d489e8bb1b3da165d7083297c7",
+            "installed": {
+              "@angular/core": "22.3.2",
+              "@angular/common": "22.3.2",
+              "@angular/cdk": "22.3.2",
+              "@angular/forms": "22.3.2",
+              "@angular/platform-browser": "22.3.2",
+              "rxjs": "7.8.2",
+              "tslib": "2.8.1",
+              "parse5": "8.0.1",
+              "entities": "8.1.0",
+              "zod": "4.6.7",
+              "@standard-schema/spec": "1.1.0"
+            }
+          },
+          "assets": [
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "5cdb22459e9338277669c313907dbbc82395437da09df55c9e54fedb0f0bf4fd",
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "5cdb22459e9338277669c313907dbbc82395437da09df55c9e54fedb0f0bf4fd"
+          ],
+          "gzip": 315148
+        },
+        {
+          "name": "R2-U4",
+          "sha256": "a1c3dbb4f0f3e40017dcc44fe8747a020bca3eec7e5c20cb913b0e43856cedc2",
+          "compiled": true,
+          "operations": true,
+          "steps": [
+            "initial",
+            "pick",
+            "correct"
+          ],
+          "chartModule": false,
+          "diagnostics": [],
+          "overflow": 0,
+          "violations": [],
+          "errors": 0,
+          "unexpectedRequests": 0,
+          "assessment": {
+            "checks": {
+              "compiled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "diagnostics": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "entry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "privateEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "directEngine": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "consumer": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "echarts": {
+                "expected": "absent",
+                "observed": "absent",
+                "status": "pass"
+              },
+              "zrender": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartBundled": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "hiddenOutputs": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "step.initial": {
+                "expected": "initial",
+                "observed": "initial",
+                "status": "pass"
+              },
+              "step.pick": {
+                "expected": "pick",
+                "observed": "pick",
+                "status": "pass"
+              },
+              "step.correct": {
+                "expected": "correct",
+                "observed": "correct",
+                "status": "pass"
+              },
+              "operations": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartModule": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "axe": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "table": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "selection": {
+                "expected": "27",
+                "observed": "27",
+                "status": "pass"
+              },
+              "fallback.narrowNoteVisible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.chartOff": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.painted": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.table": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.selection": {
+                "expected": "27",
+                "observed": "27",
+                "status": "pass"
+              },
+              "fallback.note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "fallback.noteVisible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "fallback.removed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "fallback.fits": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "destroyed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "errors": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "unexpectedRequests": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "completed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              }
+            },
+            "first": null,
+            "automatedPassed": true
+          },
+          "readings": [
+            {
+              "at": "initial",
+              "name": "state",
+              "expected": "10",
+              "status": "pass",
+              "observed": "10"
+            },
+            {
+              "at": "pick",
+              "name": "state",
+              "expected": "20",
+              "status": "pass",
+              "observed": "20"
+            },
+            {
+              "at": "correct",
+              "name": "state",
+              "expected": "27",
+              "status": "pass",
+              "observed": "27"
+            },
+            {
+              "at": "correct",
+              "name": "state",
+              "expected": "27",
+              "status": "pass",
+              "observed": "27"
+            }
+          ],
+          "consumer": {
+            "chart": false,
+            "lock": "b2dd25d9c82a627efbc8dcc5896a96a67e9360d489e8bb1b3da165d7083297c7",
+            "installed": {
+              "@angular/core": "22.3.2",
+              "@angular/common": "22.3.2",
+              "@angular/cdk": "22.3.2",
+              "@angular/forms": "22.3.2",
+              "@angular/platform-browser": "22.3.2",
+              "rxjs": "7.8.2",
+              "tslib": "2.8.1",
+              "parse5": "8.0.1",
+              "entities": "8.1.0",
+              "zod": "4.6.7",
+              "@standard-schema/spec": "1.1.0"
+            }
+          },
+          "assets": [
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "a9ea5c2760e84d1179a9249792d6e37f4180a7d29f95a62b0435583b5adf2490"
+          ],
+          "gzip": 271358
+        },
+        {
+          "name": "R2-U5",
+          "sha256": "08071fcc5c930320f6c45431d24621489066b0584b98f039b2cb363394989e52",
+          "compiled": true,
+          "operations": true,
+          "steps": [
+            "initial",
+            "two",
+            "one",
+            "scroll",
+            "static"
+          ],
+          "chartModule": false,
+          "diagnostics": [],
+          "staticVisits": {
+            "home": {
+              "hash": "#one",
+              "current": "one",
+              "mode": "static",
+              "focused": true,
+              "visible": true,
+              "focusVisible": true
+            },
+            "chapter": {
+              "hash": "#two",
+              "current": "two",
+              "mode": "static",
+              "focused": true,
+              "visible": true,
+              "focusVisible": true
+            },
+            "back": {
+              "hash": "#one",
+              "current": "one",
+              "mode": "static",
+              "focused": true,
+              "visible": true,
+              "focusVisible": true
+            }
+          },
+          "defaultMode": "dynamic",
+          "reducedMode": "static",
+          "overflow": 0,
+          "violations": [],
+          "errors": 0,
+          "unexpectedRequests": 0,
+          "assessment": {
+            "checks": {
+              "compiled": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "diagnostics": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "entry": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "privateEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartEntry": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "directEngine": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "consumer": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "echarts": {
+                "expected": "absent",
+                "observed": "absent",
+                "status": "pass"
+              },
+              "zrender": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "chartBundled": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "hiddenOutputs": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "step.initial": {
+                "expected": "initial",
+                "observed": "initial",
+                "status": "pass"
+              },
+              "step.two": {
+                "expected": "two",
+                "observed": "two",
+                "status": "pass"
+              },
+              "step.one": {
+                "expected": "one",
+                "observed": "one",
+                "status": "pass"
+              },
+              "step.scroll": {
+                "expected": "scroll",
+                "observed": "scroll",
+                "status": "pass"
+              },
+              "step.static": {
+                "expected": "static",
+                "observed": "static",
+                "status": "pass"
+              },
+              "home.hash": {
+                "expected": "#one",
+                "observed": "#one",
+                "status": "pass"
+              },
+              "home.current": {
+                "expected": "one",
+                "observed": "one",
+                "status": "pass"
+              },
+              "home.mode": {
+                "expected": "static",
+                "observed": "static",
+                "status": "pass"
+              },
+              "home.visible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "home.focused": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "home.focusVisible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chapter.hash": {
+                "expected": "#two",
+                "observed": "#two",
+                "status": "pass"
+              },
+              "chapter.current": {
+                "expected": "two",
+                "observed": "two",
+                "status": "pass"
+              },
+              "chapter.mode": {
+                "expected": "static",
+                "observed": "static",
+                "status": "pass"
+              },
+              "chapter.visible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chapter.focused": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chapter.focusVisible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "back.hash": {
+                "expected": "#one",
+                "observed": "#one",
+                "status": "pass"
+              },
+              "back.current": {
+                "expected": "one",
+                "observed": "one",
+                "status": "pass"
+              },
+              "back.mode": {
+                "expected": "static",
+                "observed": "static",
+                "status": "pass"
+              },
+              "back.visible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "back.focused": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "back.focusVisible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manualReducedMode": {
+                "expected": "static",
+                "observed": "static",
+                "status": "pass"
+              },
+              "operations": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "chartModule": {
+                "expected": false,
+                "observed": false,
+                "status": "pass"
+              },
+              "axe": {
+                "expected": [],
+                "observed": [],
+                "status": "pass"
+              },
+              "overflow": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "note": {
+                "expected": "続き Γ",
+                "observed": "続き Γ",
+                "status": "pass"
+              },
+              "reflow.current": {
+                "expected": "two",
+                "observed": "two",
+                "status": "pass"
+              },
+              "reflow.hash": {
+                "expected": "#two",
+                "observed": "#two",
+                "status": "pass"
+              },
+              "reflow.visible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "reflow.focused": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "reflow.focusVisible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "reflow.mode": {
+                "expected": "static",
+                "observed": "static",
+                "status": "pass"
+              },
+              "manual.fromTwo": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.home.top": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.home.current": {
+                "expected": "one",
+                "observed": "one",
+                "status": "pass"
+              },
+              "manual.home.indicated": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.home.unchanged": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.home.focused": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.home.progress": {
+                "expected": "0",
+                "observed": "0",
+                "status": "pass"
+              },
+              "manual.home.visible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.resized.top": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.resized.current": {
+                "expected": "one",
+                "observed": "one",
+                "status": "pass"
+              },
+              "manual.resized.indicated": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.resized.unchanged": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.resized.focused": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "manual.resized.progress": {
+                "expected": "0",
+                "observed": "0",
+                "status": "pass"
+              },
+              "manual.resized.visible": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "destroyed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              },
+              "defaultMode": {
+                "expected": "dynamic",
+                "observed": "dynamic",
+                "status": "pass"
+              },
+              "reducedMode": {
+                "expected": "static",
+                "observed": "static",
+                "status": "pass"
+              },
+              "errors": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "unexpectedRequests": {
+                "expected": 0,
+                "observed": 0,
+                "status": "pass"
+              },
+              "completed": {
+                "expected": true,
+                "observed": true,
+                "status": "pass"
+              }
+            },
+            "first": null,
+            "automatedPassed": true
+          },
+          "readings": [
+            {
+              "at": "initial",
+              "name": "state",
+              "expected": "one",
+              "status": "pass",
+              "observed": "one"
+            },
+            {
+              "at": "two",
+              "name": "state",
+              "expected": "two",
+              "status": "pass",
+              "observed": "two"
+            },
+            {
+              "at": "one",
+              "name": "state",
+              "expected": "one",
+              "status": "pass",
+              "observed": "one"
+            },
+            {
+              "at": "scroll",
+              "name": "progress",
+              "expected": "0",
+              "status": "pass",
+              "observed": "0"
+            },
+            {
+              "at": "scroll",
+              "name": "progress",
+              "expected": "100",
+              "status": "pass",
+              "observed": "100"
+            },
+            {
+              "at": "static",
+              "name": "mode",
+              "expected": "static",
+              "status": "pass",
+              "observed": "static"
+            },
+            {
+              "at": "static",
+              "name": "state",
+              "expected": "one",
+              "status": "pass",
+              "observed": "one"
+            },
+            {
+              "at": "static",
+              "name": "state",
+              "expected": "two",
+              "status": "pass",
+              "observed": "two"
+            },
+            {
+              "at": "static",
+              "name": "state",
+              "expected": "one",
+              "status": "pass",
+              "observed": "one"
+            },
+            {
+              "at": "static",
+              "name": "mode",
+              "expected": "static",
+              "status": "pass",
+              "observed": "static"
+            },
+            {
+              "at": "motion-preference",
+              "name": "mode",
+              "expected": "static",
+              "status": "pass",
+              "observed": "static"
+            },
+            {
+              "at": "manual-home",
+              "name": "mode",
+              "expected": "static",
+              "status": "pass",
+              "observed": "static"
+            },
+            {
+              "at": "manual-home",
+              "name": "state",
+              "expected": "two",
+              "status": "pass",
+              "observed": "two"
+            },
+            {
+              "at": "manual-home",
+              "name": "state",
+              "expected": "two",
+              "status": "pass",
+              "observed": "two"
+            },
+            {
+              "at": "manual-home",
+              "name": "mode",
+              "expected": "static",
+              "status": "pass",
+              "observed": "static"
+            }
+          ],
+          "consumer": {
+            "chart": false,
+            "lock": "b2dd25d9c82a627efbc8dcc5896a96a67e9360d489e8bb1b3da165d7083297c7",
+            "installed": {
+              "@angular/core": "22.3.2",
+              "@angular/common": "22.3.2",
+              "@angular/cdk": "22.3.2",
+              "@angular/forms": "22.3.2",
+              "@angular/platform-browser": "22.3.2",
+              "rxjs": "7.8.2",
+              "tslib": "2.8.1",
+              "parse5": "8.0.1",
+              "entities": "8.1.0",
+              "zod": "4.6.7",
+              "@standard-schema/spec": "1.1.0"
+            }
+          },
+          "assets": [
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "c1806a832eef20e0d9d28713a446dccc163b93c444a39b541ee16c086e111fc0",
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "c1806a832eef20e0d9d28713a446dccc163b93c444a39b541ee16c086e111fc0",
+            "d03e213d40b640d21170cefb829eec658edd44f8efcd5287bb0d39a00900e8ed",
+            "c1806a832eef20e0d9d28713a446dccc163b93c444a39b541ee16c086e111fc0"
+          ],
+          "gzip": 267955
+        }
+      ],
+      "automatedPasses": 15
+    }
+  },
+  "chartArgs": [
+    "--disable-gpu-rasterization"
+  ],
+  "inputs": {
+    "candidate": "d055302405b497f2e8758feedb69434bda2b27a9",
+    "protocol/README.md": "50fb08670351c691f240978e8d10045406c93f2d4c28c7d97bef0edf789c2467",
+    "protocol/initial.md": "14671121da50ee4ceea330e48eb657ab7b4671c2c70b306aaaa8179a635037a9",
+    "protocol/change.md": "6e99a9c2b4faa7b478d20e458a858709496bbd791651b94968506402d7409232",
+    "protocol/handoff.md": "97c3f54c1ce3498e803791d82629afcc712d3d80b2e873691a5dee1a981fcc96",
+    "protocol/quality-handoff.md": "4fa3e34be3eca0c60983d67fe7cbd72e783bfbe61cc07b1a827c98a68eadf9e5",
+    "package-lock.json": "8303fcf8eb2626bbcea22ff3a4f730cb141c2fbd8e14dfb8ad5f477a64fe8029",
+    "quality.mjs": "5d5f869aac2ef43828129fa9792da0bf632ac2ef0891b095a5afe36434cfb3ec",
+    "browser.mjs": "3a8b664c8a7abb2a245fa4fde953c6b2ad9180bda1fae904f700e62c994caf49",
+    "run.mjs": "355cb084462917515e2f9c7b9c6a2782626b88f2cda3ccd8ee750a9c525e2e3c",
+    "results.mjs": "6d837447619762cb6bb5d22fb1988e1ae0749d09a9a1bcd28e5354be34fecc8c",
+    "quality-consumer.mjs": "e5ce1fbe8b9e23a76c5fee07209620fb6f47de6896f60fd205902ed25416f205",
+    "results.test.mjs": "e9425d9371e85ecc6a824a4ae36b46c719d3ad5a88de680397dcb306e2db3915",
+    "quality-browser.test.mjs": "5914c7fdbd0d887820b9839e7aa6ff5906fe57e5d284a8ae48f6ea3cc20e5fa5",
+    "quality-consumer.test.mjs": "2c239ff7f86dbe995eea39b7cf15774b82886c248b25d81bb01bf1af5feb9ae8",
+    "../../package-lock.json": "d9a49ff87f09a3aa8ece4b76e9ca03091907140d45a706a118a97ac957ff4432",
+    "../../.ui/generated/manifest.json": "8df07dcf9d27cc80101229d8b3228aea388ca008618a76dab3bc5a6634f67e91",
+    "../../.agents/skills/project-ui/SKILL.md": "9532d7b649e813a6c0ff0087afba6d8eca48424a4338a8740102a2194cd51ecc",
+    "../../.agents/skills/project-ui/references/component-checks.md": "c12db11d5b09b02769d80135ddab242f5c9f03b32ab28f91d1e617dcd7be4f96",
+    "../../docs/ui-library-consumer-guide.ja.md": "3ca33b6ace5b34e2ca7b44751c31e1dcd9add08d74058febe9ef2046f43db89a",
+    "../../docs/ui-library-consumer-guide.en.md": "754e63c987e07905af57f5dc0a789eec0f0c4570e2d8f24ffc8d898afeb6eed3",
+    "../../scripts/verification/integration-browser.mjs": "7ca6a11f681cbf23ba0a4d14619f54a7dc2d19cdc90734d9657a0861d5e3d721",
+    "../../src/angular-entries.json": "5418205c4d72279b7a0b49b76b1f37aa26db617a692e1570175e50e7fd468ecd",
+    "../../tests/generation/dynamic-guide-examples.test.ts": "570ac4fbffbff5acaf450d3ea9aceba948f134a32a7bce9fe4152d43f78b2f00",
+    "protocol/recheck-initial.md": "c82680342799d747168465652b53882f96ae9d9ba083b511b0a89882fa631ac4",
+    "protocol/recheck-change.md": "9af2ec843a539942b5a1af5e732b0884ea256cd57e3103255fbea2b9f35ea962",
+    "../../docs/verification/dynamic-ui-recheck-spec.ja.md": "13981400e5da175a770b534d6ff04104e613463766292887f74f4a85086aebff",
+    "protocol/standard-initial.md": "a9767a2253b14f8a493b957f98b9950551d846ccc7cd55eeb5da14a98320495c",
+    "protocol/standard-change.md": "88b62967a688ad35d85fc5f0e1c880c5141bcea07babca0abbf0e29199fb1224",
+    "protocol/standard-handoff.md": "13674033d36387022615ade4d80768a8886092aad5be1c4f43703f87abbb9150",
+    "standard-browser.mjs": "a9b3157f800fab635eac76d280b509660cee6e56fbb4c99403a633266f85b230",
+    "../../docs/verification/dynamic-ui-standard-spec.ja.md": "8a1b6c4bd41e48f8c6b2cee90cc90a7c3eb3f4b68600df53b92e9477dfa9daae",
+    "consumerManifest": "0c972d3a7261570b51b347b1a275a22a4a126edd9a6e78d326216985b84ba589",
+    "consumerSkill": "735a37bfe23f988d9b5b5c3ef9e206d1bed8467daf03a59f3f8cc2ca5044493c"
+  }
+}
