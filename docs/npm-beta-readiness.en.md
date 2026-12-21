@@ -2,7 +2,7 @@
 
 [Japanese](npm-beta-readiness.ja.md)
 
-This is the installation, upgrade and recovery contract for `@hiroshi.inoue/ui-foundation@0.7.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms are retained.
+This is the installation, upgrade and recovery contract for `@hiroshi.inoue/ui-foundation@0.8.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms are retained.
 
 ## Tested environment and public contract
 
@@ -15,7 +15,7 @@ This is the installation, upgrade and recovery contract for `@hiroshi.inoue/ui-f
 | API | Single-file YAML (`schema_version: 1`), split settings (`schema_version: 2`), documented CLI commands and flags, explicit exports from the public Angular entries, semantic tokens, and stable message IDs and their named arguments. The CLI manages the manifest, policy, ownership data, and sync lock. |
 | Check results | CLI `check` combines generation consistency and source checks. Generated `check-ui.cjs` checks policy and source. Documented fields and status meanings are part of the public contract. |
 
-The full `angular/index.ts` entry references specialist components, so apps that use it must resolve the 25 engines and other dependencies listed in the guide. Apps using the public `angular/core.ts` and `angular/forms.ts` entries can use the smaller dependency set in the consumer guide.
+The full `angular/index.ts` entry references specialist components, so apps that use it must resolve the dependencies listed in the guide. Bundles that include formulas, QR codes or barcodes require local engine archives matching the CLI version. Apps using the public `angular/core.ts` and `angular/forms.ts` entries can use the smaller dependency set in the consumer guide.
 
 ## Installation and documentation
 

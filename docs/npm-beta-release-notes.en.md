@@ -2,7 +2,12 @@
 
 [Japanese](npm-beta-release-notes.ja.md)
 
-Consumer changes through `@hiroshi.inoue/ui-foundation@0.7.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+Consumer changes through `@hiroshi.inoue/ui-foundation@0.8.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+
+## 0.8.0
+
+- Add motion, direct manipulation, parallel task status, SVG and Canvas editing, and synchronized playback where needed. Static screens can continue without playback controls.
+- Back up YAML, generated output, the Skill and lockfile before upgrading. Formula, QR and barcode engines now use separate local archives. Follow the [installation guide](ui-library-consumer-guide.en.md) to prepare matching versions, then sync, bundle and test the app. The aggregate entry may also require these dependencies.
 
 ## 0.7.0
 
