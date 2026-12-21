@@ -35,7 +35,7 @@ for(const clockwise of [true,false]){
     gesture.sample(event,{x:250,y:200});
     const selected=applyDrawingIntent(state,gesture.selection!);
     const moved=applyDrawingIntent(selected.state,gesture.preview(true).intent!);
-    assert.ok(moved.accepted,moved.reason);
+    assert.ok(moved.accepted,moved.reason ?? 'Unexpected rejection of star drag');
     assert.deepEqual(currentPage(moved.state).objects,[back,{...star,x:50}]);
   });
 }
