@@ -103,13 +103,17 @@ export function drawingHit(o:DrawingObject,point:DrawingPoint,tolerance=0):boole
   }
   const pts=drawingOutline(o);
   const closed=o.kind==='triangle'||o.kind==='polygon';
-  let inside=false;
+  // Count directed crossings to match the default nonzero fill rule in SVG and Canvas.
+  let winding=0;
   for(let i=closed?0:1;i<pts.length;i++){
     const a=pts[i],b=pts[i===0?pts.length-1:i-1];
     if(distance(point,a,b)<=r)return true;
-    if(closed&&(a.y>point.y)!==(b.y>point.y)&&point.x<(b.x-a.x)*(point.y-a.y)/(b.y-a.y)+a.x)inside=!inside;
+    if(closed&&(a.y>point.y)!==(b.y>point.y)){
+      const x=a.x+(b.x-a.x)*(point.y-a.y)/(b.y-a.y);
+      if(point.x<x)winding+=a.y>b.y?1:-1;
+    }
   }
-  return inside;
+  return winding!==0;
 }
 
 export function snapDrawing(page:DrawingPage,ids:readonly string[],dx:number,dy:number,zoom:number) {
