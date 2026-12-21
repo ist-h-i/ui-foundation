@@ -149,6 +149,8 @@ DOMの `Element.animate()` を直接呼ぶとき、第2引数の数値と、オ�
 
 開発版の `angular/execution` で、状態を返す `requestExecution`、`receiveExecution` または `stopExecutionObservation` を式文として呼び捨てた場合は `unresolved` 警告を出します。名前付き import の別名と名前空間 import のプロパティを型検査で生成元の関数宣言まで照合します。括弧、`void`、`await` で戻り値を捨てる場合も含みます。アプリ側の同名関数、同じ型のアダプター、関数を別の値に代入した後の呼び出しや、受け取った戻り値の使い方は判定しません。要求前の状態更新、サーバーの認可、結果照会、二重送信の防止は別途実際の操作で確認してください。
 
+`angular/drawing-model` の `applyDrawingIntent` と `markDrawingSaved` も返り値を捨てる式文を同じ規則で警告します。`konva`・`dagre`・`@dagrejs/dagre` とそのサブパスの直接の値の import・再公開・文字列リテラルの動的 import は確認を求めます。型だけの参照と同名のローカル解決は除きます。ラッパーを介した呼出し、変数で組み立てるパス、変更要求を受け入れたか、保存応答と送信版が一致するか、操作説明が実際の挙動と合うかは別途確認します。
+
 `motion`・`motion-dom`・`framer-motion`・`animejs`・`ola`・`shifty`・`tweenjs` とそのサブパスから値を直接import、再exportした場合や、文字列リテラルで動的importした場合は、確認を促す警告を出します。型専用と明示した参照と、ローカルの実装に解決できた名前は除きます。一致する名前の解決先が不明な場合も警告します。必要な操作に対応している場合は生成された `angular/motion` を使い、専門機能の依存は `approved_components` と分けて判断してください。
 
 DOMの `Animation` に対する `await animation.finished`、`animation.finished.then(handler)`、`onfinish` へのハンドラー代入、`addEventListener('finish', handler)` は `unresolved` 警告になります。DOM の `finished` を継承した型と `onfinish` への論理代入も確認します。表示の後片付けにも使うため、この警告だけで誤用とは判定できません。保存や承認の成功は、アニメーションが中断・省略された場合も含め、業務処理の結果を根拠にしているか確認してください。ハンドラーの解除、`finished()` のようなシグナル呼び出しは対象外です。別の変数に移したPromiseや関数間の制御フロー、`transitionend`・`animationend` は追跡しません。

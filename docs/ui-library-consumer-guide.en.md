@@ -169,6 +169,11 @@ Choose the generated public entry point for your app. This table describes the d
 | `angular/execution.ts` | `ExecutionStatus` and state transitions for requests and snapshots. |
 | `angular/sortable-list.ts` | Reorder rows with `SortableList`, its row template, types and helper. |
 | `angular/motion.ts` | Opt in to `DisclosureMotion` or `SortableListMotion`. |
+| `angular/drawing.ts` | Edit SVG with `DrawingSurface`. |
+| `angular/drawing-model.ts` | Use `DrawingState`, `DrawingIntent`, history, validation and document JSON. |
+| `angular/drawing-tools.ts` | Place `DrawingToolbar`, `DrawingObjectList`, `DrawingLayers` and `DrawingInspector`. |
+| `angular/drawing-layout.ts` | Create an automatic layout operation with `layoutDrawing`. |
+| `angular/drawing-canvas.ts` | Pass `drawingCanvas` to the surface. |
 | `angular/step-navigation.ts` | Controlled procedure progress through an individual entry when the installed version generates it. |
 | `angular/page-frame.ts` | PageFrame |
 | `angular/navigation.ts` | Navigation, NavigationItem, Breadcrumb |
@@ -196,7 +201,7 @@ Choose the generated public entry point for your app. This table describes the d
 | `angular/boards.ts` | Kanban, KanbanCardTemplate, BoardColumn, BoardCard |
 | `angular/file-browser.ts` | FileExplorer, FileExplorerItemTemplate, ExplorerNode |
 | `angular/messaging.ts` | Chat, MessageList, MessageComposer, ChatMessage |
-| `angular/feature-models.ts` | ChartSeries, MapMarker, SheetModel, DiagramModel, CodeLanguage, checkedRichDocument |
+| `angular/feature-models.ts` | ChartSeries, MapMarker, SheetModel, CodeLanguage, checkedRichDocument |
 | `angular/index.ts` | Full catalog for apps that can resolve all specialist dependencies. |
 
 `sync` generates every source file. The individual entries above work with the Angular, CDK and RxJS baseline. Set your TypeScript project roots to application sources. A glob covering the generated directory forces TypeScript to resolve even unused engines. Import types and components from the same feature entry. This example needs no spreadsheet or PDF dependencies or workers.
@@ -308,6 +313,71 @@ export function disconnected(job: WritableSignal<ExecutionState>, request: Execu
 
 The app supplies `send`. For inspection, read the original `operationId`. If a response is missing or the connection drops, call `disconnected` with the original request and allow another lookup. Never relabel a stale event with the current ID or restore decision controls without a fresh permission check. When leaving, stop observation and retain the draft and operation identity. Actual cancellation requires service confirmation.
 
+### Drawing editor
+
+Use the same editor for network maps, sticky notes, forms, screen layouts and approval flows. This example uses the development entries under `.ui/generated`. Start on a blank page, choose Node and press Add twice. Turn on Multi-select in the object list, select the other node and apply Connect selection. Arrange left to right and then press Undo to revert just the layout.
+
+The surface and controls share the parent's `DrawingState`. They emit committed operations through `intent`. Check permissions and business rules in the parent, then pass the state accepted by `applyDrawingIntent` back to every component. This example assumes the user can edit the document.
+
+```ts
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ActionControl } from '../.ui/generated/angular/action-control';
+import { DrawingSurface } from '../.ui/generated/angular/drawing';
+import {
+  applyDrawingIntent, createDrawingState, type DrawingIntent,
+} from '../.ui/generated/angular/drawing-model';
+import {
+  DrawingInspector, DrawingLayers, DrawingObjectList, DrawingToolbar,
+} from '../.ui/generated/angular/drawing-tools';
+import { layoutDrawing } from '../.ui/generated/angular/drawing-layout';
+import { drawingCanvas } from '../.ui/generated/angular/drawing-canvas';
+
+@Component({
+  selector: 'app-drawing', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ActionControl, DrawingSurface, DrawingToolbar, DrawingLayers, DrawingObjectList, DrawingInspector],
+  template: `
+    <ui-drawing-toolbar [state]="state()" (intent)="apply($event)"
+      (fitRequested)="$event === 'page' ? surface.fit() : surface.fitSelection()" />
+    <button uiAction (click)="arrange()">Arrange left to right</button>
+    <button uiAction [disabled]="canvasFailed()" [attr.aria-pressed]="useCanvas()"
+      (click)="useCanvas.set(!useCanvas())">Canvas</button>
+    @if (canvasFailed()) { <p role="status">Canvas unavailable. Editing continues in SVG.</p> }
+    @if (rejected()) { <p role="alert">Could not apply the change. Check the selection and layer locks.</p> }
+    <ui-drawing-surface #surface label="Network map" [state]="state()" (intent)="apply($event)"
+      [canvas]="useCanvas() ? raster : null" (canvasFailed)="fallback()" />
+    <ui-drawing-layers [state]="state()" (intent)="apply($event)" />
+    <ui-drawing-object-list [state]="state()" (intent)="apply($event)" />
+    <ui-drawing-inspector [state]="state()" (intent)="apply($event)" />
+  `,
+})
+export class AppDrawing {
+  readonly state = signal(createDrawingState());
+  readonly useCanvas = signal(false);
+  readonly canvasFailed = signal(false);
+  readonly raster = drawingCanvas;
+  readonly rejected = signal(false);
+
+  apply(intent: DrawingIntent) {
+    const next = applyDrawingIntent(this.state(), intent);
+    this.rejected.set(!next.accepted);
+    if (next.accepted) this.state.set(next.state);
+  }
+
+  arrange() { this.apply(layoutDrawing(this.state(), 'LR')); }
+
+  fallback() {
+    this.useCanvas.set(false);
+    this.canvasFailed.set(true);
+  }
+}
+```
+
+- SVG is the default. This example also imports the Canvas implementation for switching renderers. For SVG alone, omit the Canvas button, `drawing-canvas` import, `[canvas]`, `(canvasFailed)` and related state and methods. Neither renderer needs an additional graphics package.
+- Dragging and arrow keys both emit `move`. Dragging an unselected object emits `select` first. Process those events in order and keep `targets` so a rejected selection cannot move the previously selected object. Handle adjustments, property changes and automatic layout use `update`. Call `surface.fit()` after arranging. The next render fits the paper, visible objects, lines and labels within 25–400% zoom. Use the list and `fitSelection()` if the drawing exceeds the viewport at minimum zoom.
+- Choose `LR` for left-to-right layout or `TB` for top-to-bottom. Omit `drawing-layout` when manual placement suffices. Place the toolbar, list, layers and inspector independently. Apply read-only, disabled and busy restrictions consistently to every component and app-owned action.
+- Document coordinates start at the top left in CSS pixels. The inspector uses 96 px per 25.4 mm. Store object colors and sizes in the document. Use semantic UI tokens for controls and panel spacing.
+- Save the result of `serializeDrawing(state.document)`. On import, pass `parseDrawing(json)` to `createDrawingState` and retain the open document on failure. Associate each save with the document and its sent `contentId`. Only call `markDrawingSaved(current, sentId)` for the matching successful request. Edit status follows `contentId !== savedId` even if the user kept working. Check an unknown outcome against the same request and preserve changes while resolving conflicts.
+
 ### Animate disclosure and reordering
 
 This example requires the development version with public `angular/motion` and `angular/sortable-list` entries. Import each directive on the screen that needs it. This example keeps the note mounted and applies the review order locally.
@@ -396,7 +466,6 @@ Install only the packages for the entries you use. The version table below lists
 | `angular/rich-text-editor` | `prosemirror-{commands,history,keymap,model,schema-basic,state,view}` |
 | `angular/diff-viewer` | `@codemirror/{merge,state,view}` |
 | `angular/json-viewer` | `jsonc-parser` |
-| `angular/diagram` | `@dagrejs/dagre` |
 | `angular/scheduler`, `angular/agenda` | `temporal-polyfill` |
 | `angular/spreadsheet` | Bundled `fast-formula-parser`. Build and serve the formula worker separately. |
 | `angular/qr-code` | Bundled `qrcode` |
@@ -416,7 +485,6 @@ The three bundled engines include generated type declarations and require no add
 | `@codemirror/merge` | `6.12.2` | Diffs |
 | `@codemirror/state` | `6.7.6` | Editor state |
 | `@codemirror/view` | `6.43.13` | Editor rendering |
-| `@dagrejs/dagre` | `3.1.1` | Flow layout |
 | `echarts` | `6.1.0` | Charts, sparklines and Gantt |
 | `jsonc-parser` | `3.3.1` | JSON structure |
 | `maplibre-gl` | `6.12.0` | Map rendering |

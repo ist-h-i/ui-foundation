@@ -1307,11 +1307,14 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
     angularOutput, config: options.config, compilerHost, compilerOptions, resolutionCache, checker,
     fileKey, within, resolveModule, projectPath: file => relative(root, file),
     reviewValueImport(source, module, target) {
-      if (!/^(motion|motion-dom|framer-motion|animejs|ola|shifty|tweenjs)(?:\/|$)/.test(module.text)) return;
+      const drawing = /^(konva|@dagrejs\/dagre|dagre)(?:\/|$)/.test(module.text);
+      if (!drawing && !/^(motion|motion-dom|framer-motion|animejs|ola|shifty|tweenjs)(?:\/|$)/.test(module.text)) return;
       if (target && !target.isExternalLibraryImport) return; // A local paths mapping can use the same name.
       checked++;
       emit(diagnostic(loc(source.fileName, source.text, module.getStart(source)), 'unresolved', 'warning',
+        drawing ? `Review the direct drawing engine reference to '${module.text}'. Angular component approvals do not cover this API.` :
         `Review the direct motion engine reference to '${module.text}'. Angular component approvals do not cover this API.`,
+        drawing ? 'Use drawing and drawing-layout for editing and layout. Review any specialist adapter separately.' :
         'Prefer the generated motion entry. Check dependency approval and reduced motion for specialist integrations.',
         module.getText(source)));
     },
@@ -3295,6 +3298,15 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       const declaration = executionDeclaration(symbol);
       if (!declaration || !ts.isFunctionDeclaration(declaration)) return;
       const name = declaration.name?.text;
+      if ((name === 'applyDrawingIntent' || name === 'markDrawingSaved') &&
+          fileKey(declaration.getSourceFile().fileName) === fileKey(path.join(angularOutput, 'drawing-model.ts'))) {
+        checked++;
+        emit(diagnostic(loc(file, text, call.getStart()), 'unresolved', 'warning',
+          `The drawing state returned by ${name} is discarded. The document is immutable.`,
+          name === 'applyDrawingIntent' ? 'Check accepted and publish result.state. Keep rejected input available for correction.'
+            : 'Publish the state after matching the successful save to the submitted version.'));
+        return;
+      }
       if ((name !== 'requestExecution' && name !== 'receiveExecution' && name !== 'stopExecutionObservation') ||
           fileKey(declaration.getSourceFile().fileName) !== fileKey(path.join(angularOutput, 'execution-model.ts'))) return;
       checked++;

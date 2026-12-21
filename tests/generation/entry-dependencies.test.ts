@@ -42,7 +42,7 @@ test('public Angular entries reach only their own specialist dependencies', () =
     .map(name => '@codemirror/' + name);
   const allowed: Record<string, string[]> = {
     map: ['geojson', 'maplibre-gl'], chart: ['echarts'], gantt: ['echarts'],
-    diagram: ['@dagrejs/dagre'], scheduler: ['temporal-polyfill'], agenda: ['temporal-polyfill'],
+    scheduler: ['temporal-polyfill'], agenda: ['temporal-polyfill'],
     'pdf-viewer': ['pdfjs-dist'],
     'code-editor': code, 'markdown-editor': [...code, 'marked'],
     'rich-text-editor': ['commands', 'history', 'keymap', 'model', 'schema-basic', 'state', 'view']
@@ -55,9 +55,9 @@ test('public Angular entries reach only their own specialist dependencies', () =
   };
   Object.assign(allowed, {
     'scheduler-template': allowed.scheduler, 'scheduler-model': allowed.scheduler, 'pdf-adapter': allowed['pdf-viewer'],
-    'sheet-formula': allowed.spreadsheet, 'diagram-layout': allowed.diagram, 'json-model': allowed['json-viewer'],
+    'sheet-formula': allowed.spreadsheet, 'json-model': allowed['json-viewer'],
   });
-  const entries = new Set(['core', 'forms', 'layout', 'selection', ...Object.keys(allowed)]);
+  const entries = new Set(['core', 'drawing', 'drawing-model', 'drawing-tools', 'drawing-layout', 'drawing-canvas', 'forms', 'layout', 'selection', ...Object.keys(allowed)]);
   for (const specifier of read('index.ts')) entries.add(specifier.slice(2));
   for (const entry of entries) assert.deepEqual(dependencies(entry), allowed[entry] ?? [], entry);
 });

@@ -20,12 +20,14 @@ Public APIs for specialist components using actual rendering/editing/calculation
 | DiffViewer | `label` / `disabled` / `busy` / `before` / `after` / `writer` | — |
 | JsonViewer | `locale` / `label` / `disabled` / `busy` / `source` / `writer` | — |
 | FileExplorer | `locale` / `label` / `nodes` / `view` / `selected` / `multiple` / `disabled` / `busy` / `readonly` / `error` | `viewChange` / `selectionChange` / `operationRequested` |
-| FlowEditor | `label` / `model` / `zoom` / `direction` / `selected` / `readonly` / `disabled` / `busy` | `changeRequested` / `layoutRequested` / `zoomChange` / `selectionChange` |
+| DrawingSurface | `state` / `label` / `canvas` / `readonly` / `disabled` / `busy` | `intent` / `canvasFailed` |
+| DrawingToolbar | `state` / `readonly` / `disabled` / `busy` | `intent` / `fitRequested` |
+| DrawingObjectList / DrawingLayers / DrawingInspector | `state` / `readonly` / `disabled` / `busy` | `intent` |
 | Chat | `label` / `value` / `messages` / `attachments` / `disabled` / `busy` / `readonly` / `hasMore` / `cursor` / `loadState` | `sendRequested` / `retryRequested` / `loadMoreRequested` / `attachmentsSelected` / `attachmentRemoveRequested` / `attachmentRequested` / `textChange` |
 | MessageList | `label` / `messages` / `disabled` / `hasMore` / `cursor` / `loadState` | `retryRequested` / `loadMoreRequested` / `attachmentRequested` |
 | MessageComposer | `label` / `value` / `attachments` / `readonly` / `disabled` / `busy` | `textChange` / `sendRequested` / `attachmentsSelected` / `attachmentRemoveRequested` |
 
-Rich/Markdown/Code inherit SpecialistEditorControl label/value/valueChange/readonly/disabled/busy and CVA. Public names are MapView for maps and FlowEditor for diagrams.
+Rich/Markdown/Code inherit SpecialistEditorControl label/value/valueChange/readonly/disabled/busy and CVA. Use MapView for maps.
 
 ## Charts, maps, timelines and boards
 
@@ -49,8 +51,8 @@ Diff uses actual MergeView differences and search/navigation. JSON expansion/sea
 
 FileExplorer provides tree/list/grid, expand/select/search and open/rename/delete/create-folder/download intents. Validate canonical IDs and disabled/read-only after view/search changes; transfer owned focus only. Tree expansion/child navigation is Right in LTR and Left in RTL; the opposite direction goes to parent/collapses. Use actual computed CSS direction at key time and retain selection/drafts across direction changes. Actual storage/removal/download/undo belong to the app.
 
-FlowEditor immutably validates typed graphs and maps actual Dagre coordinates to SVG. Node/SVG origins and scale agree. Measured wrapped-node height determines connector centers/canvas size; auto-layout receives required node heights and connector-label widths. Labels avoid node overlap and use leader lines to identify their connector if displaced. After keyboard node/edge deletion, retain owned focus at a remaining related action without taking externally moved focus. Editing-table inputs fit the local scroll width and reveal focused content at narrow widths/large text/RTL. Nodes/edges/layout/zoom/editing include native endpoint/position alternatives. The app applies layout/change intents.
+The surface and panels read `DrawingState` and emit `DrawingIntent` to the parent. The default renderer uses SVG. Pass `drawingCanvas` to `canvas` to switch renderers while sharing selection and history. Reflect the SVG fallback in app controls on `canvasFailed`. Use `fit()` and `fitSelection()` to adjust the view.
 
-Optional `rankGap` in `layoutDiagram(model, width, height, gap, direction, rankGap)` controls spacing between ranks and defaults to the existing `gap * 2`. Node separation/canvas padding use gap. Dimensions/gaps must all be finite positive numbers.
+`layoutDrawing(state, direction, measure?)` produces one update for the active page. Use `LR` for left to right or `TB` for top to bottom. Supply `measure` to return text width for a string and font size. Layout keeps locked items fixed and moves groups as units. Pass the result to `applyDrawingIntent` to undo layout in one operation. [Example](ui-library-consumer-guide.en.md#drawing-editor)
 
 MessageComposer/Chat CVA is editing text. Current send-ID `completeSend/failSend/markSendUnknown` responses represent outcomes; unknown blocks duplicate sending. Reset/destruction invalidate old acknowledgments. MessageList incremental loading connects cursor/current ID to `completeLoad/failLoad`. Attachments, retry eligibility and actual backend success are app responsibilities.

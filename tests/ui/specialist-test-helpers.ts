@@ -4,7 +4,7 @@ import {expect} from './catalog-test';
 
 export const profiles=['guided','dense'] as const;
 export type SpecialistProfile=typeof profiles[number];
-export const specialistSurfaces={Chart:'chart',Map:'map',Gantt:'gantt',Kanban:'kanban',Spreadsheet:'sheet',RichText:'rich',Markdown:'markdown',Code:'code','Diff / JSON':'diff',FileExplorer:'files',Diagram:'flow',Chat:'chat'} as const;
+export const specialistSurfaces={Chart:'chart',Map:'map',Gantt:'gantt',Kanban:'kanban',Spreadsheet:'sheet',RichText:'rich',Markdown:'markdown',Code:'code','Diff / JSON':'diff',FileExplorer:'files',Chat:'chat'} as const;
 export type SpecialistSurface=keyof typeof specialistSurfaces;
 const observedWorkers=new WeakMap<Page,string[]>();
 
@@ -33,7 +33,6 @@ export async function openSpecialistSurface(page:Page,name:SpecialistSurface):Pr
   case 'RichText':await expect(section.locator('.ui-rich-editor')).toBeVisible();break;
   case 'Markdown':case 'Code':await expect(section.locator('.cm-content')).toBeVisible();break;
   case 'Diff / JSON':await expect(section.locator('.cm-mergeView')).toBeVisible();break;
-  case 'Diagram':await expect(section.locator('.ui-diagram-node').first()).toBeVisible();break;
  }
 }
 
@@ -63,7 +62,6 @@ export async function prepareSpecialistAccessibilityState(page:Page,name:Special
   case 'Code':await page.locator('#code .cm-content').fill('applicationTotal');await page.getByLabel('言語',{exact:true}).selectOption('typescript');break;
   case 'Diff / JSON':await page.getByLabel('差分を検索',{exact:true}).fill('total');await page.getByRole('button',{name:'"nested" 展開',exact:true}).click();await page.getByLabel('JSONを検索',{exact:true}).fill('false');break;
   case 'FileExplorer':await page.locator('[data-explorer-id=root]').press('ArrowRight');await page.getByLabel('ファイルを検索',{exact:true}).fill('説明');await page.getByLabel('表示方式',{exact:true}).selectOption('grid');await page.locator('[data-explorer-id=txt]').press('Space');await page.getByLabel('新しい名前',{exact:true}).fill('保持する名前.txt');await page.getByRole('button',{name:'名前変更を要求',exact:true}).click();await expect(page.locator('#files [role=alert]')).toContainText('保存を拒否');break;
-  case 'Diagram':await page.getByRole('button',{name:'ノードを追加',exact:true}).click();await page.getByLabel('接続元',{exact:true}).selectOption('b');await page.getByLabel('接続先',{exact:true}).selectOption('a');await page.getByRole('button',{name:'接続する',exact:true}).click();await page.getByRole('button',{name:'自動配置',exact:true}).click();await page.locator('#flow').getByRole('button',{name:'拡大',exact:true}).click();break;
   case 'Chat':{
    const composer=page.locator('ui-message-composer');await composer.getByRole('textbox').fill('保持する会話下書き');await composer.getByLabel('添付ファイル',{exact:true}).setInputFiles({name:'証憑.txt',mimeType:'text/plain',buffer:Buffer.from('fixture attachment')});await composer.getByRole('button',{name:'送信',exact:true}).click();await page.getByRole('button',{name:'送信失敗を反映',exact:true}).click();await page.getByRole('button',{name:'申請者のメッセージを再送',exact:true}).first().click();await page.getByRole('button',{name:'過去のメッセージを読み込む',exact:true}).click();await page.getByRole('button',{name:'履歴読込み失敗を反映',exact:true}).click();await page.getByRole('button',{name:'過去のメッセージを読み込む',exact:true}).click();await page.getByRole('button',{name:'履歴読込み成功を反映',exact:true}).click();await expect(composer.getByRole('textbox')).toHaveValue('保持する会話下書き');break;
   }

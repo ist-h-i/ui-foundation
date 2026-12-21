@@ -520,6 +520,16 @@ Timeline / ActivityLog
 
 共通: 意味tokenのみ、guided/denseを外部profileで切替、RTL/狭幅/文字拡大。色/余白のprimitive直参照、全ソースAST逸脱検査、backend成功/スクリーンリーダー/Firefox/Safari/実利用評価の合格主張はしません。
 
+### DrawingSurface
+
+[図形編集の実装例](ui-library-consumer-guide.ja.md#図形編集)では `angular/drawing` の編集領域と `angular/drawing-tools` の4部品を組み合わせます。親が `angular/drawing-model` の `DrawingState` を保持し、各部品の `intent` に対する採否を決めます。`angular/drawing-layout` と `angular/drawing-canvas` は、自動配置や Canvas 描画が必要な画面で利用します。
+
+- `DrawingToolbar` でツールを選びます。編集コマンドは「実行」で確定します。`fitRequested` が `page` なら `fit()`、`selection` なら `fitSelection()` を呼びます。
+- `DrawingObjectList` は名前・IDで絞り込み、20件ずつ表示します。複数選択に切り替えるか、Shift を押しながら項目を選びます。接続元と接続先の順に2件を選んで接続し、1件なら自己接続を作れます。
+- `DrawingLayers` で編集中のページとレイヤーを切り替えます。レイヤーを隠すかロックすると、そのレイヤーの対象は選択から外れます。
+- `DrawingInspector` では対象の名前、座標、文字、色、頂点、接続位置などを変更できます。対象が未選択のときは用紙寸法、余白、グリッド間隔を編集します。数値や名前の入力は Enter またはフォーカス移動で確定し、Escape で取り消します。複数行の文字は Ctrl / Cmd + Enter で確定できます。
+- 編集領域では矢印キーで移動し、Space を押してから矢印キーを使うと位置を仮調整できます。Enter で確定、Escape で取消しです。
+
 ## 全カテゴリの拡張API
 
 以下は公開barrelの型、各制御項目、失敗・復旧、native操作、生成consumerの供給条件を記す。
@@ -534,7 +544,7 @@ Timeline / ActivityLog
 
 [prop・event・method・型とexport一覧](ui-library-api.json)も参照できる。これはAPI目録で、全ソースのAST逸脱やアクセシビリティを検査するものではない。compiler inferenceと継承入力はstrict consumerで確認する。
 
-列条件は文字拡大に応じて比較方法と値を別の行へ配置します。native日付欄の内部表示が狭くなる場合も、列条件とセル・行編集は入力した日付全体を関連付けた説明で確認できます。DataGrid/TreeGridの列は値と常設編集操作の幅を確保し、狭幅では局所scrollで確認します。Schedulerの週・月表示も予定名・日時を読むカード幅を保ち、表示日へ移動する操作を提供します。FlowEditorの編集入力はセルの内容幅を越えません。
+列条件は文字拡大に応じて比較方法と値を別の行へ配置します。native日付欄の内部表示が狭くなる場合も、列条件とセル・行編集は入力した日付全体を関連付けた説明で確認できます。DataGrid/TreeGridの列は値と常設編集操作の幅を確保し、狭幅では局所scrollで確認します。Schedulerの週・月表示も予定名・日時を読むカード幅を保ち、表示日へ移動する操作を提供します。
 
 ColumnFilterの複数条件は「すべて／いずれか」を選び、関連する説明で全条件／1つ以上の一致を確認します。日付の説明は有効な入力draftを表示し、native inputのカーソル保持用bindingは変更しません。表の並べ替え見出しは枠を重ねず、focus枠と状態記号を保ちます。FormDialogは未保存確認の操作と、自分が移した保存状態・復帰先を見える位置へ表示します。
 

@@ -6,8 +6,7 @@ export {
   type BoardMove, boardProblem, moveBoardCard, type SheetCell, type SheetModel, type SheetAddress,
   type SheetSelection, type SheetEdit, columnName, sheetProblem, editSheet, importSheetCsv,
   exportSheetCsv, type ExplorerNode, type ExplorerView, type ExplorerOperation, type ExplorerRequest,
-  type ExplorerRow, explorerRows, type DiagramNode, type DiagramEdge, type DiagramModel,
-  type DiagramChange, diagramProblem, changeDiagram, type ChatAttachment, type ChatSendState,
+  type ExplorerRow, explorerRows, type ChatAttachment, type ChatSendState,
   type ChatMessage, type ChatDraft, type ChatSendRequest, type ChatRetryRequest, type ChatLoadRequest,
   chatProblem, chatCanSend, safeEditorUrl, chartLocaleProblem,
 } from './specialist-model';

@@ -2,8 +2,8 @@
   "schema_version": 1,
   "inputs": {
     "examples/ui.config.repository.yaml": "cc602200e60ddbeb82b3ab14dfd1ebf37cfd93f03680b2c8cdfc4b6a45488c7f",
-    "package.json": "b980d8ae411aa1698e8122c3749acfdb70dcf88e552978db46466ab99813ec4b",
-    "package-lock.json": "5293d69361a3fbd914fc22587a7d5f4a3ff5ef443a306150c033704d1c7519d7",
+    "package.json": "6544e5c353764934cead25c6558b00b70377658905fdc8fa85d5eae060d602b7",
+    "package-lock.json": "59ee05c3c09a8457ca4f10fb543371a57e5a2a27f41c449915b29be772bec59b",
     "src/config.ts": "0b2ac13db837046007154c8bddfb8981b8c2168962ed43aa7578a44cee81708d",
     "src/roles.ts": "14c9e255cb95b779b72d0768f3b32bbe44219fa20769eae006457eb8e98d5d4d",
     "src/sync.ts": "ac003516f3d1597f1cc0a654c15247c4a38e822c19190e15c9c900ab931059a9",
@@ -17,7 +17,7 @@
     "src/check/entry.ts": "f37cd4736cb614296f18fa87e537918278a9c265ab7b5f0af6bb70230edc1594",
     "src/check/policy.ts": "9c87e8daa422850b09058aa5440645106d8a1c5fcf631953717587c7d03eedbd",
     "src/check/report.ts": "6ca8415ea40e96beb4c4ae7aec0f4c89898ccf86e285342bed3469791a2c8e17",
-    "src/check/scanner.ts": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
+    "src/check/scanner.ts": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
     "src/check/styles.ts": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
     "src/check/tailwind.ts": "7d4147bee78cc6a70abed1f149297139909c684b459603670b3a0f79b8696802",
     "src/check/types.ts": "99dfc828f2a1b8e4428457f4121f406942ffac375e933fee87da9f3f802e2016",
@@ -37,10 +37,10 @@
     "scripts/compiler-plugin.mjs": "5908da442871b83af0629e85164ce2cf2a3f475234914556393334f8b9dce4f8",
     "tests/static/compiler-workspace.ts": "5150ec8aefad25ac7c9424f782d91e069f192f8e6c729b4c7e5d423a2afa73e4",
     "scripts/build-checker.mjs": "0d8f40c84c387b62d243ad6cf0bd611da47d11b2701ec365ac5cf53ffe05b94c",
-    "src/angular-entries.json": "9522e10a20063d1d8b863e4f7859d819fbccf6d60f26dc9afe4d03f0689de873",
+    "src/angular-entries.json": "a72b694f2f0c45edb3973e6a19d8ee5bf72e8c47bdfc6843fad3c8512368e786",
     "src/angular-entries.ts": "78b48230a49003e5f666200ba808148f99864ee414783e85542dceb945cd7b54",
     "src/check/generated-imports.ts": "61525765ce6945d31d9ea16d0d0e9322fb906c882d184535be5a52b94cea6ebc",
-    "examples/checks/exceptions.yaml": "059ca057a8aa9326df3778b1c1a5a2c4dc33df13c470087871c25d808f77a0b1",
+    "examples/checks/exceptions.yaml": "b2d4fbac99d1403366461c767a6a2dffc4721be41163de4e6555c06cf7041f7c",
     "src/config-sources.ts": "6269fc1767994738bae3eacd14a2521b9c6fbf656e1f4000fdccd65e4fafd101"
   },
   "reviews": [
@@ -181,7 +181,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
+          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -295,7 +295,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
+          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -354,15 +354,15 @@
       "detail": "open-css-dimension-coefficient",
       "disposition": "retained-warning",
       "source_sha256": "2044a462ac31026eec98ca476c98a5a602771f40f0db3932e3e683c724a041e8",
-      "producer": "The actual .ui-specialist-data-table native receives --ui-specialist-columns as static 3/4/5 or a host/native style writer; shared specialistStyles multiplies it by max(semantic column minimum, 8em + semantic cell padding * 2).",
-      "reason": "既知の3/4/5は列数の無次元係数で、min-inline-sizeの長さを拡大する構造値。現在の8emは文字幅確保の個別例外であり、追加alias値や任意列数の承認ではない。共有stylesheetは複数owner/nativeへ適用され、任意custom property token列の次元型、各instanceの全供給元・上書き・resetを閉じられない。列数が既知な経路を検査してもUnknownを一括承認しないためwarningを維持する。",
+      "producer": "JsonViewer と Chart の表は --ui-specialist-columns にそれぞれ3と5を設定する。共有スタイルが、列の最小幅と文字幅にセルの余白を加えた長さの大きい方に列数を掛ける。",
+      "reason": "現行の表で列数を示す係数は3と5。文字を収める8emには用途を限定した例外がある。列数はカスタムプロパティであり、利用側のスタイルや継承による上書き、初期値へのリセットまで静的に確定できない。",
       "remaining_scope": "未知のnative/host/style bag、hostを経由しない別scoped rule、一般CSS算術の次元型/全token grammar・cascade勝者、未知class/id/renderer/配置・alias深さ32/候補512/親探索上限外。",
       "recheck_when": [
         "specialistStylesの数式/consumer selector、table列のproducerまたは8em用途例外を変更したとき",
         "共有stylesheetの参照owner・template・encapsulation・CSS writerを変更したとき",
         "alias型/供給元・同一subject/instance・探索予算の解析を変更したとき"
       ],
-      "verified_scope": "実行可能static回帰は3/4/5係数の解決と独立した8em literal違反の保持、全native consumerへの供給、同一subject・host計算元・instance/selector分離、外部global/None host継承、既知違反候補と探索上限外のUnknownを対象にする。browser sourceにはChart実tableの1/4/7とinherit/unset/initial/0/bad、important、JsonViewer実tableの3/5・長文末端到達がある。このauditは再実行していない。",
+      "verified_scope": "JsonViewer の3列と Chart の5列をテンプレートで確認した。静的試験は係数3・4・5を使い、列数の解決と8emの個別診断を区別する。操作試験は Chart 上での1・4・7や継承、初期化、優先指定、JsonViewer 上での3・5と長文の末端への到達を扱う。ここでは試験のソースを確認した。",
       "evidence": [
         {
           "file": "templates/angular/specialist-style.ts",
@@ -374,25 +374,19 @@
           "file": "templates/angular/json-viewer.ts",
           "anchor": "style=\"--ui-specialist-columns:3\"",
           "sha256": "0819ffe8f57098359fc47c016316bd257a4dc7cfa221f64d968fe6e49bc44f3f",
-          "scope": "Read source at audited snapshot."
+          "scope": "JSONの階層を示す表に3列を指定する。"
         },
         {
           "file": "templates/angular/chart.ts",
           "anchor": "style=\"--ui-specialist-columns:5\"",
           "sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24",
-          "scope": "Read source at audited snapshot."
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "style=\"--ui-specialist-columns:4\"",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "Read source at audited snapshot."
+          "scope": "グラフの元データを示す表に5列を指定する。"
         },
         {
           "file": "tests/static/scoped-alias.test.ts",
           "anchor": "native shared CSS resolves coefficients while preserving the separate 8em literal violation",
           "sha256": "6b30dd505baea80ed99df8904a5d6ecf7ef31302888740d40b65186606ec16e8",
-          "scope": "Read existing executable test source; not rerun by this audit."
+          "scope": "係数3・4・5は静的試験用の入力で、実際の部品に指定した列数とは別に確認する。"
         },
         {
           "file": "tests/static/native-template-scope.test.ts",
@@ -409,7 +403,7 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "specialist-style-css-cascade R161 actual table min width exact semantic font scope overrides priority destruction",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -427,14 +421,14 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
+          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "tests/static/scoped-alias.test.ts",
           "anchor": "known bad candidates are inspected even when writer coverage is incomplete",
           "sha256": "6b30dd505baea80ed99df8904a5d6ecf7ef31302888740d40b65186606ec16e8",
-          "scope": "Read existing executable test source; not rerun by this audit."
+          "scope": "係数3・4・5は静的試験用の入力で、実際の部品に指定した列数とは別に確認する。"
         },
         {
           "file": "tests/static/styles.test.ts",
@@ -641,13 +635,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "chart-measured-engine R010-R012",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-residual-engines.spec.ts",
           "anchor": "async-chart-gantt actual deferred",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
+          "sha256": "252bb146bf90d8e44debfa1587aadfb86ae301528e6c2e2df51620e37688ce17",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -719,13 +713,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "chart-measured-engine R010-R012",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-residual-engines.spec.ts",
           "anchor": "async-chart-gantt actual deferred",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
+          "sha256": "252bb146bf90d8e44debfa1587aadfb86ae301528e6c2e2df51620e37688ce17",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -797,13 +791,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "chart-measured-engine R010-R012",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-residual-engines.spec.ts",
           "anchor": "async-chart-gantt actual deferred",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
+          "sha256": "252bb146bf90d8e44debfa1587aadfb86ae301528e6c2e2df51620e37688ce17",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -2123,522 +2117,6 @@
       "universal_runtime_status": "Unknown"
     },
     {
-      "id": "D037",
-      "diagnostic": {
-        "file": "templates/angular/diagram.ts",
-        "line": 20,
-        "column": 225,
-        "rule": "unresolved",
-        "severity": "warning",
-        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
-        "suggestion": "Use semantic tokens and review unresolved runtime values.",
-        "source": "<div class=\"ui-diagram-canvas\" [style.inline-size.px]=\"width()*zoom()\" [style.block-size.px]=\"height()*zoom()\"> :: [style.inline-size.px]=\"width()*zoom()\" [style.block-size.px]=\"height()*zoom()\"><svg aria-hidden=\"true\" [attr.viewBox]=\"'0 0 '+width()+' '+height()\">@for(edge of displayModel().edges;track edge.id){<path class=\"ui-diagram-edge\" [attr.d]=\"edgePath(edge)\" [attr.data-selected]=\"selectedEdge()===edge.id\"/><polygon class=\"ui-diagram-arrow\" [attr.points]=\"edgeArrow(edge)\" [attr.data-selected]=\"selectedEdge()===edge.id\"/>@if(edge.label){@let caption=labelPosition(edge);@if(caption.guide){<line [attr.x1]=\"edgeMid(edge).x\" [attr.y1]=\"edgeMid(edge).y\" [attr.x2]=\"caption.guide.x\" [attr.y2]=\"caption.guide.y\" [attr.stroke-dasharray]=\"gapSize()/2\"/>}@if(caption.box){<rect class=\"ui-diagram-caption-surface\" [attr.x]=\"caption.box.x-gapSize()/2\" [attr.y]=\"caption.box.y-gapSize()/2\" [attr.width]=\"caption.box.width+gapSize()\" [attr.height]=\"caption.box.height+gapSize()\"/>}<text #diagramLabel text-anchor=\"middle\" [attr.x]=\"caption.x\" [attr.y]=\"caption.y\">{{edge.label}}</text>}}</svg>@for(node of displayModel().nodes;track node.id){<button #diagramNode type=\"button\" class=\"ui-diagram-node\" [style.left.px]=\"node.x*zoom()\" [style.top.px]=\"node.y*zoom()\" [style.inline-size.px]=\"nodeWidth()\" [style.min-block-size.px]=\"nodeHeight()\" [style.transform]=\"'scale('+zoom()+')'\" [attr.aria-pressed]=\"selected()===node.id\" [disabled]=\"disabled()||busy()\" (click)=\"selectionChange.emit(node.id)\" (keydown)=\"nodeKey($event,node)\">{{node.label}}</button>}</div></div>"
-      },
-      "category": "runtime-input",
-      "detail": "runtime-data-geometry",
-      "disposition": "retained-warning",
-      "source_sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-      "producer": "width()*zoom() をcanvas inline-size.pxへ設定。FlowEditor.diagramProblemはnode座標を有限0..1e6、ID/接続先/labelを検証し、zoomは有限.25..4。実node矩形とSVG getBBox、semantic controlSize/gapからcanvas bounds/caption box/座標を作る。invalid modelはdisplayModelを空にし描画分岐を閉じる。ResizeObserver/scope/focus listenerはdestroyで解除する。",
-      "reason": "canvas幅はnode・edge・captionの外接矩形から作る実データ寸法で、任意の図と測定条件を全列挙できない。",
-      "remaining_scope": "任意graph規模/label/font/geometry、Dagre internals、全observer配送順序とCSS上書きは未網羅。図上の座標/実測boxはdesign spacing tokenに置換する値ではない。",
-      "recheck_when": [
-        "diagramProblem/connection/label placement/measure geometry変更",
-        "Dagre/フォント/CSS controlSize/gap/zoom契約変更",
-        "graph更新順序・DOM測定や破棄処理変更"
-      ],
-      "verified_scope": "zoom .25/1/4と1.5、caption四辺・padding・canvas包含、変換後edge端点、長文node、latestモデル/Dagre配置、invalidモデルの非描画、same-turn update/destroyのassertionがある。 今回はtest source/production sourceの読解のみであり、ブラウザー実走の成功を主張しない。",
-      "evidence": [
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "[style.inline-size.px]=\"width()*zoom()\"",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "readonly problem=computed(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "private measureLabels(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "private measureNodes(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/specialist-model.ts",
-          "anchor": "export function diagramProblem",
-          "sha256": "4abfdef16cb6d421c88a0734b885d4f116e43297b23e6666db282f19bc7122b5",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "tests/ui/static-runtime-p2-engines.spec.ts",
-          "anchor": "diagram-canvas-caption-measurement",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/ui/static-runtime-reassessment-content.spec.ts",
-          "anchor": "content reassessment diagram",
-          "sha256": "1f13f819a0486121202df869245d296c6cb676f0130122670c8bea72b7b9036c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/ui/static-runtime-residual-engines.spec.ts",
-          "anchor": "async-diagram latest model",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/model/diagram-validation.test.ts",
-          "anchor": "diagram keeps rejecting nonfinite",
-          "sha256": "2537efb4feb422effdf399da46f9b59fad7afe23527483ed185085b2d8df87ac",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        }
-      ],
-      "producer_static_status": "Unknown",
-      "universal_runtime_status": "Unknown"
-    },
-    {
-      "id": "D038",
-      "diagnostic": {
-        "file": "templates/angular/diagram.ts",
-        "line": 20,
-        "column": 265,
-        "rule": "unresolved",
-        "severity": "warning",
-        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
-        "suggestion": "Use semantic tokens and review unresolved runtime values.",
-        "source": "<div class=\"ui-diagram-canvas\" [style.inline-size.px]=\"width()*zoom()\" [style.block-size.px]=\"height()*zoom()\"> :: [style.block-size.px]=\"height()*zoom()\"><svg aria-hidden=\"true\" [attr.viewBox]=\"'0 0 '+width()+' '+height()\">@for(edge of displayModel().edges;track edge.id){<path class=\"ui-diagram-edge\" [attr.d]=\"edgePath(edge)\" [attr.data-selected]=\"selectedEdge()===edge.id\"/><polygon class=\"ui-diagram-arrow\" [attr.points]=\"edgeArrow(edge)\" [attr.data-selected]=\"selectedEdge()===edge.id\"/>@if(edge.label){@let caption=labelPosition(edge);@if(caption.guide){<line [attr.x1]=\"edgeMid(edge).x\" [attr.y1]=\"edgeMid(edge).y\" [attr.x2]=\"caption.guide.x\" [attr.y2]=\"caption.guide.y\" [attr.stroke-dasharray]=\"gapSize()/2\"/>}@if(caption.box){<rect class=\"ui-diagram-caption-surface\" [attr.x]=\"caption.box.x-gapSize()/2\" [attr.y]=\"caption.box.y-gapSize()/2\" [attr.width]=\"caption.box.width+gapSize()\" [attr.height]=\"caption.box.height+gapSize()\"/>}<text #diagramLabel text-anchor=\"middle\" [attr.x]=\"caption.x\" [attr.y]=\"caption.y\">{{edge.label}}</text>}}</svg>@for(node of displayModel().nodes;track node.id){<button #diagramNode type=\"button\" class=\"ui-diagram-node\" [style.left.px]=\"node.x*zoom()\" [style.top.px]=\"node.y*zoom()\" [style.inline-size.px]=\"nodeWidth()\" [style.min-block-size.px]=\"nodeHeight()\" [style.transform]=\"'scale('+zoom()+')'\" [attr.aria-pressed]=\"selected()===node.id\" [disabled]=\"disabled()||busy()\" (click)=\"selectionChange.emit(node.id)\" (keydown)=\"nodeKey($event,node)\">{{node.label}}</button>}</div></div>"
-      },
-      "category": "runtime-input",
-      "detail": "runtime-data-geometry",
-      "disposition": "retained-warning",
-      "source_sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-      "producer": "height()*zoom() をcanvas block-size.pxへ設定。FlowEditor.diagramProblemはnode座標を有限0..1e6、ID/接続先/labelを検証し、zoomは有限.25..4。実node矩形とSVG getBBox、semantic controlSize/gapからcanvas bounds/caption box/座標を作る。invalid modelはdisplayModelを空にし描画分岐を閉じる。ResizeObserver/scope/focus listenerはdestroyで解除する。",
-      "reason": "canvas高さは実node高と接続/caption boundsを含む内容寸法。正当な構造値だが静的完全性はない。",
-      "remaining_scope": "任意graph規模/label/font/geometry、Dagre internals、全observer配送順序とCSS上書きは未網羅。図上の座標/実測boxはdesign spacing tokenに置換する値ではない。",
-      "recheck_when": [
-        "diagramProblem/connection/label placement/measure geometry変更",
-        "Dagre/フォント/CSS controlSize/gap/zoom契約変更",
-        "graph更新順序・DOM測定や破棄処理変更"
-      ],
-      "verified_scope": "zoom .25/1/4と1.5、caption四辺・padding・canvas包含、変換後edge端点、長文node、latestモデル/Dagre配置、invalidモデルの非描画、same-turn update/destroyのassertionがある。 今回はtest source/production sourceの読解のみであり、ブラウザー実走の成功を主張しない。",
-      "evidence": [
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "[style.block-size.px]=\"height()*zoom()\"",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "readonly problem=computed(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "private measureLabels(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "private measureNodes(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/specialist-model.ts",
-          "anchor": "export function diagramProblem",
-          "sha256": "4abfdef16cb6d421c88a0734b885d4f116e43297b23e6666db282f19bc7122b5",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "tests/ui/static-runtime-p2-engines.spec.ts",
-          "anchor": "diagram-canvas-caption-measurement",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/ui/static-runtime-reassessment-content.spec.ts",
-          "anchor": "content reassessment diagram",
-          "sha256": "1f13f819a0486121202df869245d296c6cb676f0130122670c8bea72b7b9036c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/ui/static-runtime-residual-engines.spec.ts",
-          "anchor": "async-diagram latest model",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/model/diagram-validation.test.ts",
-          "anchor": "diagram keeps rejecting nonfinite",
-          "sha256": "2537efb4feb422effdf399da46f9b59fad7afe23527483ed185085b2d8df87ac",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        }
-      ],
-      "producer_static_status": "Unknown",
-      "universal_runtime_status": "Unknown"
-    },
-    {
-      "id": "D039",
-      "diagnostic": {
-        "file": "templates/angular/diagram.ts",
-        "line": 20,
-        "column": 1001,
-        "rule": "unresolved",
-        "severity": "warning",
-        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
-        "suggestion": "Use semantic tokens and review unresolved runtime values.",
-        "source": "<rect class=\"ui-diagram-caption-surface\" [attr.x]=\"caption.box.x-gapSize()/2\" [attr.y]=\"caption.box.y-gapSize()/2\" [attr.width]=\"caption.box.width+gapSize()\" [attr.height]=\"caption.box.height+gapSize()\"/> :: [attr.width]=\"caption.box.width+gapSize()\" [attr.height]=\"caption.box.height+gapSize()\"/>}<text #diagramLabel text-anchor=\"middle\" [attr.x]=\"caption.x\" [attr.y]=\"caption.y\">{{edge.label}}</text>}}</svg>@for(node of displayModel().nodes;track node.id){<button #diagramNode type=\"button\" class=\"ui-diagram-node\" [style.left.px]=\"node.x*zoom()\" [style.top.px]=\"node.y*zoom()\" [style.inline-size.px]=\"nodeWidth()\" [style.min-block-size.px]=\"nodeHeight()\" [style.transform]=\"'scale('+zoom()+')'\" [attr.aria-pressed]=\"selected()===node.id\" [disabled]=\"disabled()||busy()\" (click)=\"selectionChange.emit(node.id)\" (keydown)=\"nodeKey($event,node)\">{{node.label}}</button>}</div></div>"
-      },
-      "category": "runtime-input",
-      "detail": "runtime-data-geometry",
-      "disposition": "retained-warning",
-      "source_sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-      "producer": "caption.box.width + gapSize() をSVG rect widthへ設定。FlowEditor.diagramProblemはnode座標を有限0..1e6、ID/接続先/labelを検証し、zoomは有限.25..4。実node矩形とSVG getBBox、semantic controlSize/gapからcanvas bounds/caption box/座標を作る。invalid modelはdisplayModelを空にし描画分岐を閉じる。ResizeObserver/scope/focus listenerはdestroyで解除する。",
-      "reason": "caption文字の実getBBoxにsemantic gapを足す。未知のフォント/文字列/renderer計測を静的には決定できない。",
-      "remaining_scope": "任意graph規模/label/font/geometry、Dagre internals、全observer配送順序とCSS上書きは未網羅。図上の座標/実測boxはdesign spacing tokenに置換する値ではない。",
-      "recheck_when": [
-        "diagramProblem/connection/label placement/measure geometry変更",
-        "Dagre/フォント/CSS controlSize/gap/zoom契約変更",
-        "graph更新順序・DOM測定や破棄処理変更"
-      ],
-      "verified_scope": "zoom .25/1/4と1.5、caption四辺・padding・canvas包含、変換後edge端点、長文node、latestモデル/Dagre配置、invalidモデルの非描画、same-turn update/destroyのassertionがある。 今回はtest source/production sourceの読解のみであり、ブラウザー実走の成功を主張しない。",
-      "evidence": [
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "[attr.width]=\"caption.box.width+gapSize()\"",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "readonly problem=computed(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "private measureLabels(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "private measureNodes(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/specialist-model.ts",
-          "anchor": "export function diagramProblem",
-          "sha256": "4abfdef16cb6d421c88a0734b885d4f116e43297b23e6666db282f19bc7122b5",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "tests/ui/static-runtime-p2-engines.spec.ts",
-          "anchor": "diagram-canvas-caption-measurement",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/ui/static-runtime-reassessment-content.spec.ts",
-          "anchor": "content reassessment diagram",
-          "sha256": "1f13f819a0486121202df869245d296c6cb676f0130122670c8bea72b7b9036c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/ui/static-runtime-residual-engines.spec.ts",
-          "anchor": "async-diagram latest model",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/model/diagram-validation.test.ts",
-          "anchor": "diagram keeps rejecting nonfinite",
-          "sha256": "2537efb4feb422effdf399da46f9b59fad7afe23527483ed185085b2d8df87ac",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        }
-      ],
-      "producer_static_status": "Unknown",
-      "universal_runtime_status": "Unknown"
-    },
-    {
-      "id": "D040",
-      "diagnostic": {
-        "file": "templates/angular/diagram.ts",
-        "line": 20,
-        "column": 1044,
-        "rule": "unresolved",
-        "severity": "warning",
-        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
-        "suggestion": "Use semantic tokens and review unresolved runtime values.",
-        "source": "<rect class=\"ui-diagram-caption-surface\" [attr.x]=\"caption.box.x-gapSize()/2\" [attr.y]=\"caption.box.y-gapSize()/2\" [attr.width]=\"caption.box.width+gapSize()\" [attr.height]=\"caption.box.height+gapSize()\"/> :: [attr.height]=\"caption.box.height+gapSize()\"/>}<text #diagramLabel text-anchor=\"middle\" [attr.x]=\"caption.x\" [attr.y]=\"caption.y\">{{edge.label}}</text>}}</svg>@for(node of displayModel().nodes;track node.id){<button #diagramNode type=\"button\" class=\"ui-diagram-node\" [style.left.px]=\"node.x*zoom()\" [style.top.px]=\"node.y*zoom()\" [style.inline-size.px]=\"nodeWidth()\" [style.min-block-size.px]=\"nodeHeight()\" [style.transform]=\"'scale('+zoom()+')'\" [attr.aria-pressed]=\"selected()===node.id\" [disabled]=\"disabled()||busy()\" (click)=\"selectionChange.emit(node.id)\" (keydown)=\"nodeKey($event,node)\">{{node.label}}</button>}</div></div>"
-      },
-      "category": "runtime-input",
-      "detail": "runtime-data-geometry",
-      "disposition": "retained-warning",
-      "source_sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-      "producer": "caption.box.height + gapSize() をSVG rect heightへ設定。FlowEditor.diagramProblemはnode座標を有限0..1e6、ID/接続先/labelを検証し、zoomは有限.25..4。実node矩形とSVG getBBox、semantic controlSize/gapからcanvas bounds/caption box/座標を作る。invalid modelはdisplayModelを空にし描画分岐を閉じる。ResizeObserver/scope/focus listenerはdestroyで解除する。",
-      "reason": "caption背景高は実SVG文字のbboxとsemantic gapによる。外部CSSや文字の全条件は未保証。",
-      "remaining_scope": "任意graph規模/label/font/geometry、Dagre internals、全observer配送順序とCSS上書きは未網羅。図上の座標/実測boxはdesign spacing tokenに置換する値ではない。",
-      "recheck_when": [
-        "diagramProblem/connection/label placement/measure geometry変更",
-        "Dagre/フォント/CSS controlSize/gap/zoom契約変更",
-        "graph更新順序・DOM測定や破棄処理変更"
-      ],
-      "verified_scope": "zoom .25/1/4と1.5、caption四辺・padding・canvas包含、変換後edge端点、長文node、latestモデル/Dagre配置、invalidモデルの非描画、same-turn update/destroyのassertionがある。 今回はtest source/production sourceの読解のみであり、ブラウザー実走の成功を主張しない。",
-      "evidence": [
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "[attr.height]=\"caption.box.height+gapSize()\"",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "readonly problem=computed(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "private measureLabels(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "private measureNodes(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/specialist-model.ts",
-          "anchor": "export function diagramProblem",
-          "sha256": "4abfdef16cb6d421c88a0734b885d4f116e43297b23e6666db282f19bc7122b5",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "tests/ui/static-runtime-p2-engines.spec.ts",
-          "anchor": "diagram-canvas-caption-measurement",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/ui/static-runtime-reassessment-content.spec.ts",
-          "anchor": "content reassessment diagram",
-          "sha256": "1f13f819a0486121202df869245d296c6cb676f0130122670c8bea72b7b9036c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/ui/static-runtime-residual-engines.spec.ts",
-          "anchor": "async-diagram latest model",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/model/diagram-validation.test.ts",
-          "anchor": "diagram keeps rejecting nonfinite",
-          "sha256": "2537efb4feb422effdf399da46f9b59fad7afe23527483ed185085b2d8df87ac",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        }
-      ],
-      "producer_static_status": "Unknown",
-      "universal_runtime_status": "Unknown"
-    },
-    {
-      "id": "D041",
-      "diagnostic": {
-        "file": "templates/angular/diagram.ts",
-        "line": 20,
-        "column": 1374,
-        "rule": "unresolved",
-        "severity": "warning",
-        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
-        "suggestion": "Use semantic tokens and review unresolved runtime values.",
-        "source": "<button #diagramNode type=\"button\" class=\"ui-diagram-node\" [style.left.px]=\"node.x*zoom()\" [style.top.px]=\"node.y*zoom()\" [style.inline-size.px]=\"nodeWidth()\" [style.min-block-size.px]=\"nodeHeight()\" [style.transform]=\"'scale('+zoom()+')'\" [attr.aria-pressed]=\"selected()===node.id\" [disabled]=\"disabled()||busy()\" (click)=\"selectionChange.emit(node.id)\" (keydown)=\"nodeKey($event,node)\"> :: [style.inline-size.px]=\"nodeWidth()\" [style.min-block-size.px]=\"nodeHeight()\" [style.transform]=\"'scale('+zoom()+')'\" [attr.aria-pressed]=\"selected()===node.id\" [disabled]=\"disabled()||busy()\" (click)=\"selectionChange.emit(node.id)\" (keydown)=\"nodeKey($event,node)\">{{node.label}}</button>}</div></div>"
-      },
-      "category": "runtime-input",
-      "detail": "runtime-data-geometry",
-      "disposition": "retained-warning",
-      "source_sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-      "producer": "観測したスコープの controlSize * 4 + gap * 2 を nodeWidth に保持し、button の inline-size.px へ設定する。FlowEditor.diagramProblemはnode座標を有限0..1e6、ID/接続先/labelを検証し、zoomは有限.25..4。実node矩形とSVG getBBox、semantic controlSize/gapからcanvas bounds/caption box/座標を作る。invalid modelはdisplayModelを空にし描画分岐を閉じる。ResizeObserver/scope/focus listenerはdestroyで解除する。",
-      "reason": "スコープの意味トークンを実行時に読み取る。外部CSS、観測順序と描画後の文字寸法を静的には確定できない。",
-      "remaining_scope": "任意graph規模/label/font/geometry、Dagre internals、全observer配送順序とCSS上書きは未網羅。図上の座標/実測boxはdesign spacing tokenに置換する値ではない。",
-      "recheck_when": [
-        "diagramProblem/connection/label placement/measure geometry変更",
-        "Dagre/フォント/CSS controlSize/gap/zoom契約変更",
-        "graph更新順序・DOM測定や破棄処理変更"
-      ],
-      "verified_scope": "zoom .25/1/4と1.5、caption四辺・padding・canvas包含、変換後edge端点、長文node、latestモデル/Dagre配置、invalidモデルの非描画、same-turn update/destroyのassertionがある。 今回はtest source/production sourceの読解のみであり、ブラウザー実走の成功を主張しない。",
-      "evidence": [
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "[style.inline-size.px]=\"nodeWidth()\"",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "this.nodeWidth.set(theme.controlSize*4+theme.gap*2);this.nodeHeight.set(theme.controlSize)",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "readonly problem=computed(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "private measureLabels(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "private measureNodes(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/specialist-model.ts",
-          "anchor": "export function diagramProblem",
-          "sha256": "4abfdef16cb6d421c88a0734b885d4f116e43297b23e6666db282f19bc7122b5",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "tests/ui/static-runtime-p2-engines.spec.ts",
-          "anchor": "diagram-canvas-caption-measurement",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/ui/static-runtime-reassessment-content.spec.ts",
-          "anchor": "content reassessment diagram",
-          "sha256": "1f13f819a0486121202df869245d296c6cb676f0130122670c8bea72b7b9036c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/ui/static-runtime-residual-engines.spec.ts",
-          "anchor": "async-diagram latest model",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/model/diagram-validation.test.ts",
-          "anchor": "diagram keeps rejecting nonfinite",
-          "sha256": "2537efb4feb422effdf399da46f9b59fad7afe23527483ed185085b2d8df87ac",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        }
-      ],
-      "producer_static_status": "Unknown",
-      "universal_runtime_status": "Unknown"
-    },
-    {
-      "id": "D042",
-      "diagnostic": {
-        "file": "templates/angular/diagram.ts",
-        "line": 20,
-        "column": 1411,
-        "rule": "unresolved",
-        "severity": "warning",
-        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
-        "suggestion": "Use semantic tokens and review unresolved runtime values.",
-        "source": "<button #diagramNode type=\"button\" class=\"ui-diagram-node\" [style.left.px]=\"node.x*zoom()\" [style.top.px]=\"node.y*zoom()\" [style.inline-size.px]=\"nodeWidth()\" [style.min-block-size.px]=\"nodeHeight()\" [style.transform]=\"'scale('+zoom()+')'\" [attr.aria-pressed]=\"selected()===node.id\" [disabled]=\"disabled()||busy()\" (click)=\"selectionChange.emit(node.id)\" (keydown)=\"nodeKey($event,node)\"> :: [style.min-block-size.px]=\"nodeHeight()\" [style.transform]=\"'scale('+zoom()+')'\" [attr.aria-pressed]=\"selected()===node.id\" [disabled]=\"disabled()||busy()\" (click)=\"selectionChange.emit(node.id)\" (keydown)=\"nodeKey($event,node)\">{{node.label}}</button>}</div></div>"
-      },
-      "category": "runtime-input",
-      "detail": "runtime-data-geometry",
-      "disposition": "retained-warning",
-      "source_sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-      "producer": "観測したスコープの controlSize を nodeHeight に保持し、button の min-block-size.px へ設定する。FlowEditor.diagramProblemはnode座標を有限0..1e6、ID/接続先/labelを検証し、zoomは有限.25..4。実node矩形とSVG getBBox、semantic controlSize/gapからcanvas bounds/caption box/座標を作る。invalid modelはdisplayModelを空にし描画分岐を閉じる。ResizeObserver/scope/focus listenerはdestroyで解除する。",
-      "reason": "スコープの意味トークンを実行時に読み取る。外部CSS、観測順序と描画後の文字寸法を静的には確定できない。",
-      "remaining_scope": "任意graph規模/label/font/geometry、Dagre internals、全observer配送順序とCSS上書きは未網羅。図上の座標/実測boxはdesign spacing tokenに置換する値ではない。",
-      "recheck_when": [
-        "diagramProblem/connection/label placement/measure geometry変更",
-        "Dagre/フォント/CSS controlSize/gap/zoom契約変更",
-        "graph更新順序・DOM測定や破棄処理変更"
-      ],
-      "verified_scope": "zoom .25/1/4と1.5、caption四辺・padding・canvas包含、変換後edge端点、長文node、latestモデル/Dagre配置、invalidモデルの非描画、same-turn update/destroyのassertionがある。 今回はtest source/production sourceの読解のみであり、ブラウザー実走の成功を主張しない。",
-      "evidence": [
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "[style.min-block-size.px]=\"nodeHeight()\"",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "this.nodeWidth.set(theme.controlSize*4+theme.gap*2);this.nodeHeight.set(theme.controlSize)",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "readonly problem=computed(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "private measureLabels(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/diagram.ts",
-          "anchor": "private measureNodes(",
-          "sha256": "aea4cc3dc3ec76779c9a082441c37eda0ac60f40072475b5bb5b00e5bd79bde1",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "templates/angular/specialist-model.ts",
-          "anchor": "export function diagramProblem",
-          "sha256": "4abfdef16cb6d421c88a0734b885d4f116e43297b23e6666db282f19bc7122b5",
-          "scope": "生成元・guard・consumerと残る境界のソース参照。"
-        },
-        {
-          "file": "tests/ui/static-runtime-p2-engines.spec.ts",
-          "anchor": "diagram-canvas-caption-measurement",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/ui/static-runtime-reassessment-content.spec.ts",
-          "anchor": "content reassessment diagram",
-          "sha256": "1f13f819a0486121202df869245d296c6cb676f0130122670c8bea72b7b9036c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/ui/static-runtime-residual-engines.spec.ts",
-          "anchor": "async-diagram latest model",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        },
-        {
-          "file": "tests/model/diagram-validation.test.ts",
-          "anchor": "diagram keeps rejecting nonfinite",
-          "sha256": "2537efb4feb422effdf399da46f9b59fad7afe23527483ed185085b2d8df87ac",
-          "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
-        }
-      ],
-      "producer_static_status": "Unknown",
-      "universal_runtime_status": "Unknown"
-    },
-    {
       "id": "D049",
       "diagnostic": {
         "file": "templates/angular/display-content.ts",
@@ -3759,31 +3237,31 @@
         {
           "file": "templates/angular/specialist-model.ts",
           "anchor": "export function ganttProblem",
-          "sha256": "4abfdef16cb6d421c88a0734b885d4f116e43297b23e6666db282f19bc7122b5",
+          "sha256": "2785cd2432724009e1026c165eebce4b750a47f97529c61774fce5e05677f795",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "gantt-measured-engine R089-R091 actual",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "supported date boundaries",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-residual-engines.spec.ts",
           "anchor": "async-chart-gantt actual deferred",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
+          "sha256": "252bb146bf90d8e44debfa1587aadfb86ae301528e6c2e2df51620e37688ce17",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "Gantt keeps civil dates",
-          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
+          "sha256": "78c448ca94291c6ce4ce08b0bd522111f998571f8c25c4df89eec9a06a44717c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -3837,31 +3315,31 @@
         {
           "file": "templates/angular/specialist-model.ts",
           "anchor": "export function ganttProblem",
-          "sha256": "4abfdef16cb6d421c88a0734b885d4f116e43297b23e6666db282f19bc7122b5",
+          "sha256": "2785cd2432724009e1026c165eebce4b750a47f97529c61774fce5e05677f795",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "gantt-measured-engine R089-R091 actual",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "supported date boundaries",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-residual-engines.spec.ts",
           "anchor": "async-chart-gantt actual deferred",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
+          "sha256": "252bb146bf90d8e44debfa1587aadfb86ae301528e6c2e2df51620e37688ce17",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "Gantt keeps civil dates",
-          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
+          "sha256": "78c448ca94291c6ce4ce08b0bd522111f998571f8c25c4df89eec9a06a44717c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -3915,31 +3393,31 @@
         {
           "file": "templates/angular/specialist-model.ts",
           "anchor": "export function ganttProblem",
-          "sha256": "4abfdef16cb6d421c88a0734b885d4f116e43297b23e6666db282f19bc7122b5",
+          "sha256": "2785cd2432724009e1026c165eebce4b750a47f97529c61774fce5e05677f795",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "gantt-measured-engine R089-R091 actual",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "supported date boundaries",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-residual-engines.spec.ts",
           "anchor": "async-chart-gantt actual deferred",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
+          "sha256": "252bb146bf90d8e44debfa1587aadfb86ae301528e6c2e2df51620e37688ce17",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "Gantt keeps civil dates",
-          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
+          "sha256": "78c448ca94291c6ce4ce08b0bd522111f998571f8c25c4df89eec9a06a44717c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -4081,13 +3559,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-cropper-css-cascade R099",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-reassessment-content.spec.ts",
           "anchor": "content reassessment image-cropper-css",
-          "sha256": "1f13f819a0486121202df869245d296c6cb676f0130122670c8bea72b7b9036c",
+          "sha256": "e2cd03617064aadbb8cf67348e0e02dbdd8b2427a5bb4b5b3c8aa9cbd927ac31",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -4164,13 +3642,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-cropper-css-cascade R099",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-reassessment-content.spec.ts",
           "anchor": "content reassessment image-cropper-css",
-          "sha256": "1f13f819a0486121202df869245d296c6cb676f0130122670c8bea72b7b9036c",
+          "sha256": "e2cd03617064aadbb8cf67348e0e02dbdd8b2427a5bb4b5b3c8aa9cbd927ac31",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -4247,13 +3725,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-cropper-css-cascade R099",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-reassessment-content.spec.ts",
           "anchor": "content reassessment image-cropper-css",
-          "sha256": "1f13f819a0486121202df869245d296c6cb676f0130122670c8bea72b7b9036c",
+          "sha256": "e2cd03617064aadbb8cf67348e0e02dbdd8b2427a5bb4b5b3c8aa9cbd927ac31",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -4318,13 +3796,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 actual",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 delayed",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4395,13 +3873,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 actual",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 delayed",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4472,13 +3950,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 actual",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 delayed",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4549,13 +4027,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 actual",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 delayed",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4626,13 +4104,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 actual",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 delayed",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -5040,25 +4518,25 @@
         {
           "file": "templates/angular/specialist-model.ts",
           "anchor": "export function mapProblem",
-          "sha256": "4abfdef16cb6d421c88a0734b885d4f116e43297b23e6666db282f19bc7122b5",
+          "sha256": "2785cd2432724009e1026c165eebce4b750a47f97529c61774fce5e05677f795",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 actual",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 same JSON",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "map validates camera",
-          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
+          "sha256": "78c448ca94291c6ce4ce08b0bd522111f998571f8c25c4df89eec9a06a44717c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -5124,25 +4602,25 @@
         {
           "file": "templates/angular/specialist-model.ts",
           "anchor": "export function mapProblem",
-          "sha256": "4abfdef16cb6d421c88a0734b885d4f116e43297b23e6666db282f19bc7122b5",
+          "sha256": "2785cd2432724009e1026c165eebce4b750a47f97529c61774fce5e05677f795",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 actual",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 same JSON",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "map validates camera",
-          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
+          "sha256": "78c448ca94291c6ce4ce08b0bd522111f998571f8c25c4df89eec9a06a44717c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -5208,25 +4686,25 @@
         {
           "file": "templates/angular/specialist-model.ts",
           "anchor": "export function mapProblem",
-          "sha256": "4abfdef16cb6d421c88a0734b885d4f116e43297b23e6666db282f19bc7122b5",
+          "sha256": "2785cd2432724009e1026c165eebce4b750a47f97529c61774fce5e05677f795",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 actual",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 same JSON",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "map validates camera",
-          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
+          "sha256": "78c448ca94291c6ce4ce08b0bd522111f998571f8c25c4df89eec9a06a44717c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -5292,25 +4770,25 @@
         {
           "file": "templates/angular/specialist-model.ts",
           "anchor": "export function mapProblem",
-          "sha256": "4abfdef16cb6d421c88a0734b885d4f116e43297b23e6666db282f19bc7122b5",
+          "sha256": "2785cd2432724009e1026c165eebce4b750a47f97529c61774fce5e05677f795",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 actual",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 same JSON",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "map validates camera",
-          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
+          "sha256": "78c448ca94291c6ce4ce08b0bd522111f998571f8c25c4df89eec9a06a44717c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -5376,25 +4854,25 @@
         {
           "file": "templates/angular/specialist-model.ts",
           "anchor": "export function mapProblem",
-          "sha256": "4abfdef16cb6d421c88a0734b885d4f116e43297b23e6666db282f19bc7122b5",
+          "sha256": "2785cd2432724009e1026c165eebce4b750a47f97529c61774fce5e05677f795",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 actual",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 same JSON",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/model/specialist-model.test.ts",
           "anchor": "map validates camera",
-          "sha256": "c0d78eff82f3fcd200505404fca3458448d9bc4ef0c9ba7b722295ef059d7305",
+          "sha256": "78c448ca94291c6ce4ce08b0bd522111f998571f8c25c4df89eec9a06a44717c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -6724,13 +6202,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "styles-css-cascade R174 supplemental",
-          "sha256": "ef55e8e27abd02f1bbdd3e011850de8d88d4a73c1a52940b3bc7949ea132644c",
+          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-reassessment-content.spec.ts",
           "anchor": "content reassessment styles-css",
-          "sha256": "1f13f819a0486121202df869245d296c6cb676f0130122670c8bea72b7b9036c",
+          "sha256": "e2cd03617064aadbb8cf67348e0e02dbdd8b2427a5bb4b5b3c8aa9cbd927ac31",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -8017,13 +7495,13 @@
         {
           "file": "tests/ui/static-runtime-residual-engines.spec.ts",
           "anchor": "canvas-shared-options actual CanvasRenderer",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
+          "sha256": "252bb146bf90d8e44debfa1587aadfb86ae301528e6c2e2df51620e37688ce17",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-residual-engines.spec.ts",
           "anchor": "async function geometry",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
+          "sha256": "252bb146bf90d8e44debfa1587aadfb86ae301528e6c2e2df51620e37688ce17",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -8082,13 +7560,13 @@
         {
           "file": "tests/ui/static-runtime-residual-engines.spec.ts",
           "anchor": "canvas-shared-options actual CanvasRenderer",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
+          "sha256": "252bb146bf90d8e44debfa1587aadfb86ae301528e6c2e2df51620e37688ce17",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-residual-engines.spec.ts",
           "anchor": "async function geometry",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
+          "sha256": "252bb146bf90d8e44debfa1587aadfb86ae301528e6c2e2df51620e37688ce17",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -8147,13 +7625,13 @@
         {
           "file": "tests/ui/static-runtime-residual-engines.spec.ts",
           "anchor": "canvas-shared-options actual CanvasRenderer",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
+          "sha256": "252bb146bf90d8e44debfa1587aadfb86ae301528e6c2e2df51620e37688ce17",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-residual-engines.spec.ts",
           "anchor": "async function geometry",
-          "sha256": "be9be4a1be2722631d30778315f7b3f3750b3b5f14bcb245454d3733608a2c8c",
+          "sha256": "252bb146bf90d8e44debfa1587aadfb86ae301528e6c2e2df51620e37688ce17",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -8279,7 +7757,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
+          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8381,7 +7859,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
+          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8483,7 +7961,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
+          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8597,7 +8075,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
+          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8711,7 +8189,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
+          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8819,7 +8297,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
+          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8903,7 +8381,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
+          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8999,7 +8477,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
+          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9095,7 +8573,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
+          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9191,7 +8669,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "56dff2cdcdd7e1b0182fd32b18909239e7395ffd6472dc1a93dfe9c0e9ef30f2",
+          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -10262,6 +9740,572 @@
           "anchor": "previews the same geometry with keys and pointer",
           "sha256": "f13ccb1dda035cc75030ec53091a4b80b206f9becddadb4ec56ff02ebf814ed8",
           "scope": "実ブラウザーで位置と寸法の復元と確定を比較する。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "C009",
+      "diagnostic": {
+        "file": "templates/angular/display-content.ts",
+        "line": 31,
+        "column": 613,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve class list statically. Known literal branches were inspected.",
+        "suggestion": "Use semantic tokens and review unresolved runtime values.",
+        "source": "<code [attr.class]=\"languageClass()\" [style.--ui-code-number-digits]=\"numberDigits()\"> :: [attr.class]=\"languageClass()\" [style.--ui-code-number-digits]=\"numberDigits()\">@for(line of sourceLines();track $index){<span class=\"ui-code-line\" [attr.data-numbers]=\"lineNumbers()\">@if(lineNumbers()){<span class=\"ui-code-numbers\" aria-hidden=\"true\">{{$index+1}}</span>}<span class=\"ui-code-text\">{{line}}</span></span>}</code></pre></div>`,"
+      },
+      "category": "runtime-input",
+      "detail": "code-language-class",
+      "disposition": "retained-warning",
+      "source_sha256": "0a29991a9b529184d7001a4fa89810d88f39d1a2de2aac034458986a9fc702e5",
+      "producer": "CodeBlock.checkedLanguage が空値と識別子を判定し、languageClass が code 要素の class に null または language- に続く識別子を渡す。",
+      "reason": "言語名は英数字、下線、プラス、ハイフンに制限される。利用者が新しい言語名を指定でき、検査器はこの呼び出し経路ですべてのクラス候補を確定できない。",
+      "verified_scope": "既定の計算式と入力検証を確認した。静的試験は検証式や読み取り元を変更した例を含む。ブラウザー試験は余計なクラスを含む入力の拒否と、typescript、c++、独自名への復帰を扱う。",
+      "remaining_scope": "実行時のメソッド差し替え、任意の言語名に対する利用側のCSS、構文強調処理の影響。",
+      "recheck_when": [
+        "言語識別子の検証、接頭辞、classへの代入方法を変更したとき",
+        "計算式の追跡やユーティリティクラスの判定を変更したとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/display-content.ts",
+          "anchor": "protected readonly checkedLanguage=computed",
+          "sha256": "0a29991a9b529184d7001a4fa89810d88f39d1a2de2aac034458986a9fc702e5",
+          "scope": "空値と許可文字の判定、languageClass の計算式。"
+        },
+        {
+          "file": "src/check/class-domain.ts",
+          "anchor": "export function proveClassDomain",
+          "sha256": "6f000245b23ad5f660d6a39719dc14cf5f9f4d10d6dc046ea607db2dca954e63",
+          "scope": "接頭辞、同じ値の読み取り、入力検証式などの証明条件。"
+        },
+        {
+          "file": "src/check/scanner.ts",
+          "anchor": "if (result.dynamic && !classProved)",
+          "sha256": "e3798af2f15cc7cabc10691b43e6f0b34a50a3231949eea16dc08ce817ee5c97",
+          "scope": "動的なクラス集合を証明できなければ未解決の警告を返す。"
+        },
+        {
+          "file": "tests/static/class-domain.test.ts",
+          "anchor": "actual scanner closes computed and input identities",
+          "sha256": "3c9f5eb137748bdfd66f70e00c7b5d191c5ef5a465edb5bd3b8bf3c3810e35a1",
+          "scope": "検証済み入力と計算式の差し替えを区別する試験。"
+        },
+        {
+          "file": "tests/ui/static-runtime-media.spec.ts",
+          "anchor": "R051 language rejects extra class at first render and update, then recovers",
+          "sha256": "0a50834057955b9bb8a7eeacc752458da6abfb370212595a1aba0d4c93b9663e",
+          "scope": "複数クラスの拒否と有効な言語への復帰を確認する試験。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "G001",
+      "diagnostic": {
+        "file": "templates/angular/drawing-surface.ts",
+        "line": 76,
+        "column": 21,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
+        "suggestion": "Use semantic tokens and review unresolved runtime values.",
+        "source": "<rect #dots [attr.fill]=\"'url(#'+gridId+')'\"/> :: [attr.fill]=\"'url(#'+gridId+')'\"/>"
+      },
+      "category": "runtime-input",
+      "detail": "drawing-grid-reference",
+      "disposition": "retained-warning",
+      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "producer": "DrawingSurface は生成した連番を ui-drawing-grid- に連結し、同じSVG内の pattern の id とグリッド用 rect の fill の参照先に使う。",
+      "reason": "参照先は編集領域ごとに生成する。通常の経路は同一文書内のパターンを指定し、点の色には境界色トークンを使う。静的検査ではIDと描画時の参照先を照合できない。",
+      "verified_scope": "gridId の作成箇所、pattern と rect への渡し方、スナップ設定で点の表示を切り替える処理を確認した。ページ設定の試験は間隔の変更を扱う。",
+      "remaining_scope": "同じ文書に複数のアプリや同名IDがある場合の参照先と、ブラウザーごとの点の描画結果。設定の試験はURLの解決を検証しない。",
+      "recheck_when": [
+        "IDの採番、SVGの配置、fillの書式を変更したとき",
+        "複数の編集領域を同じ文書で共有する方法を変更したとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/drawing-surface.ts",
+          "anchor": "gridId='ui-drawing-grid-'+nextSurface",
+          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "scope": "IDを部品の連番から作る。"
+        },
+        {
+          "file": "templates/angular/drawing-surface.ts",
+          "anchor": "<pattern #grid [attr.id]=\"gridId\"",
+          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "scope": "同一の識別子をパターンに指定する。"
+        },
+        {
+          "file": "templates/angular/drawing-surface.ts",
+          "anchor": "dots.style.display=this.state().snap",
+          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "scope": "スナップ設定でグリッドの描画を切り替える。"
+        },
+        {
+          "file": "tests/ui/drawing-tools.spec.ts",
+          "anchor": "await commit(field(inspector(page), 'grid'), '12')",
+          "sha256": "34db04f0290e6539828ce51e4c30bc2c52406f9ae6fd9a751213ee5b0a22e6a0",
+          "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "G002",
+      "diagnostic": {
+        "file": "templates/angular/drawing-surface.ts",
+        "line": 278,
+        "column": 7,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
+        "suggestion": "Use semantic tokens and review unresolved runtime values.",
+        "source": "element.setAttribute('width',String((page.width-2*inset)*v.zoom));"
+      },
+      "category": "runtime-input",
+      "detail": "drawing-page-width",
+      "disposition": "retained-warning",
+      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "producer": "DrawingSurface.drawPage がページの幅から左右の余白を引き、表示倍率を掛けてSVGの rect の width に設定する。用紙とグリッドには余白0を使う。",
+      "reason": "文書の幅と余白、操作中の倍率で表示上の幅が変わる。入力範囲は検証できても、全ページと全倍率の組み合わせに対する描画寸法は静的に決められない。",
+      "verified_scope": "ページ寸法の下限、余白が短辺の半分未満である条件、倍率の上下限を確認した。モデル試験は不正な余白を扱い、操作試験は拡大時の座標保持を扱う。",
+      "remaining_scope": "全入力値の積と端数処理、拡大時の左右の端での切れ方、利用側のCSSがSVGの幅に及ぼす影響。",
+      "recheck_when": [
+        "ページの幅、余白の検証、倍率の範囲または単位を変更したとき",
+        "用紙、余白線、グリッドの矩形に寸法を渡す処理を変更したとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/drawing-surface.ts",
+          "anchor": "rect(this.margin().nativeElement,page.margin)",
+          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "scope": "余白線の矩形に文書の余白を渡す。"
+        },
+        {
+          "file": "templates/angular/drawing-document.ts",
+          "anchor": "p.margin*2<Math.min(p.width,p.height)",
+          "sha256": "d3fa17d748db4989ce7d87f82da9d18f9d737b60de15ff60d59973192b64db84",
+          "scope": "余白の両側の合計が短辺より小さいことを求める。"
+        },
+        {
+          "file": "templates/angular/drawing-model.ts",
+          "anchor": "zoom>=.25&&zoom<=4",
+          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
+          "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
+        },
+        {
+          "file": "templates/angular/drawing-surface-geometry.ts",
+          "anchor": "zoom=Math.min(4,Math.max(.25,zoom))",
+          "sha256": "7a18cdd054cc2ded801dd502ee3b92e12671057a82686401356e55d97e3a12f1",
+          "scope": "ポインターを基準に変える仮の倍率にも同じ下限と上限を使う。"
+        },
+        {
+          "file": "tests/model/drawing.test.ts",
+          "anchor": "JSON round trip validates connections, colors, document versions, and group cycles",
+          "sha256": "f672efb61f7214b17f3f8fb778763baf6645e4d7bd5567e8dbaf6598ee6fd01c",
+          "scope": "負の余白、間隔0、未検証のCSS変数、未知の属性がある入力を拒否する試験。"
+        },
+        {
+          "file": "tests/ui/drawing-surface.spec.ts",
+          "anchor": "タップ選択とポインター位置を固定した拡大後",
+          "sha256": "0dd8a0c4d3a414c2cec5194c20647a0448f136c4cdd76f547df4593f2f084e94",
+          "scope": "拡大時の図形の中心とCanvasの画素を比較する試験。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "G003",
+      "diagnostic": {
+        "file": "templates/angular/drawing-surface.ts",
+        "line": 279,
+        "column": 7,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
+        "suggestion": "Use semantic tokens and review unresolved runtime values.",
+        "source": "element.setAttribute('height',String((page.height-2*inset)*v.zoom));"
+      },
+      "category": "runtime-input",
+      "detail": "drawing-page-height",
+      "disposition": "retained-warning",
+      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "producer": "DrawingSurface.drawPage がページの高さから上下の余白を引き、表示倍率を掛けてSVGの rect の height に設定する。用紙とグリッドには余白0を使う。",
+      "reason": "文書の高さと余白、操作中の倍率で表示上の高さが変わる。入力範囲は検証できても、全ページと全倍率の組み合わせに対する描画寸法は静的に決められない。",
+      "verified_scope": "ページ寸法の下限、余白が短辺の半分未満である条件、倍率の上下限を確認した。モデル試験は不正な余白を扱い、操作試験は拡大時の座標保持を扱う。",
+      "remaining_scope": "全入力値の積と端数処理、拡大時の上下の端での切れ方、利用側のCSSがSVGの高さに及ぼす影響。",
+      "recheck_when": [
+        "ページの高さ、余白の検証、倍率の範囲または単位を変更したとき",
+        "用紙、余白線、グリッドの矩形に寸法を渡す処理を変更したとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/drawing-surface.ts",
+          "anchor": "rect(this.margin().nativeElement,page.margin)",
+          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "scope": "余白線の矩形に文書の余白を渡す。"
+        },
+        {
+          "file": "templates/angular/drawing-document.ts",
+          "anchor": "p.margin*2<Math.min(p.width,p.height)",
+          "sha256": "d3fa17d748db4989ce7d87f82da9d18f9d737b60de15ff60d59973192b64db84",
+          "scope": "余白の両側の合計が短辺より小さいことを求める。"
+        },
+        {
+          "file": "templates/angular/drawing-model.ts",
+          "anchor": "zoom>=.25&&zoom<=4",
+          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
+          "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
+        },
+        {
+          "file": "templates/angular/drawing-surface-geometry.ts",
+          "anchor": "zoom=Math.min(4,Math.max(.25,zoom))",
+          "sha256": "7a18cdd054cc2ded801dd502ee3b92e12671057a82686401356e55d97e3a12f1",
+          "scope": "ポインターを基準に変える仮の倍率にも同じ下限と上限を使う。"
+        },
+        {
+          "file": "tests/model/drawing.test.ts",
+          "anchor": "JSON round trip validates connections, colors, document versions, and group cycles",
+          "sha256": "f672efb61f7214b17f3f8fb778763baf6645e4d7bd5567e8dbaf6598ee6fd01c",
+          "scope": "負の余白、間隔0、未検証のCSS変数、未知の属性がある入力を拒否する試験。"
+        },
+        {
+          "file": "tests/ui/drawing-surface.spec.ts",
+          "anchor": "タップ選択とポインター位置を固定した拡大後",
+          "sha256": "0dd8a0c4d3a414c2cec5194c20647a0448f136c4cdd76f547df4593f2f084e94",
+          "scope": "拡大時の図形の中心とCanvasの画素を比較する試験。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "G004",
+      "diagnostic": {
+        "file": "templates/angular/drawing-surface.ts",
+        "line": 289,
+        "column": 7,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
+        "suggestion": "Use semantic tokens and review unresolved runtime values.",
+        "source": "grid.setAttribute('width',unit); grid.setAttribute('height',unit);"
+      },
+      "category": "runtime-input",
+      "detail": "drawing-grid-width",
+      "disposition": "retained-warning",
+      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "producer": "DrawingSurface.drawPage は文書のグリッド間隔に表示倍率を掛け、点を間引く整数倍を求めて pattern の width に渡す。",
+      "reason": "グリッドの横方向の繰り返し間隔は、表示上の点の間隔が6 CSSピクセル以上になるよう調整する。編集対象の座標と倍率に依存し、静的検査では各操作時の値を確定できない。",
+      "verified_scope": "正のグリッド間隔、表示倍率、整数倍の丸め方を確認した。試験では間隔0の拒否、ページ設定の変更、倍率ごとのスナップ判定を扱う。",
+      "remaining_scope": "小数の倍率での横方向の描画誤差、間引きの境界と高解像度端末での視認性。スナップの試験はパターンの全画素を比較しない。",
+      "recheck_when": [
+        "グリッドの単位、間引き条件、倍率や丸め方を変更したとき",
+        "パターンの横方向の寸法や基準位置、スナップ判定を変更したとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/drawing-surface.ts",
+          "anchor": "step=page.grid*v.zoom",
+          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "scope": "文書上の間隔を表示上の間隔に変換する。"
+        },
+        {
+          "file": "templates/angular/drawing-surface.ts",
+          "anchor": "Math.ceil(6/step)",
+          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "scope": "表示用にグリッド間隔の整数倍を求める。"
+        },
+        {
+          "file": "templates/angular/drawing-document.ts",
+          "anchor": "num(p.grid,0.001)",
+          "sha256": "d3fa17d748db4989ce7d87f82da9d18f9d737b60de15ff60d59973192b64db84",
+          "scope": "グリッド間隔を正の有限数に限定する。"
+        },
+        {
+          "file": "templates/angular/drawing-model.ts",
+          "anchor": "zoom>=.25&&zoom<=4",
+          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
+          "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
+        },
+        {
+          "file": "tests/ui/drawing-tools.spec.ts",
+          "anchor": "await commit(field(inspector(page), 'grid'), '12')",
+          "sha256": "34db04f0290e6539828ce51e4c30bc2c52406f9ae6fd9a751213ee5b0a22e6a0",
+          "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
+        },
+        {
+          "file": "tests/model/drawing.test.ts",
+          "anchor": "JSON round trip validates connections, colors, document versions, and group cycles",
+          "sha256": "f672efb61f7214b17f3f8fb778763baf6645e4d7bd5567e8dbaf6598ee6fd01c",
+          "scope": "負の余白、間隔0、未検証のCSS変数、未知の属性がある入力を拒否する試験。"
+        },
+        {
+          "file": "tests/model/drawing.test.ts",
+          "anchor": "world and local coordinates round trip, snap distance is in screen pixels",
+          "sha256": "f672efb61f7214b17f3f8fb778763baf6645e4d7bd5567e8dbaf6598ee6fd01c",
+          "scope": "表示倍率によってスナップの判定が変わる試験。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "G005",
+      "diagnostic": {
+        "file": "templates/angular/drawing-surface.ts",
+        "line": 289,
+        "column": 40,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
+        "suggestion": "Use semantic tokens and review unresolved runtime values.",
+        "source": "grid.setAttribute('height',unit);"
+      },
+      "category": "runtime-input",
+      "detail": "drawing-grid-height",
+      "disposition": "retained-warning",
+      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "producer": "DrawingSurface.drawPage は文書のグリッド間隔に表示倍率を掛け、点を間引く整数倍を求めて pattern の height に渡す。",
+      "reason": "グリッドの縦方向の繰り返し間隔は、表示上の点の間隔が6 CSSピクセル以上になるよう調整する。編集対象の座標と倍率に依存し、静的検査では各操作時の値を確定できない。",
+      "verified_scope": "正のグリッド間隔、表示倍率、整数倍の丸め方を確認した。試験では間隔0の拒否、ページ設定の変更、倍率ごとのスナップ判定を扱う。",
+      "remaining_scope": "小数の倍率での縦方向の描画誤差、間引きの境界と高解像度端末での視認性。スナップの試験はパターンの全画素を比較しない。",
+      "recheck_when": [
+        "グリッドの単位、間引き条件、倍率や丸め方を変更したとき",
+        "パターンの縦方向の寸法や基準位置、スナップ判定を変更したとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/drawing-surface.ts",
+          "anchor": "step=page.grid*v.zoom",
+          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "scope": "文書上の間隔を表示上の間隔に変換する。"
+        },
+        {
+          "file": "templates/angular/drawing-surface.ts",
+          "anchor": "Math.ceil(6/step)",
+          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "scope": "表示用にグリッド間隔の整数倍を求める。"
+        },
+        {
+          "file": "templates/angular/drawing-document.ts",
+          "anchor": "num(p.grid,0.001)",
+          "sha256": "d3fa17d748db4989ce7d87f82da9d18f9d737b60de15ff60d59973192b64db84",
+          "scope": "グリッド間隔を正の有限数に限定する。"
+        },
+        {
+          "file": "templates/angular/drawing-model.ts",
+          "anchor": "zoom>=.25&&zoom<=4",
+          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988",
+          "scope": "保存する表示倍率を0.25以上4以下の有限数に制限する。"
+        },
+        {
+          "file": "tests/ui/drawing-tools.spec.ts",
+          "anchor": "await commit(field(inspector(page), 'grid'), '12')",
+          "sha256": "34db04f0290e6539828ce51e4c30bc2c52406f9ae6fd9a751213ee5b0a22e6a0",
+          "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
+        },
+        {
+          "file": "tests/model/drawing.test.ts",
+          "anchor": "JSON round trip validates connections, colors, document versions, and group cycles",
+          "sha256": "f672efb61f7214b17f3f8fb778763baf6645e4d7bd5567e8dbaf6598ee6fd01c",
+          "scope": "負の余白、間隔0、未検証のCSS変数、未知の属性がある入力を拒否する試験。"
+        },
+        {
+          "file": "tests/model/drawing.test.ts",
+          "anchor": "world and local coordinates round trip, snap distance is in screen pixels",
+          "sha256": "f672efb61f7214b17f3f8fb778763baf6645e4d7bd5567e8dbaf6598ee6fd01c",
+          "scope": "表示倍率によってスナップの判定が変わる試験。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "G006",
+      "diagnostic": {
+        "file": "templates/angular/drawing-surface.ts",
+        "line": 432,
+        "column": 7,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
+        "suggestion": "Use semantic tokens and review unresolved runtime values.",
+        "source": "el.style.cursor=handle?.cursor??this.cursor();"
+      },
+      "category": "dom-state",
+      "detail": "drawing-pointer-cursor",
+      "disposition": "retained-warning",
+      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "producer": "DrawingSurface.move はポインターに最も近いハンドルの cursor を使い、該当しない場合はツールと操作状態から表示を決める。",
+      "reason": "リサイズ方向とポインター位置、選択ツール、パン操作の有無でカーソルが変わる。現行のハンドルは部品内の方向名と固定のキーワードから作るが、検査器は候補の選択過程を追い切れない。",
+      "verified_scope": "辺・角の方向名、回転と制御点のカーソル、ハンドルがない場合の分岐を確認した。操作試験はハンドルの選択と変形を扱う。",
+      "remaining_scope": "ハンドルが重なるときの全座標、OSやブラウザーでのカーソルの外観、利用側のスタイルによる上書き。",
+      "recheck_when": [
+        "ハンドルの種類、方向名、命中判定、ツールごとのカーソルを変更したとき",
+        "外部入力からカーソルを指定できるようにしたとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/drawing-surface.ts",
+          "anchor": "private cursor()",
+          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "scope": "無効状態、パン、選択、描画の各分岐。"
+        },
+        {
+          "file": "templates/angular/drawing-surface-geometry.ts",
+          "anchor": "cursor:key+'-resize'",
+          "sha256": "7a18cdd054cc2ded801dd502ee3b92e12671057a82686401356e55d97e3a12f1",
+          "scope": "方向名から辺と角のカーソルを作り、回転と制御点には固定値を使う。"
+        },
+        {
+          "file": "templates/angular/drawing-surface-geometry.ts",
+          "anchor": "export function hitHandle",
+          "sha256": "7a18cdd054cc2ded801dd502ee3b92e12671057a82686401356e55d97e3a12f1",
+          "scope": "表示上の距離からハンドルを求める。"
+        },
+        {
+          "file": "tests/ui/drawing-surface.spec.ts",
+          "anchor": "角・辺・回転ハンドルは反対側の位置と比率指定を守る",
+          "sha256": "0dd8a0c4d3a414c2cec5194c20647a0448f136c4cdd76f547df4593f2f084e94",
+          "scope": "ハンドルをドラッグして変形を確認する試験。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "G007",
+      "diagnostic": {
+        "file": "templates/angular/drawing-svg.ts",
+        "line": 8,
+        "column": 57,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Dynamic DOM attribute name may write class/style/presentation values and requires manual review.",
+        "suggestion": "Use a finite literal or review this unresolved source manually.",
+        "source": "el.setAttribute(key,String(value));"
+      },
+      "category": "runtime-input",
+      "detail": "drawing-svg-attributes",
+      "disposition": "retained-warning",
+      "source_sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b",
+      "producer": "svgElement は呼び出し側が組み立てた属性を列挙し、SVG要素へ一つずつ設定する。図形本体と操作ハンドルで同じ関数を使う。",
+      "reason": "属性名は呼び出し側で指定し、文書の色や座標、表示テーマの値を属性値に使う。共通関数ではキーが動的になり、どの描画属性を設定するのかを検査器が確定できない。",
+      "verified_scope": "図形・接続・文字・選択枠の呼び出しと、文書の許可属性、色、数値の検証を確認した。文書のキーを属性名としてそのまま渡す経路はなく、ラベルは textContent に設定する。試験は不正な色と未知の属性の拒否、変更しない図形のDOM保持を扱う。",
+      "remaining_scope": "実行時に受け取る文書の全値、テーマとの組み合わせ、SVGの描画差。新たな呼び出しで属性名を利用側から受け取る経路が増えた場合は再調査する。",
+      "recheck_when": [
+        "svgElement の引数や呼び出し元、ラベルの設定方法を変更したとき",
+        "文書の入力検証、色の正規化、テーマや選択枠の描画方法を変更したとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/drawing-svg.ts",
+          "anchor": "d:ink.path,fill:ink.fill,stroke:ink.stroke",
+          "sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b",
+          "scope": "パスと塗り、線の属性名は描画側で指定する。"
+        },
+        {
+          "file": "templates/angular/drawing-svg.ts",
+          "anchor": "span.textContent=line",
+          "sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b",
+          "scope": "ラベルを文字列として追加する。"
+        },
+        {
+          "file": "templates/angular/drawing-render.ts",
+          "anchor": "fill:open?'none':o.fill",
+          "sha256": "220a223ae42ca7684630a2bf4784e7b8e70120b6feeb6a09033d3d357bbfedc4",
+          "scope": "図形の種別と文書の色から塗りを決める。"
+        },
+        {
+          "file": "templates/angular/drawing-surface-overlay.ts",
+          "anchor": "const shape={fill:",
+          "sha256": "7f21a2ec2e161f2222b798a5b90098441d891d3b87439696c74c6c241037a528",
+          "scope": "選択枠に意味トークンの色と境界幅を使う。"
+        },
+        {
+          "file": "templates/angular/drawing-document.ts",
+          "anchor": "record(o,objectKeys)",
+          "sha256": "d3fa17d748db4989ce7d87f82da9d18f9d737b60de15ff60d59973192b64db84",
+          "scope": "文書に許可する属性を検証する。"
+        },
+        {
+          "file": "templates/angular/drawing-document.ts",
+          "anchor": "formatColor(parsed,'hex')",
+          "sha256": "d3fa17d748db4989ce7d87f82da9d18f9d737b60de15ff60d59973192b64db84",
+          "scope": "検証済みの色を正規化する。"
+        },
+        {
+          "file": "tests/model/drawing.test.ts",
+          "anchor": "JSON round trip validates connections, colors, document versions, and group cycles",
+          "sha256": "f672efb61f7214b17f3f8fb778763baf6645e4d7bd5567e8dbaf6598ee6fd01c",
+          "scope": "負の余白、間隔0、未検証のCSS変数、未知の属性がある入力を拒否する試験。"
+        },
+        {
+          "file": "tests/ui/drawing-surface.spec.ts",
+          "anchor": "SVGの対象を維持し、捕捉喪失とEscでドラッグを取り消す",
+          "sha256": "0dd8a0c4d3a414c2cec5194c20647a0448f136c4cdd76f547df4593f2f084e94",
+          "scope": "別の図形を移動しても既存の対象が保持されることを確認する試験。"
+        }
+      ],
+      "producer_static_status": "Unknown",
+      "universal_runtime_status": "Unknown"
+    },
+    {
+      "id": "G008",
+      "diagnostic": {
+        "file": "templates/angular/drawing-svg.ts",
+        "line": 69,
+        "column": 53,
+        "rule": "unresolved",
+        "severity": "warning",
+        "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
+        "suggestion": "Use semantic tokens and review unresolved runtime values.",
+        "source": "group.children[i].setAttribute('opacity',alpha);"
+      },
+      "category": "runtime-input",
+      "detail": "drawing-ink-opacity",
+      "disposition": "retained-warning",
+      "source_sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b",
+      "producer": "drawingSvg は同じ図形で描画形状と文字列が再利用できるとき、マーカーや文字の opacity を文書の不透明度から設定する。",
+      "reason": "編集した図形の不透明度を反映する。入力は0から1の有限値に制限する。任意の文書と SVG の子要素の対応関係は実行時に決まる。",
+      "verified_scope": "読み込みと個別変更・一括変更の範囲検査、両描画方式の透明度更新と Undo を検証するコードを確認した。",
+      "remaining_scope": "利用先が独自に変更した SVG、合成後の視認性、塗りと文字のコントラスト。",
+      "recheck_when": [
+        "不透明度の検査、描画データの再利用、文字やマーカーの構造を変更したとき"
+      ],
+      "evidence": [
+        {
+          "file": "templates/angular/drawing-document.ts",
+          "anchor": "num(o.opacity,0,1)",
+          "sha256": "d3fa17d748db4989ce7d87f82da9d18f9d737b60de15ff60d59973192b64db84",
+          "scope": "図形の不透明度を0〜1に制限する。"
+        },
+        {
+          "file": "templates/angular/drawing-document.ts",
+          "anchor": "export function withOpacity",
+          "sha256": "d3fa17d748db4989ce7d87f82da9d18f9d737b60de15ff60d59973192b64db84",
+          "scope": "一括変更でも範囲を検証する。"
+        },
+        {
+          "file": "templates/angular/drawing-render.ts",
+          "anchor": "ink:{...prior.ink,opacity:o.opacity}",
+          "sha256": "220a223ae42ca7684630a2bf4784e7b8e70120b6feeb6a09033d3d357bbfedc4",
+          "scope": "図形の形と文字、線色が変わらないときに不透明度を差し替える。"
+        },
+        {
+          "file": "tests/model/drawing-scale.test.ts",
+          "anchor": "changes:{opacity:.35}",
+          "sha256": "e86fd87f88b1587cc96a4ff49f54807da260d58b46c9710c52579ab28abb2020",
+          "scope": "図形の一括編集を取り消し、やり直した状態を照合する。"
         }
       ],
       "producer_static_status": "Unknown",

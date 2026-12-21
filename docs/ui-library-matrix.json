@@ -12046,21 +12046,40 @@
     {
       "id": "specialist-12",
       "category": "specialist",
-      "component": "Diagram / FlowEditor",
+      "component": "DrawingSurface / DrawingToolbar / DrawingObjectList / DrawingLayers / DrawingInspector",
       "requestedControls": "ノード、接続、配置、拡大、編集",
       "sourceLine": 236,
       "baseline": "new",
       "status": "verified",
       "implementation": [
-        "templates/angular/diagram.ts",
-        "templates/angular/diagram-layout.ts",
-        "templates/angular/specialist-model.ts"
+        "templates/angular/drawing-canvas.ts",
+        "templates/angular/drawing-connections.ts",
+        "templates/angular/drawing-document.ts",
+        "templates/angular/drawing-geometry.ts",
+        "templates/angular/drawing-history.ts",
+        "templates/angular/drawing-layout.ts",
+        "templates/angular/drawing-model.ts",
+        "templates/angular/drawing-render.ts",
+        "templates/angular/drawing-selection.ts",
+        "templates/angular/drawing-surface-geometry.ts",
+        "templates/angular/drawing-surface-gesture.ts",
+        "templates/angular/drawing-surface-overlay.ts",
+        "templates/angular/drawing-surface.ts",
+        "templates/angular/drawing-svg.ts",
+        "templates/angular/drawing-tools-controls.ts",
+        "templates/angular/drawing-tools-inspector.ts",
+        "templates/angular/drawing-tools-selection.ts",
+        "templates/angular/drawing-tools.ts",
+        "templates/angular/drawing-transform.ts",
+        "templates/angular/drawing-types.ts",
+        "templates/angular/drawing.ts"
       ],
       "dependencies": [
         "tokens",
-        "mature-library-adapter",
         "focus",
-        "locale"
+        "locale",
+        "responsive",
+        "drag"
       ],
       "verification": {
         "static": [
@@ -12083,69 +12102,55 @@
         ]
       },
       "evidence": [
-        "tests/ui/specialist-catalog.spec.ts",
+        "tests/model/drawing-layout-connections.test.ts",
+        "tests/model/drawing-layout.test.ts",
+        "tests/model/drawing-paths.test.ts",
+        "tests/model/drawing-scale.test.ts",
+        "tests/model/drawing.test.ts",
+        "tests/ui/drawing-editor.spec.ts",
+        "tests/ui/drawing-surface.spec.ts",
+        "tests/ui/drawing-tools.spec.ts",
         "docs/ui-library-api.json",
-        "docs/verification/ui-library-final-catalog-2026-10-06.md",
-        "docs/verification/ui-library-final-catalog/canonical-prep-8e8748a/requirements-48-controls-8e8748a-canonical.json",
-        "docs/verification/ui-library-final-catalog/final-full-npm-8e8748a/capture-manifest.json",
-        "docs/verification/ui-library-final-catalog/integration-independent-review/REVIEW.ja.md",
-        "docs/verification/ui-library-final-catalog/media-independent-review/media-independent-review.ja.md",
-        "docs/verification/ui-library-final-catalog/specialist-independent-review/final-foundation-review/evidence/FINAL-REVIEW.ja.md",
-        "docs/verification/ui-library-final-catalog/generated-consumer-review/review-final.md"
+        "scripts/package-verification/entry-matrix.mjs",
+        "docs/verification/drawing-2026-12-16.ja.md",
+        "docs/verification/drawing-2026-12-16.json",
+        "docs/verification/drawing-layout.ja.md",
+        "docs/verification/drawing-ai.ja.md"
       ],
       "priority": 6,
       "deliveryScope": "complete-request",
       "controlMapping": [
         {
           "requested": "ノード",
-          "publicRuntimeContract": "DiagramModel nodes actual SVG/native content"
+          "publicRuntimeContract": "DrawingObject (kind node), DrawingSurface and DrawingInspector for positions, dimensions and text"
         },
         {
           "requested": "接続",
-          "publicRuntimeContract": "edges actual SVG paths and native endpoint editors"
+          "publicRuntimeContract": "DrawingConnection, ports, automatic routes, markers and endpoint editing on SVG or Canvas"
         },
         {
           "requested": "配置",
-          "publicRuntimeContract": "public Dagre layout real coordinates + layoutRequested"
+          "publicRuntimeContract": "layoutDrawing(state, direction, measure?) returns a single update for LR or TB layout"
         },
         {
           "requested": "拡大",
-          "publicRuntimeContract": "zoom/zoomChange actual SVG scaling/native controls"
+          "publicRuntimeContract": "DrawingState.viewport, zoom percentage, fit() and fitSelection() use the same coordinate space"
         },
         {
           "requested": "編集",
-          "publicRuntimeContract": "node label/position/add/connect changeRequested + readonly guards"
+          "publicRuntimeContract": "DrawingIntent, applyDrawingIntent, selection, locked layers, group transforms, undo and redo"
         }
       ],
-      "implementationCandidateCommit": "8e8748afb5d3314c2860d0ae181c23c1a444c9d0",
       "verificationPending": [],
       "candidateEvidence": [
-        "tests/ui/specialist-catalog.spec.ts",
-        "docs/ui-library-api.json",
-        "docs/verification/ui-library-final-catalog-2026-10-06.md"
-      ],
-      "implementationSourceCommit": "a808a79dc5f17c1b87280c2881147c8ab5357a9f",
-      "verifiedSourceHashes": [
-        {
-          "path": "templates/angular/diagram.ts",
-          "sha256": "02fc3d73698b60a5c822a236a5e3ee40361e13d5fcb4b53e2b7f1040aa585aac"
-        },
-        {
-          "path": "templates/angular/diagram-layout.ts",
-          "sha256": "7ba9c152570f45b1741b360e4909f62f6076cc363a6bac0a01ad44b15c28a26e"
-        },
-        {
-          "path": "templates/angular/specialist-model.ts",
-          "sha256": "9311f96bbaf2e27d5cc78eeaae658199d15024d31e45251de11a61495abb4e5f"
-        }
-      ],
-      "verifiedFormalTests": [
-        {
-          "path": "tests/ui/specialist-catalog.spec.ts",
-          "sha256": "afad182c341f6d2281d97e8e6e632229581d43ab9f1edb75ba300388df1d75b0",
-          "actualPassedCases": 24,
-          "actualFailedCases": 0
-        }
+        "tests/model/drawing-layout-connections.test.ts",
+        "tests/model/drawing-layout.test.ts",
+        "tests/model/drawing-paths.test.ts",
+        "tests/model/drawing-scale.test.ts",
+        "tests/model/drawing.test.ts",
+        "tests/ui/drawing-editor.spec.ts",
+        "tests/ui/drawing-surface.spec.ts",
+        "tests/ui/drawing-tools.spec.ts"
       ],
       "remainingControls": [],
       "implementedControls": [
@@ -12154,6 +12159,114 @@
         "配置",
         "拡大",
         "編集"
+      ],
+      "implementationCandidateCommit": "09ee596cc6956351ed0d7408ca00bc1c0e000b37",
+      "implementationSourceCommit": "07e4c29aa32e713d69b6e35fddfeb76f6f0ff487",
+      "verifiedSourceHashes": [
+        {
+          "path": "templates/angular/drawing-canvas.ts",
+          "sha256": "c1f112b6ed75eec93969eace83fc7e446531e0f44d5b5324a494f2b9e0cf325b"
+        },
+        {
+          "path": "templates/angular/drawing-connections.ts",
+          "sha256": "9a3bdcbce24d21cd169297a544ce380e9b0e42ce5138cac2843d79c5f00936a2"
+        },
+        {
+          "path": "templates/angular/drawing-document.ts",
+          "sha256": "d3fa17d748db4989ce7d87f82da9d18f9d737b60de15ff60d59973192b64db84"
+        },
+        {
+          "path": "templates/angular/drawing-geometry.ts",
+          "sha256": "c2980b2fc9a526a0444acb3615c9949eb9baccd98a8cab07a5dedd322f8b6bd3"
+        },
+        {
+          "path": "templates/angular/drawing-history.ts",
+          "sha256": "2af78da19161b791dbece9b7cb82b33c6f7a573c59b8ff31ca2642bef9f7086b"
+        },
+        {
+          "path": "templates/angular/drawing-layout.ts",
+          "sha256": "88042f9f2fc8e9216226c798a4a761917f171553fd11025c001a5e820b7226d9"
+        },
+        {
+          "path": "templates/angular/drawing-model.ts",
+          "sha256": "48b98ea6c9e8ea2f44b9ca25fef78f0b4cd123b3d2ea5430a2b7499471cfe988"
+        },
+        {
+          "path": "templates/angular/drawing-render.ts",
+          "sha256": "220a223ae42ca7684630a2bf4784e7b8e70120b6feeb6a09033d3d357bbfedc4"
+        },
+        {
+          "path": "templates/angular/drawing-selection.ts",
+          "sha256": "a81655c4cfba0e49650ba5d82d2c7f1c33acf81e92346b1937242f7909b54766"
+        },
+        {
+          "path": "templates/angular/drawing-surface-geometry.ts",
+          "sha256": "7a18cdd054cc2ded801dd502ee3b92e12671057a82686401356e55d97e3a12f1"
+        },
+        {
+          "path": "templates/angular/drawing-surface-gesture.ts",
+          "sha256": "7d451b26acffa5d460970cdf504b011eb16b57faf78d8045b13b3717f3896b7b"
+        },
+        {
+          "path": "templates/angular/drawing-surface-overlay.ts",
+          "sha256": "7f21a2ec2e161f2222b798a5b90098441d891d3b87439696c74c6c241037a528"
+        },
+        {
+          "path": "templates/angular/drawing-surface.ts",
+          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687"
+        },
+        {
+          "path": "templates/angular/drawing-svg.ts",
+          "sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b"
+        },
+        {
+          "path": "templates/angular/drawing-tools-controls.ts",
+          "sha256": "358c2cdb2c4cc7d4f14712e4fca2039d609d7f3476fd69972f49c20d476c44b5"
+        },
+        {
+          "path": "templates/angular/drawing-tools-inspector.ts",
+          "sha256": "b4d8c1edd956cb6b160751a8f5d13ccb4e88f264801c4a51fd5d004f7f2f171e"
+        },
+        {
+          "path": "templates/angular/drawing-tools-selection.ts",
+          "sha256": "2a0da81fe52290823df48ae280b58444777e346d9e130ea2d79166ff9bf8539b"
+        },
+        {
+          "path": "templates/angular/drawing-tools.ts",
+          "sha256": "8807d3b6f229ba2ee5e58e9cda1f081c29b3001ad28c495151fb192989e0e0f8"
+        },
+        {
+          "path": "templates/angular/drawing-transform.ts",
+          "sha256": "7e3f645fa476df37c8f941bf4d98c65318c4fdd410829af46ec48eddb99a1d5f"
+        },
+        {
+          "path": "templates/angular/drawing-types.ts",
+          "sha256": "c055d7eaa5effb2408d69d2ebe9fc23e2646c006e877a2c727bc196a393445b3"
+        },
+        {
+          "path": "templates/angular/drawing.ts",
+          "sha256": "da3e698cb8ff06604a91cd0eaca20dbda11aa9942d8379e78d27da0dca80ef35"
+        }
+      ],
+      "verifiedFormalTests": [
+        {
+          "path": "tests/ui/drawing-editor.spec.ts",
+          "sha256": "ad3065ed43074360b6d9010d6a5dd02a91999239ec27b93b1fb55bb3c16bea47",
+          "actualPassedCases": 24,
+          "actualFailedCases": 0
+        },
+        {
+          "path": "tests/ui/drawing-surface.spec.ts",
+          "sha256": "0dd8a0c4d3a414c2cec5194c20647a0448f136c4cdd76f547df4593f2f084e94",
+          "actualPassedCases": 39,
+          "actualFailedCases": 0
+        },
+        {
+          "path": "tests/ui/drawing-tools.spec.ts",
+          "sha256": "34db04f0290e6539828ce51e4c30bc2c52406f9ae6fd9a751213ee5b0a22e6a0",
+          "actualPassedCases": 42,
+          "actualFailedCases": 0
+        }
       ]
     },
     {

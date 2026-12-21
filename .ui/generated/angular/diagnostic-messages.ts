@@ -491,25 +491,6 @@ export const diagnosticMessages = {
       "limit": "number"
     }
   },
-  "uiFoundation.flowEditor.nodeLabelRequired": {
-    "ja": "ノードのラベルを入力してください。",
-    "en": "Enter a label for the node.",
-    "parameters": {}
-  },
-  "uiFoundation.flowEditor.nodePositionRange": {
-    "ja": "位置は0〜1000000の範囲で入力してください。",
-    "en": "Enter a position from 0 to 1,000,000.",
-    "parameters": {}
-  },
-  "uiFoundation.flowEditor.nodeEditError": {
-    "ja": "{node} {field}: {problem}",
-    "en": "{field} for {node}: {problem}",
-    "parameters": {
-      "node": "string",
-      "field": "string",
-      "problem": "string"
-    }
-  },
   "uiFoundation.imageCropper.rotationDegrees": {
     "ja": "回転 {angle}度",
     "en": "Rotation: {angle}°",
@@ -1048,36 +1029,6 @@ export const diagnosticMessages = {
   "uiFoundation.spreadsheet.csvUnclosedQuote": {
     "ja": "CSVの引用符が閉じていません。",
     "en": "Unclosed CSV quote",
-    "parameters": {}
-  },
-  "uiFoundation.flowEditor.invalidNodeIds": {
-    "ja": "ノードごとに一意のIDを指定してください。",
-    "en": "Nodes: stable unique IDs are required",
-    "parameters": {}
-  },
-  "uiFoundation.flowEditor.invalidConnectionIds": {
-    "ja": "接続ごとに一意のIDを指定してください。",
-    "en": "Connections: stable unique IDs are required",
-    "parameters": {}
-  },
-  "uiFoundation.flowEditor.emptyNodeLabel": {
-    "ja": "ノードのラベルを指定してください。",
-    "en": "Node labels must not be empty",
-    "parameters": {}
-  },
-  "uiFoundation.flowEditor.invalidNodeCoordinates": {
-    "ja": "ノードの座標を確認してください。",
-    "en": "Node coordinates are invalid",
-    "parameters": {}
-  },
-  "uiFoundation.flowEditor.connectionUnknownNode": {
-    "ja": "接続先のノードを確認してください。",
-    "en": "Connection refers to an unknown node",
-    "parameters": {}
-  },
-  "uiFoundation.flowEditor.invalidDiagram": {
-    "ja": "図のデータを確認してください。",
-    "en": "Invalid diagram",
     "parameters": {}
   },
   "uiFoundation.messageList.invalidMessageIds": {

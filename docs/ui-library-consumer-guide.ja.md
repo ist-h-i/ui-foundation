@@ -281,6 +281,11 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 | `angular/execution.ts` | `ExecutionStatus` と要求・応答の状態遷移を使う。 |
 | `angular/sortable-list.ts` | `SortableList`、行テンプレート、並べ替えの型と関数を使う。 |
 | `angular/motion.ts` | 開閉用の `DisclosureMotion` と並べ替え用の `SortableListMotion` を必要に応じて使う。 |
+| `angular/drawing.ts` | `DrawingSurface` で SVG を編集する。 |
+| `angular/drawing-model.ts` | `DrawingState`、`DrawingIntent`、履歴、検証、保存用 JSON を扱う。 |
+| `angular/drawing-tools.ts` | `DrawingToolbar`、`DrawingObjectList`、`DrawingLayers`、`DrawingInspector` を配置する。 |
+| `angular/drawing-layout.ts` | `layoutDrawing` で自動配置の操作を作る。 |
+| `angular/drawing-canvas.ts` | `drawingCanvas` を編集領域へ渡す。 |
 | `angular/step-navigation.ts` | 導入した版にこの入口がある場合、個別に読み込んで手続きの進行状況を表示できる。 |
 | `angular/page-frame.ts` | PageFrame |
 | `angular/navigation.ts` | Navigation, NavigationItem, Breadcrumb |
@@ -308,7 +313,7 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 | `angular/boards.ts` | Kanban, KanbanCardTemplate, BoardColumn, BoardCard |
 | `angular/file-browser.ts` | FileExplorer, FileExplorerItemTemplate, ExplorerNode |
 | `angular/messaging.ts` | Chat, MessageList, MessageComposer, ChatMessage |
-| `angular/feature-models.ts` | ChartSeries, MapMarker, SheetModel, DiagramModel, CodeLanguage, checkedRichDocument |
+| `angular/feature-models.ts` | ChartSeries, MapMarker, SheetModel, CodeLanguage, checkedRichDocument |
 | `angular/index.ts` | すべての専門機能の依存を解決できるアプリ向けの全件入口。 |
 
 `sync` は引き続き全ソースを生成します。上記の個別入口は Angular、CDK、RxJS の基本構成で利用できます。生成ディレクトリ全体を `tsconfig` の `include` に追加すると、未使用のエンジンも型検査の対象になります。アプリのソースを起点にし、型も含めて使う入口から読み込んでください。次の例では、表計算や PDF プレビュー用の依存・ワーカーは不要です。
@@ -478,6 +483,71 @@ export function disconnected(job: WritableSignal<ExecutionState>, request: Execu
 
 `send` はアプリ側で用意します。照会では元の `operationId` に対して読み取りを行います。未着や通信切断で結果が確定しないときは、切断した要求に対して `disconnected` を呼び、再照会できるようにします。別の要求への応答を現在の番号に付け替えたり、権限が確認できないまま操作を再表示したりしないでください。画面を閉じるときは購読を終了し、下書きと要求の対応を保持します。実処理の取消しにはサービス側の応答が必要です。
 
+### 図形編集
+
+ネットワーク図、付箋ボード、帳票、画面レイアウト、承認フローは同じ編集領域で扱えます。次の例は開発版の生成先が `.ui/generated` の場合です。空のページから始め、ツールでノードを選んで「追加」を2回押してください。対象一覧で複数選択を有効にしてもう一方を選び、「接続線を追加」を実行します。左から右に配置した後に「元に戻す」を押すと、配置だけを取り消せます。
+
+編集領域と各パネルは親の `DrawingState` を共有します。各部品は確定した操作を `intent` で通知します。親で権限や業務条件を確認し、`applyDrawingIntent` が受け付けた状態を渡し直します。この例では編集を許可した文書を開いています。
+
+```ts
+import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
+import { ActionControl } from '../.ui/generated/angular/action-control';
+import { DrawingSurface } from '../.ui/generated/angular/drawing';
+import {
+  applyDrawingIntent, createDrawingState, type DrawingIntent,
+} from '../.ui/generated/angular/drawing-model';
+import {
+  DrawingInspector, DrawingLayers, DrawingObjectList, DrawingToolbar,
+} from '../.ui/generated/angular/drawing-tools';
+import { layoutDrawing } from '../.ui/generated/angular/drawing-layout';
+import { drawingCanvas } from '../.ui/generated/angular/drawing-canvas';
+
+@Component({
+  selector: 'app-drawing', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [ActionControl, DrawingSurface, DrawingToolbar, DrawingLayers, DrawingObjectList, DrawingInspector],
+  template: `
+    <ui-drawing-toolbar [state]="state()" (intent)="apply($event)"
+      (fitRequested)="$event === 'page' ? surface.fit() : surface.fitSelection()" />
+    <button uiAction (click)="arrange()">左から右に配置</button>
+    <button uiAction [disabled]="canvasFailed()" [attr.aria-pressed]="useCanvas()"
+      (click)="useCanvas.set(!useCanvas())">Canvas</button>
+    @if (canvasFailed()) { <p role="status">Canvas を利用できないため、SVG で編集を続けます。</p> }
+    @if (rejected()) { <p role="alert">変更を適用できません。選択対象とレイヤーのロックを確認してください。</p> }
+    <ui-drawing-surface #surface label="ネットワーク構成図" [state]="state()" (intent)="apply($event)"
+      [canvas]="useCanvas() ? raster : null" (canvasFailed)="fallback()" />
+    <ui-drawing-layers [state]="state()" (intent)="apply($event)" />
+    <ui-drawing-object-list [state]="state()" (intent)="apply($event)" />
+    <ui-drawing-inspector [state]="state()" (intent)="apply($event)" />
+  `,
+})
+export class AppDrawing {
+  readonly state = signal(createDrawingState());
+  readonly useCanvas = signal(false);
+  readonly canvasFailed = signal(false);
+  readonly raster = drawingCanvas;
+  readonly rejected = signal(false);
+
+  apply(intent: DrawingIntent) {
+    const next = applyDrawingIntent(this.state(), intent);
+    this.rejected.set(!next.accepted);
+    if (next.accepted) this.state.set(next.state);
+  }
+
+  arrange() { this.apply(layoutDrawing(this.state(), 'LR')); }
+
+  fallback() {
+    this.useCanvas.set(false);
+    this.canvasFailed.set(true);
+  }
+}
+```
+
+- 標準の SVG だけを使う場合は、Canvas ボタン、`drawing-canvas` の import、`[canvas]` と `(canvasFailed)`、関連する状態とメソッドを省きます。この例は切替用に Canvas 実装も読み込みます。いずれも図形編集のための追加パッケージは不要です。
+- ポインターと矢印キーの移動はともに `move` です。未選択の対象をドラッグすると `select`、`move` の順に届きます。順序と `targets` を保って処理すると、選択が拒否された場合に直前の対象を動かさずに済みます。ハンドルの調整、属性編集、自動配置は `update` です。配置を適用したら `surface.fit()` を呼びます。次の描画で用紙と表示対象の線やラベルまで含めます。倍率は25〜400%です。最小倍率でも収まらない図面では一覧と `fitSelection()` を併用します。
+- 右方向の配置は `LR`、下方向は `TB` です。自動配置を使わない画面では `drawing-layout` を省けます。ツール、一覧、レイヤー、属性編集も個別に配置できます。読み取り専用・操作不可・処理中にする際は、すべての部品とアプリ側の操作に同じ制限を適用します。
+- 座標は左上が原点で、文書の単位は CSS px です。属性欄では 96 px を 25.4 mm に換算できます。図形の色や寸法は文書データです。ツールや入力欄の色・余白には UI のセマンティックトークンを使います。
+- 保存するのは `serializeDrawing(state.document)` の戻り値です。読み込み時は `parseDrawing(json)` を通してから `createDrawingState` に渡し、検証失敗時は開いている文書を残します。保存要求に文書と `contentId` を対応付け、成功が確認できた要求の送信時の ID で `markDrawingSaved(current, sentId)` を呼びます。送信後の変更は `contentId !== savedId` で判定できます。結果が分からないときは同じ要求を照会し、競合時は入力を残して解決方法を提示します。
+
 ### 開閉と並べ替えに動きを付ける
 
 この例は `angular/motion` と `angular/sortable-list` を公開する開発版で使えます。必要な画面だけでディレクティブを読み込みます。次の例では、メモを閉じても入力を保持し、確認順の変更を画面内に反映します。
@@ -558,7 +628,6 @@ import { shape as search } from '../.ui/generated/angular/icons/search';
 | `angular/rich-text-editor` | `prosemirror-{commands,history,keymap,model,schema-basic,state,view}` |
 | `angular/diff-viewer` | `@codemirror/{merge,state,view}` |
 | `angular/json-viewer` | `jsonc-parser` |
-| `angular/diagram` | `@dagrejs/dagre` |
 | `angular/scheduler`, `angular/agenda` | `temporal-polyfill` |
 | `angular/spreadsheet` | `fast-formula-parser` は同梱。数式ワーカーを別途ビルドして配布 |
 | `angular/qr-code` | `qrcode` は同梱 |
@@ -578,7 +647,6 @@ import { shape as search } from '../.ui/generated/angular/icons/search';
 | `@codemirror/merge` | `6.12.2` | 差分 |
 | `@codemirror/state` | `6.7.6` | エディター状態 |
 | `@codemirror/view` | `6.43.13` | エディター描画 |
-| `@dagrejs/dagre` | `3.1.1` | フロー配置 |
 | `echarts` | `6.1.0` | Chart / Sparkline / Gantt |
 | `jsonc-parser` | `3.3.1` | JSON 構造 |
 | `maplibre-gl` | `6.12.0` | 地図描画 |
@@ -684,7 +752,7 @@ DateRangePicker は開始と終了の draft を持ち、両側が有効になっ
 
 MessageComposer / Chat の `sendRequested: ChatSendRequest` は送信要求です。結果は公開 `completeSend(requestId, clearDraft?)`、`failSend(requestId, message)`、`markSendUnknown(requestId)` でアプリが返します。送信意図だけで保存済み表示へしません。CVA reset / 明示 value の更新は以前の pending 要求とエラーを解除し、古い request ID の応答は適用されません。unknown の場合は保存済みかをアプリが確認してから次の行動を決めます。
 
-DataGrid の保存、Scheduler の移動、Kanban/Gantt/FlowEditor の変更、Spreadsheet の cell edit/import も intent をアプリが受け、アプリ所有の controlled データを更新する契約です。部品の ACK、実 backend の保存、永続化、取消、Undo の完了は別々に確認します。
+DataGrid の保存、Scheduler の移動、Kanban/Gantt/DrawingSurface の変更、Spreadsheet の cell edit/import も intent をアプリが受け、アプリ所有の controlled データを更新する契約です。部品の ACK、実 backend の保存、永続化、取消、Undo の完了は別々に確認します。
 
 既に表示しているライブラリの状態説明・エラーやファイル拒否理由も、locale / messages の変更へ追随します。業務側が提供したエラーは、文面が辞書 key と一致しても業務文言として保持します。辞書変更は取得・送信・worker の処理を再実行する指示にはならず、入力・選択と現在の要求を維持します。
 

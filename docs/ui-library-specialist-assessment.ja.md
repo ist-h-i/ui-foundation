@@ -12,7 +12,7 @@ Angular22.2.1のstandalone部品へ成熟した公開JS APIとnativeブラウザ
 | RichText | [ProseMirror](https://prosemirror.net/docs/)model/state/view/schema-basic/commands/history/keymap | schema/transaction/history、URL/schemaの表示前検証、native toolbar/画像/link。 |
 | Markdown preview | [marked](https://github.com/markedjs/marked)18.1.0 | parse結果をAngular sanitizerへ渡す。無条件trusted HTMLを作らない。 |
 | JSON | [jsonc-parser](https://github.com/microsoft/node-jsonc-parser)3.3.1 | 元文字列offset/lengthで数値tokenと重複keyを保持。 |
-| Flow/Diagram | [Dagre](https://github.com/dagrejs/dagre)3.1.1 | graphlib.Graph/layoutの実座標をSVG/native編集へ反映。別framework UIを増やさない。 |
+| 図形編集 | [DrawingSurface と公開入口](ui-library-consumer-guide.ja.md#図形編集) | 図形・接続・ページ・履歴を TypeScript モデルで管理し、SVG と Canvas で同じ操作を使う。階層配置と経路計算にも追加パッケージは不要。 |
 | PDF | [PDF.js](https://mozilla.github.io/pdf.js/getting_started/)6.4.299 | display layer dynamic import、実module worker/canvas/page/text/getData。native embedを代用しない。 |
 | QR/Barcode | [qrcode](https://github.com/soldair/node-qrcode)1.5.4 / [JsBarcode](https://github.com/lindell/JsBarcode)3.12.3 | 実canvas符号化・全文説明、独立decoderで実画素を検証。ZXingは試験専用。 |
 | 日程 | [Temporal polyfill](https://github.com/fullcalendar/temporal-polyfill)1.0.5 | named timezone/InstantとDST gap/fold。native day/week/month/agenda/resourcesと移動draft/ackを接続。 |

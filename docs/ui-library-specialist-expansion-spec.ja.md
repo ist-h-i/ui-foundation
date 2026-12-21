@@ -20,12 +20,14 @@
 | DiffViewer | `label` / `disabled` / `busy` / `before` / `after` / `writer` | — |
 | JsonViewer | `locale` / `label` / `disabled` / `busy` / `source` / `writer` | — |
 | FileExplorer | `locale` / `label` / `nodes` / `view` / `selected` / `multiple` / `disabled` / `busy` / `readonly` / `error` | `viewChange` / `selectionChange` / `operationRequested` |
-| FlowEditor | `label` / `model` / `zoom` / `direction` / `selected` / `readonly` / `disabled` / `busy` | `changeRequested` / `layoutRequested` / `zoomChange` / `selectionChange` |
+| DrawingSurface | `state` / `label` / `canvas` / `readonly` / `disabled` / `busy` | `intent` / `canvasFailed` |
+| DrawingToolbar | `state` / `readonly` / `disabled` / `busy` | `intent` / `fitRequested` |
+| DrawingObjectList / DrawingLayers / DrawingInspector | `state` / `readonly` / `disabled` / `busy` | `intent` |
 | Chat | `label` / `value` / `messages` / `attachments` / `disabled` / `busy` / `readonly` / `hasMore` / `cursor` / `loadState` | `sendRequested` / `retryRequested` / `loadMoreRequested` / `attachmentsSelected` / `attachmentRemoveRequested` / `attachmentRequested` / `textChange` |
 | MessageList | `label` / `messages` / `disabled` / `hasMore` / `cursor` / `loadState` | `retryRequested` / `loadMoreRequested` / `attachmentRequested` |
 | MessageComposer | `label` / `value` / `attachments` / `readonly` / `disabled` / `busy` | `textChange` / `sendRequested` / `attachmentsSelected` / `attachmentRemoveRequested` |
 
-Rich/Markdown/Codeは共通SpecialistEditorControlのlabel/value/valueChange/readonly/disabled/busyとCVAも継承する。MapはMapView、DiagramはFlowEditorを公開名とする。
+Rich/Markdown/Codeは共通SpecialistEditorControlのlabel/value/valueChange/readonly/disabled/busyとCVAも継承する。地図の公開名は MapView とする。
 
 ## 図・地図・時間軸・board
 
@@ -49,8 +51,8 @@ Diffは実MergeView差分と検索/移動、JSONは元文字列offsetのparse tr
 
 FileExplorerはtree/list/gridと展開/選択/検索、open/rename/delete/create-folder/downloadのintent。view/search後もcanonical IDとdisabled/readonlyを検証、自前focusだけ退避する。treeの展開・子への移動はLTRで右、RTLで左、その逆は親への移動・折畳み。キー処理時の実際のCSS directionに従い、方向変更でも選択と下書きを保つ。実storage/削除/download/Undoはアプリが所有する。
 
-FlowEditorはtyped graphをimmutableに検証してDagreの実座標をSVGへ反映。ノードとSVGの座標原点・拡大率を一致させ、ノードの実際の文字折返し後の高さを接続中心とcanvas寸法へ反映する。自動配置にも実測した必要高と接続ラベルの必要幅を渡す。接続ラベルはノードとの重なりを避け、表示位置を離す場合も補助線で対応する接続を示す。ノード・接続をキーボードで削除した後は残存する関連操作へ自前focusを保持し、外部へ移したfocusを奪わない。編集表の入力欄は局所スクロール領域の幅に収め、狭幅・文字拡大・RTLでもfocus先の内容を確認できる。ノード/接続/配置/zoom/編集とnative endpoint/positionの代替を持つ。layout/change intentの実適用はアプリへ返す。
+`DrawingSurface` と各パネルは `DrawingState` を入力し、`DrawingIntent` を親に渡す。SVG を標準とし、`canvas` に `drawingCanvas` を渡すと同じ選択・履歴のまま描画を切り替える。`canvasFailed` を受けたら、アプリ側も SVG の表示に合わせる。表示範囲は `fit()` と `fitSelection()` で変更する。
 
-`layoutDiagram(model, width, height, gap, direction, rankGap)`の省略可能な`rankGap`はrank間の間隔を指定し、既定値は従来どおり`gap * 2`。ノード同士の間隔とcanvas余白は`gap`を使う。寸法・間隔はすべて有限の正数を要求する。
+`layoutDrawing(state, direction, measure?)` は現在のページを `LR`（左から右）または `TB`（上から下）に並べる更新操作を返す。`measure` は文字列とフォントサイズから幅を返す。固定対象を残し、グループをまとめて配置する。`applyDrawingIntent` に渡すと配置全体を一度で取り消せる。[操作例](ui-library-consumer-guide.ja.md#図形編集)
 
 MessageComposer/ChatのCVAは編集中text。current送信IDのcompleteSend/failSend/markSendUnknownで結果を受けunknown中は二重送信を止める。reset/destroyで旧ack失効。MessageListの追加取得はcursor/current IDのcompleteLoad/failLoadへ接続する。添付/再送可否/実backend成功はアプリの責任。

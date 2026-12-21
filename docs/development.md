@@ -86,12 +86,12 @@ http://127.0.0.1:4183 の検証アプリで「表示設定」を切り替える�
 | `npm run ui:sync` | 設定検証、全プロファイルの解決、生成・同期。 |
 | `npm run ui:check` | 設定・生成一致と、設定したソースの静的逸脱検査。違反で失敗、動的な処理など、静的に確認できない箇所は警告。 |
 | `npm run ui:check:warnings` | 本リポジトリの全警告と分類台帳を照合。未分類・消滅・重複・根拠変更で失敗する。 |
-| `npm run typecheck` | 設定/CLIのTypeScript、生成Angular部品のstrictTemplates、下記のMedia/Tree/Diagram回帰の型検査。 |
+| `npm run typecheck` | 設定/CLIのTypeScript、生成Angular部品のstrictTemplates、下記のMedia/Tree/図形編集の回帰の型検査。 |
 | `npm run test:config` | 型、参照、必須役割、プロファイル、色ペアの検査。 |
 | `npm run test:generation` | 冪等性、dry-run、衝突、パス境界、CLIの失敗状態。 |
 | `npm run test:static` | 全トークン用途、部品承認、例外、未確認警告、取り込み先での同梱検査器の実行。 |
 | `npm run typecheck:ui:media` | Mediaの3件のspecと、それらが直接使うヘルパーのstrict型検査。通常のtypecheckにも含める。UIの全specをstrict検査するものではない。 |
-| `npm run typecheck:ui:runtime` | Tree/Diagram/Menuの4件のspecと、それらが直接使うヘルパー・利用アプリのstrict型検査。通常のtypecheckにも含める。 |
+| `npm run typecheck:ui:runtime` | 図形編集、Tree、Menuなど`tsconfig.ui-runtime.json`で指定したspecと、それらが直接使うヘルパー・利用アプリのstrict型検査。通常のtypecheckにも含める。 |
 | `npm run test:ui` | 実ブラウザーの操作・表示・自動アクセシビリティ。 |
 | `npm run test:svg-paint` | 新規の公開API利用アプリの生成・AOTと34ケースのSVG実描画検査。通常のtestにも含める。 |
 | `npm run test:cross-browser` | 2プロファイル×重点6操作×Chromium/Firefox/WebKitの36件。追加実行の詳細は[検証ガイド](cross-browser-runtime-verification.ja.md)。 |

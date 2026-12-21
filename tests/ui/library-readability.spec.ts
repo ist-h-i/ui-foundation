@@ -29,19 +29,6 @@ for(const profile of ['guided','dense']) {
   const native=await date.elementHandle();await page.getByLabel('表示設定',{exact:true}).selectOption(profile==='guided'?'dense':'guided');await expect(date).toHaveValue('2026-10-03');expect(await date.evaluate((element,old)=>element===old,native)).toBe(true);
  });
 
- test(`flow inputs ${profile}: adjacent cell editors never overlap at mobile and text 200% RTL`,async({page})=>{
-  await page.goto('/catalog/specialist');if(profile==='dense')await page.getByRole('button',{name:/プロファイル:/}).click();await page.getByRole('button',{name:'Diagram',exact:true}).click();
-  const flow=page.locator('ui-flow-editor');
-  for(const state of [{width:390,font:'100%',rtl:false},{width:320,font:'200%',rtl:true}]){
-   await page.setViewportSize({width:state.width,height:844});await page.evaluate(font=>document.documentElement.style.fontSize=font,state.font);
-   if(state.rtl)await page.getByRole('button',{name:'方向: LTR',exact:true}).click();
-   const boxes=await flow.locator('tbody input').evaluateAll(inputs=>inputs.map(input=>{const rect=input.getBoundingClientRect(),cell=input.closest('td')!.getBoundingClientRect();return {left:rect.left,right:rect.right,cellLeft:cell.left,cellRight:cell.right};}));
-   for(const box of boxes){expect(box.left).toBeGreaterThanOrEqual(box.cellLeft);expect(box.right).toBeLessThanOrEqual(box.cellRight);}
-   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);
-  }
-  const label=flow.locator('[data-diagram-node-editor]').first(),native=await label.elementHandle();await label.fill('受付の内容を確認');await label.press('Tab');await expect(label).toHaveValue('受付の内容を確認');expect(await label.evaluate((element,old)=>element===old,native)).toBe(true);
- });
-
  test(`palette ${profile}: long error leaves retained Enter target uncovered at 320px text 200%`,async({page})=>{
   await page.goto('/catalog/navigation');await page.locator('main select').first().selectOption(profile);await page.setViewportSize({width:320,height:844});await page.evaluate(()=>document.documentElement.style.fontSize='200%');await page.getByLabel('長いコマンドエラー',{exact:true}).check();await page.getByTestId('palette-anchor').click();
   const dialog=page.getByRole('dialog',{name:'業務のコマンド',exact:true}),search=dialog.getByRole('combobox');await search.fill('保存');await search.press('Enter');await page.getByTestId('command-fail').dispatchEvent('click');
