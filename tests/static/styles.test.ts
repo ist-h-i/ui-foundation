@@ -613,6 +613,23 @@ test('a coefficient outside a substituted list applies only to the adjacent argu
   }
 });
 
+test('adjacent aliases can supply a comma without forming a product', () => {
+  const text = 'var(--ui-text-test)', size = 'var(--ui-size-test)';
+  const rules = (declarations: string, value: string) =>
+    run(`a{${declarations};width:min(100%,${value})}`, false, {customPropertyWrites: new Set()})
+      .diagnostics.map(d => d.rule);
+  for (const [a, b] of [[`2*${size},`, text], [size + ',', text], [text, `,${size}*2`], [text, ',' + size]]) {
+    assert.deepEqual(rules(`--a:${a};--b:${b}`, 'var(--a) var(--b)'), ['token-category']);
+  }
+  assert.deepEqual(rules(`--a:${size},`, `2*var(--a) ${text}`), ['token-category']);
+  for (const prefix of ['2*', '2 * ']) {
+    const alias = (last: string) => `--a:var(--ui-size-test,${prefix}${text},${last})`;
+    assert.deepEqual(rules(alias(size), 'var(--a)'), []);
+    assert.deepEqual(rules(alias(text), 'var(--a)'), ['token-category']);
+    assert.deepEqual(rules(alias('16px'), 'var(--a)'), ['literal-token']);
+  }
+});
+
 test('grid track min() accepts a parent-width cap and still checks the other operands', () => {
   assert.deepEqual(run('a{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-test)),1fr))}').diagnostics, []);
   for (const value of ['min(75%,var(--ui-size-test))', 'min(100%,12rem)', 'min(100%,var(--ui-color-test))', 'max(100%,var(--ui-size-test))', 'min(calc(100% * 2),var(--ui-size-test))']) {
