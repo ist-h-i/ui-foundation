@@ -80,6 +80,47 @@ FormFieldのhostへ `[hidden]="true"` を指定すると、チェックボック
 
 `AsyncRegionState` は `{kind: 'ready'}` または `{kind: 'loading' | 'empty' | 'error' | 'refreshing' | 'partial' | 'stale'; message: string}`。loading/empty/errorでは本文をhiddenにし、ready/refreshing/partial/staleでは本文を残す。本文のインスタンスは作り直さず入力を維持する。partialは一部欠損、staleは既存結果を残した更新失敗。messageで欠損や影響を説明する。`retryAvailable`（既定false）、`retryBusy`（既定false）、`retryLabel`（既定「再試行」）、`retry` output。正常な独立領域をアプリが分ける。描画例外の隔離は保証しない。
 
+### ExecutionStatus
+
+開発版の `angular/execution` から読み込みます。並行する処理を独立した単位に分け、処理ごとに一つの表示を置きます。読み取りだけの領域には `angular/async-region` の `AsyncRegion`、単発の保存結果には `ActionFeedback` を使えます。既存の `angular/notices` も使えます。
+
+```html
+<ui-execution-status [state]="job()" label="出張精算" [message]="explanation()"
+  [allowed]="permissions()" (intent)="decide($event)">
+  <p>東京から新大阪までの往復　28,900 円</p>
+  <label>引き継ぎメモ <input class="ui-field-control"></label>
+</ui-execution-status>
+```
+
+`state`、`label`、`message` は必須です。ラベルは操作対象、説明は判断の根拠、操作の影響、欠損や復旧方法を伝えます。業務文言はアプリ側で翻訳します。処理済み件数が正の場合はその件数も表示します。表示の切替で投影した入力欄を作り直しません。部品自身の操作ボタンがフォーカスを持ったまま消える場合は、その処理の状態表示へ戻します。投影した部品の削除や画面遷移時の復帰先はアプリ側で指定します。
+
+| 状態 | `allowed` で許可できる操作 | 次の判断 |
+| --- | --- | --- |
+| `running`、`retrying` | なし | 進捗や結果を待つ。再試行中も処理済みの内容を残す |
+| `review` | `approve`、`return` | 承認または差し戻しの意図を通知する |
+| `approving`、`returning` | なし | 回答の確定を待つ。未処理のまま拒否されたと確認できた場合は `review` に戻せる |
+| `failed`、`partial` | `retry` | 失敗が確定し、安全に再実行できる範囲だけ再試行する |
+| `unknown` | `inspect` | 元の処理の結果を照会する |
+| `checking` | なし | 照会で確定できなければ `unknown` に戻す |
+| `succeeded`、`returned` | なし | 完了、または差し戻しが確定した。後着の応答で変更しない |
+
+- `beginExecution(key, requestId)` は処理中の初期状態を返します。キーは空白だけの文字列を避け、要求番号はキーごとに単調増加する非負の安全な整数を使います。画面に戻ったときも古い番号を再利用しません。
+- `executionActions(state, allowed)` は上表とアプリが許可した操作の共通部分を返します。`ExecutionStatus` の入力 `allowed` の既定は空です。関数には必ず配列を渡します。`intent` は `{key, requestId, sequence, action}`。アプリは受信時の最新状態と権限で `requestExecution(state, intent, allowed, nextRequestId)` を呼び、同じ参照が返れば送信しません。異なる場合は通信の前に新しい状態を反映します。処理先でも認可と重複防止が必要です。
+- `receiveExecution(state, update)` に `{key, requestId, sequence, phase, completed}` を渡します。`sequence` は要求内で 1 から増える通番、`completed` は再試行をまたぐ累計です。差分を扱う場合はアプリで完全なスナップショットに変換します。別の要求、重複、逆順、件数の減少、許可されない遷移では同じ参照を返します。進捗を示す `running` は再試行中の表示を維持します。
+- 通信が切れたときは `stopExecutionObservation(state, {key, requestId})` で、その要求が処理中の場合だけ `unknown` に移します。確定済みの結果、サーバーが発行した通番、成功分は保持されます。関数自体は通信に触れません。購読の終了と処理先での取消しはアプリが扱います。
+- 照会用の `requestId` を更新しても、対象の `operationId` と `operation` は維持されます。承認の結果は `succeeded`、差し戻しの結果は `returned` を照合します。通信の中断や画面を閉じたことから成功・失敗・取消しを推測しません。
+
+### InteractionSession
+
+開発版の `angular/interaction` は `MoveHandle`、`ResizeHandle`、`PanelRect`、`Splitter` と操作セッションの型・実装を公開します。既存の入口も利用できます。
+
+- ボタンの `uiMoveHandle` と `uiResizeHandle` は `[target]` で指定した要素の矩形を、表示領域を基準に CSS ピクセルで扱います。`rectChange` でプレビューと取消しの復元を即時反映します。分割領域は同じ目的で `ratioChange` を使います。
+- 自動配置と確定済みの矩形を区別したい場合は、ハンドルの読み取り専用シグナル `previewRect()` を表示に使い、`null` の間は確定済みの値または CSS の自動配置に戻します。親から配置を初期化するときは `[uiHandleRevision]` の値を更新すると、同じ要素が同じ座標に戻る場合でも前の操作を無効にできます。プレビューのたびには更新しません。
+- 矢印キーはその都度確定します。ハンドルでは Shift で移動量が増えます。分割領域は Home と End で両端に移動できます。Space の後は仮調整になり、Enter で確定、Escape で取消しです。仮調整中以外の分割領域の Enter は従来どおり折り畳み・展開に使います。
+- ドラッグは同じポインターを離したときに確定します。Escape、捕捉の喪失、`pointercancel`、フォーカス喪失、操作の無効化で元の値に戻します。外部からの差し替えを上書きしません。分割方向の変更時は表示中の比率を保ちます。破棄時に復元や確定の出力はないため、画面をまたぐ値はアプリで確定済みの値と分けて保持します。
+- 開始値と異なる場合だけ `rectCommitted` または `ratioCommitted` で `{phase: 'commit', id, source, initial, value}` を一度通知します。保存が必要な場合はここからのみ要求します。`source` は `pointer`、`keyboard`、`button`。折り畳みの変更は `collapsedChange` で受けます。
+- 独自の編集では `new InteractionSession<T>(equal?)` に不変の値を渡します。比較の既定は `Object.is`。開始は `begin(source, initial)`、変更は `preview(id, value)`、終了は `commit(id)` または `cancel(id, reason)` です。`active` で暫定値を読めます。取消し時の `initial` が復元先です。開始できない場合と確定する差分がない場合は `null`、古い ID の変更は `false`、終了は `null` です。`dispose()` 後は再開できません。操作 ID は画面内の識別用で、保存の要求番号とは別に管理します。
+
 ### ActionFeedback
 
 `<ui-action-feedback [state]="feedback()" recoveryLabel="元に戻す" (recover)="undo()" />`。
@@ -113,6 +154,8 @@ TabPanelの`closable`（既定false）とTabsの`closeRequested: string`はDelet
 ### Disclosure
 
 `<ui-disclosure title="詳細条件" [open]="expanded()" (openChange)="expanded.set($event)">…</ui-disclosure>`。native details/summaryを使う。title必須、openは既定false。開閉状態の所有者はアプリ。HTML標準のキーボード操作を維持する。
+
+内容にフォーカスがある状態で閉じると、非表示にする前に `summary` にフォーカスを戻す。投影されたフォームを開閉のたびに作り直さない。`angular/motion` の `DisclosureMotion` を読み込むと `[uiMotion]` に `'standard'`、`'spring'`、`'none'` を指定できる。再指定時は表示中の高さから動かす。開く途中に内容へフォーカスが移ると、入力をすぐに操作できるよう全体を表示する。ばねの揺れ幅は最大でも画面の高さを基準とし、閉じ切った後に再び開かない。
 
 TabsとDisclosureのhostに `[hidden]="true"` を指定すると、表示とキーボードのタブ順から外れる。再表示しても入力値と選択・開閉状態を保持する。
 
@@ -441,7 +484,9 @@ VirtualListとVirtualDataTableの投影操作は、Tab/Shift+Tabの標準動作�
 
 この契約はgroupの外部member/別viewport共有、正のtabindex、shadow DOM/別documentを含めない。member記述と実DOMのname/form/value/無効・非表示状態をappが一致させる。これらの追加構成は個別の検証が必要。同期探索のコストは最大データ件数に比例し、metadataも全member分を保持する。極端な件数・高コストな投影の性能は保証しない。
 
-SortableList/ui-sortable-listとOrderList/ui-order-listは`items/keyField/labelField/controlId/label/orientation/disabled/busy/readonly/canMove/emptyMessage`、`itemsChange/moved`を持つ。候補更新はappがitemsChangeを受けて接続。`moved {item,fromIndex,toIndex,items,reason}`のreasonはbutton/pointer/keyboard。canMove例外は拒否。公開CDKのhandle/touch-delay、native位置変更button、ハンドルclick→矢印/Home/Endの仮配置→Enter確定/Escape取消を使う。pointer開始sourceが差替わった場合は旧dropを拒否。指を離す前の取消は更新を公開せず、pointer releaseの説明を残す。実Undo/サーバー更新の成功ではない。
+`SortableList`（`ui-sortable-list`、別名 `ui-order-list`）は`items/keyField/labelField/controlId/label/orientation/disabled/busy/readonly/canMove/emptyMessage`、`itemsChange/moved`を持つ。候補更新はappがitemsChangeを受けて接続。`moved {item,fromIndex,toIndex,items,reason}`のreasonはbutton/pointer/keyboard。canMove例外は拒否。公開CDKのhandle/touch-delay、native位置変更button、ハンドルclick→矢印/Home/Endの仮配置→Enter確定/Escape取消を使う。pointer開始sourceが差替わった場合は旧dropを拒否。指を離す前の取消は更新を公開せず、pointer releaseの説明を残す。実Undo/サーバー更新の成功ではない。
+
+個別入口 `angular/sortable-list` から `SortableList`、`CollectionItem`、`CollectionItemContext`、`CollectionKey`、`CollectionMove`、`moveCollection` を読み込める。行のキーを一意に保ち、変更時は新しい配列を渡す。`angular/motion` の `SortableListMotion` と `[uiMotion]` を使うと、更新後も残る行の移動と取消し時の復帰に `'standard'`、`'inertia'`、`'none'` を指定できる。仮配置はすぐ反映する。保存要求は `moved` を起点に一度だけ送り、応答はアプリで照合する。[利用例と動き低減](ui-library-consumer-guide.ja.md#開閉と並べ替えに動きを付ける)を参照。
 
 InfiniteScrollは`label/loading/finished/error/disabled/autoLoad/observerRoot/rootMargin/resetKey/contentVersion/loadingMessage/endMessage`、`loadRequested {id,reason}`、`completeLoad(id)/failLoad(id,message)/invalidatePending()`を持つ。reasonはbutton/intersection/retry。初期versionで自動要求は一度、アプリの実追加/カーソル進行でversionを更新するとvisible sentinelでも次を取得できる。空応答でversionを進めない。manual/retryは同一versionでも要求できる。明示invalidateはUIの待機を失効して自動監視を再登録し、通信をabortしない。アプリはcallbackに元のhostをcaptureし、再作成した別hostへ古いidを渡さない。
 

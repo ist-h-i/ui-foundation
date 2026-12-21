@@ -16,6 +16,8 @@ Choose a generated Angular entry for the components you use. [Public entry point
 | Scheduling | `Scheduler`, `Agenda`, `Gantt`, `Kanban`: time/resource views, task dependencies and move requests |
 | Navigation | `Navigation`, `NavigationItem`, `Breadcrumb`, `SideNav`, `BottomNavigation`, `AnchorNavigation`, `StepNavigation`, `Tabs`, `TabPanel`, `Menubar`, `MegaMenu`, `CommandPalette`: links, contents, procedure progress, hierarchical actions and retained panels |
 | Overlays | `Dialog`, `ConfirmDialog`, `FormDialog`, `Drawer`, `Popover`, `Tooltip`, `Menu`: shared overlay lifetime, keyboard/focus handling, positioning and confirmation flows |
+| Direct manipulation | [`InteractionSession`, `MoveHandle`, `ResizeHandle`, `Splitter`](ui-components.en.md#interactionsession) share preview, commit and cancellation behavior. |
+| Asynchronous work | [`ExecutionStatus`](ui-components.en.md#executionstatus) for progress, decisions and recovery per job. Use `AsyncRegion` for read-only data and `ActionFeedback` for a single action result. |
 | Feedback | `Alert`, `NotificationHost`, `Snackbar`, `ProgressBar`, `Spinner`, `Skeleton`, `EmptyState`: status, missing information, busy states and recovery |
 | Collections | `List`, `Masonry`, `DataView`, `Listbox`, `VirtualList`, `SortableList`, `TransferList`, `InfiniteScroll`, `Timeline`: stable-key rendering, virtualization, movement and incremental loading |
 | Tables | `DataTable`, `VirtualDataTable` and typed table templates: query/selection, sorting, filtering, columns, sticky regions and row/cell editing |

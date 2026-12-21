@@ -438,6 +438,20 @@ for(const kind of ['list','table'] as const)for(const context of [contexts[0],co
   await expect.poll(async()=>Math.abs(endDistance(await read()))).toBeLessThanOrEqual(1);
   await verifyGeometry(page,id,kind,rows.length,'initial end geometry');
   const initial=await read();
+  // The CSS probe changes synchronously. ResizeObserver can publish the row
+  // size and CDK can replace the spacer later. Start the next seek only once
+  // the reset has reached the actual rows, not the preceding scale's limit.
+  const expectReset=async(count=rows.length)=>{
+   await expect.poll(async()=>{
+    const m=await metric(page,id,kind,count);
+    return {
+     measured:m.itemHeight,
+     rows:m.rendered.length>0&&m.rendered.every(row=>Math.abs(row.height-initial.itemHeight)<=1),
+     spacer:Math.abs(m.spacer-count*initial.itemHeight)<=1,
+    };
+   },{message:'100% probe, rendered rows and spacer agree before the next operation'})
+    .toEqual({measured:initial.itemHeight,rows:true,spacer:true});
+  };
   const front=Math.floor(initial.scrollTop/initial.itemHeight);
   for(const scale of [2,1]){
    await page.evaluate(({id,scale})=>{
@@ -480,7 +494,7 @@ for(const kind of ['list','table'] as const)for(const context of [contexts[0],co
   }).toBe(true);
   await verifyGeometry(page,id,kind,rows.length,'explicit terminal seek during growth');
   await page.evaluate(()=>document.documentElement.style.fontSize='100%');
-  await expect.poll(async()=>(await read()).itemHeight).toBe(initial.itemHeight);
+  await expectReset();
 
   if(kind==='list'){
    await viewport.press('End');
@@ -497,7 +511,7 @@ for(const kind of ['list','table'] as const)for(const context of [contexts[0],co
     return m.itemHeight===2*initial.itemHeight&&Math.abs(m.scrollTop-2*requested)<=1&&endDistance(m)>1;
    }).toBe(true);
    await page.evaluate(()=>document.documentElement.style.fontSize='100%');
-   await expect.poll(async()=>(await read()).itemHeight).toBe(initial.itemHeight);
+   await expectReset();
   }
 
   // Start a resize, shorten the data and seek before the measured row size is bound.
@@ -519,7 +533,7 @@ for(const kind of ['list','table'] as const)for(const context of [contexts[0],co
   // Firefox can drop a wheel's default scroll when its own handler changes layout.
   if(browserName==='firefox'){
    await page.evaluate(()=>document.documentElement.style.fontSize='100%');
-   await expect.poll(async()=>(await metric(page,id,kind,shortened.length)).itemHeight).toBe(initial.itemHeight);
+   await expectReset(shortened.length);
    await viewport.hover({position:{x:12,y:12}});
   }else{
    await viewport.hover({position:{x:12,y:12}});

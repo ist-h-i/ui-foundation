@@ -267,7 +267,7 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 
 ## 公開入口と Angular のビルド
 
-利用する部品に応じて、生成先の公開入口を選びます。以下は 0.7.0 の一覧です。0.6.0 では `angular/dialog` と `angular/dialog-variants` は内部実装として扱われます。導入済みの版に同梱された利用ガイドで、対応する入口を確認してください。
+利用する部品に応じて、生成先の公開入口を選びます。以下は開発版の一覧です。0.7.0 では `SortableList` を `angular/collections` から読み込みます。0.6.0 と 0.7.0 では `angular/sortable-list` は内部実装で、`angular/motion` は含まれません。`angular/dialog` と `angular/dialog-variants` は 0.7.0 から公開しています。導入済みの版に同梱された利用ガイドで、対応する入口を確認してください。
 
 | 公開入口 | 用途 |
 | --- | --- |
@@ -276,6 +276,11 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 | `angular/forms.ts` | テキスト入力、複数行入力、ラベル付きのネイティブ入力欄を使う。 |
 | `angular/layout.ts` | `Stack` などの配置部品とレイアウト用の型を使う。 |
 | `angular/disclosure.ts` | `Disclosure` で内容を開閉する。 |
+| `angular/interaction.ts` | `Splitter`、`MoveHandle`、`ResizeHandle` と `InteractionSession` を使う。 |
+| `angular/async-region.ts` | `AsyncRegion` と `AsyncRegionState` を単独で読み込む。 |
+| `angular/execution.ts` | `ExecutionStatus` と要求・応答の状態遷移を使う。 |
+| `angular/sortable-list.ts` | `SortableList`、行テンプレート、並べ替えの型と関数を使う。 |
+| `angular/motion.ts` | 開閉用の `DisclosureMotion` と並べ替え用の `SortableListMotion` を必要に応じて使う。 |
 | `angular/step-navigation.ts` | 導入した版にこの入口がある場合、個別に読み込んで手続きの進行状況を表示できる。 |
 | `angular/page-frame.ts` | PageFrame |
 | `angular/navigation.ts` | Navigation, NavigationItem, Breadcrumb |
@@ -428,6 +433,90 @@ export class DepartmentScreen {
 ```
 
 アプリ側の Angular builder を使う場合はその標準 linker を使用します。esbuildなどで独自にビルドする場合は、`ngc`の出力をbundleし、partial-compiledなAngular依存を`@angular/compiler-cli/linker/babel`でlinkする構成が必要です。ブラウザー向けESM、code splitting、productionの`ngDevMode: false`を適切に設定してください。生成した TypeScript をリンクなしにそのまま配信する構成にはしません。
+
+### 配置を確定する、処理の結果を照会する
+
+開発版で使える入口です。0.7.0 では `Splitter` は `angular/containers`、`MoveHandle` と `ResizeHandle` は `angular/overlays`、`AsyncRegion` は `angular/notices` から読み込みます。ここで紹介する確定通知と実行状態は、生成した版が対応している場合に使ってください。
+
+分割領域では、親が確定済みの比率を持ち、変更を確定したときだけ更新します。操作中の比率は部品が表示します。矢印キーで一段階ずつ変更できます。Space の後は Enter で確定、Escape で取消しです。[移動とサイズ変更の契約](ui-components.md#interactionsession) も同じです。
+
+```html
+<ui-splitter splitterId="review" primaryLabel="申請内容" secondaryLabel="領収書"
+  [ratio]="savedRatio()" (ratioCommitted)="savedRatio.set($event.value)">
+  <section uiSplitPrimary>申請内容</section>
+  <section>領収書</section>
+</ui-splitter>
+```
+
+承認と領収書の照合のように、別々に進む処理はキーごとに状態を保持します。[実行表示](ui-components.md#executionstatus) の `intent` に対して、最新の権限で処理できるかを調べ、通信を始める前に画面の状態を更新します。状態が変わらなければ要求を送りません。
+
+```ts
+import type { WritableSignal } from '@angular/core';
+import {
+  receiveExecution, requestExecution, stopExecutionObservation, type ExecutionAction, type ExecutionIntent,
+  type ExecutionState, type ExecutionUpdate,
+} from '../.ui/generated/angular/execution';
+
+export function decide(job: WritableSignal<ExecutionState>, intent: ExecutionIntent,
+    allowed: readonly ExecutionAction[],
+    send: (action: ExecutionAction, state: ExecutionState) => void) {
+  const before = job();
+  const next = requestExecution(before, intent, allowed, before.requestId + 1);
+  if (next === before) return;
+  job.set(next);
+  send(intent.action, next);
+}
+
+export function accept(job: WritableSignal<ExecutionState>, snapshot: ExecutionUpdate) {
+  job.update(current => receiveExecution(current, snapshot));
+}
+
+export function disconnected(job: WritableSignal<ExecutionState>, request: ExecutionState) {
+  job.update(current => stopExecutionObservation(current, request));
+}
+```
+
+`send` はアプリ側で用意します。照会では元の `operationId` に対して読み取りを行います。未着や通信切断で結果が確定しないときは、切断した要求に対して `disconnected` を呼び、再照会できるようにします。別の要求への応答を現在の番号に付け替えたり、権限が確認できないまま操作を再表示したりしないでください。画面を閉じるときは購読を終了し、下書きと要求の対応を保持します。実処理の取消しにはサービス側の応答が必要です。
+
+### 開閉と並べ替えに動きを付ける
+
+この例は `angular/motion` と `angular/sortable-list` を公開する開発版で使えます。必要な画面だけでディレクティブを読み込みます。次の例では、メモを閉じても入力を保持し、確認順の変更を画面内に反映します。
+
+```ts
+import { Component, signal } from '@angular/core';
+import { Disclosure } from '../.ui/generated/angular/disclosure';
+import { SortableList } from '../.ui/generated/angular/sortable-list';
+import { DisclosureMotion, SortableListMotion } from '../.ui/generated/angular/motion';
+
+@Component({
+  selector: 'app-review',
+  standalone: true,
+  imports: [Disclosure, DisclosureMotion, SortableList, SortableListMotion],
+  template: `
+    <ui-disclosure title="メモ" [open]="expanded()" (openChange)="expanded.set($event)"
+      [uiMotion]="'standard'">
+      <label>確認事項 <textarea class="ui-field-control"></textarea></label>
+    </ui-disclosure>
+    <ui-sortable-list controlId="review-order" label="確認する順番"
+      keyField="id" labelField="name" [items]="queue()" (itemsChange)="queue.set($event)"
+      [uiMotion]="'inertia'" />
+  `,
+})
+export class Review {
+  readonly expanded = signal(false);
+  readonly queue = signal<readonly { id: number; name: string }[]>([
+    { id: 1, name: '備品の購入' }, { id: 2, name: '出張の精算' },
+  ]);
+}
+```
+
+- 既定ではどちらの部品もすぐに切り替わります。動きを使わない画面では `angular/motion` と `[uiMotion]` を省けます。利用中に止めるには `'none'` に切り替えます。動き低減の指定時や Web Animations を利用できない環境でも同じ操作ができます。
+- `'standard'` はプロファイルの `--ui-motion-duration` と `--ui-motion-easing` を使います。開閉用の `'spring'` と行移動用の `'inertia'` は同じ時間内で専用の曲線を使います。慣性は確定位置までの減速です。指の速度は使いません。途中で行き先を変えると表示中の位置から動き直します。
+- 詳細の開閉中は、その下にあるボタンも動きます。保存などを続けて押す画面では、ボタンを詳細の上など位置が変わらない場所に置くか、開閉の動きを省きます。
+- 行のキーは更新後も同じ項目を指す一意の値にします。並びを更新するときは新しい配列を渡します。押している間は残った行の並びを維持し、操作を終えたときに新しい行を挿入します。ハンドルを押してからドロップまでにデータが変わると、そのドラッグを取り消します。
+- 移動ボタンを続けて押すと、親画面が反映した順序で同じキーの位置と移動可否を確かめます。保存中の再操作を禁止する場合は `[busy]` を設定します。
+- キーボードで移動した行が画面外に出るときは、一覧がスクロールして対象を表示します。行全体が収まらない場合は、操作中のボタンを優先します。画面を破棄しても編集を続けられるようにするには、利用側で下書きを行のキーごとに保持します。
+- `(itemsChange)` で順序を反映し、保存する場合は続く `(moved)` で一度だけ要求を送ります。保存後に画面を閉じる場合は、先に `(itemsChange)` の中で一覧を破棄しないでください。破棄済みの一覧は `(moved)` を通知できません。応答は要求 ID ごとに照合します。表示の終了から保存結果を推測しないでください。取消し、通信の失敗、結果不明の場合も編集中の内容を保護します。
 
 ### ページ遷移はアプリ側で組み込む
 

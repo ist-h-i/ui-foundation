@@ -2,6 +2,7 @@ import {test,expect} from './catalog-test';import type {Page,Locator} from '@pla
 import AxeBuilder from '@axe-core/playwright';
 
 import {readNativeAudioState,readNativeImageWidth} from './media-test-dom';
+import {readSelectGeometry} from './select-geometry';
 async function evidence(name:string,value:unknown){await test.info().attach(name,{body:JSON.stringify(value,null,2),contentType:'application/json'});}
 async function settledScroll(viewport:Locator){await viewport.evaluate(node=>new Promise<void>(resolve=>{let left=node.scrollLeft,top=node.scrollTop,stable=0;const frame=()=>{if(left===node.scrollLeft&&top===node.scrollTop)stable++;else{left=node.scrollLeft;top=node.scrollTop;stable=0;}if(stable>=3)resolve();else requestAnimationFrame(frame);};requestAnimationFrame(frame);}));}
 
@@ -38,7 +39,8 @@ for(const profile of ['guided','dense'] as const){
    for(const player of ['audio','video'] as const){
     const select=page.getByTestId(player).getByRole('combobox',{name:'字幕',exact:true});
     await select.selectOption('ja');await expect(select).toHaveValue('ja');
-    const observation=await select.evaluate(el=>{
+    const geometry=await select.evaluate(readSelectGeometry,direction);
+    const observation=await select.evaluate((el,endInset)=>{
      if(!(el instanceof HTMLSelectElement))throw new TypeError('Expected the native caption select');
      const style=getComputedStyle(el),text=el.selectedOptions[0].label;
      const span=document.createElement('span');span.textContent=text;
@@ -47,11 +49,9 @@ for(const profile of ['guided','dense'] as const){
      // The fixture's five Japanese glyphs must also fit a full-em system CJK fallback.
      const requiredWidth=Math.max(measuredWidth,Array.from(text).length*parseFloat(style.fontSize));
      const availableWidth=el.clientWidth-parseFloat(style.paddingInlineStart)-parseFloat(style.paddingInlineEnd);
-     const rect=el.getBoundingClientRect(),chevron=el.parentElement?.querySelector('svg')?.getBoundingClientRect();
-     if(!chevron)throw new Error('Expected the decorative select indicator');
-     const endInset=style.direction==='rtl'?chevron.left-rect.left:rect.right-chevron.right;
      return {text,measuredWidth,requiredWidth,availableWidth,endInset,fontSize:style.fontSize,pageOverflow:document.documentElement.scrollWidth-document.documentElement.clientWidth};
-    });
+    },geometry.arrowInset);
+    expect(geometry.padding).toBeGreaterThanOrEqual(geometry.arrowInset+geometry.arrowWidth);
     expect(observation.text).toBe('日本語字幕');
     expect(observation.availableWidth).toBeGreaterThanOrEqual(observation.requiredWidth);
     expect(observation.endInset).toBeGreaterThanOrEqual(8);
@@ -128,8 +128,15 @@ test('real VTT removal and source replacement reconcile selected caption, native
  await expect(audio.locator('.ui-media-caption')).toHaveText('確認用の字幕です。');
  await page.evaluate(()=>window.__mediaCatalog.captions.set([]));
  await expect.poll(()=>audio.locator('audio').evaluate(readNativeAudioState).then(media=>media.trackCount)).toBe(0);
- await expect(select).toHaveValue('');await expect(audio.locator('.ui-media-caption')).toHaveCount(0);
- observations.push({case:'caption removal',trackCount:await audio.locator('audio').evaluate(readNativeAudioState).then(media=>media.trackCount),selection:await select.inputValue(),cueCount:await audio.locator('.ui-media-caption').count()});
+ await expect(select).toHaveCount(0);await expect(audio.locator('.ui-media-caption')).toHaveCount(0);
+ observations.push({case:'caption removal',trackCount:await audio.locator('audio').evaluate(readNativeAudioState).then(media=>media.trackCount),selectors:await select.count(),cueCount:await audio.locator('.ui-media-caption').count()});
+ // An empty caption list hides the selector. Reintroduce the same ID to
+ // distinguish clearing the selection from merely hiding the control.
+ await page.evaluate(()=>window.__mediaCatalog.captions.set([{id:'ja',src:'/assets/media/sample.vtt',language:'ja',label:'日本語字幕'}]));
+ await expect(select).toHaveValue('');
+ await expect.poll(()=>audio.locator('audio').evaluate(readNativeAudioState).then(media=>media.modes)).toEqual(['disabled']);
+ await expect(audio.locator('.ui-media-caption')).toHaveCount(0);
+ observations.push({case:'caption restored without selection',selection:await select.inputValue(),modes:await audio.locator('audio').evaluate(readNativeAudioState).then(media=>media.modes)});
  await page.evaluate(()=>window.__mediaCatalog.captions.set([{id:'second',src:'/assets/media/replacement.vtt',language:'ja',label:'別の字幕'}]));
  await select.selectOption('second');await expect(audio.locator('.ui-media-caption')).toHaveText('差し替えた確認字幕です。');
  let release:(()=>void)|undefined;

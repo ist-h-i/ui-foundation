@@ -970,29 +970,46 @@ test('icon entries are public individually and the optional Lucide entry follows
 
 test('feature entries are public while their implementation modules remain internal', async t => {
   const entries = [
-    'page-frame', 'navigation', 'feedback', 'data-table', 'selection', 'display', 'file-upload',
+    'page-frame', 'navigation', 'feedback', 'data-table', 'selection', 'display', 'file-upload', 'sortable-list', 'motion', 'async-region', 'interaction', 'execution',
     'map', 'chart', 'gantt', 'pdf-viewer', 'spreadsheet', 'diagram', 'scheduler', 'agenda',
     'code-editor', 'rich-text-editor', 'markdown-editor', 'diff-viewer', 'json-viewer', 'qr-code', 'barcode',
   ];
-  const names = [...entries, 'selection-input', 'pdf-adapter'];
+  const internals = ['selection-input', 'pdf-adapter', 'motion-model', 'motion-runtime', 'execution-model', 'interaction-model', 'interaction-runtime'];
+  const names = [...entries, ...internals];
   const { scan } = await fixture(t, {
     'app/use.ts': names.map(name => `import '../.ui/generated/angular/${name}';`).join('\n'),
     ...Object.fromEntries(names.map(name => [`.ui/generated/angular/${name}.ts`, 'export {};'])),
   });
   const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
-  assert.deepEqual(findings.map(item => item.line), [entries.length + 1, entries.length + 2]);
+  assert.deepEqual(findings.map(item => item.line), internals.map((_, i) => entries.length + i + 1));
 });
 
 test('internal imports recommend the feature before the full catalog', async t => {
-  const { scan } = await fixture(t, {
-    'app/use.ts': "import { Select } from '../.ui/generated/angular/selection-input';",
+  const sorting = "export { CollectionItem } from './collection-views'; export type { CollectionMove } from './collection-model';";
+  const { root, scan } = await fixture(t, {
+    'app/use.ts': [
+      "import { Select } from '../.ui/generated/angular/selection-input';",
+      "import { CollectionItem } from '../.ui/generated/angular/collection-views';",
+      "import type { CollectionMove } from '../.ui/generated/angular/collection-model';",
+    ].join('\n'),
     '.ui/generated/angular/selection-input.ts': 'export class Select {}',
     '.ui/generated/angular/selection.ts': "export { Select } from './selection-input';",
-    '.ui/generated/angular/index.ts': "export { Select } from './selection-input';",
+    '.ui/generated/angular/collection-views.ts': 'export class CollectionItem {}',
+    '.ui/generated/angular/collection-model.ts': 'export interface CollectionMove {}',
+    '.ui/generated/angular/sortable-list.ts': sorting,
+    '.ui/generated/angular/index.ts': "export { Select } from './selection-input'; " + sorting,
   });
   const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
-  assert.equal(findings.length, 1);
+  assert.equal(findings.length, 3);
   assert.match(findings[0].suggestion, /angular\/selection'/);
+  assert.match(findings[1].suggestion, /angular\/sortable-list'/);
+  assert.match(findings[2].suggestion, /angular\/sortable-list'/);
+  // Shared collection exports keep the same preferred entry in the full installation.
+  await writeFile(resolve(root, '.ui/generated/angular/collections.ts'), sorting);
+  const shared = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.equal(shared.length, 3);
+  assert.match(shared[1].suggestion, /angular\/collections'/);
+  assert.match(shared[2].suggestion, /angular\/collections'/);
 });
 
 test('dialog imports use the public named API without exposing renderer or focus internals', async t => {
@@ -1748,4 +1765,64 @@ export class Screen { current = 'current'; }`,
   assert.deepEqual((await scan()).diagnostics.map(item => [item.rule, item.component?.name]), [
     ['unchecked-local-component', 'SvgMark'],
   ]);
+});
+
+test('discarded execution transitions are reviewed by declaration, including aliases and namespace imports', async t => {
+  const {scan} = await fixture(t, {
+    '.ui/generated/angular/execution-model.ts': `
+      export function requestExecution(state: number) { return state + 1; }
+      export function receiveExecution(state: number) { return state + 1; }
+      export function stopExecutionObservation(state: number) { return state + 1; }
+    `,
+    '.ui/generated/angular/execution.ts': "export {requestExecution, receiveExecution, stopExecutionObservation} from './execution-model';",
+    'app/adapter.ts': `
+      import type * as execution from '../.ui/generated/angular/execution';
+      const save = (n: number) => { console.log(n); return n; };
+      const own: typeof execution = {requestExecution: save, receiveExecution: save, stopExecutionObservation: save};
+      export = own;
+    `,
+    'app/barrel.ts': [
+      "export {requestExecution as send} from '../.ui/generated/angular/execution';",
+      "export {stopExecutionObservation as done} from './adapter';",
+    ].join('\n'),
+    'app/check.ts': [
+      "import {requestExecution as ask} from '../.ui/generated/angular/execution';",
+      "import * as execution from '../.ui/generated/angular/execution';",
+      'let state = 0;',
+      'ask(state);',
+      'void (execution.receiveExecution(state));',
+      'execution.stopExecutionObservation(state);',
+      "execution['receiveExecution'](state);",
+      "void execution['requestExecution'](state);",
+      'state = ask(state);',
+      'const update = (n: number) => execution.receiveExecution(n);',
+      'function requestExecution(_: number) {}',
+      'requestExecution(state);',
+      'const unrelated = {receiveExecution: (n: number) => n};',
+      'unrelated.receiveExecution(state);',
+      'const local: typeof ask = n => n;',
+      'local(state);',
+      'const own: typeof execution = {...execution, requestExecution: local};',
+      'own.requestExecution(state);',
+      "own['requestExecution'](state);",
+      'function sync(service: typeof execution) { service.receiveExecution(state); }',
+      "import * as adapter from './adapter';",
+      "import {requestExecution as store} from './adapter';",
+      "import {done, send} from './barrel';",
+      'adapter.stopExecutionObservation(state);',
+      "adapter['receiveExecution'](state);",
+      'store(state);',
+      'done(state);',
+      'send(state);',
+      'async function apply() {',
+      "  await execution['receiveExecution'](state);",
+      '  state = await ask(state);',
+      '}',
+    ].join('\n'),
+  });
+  const findings = warnings(await scan()).filter(item => item.message.includes('execution state'));
+  assert.deepEqual(findings.map(item => item.line), [4, 5, 6, 7, 8, 28, 30]);
+  assert.match(findings[0].suggestion, /before sending/);
+  assert.match(findings[1].suggestion, /stale/);
+  assert.match(findings[2].suggestion, /lookup/);
 });

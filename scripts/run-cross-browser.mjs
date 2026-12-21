@@ -1,3 +1,4 @@
+import {serveExecution} from './verification/execution-fixture.mjs';
 import {spawn} from 'node:child_process';
 import {createServer} from 'node:http';
 import {readFile,mkdir,writeFile} from 'node:fs/promises';
@@ -13,7 +14,7 @@ export function parseCrossBrowserOptions(args){
   if(argument==='--suite'||argument.startsWith('--suite=')){
    if(selected)throw new Error('--suite must be specified at most once.');
    selected=true;suite=argument==='--suite'?args[++index]:argument.slice('--suite='.length);
-   if(!['runtime','virtual-radio'].includes(suite))throw new Error('--suite must be runtime or virtual-radio.');
+   if(!['runtime','virtual-radio','motion','operations'].includes(suite))throw new Error('--suite must be runtime, virtual-radio, motion or operations.');
   }else filters.push(argument);
  }
  if(filters.some(value=>value.startsWith('-c')||/^--(?:config|retries|repeat-each|pass-with-no-tests|ignore-snapshots)/.test(value)))throw new Error('Config, retries, repeated runs and no-test masking cannot be overridden.');
@@ -25,7 +26,7 @@ const cwd=process.cwd(),require=createRequire(import.meta.url),evidence=resolve(
 const engines=process.env.UI_CROSS_BROWSER_ENGINES??'chromium,firefox,webkit';
 const names=engines.split(',');if(!names.length||new Set(names).size!==names.length||names.some(name=>!['chromium','firefox','webkit'].includes(name)))throw new Error('Select distinct supported engines with UI_CROSS_BROWSER_ENGINES.');
 const {suite,filters}=parseCrossBrowserOptions(process.argv.slice(2));
-const testScope=suite==='virtual-radio'?{testDir:'tests/ui',testMatch:['virtual-radio.spec.ts','virtual-sparse-tab.spec.ts','virtual-fast-tab.spec.ts']}:{testDir:'tests/cross-browser',testMatch:['runtime-cross-browser.spec.ts']};
+const testScope=suite==='operations'?{testDir:'tests/ui',testMatch:['interaction.spec.ts','execution.spec.ts']}:suite==='motion'?{testDir:'tests/ui',testMatch:['motion.spec.ts']}:suite==='virtual-radio'?{testDir:'tests/ui',testMatch:['virtual-radio.spec.ts','virtual-sparse-tab.spec.ts','virtual-fast-tab.spec.ts']}:{testDir:'tests/cross-browser',testMatch:['runtime-cross-browser.spec.ts']};
 await mkdir(evidence,{recursive:true});
 const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
 const receipt={startedAtUtc:new Date().toISOString(),suite,testScope,engines:names,explicitPlaywrightFilters:filters,playwright:require('@playwright/test/package.json').version,scope:'Explicit focused cross-browser suite only; npm test/default UI discovery unchanged',build:'RUNNING',native:'NOT RUN',serverClosed:false};
@@ -38,6 +39,7 @@ if(build.code!==0){process.exitCode=build.code??1;}else{
  receipt.bundleSha256=hash(await readFile(resolve(root,'main.js')));
  const server=createServer(async(request,response)=>{try{
   const pathname=decodeURIComponent(new URL(request.url,'http://127.0.0.1').pathname);
+  if (pathname.startsWith('/fixture/execution/')) return await serveExecution(request, response);
   if(pathname==='/favicon.ico'){response.writeHead(204).end();return;}
   const path=resolve(root,'.'+(pathname==='/'||pathname==='/catalog'||pathname.startsWith('/catalog/')?'/index.html':pathname));
   if(!path.startsWith(root+sep)){response.writeHead(403).end();return;}

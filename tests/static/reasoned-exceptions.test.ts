@@ -74,6 +74,8 @@ const {reasoned: compositionAudit}: {reasoned: Pick<CurrentAudit, 'dependencies'
   sites: Record<string, Pick<Diagnostic, 'line' | 'column'> & Partial<Pick<Diagnostic, 'source'>>>;
 }} =
   JSON.parse(await readFile(resolve(root, 'tests/fixtures/static-checks/warning-followup/component-composition-reaudit.json'), 'utf8'));
+const interactionAudit: Pick<CurrentAudit, 'dependencies'> =
+  JSON.parse(await readFile(resolve(currentEvidence, 'interaction-reaudit.json'), 'utf8'));
 const relocations = new Map<string, Pick<typeof formAudit, 'site' | 'dependency'>>([
   ['D146', formAudit], ['R048', entryAudit],
 ]);
@@ -117,7 +119,7 @@ async function validateProofDependencies(item: Pick<Approval, 'id' | 'proof_sha2
       assert.ok(dependency.judgment.trim(), `${item.id}: relocation requires a purpose judgment`);
       reviewedHash = dependency.current_sha256;
     }
-    for (const audit of [formAppearanceAudit, compositionAudit]) {
+    for (const audit of [formAppearanceAudit, compositionAudit, interactionAudit]) {
       const update = audit.dependencies[currentFile];
       if (!update) continue;
       assert.equal(update.prior_sha256, reviewedHash, `${item.id}: re-audit must match the prior proof dependency`);

@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "templates/angular/dialog.ts": {
+      "prior_sha256": "dad354d4caf59a5d4ff8399800d11f5cd313e19dc0dce16e7b71c162aa4b2a0d",
+      "current_sha256": "6bf079e4a53b0d244ca62ac86cf2bb908c88e9b9e392174fd30cd22cf3200de7",
+      "judgment": "N004 still writes only the measured and bounded viewport rectangle at the same Object.assign site. Both header handles and the footer supply previewRect while active. Only rectCommitted replaces the saved rectangle. Cancellation synchronously restores prior geometry before another handle can measure. Removing a handle discards the preview and restores the prior rectangle or token placement."
+    },
+    "templates/angular/panel-handle.ts": {
+      "prior_sha256": "6c9f8619b5ce2122e07daa864dae620b1a5da352ff78fb9060aeae6134286f5a",
+      "current_sha256": "6ee55b17bb47e08e52a6ebb2246a1b06dc946c18f05b298b21401236313a8062",
+      "judgment": "N004 measures the target on entry and uses computed size bounds including border and padding, viewport and pointer or keyboard deltas for adjustment. Session and layout replacement checks reject stale values before commit. No appearance input is accepted as a CSS length."
+    }
+  }
+}

@@ -91,6 +91,7 @@ URL・現在地・履歴と Angular Router の設定はアプリが所有しま�
 | `Drawer` / `BottomSheet` | 画面端の領域、段階的な高さ変更。 | [端の領域と浮動表示](ui-components.md#端の領域と浮動表示) |
 | `Popover` / `Tooltip` / `HoverCard` / `ConfirmPopover` | 対象に結び付く補助情報・操作・確認。Tooltip に操作は置かない。 | [端の領域と浮動表示](ui-components.md#端の領域と浮動表示) |
 | `Menu` / `OverlayHost` | 階層・チェック・ラジオ・context メニュー、浮動表示 scope の調停。 | [MenuとOverlay](ui-components.md#menuとoverlay) |
+| `InteractionSession` | 直接操作の開始、仮調整、確定、取消しと破棄。 | [直接操作](ui-components.md#interactionsession) |
 | `MoveHandle` / `ResizeHandle` | 対象領域の移動・リサイズをポインターと矢印キーで操作。 | [MenuとOverlay](ui-components.md#menuとoverlay) |
 
 本文の差替えには `DialogTemplate` / `PopupTemplate` を使います。終了・確認イベントは保存成功の証拠ではありません。フォームの下書き、業務処理の取消、未保存判断はアプリへ接続します。
@@ -99,6 +100,7 @@ URL・現在地・履歴と Angular Router の設定はアプリが所有しま�
 
 | 公開名 | 主な用途・機能 | 詳細 API |
 | --- | --- | --- |
+| `ExecutionStatus` | 処理ごとの進捗、承認・差し戻し、部分失敗の再試行と結果不明の照会。 | [実行状態](ui-components.md#executionstatus) |
 | `AsyncRegion` / `ActionFeedback` | 取得中・部分欠損・古い情報、処理結果・結果不明と復旧操作。 | [通知一覧と状態表示](ui-components.md#通知一覧と状態表示) |
 | `Alert` / `EmptyState` / `ResultState` | 常設通知、0件・検索0件、結果の詳細と次の操作。 | [通知一覧と状態表示](ui-components.md#通知一覧と状態表示) |
 | `ProgressBar` / `Spinner` / `Skeleton` / `LoadingOverlay` | 確定・不定の進捗、遅延表示、装飾 placeholder、対象領域の操作抑止。 | [通知一覧と状態表示](ui-components.md#通知一覧と状態表示) |
