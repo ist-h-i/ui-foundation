@@ -8515,7 +8515,7 @@
     },
     {
       "path": "templates/angular/drawing-geometry.ts",
-      "sha256": "c2980b2fc9a526a0444acb3615c9949eb9baccd98a8cab07a5dedd322f8b6bd3",
+      "sha256": "2bdd3933afb558efc726c2d58c2ce44735f6b2c282112c133adfac4f16914e30",
       "declarations": [
         {
           "names": [

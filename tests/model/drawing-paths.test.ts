@@ -15,6 +15,31 @@ const box={x:0,y:0,width:100,height:100};
 const a=makeDrawingObject('node',layer,box);
 const b=makeDrawingObject('node',layer,{...box,x:50000,y:50000});
 
+for(const clockwise of [true,false]){
+  test(`dragging the filled center moves only the ${clockwise?'clockwise':'counterclockwise'} pentagram`,()=>{
+    const area={x:0,y:0,width:400,height:400},center={x:200,y:200};
+    const points=[0,2,4,1,3].map(i=>{
+      const angle=(clockwise?1:-1)*i*2*Math.PI/5;
+      return {x:.5+.5*Math.sin(angle),y:.5-.5*Math.cos(angle)};
+    });
+    const back=makeDrawingObject('rect',layer,area);
+    const star=makeDrawingObject('polygon',layer,area,{points});
+    const state=createDrawingState({version:1,pages:[{...page,objects:[back,star]}]});
+    const scene=new DrawingSceneCache().get(currentPage(state));
+    assert.equal(scene.pick({x:40,y:200},5)?.id,back.id);
+    const open=makeDrawingObject('polyline',layer,area,{points});
+    assert.equal(new DrawingSceneCache().get({...page,objects:[back,open]}).pick(center,5)?.id,back.id);
+
+    const event={pointerId:1,pointerType:'mouse',button:0,timeStamp:0} as PointerEvent;
+    const gesture=new DrawingGesture(state,scene,event,center,[],undefined,undefined,false,44);
+    gesture.sample(event,{x:250,y:200});
+    const selected=applyDrawingIntent(state,gesture.selection!);
+    const moved=applyDrawingIntent(selected.state,gesture.preview(true).intent!);
+    assert.ok(moved.accepted,moved.reason);
+    assert.deepEqual(currentPage(moved.state).objects,[back,{...star,x:50}]);
+  });
+}
+
 test('joining coincident ports on a displaced line retains a visible loop, arrows and label',()=>{
   const line=makeDrawingObject('line',layer,{...box,x:200},{points:[{x:-1,y:.5},{x:-1,y:1.5}]});
   for (const route of ['line','curve','orthogonal'] as const) {
