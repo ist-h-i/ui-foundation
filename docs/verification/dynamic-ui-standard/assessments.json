@@ -742,5 +742,99 @@
       "exitCode": 0,
       "logSha256": "1514d272bcab944ac4b8af90f137291c0824a36914cddd9dc06a9e7a30aff026"
     }
+  },
+  "selectedViews": {
+    "R2-U1-narrow.png": {
+      "name": "narrow",
+      "sha256": "d01df4423f976db61fe0250f289a53a81493efa9068d816a3780439f759aeb95",
+      "width": 320,
+      "overflow": 0,
+      "note": "続き Γ",
+      "active": "H2",
+      "fragment": "",
+      "top": 479,
+      "height": 850,
+      "fields": {
+        "state": "BCA",
+        "saved": "65",
+        "width": "55"
+      },
+      "disabled": [
+        "save",
+        "width"
+      ]
+    },
+    "R2-U2-action.png": {
+      "name": "action",
+      "sha256": "0513c1bad752c22edb78cfdd40d55c99af2a92c49214917433a711386c071c0e",
+      "width": 1280,
+      "overflow": 0,
+      "note": "続き Γ",
+      "active": "P",
+      "fragment": "",
+      "top": 631,
+      "height": 800,
+      "fields": {
+        "state": "2/2",
+        "status": "unknown",
+        "text": "AB",
+        "count": "1",
+        "result": "done"
+      },
+      "disabled": [
+        "approve",
+        "retry"
+      ]
+    },
+    "R2-U3-action.png": {
+      "name": "action",
+      "sha256": "0fea25b2ecab2e6799aa5cc477f39a04eec976add5411ce14a7a0e3d7ba06b96",
+      "width": 1280,
+      "overflow": 0,
+      "note": "続き Γ",
+      "active": "BUTTON",
+      "fragment": "",
+      "top": 703,
+      "height": 800,
+      "fields": {
+        "state": "10",
+        "warning": "pending",
+        "playing": "off",
+        "committed-x": "10",
+        "draft": "57"
+      },
+      "disabled": []
+    },
+    "R2-U4-narrow.png": {
+      "name": "narrow",
+      "sha256": "6bc8bcfaeee8b4c0f5ef62bc0ca208af44acc3dbab0112a8f4ca399ee27e74bd",
+      "width": 320,
+      "overflow": 0,
+      "note": "続き Γ",
+      "active": "BUTTON",
+      "fragment": "",
+      "top": 1293,
+      "height": 850,
+      "fields": {
+        "state": "27"
+      },
+      "disabled": []
+    },
+    "R2-U5-manual.png": {
+      "label": "R2-U5",
+      "id": "manual",
+      "sha256": "08071fcc5c930320f6c45431d24621489066b0584b98f039b2cb363394989e52",
+      "png": "d2be19e69988de5a0f8921b63369fb1feda66582529fcb02abc17edfd7459fa6",
+      "width": 320,
+      "overflow": 0,
+      "active": "ARTICLE",
+      "note": "別観測",
+      "fragment": "#two",
+      "chapter": "one",
+      "progress": "0",
+      "scroll": 0,
+      "top": 1533.140625,
+      "scrollers": []
+    }
   }
 }
