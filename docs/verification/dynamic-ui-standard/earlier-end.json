@@ -1,0 +1,86 @@
+{
+  "candidate": "f1b1ec2675126391406c9c60bedad58cf907e4bd",
+  "browser": "webkit",
+  "traceZipSha256": "5348b63c316d954c96c1fc5fde8667794da479da5a7dacadcd8a3b6061dffcf7",
+  "traceMember": "1-trace.trace",
+  "region": "[data-scroll]",
+  "positions": [
+    {
+      "callId": "call@2088",
+      "phase": "after",
+      "timestamp": 252895.513,
+      "viewport": {
+        "width": 1440,
+        "height": 1050
+      },
+      "dataTime": 1613.6363636363635,
+      "scrollTop": 71.0
+    },
+    {
+      "callId": "call@2090",
+      "phase": "before",
+      "timestamp": 253027.085,
+      "viewport": {
+        "width": 1440,
+        "height": 1050
+      },
+      "dataTime": 3431.8181818181815,
+      "scrollTop": 306.0
+    },
+    {
+      "callId": "call@2090",
+      "phase": "after",
+      "timestamp": 253031.66,
+      "viewport": {
+        "width": 1440,
+        "height": 1050
+      },
+      "dataTime": 3431.8181818181815,
+      "scrollTop": 348.0
+    },
+    {
+      "callId": "call@2092",
+      "phase": "before",
+      "timestamp": 253287.263,
+      "viewport": {
+        "width": 1440,
+        "height": 1050
+      },
+      "dataTime": 3431.8181818181815,
+      "scrollTop": 352.0
+    }
+  ],
+  "separateProbeSha256": "635e62bd9b57354ce59a855fcbf4d4351dbd82f6170e0918403ba65edd3f0035",
+  "separateProbe": [
+    {
+      "attempt": 0,
+      "scrollExtent": 352,
+      "scrollTop": 352,
+      "time": 8000
+    },
+    {
+      "attempt": 1,
+      "scrollExtent": 352,
+      "scrollTop": 352,
+      "time": 8000
+    },
+    {
+      "attempt": 2,
+      "scrollExtent": 352,
+      "scrollTop": 352,
+      "time": 8000
+    },
+    {
+      "attempt": 3,
+      "scrollExtent": 352,
+      "scrollTop": 352,
+      "time": 8000
+    },
+    {
+      "attempt": 4,
+      "scrollExtent": 352,
+      "scrollTop": 352,
+      "time": 8000
+    }
+  ]
+}
