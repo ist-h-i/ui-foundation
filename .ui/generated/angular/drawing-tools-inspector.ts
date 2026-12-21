@@ -241,6 +241,7 @@ export class DrawingInspector extends DrawingPanel {
     if (point !== undefined) this.activePoint.set(point);
   }
   protected readonly pointIndex = computed(() => Math.min(this.activePoint(), this.points().length - 1));
+  protected override matchesPoint(point:number) { return this.pointIndex() === point; }
   protected readonly pointList = computed(() => {
     const shape = this.single();
     return shape ? pointListId(shape) : null;

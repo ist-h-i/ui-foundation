@@ -9253,7 +9253,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-controls.ts",
-      "sha256": "720a20e63eee15540d500161165b5646715956176994ebe07ed78c5d26931729",
+      "sha256": "a85fffad36e7f0eb23f3210e9cad49878bd057424913169e159c35b7b62503ab",
       "declarations": [
         {
           "names": [
@@ -9506,7 +9506,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-inspector.ts",
-      "sha256": "1a08474bb765b84249f085132ca0e8493b79e9621e6ab3fffd01df23e2fda330",
+      "sha256": "92282ca0690abe4187ac231d53b6c1b1a636f09d5522f140c2f66c838f98ec7c",
       "declarations": [
         {
           "name": "DrawingInspector",

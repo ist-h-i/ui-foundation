@@ -239,10 +239,10 @@
       "sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b"
     },
     ".ui/generated/angular/drawing-tools-controls.ts": {
-      "sha256": "720a20e63eee15540d500161165b5646715956176994ebe07ed78c5d26931729"
+      "sha256": "a85fffad36e7f0eb23f3210e9cad49878bd057424913169e159c35b7b62503ab"
     },
     ".ui/generated/angular/drawing-tools-inspector.ts": {
-      "sha256": "1a08474bb765b84249f085132ca0e8493b79e9621e6ab3fffd01df23e2fda330"
+      "sha256": "92282ca0690abe4187ac231d53b6c1b1a636f09d5522f140c2f66c838f98ec7c"
     },
     ".ui/generated/angular/drawing-tools-selection.ts": {
       "sha256": "2a0da81fe52290823df48ae280b58444777e346d9e130ea2d79166ff9bf8539b"

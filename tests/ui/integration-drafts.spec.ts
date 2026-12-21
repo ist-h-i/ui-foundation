@@ -409,7 +409,9 @@ test('review identifies the object and discards only its invalid width',async({p
   await expect(width).toHaveValue('-4');
 });
 
-test('unresolved vertex coordinates cannot move to another point on insertion or deletion',async({page})=>{
+for (const switchObject of [false,true]) test(switchObject
+  ? 'review restores the drafted vertex after another object was selected'
+  : 'unresolved vertex coordinates cannot move to another point on insertion or deletion',async({page})=>{
   await open(page);
   await page.locator('[data-mode=base]').click();
   await page.locator('[data-drawing-tool]').selectOption('polygon');
@@ -417,17 +419,26 @@ test('unresolved vertex coordinates cannot move to another point on insertion or
   const point=page.locator('[data-field=pointIndex]'),x=page.locator('[data-field=pointX]');
   const insert=page.locator('[data-action=add-point]'),remove=page.locator('[data-action=remove-point]');
   await point.fill('6');await point.press('Enter');
+  await expect(x).toHaveValue('25');
   await x.fill('-');await x.press('Enter');
-  await point.fill('1');await point.press('Enter');
-  await expect(x).not.toHaveValue('-');
-  await expect(insert).toBeDisabled();
-  await expect(remove).toBeDisabled();
+  await expect(x).toHaveAttribute('aria-invalid','true');
+  if(switchObject){
+    await page.locator('[data-object-id=packet]').press('Enter');
+    await expect(point).toHaveCount(0);
+  }else{
+    await point.fill('1');await point.press('Enter');
+    await expect(x).toHaveValue('0');
+    await expect(insert).toBeDisabled();
+    await expect(remove).toBeDisabled();
+  }
   await review(page).press('Enter');
   await modal(page).locator('[data-reveal]').click();
   await expect(x).toBeFocused();
   await expect(point).toHaveValue('6');
   await expect(x).toHaveValue('-');
+  await expect(remove).toBeDisabled();
   await x.press('Escape');
+  await expect(main(page)).toHaveAttribute('data-drafts','0');
   await expect(insert).toBeEnabled();
   await remove.click();
   await expect(point).toHaveValue('5');
@@ -446,9 +457,13 @@ test('an older vertex list with the same length never inherits an edited coordin
     await expect(point).toHaveValue(index);
   }
   await insert.click();
+  await expect(point).toHaveValue('2');
   await choose('7');
+  await expect(x).toHaveValue('25');
   await remove.click();
+  await expect(point).toHaveValue('6');
   await choose('2');
+  await expect(x).toHaveValue('12.5');
   await x.fill('-');await x.press('Enter');
   await expect(remove).toBeDisabled();
   await undo(page).click();

@@ -1,4 +1,4 @@
-import { effect, untracked, inject, ElementRef, ChangeDetectionStrategy, Component, computed, input, output, type OutputEmitterRef, type Signal } from '@angular/core';
+import { afterNextRender, effect, untracked, inject, Injector, ElementRef, ChangeDetectionStrategy, Component, computed, input, output, type OutputEmitterRef, type Signal } from '@angular/core';
 import { caretOf, CompositionGuard, DraftStore, type DraftOwner, type PendingDraft } from './editing-drafts';
 import { drawingIndex, drawingLocked, selectDrawing } from './drawing-selection';
 import type { DrawingIntent, DrawingObject, DrawingPageDelta, DrawingState } from './drawing-types';
@@ -145,6 +145,7 @@ export abstract class DrawingPanel implements DraftOwner {
   abstract readonly disabled: Signal<boolean>;
   abstract readonly busy: Signal<boolean>;
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+  private readonly injector = inject(Injector);
   protected readonly drafts = new DrawingDrafts(() => this.state());
   static fields(panel: DrawingPanel) { return panel.drafts; }
   readonly pendingDrafts = this.drafts.pendingDrafts;
@@ -153,21 +154,33 @@ export abstract class DrawingPanel implements DraftOwner {
     return !this.disabled() && !this.busy() && this.drafts.discardDraft(expected);
   }
   protected restoreMeasure(_unit?:'px'|'mm',_point?:number) {}
+  protected matchesPoint(_point:number) { return false; }
+  private selectedTarget(target:DrawingTarget) {
+    const state = this.state();
+    return state.pageId === target.page && (!target.layer || state.layerId === target.layer) &&
+      (!target.ids || target.ids.length === state.selection.ids.length &&
+        target.ids.every(id => state.selection.ids.includes(id)));
+  }
   revealDraft(expected: PendingDraft) {
     if (this.disabled() || this.busy()) return false;
-    return this.drafts.reveal(expected,this.host, target => {
-      const state = this.state();
-      if (state.pageId !== target.page) this.intent.emit({type:'selectPage',id:target.page});
-      if (target.layer) this.intent.emit({type:'selectLayer',id:target.layer});
-      if (target.ids) this.intent.emit({type:'select',ids:target.ids});
-      this.restoreMeasure(target.unit,target.point);
-    }, (target,field) => {
-      const state = this.state();
-      if (state.pageId !== target.page || target.layer && state.layerId !== target.layer) return null;
-      if (target.ids && (target.ids.length !== state.selection.ids.length ||
-         target.ids.some(id => !state.selection.ids.includes(id)))) return null;
-      return this.host.querySelector<HTMLElement>('[data-field="' + field + '"]');
-    });
+    const reveal = () => this.drafts.reveal(expected,this.host,
+      target => this.restoreMeasure(target.unit,target.point),
+      (target,field) => this.selectedTarget(target) && (target.point === undefined || this.matchesPoint(target.point))
+        ? this.host.querySelector<HTMLElement>('[data-field="' + field + '"]') : null);
+    if (expected.availability === 'detached') return reveal();
+    const entry = this.drafts.resolve(expected);
+    if (!entry || entry.phase === 'submitting') return false;
+    const target = entry.context;
+    if (this.state().pageId !== target.page) this.intent.emit({type:'selectPage',id:target.page});
+    if (target.layer) this.intent.emit({type:'selectLayer',id:target.layer});
+    if (target.ids) this.intent.emit({type:'select',ids:target.ids});
+    if (target.point === undefined || this.selectedTarget(target)) return reveal();
+    // A new selection resets the inspector's linked vertex index. Wait for
+    // the parent to apply it, then restore the index before focusing the field.
+    afterNextRender(() => {
+      if (!this.disabled() && !this.busy() && this.selectedTarget(target)) reveal();
+    }, {injector:this.injector});
+    return true;
   }
 }
 
