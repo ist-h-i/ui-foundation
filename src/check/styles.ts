@@ -172,10 +172,11 @@ export function checkStyle(property: string, value: string, location: SourceLoca
     [...new Set([...categories, ...(categories.includes('space') ? ['size', 'border', 'text'] : []), 'leading'])];
   let aliasBudget = 512;
   type AliasStep = { resolve: LocalAliasResolver; name: string };
+  type MathEdges = { before: boolean; after: boolean };
   // CSS substitutes an alias or fallback into the surrounding math function.
   // Check each comma-separated operand independently, just as for direct input.
   const visitValue = (nodes: ValueNode[], parent: string, categories: string[], coefficients: boolean,
-    aliases: LocalAliasResolver | undefined, seen: readonly AliasStep[]): void => {
+    aliases: LocalAliasResolver | undefined, seen: readonly AliasStep[], outer?: MathEdges): void => {
     if (!supportedMath.test(parent)) return visit(nodes, parent, categories, coefficients, aliases, seen);
     const terms = mathTerms(nodes);
     const length = categories.some(category => ['space', 'size', 'border', 'text', 'radius'].includes(category));
@@ -185,12 +186,19 @@ export function checkStyle(property: string, value: string, location: SourceLoca
     let start = 0;
     for (let i = 0; i <= terms.length; i++) {
       if (i < terms.length && !(terms[i].type === 'div' && terms[i].value === ',')) continue;
-      const operand = terms.slice(start, i);
-      visit(operand, parent, arithmetic(operand) ? composition(categories) : categories, coefficients, aliases, seen);
+      // A variable can expand to several arguments. An operator outside
+      // its value reaches only the first or last argument, not the others.
+      visit(termsOf(terms.slice(start, i)), parent, categories, coefficients, aliases, seen, {
+        before: start === 0 && !!outer?.before,
+        after: i === terms.length && !!outer?.after
+      });
       start = i + 1;
     }
   };
-  const visit = (nodes: ValueNode[], parent = '', categories = spec.categories, coefficients = false, aliases = resolveAlias, seen: readonly AliasStep[] = []): void => {
+  const visit = (nodes: ValueNode[], parent = '', categories = spec.categories, coefficients = false,
+    aliases = resolveAlias, seen: readonly AliasStep[] = [], edges?: MathEdges): void => {
+    const direct = categories;
+    if (edges && (edges.before || edges.after || arithmetic(nodes))) categories = composition(direct);
     for (const node of nodes) {
       if (node.type === 'space' || node.type === 'comment' || node.type === 'div') continue;
       if (node.type === 'function') {
@@ -217,6 +225,10 @@ export function checkStyle(property: string, value: string, location: SourceLoca
           continue;
         }
         if (fn === 'var') {
+          const outer = edges && {
+            before: edges.before || node !== nodes[0],
+            after: edges.after || node !== nodes.at(-1)
+          };
           const first = node.nodes.find((item) => item.type === 'word');
           if (first) {
             const name = first.value;
@@ -240,7 +252,8 @@ export function checkStyle(property: string, value: string, location: SourceLoca
                 const previousFragments = aliasFragments;
                 aliasPath = `${previous ? previous + ' -> ' : ''}${name}=${candidate.value}`;
                 aliasFragments ||= !!candidate.fragments;
-                visitValue(valueParser(candidate.value).nodes, parent, categories, coefficients, candidate.resolve, [...seen, { resolve: candidate.resolve, name }]);
+                visitValue(valueParser(candidate.value).nodes, parent, direct, coefficients, candidate.resolve,
+                  [...seen, { resolve: candidate.resolve, name }], outer);
                 rootDeclaration = previousRoot;
                 aliasPath = previous;
                 aliasFragments = previousFragments;
@@ -248,7 +261,7 @@ export function checkStyle(property: string, value: string, location: SourceLoca
             }
           } else add('parse-error', 'error', 'var() requires a custom property.');
           const comma = node.nodes.findIndex((item) => item.type === 'div' && item.value === ',');
-          if (comma >= 0) visitValue(node.nodes.slice(comma + 1), parent || fn, categories, coefficients, aliases, seen);
+          if (comma >= 0) visitValue(node.nodes.slice(comma + 1), parent || fn, direct, coefficients, aliases, seen, outer);
           continue;
         }
         if (fn === 'url') continue;
@@ -340,7 +353,7 @@ export function checkStyle(property: string, value: string, location: SourceLoca
       add('literal-token', 'error', `Concrete value ${node.value} in ${normalizedProperty} needs a semantic token or a justified exception.`);
     }
   };
-  visit(parsed.nodes);
+  visit(referenceOnly && normalizedProperty.startsWith('--') ? mathTerms(parsed.nodes) : parsed.nodes);
   for (const issue of found.values()) {
     const finding = diagnostic(location, issue.rule, issue.severity, issue.message,
       issue.rule === 'unresolved' ? 'Review this unresolved value; use an explicit semantic token where possible.' : 'Use a semantic token of the matching category, or record a narrow reasoned exception.',

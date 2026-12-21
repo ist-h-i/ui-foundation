@@ -587,9 +587,28 @@ test('a product supplied by a fallback or alias keeps its own category and liter
         `a{width:min(100%,var(--ui-size-test,${expression}))}`,
         `a{--ui-alias:${expression};width:min(100%,var(--ui-alias))}`
       ]) {
-        const errors = run(css, false, options).diagnostics.filter(d => d.severity === 'error');
-        assert.deepEqual(errors.map(d => d.rule), expected, css);
+        assert.deepEqual(run(css, false, options).diagnostics.map(d => d.rule), expected, css);
       }
+    }
+  }
+});
+
+test('a coefficient outside a substituted list applies only to the adjacent argument', () => {
+  const size = 'var(--ui-size-test)', text = 'var(--ui-text-test)';
+  for (const [left, right, list, invalid] of [
+    ['2*', '', [size, text], true], ['', '*2', [text, size], true],
+    ['2*', '', [text, size], false], ['', '*2', [size, text], false],
+    ['2*', '*2', [text, text, text], true], ['2*', '*2', [text, size, text], false]
+  ] as const) {
+    const css = (value: string) => `width:min(100%,${left}${value}${right})`;
+    for (const rule of [
+      `a{${css(list.join(','))}}`,
+      `a{--a:${list.join(',')};${css('var(--a)')}}`,
+      `a{--a:${list.join(',')};--b:var(--a);${css('var(--b)')}}`,
+      `a{${css('var(--ui-size-test,' + list.join(',') + ')')}}`
+    ]) {
+      const { diagnostics } = run(rule, false, {customPropertyWrites: new Set()});
+      assert.deepEqual(diagnostics.map(d => d.rule), invalid ? ['token-category'] : [], rule);
     }
   }
 });
