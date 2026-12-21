@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, inject, input, linkedSign
 import { ActionControl } from './action-control';
 import { currentPage, drawingPoints } from './drawing-model';
 import { drawingIndex } from './drawing-selection';
-import { DrawingChoice, DrawingDrafts, DrawingValue, injectDrawingText, panelStyles, type DrawingOption } from './drawing-tools-controls';
+import { pointListId, DrawingChoice, DrawingDrafts, DrawingPanel, DrawingValue, injectDrawingText, panelStyles, type DrawingOption } from './drawing-tools-controls';
 import { searchable, selectionFor } from './drawing-tools-selection';
 import type { DrawingConnection, DrawingIntent, DrawingObjectChange, DrawingState } from './drawing-types';
 
@@ -12,10 +12,13 @@ const pixelsPerMillimeter = 96 / 25.4;
 
 @Component({
   selector: 'ui-drawing-inspector', standalone: true,
-  providers: [{provide: DrawingDrafts, useFactory: () => new DrawingDrafts(inject(DrawingInspector).state)}],
+  providers: [{provide: DrawingDrafts, useFactory: () => DrawingPanel.fields(inject(DrawingInspector))}],
   imports: [ActionControl, DrawingChoice, DrawingValue], changeDetection: ChangeDetectionStrategy.OnPush,
   styles: panelStyles,
   template: `
+    @if (drafts.recovered(); as saved) {
+      <label>{{saved.label}}<textarea readonly class="ui-field-control" data-recovered-draft [value]="saved.text"></textarea></label>
+    }
     @let sheet = page();
     @let object = single();
     @let edge = selection.connection();
@@ -91,14 +94,15 @@ const pixelsPerMillimeter = 96 / 25.4;
         <div class="pair">
           @for (axis of axes; track axis) {
             <ui-drawing-value [field]="axis === 'x' ? 'pointX' : 'pointY'" [label]="t(axis === 'x' ? 'pointX' : 'pointY')"
-              [value]="points()[pointIndex()][axis] * 100" [scope]="scope() + ':' + pointIndex()"
+              [value]="points()[pointIndex()][axis] * 100" [scope]="scope() + ':' + pointList() + ':' + pointIndex()"
               [min]="-10000" [max]="10000" [disabled]="off" (measured)="setPoint(axis, $event)" />
           }
         </div>
         @if (canEditCount()) {
+          @if (pendingPoint()) { <p class="muted">{{ t('pointPending') }}</p> }
           <div class="row">
-            <button uiAction data-action="add-point" [disabled]="off" (click)="insertPoint()">{{ t('addPoint') }}</button>
-            <button uiAction data-action="remove-point" [disabled]="off || points().length <= (object?.kind === 'polygon' ? 3 : 2)"
+            <button uiAction data-action="add-point" [disabled]="off || pendingPoint()" (click)="insertPoint()">{{ t('addPoint') }}</button>
+            <button uiAction data-action="remove-point" [disabled]="off || pendingPoint() || points().length <= (object?.kind === 'polygon' ? 3 : 2)"
               (click)="removePoint()">{{ t('removePoint') }}</button>
           </div>
         }
@@ -164,7 +168,7 @@ const pixelsPerMillimeter = 96 / 25.4;
     }
   `,
 })
-export class DrawingInspector {
+export class DrawingInspector extends DrawingPanel {
   readonly state = input.required<DrawingState>();
   readonly intent = output<DrawingIntent>();
   readonly readonly = input(false);
@@ -232,7 +236,22 @@ export class DrawingInspector {
       ? drawingPoints(object) : [];
   });
   protected readonly activePoint = linkedSignal(() => { this.scope(); return 0; });
+  protected override restoreMeasure(unit?:'px'|'mm',point?:number) {
+    if (unit) this.unit.set(unit);
+    if (point !== undefined) this.activePoint.set(point);
+  }
   protected readonly pointIndex = computed(() => Math.min(this.activePoint(), this.points().length - 1));
+  protected override matchesPoint(point:number) { return this.pointIndex() === point; }
+  protected readonly pointList = computed(() => {
+    const shape = this.single();
+    return shape ? pointListId(shape) : null;
+  });
+  // Vertices are positional. Reindexing would give a different vertex an old draft.
+  protected readonly pendingPoint = computed(() => {
+    const id = this.single()?.id;
+    return !!id && this.drafts.entries().some(({context}) =>
+      context.pointList === this.pointList() && context.page === this.page().id && context.ids?.[0] === id);
+  });
   protected readonly canEditCount = computed(() => ['polygon', 'polyline', 'freehand'].includes(this.single()?.kind ?? ''));
 
   protected measureLabel(key: 'width' | 'height' | 'x' | 'y' | 'margin' | 'grid' | 'deltaX' | 'deltaY' | 'fontSize' | 'strokeWidth') {
@@ -277,6 +296,7 @@ export class DrawingInspector {
   }
 
   protected insertPoint() {
+    if (this.pendingPoint()) return;
     const points = this.points().slice();
     const index = this.pointIndex();
     const current = points[index];
@@ -288,6 +308,7 @@ export class DrawingInspector {
   }
 
   protected removePoint() {
+    if (this.pendingPoint()) return;
     this.update({points: this.points().filter((_, index) => index !== this.pointIndex())});
   }
 

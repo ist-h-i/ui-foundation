@@ -100,8 +100,8 @@ function copyOrRemoveTracks(state:PlaybackWorkspace, drawing:DrawingState, copy:
       const position = t.property==='x' || t.property==='y';
       // A live position cannot be offset by editing its dormant fallback keys.
       requireProject(!position || !t.seriesId,'series-position');
-      const keys = position
-        ? t.keys.map(k=>({...k,value:Number(k.value)+page.grid})) : t.keys;
+      // Key identity follows history. Only Redo can reattach a parked draft.
+      const keys = t.keys.map(k=>position ? {...k,value:Number(k.value)+page.grid} : {...k});
       return {...t,target,id,keys};
     });
     return {...scene,tracks:[...scene.tracks,...duplicates]};

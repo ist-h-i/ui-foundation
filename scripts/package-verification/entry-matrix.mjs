@@ -1,9 +1,10 @@
-// Run with node scripts/package-verification/entry-matrix.mjs [candidate.tgz].
+// Run with node scripts/package-verification/entry-matrix.mjs [candidate.tgz [footprint.json]].
 // The checkout supplies build tools. Apps use a separate, pruned npm tree and
 // the generated output of the packed CLI, never templates from the checkout.
 import assert from 'node:assert/strict';
 import { cp, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
+import { gzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { build } from 'esbuild';
@@ -11,9 +12,13 @@ import { transformAsync } from '@babel/core';
 import linkerPlugin from '@angular/compiler-cli/linker/babel';
 import { needsLinking } from '@angular/compiler-cli/linker';
 import { chromium } from '@playwright/test';
+import { BinaryBitmap, Code128Reader, HybridBinarizer, QRCodeReader, RGBLuminanceSource } from '@zxing/library';
 import { prepareCandidate } from './candidate.mjs';
+import { packOptionalEngines } from './optional-engines.mjs';
+import { measureEntry } from './entry-footprint.mjs';
 import { run } from './run.mjs';
 import { createHash } from 'node:crypto';
+import messageArguments from '../../docs/ui-message-arguments.json' with { type: 'json' };
 import entries from '../../src/angular-entries.json' with { type: 'json' };
 
 const repository = fileURLToPath(new URL('../../', import.meta.url));
@@ -62,9 +67,45 @@ class App { open = false; result?: DialogResult; }
 void bootstrapApplication(App);
 `;
 
+// Use a normal component and the full public lookup API as separate controls.
+// The shell deliberately imports neither a player nor an editor.
+const alertOnly = `
+import { Component } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { Alert } from './.ui/generated/angular/feedback';
+@Component({ selector: 'app-root', imports: [Alert], template: '<ui-alert message="Ready" closable />' })
+class App {}
+void bootstrapApplication(App);
+`;
+async function dismissAlert(page) {
+  await page.getByRole('button', { name: 'Close alert' }).click();
+  await page.locator('ui-alert').waitFor({ state: 'hidden' });
+}
+
+const allMessages = `
+import { Component } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { injectUiMessage, injectUiMessageText, UiStableMessagePipe } from './.ui/generated/angular/core';
+@Component({
+  selector: 'app-root', imports: [UiStableMessagePipe],
+  template: '<output>{{ request({id: "uiFoundation.playback.play"}) }} / '
+    + '{{ text("uiFoundation.playbackEditor.sceneName") }} / '
+    + '{{ "uiFoundation.playbackEditor.key" | uiStableMessage }} / '
+    + '{{ "uiFoundation.alert.closeLabel" | uiStableMessage }}</output>',
+})
+class App {
+  readonly request = injectUiMessage();
+  readonly text = injectUiMessageText();
+}
+void bootstrapApplication(App);
+`;
+async function readMessages(page) {
+  await page.getByText('Play / Scene name / Keyframe / Close alert', { exact: true }).waitFor();
+}
+
 // Keep all basic entries reachable from the packed app, without a source glob
-// or export-name collisions. Dedicated cases cover the named dialog and the
-// opt-in features. Basic includes panel handles via overlays and the existing media players.
+// or export-name collisions. A wildcard re-export of core would opt into
+// every public message. Keep that lookup in the dedicated all-messages case.
 const basic = `
 import { Component } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
@@ -72,9 +113,9 @@ import { DataTable, TableContainer, type TableColumn } from './.ui/generated/ang
 import { FileUpload } from './.ui/generated/angular/file-upload';
 import { Alert } from './.ui/generated/angular/feedback';
 ${entries.basic.filter(name => !Object.hasOwn(entries.named, name) && name !== 'motion' && name !== 'execution'
-    && !name.startsWith('drawing') && !name.startsWith('playback')).map((name, i) =>
+    && name !== 'core' && !name.startsWith('drawing') && !name.startsWith('playback')).map((name, i) =>
     `export * as feature${i} from './.ui/generated/angular/${name}';`).join('\n')}
-export { ActionControl, Card } from './.ui/generated/angular/core';
+export { ActionControl, Card, UiLocaleScope, provideUiLocale } from './.ui/generated/angular/core';
 export { TextInput } from './.ui/generated/angular/forms';
 export { Container } from './.ui/generated/angular/layout';
 export { Disclosure } from './.ui/generated/angular/disclosure';
@@ -511,6 +552,8 @@ async function playAudio(page) {
 }
 
 const interactive = {
+  alert: { source: alertOnly, exercise: dismissAlert },
+  'all-messages': { source: allMessages, exercise: readMessages },
   playback: { source: playback, exercise: seek },
   'playback-editor': { source: editorShell, deferred: playbackEditor, exercise: editKey },
   'playback-drawing': { source: playbackDrawing(false), exercise: projectSvg },
@@ -540,6 +583,7 @@ async function smoke(app, files, exercise) {
   try {
     const page = await browser.newPage({ reducedMotion: 'no-preference' });
     const errors = [];
+    const requested = new Set();
     page.on('pageerror', error => errors.push(error.message));
     page.setDefaultTimeout(8000);
     await page.route('**/*', route => {
@@ -549,11 +593,15 @@ async function smoke(app, files, exercise) {
       if (url.pathname === '/') return route.fulfill({ contentType: 'text/html',
         body: `<!doctype html><style>${tokens}\n${styles}</style><app-root></app-root><script type="module" src="/main.js"></script>` });
       const file = files.find(item => item.path.endsWith('/dist' + url.pathname));
-      return file ? route.fulfill({ contentType: 'text/javascript', body: Buffer.from(file.contents) }) : route.abort();
+      if (!file) return route.abort();
+      requested.add(file.path);
+      return route.fulfill({ contentType: 'text/javascript', body: Buffer.from(file.contents) });
     });
     await page.goto('http://entry.test/');
+    const before = new Set(requested);
     await exercise(page).catch(error => { throw errors.length ? new Error(errors.join('\n'), { cause: error }) : error; });
     assert.deepEqual(errors, []);
+    return { before, after: requested };
   } finally { await browser.close(); }
 }
 
@@ -589,13 +637,103 @@ function splitOutputs(outputs, entryPoints) {
   return { initial: [...initial], lazy: Object.values(outputs).filter(output => !initial.has(output)) };
 }
 
-async function verify(app, candidate, name, packages) {
+// Compare the actual JavaScript to the complete playback ID set. Type-only
+// catalog imports can reach ngc without contributing to any delivered chunk.
+const catalogIds = Object.keys(messageArguments).filter(id => /^uiFoundation\.playback(Editor)?\./.test(id)).sort();
+const trackTargetIds = ['object', 'searchTarget', 'targetRange'].map(key => 'uiFoundation.playbackEditor.' + key);
+for (const id of trackTargetIds) assert.ok(catalogIds.includes(id), id);
+const phase5Ids = catalogIds.filter(id => !trackTargetIds.includes(id));
+assert.equal(createHash('sha256').update(phase5Ids.join('\n')).digest('hex'),
+  '186c73aed6064e1d5ac9b90b2bdda9d92150b135f69143b4aff7037cdb48a55f', 'phase 5 playback IDs');
+const controlIds = catalogIds.filter(id => id.startsWith('uiFoundation.playback.'));
+const editorIds = catalogIds.filter(id => id.startsWith('uiFoundation.playbackEditor.'));
+
+function checkMessages(name, phase, files, expected) {
+  const delivered = new Set(files.flatMap(file => file.text.match(/uiFoundation\.playback(?:Editor)?\.[a-zA-Z0-9]+/g) ?? []));
+  assert.deepEqual([...delivered].sort(), expected, `${name}: ${phase} playback IDs`);
+  const gzip = files.reduce((sum, file) => sum + gzipSync(file.contents).byteLength, 0);
+  return `${phase}: ${delivered.size} playback IDs, gzip ${gzip} bytes`;
+}
+
+// Exercise the optional archives in the isolated app. The decoder stays in
+// the test process and never enters the browser bundle.
+function codeExample(entry) {
+  const component = entry === 'barcode' ? 'Barcode' : 'QRCode';
+  return `import { Component } from '@angular/core';
+    import { bootstrapApplication } from '@angular/platform-browser';
+    import { ${component} } from './.ui/generated/angular/${entry}';
+    @Component({selector:'app-root', imports:[${component}],
+      template:'<ui-${entry} value="123456" description="Sample" [size]="320" />'})
+    class App {}
+    void bootstrapApplication(App);`;
+}
+
+async function checkRaster(page, name) {
+  await page.waitForFunction(() => document.querySelector('canvas')?.width === 320);
+  const { pixels, width, height } = await page.locator('canvas').evaluate(canvas => {
+    const { width, height } = canvas;
+    const data = canvas.getContext('2d').getImageData(0, 0, width, height).data;
+    return { width, height, pixels: Array.from({length:width*height}, (_,i) =>
+      data[i*4] << 16 | data[i*4+1] << 8 | data[i*4+2]) };
+  });
+  const bitmap = new BinaryBitmap(new HybridBinarizer(new RGBLuminanceSource(Int32Array.from(pixels), width, height)));
+  const reader = name === 'barcode' ? new Code128Reader() : new QRCodeReader();
+  assert.equal(reader.decode(bitmap).getText(), '123456');
+}
+
+async function checkWorker(page) {
+  await page.evaluate(() => {
+    const worker = new Worker('/worker.js', { type: 'module' });
+    worker.onmessage = ({data}) => {
+      if (data.type === 'sheet-ready') worker.postMessage({requestId:42, sheet:{rows:[[3,4,'=SUM(A1:B1)']]}});
+      else {
+        document.body.dataset.answer = JSON.stringify(data);
+        worker.terminate();
+      }
+    };
+  });
+  await page.waitForFunction(() => document.body.dataset.answer);
+  const result = JSON.parse(await page.locator('body').getAttribute('data-answer'));
+  assert.equal(result.requestId, 42);
+  assert.deepEqual(result.results[0][2], { value: 7, error: null });
+}
+
+async function verify(app, candidate, name, packages, archives) {
   const execute = (file, args) => run(file, args, { cwd: app });
   const versions = candidate.manifest.devDependencies;
   const dependencies = Object.fromEntries([...foundation, ...packages].map(pkg => [pkg, versions[pkg]]));
+  const addon = archives[name];
+  if (addon) dependencies[addon.name] = 'file:vendor/' + addon.filename;
   await writeFile(resolve(app, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies }));
   await cp(resolve(repository, 'package-lock.json'), resolve(app, 'package-lock.json'));
   await execute('npm', ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--omit=optional']);
+  for (const archive of Object.values(archives)) {
+    const directory = resolve(app, 'node_modules', archive.name);
+    if (archive !== addon) {
+      await assert.rejects(readFile(resolve(directory, 'package.json')), { code: 'ENOENT' });
+      continue;
+    }
+    const file = engines[name] + '.mjs';
+    const adapter = resolve(app, '.ui/generated/angular/engines', file);
+    assert.equal(await readFile(adapter, 'utf8'), `export { default } from '${addon.name}/${candidate.manifest.version}';\n`);
+    const engine = await readFile(resolve(directory, 'engine.mjs'));
+    assert.deepEqual(engine, await readFile(resolve(repository, '.ui/generated/angular/engines', file)));
+    const cli = await readFile(resolve(app, 'package/dist/cli.js'), 'utf8');
+    assert.ok(!cli.includes(engine.toString()) && !cli.includes(JSON.stringify(engine.toString()).slice(1, -1)));
+    const notices = await readFile(resolve(directory, 'THIRD-PARTY-NOTICES.txt'), 'utf8');
+    assert.ok(notices.includes(engines[name] + '@'));
+    if (name === 'spreadsheet') {
+      const inventory = await readFile(resolve(repository, 'assets/third-party/THIRD-PARTY-NOTICES.txt'), 'utf8');
+      for (const file of ['ROMAN-MIT-PERMISSION.txt', 'ROMAN-ORIGINAL-ATTRIBUTION.txt', 'SSF-APACHE-NOTICE.txt']) {
+        const section = inventory.split(/^={72}\n/m).find(text => text.split('\n', 1)[0].includes(file));
+        assert.ok(section && notices.includes(section), file);
+      }
+    }
+    // Use the real export map. An incompatible adapter must fail at bundle time.
+    const mismatched = (await readFile(adapter, 'utf8')).replace('/' + candidate.manifest.version + "'", "/0.0.0-mismatch'");
+    await assert.rejects(build({ absWorkingDir: app, stdin: { contents: mismatched,
+      resolveDir: app }, bundle: true, write: false, logLevel: 'silent' }), /Could not resolve.*0\.0\.0-mismatch/);
+  }
   for (const pkg of new Set(['@dagrejs/dagre', 'konva', ...Object.values(cases).flat(), ...Object.values(engines)])) {
     if (pkg.startsWith('@codemirror/') && packages.includes('@codemirror/state')) continue;
     if (!packages.includes(pkg)) await assert.rejects(readFile(resolve(app, 'node_modules', pkg, 'package.json')), { code: 'ENOENT' });
@@ -604,7 +742,8 @@ async function verify(app, candidate, name, packages) {
   const worker = name === 'spreadsheet';
   const scenario = interactive[name];
   if (scenario?.deferred) await writeFile(resolve(app, 'editor.ts'), scenario.deferred);
-  await writeFile(resolve(app, 'main.ts'), scenario?.source ?? `export * from './.ui/generated/angular/${name}';\n`);
+  const entrySource = addon && !worker ? codeExample(name) : `export * from './.ui/generated/angular/${name}';\n`;
+  await writeFile(resolve(app, 'main.ts'), scenario?.source ?? entrySource);
   await writeFile(resolve(app, 'tsconfig.json'), JSON.stringify({
     compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', lib: ['ES2022', 'DOM'],
       strict: true, experimentalDecorators: true, skipLibCheck: true, noEmitOnError: true, rootDir: '.', outDir: 'compiled' },
@@ -622,6 +761,9 @@ async function verify(app, candidate, name, packages) {
   assert.ok(inputs.every(path => !path.startsWith('../') && !path.startsWith('/')), 'input outside the isolated app');
   assert.deepEqual(inputs.filter(path => path.includes('/angular/engines/')),
     engines[name] ? [`compiled/.ui/generated/angular/engines/${engines[name]}.mjs`] : [], name);
+  assert.deepEqual(inputs.filter(path => path.includes('node_modules/@hiroshi.inoue/')),
+    addon ? [`node_modules/${addon.name}/engine.mjs`] : [], name);
+  if (addon) await smoke(app, bundle.outputFiles, worker ? checkWorker : page => checkRaster(page, name));
   if (packages.length) assert.ok(inputs.some(path => path.includes(`node_modules/${packages[0]}/`)), `missing engine for ${name}`);
   // Type-only references can pull in ngc inputs without contributing any bytes.
   const compiled = (await readdir(resolve(app, 'compiled/.ui/generated/angular'))).map(file => '/angular/' + file);
@@ -640,12 +782,26 @@ async function verify(app, candidate, name, packages) {
   const projection = name === 'playback-drawing' || name === 'playback-drawing-canvas';
   const media = name === 'playback-media';
   const lazyCanvas = name === 'playback-drawing-canvas';
-  const playbackPattern = /\/angular\/playback(?:-[^/]+)?\.js$/;
+  const files = chunks => Object.entries(bundle.metafile.outputs)
+    .filter(([, output]) => chunks.includes(output))
+    .map(([path]) => {
+      const file = bundle.outputFiles.find(item => item.path.endsWith('/' + path));
+      assert.ok(file, `missing output bytes: ${path}`);
+      return file;
+    });
+  const initialIds = name === 'all-messages' ? catalogIds : usesPlayback && !editor ? controlIds : [];
+  const initialMessages = checkMessages(name, 'initial', files(initial), initialIds);
+  const lazyMessages = checkMessages(name, 'lazy', files(lazy), editor ? editorIds : []);
+  for (const [chunks, ids] of [[initial, initialIds], [lazy, editor ? editorIds : []]]) {
+    assert.equal(bytes(/\/angular\/playback-messages\.js$/, chunks) > 0, ids.includes(controlIds[0]), name);
+    assert.equal(bytes(/\/angular\/playback-editor-messages\.js$/, chunks) > 0, ids.includes(editorIds[0]), name);
+  }
+  const playbackPattern = /\/angular\/playback(?!-(?:editor-)?messages\.js$)(?:-[^/]+)?\.js$/;
   checkDelivery(playbackPattern, usesPlayback, editor);
   checkDelivery(/\/angular\/playback-model\.js$/, usesPlayback, editor);
   checkDelivery(/\/angular\/playback(?:-controls)?\.js$/, usesPlayback && !editor);
   // The project reducer references playback-editor-model without importing editor UI.
-  checkDelivery(/\/angular\/playback-editor(?:-(?!model\.)[^/]+)?\.js$/, editor, editor);
+  checkDelivery(/\/angular\/playback-editor(?:-(?!(?:model|messages)\.)[^/]+)?\.js$/, editor, editor);
   checkDelivery(/\/angular\/playback-(?:drawing(?:-model)?|project)\.js$/, projection);
   checkDelivery(/\/angular\/playback-media\.js$/, media);
   checkDelivery(/\/angular\/motion-model\.js$/, name === 'motion' || usesPlayback, editor);
@@ -684,16 +840,27 @@ async function verify(app, candidate, name, packages) {
     for (const module of excluded) {
       await assert.rejects(readFile(resolve(app, 'compiled/.ui/generated/angular', module + '.js')), { code: 'ENOENT' });
     }
-    await smoke(app, bundle.outputFiles, scenario.exercise);
+    const { before, after } = await smoke(app, bundle.outputFiles, scenario.exercise);
+    if (['alert', 'all-messages', 'playback', 'playback-editor'].includes(name)) {
+      assert.deepEqual(before, new Set(files(initial).map(file => file.path)), name + ': initial requests');
+      assert.deepEqual(after, new Set(bundle.outputFiles.map(file => file.path)), name + ': unused lazy chunk');
+    }
   }
-  console.log(`${name}: ngc + bundle (${inputs.length} inputs)${scenario ? ' + Chromium ' + scenario.exercise.name : ''}`);
+  console.log(`${name}: ngc + bundle (${inputs.length} inputs)${scenario ? ' + Chromium ' + scenario.exercise.name : addon ? ' + Chromium engine' : ''}`);
+  console.log(`  ${initialMessages}, ${lazyMessages}`);
   const size = chunks => chunks.reduce((total, file) => total + file.bytes, 0);
   console.log(`  Initial: ${size(initial)} bytes, lazy: ${size(lazy)} bytes,`
     + ` playback: ${bytes(playbackPattern, initial)} initial + ${bytes(playbackPattern, lazy)} lazy bytes`);
   console.log(`  All chunks: ${outputs.reduce((total, file) => total + file.bytes, 0)} bytes, motion modules: ${motionBytes} bytes,`
     + ` async region: ${regionBytes} bytes, execution modules: ${executionBytes} bytes, interaction model: ${interactionBytes} bytes, drawing: ${drawingBytes} bytes, canvas: ${canvasBytes} bytes`);
+  if (footprint) {
+    const gzip = chunks => files(chunks).reduce((sum, file) => sum + gzipSync(file.contents).byteLength, 0);
+    return { ...await measureEntry(app, dependencies, initial, lazy), exercised: !!scenario || !!addon,
+      initialGzip: gzip(initial), lazyGzip: gzip(lazy) };
+  }
 }
 
+const footprint = process.argv[3];
 const app = await mkdtemp(resolve(tmpdir(), 'ui-entries-'));
 try {
   const tarball = process.argv[2] && resolve(process.argv[2]);
@@ -704,7 +871,17 @@ try {
   console.log('Candidate SHA256', candidate.sha256);
   await execute('tar', ['-xzf', candidate.tarball], app);
   for (const command of ['init', 'sync']) await execute(process.execPath, ['package/dist/cli.js', command], app);
-  for (const [name, packages] of Object.entries(cases)) await verify(app, candidate, name, packages);
+  const archives = await packOptionalEngines(repository, resolve(app, 'vendor'), execute);
+  assert.ok(!candidate.paths.some(path => path.startsWith('dist/optional/') || path.endsWith('.tgz')));
+  for (const [name, engine] of Object.entries(engines)) {
+    const archive = archives[name];
+    console.log('Optional package', archive.filename, archive.sha256, archive.size);
+    await assert.rejects(build({ absWorkingDir: app, entryPoints: ['.ui/generated/angular/engines/' + engine + '.mjs'],
+      bundle: true, write: false, logLevel: 'silent' }), /Could not resolve/);
+  }
+  const entries = {};
+  for (const [name, packages] of Object.entries(cases)) entries[name] = await verify(app, candidate, name, packages, archives);
+  if (footprint) await writeFile(footprint, JSON.stringify({ candidate: candidate.sha256, archives, entries }, null, 2) + '\n', { flag: 'wx' });
 } finally {
   await rm(app, { recursive: true, force: true });
 }

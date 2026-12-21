@@ -1,0 +1,104 @@
+{
+  "candidate": "f1b1ec2675126391406c9c60bedad58cf907e4bd",
+  "resultSha256": "a4f94c92ebfaef5372f390d450100293dfc003b5f68cb1e7d195156529a8d875",
+  "sha256": "0b31d50f5048db4da3a89798e302ff6725817eac8934f5b775a8a6093be5a3c8",
+  "manifest": "77233a2b8803ad98d88db4cc32970653842f0a3397144cabe53313085de48c0d",
+  "cases": [
+    {
+      "browser": "chromium",
+      "version": "153.0.8010.12",
+      "action": "apply",
+      "width": 1280,
+      "afterResolve": {
+        "draft": "57",
+        "committed": "10",
+        "focused": true,
+        "playDisabled": true
+      },
+      "reloaded": "57",
+      "resumed": "on",
+      "stopped": "57",
+      "errors": []
+    },
+    {
+      "browser": "chromium",
+      "version": "153.0.8010.12",
+      "action": "discard",
+      "width": 320,
+      "afterResolve": {
+        "draft": "57",
+        "committed": "10",
+        "focused": true,
+        "playDisabled": true
+      },
+      "reloaded": "10",
+      "resumed": "on",
+      "stopped": "10",
+      "errors": []
+    },
+    {
+      "browser": "firefox",
+      "version": "155.0",
+      "action": "apply",
+      "width": 1280,
+      "afterResolve": {
+        "draft": "57",
+        "committed": "10",
+        "focused": true,
+        "playDisabled": true
+      },
+      "reloaded": "57",
+      "resumed": "on",
+      "stopped": "57",
+      "errors": []
+    },
+    {
+      "browser": "firefox",
+      "version": "155.0",
+      "action": "discard",
+      "width": 320,
+      "afterResolve": {
+        "draft": "57",
+        "committed": "10",
+        "focused": true,
+        "playDisabled": true
+      },
+      "reloaded": "10",
+      "resumed": "on",
+      "stopped": "10",
+      "errors": []
+    },
+    {
+      "browser": "webkit",
+      "version": "26.6",
+      "action": "apply",
+      "width": 1280,
+      "afterResolve": {
+        "draft": "57",
+        "committed": "10",
+        "focused": true,
+        "playDisabled": true
+      },
+      "reloaded": "57",
+      "resumed": "on",
+      "stopped": "57",
+      "errors": []
+    },
+    {
+      "browser": "webkit",
+      "version": "26.6",
+      "action": "discard",
+      "width": 320,
+      "afterResolve": {
+        "draft": "57",
+        "committed": "10",
+        "focused": true,
+        "playDisabled": true
+      },
+      "reloaded": "10",
+      "resumed": "on",
+      "stopped": "10",
+      "errors": []
+    }
+  ]
+}

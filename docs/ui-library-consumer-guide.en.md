@@ -318,6 +318,12 @@ export function disconnected(job: WritableSignal<ExecutionState>, request: Execu
 
 The app supplies `send`. For inspection, read the original `operationId`. If a response is missing or the connection drops, call `disconnected` with the original request and allow another lookup. Never relabel a stale event with the current ID or restore decision controls without a fresh permission check. When leaving, stop observation and retain the draft and operation identity. Actual cancellation requires service confirmation.
 
+### Keyboard focus, blocked playback and reading position
+
+- On `button[uiAction]`, bind `[focusOnDisable]="result"` and `[disabled]="done()"` to hand focus to a persistent result such as `<p #result tabindex="-1" role="status">{{ message() }}</p>`. This applies when the button owns focus and becomes disabled. The app handles removing the button, hiding a panel and transferring focus between dialogs. For temporary processing, combine `busy` with `retainFocusWhileBusy` and keep the existing request guard.
+- Pause playback before a pending edit or conflict. Pass a localized reason and next step through `[disabledReason]` on `ui-playback-controls`. A nonblank reason disables the controls. Clear it when editing resumes. Guard custom controls and other callers separately. This input does not cancel a request or pause the controller.
+- For native links in a table of contents use `ChapterNavigation` from `angular/navigation` on `nav[uiChapterNavigation]`. Bind `[chapterIds]` to unique, ordered heading IDs and set `tabindex="-1"` on the headings. For an inner scroll area, bind `[chapterRoot]` to the focusable scrolling element. Use `(currentChapterChange)` to set `[currentLocation]` on the current `a[uiNavigationItem]`, including during manual scrolling. Use `[currentPage]` only for a page. Use `(chapterActivated)` for explicit navigation and history only. Keep links, text and reading position available in static mode. Avoid competing focus and history handlers.
+
 ### Synchronized playback
 
 Read one frame per player. Dates in the activity Timeline and relative offsets in a scene have separate meanings. Use `angular/playback-model` for pure `validatePlayback`, `evaluatePlayback` and `appendPlaybackData`. Validation freezes the accepted input. A track targets one property of one object with ascending local millisecond offsets. Endpoints hold. Curves are step, linear, ease, spring or inertia. Text and booleans switch at a key. A color is RGB or RGBA hex.
@@ -348,6 +354,26 @@ export class Player {
 - Use `angular/playback-drawing` to createPlaybackWorkspace, applyPlaybackProjectIntent, projectDrawing and markPlaybackSaved. Pass the projection to DrawingSurface. Forward edits to the original workspace. Persist only playbackProject(state) and match a successful response to the sent contentId. Pass drawingCanvas to the surface only when needed. Set `[showHistory]="false"` on the drawing toolbar and offer undo and redo for the entire project.
 - Apply `{type:'capture', data}` to the project to persist a chosen snapshot. Duplicating a position driven by a data series is rejected to avoid overlap. Under reduced motion the user can still listen via the media controls and inspect the linked scene with manual seeks.
 - For one existing audio or video player, import MediaPlaybackSync from `angular/playback-media` and bind `[uiPlaybackMedia]="player"`. Observe mediaSyncChange. The actual position drives playback. Reverse and looping controls are unavailable while attached. Use pause and seek to inspect an earlier frame. Handle permissions, storage, request outcomes and recovery in the app.
+
+### Editing and playback on one screen
+
+Create a unique session for each opened document and bind the same object to playback editing via `[session]`. Drawing panels use the session of the editing state. Reloading even the same document ID starts a new session.
+
+1. Collect `pendingDrafts()` from each `DraftOwner` in `drawing-tools` and `playback-editor` before destroying any fields. Track unapplied fields separately from unsaved changes. Show saved only when both are empty.
+2. Confirm before reload, deletion or navigation. Use `revealDraft(draft)` to return to the field or review a detached value. Call `discardDraft(draft)` only for fields the user explicitly chose. Stop replacement during composition, submission or a false return.
+3. Capture the session, document revision, each `draftRevision()`, time and request number before loading. Recheck them after validating the response. Preserve input and history until replacement can succeed. Keep field tokens private to the live screen.
+
+Update reordering from `itemsChange` and avoid saving twice from `moved`. The app owns authorization, persistence and reconciliation. Resolve an unknown result by querying the original operation ID and checking current permission before proceeding. Never send writes from playback observations. Keep table selection available if an optional chart fails. Remove its lazy import, types and dependency together when retiring it.
+
+#### Checks when combining features
+
+- **Return focus.** For a native `<button #opener>` that stays mounted and enabled use `viewChild.required<ElementRef<HTMLButtonElement>>('opener')`. The single-type overload accepts no `read` option. For a button inside `@if` use `viewChild<ElementRef<HTMLButtonElement>>('opener')` and check it in `afterNextRender` with the component injector. Try the next available button and then a persistent heading with `tabindex="-1"` if focus fails. Revoke permission while editing. Return, reopen and verify that saving remains unavailable. Check permission again before writing.
+- **Drafts and Undo.** Type a position and start a reload. Moving to confirmation can fire `change` and `blur`. Keep the edit pending through both. Stop the reload, resume in the original field and simulate a version conflict. Compare raw text, the displayed position and the committed document separately. A preview may move while the committed position and history stay unchanged. Resolve composition and the conflict, explicitly apply, then verify that one Undo restores the previous committed position.
+- **Time series.** For ES2022, scan ascending timestamps from the end and return the first timestamp at or before the requested time. Return `null` for an empty series or a request before the first point. Check zero, both endpoints, gaps and later times. Have the parent advance a generation on every series change and correction. After switching away and back, apply a correction and deliver an older response. Reject stale generations and older revisions so the table and chart keep the corrected value and selection.
+- **Narrow screens.** In a vertical `<ui-stack [wrap]="false">` give the chart container `inline-size: 100%` and `min-inline-size: 0`. Resize from desktop to 320 CSS pixels at 200% text. Check the page width before and after the chart loads and with it missing. Allow local scrolling in a wide table or plot. Keep notes, captions and selection accessible without clipping the page.
+- **Output height.** Let an empty output grow with its contents. Use `font-size: var(--ui-text-body)` for text and `min-block-size: var(--ui-size-control)` when aligning the output with a control. The two lengths have different roles.
+- **After reflow.** Switch the chart off, block its load and remove it. Check that the standard graphic and table still share the corrected data and retain selection and notes. If enlarged labels overlap or clip at the edges, put them in wrapping text outside the plot. After following a chapter link, change width and text size. Check the visible heading and focus before interacting again. Respect a reader who has since moved away.
+- **Static reading.** Keep the full text and diagrams in the document. Link `<a href="#methods">Methods</a>` to `<h2 id="methods" tabindex="-1">Methods</h2>`. Check the fragment, current chapter, visible heading and focus on entry, link activation, Back and Forward. After rendering, bring the target below any sticky header and focus it with `preventScroll: true`. Avoid adding a history entry during restoration. Test manual static mode, a change to `prefers-reduced-motion` alone, and both together. Automatic movement stops while links and the full text remain usable even if animation loading fails.
 
 ### Drawing editor
 
@@ -503,11 +529,13 @@ Install only the packages for the entries you use. The version table below lists
 | `angular/diff-viewer` | `@codemirror/{merge,state,view}` |
 | `angular/json-viewer` | `jsonc-parser` |
 | `angular/scheduler`, `angular/agenda` | `temporal-polyfill` |
-| `angular/spreadsheet` | Bundled `fast-formula-parser`. Build and serve the formula worker separately. |
-| `angular/qr-code` | Bundled `qrcode` |
-| `angular/barcode` | Bundled `jsbarcode` |
+| `angular/spreadsheet` | `@hiroshi.inoue/ui-foundation-spreadsheet` (`fast-formula-parser`) Build and serve the formula worker separately. |
+| `angular/qr-code` | `@hiroshi.inoue/ui-foundation-qr-code` (`qrcode`) |
+| `angular/barcode` | `@hiroshi.inoue/ui-foundation-barcode` (`jsbarcode`) |
 
-The three bundled engines include generated type declarations and require no additional npm install. Move any direct `QRCode` imports from `angular/barcode` to `angular/qr-code`. Both `QRCode` and `Barcode` remain available through the full entry.
+In this development version each engine is an optional local npm archive. Run `node --import tsx scripts/pack-engines.ts` in the source checkout used to build the CLI. From `dist/optional`, copy only the archives your app needs into its `vendor` directory. For example, install the QR archive with `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.7.0.tgz` for a local 0.7.0 build. Commit the chosen archives and lockfile together. These development archives have not been published.
+
+Use the feature entries above. The full index can require resolution of all of them. The generated type declarations and small ESM files under `angular/engines` reference versioned exports. An absent or mismatched engine fails during bundling. A type check alone cannot prove the engine is installed. When bundling `ngc` output separately, copy `angular/engines` alongside the emitted modules before bundling. Remove the feature, worker and deployment assets before uninstalling its engine. Retain the notices of each distributed archive and the generated notices. The repository's own fixture uses the same engine bytes directly for development.
 
 ### Additional package versions
 

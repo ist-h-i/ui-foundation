@@ -1,5 +1,7 @@
 import { diagnosticMessages } from './diagnostic-messages';
 import { componentMessages } from './component-messages';
+import type { playbackMessages } from './playback-messages';
+import type { playbackEditorMessages } from './playback-editor-messages';
 import { tableSchedulerMessages } from './table-scheduler-messages';
 
 import { actionControlMessages } from './action-control-messages';
@@ -83,7 +85,10 @@ type ManualMessageParameters = {
   'uiFoundation.collection.selectionLimit': { readonly limit: number };
 };
 
-type ComponentCatalog = typeof patterns;
+// The public ID and argument map covers every catalog. Internal defaults
+// resolve only the messages that ship with ordinary components.
+type ComponentCatalog = typeof patterns & typeof playbackMessages & typeof playbackEditorMessages;
+export type StandardMessageId = keyof ManualMessageParameters | keyof typeof patterns;
 export type UiPatternMessageId = keyof ComponentCatalog;
 type ArgumentType<T> = T extends 'number' ? number : T extends 'string' ? string : string | number;
 type ComponentParameters<Id extends UiPatternMessageId> = keyof ComponentCatalog[Id]['parameters'] extends never
@@ -95,9 +100,9 @@ export type UiMessageParameters = ManualMessageParameters & {
 };
 
 export type UiMessageId = keyof UiMessageParameters;
-export type UiStaticMessageId = {
-  [Id in UiMessageId]: UiMessageParameters[Id] extends undefined ? Id : never;
-}[UiMessageId];
+export type UiStaticMessageId<Ids extends UiMessageId = StandardMessageId> = {
+  [Id in Ids]: UiMessageParameters[Id] extends undefined ? Id : never;
+}[Ids];
 
 type Requests = {
   [Id in UiMessageId]: UiMessageParameters[Id] extends undefined
@@ -283,19 +288,24 @@ const english: Dictionary = {
 };
 
 /** Keep the ID and its arguments correlated, including when the caller supplies a union. */
-type ParameterizedId = Exclude<UiMessageId, UiStaticMessageId>;
-export type UiMessageArguments = [id: UiStaticMessageId] | {
+type ParameterizedId = Exclude<UiMessageId, UiStaticMessageId<UiMessageId>>;
+type ParameterizedArguments = {
   [Key in ParameterizedId]: [id: Key, parameters: UiMessageParameters[Key]];
-}[ParameterizedId];
-export type UiMessageText = (...args: UiMessageArguments) => string;
+};
+export type UiMessageArguments<Ids extends UiMessageId = StandardMessageId> =
+  [id: UiStaticMessageId<Ids>] | ParameterizedArguments[Ids & ParameterizedId];
+export type UiMessageText<Ids extends UiMessageId = StandardMessageId> = (...args: UiMessageArguments<Ids>) => string;
 
-export function uiMessageText(locale: () => string, translator: () => UiMessageTranslator | null = () => null): UiMessageText {
+export function messageTextFor<Ids extends UiMessageId>(resolve: (request: UiMessageRequest<Ids>) => string): UiMessageText<Ids> {
   return (...args) => {
     const [id, parameters] = args;
     // UiMessageArguments binds both entries to the same member of UiMessageRequest.
-    const request = { id, ...(args.length === 2 ? { parameters } : {}) } as UiMessageRequest;
-    return resolveUiMessage(request, locale(), translator());
+    return resolve({ id, ...(args.length === 2 ? { parameters } : {}) } as UiMessageRequest<Ids>);
   };
+}
+
+export function uiMessageText(locale: () => string, translator: () => UiMessageTranslator | null = () => null): UiMessageText {
+  return messageTextFor<StandardMessageId>(request => resolveUiMessage(request, locale(), translator()));
 }
 
 /** Capture an operation's diagnostics without invoking the application's translator. */
@@ -309,11 +319,11 @@ export function captureUiMessage(text: UiMessageText) {
   return { capture, render: () => render };
 }
 
-function componentRequest(request: UiMessageRequest): request is UiMessageRequest<UiPatternMessageId> {
+function componentRequest(request: UiMessageRequest<StandardMessageId>): request is UiMessageRequest<keyof typeof patterns> {
   return Object.hasOwn(patterns, request.id);
 }
 
-export function resolveUiMessage(request: UiMessageRequest, locale: string, translate?: UiMessageTranslator | null): string {
+export function resolveUiMessage(request: UiMessageRequest<StandardMessageId>, locale: string, translate?: UiMessageTranslator | null): string {
   const translated = translateUiMessage(request, locale, translate);
   if (translated !== undefined) return translated;
 

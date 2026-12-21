@@ -533,6 +533,103 @@ test('full viewport limits allow offsets without excusing other dimensions or al
   }
 });
 
+test('an inline size constrained by its parent checks every operand of min()', () => {
+  for (const property of ['width', 'min-width', 'min-inline-size', 'inline-size', 'max-inline-size']) {
+    for (const value of ['min(100%,var(--ui-size-test))', 'min(var(--ui-size-test), 100%)']) {
+      assert.deepEqual(run('a{' + property + ':' + value + '}').diagnostics, [], property);
+    }
+  }
+  for (const value of ['min(95%,var(--ui-size-test))', 'min(100%,12rem)', 'max(100%,var(--ui-size-test))',
+    'min(100%,var(--ui-size-test,8px))', 'min(calc(100% * 2),var(--ui-size-test))',
+    'clamp(var(--ui-size-test),50dvh,var(--ui-size-test))']) {
+    assert.ok(run('a{min-inline-size:' + value + '}').diagnostics.some(d => d.rule === 'literal-token'), value);
+  }
+  for (const value of ['min(100%,var(--ui-text-test))', 'min(100%,calc(var(--ui-text-test)))',
+    'min(100%,min(var(--ui-text-test),var(--ui-size-test)))',
+    'min(100%,calc((var(--ui-text-test))))',
+    'min(100%,var(--ui-text-test) * var(--ui-leading-test),var(--ui-text-test))',
+    'min(min(100%,var(--ui-text-test)),var(--ui-size-test))',
+    'min(100%,var(--ui-size-test,var(--ui-text-test)))']) {
+    assert.ok(run('a{min-inline-size:' + value + '}').diagnostics.some(d => d.rule === 'token-category'), value);
+  }
+  assert.deepEqual(run('a{width:min(100%,calc(var(--ui-text-test) * var(--ui-leading-test)))}').diagnostics, []);
+  assert.deepEqual(run('a{width:min(100%,var(--ui-text-test) * var(--ui-leading-test))}').diagnostics, []);
+  assert.deepEqual(run('a{width:min(100%,calc((var(--ui-text-test) * var(--ui-leading-test))))}').diagnostics, []);
+  assert.ok(run('a{padding:min(100%,var(--ui-size-test))}').diagnostics.some(d => d.rule === 'literal-token'));
+});
+
+test('multiplication in min() checks the same operands with or without spaces and grouping', () => {
+  const rules = (operand: string) => run(`a{width:min(100%,${operand})}`).diagnostics.map(d => d.rule);
+  const text = 'var(--ui-text-test)';
+  const products = ['* ', ' *', '*', ' * '].flatMap(op => [`2${op}${text}`, `2${op}(${text})`, `${text}${op}2`]);
+  for (const product of [...products, `${text}/2`, `${text}*var(--ui-leading-test)`]) {
+    assert.deepEqual(rules(product), [], product);
+    assert.deepEqual(rules(`calc((${product}))`), [], product);
+  }
+  assert.deepEqual(rules('2*var(--ui-size-test,16px)'), ['literal-token']);
+  assert.deepEqual(rules('16px*var(--ui-leading-test)'), ['literal-token']);
+  assert.deepEqual(rules('calc((2*var(--ui-color-test)))'), ['token-category']);
+  assert.deepEqual(rules(`2*${text},${text}`), ['token-category']);
+  assert.deepEqual(rules('2*theme("size"),var(--ui-size-test)'), ['unresolved']);
+});
+
+test('a product supplied by a fallback or alias keeps its own category and literal checks', () => {
+  const options = { customPropertyWrites: new Set<string>() };
+  for (const prefix of ['2*', '2* ', '2 *', '2 * ']) {
+    for (const [token, expected] of [
+      ['var(--ui-color-test)', ['token-category']],
+      ['var(--ui-size-test,16px)', ['literal-token']],
+      ['var(--ui-text-test)', []],
+      ['var(--ui-text-test),var(--ui-text-test)', ['token-category']]
+    ] as const) {
+      const expression = prefix + token;
+      for (const css of [
+        `a{width:min(100%,var(--ui-size-test,${expression}))}`,
+        `a{--ui-alias:${expression};width:min(100%,var(--ui-alias))}`
+      ]) {
+        assert.deepEqual(run(css, false, options).diagnostics.map(d => d.rule), expected, css);
+      }
+    }
+  }
+});
+
+test('a coefficient outside a substituted list applies only to the adjacent argument', () => {
+  const size = 'var(--ui-size-test)', text = 'var(--ui-text-test)';
+  for (const [left, right, list, invalid] of [
+    ['2*', '', [size, text], true], ['', '*2', [text, size], true],
+    ['2*', '', [text, size], false], ['', '*2', [size, text], false],
+    ['2*', '*2', [text, text, text], true], ['2*', '*2', [text, size, text], false]
+  ] as const) {
+    const css = (value: string) => `width:min(100%,${left}${value}${right})`;
+    for (const rule of [
+      `a{${css(list.join(','))}}`,
+      `a{--a:${list.join(',')};${css('var(--a)')}}`,
+      `a{--a:${list.join(',')};--b:var(--a);${css('var(--b)')}}`,
+      `a{${css('var(--ui-size-test,' + list.join(',') + ')')}}`
+    ]) {
+      const { diagnostics } = run(rule, false, {customPropertyWrites: new Set()});
+      assert.deepEqual(diagnostics.map(d => d.rule), invalid ? ['token-category'] : [], rule);
+    }
+  }
+});
+
+test('adjacent aliases can supply a comma without forming a product', () => {
+  const text = 'var(--ui-text-test)', size = 'var(--ui-size-test)';
+  const rules = (declarations: string, value: string) =>
+    run(`a{${declarations};width:min(100%,${value})}`, false, {customPropertyWrites: new Set()})
+      .diagnostics.map(d => d.rule);
+  for (const [a, b] of [[`2*${size},`, text], [size + ',', text], [text, `,${size}*2`], [text, ',' + size]]) {
+    assert.deepEqual(rules(`--a:${a};--b:${b}`, 'var(--a) var(--b)'), ['token-category']);
+  }
+  assert.deepEqual(rules(`--a:${size},`, `2*var(--a) ${text}`), ['token-category']);
+  for (const prefix of ['2*', '2 * ']) {
+    const alias = (last: string) => `--a:var(--ui-size-test,${prefix}${text},${last})`;
+    assert.deepEqual(rules(alias(size), 'var(--a)'), []);
+    assert.deepEqual(rules(alias(text), 'var(--a)'), ['token-category']);
+    assert.deepEqual(rules(alias('16px'), 'var(--a)'), ['literal-token']);
+  }
+});
+
 test('grid track min() accepts a parent-width cap and still checks the other operands', () => {
   assert.deepEqual(run('a{grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-test)),1fr))}').diagnostics, []);
   for (const value of ['min(75%,var(--ui-size-test))', 'min(100%,12rem)', 'min(100%,var(--ui-color-test))', 'max(100%,var(--ui-size-test))', 'min(calc(100% * 2),var(--ui-size-test))']) {

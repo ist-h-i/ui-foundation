@@ -18,6 +18,9 @@ aside {padding:var(--ui-space-control-gap);max-block-size:var(--ui-size-visualiz
 ui-drawing-surface {min-inline-size:0;min-block-size:0;block-size:calc(var(--ui-size-visualization-viewport) * .75)}
 details,ui-playback-editor {border-block-start:var(--ui-border-control) solid var(--ui-color-border);padding-block:var(--ui-space-control-gap)}
 summary {cursor:pointer;color:var(--ui-color-link);font-size:var(--ui-text-small)}
+[data-display-options] {border:0;padding:0;margin-inline-start:auto}
+[data-display-options] summary {box-sizing:border-box;min-block-size:var(--ui-size-control);padding-block:var(--ui-space-control-y);font-weight:var(--ui-weight-control)}
+summary:focus-visible {outline:var(--ui-border-focus) solid var(--ui-color-focus);outline-offset:var(--ui-border-focus-offset)}
 [data-scroll] {max-block-size:calc(var(--ui-size-control) * 2);overflow:auto}
 [data-scroll] p {block-size:calc(var(--ui-size-control) * 2)}
 .problem {color:var(--ui-color-danger)}
@@ -29,3 +32,5 @@ label,textarea,input {max-inline-size:100%;min-inline-size:0}
   .readout {border-inline-start:0;padding-inline:0;max-block-size:none}
   ui-drawing-surface {block-size:min(calc(var(--ui-size-control) * 6),var(--ui-size-visualization-viewport))}
 }
+.review {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-space-field);overflow-wrap:anywhere}
+label.row {display:flex}

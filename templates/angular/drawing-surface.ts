@@ -38,6 +38,7 @@ const directions: Record<string,DrawingPoint> = {
     :host { display: grid; min-inline-size: 0; min-block-size: 0; position: relative; }
     [data-surface] {
       position: relative; overflow: hidden; min-inline-size: 0; min-block-size: 0;
+      scroll-margin: max(var(--ui-space-control-gap), calc(var(--ui-border-focus) + var(--ui-border-focus-offset)));
       background: var(--ui-color-background); border-radius: var(--ui-radius-control);
       outline: var(--ui-border-control) solid var(--ui-color-border);
       color: var(--ui-color-text); font-family: var(--ui-font-body);
@@ -45,7 +46,7 @@ const directions: Record<string,DrawingPoint> = {
     }
     [data-surface]::before { content: ''; display: block; block-size: var(--ui-size-visualization-viewport); }
     [data-surface]:focus-visible { outline: var(--ui-border-focus) solid var(--ui-color-focus);
-      outline-offset: var(--ui-border-focus-offset); }
+      outline-offset: calc(-1 * var(--ui-border-focus)); }
     [data-surface][aria-disabled=true] { touch-action: auto; cursor: not-allowed; }
     [data-surface] > svg, [data-surface] > canvas {
       position: absolute; inset: 0; inline-size: 100%; block-size: 100%; pointer-events: none;
@@ -66,9 +67,9 @@ const directions: Record<string,DrawingPoint> = {
       [attr.aria-label]="label().trim() || text('uiFoundation.drawing.surfaceLabel')"
       [attr.aria-describedby]="helpId" [attr.aria-disabled]="blocked()" [attr.aria-busy]="busy()"
       [attr.data-renderer]="usingCanvas()?'canvas':'svg'" [attr.data-preview]="previewing()"
-      (keydown)="key($event)" (pointerdown)="down($event)" (pointerup)="up($event)"
+      (focus)="revealOnFocus(surface)" (keydown)="key($event)" (pointerdown)="down($event)" (pointerup)="up($event)"
       (pointercancel)="abort($event,'pointercancel')" (lostpointercapture)="abort($event,'capture-lost')"
-      (blur)="cancel('blur')" (window:blur)="cancel('blur')" (document:visibilitychange)="visibility()"
+      (blur)="cancel('blur')" (window:blur)="cancel('blur')" (window:pagehide)="cancel('blur')" (document:visibilitychange)="visibility()"
       (wheel)="wheel($event)">
       <svg aria-hidden="true">
         <defs><pattern #grid [attr.id]="gridId" patternUnits="userSpaceOnUse"><circle/></pattern></defs>
@@ -198,8 +199,18 @@ export class DrawingSurface {
     });
   }
 
+  private preventScroll=false;
   focus(): void {
-    if (!this.disabled()) this.surface().nativeElement.focus({preventScroll:true});
+    if (this.disabled()) return;
+    this.preventScroll=true;
+    try { this.surface().nativeElement.focus({preventScroll:true}); }
+    finally { this.preventScroll=false; }
+  }
+  protected revealOnFocus(surface:HTMLElement): void {
+    // Tab can leave a partially visible drawing clipped. Keep pointer coordinates
+    // and the public focus() method's scroll position intact.
+    if (!this.preventScroll && surface.matches(':focus-visible'))
+      surface.scrollIntoView({block:'nearest',inline:'nearest'});
   }
   contentSize(): DrawingSize {
     const rect=this.surface().nativeElement.getBoundingClientRect();

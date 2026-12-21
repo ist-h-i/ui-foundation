@@ -1,0 +1,2780 @@
+{
+  "candidate": {
+    "hash": "98aee78e6a4436e2a62050f526d6e9ef06d7fe2a66b8aec562e809e2117c4c5c",
+    "bytes": 4529791,
+    "files": 338
+  },
+  "direct": {
+    "@angular/cdk": {
+      "version": "22.3.2",
+      "license": "MIT",
+      "required": 11,
+      "includingOptional": 11,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "@angular/common": {
+      "version": "22.3.2",
+      "license": "MIT",
+      "required": 4,
+      "includingOptional": 4,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "@angular/compiler": {
+      "version": "22.3.2",
+      "license": "MIT",
+      "required": 2,
+      "includingOptional": 2,
+      "scopes": [
+        "consumer-build-tool"
+      ]
+    },
+    "@angular/compiler-cli": {
+      "version": "22.3.2",
+      "license": "MIT",
+      "required": 61,
+      "includingOptional": 61,
+      "scopes": [
+        "consumer-build-tool"
+      ]
+    },
+    "@angular/core": {
+      "version": "22.3.2",
+      "license": "MIT",
+      "required": 3,
+      "includingOptional": 3,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "@angular/forms": {
+      "version": "22.3.2",
+      "license": "MIT",
+      "required": 8,
+      "includingOptional": 8,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "@angular/platform-browser": {
+      "version": "22.3.2",
+      "license": "MIT",
+      "required": 5,
+      "includingOptional": 5,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "@axe-core/playwright": {
+      "version": "4.13.0",
+      "license": "MPL-2.0",
+      "required": 3,
+      "includingOptional": 3,
+      "scopes": [
+        "development/fixture"
+      ]
+    },
+    "@babel/core": {
+      "version": "8.0.1",
+      "license": "MIT",
+      "required": 40,
+      "includingOptional": 40,
+      "scopes": [
+        "consumer-build-tool"
+      ]
+    },
+    "@codemirror/autocomplete": {
+      "version": "6.20.3",
+      "license": "MIT",
+      "required": 11,
+      "includingOptional": 11,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "@codemirror/commands": {
+      "version": "6.11.1",
+      "license": "MIT",
+      "required": 11,
+      "includingOptional": 11,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "@codemirror/lang-javascript": {
+      "version": "6.2.5",
+      "license": "MIT",
+      "required": 14,
+      "includingOptional": 14,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "@codemirror/lang-json": {
+      "version": "6.0.2",
+      "license": "MIT",
+      "required": 12,
+      "includingOptional": 12,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "@codemirror/lang-markdown": {
+      "version": "6.5.2",
+      "license": "MIT",
+      "required": 20,
+      "includingOptional": 20,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "@codemirror/merge": {
+      "version": "6.12.2",
+      "license": "MIT",
+      "required": 11,
+      "includingOptional": 11,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "@codemirror/state": {
+      "version": "6.7.6",
+      "license": "MIT",
+      "required": 2,
+      "includingOptional": 2,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "@codemirror/view": {
+      "version": "6.43.13",
+      "license": "MIT",
+      "required": 6,
+      "includingOptional": 6,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "@lucide/angular": {
+      "version": "1.52.0",
+      "license": "ISC",
+      "required": 5,
+      "includingOptional": 5,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "@lucide/icons": {
+      "version": "1.52.0",
+      "license": "ISC",
+      "required": 1,
+      "includingOptional": 1,
+      "scopes": [
+        "generated-icon-data"
+      ]
+    },
+    "@playwright/test": {
+      "version": "1.63.0",
+      "license": "Apache-2.0",
+      "required": 3,
+      "includingOptional": 3,
+      "scopes": [
+        "development/fixture"
+      ]
+    },
+    "@tailwindcss/cli": {
+      "version": "4.3.0",
+      "license": "MIT",
+      "required": 24,
+      "includingOptional": 65,
+      "scopes": [
+        "consumer-build-tool"
+      ]
+    },
+    "@types/node": {
+      "version": "26.6.4",
+      "license": "MIT",
+      "required": 2,
+      "includingOptional": 2,
+      "scopes": [
+        "consumer-build-tool"
+      ]
+    },
+    "@types/qrcode": {
+      "version": "1.5.6",
+      "license": "MIT",
+      "required": 3,
+      "includingOptional": 3,
+      "scopes": [
+        "consumer-build-tool"
+      ]
+    },
+    "@zxing/library": {
+      "version": "0.23.0",
+      "license": "Apache-2.0",
+      "required": 2,
+      "includingOptional": 3,
+      "scopes": [
+        "development/fixture"
+      ]
+    },
+    "echarts": {
+      "version": "6.1.0",
+      "license": "Apache-2.0",
+      "required": 4,
+      "includingOptional": 4,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "esbuild": {
+      "version": "0.28.2",
+      "license": "MIT",
+      "required": 1,
+      "includingOptional": 27,
+      "scopes": [
+        "consumer-build-tool"
+      ]
+    },
+    "fast-formula-parser": {
+      "version": "1.0.19",
+      "license": "MIT",
+      "required": 6,
+      "includingOptional": 6,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "jsbarcode": {
+      "version": "3.12.3",
+      "license": "MIT",
+      "required": 1,
+      "includingOptional": 1,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "jsonc-parser": {
+      "version": "3.3.1",
+      "license": "MIT",
+      "required": 1,
+      "includingOptional": 1,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "maplibre-gl": {
+      "version": "6.12.0",
+      "license": "BSD-3-Clause",
+      "required": 25,
+      "includingOptional": 25,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "marked": {
+      "version": "18.1.0",
+      "license": "MIT",
+      "required": 1,
+      "includingOptional": 1,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "pdfjs-dist": {
+      "version": "6.4.299",
+      "license": "Apache-2.0",
+      "required": 1,
+      "includingOptional": 13,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "postcss": {
+      "version": "8.5.30",
+      "license": "MIT",
+      "required": 4,
+      "includingOptional": 4,
+      "scopes": [
+        "cli/checker"
+      ]
+    },
+    "postcss-scss": {
+      "version": "4.0.9",
+      "license": "MIT",
+      "required": 5,
+      "includingOptional": 5,
+      "scopes": [
+        "cli/checker"
+      ]
+    },
+    "postcss-selector-parser": {
+      "version": "7.1.6",
+      "license": "MIT",
+      "required": 3,
+      "includingOptional": 3,
+      "scopes": [
+        "cli/checker"
+      ]
+    },
+    "postcss-value-parser": {
+      "version": "4.2.0",
+      "license": "MIT",
+      "required": 1,
+      "includingOptional": 1,
+      "scopes": [
+        "cli/checker"
+      ]
+    },
+    "prosemirror-commands": {
+      "version": "1.7.2",
+      "license": "MIT",
+      "required": 6,
+      "includingOptional": 6,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "prosemirror-history": {
+      "version": "1.5.1",
+      "license": "MIT",
+      "required": 7,
+      "includingOptional": 7,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "prosemirror-keymap": {
+      "version": "1.2.3",
+      "license": "MIT",
+      "required": 7,
+      "includingOptional": 7,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "prosemirror-model": {
+      "version": "1.25.12",
+      "license": "MIT",
+      "required": 2,
+      "includingOptional": 2,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "prosemirror-schema-basic": {
+      "version": "1.2.5",
+      "license": "MIT",
+      "required": 3,
+      "includingOptional": 3,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "prosemirror-state": {
+      "version": "1.4.4",
+      "license": "MIT",
+      "required": 5,
+      "includingOptional": 5,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "prosemirror-view": {
+      "version": "1.42.6",
+      "license": "MIT",
+      "required": 5,
+      "includingOptional": 5,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "qrcode": {
+      "version": "1.5.4",
+      "license": "MIT",
+      "required": 29,
+      "includingOptional": 29,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "rxjs": {
+      "version": "7.8.2",
+      "license": "Apache-2.0",
+      "required": 2,
+      "includingOptional": 2,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "tailwindcss": {
+      "version": "4.3.0",
+      "license": "MIT",
+      "required": 1,
+      "includingOptional": 1,
+      "scopes": [
+        "cli/checker",
+        "consumer-build-tool"
+      ]
+    },
+    "temporal-polyfill": {
+      "version": "1.0.5",
+      "license": "MIT",
+      "required": 3,
+      "includingOptional": 3,
+      "scopes": [
+        "generated-app"
+      ]
+    },
+    "tsx": {
+      "version": "4.23.15",
+      "license": "MIT",
+      "required": 2,
+      "includingOptional": 29,
+      "scopes": [
+        "development/fixture"
+      ]
+    },
+    "typescript": {
+      "version": "6.0.3",
+      "license": "Apache-2.0",
+      "required": 1,
+      "includingOptional": 1,
+      "scopes": [
+        "consumer-build-tool"
+      ]
+    },
+    "yaml": {
+      "version": "2.9.1",
+      "license": "ISC",
+      "required": 1,
+      "includingOptional": 1,
+      "scopes": [
+        "cli/checker"
+      ]
+    }
+  },
+  "audit": {
+    "inventory": 302,
+    "installed": 229,
+    "lock": "d9a49ff87f09a3aa8ece4b76e9ca03091907140d45a706a118a97ac957ff4432",
+    "runtime": 129,
+    "build": 156,
+    "native": {
+      "name": "@napi-rs/canvas-darwin-arm64",
+      "version": "1.0.10",
+      "platform": "darwin",
+      "arch": "arm64",
+      "verified": true,
+      "originalLicenseStatus": "Unknown",
+      "reportPassed": true,
+      "tarballMatches": true,
+      "metafileHashMatches": true,
+      "inputPathsHashMatches": true,
+      "outputBindingsVerified": true,
+      "noCanvasInputs": true,
+      "noNativeInputs": true,
+      "noNativeFiles": true,
+      "noNativeBinaryCopies": true,
+      "metafileSha256": "08b3257a46bc250feffd45982eb2eb733fd9e5593674af24d58dc6a47fc9d483",
+      "canvasInputs": [],
+      "nativeInputs": [],
+      "outputChecks": [
+        {
+          "path": "public/assets/sheet-formula.worker.js",
+          "deliveryPath": "assets/sheet-formula.worker.js",
+          "sha256": "7e157dc918348db11aa101e055e22ed321b399d23c0af8b1e70cf11a5c103014",
+          "exact": true
+        },
+        {
+          "path": "public/chart-engine-ZVWB4LYT.js",
+          "deliveryPath": "chart-engine-ZVWB4LYT.js",
+          "sha256": "2545502a5e64842bfcad320982d8763eda91f2e6d0b9f9750c20293aec60686b",
+          "exact": true
+        },
+        {
+          "path": "public/chunk-5GDUZ4VQ.js",
+          "deliveryPath": "chunk-5GDUZ4VQ.js",
+          "sha256": "147c14ec2f1e90684e4e0ac5141096ae11ae73fb31f7226f9337d9dcb0b604fd",
+          "exact": true
+        },
+        {
+          "path": "public/chunk-7VFPSVTS.js",
+          "deliveryPath": "chunk-7VFPSVTS.js",
+          "sha256": "2d2fde594fdaa67e040c1a1a203babaa53ebeb8c86487283b2d829078b7a2f18",
+          "exact": true
+        },
+        {
+          "path": "public/chunk-ATFTHUT7.js",
+          "deliveryPath": "chunk-ATFTHUT7.js",
+          "sha256": "8858a6d31135d768a91282f033fb832203588c6ebbd0a1b2f043a78db94d85a7",
+          "exact": true
+        },
+        {
+          "path": "public/chunk-CWZMZMCD.js",
+          "deliveryPath": "chunk-CWZMZMCD.js",
+          "sha256": "b3bad187e4306df5829b4397f56224494fea8b27ecbb9543748de50baaa050df",
+          "exact": true
+        },
+        {
+          "path": "public/chunk-ESAHZO5C.js",
+          "deliveryPath": "chunk-ESAHZO5C.js",
+          "sha256": "3c32c46714c33dfb42e4c04f016b320cb68ae08f0e8dee8d9b848cf64b5671c6",
+          "exact": true
+        },
+        {
+          "path": "public/chunk-F57R6B2F.js",
+          "deliveryPath": "chunk-F57R6B2F.js",
+          "sha256": "ce06e6adc5da89e59568de3bc341435ff0ef2747734e7b3d2e40e13e51517f2f",
+          "exact": true
+        },
+        {
+          "path": "public/chunk-GYUK6V66.js",
+          "deliveryPath": "chunk-GYUK6V66.js",
+          "sha256": "72c24743df1a54bd2870e47806141f163cb09939ef69a97424b076a36a36651b",
+          "exact": true
+        },
+        {
+          "path": "public/chunk-GYWBAG5P.js",
+          "deliveryPath": "chunk-GYWBAG5P.js",
+          "sha256": "2191b412cbb887b8e967482a1d40613934973b743907a69f5d4b42a6043809a8",
+          "exact": true
+        },
+        {
+          "path": "public/chunk-ILE44FN6.js",
+          "deliveryPath": "chunk-ILE44FN6.js",
+          "sha256": "25e092d7c07091d3e184c7e799a6b8148827744e2275e1e1187fee3a5ea19bac",
+          "exact": true
+        },
+        {
+          "path": "public/chunk-NTD7BISX.js",
+          "deliveryPath": "chunk-NTD7BISX.js",
+          "sha256": "0cf7db8e5b8b412dd880d4bf49a6367301586a84d23628e0d9333f5a04121216",
+          "exact": true
+        },
+        {
+          "path": "public/chunk-OVU6BXUS.js",
+          "deliveryPath": "chunk-OVU6BXUS.js",
+          "sha256": "a2a60f2fb5df84622646f054b9ca1a3a546cc430520418fddc7fa3aab80e9e74",
+          "exact": true
+        },
+        {
+          "path": "public/chunk-WOT6VMZA.js",
+          "deliveryPath": "chunk-WOT6VMZA.js",
+          "sha256": "ff9e0dca4365b7b1581e7275f3c6dbcf1474ffb874d81a3375ecf7a835dbaa6f",
+          "exact": true
+        },
+        {
+          "path": "public/chunk-WQDNEVFC.js",
+          "deliveryPath": "chunk-WQDNEVFC.js",
+          "sha256": "8de91efaf3325f5c400fd209f18165e8d9aa389702610a725693e09529732920",
+          "exact": true
+        },
+        {
+          "path": "public/chunk-Y3O67LT7.js",
+          "deliveryPath": "chunk-Y3O67LT7.js",
+          "sha256": "2ccefefcd148b2290d74d54b3334549222be8be74a162a4f0f8f7cb0543ef089",
+          "exact": true
+        },
+        {
+          "path": "public/dist-345PMVTO.js",
+          "deliveryPath": "dist-345PMVTO.js",
+          "sha256": "d30a20b28534c1f01916996d171fbd606106d61cb02e5e620426544d01efc2d1",
+          "exact": true
+        },
+        {
+          "path": "public/dist-4ZPLZJMJ.js",
+          "deliveryPath": "dist-4ZPLZJMJ.js",
+          "sha256": "25e613d3d0c157a3cd6dfc483c9e5bea8d00027863e6a4c75759747e4c35d15c",
+          "exact": true
+        },
+        {
+          "path": "public/dist-5U7EQV5P.js",
+          "deliveryPath": "dist-5U7EQV5P.js",
+          "sha256": "83112ee12de6390a826eb4a40025372be91f84a08377302ea739e15b713b3e22",
+          "exact": true
+        },
+        {
+          "path": "public/dist-DFAMYNPN.js",
+          "deliveryPath": "dist-DFAMYNPN.js",
+          "sha256": "e91148a5684d69cf0675391debddeda146cf7c9bcb77ecf831aa8fea83f8a009",
+          "exact": true
+        },
+        {
+          "path": "public/dist-DH7CTWZ3.js",
+          "deliveryPath": "dist-DH7CTWZ3.js",
+          "sha256": "0e26f2ad26339bef03c374587df85068c7faa316c91b29a816f3319f5c8e63c2",
+          "exact": true
+        },
+        {
+          "path": "public/dist-FPA6TYXF.js",
+          "deliveryPath": "dist-FPA6TYXF.js",
+          "sha256": "3f31fd85caafbaa25460cda0814f0fc269830b6807c22be29fc57082e96b5163",
+          "exact": true
+        },
+        {
+          "path": "public/dist-G5MV4B3O.js",
+          "deliveryPath": "dist-G5MV4B3O.js",
+          "sha256": "2858276713758b3cab9431b4a3c8a491d3ad078d50bff671b45105eb3e2cf5fc",
+          "exact": true
+        },
+        {
+          "path": "public/dist-GA7A3DJ3.js",
+          "deliveryPath": "dist-GA7A3DJ3.js",
+          "sha256": "a3c80eacf7b57e35a7e5c8157fe37ca49707a9445ad88398d4847217144aac3a",
+          "exact": true
+        },
+        {
+          "path": "public/dist-GO4DJTPH.js",
+          "deliveryPath": "dist-GO4DJTPH.js",
+          "sha256": "db28fd422c800d4531f71b9ab3c34fa72f05285af7187a8b8fff62fadedd9ad3",
+          "exact": true
+        },
+        {
+          "path": "public/dist-JFCQ6VXD.js",
+          "deliveryPath": "dist-JFCQ6VXD.js",
+          "sha256": "e913d05aa7cfc2d1a78717c2ac9e5e3ed62e754490d9468d33d6d14769cbcf2b",
+          "exact": true
+        },
+        {
+          "path": "public/dist-MH72PFV2.js",
+          "deliveryPath": "dist-MH72PFV2.js",
+          "sha256": "9fbdfd2dd289113ea3d1c4a81f95e92b9deaeb1d5021d0a3e4b90f757eb3fab5",
+          "exact": true
+        },
+        {
+          "path": "public/dist-MI6KZQ7D.js",
+          "deliveryPath": "dist-MI6KZQ7D.js",
+          "sha256": "65cb2f19faae1dae917a36f246c75613d28d8e8ae3a552d627f669bfd170b178",
+          "exact": true
+        },
+        {
+          "path": "public/dist-O7QMTRO3.js",
+          "deliveryPath": "dist-O7QMTRO3.js",
+          "sha256": "e35e4aebdfa1092922d331bd6f202851448f051f8da875c1b6ee191cbec239b0",
+          "exact": true
+        },
+        {
+          "path": "public/dist-VD3RF53H.js",
+          "deliveryPath": "dist-VD3RF53H.js",
+          "sha256": "44b26a61070622857461c0e0dadc115cc580619795d365b5e0cc8a9c7bde11d5",
+          "exact": true
+        },
+        {
+          "path": "public/gantt-engine-W6P4RNGI.js",
+          "deliveryPath": "gantt-engine-W6P4RNGI.js",
+          "sha256": "10bed97b7ec84468dae3bdbd334aadf099fd3b70e7accbf64e784d55657d45e4",
+          "exact": true
+        },
+        {
+          "path": "public/jsbarcode-YPZXVABN.js",
+          "deliveryPath": "jsbarcode-YPZXVABN.js",
+          "sha256": "1031947d35a2b0d6b15796e88ccfde8ad4745f4498cd083c09b2602e8b7bd441",
+          "exact": true
+        },
+        {
+          "path": "public/main.js",
+          "deliveryPath": "main.js",
+          "sha256": "8e6d1cef4a30d917b4404e9584de2c1da004a518f1649ddeb1362e3ab73038cf",
+          "exact": true
+        },
+        {
+          "path": "public/maplibre-gl-XSJP4BRQ.js",
+          "deliveryPath": "maplibre-gl-XSJP4BRQ.js",
+          "sha256": "9f7cf64d4706ee42b19ec77dfbfef4603346caee09377fac34a139c6c8683a74",
+          "exact": true
+        },
+        {
+          "path": "public/pdf-RVP7NV4R.js",
+          "deliveryPath": "pdf-RVP7NV4R.js",
+          "sha256": "74a21a7b80d88694568d197dc04e887a952ba1ca38e026494fb09e60fab2b157",
+          "exact": true
+        },
+        {
+          "path": "public/qrcode-2O7OLF6K.js",
+          "deliveryPath": "qrcode-2O7OLF6K.js",
+          "sha256": "8416326089ee9140c01556ce54c4c26ee4d650ae3f874aec850acefdc53cf7cf",
+          "exact": true
+        },
+        {
+          "path": "public/sparkline-engine-UI6XC7SW.js",
+          "deliveryPath": "sparkline-engine-UI6XC7SW.js",
+          "sha256": "34e25ee0c633eeb805b7284f4fe0469978ca1f4f8fb5920127520171a517d2c9",
+          "exact": true
+        }
+      ],
+      "nativeSha256": "207921c48ce2f93b85548ffc1a1226d50d3e1c2cece96a711844828a62fdbabe",
+      "nativeFiles": [],
+      "nativeBinaryCopies": []
+    },
+    "missing": {
+      "generatedApp": {
+        "inactiveOptional": [],
+        "actionable": []
+      },
+      "consumerBuildTools": {
+        "inactiveOptional": [],
+        "actionable": []
+      }
+    },
+    "advisories": {
+      "info": 0,
+      "low": 0,
+      "moderate": 0,
+      "high": 0,
+      "critical": 0,
+      "total": 0
+    },
+    "inventoryMismatch": 0,
+    "notices": 133,
+    "unknown": [
+      {
+        "name": "@napi-rs/canvas-darwin-arm64",
+        "version": "1.0.10",
+        "path": "node_modules/@napi-rs/canvas-darwin-arm64",
+        "file": null,
+        "status": "Unknown",
+        "shippingGateExcluded": true,
+        "reason": "Original license text is Unknown. Exact platform native code is excluded from this measured shipment; see nativeExclusionProof."
+      }
+    ],
+    "mismatches": [],
+    "bundle": 18,
+    "asset": 46,
+    "status": "Verified",
+    "cli": [
+      {
+        "name": "yaml",
+        "version": "2.9.1"
+      }
+    ],
+    "checker": [
+      {
+        "name": "cssesc",
+        "version": "3.0.0"
+      },
+      {
+        "name": "nanoid",
+        "version": "3.3.20"
+      },
+      {
+        "name": "picocolors",
+        "version": "1.1.1"
+      },
+      {
+        "name": "postcss",
+        "version": "8.5.30"
+      },
+      {
+        "name": "postcss-scss",
+        "version": "4.0.9"
+      },
+      {
+        "name": "postcss-selector-parser",
+        "version": "7.1.6"
+      },
+      {
+        "name": "postcss-value-parser",
+        "version": "4.2.0"
+      },
+      {
+        "name": "source-map-js",
+        "version": "1.2.2"
+      },
+      {
+        "name": "tailwindcss",
+        "version": "4.3.0"
+      },
+      {
+        "name": "util-deprecate",
+        "version": "1.0.2"
+      },
+      {
+        "name": "yaml",
+        "version": "2.9.1"
+      }
+    ]
+  },
+  "embedded": {
+    "fast-formula-parser": {
+      "sha256": "9154f343b0b3e0542a2b6a98b03f9cf9a2d2ca0f8ebf487c345f46caf0107d66",
+      "bytes": 345506,
+      "gzipStandalone": 97801
+    },
+    "qrcode": {
+      "sha256": "4321f04f28a88c5ffbdfe2ff278971e07c1f36aefa6c1ab40db31c2fd1895d64",
+      "bytes": 27103,
+      "gzipStandalone": 10361
+    },
+    "jsbarcode": {
+      "sha256": "0ff2c38657cbeb19770c063411bf4ec0f9c602c8b3aae3d6085ac33030e142e6",
+      "bytes": 74675,
+      "gzipStandalone": 14979
+    }
+  },
+  "entryUses": {
+    "alert": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2733,
+        "@angular/common": 36304,
+        "@angular/core": 732942,
+        "@angular/platform-browser": 37550,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 228564,
+      "lazyGzip": 0
+    },
+    "all-messages": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2733,
+        "@angular/common": 36304,
+        "@angular/core": 728882,
+        "@angular/platform-browser": 37550,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 223819,
+      "lazyGzip": 0
+    },
+    "playback": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/common": 36308,
+        "@angular/core": 729147,
+        "@angular/platform-browser": 37578,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 185397,
+      "lazyGzip": 0
+    },
+    "playback-editor": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/common": 36240,
+        "@angular/core": 732921,
+        "@angular/platform-browser": 37536,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 175519,
+      "lazyGzip": 35060
+    },
+    "playback-drawing": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2733,
+        "@angular/common": 36308,
+        "@angular/core": 733772,
+        "@angular/platform-browser": 37590,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 267247,
+      "lazyGzip": 0
+    },
+    "playback-drawing-canvas": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2733,
+        "@angular/common": 36308,
+        "@angular/core": 733772,
+        "@angular/platform-browser": 37590,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 268022,
+      "lazyGzip": 1151
+    },
+    "playback-media": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2733,
+        "@angular/common": 36308,
+        "@angular/core": 733307,
+        "@angular/platform-browser": 37578,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 244641,
+      "lazyGzip": 0
+    },
+    "drawing-layout": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/common": 36304,
+        "@angular/core": 726562,
+        "@angular/platform-browser": 37562,
+        "rxjs": 23961,
+        "tslib": 1769
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 230476,
+      "lazyGzip": 0
+    },
+    "drawing": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2733,
+        "@angular/common": 36304,
+        "@angular/core": 737506,
+        "@angular/platform-browser": 37562,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 281569,
+      "lazyGzip": 0
+    },
+    "drawing-canvas": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2733,
+        "@angular/common": 36304,
+        "@angular/core": 737506,
+        "@angular/platform-browser": 37562,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 282555,
+      "lazyGzip": 0
+    },
+    "dialog": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2733,
+        "@angular/common": 38476,
+        "@angular/core": 733457,
+        "@angular/platform-browser": 37550,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 238834,
+      "lazyGzip": 0
+    },
+    "basic": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 157308,
+        "@angular/common": 42130,
+        "@angular/core": 739208,
+        "@angular/forms": 125029,
+        "@angular/platform-browser": 37550,
+        "rxjs": 69522,
+        "tslib": 6588
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 680501,
+      "lazyGzip": 0
+    },
+    "sortable-list": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 157300,
+        "@angular/common": 38568,
+        "@angular/core": 734676,
+        "@angular/platform-browser": 37550,
+        "rxjs": 66025,
+        "tslib": 6588
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 275781,
+      "lazyGzip": 0
+    },
+    "motion": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 157300,
+        "@angular/common": 38568,
+        "@angular/core": 734676,
+        "@angular/platform-browser": 37550,
+        "rxjs": 66025,
+        "tslib": 6588
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 280057,
+      "lazyGzip": 0
+    },
+    "async-region": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2733,
+        "@angular/common": 36304,
+        "@angular/core": 729062,
+        "@angular/platform-browser": 37550,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 226049,
+      "lazyGzip": 0
+    },
+    "interaction": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2733,
+        "@angular/common": 36304,
+        "@angular/core": 732942,
+        "@angular/platform-browser": 37550,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 232038,
+      "lazyGzip": 0
+    },
+    "execution": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2733,
+        "@angular/common": 36304,
+        "@angular/core": 729066,
+        "@angular/platform-browser": 37550,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": true,
+      "initialGzip": 227806,
+      "lazyGzip": 0
+    },
+    "spreadsheet": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/core",
+        "embedded:fast-formula-parser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2727,
+        "@angular/core": 729745,
+        "embedded:fast-formula-parser": 465310,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": false,
+      "initialGzip": 324162,
+      "lazyGzip": 0
+    },
+    "qr-code": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/core",
+        "embedded:qrcode",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2727,
+        "@angular/core": 729684,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {
+        "embedded:qrcode": 36494
+      },
+      "exercised": false,
+      "initialGzip": 206814,
+      "lazyGzip": 11316
+    },
+    "barcode": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/core",
+        "embedded:jsbarcode",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2727,
+        "@angular/core": 729684,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {
+        "embedded:jsbarcode": 94176
+      },
+      "exercised": false,
+      "initialGzip": 207081,
+      "lazyGzip": 16025
+    },
+    "map": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs",
+        "maplibre-gl"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@mapbox/jsonlint-lines-primitives",
+        "node_modules/@mapbox/point-geometry",
+        "node_modules/@mapbox/tiny-sdf",
+        "node_modules/@mapbox/unitbezier",
+        "node_modules/@mapbox/vector-tile",
+        "node_modules/@maplibre/geojson-vt",
+        "node_modules/@maplibre/maplibre-gl-style-spec",
+        "node_modules/@maplibre/mlt",
+        "node_modules/@maplibre/vt-pbf",
+        "node_modules/@standard-schema/spec",
+        "node_modules/@types/geojson",
+        "node_modules/bidi-js",
+        "node_modules/earcut",
+        "node_modules/entities",
+        "node_modules/gl-matrix",
+        "node_modules/json-stringify-pretty-compact",
+        "node_modules/kdbush",
+        "node_modules/maplibre-gl",
+        "node_modules/minimist",
+        "node_modules/murmurhash-js",
+        "node_modules/parse5",
+        "node_modules/pbf",
+        "node_modules/potpack",
+        "node_modules/protocol-buffers-schema",
+        "node_modules/quickselect",
+        "node_modules/require-from-string",
+        "node_modules/resolve-protobuf-schema",
+        "node_modules/rxjs",
+        "node_modules/tinyqueue",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/core",
+        "@mapbox/point-geometry",
+        "@mapbox/tiny-sdf",
+        "@maplibre/geojson-vt",
+        "@maplibre/maplibre-gl-style-spec",
+        "@maplibre/vt-pbf",
+        "@types/geojson",
+        "gl-matrix",
+        "kdbush",
+        "maplibre-gl",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2727,
+        "@angular/core": 725375,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {
+        "maplibre-gl": 1417742
+      },
+      "exercised": false,
+      "initialGzip": 210005,
+      "lazyGzip": 326515
+    },
+    "chart": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs",
+        "echarts"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/echarts",
+        "node_modules/echarts/node_modules/tslib",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod",
+        "node_modules/zrender",
+        "node_modules/zrender/node_modules/tslib"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/core",
+        "echarts",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2727,
+        "@angular/core": 725375,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {
+        "echarts": 1217967,
+        "tslib": 1281,
+        "zrender": 422942
+      },
+      "exercised": false,
+      "initialGzip": 215386,
+      "lazyGzip": 365615
+    },
+    "gantt": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs",
+        "echarts"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/echarts",
+        "node_modules/echarts/node_modules/tslib",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod",
+        "node_modules/zrender",
+        "node_modules/zrender/node_modules/tslib"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/core",
+        "echarts",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2727,
+        "@angular/core": 725375,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {
+        "echarts": 768569,
+        "tslib": 1281,
+        "zrender": 420955
+      },
+      "exercised": false,
+      "initialGzip": 211109,
+      "lazyGzip": 264042
+    },
+    "pdf-viewer": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs",
+        "pdfjs-dist"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/pdfjs-dist",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/core",
+        "pdfjs-dist",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2727,
+        "@angular/core": 747107,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {
+        "pdfjs-dist": 855583
+      },
+      "exercised": false,
+      "initialGzip": 219039,
+      "lazyGzip": 176464
+    },
+    "code-editor": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@codemirror/commands",
+        "@codemirror/autocomplete",
+        "@codemirror/lang-javascript",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@codemirror/autocomplete",
+        "node_modules/@codemirror/commands",
+        "node_modules/@codemirror/lang-css",
+        "node_modules/@codemirror/lang-html",
+        "node_modules/@codemirror/lang-javascript",
+        "node_modules/@codemirror/lang-json",
+        "node_modules/@codemirror/lang-markdown",
+        "node_modules/@codemirror/language",
+        "node_modules/@codemirror/lint",
+        "node_modules/@codemirror/state",
+        "node_modules/@codemirror/view",
+        "node_modules/@lezer/common",
+        "node_modules/@lezer/css",
+        "node_modules/@lezer/highlight",
+        "node_modules/@lezer/html",
+        "node_modules/@lezer/javascript",
+        "node_modules/@lezer/json",
+        "node_modules/@lezer/lr",
+        "node_modules/@lezer/markdown",
+        "node_modules/@marijn/find-cluster-break",
+        "node_modules/@standard-schema/spec",
+        "node_modules/crelt",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/style-mod",
+        "node_modules/tslib",
+        "node_modules/w3c-keyname",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/core",
+        "@angular/forms",
+        "@codemirror/autocomplete",
+        "@codemirror/commands",
+        "@codemirror/lang-javascript",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/language",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@lezer/common",
+        "@lezer/highlight",
+        "@lezer/lr",
+        "@lezer/markdown",
+        "rxjs",
+        "style-mod"
+      ],
+      "initial": {
+        "@angular/cdk": 2727,
+        "@angular/common": 28686,
+        "@angular/core": 726385,
+        "@angular/forms": 122140,
+        "rxjs": 36906,
+        "tslib": 6588
+      },
+      "lazy": {
+        "@codemirror/autocomplete": 71485,
+        "@codemirror/commands": 55689,
+        "@codemirror/lang-css": 15800,
+        "@codemirror/lang-html": 23258,
+        "@codemirror/lang-javascript": 16112,
+        "@codemirror/lang-json": 1211,
+        "@codemirror/lang-markdown": 16706,
+        "@codemirror/language": 38219,
+        "@codemirror/state": 113492,
+        "@codemirror/view": 386749,
+        "@lezer/common": 64747,
+        "@lezer/css": 19601,
+        "@lezer/highlight": 16320,
+        "@lezer/html": 20282,
+        "@lezer/javascript": 80610,
+        "@lezer/json": 1802,
+        "@lezer/lr": 54764,
+        "@lezer/markdown": 69250,
+        "@marijn/find-cluster-break": 3570,
+        "crelt": 957,
+        "style-mod": 5272,
+        "w3c-keyname": 2186
+      },
+      "exercised": false,
+      "initialGzip": 239380,
+      "lazyGzip": 292678
+    },
+    "markdown-editor": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@codemirror/commands",
+        "@codemirror/autocomplete",
+        "@codemirror/lang-javascript",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "marked"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@codemirror/autocomplete",
+        "node_modules/@codemirror/commands",
+        "node_modules/@codemirror/lang-css",
+        "node_modules/@codemirror/lang-html",
+        "node_modules/@codemirror/lang-javascript",
+        "node_modules/@codemirror/lang-json",
+        "node_modules/@codemirror/lang-markdown",
+        "node_modules/@codemirror/language",
+        "node_modules/@codemirror/lint",
+        "node_modules/@codemirror/state",
+        "node_modules/@codemirror/view",
+        "node_modules/@lezer/common",
+        "node_modules/@lezer/css",
+        "node_modules/@lezer/highlight",
+        "node_modules/@lezer/html",
+        "node_modules/@lezer/javascript",
+        "node_modules/@lezer/json",
+        "node_modules/@lezer/lr",
+        "node_modules/@lezer/markdown",
+        "node_modules/@marijn/find-cluster-break",
+        "node_modules/@standard-schema/spec",
+        "node_modules/crelt",
+        "node_modules/entities",
+        "node_modules/marked",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/style-mod",
+        "node_modules/tslib",
+        "node_modules/w3c-keyname",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "@codemirror/autocomplete",
+        "@codemirror/commands",
+        "@codemirror/lang-javascript",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/language",
+        "@codemirror/lint",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@lezer/common",
+        "@lezer/highlight",
+        "@lezer/lr",
+        "@lezer/markdown",
+        "marked",
+        "rxjs",
+        "style-mod"
+      ],
+      "initial": {
+        "@angular/cdk": 2727,
+        "@angular/common": 28706,
+        "@angular/core": 727553,
+        "@angular/forms": 122188,
+        "@angular/platform-browser": 27819,
+        "marked": 59248,
+        "rxjs": 36923,
+        "tslib": 6632
+      },
+      "lazy": {
+        "@codemirror/autocomplete": 71485,
+        "@codemirror/commands": 55689,
+        "@codemirror/lang-css": 15800,
+        "@codemirror/lang-html": 23258,
+        "@codemirror/lang-javascript": 16112,
+        "@codemirror/lang-json": 1211,
+        "@codemirror/lang-markdown": 16706,
+        "@codemirror/language": 38219,
+        "@codemirror/state": 113492,
+        "@codemirror/view": 386749,
+        "@lezer/common": 64747,
+        "@lezer/css": 19601,
+        "@lezer/highlight": 16320,
+        "@lezer/html": 20282,
+        "@lezer/javascript": 80610,
+        "@lezer/json": 1802,
+        "@lezer/lr": 54764,
+        "@lezer/markdown": 69250,
+        "@marijn/find-cluster-break": 3570,
+        "crelt": 957,
+        "style-mod": 5272,
+        "w3c-keyname": 2186
+      },
+      "exercised": false,
+      "initialGzip": 261570,
+      "lazyGzip": 292678
+    },
+    "diff-viewer": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs",
+        "@codemirror/state",
+        "@codemirror/view",
+        "@codemirror/merge"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@codemirror/language",
+        "node_modules/@codemirror/merge",
+        "node_modules/@codemirror/state",
+        "node_modules/@codemirror/view",
+        "node_modules/@lezer/common",
+        "node_modules/@lezer/highlight",
+        "node_modules/@lezer/lr",
+        "node_modules/@marijn/find-cluster-break",
+        "node_modules/@standard-schema/spec",
+        "node_modules/crelt",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/style-mod",
+        "node_modules/tslib",
+        "node_modules/w3c-keyname",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/core",
+        "@codemirror/merge",
+        "@codemirror/state",
+        "@codemirror/view",
+        "rxjs",
+        "style-mod"
+      ],
+      "initial": {
+        "@angular/cdk": 2727,
+        "@angular/core": 725314,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {
+        "@codemirror/language": 21919,
+        "@codemirror/merge": 57729,
+        "@codemirror/state": 113492,
+        "@codemirror/view": 386749,
+        "@lezer/common": 48525,
+        "@lezer/highlight": 19801,
+        "@marijn/find-cluster-break": 3570,
+        "crelt": 957,
+        "style-mod": 5272,
+        "w3c-keyname": 2186
+      },
+      "exercised": false,
+      "initialGzip": 207775,
+      "lazyGzip": 166281
+    },
+    "json-viewer": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs",
+        "jsonc-parser"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/jsonc-parser",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/core",
+        "jsonc-parser",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2727,
+        "@angular/core": 725314,
+        "jsonc-parser": 29024,
+        "rxjs": 23961,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": false,
+      "initialGzip": 213474,
+      "lazyGzip": 0
+    },
+    "rich-text-editor": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs",
+        "prosemirror-state",
+        "prosemirror-model",
+        "prosemirror-view",
+        "prosemirror-schema-basic",
+        "prosemirror-commands",
+        "prosemirror-keymap",
+        "prosemirror-history"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/orderedmap",
+        "node_modules/parse5",
+        "node_modules/prosemirror-commands",
+        "node_modules/prosemirror-history",
+        "node_modules/prosemirror-keymap",
+        "node_modules/prosemirror-model",
+        "node_modules/prosemirror-schema-basic",
+        "node_modules/prosemirror-state",
+        "node_modules/prosemirror-transform",
+        "node_modules/prosemirror-view",
+        "node_modules/rope-sequence",
+        "node_modules/rxjs",
+        "node_modules/tslib",
+        "node_modules/w3c-keyname",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/core",
+        "@angular/forms",
+        "orderedmap",
+        "prosemirror-commands",
+        "prosemirror-history",
+        "prosemirror-keymap",
+        "prosemirror-model",
+        "prosemirror-schema-basic",
+        "prosemirror-state",
+        "prosemirror-transform",
+        "prosemirror-view",
+        "rxjs"
+      ],
+      "initial": {
+        "@angular/cdk": 2727,
+        "@angular/common": 28686,
+        "@angular/core": 726385,
+        "@angular/forms": 122140,
+        "rxjs": 36906,
+        "tslib": 6588
+      },
+      "lazy": {
+        "orderedmap": 4092,
+        "prosemirror-commands": 24364,
+        "prosemirror-history": 13541,
+        "prosemirror-keymap": 2456,
+        "prosemirror-model": 103424,
+        "prosemirror-schema-basic": 4684,
+        "prosemirror-state": 28699,
+        "prosemirror-transform": 67165,
+        "prosemirror-view": 195476,
+        "rope-sequence": 6311,
+        "w3c-keyname": 2186
+      },
+      "exercised": false,
+      "initialGzip": 239027,
+      "lazyGzip": 111046
+    },
+    "scheduler": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs",
+        "temporal-polyfill"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/temporal-polyfill",
+        "node_modules/temporal-spec",
+        "node_modules/temporal-utils",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "rxjs",
+        "temporal-polyfill",
+        "temporal-spec"
+      ],
+      "initial": {
+        "@angular/cdk": 2727,
+        "@angular/common": 37042,
+        "@angular/core": 733782,
+        "rxjs": 23961,
+        "temporal-polyfill": 181149,
+        "temporal-utils": 1774,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": false,
+      "initialGzip": 260946,
+      "lazyGzip": 0
+    },
+    "agenda": {
+      "direct": [
+        "@angular/core",
+        "@angular/common",
+        "@angular/cdk",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "rxjs",
+        "temporal-polyfill"
+      ],
+      "installed": [
+        "node_modules/@angular/cdk",
+        "node_modules/@angular/common",
+        "node_modules/@angular/core",
+        "node_modules/@angular/forms",
+        "node_modules/@angular/platform-browser",
+        "node_modules/@standard-schema/spec",
+        "node_modules/entities",
+        "node_modules/parse5",
+        "node_modules/rxjs",
+        "node_modules/temporal-polyfill",
+        "node_modules/temporal-spec",
+        "node_modules/temporal-utils",
+        "node_modules/tslib",
+        "node_modules/zod"
+      ],
+      "typeInputs": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "rxjs",
+        "temporal-polyfill",
+        "temporal-spec"
+      ],
+      "initial": {
+        "@angular/cdk": 2727,
+        "@angular/common": 37042,
+        "@angular/core": 733782,
+        "rxjs": 23961,
+        "temporal-polyfill": 181149,
+        "temporal-utils": 1774,
+        "tslib": 1767
+      },
+      "lazy": {},
+      "exercised": false,
+      "initialGzip": 260871,
+      "lazyGzip": 0
+    }
+  },
+  "browsers": {
+    "chromium": "153.0.8010.12",
+    "firefox": "155.0",
+    "webkit": "26.6"
+  },
+  "apps": [
+    {
+      "screen": "analysis",
+      "phase": "candidate",
+      "chart": null,
+      "installed": 11,
+      "lockSha256": "5878cf10e6aa3f54b7cf3c992a5d82c9e4992bbbf543b6ad958f3122d38c0e89",
+      "generated": {
+        "count": 283,
+        "bytes": 4108900,
+        "hash": "52344894b348956b52a724a370c800d507b7f25094b024a68b4f5ae0608d8512"
+      },
+      "initialGzip": 284767,
+      "lazyGzip": 0,
+      "jsRequests": {
+        "chromium": [
+          "5198e147e3ad320a69bc1c59bd2593b1cec1e0ec4f2531ca341f3896d13aed55"
+        ],
+        "firefox": [
+          "5198e147e3ad320a69bc1c59bd2593b1cec1e0ec4f2531ca341f3896d13aed55"
+        ],
+        "webkit": [
+          "5198e147e3ad320a69bc1c59bd2593b1cec1e0ec4f2531ca341f3896d13aed55"
+        ]
+      }
+    },
+    {
+      "screen": "analysis",
+      "phase": "candidate",
+      "chart": "6.0.0",
+      "installed": 15,
+      "lockSha256": "fcb874a720d09acb7800a5d59d0cce458aadb869f2a51b8dabe004ea77cc02ad",
+      "generated": {
+        "count": 283,
+        "bytes": 4108900,
+        "hash": "52344894b348956b52a724a370c800d507b7f25094b024a68b4f5ae0608d8512"
+      },
+      "initialGzip": 287140,
+      "lazyGzip": 362404,
+      "jsRequests": {
+        "chromium": [
+          "3db6af9e9b1017b18e3e6694a416425360faf613066c86db8513b6b9ccb25f95",
+          "7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31",
+          "7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31",
+          "30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03",
+          "30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03",
+          "3e9b485a42db9e716827e7b4ba1b28e8abea9c0b44a3f687cc3d53fcc0f031c6",
+          "1c24e610a2e2a0aff7d7c1a8c5705cb043602fbfe1423ccc636cca27d2323793",
+          "1c24e610a2e2a0aff7d7c1a8c5705cb043602fbfe1423ccc636cca27d2323793",
+          "1d9ff8491cad2a47ccec954fc82d4aa3489a63d7e942064347dc1284cbcf46b2"
+        ],
+        "firefox": [
+          "3db6af9e9b1017b18e3e6694a416425360faf613066c86db8513b6b9ccb25f95",
+          "7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31",
+          "7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31",
+          "30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03",
+          "30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03",
+          "3e9b485a42db9e716827e7b4ba1b28e8abea9c0b44a3f687cc3d53fcc0f031c6",
+          "1c24e610a2e2a0aff7d7c1a8c5705cb043602fbfe1423ccc636cca27d2323793",
+          "1c24e610a2e2a0aff7d7c1a8c5705cb043602fbfe1423ccc636cca27d2323793",
+          "1d9ff8491cad2a47ccec954fc82d4aa3489a63d7e942064347dc1284cbcf46b2"
+        ],
+        "webkit": [
+          "3db6af9e9b1017b18e3e6694a416425360faf613066c86db8513b6b9ccb25f95",
+          "7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31",
+          "7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31",
+          "30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03",
+          "30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03",
+          "3e9b485a42db9e716827e7b4ba1b28e8abea9c0b44a3f687cc3d53fcc0f031c6",
+          "1c24e610a2e2a0aff7d7c1a8c5705cb043602fbfe1423ccc636cca27d2323793",
+          "1c24e610a2e2a0aff7d7c1a8c5705cb043602fbfe1423ccc636cca27d2323793",
+          "1d9ff8491cad2a47ccec954fc82d4aa3489a63d7e942064347dc1284cbcf46b2"
+        ]
+      }
+    },
+    {
+      "screen": "analysis",
+      "phase": "candidate",
+      "chart": "6.1.0",
+      "installed": 15,
+      "lockSha256": "d400466961b582b092a67aa5e203436359ae0a0ee7f772a1e009e2bc9443abd0",
+      "generated": {
+        "count": 283,
+        "bytes": 4108900,
+        "hash": "52344894b348956b52a724a370c800d507b7f25094b024a68b4f5ae0608d8512"
+      },
+      "initialGzip": 287140,
+      "lazyGzip": 377235,
+      "jsRequests": {
+        "chromium": [
+          "3773a6852cabf3ad293fd4097cf7a40a3a1d674c10c0d26586ed6ba674aee0b7",
+          "7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31",
+          "7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31",
+          "30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03",
+          "30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03",
+          "6de2b15ee5743d42728df6a35d4fb9317ef2ca0fc55b113c6ad4d90d67129bcb",
+          "26843d9c7a662d6bf0496c7962a8220a88a6ab5461617ae36f778e8c89a31338",
+          "26843d9c7a662d6bf0496c7962a8220a88a6ab5461617ae36f778e8c89a31338",
+          "33f8e39b2c2966850eb102177d6e9f1b861c6ec0e81cd3ad89b9066f5ef8bd55"
+        ],
+        "firefox": [
+          "3773a6852cabf3ad293fd4097cf7a40a3a1d674c10c0d26586ed6ba674aee0b7",
+          "7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31",
+          "7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31",
+          "30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03",
+          "30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03",
+          "6de2b15ee5743d42728df6a35d4fb9317ef2ca0fc55b113c6ad4d90d67129bcb",
+          "26843d9c7a662d6bf0496c7962a8220a88a6ab5461617ae36f778e8c89a31338",
+          "26843d9c7a662d6bf0496c7962a8220a88a6ab5461617ae36f778e8c89a31338",
+          "33f8e39b2c2966850eb102177d6e9f1b861c6ec0e81cd3ad89b9066f5ef8bd55"
+        ],
+        "webkit": [
+          "3773a6852cabf3ad293fd4097cf7a40a3a1d674c10c0d26586ed6ba674aee0b7",
+          "7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31",
+          "7eef6d4fcb062978ae72549877b4941c0273ea0de45a453933deff9839aa8c31",
+          "30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03",
+          "30c77128186890ab8043f3a2502ab91c7d9dec358dd35ee0d89835189b1caa03",
+          "6de2b15ee5743d42728df6a35d4fb9317ef2ca0fc55b113c6ad4d90d67129bcb",
+          "26843d9c7a662d6bf0496c7962a8220a88a6ab5461617ae36f778e8c89a31338",
+          "26843d9c7a662d6bf0496c7962a8220a88a6ab5461617ae36f778e8c89a31338",
+          "33f8e39b2c2966850eb102177d6e9f1b861c6ec0e81cd3ad89b9066f5ef8bd55"
+        ]
+      }
+    },
+    {
+      "screen": "analysis",
+      "phase": "candidate",
+      "chart": null,
+      "installed": 11,
+      "lockSha256": "5878cf10e6aa3f54b7cf3c992a5d82c9e4992bbbf543b6ad958f3122d38c0e89",
+      "generated": {
+        "count": 283,
+        "bytes": 4108900,
+        "hash": "52344894b348956b52a724a370c800d507b7f25094b024a68b4f5ae0608d8512"
+      },
+      "initialGzip": 284767,
+      "lazyGzip": 0,
+      "jsRequests": {
+        "chromium": [
+          "5198e147e3ad320a69bc1c59bd2593b1cec1e0ec4f2531ca341f3896d13aed55"
+        ],
+        "firefox": [
+          "5198e147e3ad320a69bc1c59bd2593b1cec1e0ec4f2531ca341f3896d13aed55"
+        ],
+        "webkit": [
+          "5198e147e3ad320a69bc1c59bd2593b1cec1e0ec4f2531ca341f3896d13aed55"
+        ]
+      }
+    },
+    {
+      "screen": "business",
+      "phase": "candidate",
+      "chart": null,
+      "installed": 11,
+      "lockSha256": "5c2cd646758d072121e6242f3110d17499451620e62853d870a7abc926da5683",
+      "generated": {
+        "count": 283,
+        "bytes": 4108900,
+        "hash": "52344894b348956b52a724a370c800d507b7f25094b024a68b4f5ae0608d8512"
+      },
+      "initialGzip": 305276,
+      "lazyGzip": 0,
+      "jsRequests": {
+        "chromium": [
+          "d3934fb8d04266ec1dfb5856810d6f903c0ddcfb3c459e0f63b455905e202197"
+        ],
+        "firefox": [
+          "d3934fb8d04266ec1dfb5856810d6f903c0ddcfb3c459e0f63b455905e202197"
+        ],
+        "webkit": [
+          "d3934fb8d04266ec1dfb5856810d6f903c0ddcfb3c459e0f63b455905e202197"
+        ]
+      }
+    },
+    {
+      "screen": "agents",
+      "phase": "candidate",
+      "chart": null,
+      "installed": 11,
+      "lockSha256": "9481c7727658b195e2604eb25ba1a4f7f2f12f48587219629392fce44e2c5cb3",
+      "generated": {
+        "count": 283,
+        "bytes": 4108900,
+        "hash": "52344894b348956b52a724a370c800d507b7f25094b024a68b4f5ae0608d8512"
+      },
+      "initialGzip": 309656,
+      "lazyGzip": 0,
+      "jsRequests": {
+        "chromium": [
+          "814ae9c390ddd8b61db3305b70a68ce9e0e70551f9ce5918b986f93e660d80c0"
+        ],
+        "firefox": [
+          "814ae9c390ddd8b61db3305b70a68ce9e0e70551f9ce5918b986f93e660d80c0"
+        ],
+        "webkit": [
+          "814ae9c390ddd8b61db3305b70a68ce9e0e70551f9ce5918b986f93e660d80c0"
+        ]
+      }
+    },
+    {
+      "screen": "site",
+      "phase": "candidate",
+      "chart": null,
+      "installed": 11,
+      "lockSha256": "a167ea3613b9c13b16d2029b85df5033f40d21122f18611bf8db7039b0e5a60a",
+      "generated": {
+        "count": 283,
+        "bytes": 4108900,
+        "hash": "52344894b348956b52a724a370c800d507b7f25094b024a68b4f5ae0608d8512"
+      },
+      "initialGzip": 183133,
+      "lazyGzip": 0,
+      "jsRequests": {
+        "chromium": [
+          "751c4a74fa7fb35b6ec7fc2b92795bf19d17c1e9e7f068245e5bd1d47a31a677"
+        ],
+        "firefox": [
+          "751c4a74fa7fb35b6ec7fc2b92795bf19d17c1e9e7f068245e5bd1d47a31a677"
+        ],
+        "webkit": [
+          "751c4a74fa7fb35b6ec7fc2b92795bf19d17c1e9e7f068245e5bd1d47a31a677"
+        ]
+      }
+    },
+    {
+      "screen": "site",
+      "phase": "candidate",
+      "chart": null,
+      "installed": 11,
+      "lockSha256": "a167ea3613b9c13b16d2029b85df5033f40d21122f18611bf8db7039b0e5a60a",
+      "generated": {
+        "count": 283,
+        "bytes": 4108900,
+        "hash": "52344894b348956b52a724a370c800d507b7f25094b024a68b4f5ae0608d8512"
+      },
+      "initialGzip": 184687,
+      "lazyGzip": 6936,
+      "jsRequests": {
+        "chromium": [
+          "8602fba6b28bc790f696eac54326145d78e21c4b67d81d8d546b20ced5318086",
+          "98ab0c76ad88bed589fc38eaed27f407072ac37da213ca3208882e9ddc8312a7",
+          "6cf38815847d09d0ef9a307ed00fd8a4d3880f9bd7d2f3a93b08e6ab6e020f89"
+        ],
+        "firefox": [
+          "8602fba6b28bc790f696eac54326145d78e21c4b67d81d8d546b20ced5318086",
+          "98ab0c76ad88bed589fc38eaed27f407072ac37da213ca3208882e9ddc8312a7",
+          "6cf38815847d09d0ef9a307ed00fd8a4d3880f9bd7d2f3a93b08e6ab6e020f89"
+        ],
+        "webkit": [
+          "8602fba6b28bc790f696eac54326145d78e21c4b67d81d8d546b20ced5318086",
+          "98ab0c76ad88bed589fc38eaed27f407072ac37da213ca3208882e9ddc8312a7",
+          "6cf38815847d09d0ef9a307ed00fd8a4d3880f9bd7d2f3a93b08e6ab6e020f89"
+        ]
+      }
+    },
+    {
+      "screen": "site",
+      "phase": "candidate",
+      "chart": null,
+      "installed": 11,
+      "lockSha256": "a167ea3613b9c13b16d2029b85df5033f40d21122f18611bf8db7039b0e5a60a",
+      "generated": {
+        "count": 283,
+        "bytes": 4108900,
+        "hash": "52344894b348956b52a724a370c800d507b7f25094b024a68b4f5ae0608d8512"
+      },
+      "initialGzip": 183133,
+      "lazyGzip": 0,
+      "jsRequests": {
+        "chromium": [
+          "751c4a74fa7fb35b6ec7fc2b92795bf19d17c1e9e7f068245e5bd1d47a31a677"
+        ],
+        "firefox": [
+          "751c4a74fa7fb35b6ec7fc2b92795bf19d17c1e9e7f068245e5bd1d47a31a677"
+        ],
+        "webkit": [
+          "751c4a74fa7fb35b6ec7fc2b92795bf19d17c1e9e7f068245e5bd1d47a31a677"
+        ]
+      }
+    },
+    {
+      "screen": "editor",
+      "phase": "candidate",
+      "chart": null,
+      "installed": 11,
+      "lockSha256": "dbab031f5dfb3b108726a4ecb7616e0f3ba731da27b66703dfeb5125a4a79e81",
+      "generated": {
+        "count": 283,
+        "bytes": 4108900,
+        "hash": "52344894b348956b52a724a370c800d507b7f25094b024a68b4f5ae0608d8512"
+      },
+      "initialGzip": 370756,
+      "lazyGzip": 0,
+      "jsRequests": {
+        "chromium": [
+          "0c8d2fc25bfb15c04665fdc15b068df4410535ecd8252b78acfd91bc871791a9"
+        ],
+        "firefox": [
+          "0c8d2fc25bfb15c04665fdc15b068df4410535ecd8252b78acfd91bc871791a9"
+        ],
+        "webkit": [
+          "0c8d2fc25bfb15c04665fdc15b068df4410535ecd8252b78acfd91bc871791a9"
+        ]
+      }
+    }
+  ],
+  "upgrade": [
+    {
+      "screen": "site",
+      "phase": "baseline",
+      "chart": null,
+      "installed": 11,
+      "lockSha256": "3c8dd66707dd362cbaf5c0d027769278ca7967a4aca8ad357eb35312e900f309",
+      "generated": {
+        "count": 279,
+        "bytes": 4071758,
+        "hash": "26500f9b2d43e01ec3a949259115768fdbfcaba3c3b56f451d37b5d9f5bf849e"
+      },
+      "initialGzip": 184684,
+      "lazyGzip": 6936,
+      "jsRequests": {
+        "chromium": [
+          "8602fba6b28bc790f696eac54326145d78e21c4b67d81d8d546b20ced5318086",
+          "20bb8aedba9e3929bc98ccfe9b323f8f8b353c2f66cbdb179d7994150495ff67",
+          "cff3fbcc532d4f7962f0f9cb3faa52fe200d31a12fed4d4c32cbd4e28483e6e7"
+        ],
+        "firefox": [
+          "8602fba6b28bc790f696eac54326145d78e21c4b67d81d8d546b20ced5318086",
+          "20bb8aedba9e3929bc98ccfe9b323f8f8b353c2f66cbdb179d7994150495ff67",
+          "cff3fbcc532d4f7962f0f9cb3faa52fe200d31a12fed4d4c32cbd4e28483e6e7"
+        ],
+        "webkit": [
+          "8602fba6b28bc790f696eac54326145d78e21c4b67d81d8d546b20ced5318086",
+          "20bb8aedba9e3929bc98ccfe9b323f8f8b353c2f66cbdb179d7994150495ff67",
+          "cff3fbcc532d4f7962f0f9cb3faa52fe200d31a12fed4d4c32cbd4e28483e6e7"
+        ]
+      }
+    },
+    {
+      "screen": "site",
+      "phase": "candidate",
+      "chart": null,
+      "installed": 11,
+      "lockSha256": "3c8dd66707dd362cbaf5c0d027769278ca7967a4aca8ad357eb35312e900f309",
+      "generated": {
+        "count": 283,
+        "bytes": 4108900,
+        "hash": "52344894b348956b52a724a370c800d507b7f25094b024a68b4f5ae0608d8512"
+      },
+      "initialGzip": 184687,
+      "lazyGzip": 6936,
+      "jsRequests": {
+        "chromium": [
+          "8602fba6b28bc790f696eac54326145d78e21c4b67d81d8d546b20ced5318086",
+          "98ab0c76ad88bed589fc38eaed27f407072ac37da213ca3208882e9ddc8312a7",
+          "6cf38815847d09d0ef9a307ed00fd8a4d3880f9bd7d2f3a93b08e6ab6e020f89"
+        ],
+        "firefox": [
+          "8602fba6b28bc790f696eac54326145d78e21c4b67d81d8d546b20ced5318086",
+          "98ab0c76ad88bed589fc38eaed27f407072ac37da213ca3208882e9ddc8312a7",
+          "6cf38815847d09d0ef9a307ed00fd8a4d3880f9bd7d2f3a93b08e6ab6e020f89"
+        ],
+        "webkit": [
+          "8602fba6b28bc790f696eac54326145d78e21c4b67d81d8d546b20ced5318086",
+          "98ab0c76ad88bed589fc38eaed27f407072ac37da213ca3208882e9ddc8312a7",
+          "6cf38815847d09d0ef9a307ed00fd8a4d3880f9bd7d2f3a93b08e6ab6e020f89"
+        ]
+      }
+    },
+    {
+      "screen": "site",
+      "phase": "restored",
+      "chart": null,
+      "installed": 11,
+      "lockSha256": "3c8dd66707dd362cbaf5c0d027769278ca7967a4aca8ad357eb35312e900f309",
+      "generated": {
+        "count": 279,
+        "bytes": 4071758,
+        "hash": "26500f9b2d43e01ec3a949259115768fdbfcaba3c3b56f451d37b5d9f5bf849e"
+      },
+      "initialGzip": 184684,
+      "lazyGzip": 6936,
+      "jsRequests": {
+        "chromium": [
+          "8602fba6b28bc790f696eac54326145d78e21c4b67d81d8d546b20ced5318086",
+          "20bb8aedba9e3929bc98ccfe9b323f8f8b353c2f66cbdb179d7994150495ff67",
+          "cff3fbcc532d4f7962f0f9cb3faa52fe200d31a12fed4d4c32cbd4e28483e6e7"
+        ],
+        "firefox": [
+          "8602fba6b28bc790f696eac54326145d78e21c4b67d81d8d546b20ced5318086",
+          "20bb8aedba9e3929bc98ccfe9b323f8f8b353c2f66cbdb179d7994150495ff67",
+          "cff3fbcc532d4f7962f0f9cb3faa52fe200d31a12fed4d4c32cbd4e28483e6e7"
+        ],
+        "webkit": [
+          "8602fba6b28bc790f696eac54326145d78e21c4b67d81d8d546b20ced5318086",
+          "20bb8aedba9e3929bc98ccfe9b323f8f8b353c2f66cbdb179d7994150495ff67",
+          "cff3fbcc532d4f7962f0f9cb3faa52fe200d31a12fed4d4c32cbd4e28483e6e7"
+        ]
+      }
+    }
+  ]
+}

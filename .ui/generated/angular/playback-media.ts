@@ -3,6 +3,11 @@ import {MediaPlayer} from './media-player';
 import {isMediaVisible} from './media-dom';
 import type {PlaybackController, PlaybackMediaConnection} from './playback';
 
+// A compositor can deliver a picture before currentTime catches up. Allow
+// one 30 Hz display interval of lead, scaled to media time at the actual rate.
+// This bounds acceptance only. The clock always uses the decoded timestamp.
+const presentationLeadSeconds = 1 / 30;
+
 export type PlaybackMediaStatus =
   | 'detached' | 'loading' | 'ready' | 'playing' | 'paused' | 'seeking' | 'waiting' | 'ended'
   | 'load-error' | 'play-rejected' | 'seek-rejected';
@@ -48,6 +53,7 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
   let subscription: PlaybackMediaConnection;
   let queuedSeek: number | null = null;
   let last = controller.state().timeMs;
+  let videoFloor = 0;
   let frameId: number | null = null;
   let generation = 0;
   const sameSource = () => !life.signal.aborted && source === player.src() && media.src === url
@@ -85,6 +91,16 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
       if (version !== generation || !current()) return;
       frameId = null;
       if (media.paused || media.ended || media.seeking || media.readyState < 2) return;
+      if (video) {
+        // Pictures may arrive out of order, even after a valid first frame.
+        // A long callback gap does not widen the presentation window.
+        const ceiling = media.currentTime + media.playbackRate * presentationLeadSeconds;
+        if (!Number.isFinite(seconds) || !Number.isFinite(ceiling) || seconds < videoFloor || seconds > ceiling) {
+          schedule();
+          return;
+        }
+        videoFloor = seconds;
+      }
       sample(seconds, 'playing');
       schedule();
     };
@@ -94,12 +110,17 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
 
   // The native element owns readiness. currentTime can change while the previous
   // picture is still visible, so seeking must not publish the requested position.
-  function settled() {
+  function settled(newInterval = false) {
     if (!current() || media.error || media.seeking || media.readyState < 2 || queuedSeek !== null) return;
     cancel();
     const phase = media.ended ? 'ended' : media.paused ? (status === 'loading' ? 'ready' : 'paused')
       : media.readyState < 3 ? 'waiting' : 'playing';
-    sample(media.currentTime, phase);
+    // A speed change, pause or resume can occur between the compositor's
+    // notification and currentTime catching up. Only a seek, stop or load
+    // establishes a new interval, even when the UI clock is frozen.
+    const position = video && !newInterval ? Math.max(videoFloor, media.currentTime) : media.currentTime;
+    if (video && Number.isFinite(position)) videoFloor = position;
+    sample(position, phase);
     schedule();
   }
   function seek(timeMs: number) {
@@ -111,9 +132,27 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
     }
     queuedSeek = null;
     hold('seeking');
+    const target = Math.min(timeMs / 1000, media.duration);
+    if (video && video.paused) {
+      // Request the paused picture before moving. A decoder can otherwise
+      // skip to a later keyframe even when currentTime reaches the target.
+      const version = generation;
+      try {
+        frameId = video.requestVideoFrameCallback((_, frame) => {
+          if (version !== generation || !current()) return;
+          frameId = null;
+          // Only an exact, completed observation can settle ahead of seeked.
+          if (video.paused && !video.seeking && video.currentTime === target && frame.mediaTime === target) {
+            settled(true);
+          }
+        });
+      } catch {
+        // A player that rejects paused callbacks can still seek normally.
+      }
+    }
     try {
-      if (!player.seek(Math.min(timeMs / 1000, media.duration))) hold('seek-rejected');
-      else if (!media.seeking) settled();
+      if (!player.seek(target)) hold('seek-rejected');
+      else if (!media.seeking) settled(true);
     } catch {
       hold('seek-rejected');
     }
@@ -137,7 +176,7 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
     controller.pause();
     cancel();
     if (media.readyState < 1) hold('loading');
-    else settled();
+    else settled(true);
   });
   const failures = player.playbackFailed.subscribe(reason => {
     if (!sameSource() || reason === 'fullscreen') return;
@@ -165,7 +204,8 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
   });
   listen('loadstart', () => { if (media.readyState < 2) hold('loading'); });
   listen('loadedmetadata', () => { if (queuedSeek !== null) seek(queuedSeek); });
-  listen('seeking', () => { if (media.seeking) hold('seeking'); });
+  // The controller already entered seeking before requesting its paused picture.
+  listen('seeking', () => { if (media.seeking && status !== 'seeking') hold('seeking'); });
   listen('waiting', () => {
     if (!media.seeking && !media.paused && media.readyState < 3) hold('waiting');
   });
@@ -176,7 +216,8 @@ function observePlayback(controller: PlaybackController, player: MediaPlayer, me
       sample(media.currentTime, 'playing');
     }
   });
-  for (const event of ['loadeddata', 'seeked', 'playing', 'pause', 'ended', 'ratechange']) {
+  for (const event of ['loadeddata', 'seeked']) listen(event, () => settled(true));
+  for (const event of ['playing', 'pause', 'ended', 'ratechange']) {
     listen(event, settled);
   }
   if (media.error) hold('load-error');

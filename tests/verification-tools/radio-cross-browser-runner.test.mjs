@@ -11,6 +11,7 @@ const repository=fileURLToPath(new URL('../../',import.meta.url));
 
 test('suite selection is explicit, preserves Playwright filters and rejects ambiguous input',()=>{
  assert.deepEqual(parseCrossBrowserOptions([]),{suite:'runtime',filters:[]});
+ assert.deepEqual(parseCrossBrowserOptions(['--suite=actions']),{suite:'actions',filters:[]});
  assert.deepEqual(parseCrossBrowserOptions(['--suite=operations']),{suite:'operations',filters:[]});
  assert.deepEqual(parseCrossBrowserOptions(['--suite=motion']),{suite:'motion',filters:[]});
  assert.deepEqual(parseCrossBrowserOptions(['--grep','native Tab','--suite=virtual-radio']),{suite:'virtual-radio',filters:['--grep','native Tab']});
@@ -29,7 +30,7 @@ function config(suite,platform){
  return spawnSync(process.execPath,['--import','tsx','--input-type=module','-e',source],{cwd:repository,env,encoding:'utf8',timeout:30_000});
 }
 
-test('config keeps runtime default and scopes keyboard launcher to macOS radio WebKit',()=>{
+test('config keeps runtime default and scopes keyboard launcher to macOS radio and actions WebKit',()=>{
  const runtime=config(undefined,'darwin');assert.equal(runtime.status,0,runtime.stderr);
  const original=JSON.parse(runtime.stdout);assert.equal(original.testDir,'./tests/cross-browser');assert.equal(original.testMatch,'runtime-cross-browser.spec.ts');assert.equal(original.timeout,45_000);
  assert.equal(original.projects.find(project=>project.name==='webkit').use.launchOptions,undefined);
@@ -47,6 +48,10 @@ test('config keeps runtime default and scopes keyboard launcher to macOS radio W
  const launch=selected.projects.find(project=>project.name==='webkit').use.launchOptions;
  assert.equal(launch.executablePath,join(repository,'scripts/webkit-keyboard-launcher.sh'));assert.ok(launch.env.UI_RADIO_WEBKIT_EXECUTABLE.endsWith('/pw_run.sh'));assert.equal(launch.args,undefined);
  for(const name of ['chromium','firefox'])assert.deepEqual(selected.projects.find(project=>project.name===name),original.projects.find(project=>project.name===name));
+ const actions=config('actions','darwin');assert.equal(actions.status,0,actions.stderr);
+ const controls=JSON.parse(actions.stdout);assert.equal(controls.testDir,'./tests/ui');assert.deepEqual(controls.testMatch,['actions-state.spec.ts']);
+ assert.equal(controls.projects.find(project=>project.name==='webkit').use.launchOptions.executablePath,launch.executablePath);
+ for(const name of ['chromium','firefox'])assert.deepEqual(controls.projects.find(project=>project.name===name),original.projects.find(project=>project.name===name));
  const linux=config('virtual-radio','linux');assert.equal(linux.status,0,linux.stderr);assert.equal(JSON.parse(linux.stdout).projects.find(project=>project.name==='webkit').use.launchOptions,undefined);
  for(const invalid of ['','other','runtime,virtual-radio',' virtual-radio']){const result=config(invalid);assert.notEqual(result.status,0);assert.match(result.stderr,/UI_CROSS_BROWSER_SUITE/);}
 });
@@ -60,4 +65,13 @@ test('WebKit launcher preserves each argument and appends only process preferenc
  assert.equal(result.error,undefined);assert.equal(result.status,0,result.stderr);assert.deepEqual(JSON.parse(await readFile(capture,'utf8')),[...args,'-AppleKeyboardUIMode','2']);
  const env={...process.env};delete env.UI_RADIO_WEBKIT_EXECUTABLE;
  const missing=spawnSync(join(repository,'scripts/webkit-keyboard-launcher.sh'),[],{env,encoding:'utf8'});assert.notEqual(missing.status,0);
+});
+
+test('integration suite selects only the five application scenarios',()=>{
+ assert.deepEqual(parseCrossBrowserOptions(['--suite=integration']),{suite:'integration',filters:[]});
+ const run=config('integration');
+ assert.equal(run.status,0,run.stderr);
+ const selected=JSON.parse(run.stdout);
+ assert.equal(selected.testDir,'./tests/ui');
+ assert.deepEqual(selected.testMatch,['integration-*.spec.ts']);
 });

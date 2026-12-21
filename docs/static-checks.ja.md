@@ -153,7 +153,7 @@ DOMの `Element.animate()` を直接呼ぶとき、第2引数の数値と、オ�
 
 時間軸では `@motion-canvas/*`、`remotion`、`@remotion/*` への直接の値参照を警告します。型専用の参照や同名のローカルモジュールは対象外です。生成した `applyPlaybackIntent`、`appendPlaybackData`、`applyPlaybackEdit`、`keyframeDrawing`、`applyPlaybackProjectIntent`、`markPlaybackSaved` を宣言まで解決でき、式文で戻り値を捨てた場合も警告します。
 
-`effect`、`computed`、`requestAnimationFrame`、`setInterval` の第1引数に直接書いた関数内で、生成済みコントローラーの `frame()` または `state()` を読み、タイマーや `save`、`approve`、`notify`、`send`、`submit` を呼ぶ場合は確認を促します。タイマー自体が観測元の場合も対象です。名前で探すため同名の無関係な処理を含む可能性があります。別名・関数の引き渡し・入れ子・ラッパー経由の検出、再生時の通信や副作用の不在は保証しません。実際のシーク、逆再生、破棄時の要求を別に検証します。
+`effect`、`computed`、`requestAnimationFrame`、`setInterval` の第1引数に直接書いた関数内で、生成済みコントローラーの `frame()` または `state()` を読み、タイマーや `save`、`approve`、`notify`、`send`、`submit`、`fetch` を呼ぶ場合は確認を促します。タイマー自体が観測元の場合も対象です。名前で探すため同名の無関係な処理を含む可能性があります。別名・関数の引き渡し・入れ子・ラッパー経由の検出、再生時の通信や副作用の不在は保証しません。実際のシーク、逆再生、破棄時の要求を別に検証します。
 
 `motion`・`motion-dom`・`framer-motion`・`animejs`・`ola`・`shifty`・`tweenjs` とそのサブパスから値を直接import、再exportした場合や、文字列リテラルで動的importした場合は、確認を促す警告を出します。型専用と明示した参照と、ローカルの実装に解決できた名前は除きます。一致する名前の解決先が不明な場合も警告します。必要な操作に対応している場合は生成された `angular/motion` を使い、専門機能の依存は `approved_components` と分けて判断してください。
 
@@ -166,7 +166,7 @@ CSSはPostCSS、SCSSは[postcss-scssの仕様](https://github.com/postcss/postcs
 | トークン | 色、書体、文字サイズ、行高、太さ、余白、角丸、寸法、境界、動き、透明度。具体値、primitive直接参照、未定義semantic、用途違いを検出する。 |
 | CSS値 | 省略形、論理プロパティ、関数、fallback。`calc(var(--ui-space-page) + 12px)`の固定値も検査する。ゼロ、継承・リセット、適合する構造用キーワード、無次元の計算係数は許可する。 |
 | Tailwind | 保護対象utilityと状態・レスポンシブ等のvariant。固定版の組み込み構文解析で得た宣言をCSSと同じ値検査へ通す。 |
-| native寸法 | HTML/SVGの`width`・`height`。Angular部品の同名の業務入力とは区別する。データ寸法は用途を確認し、表示寸法はsemanticを使う。 |
+| native寸法 | HTML/SVGの`width`・`height`。Angular部品の同名の業務入力とは区別する。Angular テンプレートで SVG 内の `rect` の幅・高さ属性は図形座標として扱う。外枠の寸法、CSS の幅・高さ、塗り・線は引き続き検査する。 |
 | Angular部品・directive | native HTML、生成部品、対象内で宣言された自作部品、Angular標準のcore/common/forms/routerを許可する。範囲外の自作部品には未検査の診断を出す。外部部品の利用にはパッケージの公開名で明示承認が必要。 |
 
 Tailwindの生成テーマutilityはpolicyのsemanticへ接続します。ローカルclassは対応するCSS宣言を検査し、Emulated/ShadowDomの部品内classを他部品へ許可しません。global CSSと明示した`ViewEncapsulation.None`のclassは共有できます。アプリのTailwind設定・plugin・importは実行しません。数値utilityや具体的な任意値は違反です。任意値はTailwindの型指定と既定動作で用途を判定し、例えば文字サイズは`text-(length:--ui-text-body)`、境界幅は`border-(length:--ui-border-control)`とします。slash modifierの未解決変数は警告です。名前付きbreakpointはframeworkの構造として許可し、`min-[900px]`や`@min-[40rem]/sidebar`等の明示寸法は複合variantを含めて個別例外を必要とします。
@@ -216,7 +216,7 @@ alias経由の違反の`source`には消費宣言と` :: 名前=候補値`を含
 ## 例外を追加する前に確認すること
 
 - Angularの宣言元が不明なら、テンプレートの imports と、パス別名を解決する `checks.tsconfig` を確認します。スコープ内のAngular標準directiveが要素セレクターで一致すれば、`router-outlet` のような要素も認識します。属性だけの一致やタグ名だけでは許可しません。検査内の自作ルートは通常の宣言として扱い、bootstrap呼び出し自体は検証しません。CDKのドラッグ操作などは構造を担っていても外部directiveです。公開名ごとに役割と理由を確認し、外部の視覚部品では色・寸法・状態の適合も確認します。
-- 幅の100vw、高さの100dvhなど、軸が合う全画面寸法やそこから変数を引く上限、gridの `min(100%, var(--ui-size-grid-item))` は構造値です。演算内の固定余白、フォールバック、変数の供給値は引き続き検査します。円形の50%、safe-areaとの合成、明示的なクエリ境界、データ描画は用途を示せる範囲で個別に判断し、単位や関数名だけで許可しません。
+- 幅の100vw、高さの100dvhなど、軸が合う全画面寸法やそこから変数を引く上限、gridや幅・インライン寸法（最小・最大を含む）の `min(100%, var(--ui-size-grid-item))` に直接指定する親幅の上限 は構造値です。演算内の固定余白、フォールバック、変数の供給値は引き続き検査します。円形の50%、safe-areaとの合成、明示的なクエリ境界、データ描画は用途を示せる範囲で個別に判断し、単位や関数名だけで許可しません。
 - 読み上げ専用の配置は同じ規則に絶対配置、縦横1px、overflow:hidden、white-space:nowrap、clip-path:inset(50%)が揃う場合に限り寸法・クリップと任意のmargin:-1pxを認めます。SVGは標準選択矢印の静的な属性とパスが一致する場合だけ線幅2を描画座標として扱います。読み上げや実際の見え方は別途確認します。
 - アプリ固有の操作列には、長さのプリミティブを `semantic` の `size.app-action-column` に割り当て、`var(--ui-size-app-action-column)` を使えます。既存の用途に合う場合は `size.sidebar` や `size.content` を優先します。予約された名前をCSSで宣言するだけでは登録されません。
 - 同一宣言で複数の変数が未解決でも、集計対象は発行された警告だけです。JSONの `unresolved_properties` は変数別に `diagnostic_indexes`（同じレポートの diagnostics の0始まりの添字）と `declaration_files`（検査したCSSで同名宣言が見つかったファイル）を示します。本体CLIでは source 内、生成検査器では直下です。宣言の候補があっても適用範囲や実行時の値は未確定です。候補がなければ検査範囲、Sass展開や動的な供給元も確認します。警告数や終了判定は集計によって変わりません。

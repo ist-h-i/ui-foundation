@@ -488,6 +488,12 @@ export function disconnected(job: WritableSignal<ExecutionState>, request: Execu
 
 `send` はアプリ側で用意します。照会では元の `operationId` に対して読み取りを行います。未着や通信切断で結果が確定しないときは、切断した要求に対して `disconnected` を呼び、再照会できるようにします。別の要求への応答を現在の番号に付け替えたり、権限が確認できないまま操作を再表示したりしないでください。画面を閉じるときは購読を終了し、下書きと要求の対応を保持します。実処理の取消しにはサービス側の応答が必要です。
 
+### フォーカス、再生の保留、現在章
+
+- `button[uiAction]` に `[disabled]="done()"` と `[focusOnDisable]="result"` を指定すると、フォーカスを持つボタンが無効になった時に `<p #result tabindex="-1" role="status">{{ message() }}</p>` などの残る要素へフォーカスを移せます。ボタンの撤去、パネルを閉じる操作、ダイアログ間の移動はアプリ側が扱います。一時的な処理中は `busy` と `retainFocusWhileBusy` を併用し、要求の重複もアプリ側で防ぎます。
+- 編集を保留する時や競合時は先に再生を止めます。`ui-playback-controls` の `[disabledReason]` に理由と再開方法を利用者の言語で渡すと、空白以外の文字がある間は操作群が無効になります。再開時に解除します。独自のボタンや他の呼出元にもガードを設けます。この入力だけでは再生の一時停止や通信の取消しは行いません。
+- 章の目次には `angular/navigation` の `ChapterNavigation` を `nav[uiChapterNavigation]` として使います。`[chapterIds]` に一意な見出しの ID を読む順に渡し、見出しには `tabindex="-1"` を付けます。本文だけをスクロールする場合はフォーカス可能なスクロール領域を `[chapterRoot]` に指定します。手動移動も含めた現在章は `(currentChapterChange)` から `a[uiNavigationItem]` の `[currentLocation]` に反映し、明示移動や履歴の通知には `(chapterActivated)` を使います。静止時にもリンク・本文・現在地を残し、履歴やフォーカスの制御を重複させないでください。
+
 ### 同期再生
 
 活動履歴の Timeline は日時を扱います。再生位置は文書の先頭からのミリ秒、キーの時刻はシーン内のミリ秒です。`angular/playback-model` の `validatePlayback` は検証済みの入力を凍結します。`evaluatePlayback` で同じ時刻から表示を復元します。対象と属性ごとにトラックを作り、キーを昇順で指定してください。区間外は端点の値です。補間は step、linear、ease、spring、inertia です。文字・真偽値はキーで切り替わります。色は RGB または RGBA の16進表記です。
@@ -518,6 +524,26 @@ export class Player {
 - 図面は `angular/playback-drawing` の createPlaybackWorkspace で開きます。projectDrawing の結果は DrawingSurface の表示専用です。元の状態に applyPlaybackProjectIntent を適用します。playbackProject(state) を保存し、送信した contentId の成功を確認して markPlaybackSaved を呼びます。必要な画面だけ drawingCanvas を渡します。図面のツールバーは `[showHistory]="false"` で履歴ボタンを隠し、プロジェクト単位で元に戻します。
 - 表示中の版を保存するときだけ `{type:'capture', data}` をプロジェクトに適用します。系列が支配する x・y の複製は座標が重なるため拒否されます。動き低減時は媒体自身の操作で音声を再生でき、連動する場面は手動で移動できます。
 - `angular/playback-media` の MediaPlaybackSync を読み込み、既存の音声または動画1本に `[uiPlaybackMedia]="player"` を設定します。mediaSyncChange を監視し、媒体の観測時刻で更新します。接続中に前の時刻を確認するには停止とシークを使います。連続逆再生やループは使えません。保存先・認可・要求結果の照会は利用アプリが担当します。
+
+### 編集と再生を同じ画面で使う
+
+文書を開くたびに固有のセッションを作り、再生編集の `[session]` に同じオブジェクトを渡します。図形編集は編集状態のセッションを使います。文書 ID が同じでも、原本を読み直すときは新しいセッションにします。
+
+1. `drawing-tools` と `playback-editor` の `DraftOwner` ごとに `pendingDrafts()` を集めます。反映前の入力と反映済みの未保存変更を分け、両方が空の場合だけ保存済みと表示します。入力欄を破棄する前に処理します。
+2. 読み直し、削除、移動の前に確認し、`revealDraft(draft)` で元の欄に戻ります。対象が消えた入力は退避先で確認できます。利用者が選んだ入力だけ `discardDraft(draft)` で破棄します。変換中・反映中や戻り値が false のときは置換を中止します。
+3. 読込前にセッション、文書の版、各 `draftRevision()`、時刻と要求番号を記録し、応答の検証後に再照合します。置換の成功が決まるまで入力と履歴を残します。下書きの識別子は画面内だけで使い、保存先には送りません。
+
+並べ替えは `itemsChange` で画面を更新し、確定通知 `moved` と二重に保存しないようにします。結果不明の処理は元の操作 ID を照会し、権限と確定結果を確認してから次に進みます。保存・認可・照会はアプリの責任です。再生の観測から送信しません。図表の任意導入時も標準の表と選択状態を残し、撤去時は遅延 import、型参照、依存を一緒に外します。
+
+#### 複数の機能を組み合わせたときの確認
+
+- **フォーカスの復帰**　常に表示されて操作できるネイティブの `<button #opener>` には `viewChild.required<ElementRef<HTMLButtonElement>>('opener')` を使います。型引数が一つの形式には `read` を指定できません。`@if` 内では `viewChild<ElementRef<HTMLButtonElement>>('opener')` を使い、コンポーネントのインジェクターを渡した `afterNextRender` で存在を確かめます。フォーカスが移らなければ次に操作できるボタン、常設の `tabindex="-1"` 付き見出しの順に試します。編集中に権限を失った後、一覧に戻って再び開いても保存できないことを確認します。書き込み前にも権限を照合します。
+- **下書きと履歴**　位置を入力して再読込を要求します。確認画面への移動で `change` や `blur` が発生しても入力を確定しません。再読込を止めて元の欄で編集を続け、版の競合を起こします。入力文字列、表示位置、確定文書の座標を別々に確認します。プレビューが動いても確定位置と履歴は維持します。文字変換を終え、競合を解決して明示的に反映した後、1回の「元に戻す」で直前の確定位置に戻ることを確認します。
+- **時系列**　ES2022 では昇順の時刻を末尾から調べ、指定時刻以下の最初の時刻を返します。空の系列と先頭より前は `null` とします。時刻ゼロ、両端、点の間、末尾より後を試します。親側で系列の切替や訂正のたびに世代を進めます。いったん別の系列に切り替えてから戻し、訂正後に古い応答を届かせます。古い世代や版を退け、表と図の訂正値と選択を維持できることを確認します。
+- **狭い画面**　縦方向の `<ui-stack [wrap]="false">` 内でチャートの親に `inline-size: 100%` と `min-inline-size: 0` を指定します。デスクトップから幅 320 CSS px、文字 200% に変更し、チャートの読込前後と非導入時にページの幅を測ります。横スクロールは幅広い表や図の中に限ります。ページのはみ出しを隠さず、メモ、見出し、選択操作に届くことを確認します。
+- **出力の高さ**　空の結果欄は内容に応じて伸ばします。文字には `font-size: var(--ui-text-body)`、操作部品に高さをそろえる場合は `min-block-size: var(--ui-size-control)` を使います。両方とも長さですが、用途を分けて指定します。
+- **拡大後の確認**　専門チャートをオフにしたとき、読込失敗時、撤去後のそれぞれで、標準図と表が同じ訂正値、選択、メモを保つことを確認します。図の両端で文字が切れたり重なったりする場合は、ラベルを図の外に配置して折り返せるようにします。章へ移動してから幅や文字サイズを変え、次の操作の前にフォーカスと見出しが画面内にあるか確かめます。読者が別の位置へ移動した後は元の章へ引き戻さないでください。
+- **静的な読み物**　全文と図解を残し、`<a href="#methods">手順</a>` から `<h2 id="methods" tabindex="-1">手順</h2>` に移動できるようにします。初期表示、リンク移動、履歴の戻る・進むごとに URL の断片、現在章、見出しの画面内表示、フォーカスを確認します。描画後に固定ヘッダーの下に対象を表示し、`preventScroll: true` でフォーカスします。履歴の復元中に新しい履歴は追加しません。手動の静的表示、`prefers-reduced-motion` の変更だけ、両方の併用を試します。自動の動きが止まり、アニメーションの読込に失敗してもリンクと全文を利用できることを確認します。
 
 ### 図形編集
 
@@ -665,11 +691,13 @@ import { shape as search } from '../.ui/generated/angular/icons/search';
 | `angular/diff-viewer` | `@codemirror/{merge,state,view}` |
 | `angular/json-viewer` | `jsonc-parser` |
 | `angular/scheduler`, `angular/agenda` | `temporal-polyfill` |
-| `angular/spreadsheet` | `fast-formula-parser` は同梱。数式ワーカーを別途ビルドして配布 |
-| `angular/qr-code` | `qrcode` は同梱 |
-| `angular/barcode` | `jsbarcode` は同梱 |
+| `angular/spreadsheet` | `@hiroshi.inoue/ui-foundation-spreadsheet` (`fast-formula-parser`) 数式ワーカーを別途ビルドして配布。 |
+| `angular/qr-code` | `@hiroshi.inoue/ui-foundation-qr-code` (`qrcode`) |
+| `angular/barcode` | `@hiroshi.inoue/ui-foundation-barcode` (`jsbarcode`) |
 
-同梱の3エンジンは生成コードに型定義も含むため、アプリ側での追加インストールは不要です。従来 `angular/barcode` から `QRCode` を直接読み込んでいた場合は `angular/qr-code` に変更します。全件入口の `QRCode` と `Barcode` はそのまま使えます。
+この開発版では機能ごとにローカルの npm アーカイブを選べます。CLI をビルドしたチェックアウトで `node --import tsx scripts/pack-engines.ts` を実行し、`dist/optional` から必要なものだけを利用先の `vendor` にコピーしてください。例えば手元でビルドした 0.7.0 の QR 用なら `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.7.0.tgz` を実行し、選んだアーカイブと lockfile を一緒に管理します。この開発版の追加パッケージは npm 未公開です。
+
+上表の用途別入口を使います。全件入口は未使用機能の依存解決も必要になる場合があります。`angular/engines` には型宣言と、同じ版を指定する短い ESM ファイルを生成します。欠落や版違いはバンドル時に失敗します。型検査だけでは導入を確認できません。`ngc` の出力を別途バンドルする場合は `angular/engines` をコンパイル先の同じ相対位置にコピーします。撤去時は利用箇所・ワーカー・配布資産を先に外します。配布する各アーカイブの原文と生成先の通知を保持してください。リポジトリ内の検証アプリでは同じエンジン本体を直接使います。
 
 ### 追加パッケージのバージョン
 

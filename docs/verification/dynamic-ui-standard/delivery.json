@@ -1,0 +1,888 @@
+{
+  "product": "d055302405b497f2e8758feedb69434bda2b27a9",
+  "cli": "d5aa30807e7b260f78553aa9485087c1aeb9b691537c7df4d8b8f7ca22911a1f",
+  "boundaries": {
+    "previous": {
+      "sha256": "98aee78e6a4436e2a62050f526d6e9ef06d7fe2a66b8aec562e809e2117c4c5c",
+      "files": 338,
+      "compressed": 4529791,
+      "cli": 642910,
+      "runtime": [],
+      "assets": {
+        "fast-formula-parser.mjs": {
+          "bytes": 345506,
+          "sha256": "9154f343b0b3e0542a2b6a98b03f9cf9a2d2ca0f8ebf487c345f46caf0107d66"
+        },
+        "jsbarcode.mjs": {
+          "bytes": 74675,
+          "sha256": "0ff2c38657cbeb19770c063411bf4ec0f9c602c8b3aae3d6085ac33030e142e6"
+        },
+        "qrcode.mjs": {
+          "bytes": 27103,
+          "sha256": "4321f04f28a88c5ffbdfe2ff278971e07c1f36aefa6c1ab40db31c2fd1895d64"
+        }
+      },
+      "bytes": 447284
+    },
+    "standard": {
+      "sha256": "d5aa30807e7b260f78553aa9485087c1aeb9b691537c7df4d8b8f7ca22911a1f",
+      "files": 339,
+      "compressed": 4414725,
+      "cli": 194903,
+      "runtime": [],
+      "assets": {
+        "fast-formula-parser.mjs": {
+          "bytes": 74,
+          "sha256": "5b3d3a518d7efd0ef09a82d6d29bf091f741e8cab890cc874ef1522d0ea4facb"
+        },
+        "jsbarcode.mjs": {
+          "bytes": 70,
+          "sha256": "55dd7765e739e59409126865b503e4eba08f0f9475ce3cf863353e5ae205f7dc"
+        },
+        "qrcode.mjs": {
+          "bytes": 70,
+          "sha256": "ca68c62b3831990795f06938326ccc1d676d4284fa62c430803dd6ab83652b2e"
+        }
+      },
+      "bytes": 214
+    }
+  },
+  "installation": {
+    "sourceSha256": "ee06fd89654790b18b680315b51b4df114f55ff1a3c4f5eb1af157a21c6c4e42",
+    "status": "passed",
+    "strictAot": true,
+    "stylesWithoutTailwind": true,
+    "englishWithoutLocaleProvider": true,
+    "lazyLocaleAdapter": true,
+    "inputAndProfileRetention": true,
+    "sheetCalculation": true,
+    "pdfCanvas": true,
+    "mapCanvas": true,
+    "servedAssetHashes": 227,
+    "fontSizes": [
+      "18px",
+      "16px"
+    ],
+    "workers": [
+      "/assets/sheet-formula.worker.js",
+      "/assets/maplibre/maplibre-gl-worker.mjs",
+      "/assets/pdf/pdf.worker.mjs"
+    ],
+    "skillReferences": 350,
+    "engines": {
+      "qr-code": {
+        "entry": "qr-code",
+        "name": "@hiroshi.inoue/ui-foundation-qr-code",
+        "filename": "hiroshi.inoue-ui-foundation-qr-code-0.7.0.tgz",
+        "sha256": "7617262988e94bec61c8fde06ab3319ade7feb69637fc8d8ed38096c419a05fd",
+        "size": 11667
+      },
+      "barcode": {
+        "entry": "barcode",
+        "name": "@hiroshi.inoue/ui-foundation-barcode",
+        "filename": "hiroshi.inoue-ui-foundation-barcode-0.7.0.tgz",
+        "sha256": "0381795eb9c07701aed0a7b086568351652af510fbdc9c98287d95d8a9a2cdd9",
+        "size": 16096
+      },
+      "spreadsheet": {
+        "entry": "spreadsheet",
+        "name": "@hiroshi.inoue/ui-foundation-spreadsheet",
+        "filename": "hiroshi.inoue-ui-foundation-spreadsheet-0.7.0.tgz",
+        "sha256": "ed3b2935df2911545c4511a4dbfb333c1008ea13f419c3a80e15a806a7958d5c",
+        "size": 103462
+      }
+    },
+    "metafileSha256": "b1756c75df95d852624ec4d908d210bc06f8e144feae62cbb23eea10c645181d"
+  },
+  "entries": {
+    "revision": "d055302405b497f2e8758feedb69434bda2b27a9",
+    "started": "2026-12-20T22:53:55Z",
+    "ended": "2026-12-20T23:07:40Z",
+    "exitCode": 0,
+    "logSha256": "1f88cc61ece65630820cf7075aaaba0074cd749527dbda2a97e5416c3beee47f",
+    "sourceSha256": "a681cee906c0e494dda0c85378b773845ebedd676295f01bcce63286fbe52ca9",
+    "entries": {
+      "alert": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 228846,
+        "lazyGzip": 0
+      },
+      "all-messages": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 223819,
+        "lazyGzip": 0
+      },
+      "playback": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 186158,
+        "lazyGzip": 0
+      },
+      "playback-editor": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 175534,
+        "lazyGzip": 35632
+      },
+      "playback-drawing": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 268027,
+        "lazyGzip": 0
+      },
+      "playback-drawing-canvas": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 268807,
+        "lazyGzip": 1151
+      },
+      "playback-media": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 245204,
+        "lazyGzip": 0
+      },
+      "drawing-layout": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 230476,
+        "lazyGzip": 0
+      },
+      "drawing": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 282076,
+        "lazyGzip": 0
+      },
+      "drawing-canvas": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 283061,
+        "lazyGzip": 0
+      },
+      "dialog": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 239131,
+        "lazyGzip": 0
+      },
+      "basic": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 682956,
+        "lazyGzip": 0,
+        "installedPaths": [
+          "node_modules/@angular/cdk",
+          "node_modules/@angular/common",
+          "node_modules/@angular/core",
+          "node_modules/@angular/forms",
+          "node_modules/@angular/platform-browser",
+          "node_modules/@standard-schema/spec",
+          "node_modules/entities",
+          "node_modules/parse5",
+          "node_modules/rxjs",
+          "node_modules/tslib",
+          "node_modules/zod"
+        ],
+        "typeInputs": [
+          "@angular/cdk",
+          "@angular/common",
+          "@angular/core",
+          "@angular/forms",
+          "@angular/platform-browser",
+          "rxjs"
+        ],
+        "optionalInputsBytes": {
+          "initial": {},
+          "lazy": {}
+        }
+      },
+      "sortable-list": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 276035,
+        "lazyGzip": 0
+      },
+      "motion": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 280311,
+        "lazyGzip": 0
+      },
+      "async-region": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 226346,
+        "lazyGzip": 0
+      },
+      "interaction": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 232334,
+        "lazyGzip": 0
+      },
+      "execution": {
+        "exercised": true,
+        "installed": 11,
+        "initialGzip": 228365,
+        "lazyGzip": 0
+      },
+      "spreadsheet": {
+        "exercised": true,
+        "installed": 12,
+        "initialGzip": 324223,
+        "lazyGzip": 0,
+        "installedPaths": [
+          "node_modules/@angular/cdk",
+          "node_modules/@angular/common",
+          "node_modules/@angular/core",
+          "node_modules/@angular/forms",
+          "node_modules/@angular/platform-browser",
+          "node_modules/@hiroshi.inoue/ui-foundation-spreadsheet",
+          "node_modules/@standard-schema/spec",
+          "node_modules/entities",
+          "node_modules/parse5",
+          "node_modules/rxjs",
+          "node_modules/tslib",
+          "node_modules/zod"
+        ],
+        "typeInputs": [
+          "@angular/cdk",
+          "@angular/core",
+          "adapter:fast-formula-parser",
+          "rxjs"
+        ],
+        "optionalInputsBytes": {
+          "initial": {
+            "@hiroshi.inoue/ui-foundation-spreadsheet": 465310
+          },
+          "lazy": {}
+        }
+      },
+      "qr-code": {
+        "exercised": true,
+        "installed": 12,
+        "initialGzip": 223728,
+        "lazyGzip": 11321,
+        "installedPaths": [
+          "node_modules/@angular/cdk",
+          "node_modules/@angular/common",
+          "node_modules/@angular/core",
+          "node_modules/@angular/forms",
+          "node_modules/@angular/platform-browser",
+          "node_modules/@hiroshi.inoue/ui-foundation-qr-code",
+          "node_modules/@standard-schema/spec",
+          "node_modules/entities",
+          "node_modules/parse5",
+          "node_modules/rxjs",
+          "node_modules/tslib",
+          "node_modules/zod"
+        ],
+        "typeInputs": [
+          "@angular/cdk",
+          "@angular/common",
+          "@angular/core",
+          "@angular/platform-browser",
+          "adapter:qrcode",
+          "rxjs"
+        ],
+        "optionalInputsBytes": {
+          "initial": {},
+          "lazy": {
+            "@hiroshi.inoue/ui-foundation-qr-code": 36494
+          }
+        }
+      },
+      "barcode": {
+        "exercised": true,
+        "installed": 12,
+        "initialGzip": 223982,
+        "lazyGzip": 16025,
+        "installedPaths": [
+          "node_modules/@angular/cdk",
+          "node_modules/@angular/common",
+          "node_modules/@angular/core",
+          "node_modules/@angular/forms",
+          "node_modules/@angular/platform-browser",
+          "node_modules/@hiroshi.inoue/ui-foundation-barcode",
+          "node_modules/@standard-schema/spec",
+          "node_modules/entities",
+          "node_modules/parse5",
+          "node_modules/rxjs",
+          "node_modules/tslib",
+          "node_modules/zod"
+        ],
+        "typeInputs": [
+          "@angular/cdk",
+          "@angular/common",
+          "@angular/core",
+          "@angular/platform-browser",
+          "adapter:jsbarcode",
+          "rxjs"
+        ],
+        "optionalInputsBytes": {
+          "initial": {},
+          "lazy": {
+            "@hiroshi.inoue/ui-foundation-barcode": 94176
+          }
+        }
+      },
+      "map": {
+        "exercised": false,
+        "installed": 36,
+        "initialGzip": 210005,
+        "lazyGzip": 326515
+      },
+      "chart": {
+        "exercised": false,
+        "installed": 15,
+        "initialGzip": 215386,
+        "lazyGzip": 365615
+      },
+      "gantt": {
+        "exercised": false,
+        "installed": 15,
+        "initialGzip": 211109,
+        "lazyGzip": 264042
+      },
+      "pdf-viewer": {
+        "exercised": false,
+        "installed": 12,
+        "initialGzip": 219594,
+        "lazyGzip": 176464
+      },
+      "code-editor": {
+        "exercised": false,
+        "installed": 34,
+        "initialGzip": 239380,
+        "lazyGzip": 292678
+      },
+      "markdown-editor": {
+        "exercised": false,
+        "installed": 35,
+        "initialGzip": 261570,
+        "lazyGzip": 292678
+      },
+      "diff-viewer": {
+        "exercised": false,
+        "installed": 22,
+        "initialGzip": 207775,
+        "lazyGzip": 166281
+      },
+      "json-viewer": {
+        "exercised": false,
+        "installed": 12,
+        "initialGzip": 213474,
+        "lazyGzip": 0
+      },
+      "rich-text-editor": {
+        "exercised": false,
+        "installed": 22,
+        "initialGzip": 239027,
+        "lazyGzip": 111046
+      },
+      "scheduler": {
+        "exercised": false,
+        "installed": 14,
+        "initialGzip": 260946,
+        "lazyGzip": 0
+      },
+      "agenda": {
+        "exercised": false,
+        "installed": 14,
+        "initialGzip": 260871,
+        "lazyGzip": 0
+      }
+    }
+  },
+  "consumers": {
+    "revision": "d055302405b497f2e8758feedb69434bda2b27a9",
+    "started": "2026-12-20T23:07:40Z",
+    "ended": "2026-12-20T23:18:02Z",
+    "exitCode": 0,
+    "logSha256": "640404c02be37142efd0d46fe395e44d6c1fe159382f8a82b73daa2f8d20eea6",
+    "sourceSha256": "5c9049d5e05affd4a801504b04a306d7b65a9093439dd37d41df6322345b34fa",
+    "baseline": {
+      "hash": "476173d1cf5064323647aee7c6ba1bc485d00d012b7092bee7ac296f4e18b3f1",
+      "bytes": 4504524,
+      "files": 334
+    },
+    "upgradeStory": {
+      "revision": "6f48d9c8f3c3b4380cd2313ce40db30ebb4af50c",
+      "path": "tests/fixture-app/integration/site.ts",
+      "sha256": "5fa4c335261cd2621a43eac855769dd021992d9cccc35b11b4c46516114a67b3"
+    },
+    "browsers": {
+      "chromium": "153.0.8010.12",
+      "firefox": "155.0",
+      "webkit": "26.6"
+    },
+    "cases": [
+      {
+        "screen": "analysis",
+        "phase": "candidate",
+        "chart": null,
+        "installed": 11,
+        "generated": {
+          "count": 284,
+          "bytes": 3674464,
+          "hash": "ed29e1fa7a8676a5061154afd27c5d0a26ffed09e00265b181809aaae4a78caf"
+        },
+        "lockSha256": "3f748bd2b55a50da21e3e10150938e3b17363e07cc1a8e8c0116e00c3e2a7891",
+        "requests": {
+          "chromium": 2,
+          "firefox": 2,
+          "webkit": 2
+        },
+        "initialGzip": 285601,
+        "lazyGzip": 0
+      },
+      {
+        "screen": "analysis",
+        "phase": "candidate",
+        "chart": "6.0.0",
+        "installed": 15,
+        "generated": {
+          "count": 284,
+          "bytes": 3674464,
+          "hash": "ed29e1fa7a8676a5061154afd27c5d0a26ffed09e00265b181809aaae4a78caf"
+        },
+        "lockSha256": "c3f996ad972bd82102098910b5a01c4a1480fc8d0a2250aa6fefaac7a3303c0c",
+        "requests": {
+          "chromium": 11,
+          "firefox": 11,
+          "webkit": 11
+        },
+        "initialGzip": 288014,
+        "lazyGzip": 362404
+      },
+      {
+        "screen": "analysis",
+        "phase": "candidate",
+        "chart": "6.1.0",
+        "installed": 15,
+        "generated": {
+          "count": 284,
+          "bytes": 3674464,
+          "hash": "ed29e1fa7a8676a5061154afd27c5d0a26ffed09e00265b181809aaae4a78caf"
+        },
+        "lockSha256": "e2385d95ede910e2dfd750b0466f16e55107a1b16fd116fe11da5ac0c79a57f8",
+        "requests": {
+          "chromium": 11,
+          "firefox": 11,
+          "webkit": 11
+        },
+        "initialGzip": 288014,
+        "lazyGzip": 377235
+      },
+      {
+        "screen": "analysis",
+        "phase": "candidate",
+        "chart": null,
+        "installed": 11,
+        "generated": {
+          "count": 284,
+          "bytes": 3674464,
+          "hash": "ed29e1fa7a8676a5061154afd27c5d0a26ffed09e00265b181809aaae4a78caf"
+        },
+        "lockSha256": "3f748bd2b55a50da21e3e10150938e3b17363e07cc1a8e8c0116e00c3e2a7891",
+        "requests": {
+          "chromium": 2,
+          "firefox": 2,
+          "webkit": 2
+        },
+        "initialGzip": 285601,
+        "lazyGzip": 0
+      },
+      {
+        "screen": "business",
+        "phase": "candidate",
+        "chart": null,
+        "installed": 11,
+        "generated": {
+          "count": 284,
+          "bytes": 3674464,
+          "hash": "ed29e1fa7a8676a5061154afd27c5d0a26ffed09e00265b181809aaae4a78caf"
+        },
+        "lockSha256": "90d8eb67c8af9d684899a7147f3e5e9d3a49781aa7e0f42121727041f3d3ffe2",
+        "requests": {
+          "chromium": 2,
+          "firefox": 2,
+          "webkit": 2
+        },
+        "initialGzip": 305615,
+        "lazyGzip": 0
+      },
+      {
+        "screen": "agents",
+        "phase": "candidate",
+        "chart": null,
+        "installed": 11,
+        "generated": {
+          "count": 284,
+          "bytes": 3674464,
+          "hash": "ed29e1fa7a8676a5061154afd27c5d0a26ffed09e00265b181809aaae4a78caf"
+        },
+        "lockSha256": "69e3e57ee5999040a17ff8915e9a7b06272ce570dbbc42a4bb9dbb069d83c4d0",
+        "requests": {
+          "chromium": 2,
+          "firefox": 2,
+          "webkit": 2
+        },
+        "initialGzip": 310052,
+        "lazyGzip": 0
+      },
+      {
+        "screen": "site",
+        "phase": "candidate",
+        "chart": null,
+        "installed": 11,
+        "generated": {
+          "count": 284,
+          "bytes": 3674464,
+          "hash": "ed29e1fa7a8676a5061154afd27c5d0a26ffed09e00265b181809aaae4a78caf"
+        },
+        "lockSha256": "ea52a211d687a2a10be7e35cbc6c31916d55ba7aa085a0461b73bc613af2afe7",
+        "requests": {
+          "chromium": 2,
+          "firefox": 2,
+          "webkit": 2
+        },
+        "initialGzip": 186451,
+        "lazyGzip": 0
+      },
+      {
+        "screen": "site",
+        "phase": "candidate",
+        "chart": null,
+        "installed": 11,
+        "generated": {
+          "count": 284,
+          "bytes": 3674464,
+          "hash": "ed29e1fa7a8676a5061154afd27c5d0a26ffed09e00265b181809aaae4a78caf"
+        },
+        "lockSha256": "ea52a211d687a2a10be7e35cbc6c31916d55ba7aa085a0461b73bc613af2afe7",
+        "requests": {
+          "chromium": 4,
+          "firefox": 4,
+          "webkit": 4
+        },
+        "initialGzip": 188042,
+        "lazyGzip": 7072
+      },
+      {
+        "screen": "site",
+        "phase": "candidate",
+        "chart": null,
+        "installed": 11,
+        "generated": {
+          "count": 284,
+          "bytes": 3674464,
+          "hash": "ed29e1fa7a8676a5061154afd27c5d0a26ffed09e00265b181809aaae4a78caf"
+        },
+        "lockSha256": "ea52a211d687a2a10be7e35cbc6c31916d55ba7aa085a0461b73bc613af2afe7",
+        "requests": {
+          "chromium": 2,
+          "firefox": 2,
+          "webkit": 2
+        },
+        "initialGzip": 186451,
+        "lazyGzip": 0
+      },
+      {
+        "screen": "editor",
+        "phase": "candidate",
+        "chart": null,
+        "installed": 11,
+        "generated": {
+          "count": 284,
+          "bytes": 3674464,
+          "hash": "ed29e1fa7a8676a5061154afd27c5d0a26ffed09e00265b181809aaae4a78caf"
+        },
+        "lockSha256": "4fe9bf39dda6f3f8d28df0e0285add25b0a7c869ca74cb7bb2800a53942c3dd3",
+        "requests": {
+          "chromium": 2,
+          "firefox": 2,
+          "webkit": 2
+        },
+        "initialGzip": 371523,
+        "lazyGzip": 0
+      }
+    ],
+    "upgrade": [
+      {
+        "screen": "site",
+        "phase": "baseline",
+        "chart": null,
+        "installed": 11,
+        "generated": {
+          "count": 279,
+          "bytes": 4071758,
+          "hash": "26500f9b2d43e01ec3a949259115768fdbfcaba3c3b56f451d37b5d9f5bf849e"
+        },
+        "lockSha256": "5745e1e4af06ad9d56e2abe20a01d007a77b6c172996bd1d89e2d75c7b62da14",
+        "requests": {
+          "chromium": 4,
+          "firefox": 4,
+          "webkit": 4
+        },
+        "initialGzip": 184684,
+        "lazyGzip": 6936
+      },
+      {
+        "screen": "site",
+        "phase": "candidate",
+        "chart": null,
+        "installed": 11,
+        "generated": {
+          "count": 284,
+          "bytes": 3674464,
+          "hash": "ed29e1fa7a8676a5061154afd27c5d0a26ffed09e00265b181809aaae4a78caf"
+        },
+        "lockSha256": "5745e1e4af06ad9d56e2abe20a01d007a77b6c172996bd1d89e2d75c7b62da14",
+        "requests": {
+          "chromium": 4,
+          "firefox": 4,
+          "webkit": 4
+        },
+        "initialGzip": 184731,
+        "lazyGzip": 7072
+      },
+      {
+        "screen": "site",
+        "phase": "restored",
+        "chart": null,
+        "installed": 11,
+        "generated": {
+          "count": 279,
+          "bytes": 4071758,
+          "hash": "26500f9b2d43e01ec3a949259115768fdbfcaba3c3b56f451d37b5d9f5bf849e"
+        },
+        "lockSha256": "5745e1e4af06ad9d56e2abe20a01d007a77b6c172996bd1d89e2d75c7b62da14",
+        "requests": {
+          "chromium": 4,
+          "firefox": 4,
+          "webkit": 4
+        },
+        "initialGzip": 184684,
+        "lazyGzip": 6936
+      }
+    ]
+  },
+  "audit": {
+    "revision": "d055302405b497f2e8758feedb69434bda2b27a9",
+    "started": "2026-12-20T23:41:59Z",
+    "ended": "2026-12-20T23:42:08Z",
+    "exitCode": 0,
+    "logSha256": "7860af99ebaa021c1ad1df16e8961ac4941e2470fe1946942777cccbe3e6d14f",
+    "sourceSha256": "03e157e5873341c16dc4b21c47ac6c9512a0f39b196aee21cbe9246486667134",
+    "observedAt": "2026-12-20T23:42:08.907Z",
+    "platform": "darwin",
+    "arch": "arm64",
+    "node": "v26.14.0",
+    "lockSha256": "d9a49ff87f09a3aa8ece4b76e9ca03091907140d45a706a118a97ac957ff4432",
+    "status": "Verified",
+    "security": {
+      "status": "Verified",
+      "high": 0,
+      "critical": 0,
+      "total": 0,
+      "response": {
+        "auditReportVersion": 2,
+        "vulnerabilities": {},
+        "metadata": {
+          "vulnerabilities": {
+            "info": 0,
+            "low": 0,
+            "moderate": 0,
+            "high": 0,
+            "critical": 0,
+            "total": 0
+          },
+          "dependencies": {
+            "prod": 1,
+            "dev": 302,
+            "optional": 81,
+            "peer": 0,
+            "peerOptional": 0,
+            "total": 302
+          }
+        }
+      },
+      "command": "npm audit --json --include=dev --include=optional --include=peer --registry=https://registry.npmjs.org",
+      "exitStatus": 0,
+      "registry": "https://registry.npmjs.org",
+      "npmVersion": "11.21.3"
+    },
+    "scopes": {
+      "bundledCli": [
+        {
+          "name": "yaml",
+          "version": "2.9.1"
+        }
+      ],
+      "bundledChecker": [
+        {
+          "name": "cssesc",
+          "version": "3.0.0"
+        },
+        {
+          "name": "nanoid",
+          "version": "3.3.20"
+        },
+        {
+          "name": "picocolors",
+          "version": "1.1.1"
+        },
+        {
+          "name": "postcss",
+          "version": "8.5.30"
+        },
+        {
+          "name": "postcss-scss",
+          "version": "4.0.9"
+        },
+        {
+          "name": "postcss-selector-parser",
+          "version": "7.1.6"
+        },
+        {
+          "name": "postcss-value-parser",
+          "version": "4.2.0"
+        },
+        {
+          "name": "source-map-js",
+          "version": "1.2.2"
+        },
+        {
+          "name": "tailwindcss",
+          "version": "4.3.0"
+        },
+        {
+          "name": "util-deprecate",
+          "version": "1.0.2"
+        },
+        {
+          "name": "yaml",
+          "version": "2.9.1"
+        }
+      ],
+      "runtimeEngines": [
+        "@codemirror/autocomplete",
+        "@codemirror/commands",
+        "@codemirror/lang-javascript",
+        "@codemirror/lang-json",
+        "@codemirror/lang-markdown",
+        "@codemirror/merge",
+        "@codemirror/state",
+        "@codemirror/view",
+        "echarts",
+        "fast-formula-parser",
+        "jsonc-parser",
+        "maplibre-gl",
+        "marked",
+        "prosemirror-commands",
+        "prosemirror-history",
+        "prosemirror-keymap",
+        "prosemirror-model",
+        "prosemirror-schema-basic",
+        "prosemirror-state",
+        "prosemirror-view",
+        "pdfjs-dist",
+        "qrcode",
+        "jsbarcode",
+        "temporal-polyfill"
+      ],
+      "foundation": [
+        "@angular/cdk",
+        "@angular/common",
+        "@angular/core",
+        "@angular/forms",
+        "@angular/platform-browser",
+        "@lucide/angular",
+        "rxjs"
+      ],
+      "consumerBuildTools": [
+        "@angular/compiler",
+        "@angular/compiler-cli",
+        "@babel/core",
+        "esbuild",
+        "typescript",
+        "tailwindcss",
+        "@tailwindcss/cli",
+        "@types/qrcode"
+      ],
+      "consumerBuildToolClosureInstances": 156,
+      "consumerBuildToolMissingDependencies": [],
+      "generatedAppClosureInstances": 129,
+      "generatedAppMissingDependencies": [],
+      "inventoryInstances": 302
+    },
+    "unknownNotices": [
+      {
+        "name": "@napi-rs/canvas-darwin-arm64",
+        "version": "1.0.10",
+        "path": "node_modules/@napi-rs/canvas-darwin-arm64",
+        "file": null,
+        "status": "Unknown",
+        "shippingGateExcluded": true,
+        "reason": "Original license text is Unknown. Exact platform native code is excluded from this measured shipment; see nativeExclusionProof."
+      }
+    ],
+    "native": {
+      "name": "@napi-rs/canvas-darwin-arm64",
+      "version": "1.0.10",
+      "platform": "darwin",
+      "arch": "arm64",
+      "verified": true,
+      "originalLicenseStatus": "Unknown",
+      "reportPassed": true,
+      "tarballMatches": true,
+      "metafileHashMatches": true,
+      "inputPathsHashMatches": true,
+      "outputBindingsVerified": true,
+      "noCanvasInputs": true,
+      "noNativeInputs": true,
+      "noNativeFiles": true,
+      "noNativeBinaryCopies": true,
+      "metafileSha256": "b1756c75df95d852624ec4d908d210bc06f8e144feae62cbb23eea10c645181d",
+      "canvasInputs": [],
+      "nativeInputs": [],
+      "nativeSha256": "207921c48ce2f93b85548ffc1a1226d50d3e1c2cece96a711844828a62fdbabe",
+      "nativeFiles": [],
+      "nativeBinaryCopies": []
+    },
+    "limits": [
+      "Declared runtime dependency/required-peer closure is conservative; the separately bound browser metafile measures this consumer only.",
+      "Optional packages absent for this OS remain lock inventory, not executed tests. Inactive optional-platform missing bundled versions and licenses remain Unknown.",
+      "The native canvas platform package original-license text remains Unknown even if its exclusion from this exact shipment is verified.",
+      "npm advisory responses are time-bound and do not prove absence of unknown vulnerabilities, malicious code, or application misuse.",
+      "Preserved notice bytes and SPDX metadata do not establish legal compliance or select the project license."
+    ],
+    "research": {
+      "revision": "f1b1ec2675126391406c9c60bedad58cf907e4bd",
+      "started": "2026-12-20T22:25:59Z",
+      "ended": "2026-12-20T22:26:00Z",
+      "exitCode": 0,
+      "logSha256": "70ca7e9c9585a9750b2ef25d9088021a7fd125c54323414fb685f8f45e62f7a4",
+      "vulnerabilities": {
+        "info": 0,
+        "low": 0,
+        "moderate": 0,
+        "high": 0,
+        "critical": 0,
+        "total": 0
+      },
+      "dependencies": {
+        "prod": 13,
+        "dev": 3,
+        "optional": 0,
+        "peer": 0,
+        "peerOptional": 0,
+        "total": 15
+      }
+    }
+  }
+}

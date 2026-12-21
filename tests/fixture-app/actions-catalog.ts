@@ -1,4 +1,5 @@
 import {ChangeDetectionStrategy,Component,Injectable,inject,signal} from '@angular/core';
+import {PlaybackController,PlaybackControls} from '../../.ui/generated/angular/playback';
 import {FormControl,ReactiveFormsModule} from '@angular/forms';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {uiProfiles} from '../../.ui/generated/profiles';
@@ -9,7 +10,7 @@ export class ClipboardHarness {
  readonly write:ClipboardWriter=async text=>{this.calls.update(value=>value+1);if(this.mode()==='reject')throw new Error('fixtureが権限拒否を発生');if(this.mode()==='pending')await new Promise<void>(resolve=>{this.resolvePending=resolve;});else await navigator.clipboard.writeText(text);this.copiedText.set(text);};
  finish():void{this.resolvePending?.();this.resolvePending=null;}
 }
-@Component({selector:'fixture-app',standalone:true,imports:[ReactiveFormsModule,ActionControl,ActionLink,ConfirmDialog,Menubar,IconButton,ButtonGroup,ToggleButton,SegmentedControl,SplitButton,FloatingActionButton,Toolbar,CopyButton],changeDetection:ChangeDetectionStrategy.OnPush,
+@Component({selector:'fixture-app',standalone:true,imports:[ReactiveFormsModule,ActionControl,ActionLink,ConfirmDialog,Menubar,IconButton,ButtonGroup,ToggleButton,SegmentedControl,SplitButton,FloatingActionButton,Toolbar,CopyButton,PlaybackControls],changeDetection:ChangeDetectionStrategy.OnPush,
  providers:[ClipboardHarness,{provide:UI_CLIPBOARD_WRITER,useFactory:()=>inject(ClipboardHarness).write}],
  template:`<main class="actions-catalog" [attr.data-ui-profile]="profile()" [attr.dir]="rtl()?'rtl':'ltr'"><h1>操作部品の確認</h1><a href="/catalog">表・入力・日付・通知</a> <a href="/catalog/layout">配置部品</a>
  <div class="catalog-setting"><label for="actions-profile">表示設定</label><span class="ui-select-control fixture-select"><select class="ui-field-control" id="actions-profile" [value]="profile()" (change)="profile.set(value($event))">@for(p of profiles;track p.id){<option [value]="p.id" [selected]="p.id===profile()">{{p.label}}</option>}</select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></div><label><input type="checkbox" [checked]="rtl()" (change)="rtl.set(checked($event))">RTL</label>
@@ -40,8 +41,18 @@ export class ClipboardHarness {
    <button uiAction disabled aria-disabled="true">全件の再取得は利用できません</button>
    <p data-testid="retry-counts">操作 {{retryClicks()}} / 送信 {{retryRequests()}}</p>
  </section>
+ <section aria-label="入力の確定と再生の検証">
+   <h2>下書きの確認</h2>
+   <button uiAction [disabled]="saved()" [focusOnDisable]="receipt" (click)="saved.set(true)">下書きを確定</button>
+   <button uiAction [disabled]="!saved()" [focusOnDisable]="receipt" (click)="player.pause();saved.set(false)">下書きの編集を再開</button>
+   <p #receipt tabindex="-1" data-testid="draft-result">{{saved() ? '確定しました。' : '編集中です。'}}</p>
+   <ui-playback-controls [controller]="player" [disabledReason]="saved() ? null : '下書きを確定すると再生できます。'"/>
+ </section>
  </main>`,styles:`.actions-catalog{box-sizing:border-box;max-inline-size:var(--ui-size-content);margin-inline:auto;padding:var(--ui-space-page);color:var(--ui-color-text);background:var(--ui-color-surface);font-family:var(--ui-font-body);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);overflow-wrap:anywhere;}.actions-catalog>section{margin-block:var(--ui-space-section);min-inline-size:0;}h1{font-size:var(--ui-text-heading);line-height:var(--ui-leading-heading);}h2{font-size:var(--ui-text-body);line-height:var(--ui-leading-heading);font-weight:var(--ui-weight-heading);}label{min-block-size:var(--ui-size-control);}select{max-inline-size:100%;}.options{display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);}section>button,section>a{margin-block:var(--ui-space-control-gap);margin-inline-end:var(--ui-space-control-gap);}section>form{display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);align-items:center;}ui-toolbar{max-inline-size:100%;}`})
 export class ActionsCatalog {
+ readonly saved=signal(false);
+ readonly player=new PlaybackController({version:1,scenes:[{id:'preview',name:'確認',durationMs:4000,tracks:[]}]});
+ ngOnDestroy(){this.player.destroy();}
  readonly retryPending = signal(false);
  readonly retryClicks = signal(0);
  readonly retryRequests = signal(0);

@@ -1,0 +1,75 @@
+{
+  "revision": "d055302405b497f2e8758feedb69434bda2b27a9",
+  "started": "2026-12-20T22:52:40Z",
+  "ended": "2026-12-21T01:09:51Z",
+  "exitCode": 0,
+  "logSha256": "b655fafd998e5279c11b5f2b66e021f9f186f12f3fbfe83459116e73774b0e53",
+  "cli": "d5aa30807e7b260f78553aa9485087c1aeb9b691537c7df4d8b8f7ca22911a1f",
+  "command": "npm test",
+  "warnings": "UI warning classification: 150/150; 0 source errors; 0 unclassified; 0 stale.",
+  "stats": {
+    "config": {
+      "tests": 78,
+      "pass": 78,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "generation": {
+      "tests": 89,
+      "pass": 89,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "package": {
+      "tests": 11,
+      "pass": 11,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "static": {
+      "tests": 651,
+      "pass": 651,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    },
+    "model": {
+      "tests": 358,
+      "pass": 358,
+      "fail": 0,
+      "cancelled": 0,
+      "skipped": 0,
+      "todo": 0
+    }
+  },
+  "chromium": {
+    "count": 2218,
+    "workers": 2,
+    "passed": 2218,
+    "failures": 0
+  },
+  "chart": {
+    "scenarios": 34,
+    "passed": 34,
+    "minContrast": 14.645016318974449,
+    "exactMismatches": 0,
+    "sourceSha256": "f44a7848faaa99bf071862c8082b0c9ecfd1aa462241eb52f2ebe8124789f64e",
+    "inkIntersections": 0,
+    "fontBoxIntersections": 52,
+    "clippedInkPixels": 0,
+    "totalExactMismatchPixels": 0
+  },
+  "fixture": {
+    "before": "7e315fde76d4252e9969987810861fa8f7e50d89361feccbdde925d27e346ed3",
+    "after": "7e315fde76d4252e9969987810861fa8f7e50d89361feccbdde925d27e346ed3",
+    "count": 326,
+    "during": "7e315fde76d4252e9969987810861fa8f7e50d89361feccbdde925d27e346ed3"
+  }
+}

@@ -5,7 +5,7 @@ export * from './execution';
 export { AsyncRegion, type AsyncRegionState } from './async-region';
 export { ActionFeedback, type ActionFeedbackState } from './action-feedback';
 export { RadioGroup, RadioOption } from './radio-group';
-export { Navigation, Breadcrumb, NavigationItem } from './navigation';
+export { Navigation, Breadcrumb, NavigationItem, ChapterNavigation } from './navigation';
 export {SideNav,BottomNavigation} from './navigation-tree';
 export {AnchorNavigation,type AnchorNavigationItem} from './anchor-navigation';
 export {type NavigationNode,type BreadcrumbItem,type MegaMenuGroup,type PaletteCommand} from './navigation-model';
@@ -147,7 +147,8 @@ export {ColumnFilter,ColumnChooser,FilterChips,SearchPanel,TableToolbar,tableOpe
 export {copyTableMatrix,downloadTableCsv,createTablePrintDocument} from './table-output';
 export {tableDraft,parseTableDraft,tableEditProblem,validateTableRowDraft,tableEditStillCurrent,tableHeaderProblem,tableHeaderRows,tableCellHeaders,aggregateTable,groupTable,flattenTableGroups,gridCellMove,gridRangeContains,gridRangeCells,tableOutputRows,tableOutputMatrix,serializeTableMatrix,parseTableMatrix,prepareTablePaste,cloneTableState,type TableEditableColumn,type TableEditChange,type TableEditRequest,type TableDraftResult,type TableHeaderGroup,type TableHeaderCell,type TableAggregateKind,type TableAggregate,type TableAggregateValue,type TableRowGroup,type TableGroupEntry,type GridCell as TableGridCell,type GridRange,type TableOutputScope,type TablePasteResult} from './table-advanced-model';
 
-export {UI_LOCALE,UiLocaleScope,UiStableMessagePipe,provideUiLocale,injectUiLocale,injectUiMessage,injectUiMessageText} from './locale';
+export { UI_LOCALE, UiLocaleScope, provideUiLocale, injectUiLocale } from './locale';
+export { UiStableMessagePipe, injectUiMessage, injectUiMessageText } from './public-messages';
 export {defaultUiLocale,resolveUiLocale} from './locale-model';
 export type {UiDirection,UiLocaleOptions,UiLocaleResolved} from './locale-model';
 

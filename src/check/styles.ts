@@ -65,6 +65,22 @@ export function diagnostic(location: SourceLocation, rule: string, severity: 'er
 type ValueNode = ReturnType<typeof valueParser>['nodes'][number];
 const termsOf = (nodes: ValueNode[]) => nodes.filter(node => node.type !== 'space' && node.type !== 'comment');
 
+// The parser splits * only directly inside calc(). In min() and nested
+// parentheses it can instead return a word "2*" or a function named "2*var".
+function mathTerms(nodes: ValueNode[]): ValueNode[] {
+  return nodes.flatMap((node): ValueNode[] => {
+    if ((node.type !== 'word' && node.type !== 'function') || !node.value.includes('*')) return [node];
+    const parts = node.value.split(/(?<!\\)(\*)/);
+    let offset = node.sourceIndex;
+    return parts.flatMap((value, index): ValueNode[] => {
+      const sourceIndex = offset;
+      offset += value.length;
+      if (node.type === 'function' && index === parts.length - 1) return [{ ...node, value, sourceIndex }];
+      return value ? [{ type: 'word', value, sourceIndex, sourceEndIndex: offset }] : [];
+    });
+  });
+}
+
 // Mark only the bound itself. The normal visitor must still check every other
 // operand, alias writer and fallback, even when the expression is unresolved.
 function layoutBounds(property: string, nodes: ValueNode[]): Set<ValueNode> {
@@ -83,9 +99,11 @@ function layoutBounds(property: string, nodes: ValueNode[]): Set<ValueNode> {
     } else if (fn === 'min' && terms.some(term => term.type === 'div' && term.value === ',')) {
       terms.forEach((term, i) => {
         if (i && terms[i - 1].value !== ',' || i + 1 < terms.length && terms[i + 1].value !== ',') return;
-        if (grid) {
-          if (term.type === 'word' && term.value === '100%') bounds.add(term);
-        } else inspect(term);
+        // A direct argument bounds the inline size to its parent. Never
+        // exempt a percentage inside arithmetic, var() or a block height.
+        if (term.type === 'word' && term.value === '100%' && (grid || dimension === 'width' || dimension === 'inline-size')) {
+          bounds.add(term);
+        } else if (!grid) inspect(term);
       });
     } else if (!grid && fn === 'calc' && terms[0]?.type === 'word' && viewport.test(terms[0].value) && terms.length > 1) {
       // Full viewport minus one or more offsets, optionally scaled by a count.
@@ -147,16 +165,53 @@ export function checkStyle(property: string, value: string, location: SourceLoca
     } else add('unresolved', 'warning', `Custom property ${name} cannot be resolved to a semantic token.`);
   };
   const bounds = layoutBounds(normalizedProperty, parsed.nodes);
+  const parentCap = [...bounds].some(term => term.value === '100%');
+  const operator = (term: ValueNode) =>
+    (term.type === 'word' || term.type === 'div') && /^[-+*/]$/.test(term.value);
+  const composition = (categories: string[]) =>
+    [...new Set([...categories, ...(categories.includes('space') ? ['size', 'border', 'text'] : []), 'leading'])];
   let aliasBudget = 512;
   type AliasStep = { resolve: LocalAliasResolver; name: string };
-  const visit = (nodes: ValueNode[], parent = '', categories = spec.categories, coefficients = false, aliases = resolveAlias, seen: readonly AliasStep[] = []): void => {
-    for (const node of nodes) {
+  type MathEdges = { before: boolean; after: boolean };
+  // CSS substitutes an alias or fallback into the surrounding math function.
+  // Check each comma-separated operand independently, just as for direct input.
+  const visitValue = (nodes: ValueNode[], parent: string, categories: string[], coefficients: boolean,
+    aliases: LocalAliasResolver | undefined, seen: readonly AliasStep[], outer?: MathEdges): void => {
+    const math = supportedMath.test(parent);
+    const fragment = referenceOnly && normalizedProperty.startsWith('--') && (!parent || parent === 'var');
+    const terms = math || fragment ? mathTerms(nodes) : nodes;
+    if (!math) return visit(terms, parent, categories, coefficients, aliases, seen);
+    const length = categories.some(category => ['space', 'size', 'border', 'text', 'radius'].includes(category));
+    if (!length || !parentCap) {
+      return visit(terms, parent, length ? composition(categories) : categories, coefficients, aliases, seen);
+    }
+    let start = 0;
+    for (let i = 0; i <= terms.length; i++) {
+      if (i < terms.length && !(terms[i].type === 'div' && terms[i].value === ',')) continue;
+      // A variable can expand to several arguments. An operator outside
+      // its value reaches only the first or last argument, not the others.
+      visit(termsOf(terms.slice(start, i)), parent, categories, coefficients, aliases, seen, {
+        before: start === 0 && !!outer?.before,
+        after: i === terms.length && !!outer?.after
+      });
+      start = i + 1;
+    }
+  };
+  const visit = (nodes: ValueNode[], parent = '', direct = spec.categories, coefficients = false,
+    aliases = resolveAlias, seen: readonly AliasStep[] = [], edges?: MathEdges): void => {
+    for (const [index, node] of nodes.entries()) {
       if (node.type === 'space' || node.type === 'comment' || node.type === 'div') continue;
+      // Two adjacent variables may supply a comma, not an operator.
+      const outer = edges && {
+        before: index === 0 ? edges.before : operator(nodes[index - 1]),
+        after: index === nodes.length - 1 ? edges.after : operator(nodes[index + 1])
+      };
+      const categories = outer?.before || outer?.after ? composition(direct) : direct;
       if (node.type === 'function') {
         const fn = node.value.toLowerCase();
         if (node.unclosed) add('parse-error', 'error', 'Unclosed CSS value function.');
         if (!fn && supportedMath.test(parent)) {
-          const terms = node.nodes.filter(child => child.type !== 'space' && child.type !== 'comment');
+          const terms = termsOf(mathTerms(node.nodes));
           let needsOperand = true, malformed = false;
           const consume = (operator: boolean) => { if (needsOperand === operator) malformed = true; needsOperand = operator; };
           for (const term of terms) {
@@ -171,7 +226,8 @@ export function checkStyle(property: string, value: string, location: SourceLoca
           }
           if (!terms.length) add('parse-error', 'error', 'Empty CSS math group.');
           else if (malformed || needsOperand) add('parse-error', 'error', 'CSS math group has a missing operand or operator.');
-          visit(node.nodes, parent, categories, coefficients, aliases, seen);
+          const groupCategories = parentCap && terms.some(operator) ? composition(categories) : categories;
+          visit(terms, parent, groupCategories, coefficients, aliases, seen);
           continue;
         }
         if (fn === 'var') {
@@ -198,7 +254,8 @@ export function checkStyle(property: string, value: string, location: SourceLoca
                 const previousFragments = aliasFragments;
                 aliasPath = `${previous ? previous + ' -> ' : ''}${name}=${candidate.value}`;
                 aliasFragments ||= !!candidate.fragments;
-                visit(valueParser(candidate.value).nodes, parent, categories, coefficients, candidate.resolve, [...seen, { resolve: candidate.resolve, name }]);
+                visitValue(valueParser(candidate.value).nodes, parent, direct, coefficients, candidate.resolve,
+                  [...seen, { resolve: candidate.resolve, name }], outer);
                 rootDeclaration = previousRoot;
                 aliasPath = previous;
                 aliasFragments = previousFragments;
@@ -206,7 +263,7 @@ export function checkStyle(property: string, value: string, location: SourceLoca
             }
           } else add('parse-error', 'error', 'var() requires a custom property.');
           const comma = node.nodes.findIndex((item) => item.type === 'div' && item.value === ',');
-          if (comma >= 0) visit(node.nodes.slice(comma + 1), parent || fn, categories, coefficients, aliases, seen);
+          if (comma >= 0) visitValue(node.nodes.slice(comma + 1), parent || fn, direct, coefficients, aliases, seen, outer);
           continue;
         }
         if (fn === 'url') continue;
@@ -259,10 +316,9 @@ export function checkStyle(property: string, value: string, location: SourceLoca
         }
         if (fn === 'env') { add('unresolved', 'warning', 'Environment-dependent CSS value cannot be statically verified.'); continue; }
         if (/^(calc|min|max|clamp|round|mod|rem|abs|sign|pow|sqrt|hypot|log|exp|sin|cos|tan|asin|acos|atan|atan2|linear-gradient|radial-gradient|conic-gradient|repeating-linear-gradient|repeating-radial-gradient|color-mix|drop-shadow|blur|brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia|translate[xyz3d]*|scale[xyz3d]*|rotate[xyz3d]*|skew[xy]*|matrix(?:3d)?|perspective|inset|circle|ellipse|polygon|rect|fit-content|repeat|minmax|cubic-bezier|steps|linear)$/.test(fn)) {
-          const lengthComposition = /^(calc|min|max|clamp)$/.test(fn) && categories.some((category) => ['space', 'size', 'border', 'text', 'radius'].includes(category));
           const functionCategories = fn === 'drop-shadow' ? ['size', 'space', 'border', 'color'] : fn === 'blur' ? ['size'] : /^(brightness|contrast|grayscale|invert|opacity|saturate|sepia)$/.test(fn) ? ['opacity'] : categories;
-          const composedCategories = lengthComposition ? [...new Set([...categories, ...(categories.includes('space') ? ['size', 'border', 'text'] : []), 'leading'])] : functionCategories;
-          visit(node.nodes, fn, composedCategories, supportedMath.test(fn) && (coefficients || /var\(/.test(valueParser.stringify(node.nodes))), aliases, seen);
+          const allowCoefficients = supportedMath.test(fn) && (coefficients || /var\(/.test(valueParser.stringify(node.nodes)));
+          visitValue(node.nodes, fn, functionCategories, allowCoefficients, aliases, seen);
         } else add('unresolved', 'warning', `CSS/Sass function ${node.value}() cannot be statically resolved.`);
         continue;
       }
@@ -299,7 +355,7 @@ export function checkStyle(property: string, value: string, location: SourceLoca
       add('literal-token', 'error', `Concrete value ${node.value} in ${normalizedProperty} needs a semantic token or a justified exception.`);
     }
   };
-  visit(parsed.nodes);
+  visitValue(parsed.nodes, '', spec.categories, false, resolveAlias, []);
   for (const issue of found.values()) {
     const finding = diagnostic(location, issue.rule, issue.severity, issue.message,
       issue.rule === 'unresolved' ? 'Review this unresolved value; use an explicit semantic token where possible.' : 'Use a semantic token of the matching category, or record a narrow reasoned exception.',

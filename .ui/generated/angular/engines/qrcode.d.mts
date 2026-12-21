@@ -1,4 +1,4 @@
-// The generated module embeds the encoder. Consumers need no ambient npm types.
+// The generated adapter and the optional encoder share this interface.
 declare const qr: {
   toCanvas(canvas: HTMLCanvasElement, value: string, options: {
     width: number;

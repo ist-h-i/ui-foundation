@@ -1,0 +1,45 @@
+--- scripts/verification/playback-media-comparison.mjs
++++ trace.mjs
+@@ -68,0 +69 @@
++        if(kind==='video')window.readDetails(actual,display);
+@@ -77,0 +79,32 @@
++}
++
++
++function trace() {
++  const m=document.querySelector('playback-media-demo video');
++  const clock=document.querySelector('[data-media-clock]');
++  const player=window.ng.getComponent(document.querySelector('playback-media-demo')).controller();
++  const rows=window.trace=[];
++  let mediaTime=null,call=0,seq=0,reg=null;
++  function capture(ev,extra) {
++    rows.push({at:performance.now(),ev,seq,current:m.currentTime*1000,mediaTime,call,ready:m.readyState,seeking:m.seeking,paused:m.paused,
++      accepted:player.state().timeMs,generation:player.state().generation,display:Number(clock.dataset.mediaClock),...extra});
++  }
++  document.querySelector('[data-seek]').addEventListener('input',e=>{++seq;capture('requested',{requested:e.target.valueAsNumber});},true);
++  for(const ev of ['seeking','seeked','loadeddata','timeupdate','waiting','play','playing','pause','ended','ratechange']) {
++    m.addEventListener(ev,()=>capture(ev));
++  }
++  const request=m.requestVideoFrameCallback.bind(m);
++  m.requestVideoFrameCallback=fn=>{
++    const registered={seq,at:performance.now(),generation:player.state().generation};
++    const id=request((now,frame)=>{
++      mediaTime=frame.mediaTime*1000;
++      call=id;
++      fn(now,frame);
++      capture('rvfc',{registered,id,now,presentedFrames:frame.presentedFrames,expected:frame.expectedDisplayTime,presentationTime:frame.presentationTime});
++    });
++    return id;
++  };
++  const cancel=m.cancelVideoFrameCallback.bind(m);
++  m.cancelVideoFrameCallback=id=>{capture('cancel',{id});return cancel(id);};
++  window.readDetails=(actual,display)=>capture('observe',{actual,display});
++  capture('installed',{duration:m.duration,buffered:Array.from({length:m.buffered.length},(_,i)=>[m.buffered.start(i),m.buffered.end(i)])});
+@@ -98,0 +132 @@
++    if(kind==='video')await page.evaluate(trace);
+@@ -127 +161 @@
+-    console.log(name,kind,run.absoluteErrorMs);
++    console.log(name,kind,run.absoluteErrorMs,'warmup',run.rounds[0].rows.slice(0,2));
+@@ -129 +163 @@
+-  } finally {await page.close();}
++  } finally {if(kind==='video')run.trace=await page.evaluate(()=>window.trace);await page.close();}

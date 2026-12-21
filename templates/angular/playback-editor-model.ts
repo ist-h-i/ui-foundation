@@ -35,13 +35,20 @@ function shift<T>(values: T[], index: number, delta: number) {
   [values[next], values[index]] = [values[index], values[next]];
 }
 
+// Drafts follow key identity. A repeated command creates new keys, whereas
+// Undo and Redo restore the stored instances without applying the edit again.
+function copyTrack(track: PlaybackTrack): PlaybackTrack {
+  requireEdit(Array.isArray(track?.keys), 'invalid-playback');
+  return {...track, keys: track.keys.map(key => ({...key}))};
+}
+
 function editKeys(track: PlaybackTrack, edit: Extract<PlaybackEdit,{trackId: string}>, duration: number) {
   requireEdit(!track.seriesId, 'read-only');
   const keys = track.keys;
   let next: PlaybackKeyframe[];
   switch (edit.type) {
     case 'add-key':
-      next = [...keys, edit.key];
+      next = [...keys, {...edit.key}];
       break;
     case 'update-key': {
       const index = keys.findIndex(k => k.timeMs === edit.timeMs);
@@ -49,7 +56,7 @@ function editKeys(track: PlaybackTrack, edit: Extract<PlaybackEdit,{trackId: str
       const old = keys[index];
       if (old.timeMs === edit.key.timeMs && old.value === edit.key.value && old.curve === edit.key.curve) return track;
       next = keys.slice();
-      next[index] = edit.key;
+      next[index] = {...edit.key};
       break;
     }
     case 'remove-keys':
@@ -93,10 +100,12 @@ export function applyPlaybackEdit(doc: PlaybackDocument, edit: PlaybackEdit): Pl
   const scene = scenes[index];
   switch (edit.type) {
     case 'add-scene':
-      scenes.splice(index + 1, 0, edit.scene);
+      requireEdit(Array.isArray(edit.scene?.tracks), 'invalid-playback');
+      scenes.splice(index + 1, 0, {...edit.scene, tracks: edit.scene.tracks.map(copyTrack)});
       break;
     case 'duplicate-scene':
-      scenes.splice(index + 1, 0, {...scene, id: edit.id, name: edit.name});
+      scenes.splice(index + 1, 0, {...scene, id: edit.id, name: edit.name,
+        tracks: scene.tracks.map(copyTrack)});
       break;
     case 'update-scene':
       if (scene.durationMs === edit.durationMs && scene.name === edit.name) return doc;
@@ -118,7 +127,7 @@ export function applyPlaybackEdit(doc: PlaybackDocument, edit: PlaybackEdit): Pl
       if (edit.type === 'add-track') {
         requireEdit(!tracks.some(t => t.target === edit.track.target && t.property === edit.track.property &&
           t.pageId === edit.track.pageId), 'duplicate-track');
-        tracks.push(edit.track);
+        tracks.push(copyTrack(edit.track));
       } else {
         const i = tracks.findIndex(t => t.id === edit.trackId);
         requireEdit(i >= 0, 'track');

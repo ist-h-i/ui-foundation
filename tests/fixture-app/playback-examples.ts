@@ -99,11 +99,19 @@ export function playbackExample(example:Example):PlaybackProject {
   ]}};
 }
 
-/** Apply display-only comparisons to the visible frame. Never bake the preview into a keyframe. */
-export function compareExample(view:DrawingState, example:Example, amplitude:number, data:PlaybackData|null):DrawingState {
+/** Split lines exist only in the preview. Reserve even those IDs that a
+ * missing reading or a visibility key has temporarily removed from the view. */
+export function compareExample(view:DrawingState, base:DrawingState, example:Example, amplitude:number,
+  data:PlaybackData|null):DrawingState {
   if (example!=='series' && example!=='oscillator') return view;
   const pages=view.document.pages.map(page=>{
     if(page.id!==pageId)return page;
+    const reserved=new Set([page.id]);
+    if(example==='series'){
+      const original=base.document.pages.find(p=>p.id===page.id)!;
+      for(const items of [original.layers,original.groups,original.objects,original.connections])
+        for(const item of items)reserved.add(item.id);
+    }
     const objects=page.objects.flatMap((o):DrawingObject[]=>{
       if(example==='oscillator'){
         const scale=amplitude/50;
@@ -119,7 +127,15 @@ export function compareExample(view:DrawingState, example:Example, amplitude:num
         if(p.value===null)runs.push([]);
         else runs.at(-1)!.push({x:p.timeMs/8000,y:1-Math.max(0,Math.min(100,p.value))/100});
       }
-      return runs.filter(r=>r.length>1).map((points,i)=>({...o,id:i?o.id+'-run-'+i:o.id,width:800,points}));
+      let serial=0;
+      return runs.filter(r=>r.length>1).map((points,i)=>{
+        let id=o.id;
+        if(i){
+          do id=o.id+'-run-'+(++serial); while(reserved.has(id));
+          reserved.add(id);
+        }
+        return {...o,id,width:800,points};
+      });
     });
     return {...page,objects};
   });

@@ -83,7 +83,7 @@ Creates a configuration from the bundled English or Japanese example, recording 
 
 ## Synchronize
 
-The generated `angular/engines/` directory contains ESM bundles for QR codes, barcodes, and spreadsheet formulas. Angular CLI resolves them directly from the generated sources. If you bundle the output of `ngc` separately, copy this directory to the same relative location in the compiler output before bundling. Include the generated `THIRD-PARTY-NOTICES.txt` in your distribution.
+The generated `angular/engines/` directory contains adapters and declarations for QR codes, barcodes and spreadsheet formulas. Install the matching [optional engine](ui-library-consumer-guide.en.md#specialist-dependencies-by-entry-point) for each feature used. Copy this directory alongside the compiler output if you bundle `ngc` output separately. Include generated and selected archive notices in your distribution.
 
 ```sh
 ./node_modules/.bin/ui-foundation sync --dry-run

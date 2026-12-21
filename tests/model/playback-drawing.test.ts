@@ -94,6 +94,8 @@ test('Editing a frame computes deltas from evaluated coordinates, adds a baselin
   assert.deepEqual(tracks[0].keys.map(k=>k.value),[20,150,220]);
   assert.equal(tracks[1].property,'y');
   assert.deepEqual(tracks[1].keys.map(k=>[k.timeMs,k.value]),[[0,20],[1000,15]]);
+  const atStart=keyframeDrawing(doc,state,evaluatePlayback(doc,0),{type:'move',targets:['a'],dx:0,dy:-5});
+  assert.deepEqual(atStart.scenes[0].tracks.find(t=>t.property==='y')?.keys,[{timeMs:0,value:15}]);
   assert.deepEqual(tracks.map(t=>t.target),['a','a']);
   const updated=keyframeDrawing(edit,state,evaluatePlayback(edit,1000),{type:'move',dx:1,dy:0});
   assert.deepEqual(updated.scenes[0].tracks[0].keys.map(k=>k.value),[20,151,220]);

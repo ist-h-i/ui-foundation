@@ -2162,6 +2162,10 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       };
       if ((node.name || node.tagName) && node.attributes && node.inputs) {
         const elementName = node.name ?? 'ng-template';
+        // An SVG rectangle describes the data inside the viewport. Keep
+        // checking its paint, CSS dimensions and the outer SVG as usual.
+        const displayDimension = (name:string) => elementName !== ':svg:rect' &&
+          (name === 'width' || name === 'height') && dom.hasElement(elementName, []);
         const renderedAttributes = node.name || node.tagName === 'ng-template' ? node.attributes : [];
         const renderedInputs = node.name || node.tagName === 'ng-template' ? node.inputs : [];
         const at = (item: any) => { const sourceOffset = item.sourceSpan?.start?.offset ?? node.sourceSpan?.start?.offset ?? 0; return loc(file, text, position ? position(sourceOffset) : offset + sourceOffset); };
@@ -2171,7 +2175,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           if (attribute.name === 'stroke-width' && isSelectChevron(node)) continue;
           if (attribute.name === 'class') checkClasses(attribute.value, at(attribute), bindingContext, classes);
           if (attribute.name === 'style') checkCSS(attribute.value, at(attribute), bindingContext);
-          if (['fill', 'stroke', 'stroke-width', 'opacity', 'font-size', 'font-family', 'font-weight'].includes(attribute.name) || ['width', 'height'].includes(attribute.name) && dom.hasElement(elementName, [])) checkStyle(attribute.name, attribute.value, at(attribute), bindingContext);
+          if (['fill', 'stroke', 'stroke-width', 'opacity', 'font-size', 'font-family', 'font-weight'].includes(attribute.name) || displayDimension(attribute.name)) checkStyle(attribute.name, attribute.value, at(attribute), bindingContext);
         }
         const { matches: matching, angularElement } = host
           ? { matches: new Set<Declaration>(), angularElement: false }
@@ -2214,7 +2218,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
           else if (input.type === 2) { const value = angularValue(input.value, members); if (value.dynamic || value.values.some(possiblyTruthy)) inspectValue({ values: [input.name], dynamic: false }, 'class', '', at(input), '', bindingContext, classes); }
           else if (input.name === 'class' || input.name === 'ngClass') inspectValue(angularValue(input.value, members), 'class', '', at(input), '', bindingContext, classes);
           else if (input.name === 'style' || input.name === 'ngStyle') inspectValue(angularValue(input.value, members), input.name === 'ngStyle' ? 'style' : 'css', '', at(input), '', bindingContext, classes);
-          else if (['width', 'height'].includes(input.name) && dom.hasElement(elementName, []) && (input.type === 1 || input.type === 0 && ![...matching].some(declaration => declaration.kind === 'component' || angularInput(declaration, input.name)))) inspectValue(angularValue(input.value, members), 'style', input.name, at(input), '', bindingContext, classes);
+          else if (displayDimension(input.name) && (input.type === 1 || input.type === 0 && ![...matching].some(declaration => declaration.kind === 'component' || angularInput(declaration, input.name)))) inspectValue(angularValue(input.value, members), 'style', input.name, at(input), '', bindingContext, classes);
           else if (input.type === 1 && ['fill', 'stroke', 'opacity', 'font-size', 'stroke-width'].includes(input.name)) inspectValue(angularValue(input.value, members), 'style', input.name, at(input), '', bindingContext, classes);
         }
       }
@@ -3353,7 +3357,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
             const from=symbol?.valueDeclaration?.getSourceFile().fileName;
             if (from && fileKey(from)===fileKey(path.join(angularOutput,'playback.ts'))) readsFrame=true;
           }
-          if (name && ['save','approve','notify','send','submit','setInterval','requestAnimationFrame'].includes(name)) actions.push(n);
+          if (name && ['save','approve','notify','send','submit','fetch','setInterval','requestAnimationFrame'].includes(name)) actions.push(n);
         }
         ts.forEachChild(n,collect);
       }

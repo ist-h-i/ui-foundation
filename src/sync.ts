@@ -146,7 +146,7 @@ export async function generatedFiles(config: ResolvedConfig, repository = false)
     if (path === lucideInteropEntry && !config.icons?.lucide_interop) continue;
     files.set(`${config.output}/angular/${path}`, content);
   }
-  for (const [path, content] of Object.entries(await browserEngines())) files.set(`${config.output}/angular/${path}`, content);
+  for (const [path, content] of Object.entries(await browserEngines(repository))) files.set(`${config.output}/angular/${path}`, content);
   files.set(`${config.output}/angular/locale-defaults.ts`, '/** Generated from default_language; omitted settings retain Japanese for existing apps. */\nexport const uiDefaultLanguage: \'en\' | \'ja\' = ' + JSON.stringify(config.default_language ?? 'ja') + ';\n');
   for (const [path, content] of await renderCheckerFiles()) files.set(`${config.output}/${path}`, content);
   files.set(`${config.output}/policy.json`, stableJSON({ schema_version: 1, default_profile: config.default_profile,

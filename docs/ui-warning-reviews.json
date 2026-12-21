@@ -3,10 +3,10 @@
   "inputs": {
     "examples/ui.config.repository.yaml": "cc602200e60ddbeb82b3ab14dfd1ebf37cfd93f03680b2c8cdfc4b6a45488c7f",
     "package.json": "6544e5c353764934cead25c6558b00b70377658905fdc8fa85d5eae060d602b7",
-    "package-lock.json": "59ee05c3c09a8457ca4f10fb543371a57e5a2a27f41c449915b29be772bec59b",
+    "package-lock.json": "d9a49ff87f09a3aa8ece4b76e9ca03091907140d45a706a118a97ac957ff4432",
     "src/config.ts": "0b2ac13db837046007154c8bddfb8981b8c2168962ed43aa7578a44cee81708d",
     "src/roles.ts": "14c9e255cb95b779b72d0768f3b32bbe44219fa20769eae006457eb8e98d5d4d",
-    "src/sync.ts": "ac003516f3d1597f1cc0a654c15247c4a38e822c19190e15c9c900ab931059a9",
+    "src/sync.ts": "942dc305791517f450575cb60bf50af3f57a4a91bb9abbbded8cf1e3ed8fb679",
     "src/project-path.ts": "fd0049baa418d8c793746c36d597052d3083e84507bd8df22e6797b8768c98bc",
     "src/check/application.ts": "aa6d4b2dec6ba51f66c895689f1aee6c0bb03ce2e97910e09fc6ad751e256d40",
     "src/check/bounded-search.ts": "007557dd0be3e13506c23b0eca87909a396d571c260df609b90a895af0b90f8f",
@@ -17,8 +17,8 @@
     "src/check/entry.ts": "f37cd4736cb614296f18fa87e537918278a9c265ab7b5f0af6bb70230edc1594",
     "src/check/policy.ts": "9c87e8daa422850b09058aa5440645106d8a1c5fcf631953717587c7d03eedbd",
     "src/check/report.ts": "6ca8415ea40e96beb4c4ae7aec0f4c89898ccf86e285342bed3469791a2c8e17",
-    "src/check/scanner.ts": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
-    "src/check/styles.ts": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
+    "src/check/scanner.ts": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
+    "src/check/styles.ts": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
     "src/check/tailwind.ts": "7d4147bee78cc6a70abed1f149297139909c684b459603670b3a0f79b8696802",
     "src/check/types.ts": "99dfc828f2a1b8e4428457f4121f406942ffac375e933fee87da9f3f802e2016",
     "src/warning-review.ts": "af4be3c2c2971c358997ab3e882a72efacbf433f4153f445b8ca3e761e7bd7a4",
@@ -40,7 +40,7 @@
     "src/angular-entries.json": "5418205c4d72279b7a0b49b76b1f37aa26db617a692e1570175e50e7fd468ecd",
     "src/angular-entries.ts": "78b48230a49003e5f666200ba808148f99864ee414783e85542dceb945cd7b54",
     "src/check/generated-imports.ts": "61525765ce6945d31d9ea16d0d0e9322fb906c882d184535be5a52b94cea6ebc",
-    "examples/checks/exceptions.yaml": "6f957bd052737f3d911388ce024f8975a426354491748405547d53d8a213ef0d",
+    "examples/checks/exceptions.yaml": "7f3043352487f2822430ff029056e9e62689300ef8bf9c313e182f1758ffb020",
     "src/config-sources.ts": "6269fc1767994738bae3eacd14a2521b9c6fbf656e1f4000fdccd65e4fafd101"
   },
   "reviews": [
@@ -175,13 +175,13 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
+          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -193,13 +193,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
+          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -289,13 +289,13 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
+          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -307,13 +307,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
+          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -415,13 +415,13 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
+          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -433,13 +433,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
+          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -5716,7 +5716,7 @@
       "category": "public-css-override",
       "detail": "css-cascade-consumer",
       "disposition": "retained-warning",
-      "source_sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
       "producer": "repeat(var(--ui-form-columns,1),minmax(0,1fr))。FormLayoutはcolumnsをpositiveInteger、labelWidthをnullかfinite>0として検証する。spacing→host gapは0と3semantic tokenだけへ写す。FormField のフォーム表示は labelPosition に沿って grid/block/null を設定し、inline では40%で上限を付ける。global CSS consumerはform/fieldの継承aliasとsemantic fallback、checkbox :has分岐、media/horizontal overrideでused layoutを決める。 FormField の standalone は display:block と grid-template-columns:none を設定する。",
       "reason": "form列数producerの正整数検証と、上書き可能なCSS consumerを分離する。consumerの全writerを網羅できないためUnknownを保持。",
       "remaining_scope": "finite producerを証明してもglobal CSS consumerを任意owner/class/inline/importantの上書きから閉鎖しない。任意投影form構成/label/viewport/cascadeの全域は未確認。",
@@ -5731,7 +5731,7 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "grid-template-columns: repeat(var(--ui-form-columns, 1), minmax(0, 1fr))",
-          "sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5807,7 +5807,7 @@
       "category": "public-css-override",
       "detail": "css-cascade-consumer",
       "disposition": "retained-warning",
-      "source_sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
       "producer": "gap:var(--ui-form-gap,var(--ui-space-field))。FormLayoutはcolumnsをpositiveInteger、labelWidthをnullかfinite>0として検証する。spacing→host gapは0と3semantic tokenだけへ写す。FormField のフォーム表示は labelPosition に沿って grid/block/null を設定し、inline では40%で上限を付ける。global CSS consumerはform/fieldの継承aliasとsemantic fallback、checkbox :has分岐、media/horizontal overrideでused layoutを決める。 FormField の standalone は display:block と grid-template-columns:none を設定する。",
       "reason": "producer側gapは0/semantic3種へ限定済み。既存7px!importantが勝つ契約があるためconsumerを有限意味tokenだけだとは認定しない。",
       "remaining_scope": "finite producerを証明してもglobal CSS consumerを任意owner/class/inline/importantの上書きから閉鎖しない。任意投影form構成/label/viewport/cascadeの全域は未確認。",
@@ -5822,7 +5822,7 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "gap: var(--ui-form-gap, var(--ui-space-field))",
-          "sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5898,7 +5898,7 @@
       "category": "public-css-override",
       "detail": "css-cascade-consumer",
       "disposition": "retained-warning",
-      "source_sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
       "producer": "display:var(--ui-field-label-layout,var(--ui-form-label-layout,block))。FormLayoutはcolumnsをpositiveInteger、labelWidthをnullかfinite>0として検証する。spacing→host gapは0と3semantic tokenだけへ写す。FormField のフォーム表示は labelPosition に沿って grid/block/null を設定し、inline では40%で上限を付ける。global CSS consumerはform/fieldの継承aliasとsemantic fallback、checkbox :has分岐、media/horizontal overrideでused layoutを決める。 FormField の standalone は display:block と grid-template-columns:none を設定する。",
       "reason": "通常producerはgrid/block/nullでもglobal aliasの継承・app上書きと:has/media分岐が残る。構造keywordの許可だけで全consumer値を証明しない。",
       "remaining_scope": "finite producerを証明してもglobal CSS consumerを任意owner/class/inline/importantの上書きから閉鎖しない。任意投影form構成/label/viewport/cascadeの全域は未確認。",
@@ -5913,7 +5913,7 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "display:var(--ui-field-label-layout,var(--ui-form-label-layout,block))",
-          "sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5989,7 +5989,7 @@
       "category": "public-css-override",
       "detail": "css-cascade-consumer",
       "disposition": "retained-warning",
-      "source_sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
       "producer": "grid-template-columns:var(--ui-field-label-columns,var(--ui-form-label-columns,none))。FormLayoutはcolumnsをpositiveInteger、labelWidthをnullかfinite>0として検証する。spacing→host gapは0と3semantic tokenだけへ写す。FormField のフォーム表示は labelPosition に沿って grid/block/null を設定し、inline では40%で上限を付ける。global CSS consumerはform/fieldの継承aliasとsemantic fallback、checkbox :has分岐、media/horizontal overrideでused layoutを決める。 FormField の standalone は display:block と grid-template-columns:none を設定する。",
       "reason": "fieldまたはformのinline-label track式を継承する。40%上限の既存限定承認を、外部alias全体の承認へ広げない。",
       "remaining_scope": "finite producerを証明してもglobal CSS consumerを任意owner/class/inline/importantの上書きから閉鎖しない。任意投影form構成/label/viewport/cascadeの全域は未確認。",
@@ -6004,7 +6004,7 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "grid-template-columns:var(--ui-field-label-columns,var(--ui-form-label-columns,none))",
-          "sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6080,7 +6080,7 @@
       "category": "public-css-override",
       "detail": "css-cascade-consumer",
       "disposition": "retained-warning",
-      "source_sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
       "producer": "min(var(--ui-form-label-width,var(--ui-size-form-label)),40%) minmax(0,1fr) をinline checkboxのcolumnsへ設定。FormLayoutはcolumnsをpositiveInteger、labelWidthをnullかfinite>0として検証する。spacing→host gapは0と3semantic tokenだけへ写す。FormField のフォーム表示は labelPosition に沿って grid/block/null を設定し、inline では40%で上限を付ける。global CSS consumerはform/fieldの継承aliasとsemantic fallback、checkbox :has分岐、media/horizontal overrideでused layoutを決める。 FormField の standalone は display:block と grid-template-columns:none を設定する。",
       "reason": "公開label幅はvalidated positive pxまたはsemanticだがCSS aliasの上書きとcheckbox特有consumerは任意。40%は正当な入力領域確保の構造上限で、alias全値は未確認。",
       "remaining_scope": "finite producerを証明してもglobal CSS consumerを任意owner/class/inline/importantの上書きから閉鎖しない。任意投影form構成/label/viewport/cascadeの全域は未確認。",
@@ -6095,7 +6095,7 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "grid-template-columns:min(var(--ui-form-label-width,var(--ui-size-form-label)),40%) minmax(0,1fr)",
-          "sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6160,7 +6160,7 @@
       "id": "D144",
       "diagnostic": {
         "file": "templates/angular/styles.css",
-        "line": 258,
+        "line": 254,
         "column": 171,
         "rule": "unresolved",
         "severity": "warning",
@@ -6171,7 +6171,7 @@
       "category": "public-css-override",
       "detail": "css-cascade-consumer",
       "disposition": "retained-warning",
-      "source_sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
       "producer": "object-fit:var(--ui-content-fit) を投影img/video/iframeへ適用。AspectRatioはratio finite>0、fitをlayoutKeyword(contain/cover/fill)で検証しhost --ui-content-fitへ写す。global consumer ui-aspect-ratio > img/video/iframe のobject-fitがaliasを読む。",
       "reason": "validated host keywordを任意CSS上書きから閉鎖しない。global consumerの全供給元とmedia描画が未保証なのでwarningを維持する。",
       "remaining_scope": "fit producerは有限でもglobal consumer aliasのlocal/inherited/important CSSは開いている。任意projected media/iframe内部・external stylesheetと全pixel条件は保証しない。",
@@ -6184,7 +6184,7 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "object-fit:var(--ui-content-fit)",
-          "sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6974,7 +6974,7 @@
       "id": "D164",
       "diagnostic": {
         "file": "tests/fixture-app/actions-catalog.ts",
-        "line": 32,
+        "line": 33,
         "column": 1008,
         "rule": "unresolved",
         "severity": "warning",
@@ -6985,7 +6985,7 @@
       "category": "fixture-input",
       "detail": "fixture-controlled-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "49d2cabb9cbd5192c0c78e61aa9e283337a20dab28f0cc3569688542c821d967",
+      "source_sha256": "16c678f7e63deba0e2ee93d2134b8a579c433fbdfa774100bb16c5292cfce138",
       "producer": "1000/280/160のoptionからtoolbarWidth signalを更新しconsumer幅へ設定。ActionsCatalog.toolbarWidth signalは1000で開始し、fixture selectのoption値1000/280/160をvalue($event)からunary+で数値化して直接style.inline-size.pxへ渡す。library Toolbarの公開入力ではなく幅縮小/overflow試験のconsumer設定である。",
       "reason": "fixtureの幅境界を作る構造用途は確認できるが、unary+ DOM入力と書換可能signalの静的値域を閉鎖せずwarningを維持する。",
       "remaining_scope": "select由来の通常操作値は有限でもDOM文字列は実行時入力で、signal.set/イベント改変を含む全callsite閉鎖は未証明。現在fixture用途を根拠に任意px全体を暗黙許可しない。",
@@ -6998,19 +6998,19 @@
         {
           "file": "tests/fixture-app/actions-catalog.ts",
           "anchor": "[style.inline-size.px]=\"toolbarWidth()\"",
-          "sha256": "49d2cabb9cbd5192c0c78e61aa9e283337a20dab28f0cc3569688542c821d967",
+          "sha256": "16c678f7e63deba0e2ee93d2134b8a579c433fbdfa774100bb16c5292cfce138",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/actions-catalog.ts",
           "anchor": "[style.inline-size.px]=\"toolbarWidth()\"",
-          "sha256": "49d2cabb9cbd5192c0c78e61aa9e283337a20dab28f0cc3569688542c821d967",
+          "sha256": "16c678f7e63deba0e2ee93d2134b8a579c433fbdfa774100bb16c5292cfce138",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/actions-catalog.ts",
           "anchor": "readonly toolbarWidth=signal(1000)",
-          "sha256": "49d2cabb9cbd5192c0c78e61aa9e283337a20dab28f0cc3569688542c821d967",
+          "sha256": "16c678f7e63deba0e2ee93d2134b8a579c433fbdfa774100bb16c5292cfce138",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7733,7 +7733,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "scoped source aliases inspect every state candidate in the consuming property category",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -7751,13 +7751,13 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
+          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -7769,13 +7769,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
+          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -7835,7 +7835,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "scoped source aliases inspect every state candidate in the consuming property category",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -7853,13 +7853,13 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
+          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -7871,13 +7871,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
+          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -7937,7 +7937,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "scoped source aliases inspect every state candidate in the consuming property category",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -7955,13 +7955,13 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
+          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -7973,13 +7973,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
+          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8039,13 +8039,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "scoped source aliases inspect every state candidate in the consuming property category",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "anonymous CSS math groups keep enclosing categories and coefficient semantics",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8069,13 +8069,13 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
+          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8087,13 +8087,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
+          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8153,13 +8153,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "scoped source aliases inspect every state candidate in the consuming property category",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "anonymous CSS math groups keep enclosing categories and coefficient semantics",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8183,13 +8183,13 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
+          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8201,13 +8201,13 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "399ff506ef88da9eb04b6bc615e439f255554d2902879461b8ea5a7b9c322ee8",
+          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8267,7 +8267,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "same selector bases and explicit ancestors trace aliases without crossing unrelated selectors",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8291,13 +8291,13 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
+          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8309,7 +8309,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         }
       ],
@@ -8351,7 +8351,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "same selector bases and explicit ancestors trace aliases without crossing unrelated selectors",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8375,13 +8375,13 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
+          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8393,7 +8393,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         }
       ],
@@ -8415,7 +8415,7 @@
       "category": "public-css-override",
       "detail": "open-action-scale-alias",
       "disposition": "retained-warning",
-      "source_sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
       "producer": "Global .ui-action CSS sets --ui-action-size-factor=1; data-size small/medium/large and grouped inherited-size selectors choose .875/1/1.25. font-size consumes it with semantic text/control lengths.",
       "reason": "font-sizeの既知係数は無次元のsize variantであり、semantic長さへの積またはmaxとの合成は規則に適合する。ただしglobal CSSは複数component/nativeとButtonGroupの条件selectorへ届き、任意のclass/id・style/DOM writerと別stylesheetの上書き先をすべて閉じない。あるbuttonの安全値を別instanceのsize-factor供給として使えず、group状態の候補があるだけでは無条件consumerの完全性を認定できない。通常UI寸法のaliasなのでデータ用途例外にはしない。",
       "remaining_scope": "任意factor token列とCSS次元型、unknown class/style bag・dynamic DOM writer、groupとchild stateの全selector/cascade、任意内容/font/inline axis・block axisの使用寸法。",
@@ -8429,25 +8429,25 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "--ui-action-size-factor:1;",
-          "sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "templates/angular/styles.css",
           "anchor": "--ui-action-size-factor:0.875;",
-          "sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "same selector bases and explicit ancestors trace aliases without crossing unrelated selectors",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "alias candidate applicability does not certify conditional or ancestor-only coverage",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8459,25 +8459,25 @@
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "Buttonは種類、サイズ、全幅、icon位置とnative submit/resetを反映",
-          "sha256": "00efd611dfea38e1fe2657b96176fe7684b2b0effcac464e77706623c95b0760",
+          "sha256": "600ed43f2e93ae6522501e02fdb296b9709f01b7604358eb855617827b3c3713",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "ButtonGroupの共通サイズ、連結border、方向がnative操作へ適用",
-          "sha256": "00efd611dfea38e1fe2657b96176fe7684b2b0effcac464e77706623c95b0760",
+          "sha256": "600ed43f2e93ae6522501e02fdb296b9709f01b7604358eb855617827b3c3713",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
+          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8489,7 +8489,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         }
       ],
@@ -8511,7 +8511,7 @@
       "category": "public-css-override",
       "detail": "open-action-scale-alias",
       "disposition": "retained-warning",
-      "source_sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
       "producer": "Global .ui-action CSS sets --ui-action-size-factor=1; data-size small/medium/large and grouped inherited-size selectors choose .875/1/1.25. min-block-size consumes it with semantic text/control lengths.",
       "reason": "min-block-sizeの既知係数は無次元のsize variantであり、semantic長さへの積またはmaxとの合成は規則に適合する。ただしglobal CSSは複数component/nativeとButtonGroupの条件selectorへ届き、任意のclass/id・style/DOM writerと別stylesheetの上書き先をすべて閉じない。あるbuttonの安全値を別instanceのsize-factor供給として使えず、group状態の候補があるだけでは無条件consumerの完全性を認定できない。通常UI寸法のaliasなのでデータ用途例外にはしない。",
       "remaining_scope": "任意factor token列とCSS次元型、unknown class/style bag・dynamic DOM writer、groupとchild stateの全selector/cascade、任意内容/font/inline axis・block axisの使用寸法。",
@@ -8525,25 +8525,25 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "--ui-action-size-factor:1;",
-          "sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "templates/angular/styles.css",
           "anchor": "--ui-action-size-factor:0.875;",
-          "sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "same selector bases and explicit ancestors trace aliases without crossing unrelated selectors",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "alias candidate applicability does not certify conditional or ancestor-only coverage",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8555,25 +8555,25 @@
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "Buttonは種類、サイズ、全幅、icon位置とnative submit/resetを反映",
-          "sha256": "00efd611dfea38e1fe2657b96176fe7684b2b0effcac464e77706623c95b0760",
+          "sha256": "600ed43f2e93ae6522501e02fdb296b9709f01b7604358eb855617827b3c3713",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "ButtonGroupの共通サイズ、連結border、方向がnative操作へ適用",
-          "sha256": "00efd611dfea38e1fe2657b96176fe7684b2b0effcac464e77706623c95b0760",
+          "sha256": "600ed43f2e93ae6522501e02fdb296b9709f01b7604358eb855617827b3c3713",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
+          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8585,7 +8585,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         }
       ],
@@ -8607,7 +8607,7 @@
       "category": "public-css-override",
       "detail": "open-action-scale-alias",
       "disposition": "retained-warning",
-      "source_sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
       "producer": "Global .ui-action CSS sets --ui-action-size-factor=1; data-size small/medium/large and grouped inherited-size selectors choose .875/1/1.25. min-inline-size consumes it with semantic text/control lengths.",
       "reason": "min-inline-sizeの既知係数は無次元のsize variantであり、semantic長さへの積またはmaxとの合成は規則に適合する。ただしglobal CSSは複数component/nativeとButtonGroupの条件selectorへ届き、任意のclass/id・style/DOM writerと別stylesheetの上書き先をすべて閉じない。あるbuttonの安全値を別instanceのsize-factor供給として使えず、group状態の候補があるだけでは無条件consumerの完全性を認定できない。通常UI寸法のaliasなのでデータ用途例外にはしない。",
       "remaining_scope": "任意factor token列とCSS次元型、unknown class/style bag・dynamic DOM writer、groupとchild stateの全selector/cascade、任意内容/font/inline axis・block axisの使用寸法。",
@@ -8621,25 +8621,25 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "--ui-action-size-factor:1;",
-          "sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "templates/angular/styles.css",
           "anchor": "--ui-action-size-factor:0.875;",
-          "sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "same selector bases and explicit ancestors trace aliases without crossing unrelated selectors",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "alias candidate applicability does not certify conditional or ancestor-only coverage",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8651,25 +8651,25 @@
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "Buttonは種類、サイズ、全幅、icon位置とnative submit/resetを反映",
-          "sha256": "00efd611dfea38e1fe2657b96176fe7684b2b0effcac464e77706623c95b0760",
+          "sha256": "600ed43f2e93ae6522501e02fdb296b9709f01b7604358eb855617827b3c3713",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "ButtonGroupの共通サイズ、連結border、方向がnative操作へ適用",
-          "sha256": "00efd611dfea38e1fe2657b96176fe7684b2b0effcac464e77706623c95b0760",
+          "sha256": "600ed43f2e93ae6522501e02fdb296b9709f01b7604358eb855617827b3c3713",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "0f8aeddcd1b35f1c1beada27efa90f48f2604e6ef26b890dde1d860ce47650d6",
+          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "src/check/scanner.ts",
           "anchor": "const writes = unknownGlobalStyleWrites || ctx.customPropertyWrites === 'unknown' ? 'unknown'",
-          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8681,7 +8681,7 @@
         {
           "file": "tests/static/styles.test.ts",
           "anchor": "unsafe alias branches retain warnings while known literals and category violations remain visible",
-          "sha256": "6ce6e5a7a8100be591d4444f19b3011e9c64470f363a50ca5bfef96f850cb240",
+          "sha256": "9b9153900be89b1502be77f5f4ebce1fcd0149a9d1baef5edad39e303ee32e8b",
           "scope": "Read existing executable test source; not rerun by this audit."
         }
       ],
@@ -9026,7 +9026,7 @@
       "category": "runtime-input",
       "detail": "optional-character-based-editor-sizing",
       "disposition": "retained-warning",
-      "source_sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
       "producer": "FormField.controlCharacters defaults to null. fieldCharacterWidth validates a positive safe integer and resolvedCharacterWidth emits a ch length for that field.",
       "reason": "The optional input expresses the approximate editor width. The native field and the select or combobox anchor use that length with semantic padding and control size. The runtime value is neither a fixed theme token nor a validation limit.",
       "verified_scope": "The source model checks absence, invalid numeric values and the ch producer. The fixture exercises editor and anchor width, retained content and adjacent UI at both profiles.",
@@ -9079,7 +9079,7 @@
       "category": "runtime-input",
       "detail": "optional-character-based-editor-sizing",
       "disposition": "retained-warning",
-      "source_sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
       "producer": "FormField.controlCharacters defaults to null. fieldCharacterWidth validates a positive safe integer and resolvedCharacterWidth emits a ch length for that field.",
       "reason": "The optional input expresses the approximate editor width. The native field and the select or combobox anchor use that length with semantic padding and control size. The runtime value is neither a fixed theme token nor a validation limit.",
       "verified_scope": "The source model checks absence, invalid numeric values and the ch producer. The fixture exercises editor and anchor width, retained content and adjacent UI at both profiles.",
@@ -9132,7 +9132,7 @@
       "category": "runtime-input",
       "detail": "optional-character-based-editor-sizing",
       "disposition": "retained-warning",
-      "source_sha256": "9eb8531440d952c26ec5bc9d06776c731e10b6b7ead95e328edaedaf93d6e02a",
+      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
       "producer": "FormField.controlCharacters defaults to null. fieldCharacterWidth validates a positive safe integer and resolvedCharacterWidth emits a ch length for that field.",
       "reason": "The optional input expresses the approximate editor width. The native field and the select or combobox anchor use that length with semantic padding and control size. The runtime value is neither a fixed theme token nor a validation limit.",
       "verified_scope": "The source model checks absence, invalid numeric values and the ch producer. The fixture exercises editor and anchor width, retained content and adjacent UI at both profiles.",
@@ -9785,7 +9785,7 @@
         {
           "file": "src/check/scanner.ts",
           "anchor": "if (result.dynamic && !classProved)",
-          "sha256": "40dffe610b08cfc5076ff63d5b2c2d69122af3f4930587523d02147a63113817",
+          "sha256": "d98460876355b6dfeeafd20c5cf746043f671f3ce2e87beae22ce8a39064fa4f",
           "scope": "動的なクラス集合を証明できなければ未解決の警告を返す。"
         },
         {
@@ -9808,7 +9808,7 @@
       "id": "G001",
       "diagnostic": {
         "file": "templates/angular/drawing-surface.ts",
-        "line": 76,
+        "line": 77,
         "column": 21,
         "rule": "unresolved",
         "severity": "warning",
@@ -9819,7 +9819,7 @@
       "category": "runtime-input",
       "detail": "drawing-grid-reference",
       "disposition": "retained-warning",
-      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "source_sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
       "producer": "DrawingSurface は生成した連番を ui-drawing-grid- に連結し、同じSVG内の pattern の id とグリッド用 rect の fill の参照先に使う。",
       "reason": "参照先は編集領域ごとに生成する。通常の経路は同一文書内のパターンを指定し、点の色には境界色トークンを使う。静的検査ではIDと描画時の参照先を照合できない。",
       "verified_scope": "gridId の作成箇所、pattern と rect への渡し方、スナップ設定で点の表示を切り替える処理を確認した。ページ設定の試験は間隔の変更を扱う。",
@@ -9832,25 +9832,25 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "gridId='ui-drawing-grid-'+nextSurface",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
           "scope": "IDを部品の連番から作る。"
         },
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "<pattern #grid [attr.id]=\"gridId\"",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
           "scope": "同一の識別子をパターンに指定する。"
         },
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "dots.style.display=this.state().snap",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
           "scope": "スナップ設定でグリッドの描画を切り替える。"
         },
         {
           "file": "tests/ui/drawing-tools.spec.ts",
           "anchor": "await commit(field(inspector(page), 'grid'), '12')",
-          "sha256": "34db04f0290e6539828ce51e4c30bc2c52406f9ae6fd9a751213ee5b0a22e6a0",
+          "sha256": "33f12e6dd6066b757290d6a416ddf524df1adf2a47751dc24b05e19024253cd8",
           "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
         }
       ],
@@ -9861,7 +9861,7 @@
       "id": "G002",
       "diagnostic": {
         "file": "templates/angular/drawing-surface.ts",
-        "line": 278,
+        "line": 289,
         "column": 7,
         "rule": "unresolved",
         "severity": "warning",
@@ -9872,7 +9872,7 @@
       "category": "runtime-input",
       "detail": "drawing-page-width",
       "disposition": "retained-warning",
-      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "source_sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
       "producer": "DrawingSurface.drawPage がページの幅から左右の余白を引き、表示倍率を掛けてSVGの rect の width に設定する。用紙とグリッドには余白0を使う。",
       "reason": "文書の幅と余白、操作中の倍率で表示上の幅が変わる。入力範囲は検証できても、全ページと全倍率の組み合わせに対する描画寸法は静的に決められない。",
       "verified_scope": "ページ寸法の下限、余白が短辺の半分未満である条件、倍率の上下限を確認した。モデル試験は不正な余白を扱い、操作試験は拡大時の座標保持を扱う。",
@@ -9885,7 +9885,7 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "rect(this.margin().nativeElement,page.margin)",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
           "scope": "余白線の矩形に文書の余白を渡す。"
         },
         {
@@ -9915,7 +9915,7 @@
         {
           "file": "tests/ui/drawing-surface.spec.ts",
           "anchor": "タップ選択とポインター位置を固定した拡大後",
-          "sha256": "0dd8a0c4d3a414c2cec5194c20647a0448f136c4cdd76f547df4593f2f084e94",
+          "sha256": "353056e5ac2477214e47f76e28f5d390240cae6555eb076ad3b804caf8d41fc4",
           "scope": "拡大時の図形の中心とCanvasの画素を比較する試験。"
         }
       ],
@@ -9926,7 +9926,7 @@
       "id": "G003",
       "diagnostic": {
         "file": "templates/angular/drawing-surface.ts",
-        "line": 279,
+        "line": 290,
         "column": 7,
         "rule": "unresolved",
         "severity": "warning",
@@ -9937,7 +9937,7 @@
       "category": "runtime-input",
       "detail": "drawing-page-height",
       "disposition": "retained-warning",
-      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "source_sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
       "producer": "DrawingSurface.drawPage がページの高さから上下の余白を引き、表示倍率を掛けてSVGの rect の height に設定する。用紙とグリッドには余白0を使う。",
       "reason": "文書の高さと余白、操作中の倍率で表示上の高さが変わる。入力範囲は検証できても、全ページと全倍率の組み合わせに対する描画寸法は静的に決められない。",
       "verified_scope": "ページ寸法の下限、余白が短辺の半分未満である条件、倍率の上下限を確認した。モデル試験は不正な余白を扱い、操作試験は拡大時の座標保持を扱う。",
@@ -9950,7 +9950,7 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "rect(this.margin().nativeElement,page.margin)",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
           "scope": "余白線の矩形に文書の余白を渡す。"
         },
         {
@@ -9980,7 +9980,7 @@
         {
           "file": "tests/ui/drawing-surface.spec.ts",
           "anchor": "タップ選択とポインター位置を固定した拡大後",
-          "sha256": "0dd8a0c4d3a414c2cec5194c20647a0448f136c4cdd76f547df4593f2f084e94",
+          "sha256": "353056e5ac2477214e47f76e28f5d390240cae6555eb076ad3b804caf8d41fc4",
           "scope": "拡大時の図形の中心とCanvasの画素を比較する試験。"
         }
       ],
@@ -9991,7 +9991,7 @@
       "id": "G004",
       "diagnostic": {
         "file": "templates/angular/drawing-surface.ts",
-        "line": 289,
+        "line": 300,
         "column": 7,
         "rule": "unresolved",
         "severity": "warning",
@@ -10002,7 +10002,7 @@
       "category": "runtime-input",
       "detail": "drawing-grid-width",
       "disposition": "retained-warning",
-      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "source_sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
       "producer": "DrawingSurface.drawPage は文書のグリッド間隔に表示倍率を掛け、点を間引く整数倍を求めて pattern の width に渡す。",
       "reason": "グリッドの横方向の繰り返し間隔は、表示上の点の間隔が6 CSSピクセル以上になるよう調整する。編集対象の座標と倍率に依存し、静的検査では各操作時の値を確定できない。",
       "verified_scope": "正のグリッド間隔、表示倍率、整数倍の丸め方を確認した。試験では間隔0の拒否、ページ設定の変更、倍率ごとのスナップ判定を扱う。",
@@ -10015,13 +10015,13 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "step=page.grid*v.zoom",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
           "scope": "文書上の間隔を表示上の間隔に変換する。"
         },
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "Math.ceil(6/step)",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
           "scope": "表示用にグリッド間隔の整数倍を求める。"
         },
         {
@@ -10039,7 +10039,7 @@
         {
           "file": "tests/ui/drawing-tools.spec.ts",
           "anchor": "await commit(field(inspector(page), 'grid'), '12')",
-          "sha256": "34db04f0290e6539828ce51e4c30bc2c52406f9ae6fd9a751213ee5b0a22e6a0",
+          "sha256": "33f12e6dd6066b757290d6a416ddf524df1adf2a47751dc24b05e19024253cd8",
           "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
         },
         {
@@ -10062,7 +10062,7 @@
       "id": "G005",
       "diagnostic": {
         "file": "templates/angular/drawing-surface.ts",
-        "line": 289,
+        "line": 300,
         "column": 40,
         "rule": "unresolved",
         "severity": "warning",
@@ -10073,7 +10073,7 @@
       "category": "runtime-input",
       "detail": "drawing-grid-height",
       "disposition": "retained-warning",
-      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "source_sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
       "producer": "DrawingSurface.drawPage は文書のグリッド間隔に表示倍率を掛け、点を間引く整数倍を求めて pattern の height に渡す。",
       "reason": "グリッドの縦方向の繰り返し間隔は、表示上の点の間隔が6 CSSピクセル以上になるよう調整する。編集対象の座標と倍率に依存し、静的検査では各操作時の値を確定できない。",
       "verified_scope": "正のグリッド間隔、表示倍率、整数倍の丸め方を確認した。試験では間隔0の拒否、ページ設定の変更、倍率ごとのスナップ判定を扱う。",
@@ -10086,13 +10086,13 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "step=page.grid*v.zoom",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
           "scope": "文書上の間隔を表示上の間隔に変換する。"
         },
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "Math.ceil(6/step)",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
           "scope": "表示用にグリッド間隔の整数倍を求める。"
         },
         {
@@ -10110,7 +10110,7 @@
         {
           "file": "tests/ui/drawing-tools.spec.ts",
           "anchor": "await commit(field(inspector(page), 'grid'), '12')",
-          "sha256": "34db04f0290e6539828ce51e4c30bc2c52406f9ae6fd9a751213ee5b0a22e6a0",
+          "sha256": "33f12e6dd6066b757290d6a416ddf524df1adf2a47751dc24b05e19024253cd8",
           "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
         },
         {
@@ -10133,7 +10133,7 @@
       "id": "G006",
       "diagnostic": {
         "file": "templates/angular/drawing-surface.ts",
-        "line": 432,
+        "line": 443,
         "column": 7,
         "rule": "unresolved",
         "severity": "warning",
@@ -10144,7 +10144,7 @@
       "category": "dom-state",
       "detail": "drawing-pointer-cursor",
       "disposition": "retained-warning",
-      "source_sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+      "source_sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
       "producer": "DrawingSurface.move はポインターに最も近いハンドルの cursor を使い、該当しない場合はツールと操作状態から表示を決める。",
       "reason": "リサイズ方向とポインター位置、選択ツール、パン操作の有無でカーソルが変わる。現行のハンドルは部品内の方向名と固定のキーワードから作るが、検査器は候補の選択過程を追い切れない。",
       "verified_scope": "辺・角の方向名、回転と制御点のカーソル、ハンドルがない場合の分岐を確認した。操作試験はハンドルの選択と変形を扱う。",
@@ -10157,7 +10157,7 @@
         {
           "file": "templates/angular/drawing-surface.ts",
           "anchor": "private cursor()",
-          "sha256": "5f69c81c5b9cbe054d3adab29c019ef22bd77d1eafd6b6b3135d7ecf2cf69687",
+          "sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
           "scope": "無効状態、パン、選択、描画の各分岐。"
         },
         {
@@ -10175,7 +10175,7 @@
         {
           "file": "tests/ui/drawing-surface.spec.ts",
           "anchor": "角・辺・回転ハンドルは反対側の位置と比率指定を守る",
-          "sha256": "0dd8a0c4d3a414c2cec5194c20647a0448f136c4cdd76f547df4593f2f084e94",
+          "sha256": "353056e5ac2477214e47f76e28f5d390240cae6555eb076ad3b804caf8d41fc4",
           "scope": "ハンドルをドラッグして変形を確認する試験。"
         }
       ],
@@ -10252,7 +10252,7 @@
         {
           "file": "tests/ui/drawing-surface.spec.ts",
           "anchor": "SVGの対象を維持し、捕捉喪失とEscでドラッグを取り消す",
-          "sha256": "0dd8a0c4d3a414c2cec5194c20647a0448f136c4cdd76f547df4593f2f084e94",
+          "sha256": "353056e5ac2477214e47f76e28f5d390240cae6555eb076ad3b804caf8d41fc4",
           "scope": "別の図形を移動しても既存の対象が保持されることを確認する試験。"
         }
       ],
@@ -10315,7 +10315,7 @@
       "id": "T001",
       "diagnostic": {
         "file": "templates/angular/playback-editor-timeline.ts",
-        "line": 99,
+        "line": 100,
         "column": 25,
         "rule": "unresolved",
         "severity": "warning",
@@ -10326,7 +10326,7 @@
       "category": "runtime-input",
       "detail": "playback-zoom",
       "disposition": "retained-warning",
-      "source_sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+      "source_sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
       "producer": "タイムラインの表示倍率を1、2、4、8、16、32から選び、幅を百分率に変換する。",
       "reason": "倍率を上げても同じ時刻を画面に残すため、時間軸の幅を表示領域に対する比率で決める。",
       "verified_scope": "倍率の選択肢、幅への換算とスクロール位置の補正を確認した。",
@@ -10339,13 +10339,13 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "protected readonly factors = [1,2,4,8,16,32]",
-          "sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+          "sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
           "scope": "倍率の選択肢、幅への換算とスクロール位置の補正を確認した。"
         },
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "a draft survives a parent rejection",
-          "sha256": "7ea95fa247350d9aa4d46c4bd22b47eda3e04bf47261e8b8a12914807a5d7128",
+          "sha256": "0605881fa80caa4739934c872b2d8dadfd3e00ea386fbe70b5117f64fc6e794f",
           "scope": "狭い画面での編集と表示変更。"
         }
       ],
@@ -10356,7 +10356,7 @@
       "id": "T002",
       "diagnostic": {
         "file": "templates/angular/playback-editor-timeline.ts",
-        "line": 101,
+        "line": 102,
         "column": 56,
         "rule": "unresolved",
         "severity": "warning",
@@ -10367,7 +10367,7 @@
       "category": "runtime-input",
       "detail": "playback-tick",
       "disposition": "retained-warning",
-      "source_sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+      "source_sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
       "producer": "シーンの長さから目盛りの数を決め、各時刻を全体の長さで割る。",
       "reason": "目盛りを各シーンに合わせて置く。静的検査の時点では長さが決まらない。",
       "verified_scope": "目盛りの両端と整数への丸め、および正の長さの検査を確認した。",
@@ -10380,13 +10380,13 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "Math.round(length * i / count)",
-          "sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+          "sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
           "scope": "目盛りの両端と整数への丸め、および正の長さの検査を確認した。"
         },
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "keyboard scene changes reject truncation",
-          "sha256": "7ea95fa247350d9aa4d46c4bd22b47eda3e04bf47261e8b8a12914807a5d7128",
+          "sha256": "0605881fa80caa4739934c872b2d8dadfd3e00ea386fbe70b5117f64fc6e794f",
           "scope": "シーンの長さ変更の検証。"
         }
       ],
@@ -10397,7 +10397,7 @@
       "id": "T003",
       "diagnostic": {
         "file": "templates/angular/playback-editor-timeline.ts",
-        "line": 119,
+        "line": 120,
         "column": 19,
         "rule": "unresolved",
         "severity": "warning",
@@ -10408,7 +10408,7 @@
       "category": "runtime-input",
       "detail": "playback-key",
       "disposition": "retained-warning",
-      "source_sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+      "source_sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
       "producer": "キーの時刻とドラッグ中の仮移動量を足し、シーンの長さで割る。",
       "reason": "複数のキーを同時に動かす間も、その相対位置を示す。確定時の衝突検査は独立して行う。",
       "verified_scope": "選択中の時刻の最小・最大で移動量を制限する処理と、取消し時の復帰を確認した。",
@@ -10421,13 +10421,13 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "delta = Math.max(-min,Math.min(drag.scene.durationMs - max,delta))",
-          "sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+          "sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
           "scope": "選択中の時刻の最小・最大で移動量を制限する処理と、取消し時の復帰を確認した。"
         },
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "drag preview is reversible",
-          "sha256": "7ea95fa247350d9aa4d46c4bd22b47eda3e04bf47261e8b8a12914807a5d7128",
+          "sha256": "0605881fa80caa4739934c872b2d8dadfd3e00ea386fbe70b5117f64fc6e794f",
           "scope": "ドラッグ、取消しとキーボード移動。"
         }
       ],
@@ -10438,7 +10438,7 @@
       "id": "T004",
       "diagnostic": {
         "file": "templates/angular/playback-editor-timeline.ts",
-        "line": 129,
+        "line": 130,
         "column": 33,
         "rule": "unresolved",
         "severity": "warning",
@@ -10449,7 +10449,7 @@
       "category": "runtime-input",
       "detail": "playback-playhead",
       "disposition": "retained-warning",
-      "source_sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+      "source_sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
       "producer": "シーン内の現在時刻をシーンの長さで割って再生位置を置く。",
       "reason": "表示位置はシーク、逆再生とシーン境界で変わる。各時刻の値は静的には決まらない。",
       "verified_scope": "シーン内の時刻を入力し、キーフレームと同じ軸で位置を計算する処理を確認した。",
@@ -10462,13 +10462,13 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "[style.left.%]=\"100 * timeMs() / scene().durationMs\"",
-          "sha256": "b5620163f60f85fae0ec5a270f3b986e99fd83bd8614026609ede74409bd6bbc",
+          "sha256": "8888ac6f31861cd55d5635bba68d6260d4fbdaae4c7c1b886942448509505325",
           "scope": "シーン内の時刻を入力し、キーフレームと同じ軸で位置を計算する処理を確認した。"
         },
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "the inspector keeps rejected times",
-          "sha256": "7ea95fa247350d9aa4d46c4bd22b47eda3e04bf47261e8b8a12914807a5d7128",
+          "sha256": "0605881fa80caa4739934c872b2d8dadfd3e00ea386fbe70b5117f64fc6e794f",
           "scope": "時刻変更の拒否と再適用。"
         }
       ],

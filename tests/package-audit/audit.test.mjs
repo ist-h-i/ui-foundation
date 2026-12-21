@@ -1,9 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
+import { cp, mkdtemp, mkdir, readFile, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { classifyAudit, noticeContainsOriginal, inventoryMatchesNotice, resolveLockedDependency, dependencyClosure, classifyMissingDependencies, originalNoticeFiles, canExcludeNativeNotice, nativeExclusionProof, sha256, ownLicenseChecks } from '../../scripts/audit-package.mjs';
+import { fileURLToPath } from 'node:url';
+import { auditPackage, classifyAudit, noticeContainsOriginal, inventoryMatchesNotice, resolveLockedDependency, dependencyClosure, classifyMissingDependencies, originalNoticeFiles, canExcludeNativeNotice, nativeExclusionProof, sha256, ownLicenseChecks } from '../../scripts/audit-package.mjs';
 
 const response = ({ high = 0, critical = 0, dev = 30 } = {}) => ({ status: high || critical ? 1 : 0, stdout: JSON.stringify({ auditReportVersion: 2, vulnerabilities: high || critical ? { vulnerable: {} } : {}, metadata: { vulnerabilities: { info: 0, low: 0, moderate: 0, high, critical, total: high + critical }, dependencies: { dev } } }) });
 
@@ -24,6 +25,54 @@ test('original notice byte checks reject changed line endings and absent version
   assert.equal(noticeContainsOriginal(Buffer.from('dependency@1.2.3\nCopyright\nlicense terms\n'), 'dependency', '1.2.3', original), false);
   assert.equal(noticeContainsOriginal(original, 'dependency', '1.2.3', original), false);
   assert.equal(noticeContainsOriginal(Buffer.concat([Buffer.from('dependency@1.2.30\n'), original]), 'dependency', '1.2.3', original), false);
+});
+
+test('CLI and checker licenses must occur under their own version header', () => {
+  const original = Buffer.from('Copyright\r\nlicense terms\r\n');
+  const notice = Buffer.from(`a@1.0.0\nLICENSE\n\nchanged\n\n---\n\nb@1.0.0\nLICENSE\n\n${original}\n\n---\n\na@2.0.0\nLICENSE\n\nchanged`);
+  assert.equal(noticeContainsOriginal(notice, 'b', '1.0.0', original), true);
+  for (const version of ['1.0.0', '2.0.0']) assert.equal(noticeContainsOriginal(notice, 'a', version, original), false);
+});
+
+test('a shared original belongs only to the package headers of its own notice section', () => {
+  const original = Buffer.from(`Copyright ©\r\n${'='.repeat(72)}\nlicense terms\r\n`);
+  const section = names => `${'='.repeat(72)}\n${names.map(name => `${name}@1.0.0 — LICENSE (node_modules/${name}; MIT)\n`).join('')}Original file SHA256: ${sha256(original)}\n${'-'.repeat(72)}\n`;
+  const notice = Buffer.from(section(['@scope/a', 'b']) + original + '\n' + section(['c']) + 'changed\n');
+  for (const name of ['@scope/a', 'b']) assert.equal(noticeContainsOriginal(notice, name, '1.0.0', original), true);
+  assert.equal(noticeContainsOriginal(notice, 'c', '1.0.0', original), false);
+  assert.equal(noticeContainsOriginal(Buffer.from(section(['b']).replace(sha256(original), '0'.repeat(64)) + original), 'b', '1.0.0', original), false);
+});
+
+test('generated icon data has its own audited notice even without a runtime import', async t => {
+  const root = fileURLToPath(new URL('../../', import.meta.url));
+  const packageRoot = await mkdtemp(join(tmpdir(), 'package-icons-'));
+  t.after(() => rm(packageRoot, { recursive: true, force: true }));
+  const dist = join(packageRoot, 'dist');
+  await mkdir(dist);
+  for (const name of ['checker', 'check-ui.cjs', 'CHECKER-NOTICE.txt']) await cp(join(root, '.ui/generated', name), join(dist, name), { recursive: true });
+  for (const name of ['LICENSE', 'assets/third-party', 'assets/pdf-source']) await cp(join(root, name), join(packageRoot, name), { recursive: true });
+  const { version } = JSON.parse(await readFile(join(root, 'node_modules/yaml/package.json'), 'utf8'));
+  const license = await readFile(join(root, 'node_modules/yaml/LICENSE'));
+  await writeFile(join(dist, 'CLI-NOTICE.txt'), `yaml@${version}\nLICENSE\n\n${license}`);
+  await writeFile(join(dist, 'CLI-DEPENDENCIES.json'), JSON.stringify({ schema_version: 1, dependencies: [{ name: 'yaml', version, licenseFiles: [{ path: 'LICENSE', sha256: sha256(license) }] }] }));
+  const audit = () => auditPackage({ root, packageRoot, skipNetwork: true });
+  const receipt = await audit();
+  assert.deepEqual(receipt.inventory.find(item => item.name === '@lucide/icons').scopes, ['generated-icon-data']);
+  const check = receipt.noticeChecks.find(item => item.name === '@lucide/icons');
+  assert.equal(check?.kind, 'generated-icon-data');
+  assert.equal(check.exact, true);
+  const original = await readFile(join(root, 'node_modules/@lucide/icons/LICENSE'));
+  assert.equal(check.sha256, sha256(original));
+
+  // Leave the identical @lucide/angular original and the standalone license intact.
+  const foundation = join(packageRoot, 'assets/third-party/FOUNDATION-NOTICES.txt');
+  const notice = await readFile(foundation);
+  const start = notice.indexOf(original, notice.indexOf('\n@lucide/icons@'));
+  assert.ok(start > 0);
+  await writeFile(foundation, Buffer.concat([notice.subarray(0, start), notice.subarray(start + original.length)]));
+  const changed = await audit();
+  assert.equal(changed.noticeChecks.find(item => item.name === '@lucide/icons')?.exact, false);
+  assert.equal(changed.noticeChecks.find(item => item.name === '@lucide/angular')?.exact, true);
 });
 
 test('bundled inventory rejects missing, duplicate and different-version notice dependencies', () => {

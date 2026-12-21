@@ -20,6 +20,29 @@ async function noOverflow(page:Page){
   expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
 }
 
+test('狭幅の拡大表示で Tab 移動した図面のフォーカス枠まで見える',async({page})=>{
+  await page.setViewportSize({width:320,height:850});
+  await open(page);
+  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  // Press the visible part of the drawing directly. Locator.click would
+  // scroll it first, concealing a jump under the pointer on focus.
+  const bounds=(await stage(page).boundingBox())!;
+  const restingOutline=await stage(page).evaluate(el=>getComputedStyle(el).outline);
+  expect(bounds.y+bounds.height).toBeGreaterThan(850);
+  await page.mouse.click(bounds.x+bounds.width/2,bounds.y+20);
+  await expect(stage(page)).toBeFocused();
+  expect((await stage(page).boundingBox())!.y).toBe(bounds.y);
+  await page.locator('main nav button').last().press('Tab');
+  await expect(stage(page)).toBeFocused();
+  await expect.poll(()=>stage(page).evaluate((el,resting)=>{
+    const box=el.getBoundingClientRect(),style=getComputedStyle(el);
+    const margin=parseFloat(style.outlineWidth)+parseFloat(style.outlineOffset);
+    return el.matches(':focus-visible')&&style.outline!==resting&&
+      parseFloat(style.outlineWidth)>0&&box.top>=margin&&box.bottom+margin<=innerHeight&&
+      box.left>=margin&&box.right+margin<=innerWidth;
+  },restingOutline)).toBe(true);
+});
+
 test('保存中の追記・失敗・応答喪失・版競合を区別して復旧する',async({page})=>{
   const requests:string[]=[];
   page.on('request',r=>{if(r.url().includes('/fixture/drawing/'))requests.push(r.method()+' '+new URL(r.url()).pathname);});
@@ -86,7 +109,10 @@ test('長い文字と接続ラベル、再配置、ページ切替と不正デ�
   await expect(page.locator('[data-object="review"] text')).toContainText('見積');
   await item(page,'review').click();
   for(const dir of ['lr','tb']){
+    const main=page.locator('main');
+    const revision=await main.getAttribute('data-revision');
     await page.locator('#layout-'+dir).click();
+    await expect(main).not.toHaveAttribute('data-revision',revision!);
     const before=long.pages[0],after=(await read(page)).pages[0];
     expect(after.connections).toEqual(before.connections);
     expect(after.objects).not.toEqual(before.objects);
@@ -98,12 +124,12 @@ test('長い文字と接続ラベル、再配置、ページ切替と不正デ�
     await expect.poll(()=>read(page)).toEqual(long);
   }
   await page.locator('#example').selectOption('form');
-  expect((await read(page)).pages[0].width).toBeCloseTo(210*96/25.4);
+  await expect.poll(async()=>(await read(page)).pages[0].width).toBeCloseTo(210*96/25.4);
   await page.locator('#example').selectOption('board');
-  expect((await read(page)).pages[0].objects.map(o=>o.kind)).toContain('freehand');
+  await expect.poll(async()=>(await read(page)).pages[0].objects.map(o=>o.kind)).toContain('freehand');
   await page.locator('#example').selectOption('layout');
   await item(page,'panel-0').click();
-  expect((await page.locator('main').getAttribute('data-selected'))!.split(',')).toHaveLength(4);
+  await expect.poll(async()=>(await page.locator('main').getAttribute('data-selected'))!.split(',')).toHaveLength(4);
   await page.locator('#example').selectOption('flow');
   await expect.poll(()=>read(page)).toEqual(long);
 });
@@ -269,4 +295,20 @@ test('接続線を選択しても強調線がラベルに重ならない',async(
     await item(page,'router').click();
     await expect(page.locator('main')).toHaveAttribute('data-selected','router');
   }
+});
+
+test('a failed allocation offers reconnection without losing the drawing',async({page})=>{
+  await open(page);
+  await item(page,'router').click();
+  await changeKey(page,'ArrowRight');
+  const edited=await read(page);
+  await page.route('**/drawing/issue',r=>r.fulfill({json:{}}),{times:1});
+  await page.locator('#save').click();
+  await expect(page.locator('[data-resume]')).toBeVisible();
+  expect(await read(page)).toEqual(edited);
+  await page.locator('[data-resume]').click();
+  await page.locator('#save').click();
+  await expect(page.locator('#save-status')).toHaveAttribute('data-phase','succeeded');
+  await expect(page.locator('main')).toHaveAttribute('data-dirty','false');
+  expect(await read(page)).toEqual(edited);
 });

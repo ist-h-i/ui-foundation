@@ -225,6 +225,8 @@ test('drafts are isolated by object, unit and document even when IDs are reused'
   const unit = field(inspector(page), 'unit');
   const original = await documentOf(page);
   await item(page, 'router').click();
+  // The page and the selected object both expose a width field.
+  await expect(name).toHaveValue('ルーター');
   await commit(width, '344');
   await unit.selectOption('mm');
   await expect(width).not.toHaveValue('344');

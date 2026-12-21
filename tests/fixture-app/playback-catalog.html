@@ -1,31 +1,106 @@
 @if(clockTest){<playback-clock-fixture/>} @else if(benchmark){<playback-benchmark/>} @else {
 <main [attr.data-ui-profile]="dense()?'dense':'guided'" [dir]="rtl()?'rtl':'ltr'" [attr.lang]="english()?'en':'ja'"
-      [uiLocale]="{locale:english()?'en-US':'ja-JP'}" [attr.data-revision]="workspace().revision"
+      [uiLocale]="{locale:english()?'en-US':'ja-JP',direction:rtl()?'rtl':'ltr'}" [attr.data-revision]="workspace().revision"
+      [attr.data-drafts]="fields().length" [attr.data-draft-revision]="draftRevision()" [attr.data-reading]="reading()"
       [attr.data-dirty]="session().dirty()" [attr.data-time]="clock().timeMs" [attr.data-playing]="clock().playing">
   <header class="row">
-    <h1>{{t('時間軸スタジオ','Playback studio')}}</h1>
+    <h1 tabindex="-1">{{t('時間軸スタジオ','Playback studio')}}</h1>
     <select class="ui-field-control" id="example" [attr.aria-label]="t('教材と実例','Examples')" (change)="change($any($event.target).value)">
       @for(k of cases;track k){<option [value]="k" [selected]="active()===k">{{names[k][english()?1:0]}}</option>}
     </select>
     <span class="grow" data-save-status role="status">{{status()}}</span>
+    @if(fields().length){
+      <button uiAction data-review (click)="request('review')">{{t('未確定の入力','Drafts')}} ({{fields().length}})</button>
+    }
     <button uiAction data-action="undo" [disabled]="!workspace().past.length" (click)="apply({type:'undo'})">{{t('元に戻す','Undo')}}</button>
     <button uiAction data-action="redo" [disabled]="!workspace().future.length" (click)="apply({type:'redo'})">{{t('やり直す','Redo')}}</button>
-    <button uiAction data-save [disabled]="!session().dirty() && phase()!=='unknown' && !session().conflict()"
-      [busy]="pending()" [retainFocusWhileBusy]="true" (click)="session().save(fault(),session().conflict())">
-      {{session().conflict()?t('手元の版で上書き','Overwrite with local version'):phase()==='unknown'?t('保存結果を照会','Check outcome'):phase()==='failed'?t('再試行','Retry'):t('保存','Save')}}</button>
+    <button uiAction emphasis="primary" data-save [disabled]="!!session().blockedReason() || (!session().dirty() && phase()!=='unknown' && !session().conflict())"
+      [busy]="pending()" [retainFocusWhileBusy]="true" (click)="save()">
+      {{phase()==='unknown'?t('保存結果を照会','Check outcome'):session().conflict()?t('手元の版で上書き','Overwrite with local version'):phase()==='failed'?t('再試行','Retry'):t('保存','Save')}}</button>
+    @if(integration){<button uiAction data-leave (click)="request('leave')">{{t('一覧へ戻る','Back to applications')}}</button>}
   </header>
+  @if(session().blockedReason(); as reason){
+    <div class="row" role="alert">
+      {{reason==='permission'?t('保存権限がありません。管理者に確認してください。','Ask an administrator for permission to save.')
+        :t('保存先に接続できません。','Cannot reach storage.')}}
+      <button uiAction data-resume (click)="session().resume()">{{t('接続と権限を再確認','Check connection and permissions')}}</button>
+    </div>
+  }
+  @if(session().conflict()){
+    <p role="alert">{{t('手元の版','Local version')}} {{session().version()}} · {{t('保存先','Remote')}} {{session().remoteVersion()}} ·
+      {{t('手元の版を残すには、保存と読み込みから JSON をコピーしてください。','Copy the JSON under Save and load to keep your local version.')}}</p>
+  }
+  <dialog uiDialog [label]="t('編集中の内容を確認','Review your edits')" [open]="!!review()" (openChange)="!$event && review.set(null)">
+    @if(review();as check){
+      <div class="review">
+        @if(!check.current()){
+          <p role="alert">{{t('編集中の内容が変わりました。画面に戻って再確認してください。','Your edits changed. Return to the editor and review them again.')}}</p>
+        } @else {
+          @switch(check.kind){
+            @case('reload'){<p>{{t('保存版を読み込むと、編集中の文書と履歴が置き換わります。','Loading the saved version replaces this project and its history.')}}</p>}
+            @case('import'){<p>{{t('JSON を読み込むと、編集中の文書と履歴が置き換わります。','Importing JSON replaces this project and its history.')}}</p>}
+            @case('leave'){<p>{{t('一覧に戻ると、この文書の未保存の内容は失われます。','Leaving discards unsaved changes to this project.')}}</p>}
+            @case('delete'){<p>{{t('削除の前に、未確定の入力を反映するか破棄してください。','Apply or discard your drafts before deleting.')}}</p>}
+          }
+          @if(check.dirty){<p data-uncommitted>{{t('文書に未保存の変更があります。','This project has unsaved changes.')}}</p>}
+          @if(session().pending()){<p>{{t('保存結果を確認してから画面を離れてください。','Check the save outcome before leaving.')}}</p>}
+          @for(item of check.fields;track item.draft.target){
+            @let field=item.draft;
+            <div class="bar review" data-draft [attr.data-phase]="field.phase" [attr.data-availability]="field.availability">
+              <bdi>{{field.label}}</bdi>
+              @if(field.availability==='detached'){
+                <p>{{t('元の対象を編集できないため入力を退避しました。','The original target is unavailable. The draft is kept separately.')}}</p>
+              }
+              @if(field.phase==='invalid'){<p>{{t('入力を確認してください。','Check this entry.')}}</p>}
+              @if(field.phase==='composing'){<p>{{t('文字の変換中です。','Text composition is in progress.')}}</p>}
+              @if(field.phase==='submitting'){<p>{{t('入力を反映中です。','Applying changes.')}}</p>}
+              <div class="row">
+                <button uiAction data-reveal [disabled]="field.phase==='submitting'" (click)="reveal(item)">
+                  {{field.availability==='detached'?t('退避した入力を見る','View recovered text'):t('入力欄に戻る','Return to field')}}
+                </button>
+                @if(check.kind==='review'||check.kind==='delete'){
+                  <button uiAction tone="danger" data-discard [disabled]="field.phase==='composing'||field.phase==='submitting'" (click)="discard(item)">
+                    {{t('この入力を破棄','Discard this draft')}}
+                  </button>
+                } @else {
+                  <label class="row"><input #choice type="checkbox" data-mark [checked]="marked().includes(field.target)"
+                    [disabled]="field.phase==='composing'||field.phase==='submitting'" (change)="mark(item,choice.checked)">
+                    {{t('続行時にこの入力を破棄','Discard this draft on confirmation')}}</label>
+                }
+              </div>
+            </div>
+          }
+        }
+        <div class="row">
+          <button uiAction data-continue (click)="review.set(null)">{{t('編集を続ける','Continue editing')}}</button>
+          @if(check.current() && check.kind!=='review' && check.kind!=='delete'){
+            @if(check.dirty && !check.fields.length && !session().conflict()){
+              <button uiAction data-keep [disabled]="session().pending()||!!session().blockedReason()" (click)="save()">{{t('変更を保存','Save changes')}}</button>
+            }
+            <button uiAction tone="danger" data-proceed [disabled]="!canContinue(check)" (click)="proceed(check)">
+              {{check.kind==='leave'?t('変更を破棄して戻る','Discard changes and leave'):t('変更を破棄して読み込む','Discard changes and load')}}
+            </button>
+          }
+        </div>
+      </div>
+    }
+  </dialog>
   <div class="bar row">
     @for(m of ['preview','base','keys'];track m){
       <button uiAction [attr.data-mode]="m" [attr.aria-pressed]="stage()===m" (click)="mode($any(m))">
         {{m==='preview'?t('プレビュー','Preview'):m==='base'?t('図面を編集','Edit drawing'):t('動きを編集','Edit motion')}}
       </button>
     }
-    <span class="grow"></span>
-    <button uiAction [attr.aria-pressed]="canvas()" data-renderer-toggle (click)="canvas.set(!canvas())">Canvas</button>
     <button uiAction (click)="fit()">{{t('全体表示','Fit page')}}</button>
-    <button uiAction id="dense" [attr.aria-pressed]="dense()" (click)="dense.set(!dense())">{{t('コンパクト','Compact')}}</button>
-    <button uiAction id="lang" (click)="english.set(!english())">{{t('English','日本語')}}</button>
-    <button uiAction id="rtl" [attr.aria-pressed]="rtl()" (click)="rtl.set(!rtl())">RTL</button>
+    <details data-display-options [open]="!integration">
+      <summary>{{t('表示設定','Display options')}}</summary>
+      <div class="row">
+        <button uiAction [attr.aria-pressed]="canvas()" data-renderer-toggle (click)="canvas.set(!canvas())">Canvas</button>
+        <button uiAction id="dense" [attr.aria-pressed]="dense()" (click)="dense.set(!dense())">{{t('コンパクト','Compact')}}</button>
+        <button uiAction id="lang" (click)="english.set(!english())">{{t('English','日本語')}}</button>
+        <button uiAction id="rtl" [attr.aria-pressed]="rtl()" (click)="rtl.set(!rtl())">RTL</button>
+      </div>
+    </details>
   </div>
   <div [hidden]="stage()!=='base'">
     <ui-drawing-toolbar [showHistory]="false" [state]="workspace().drawing" (intent)="draw($event)" (fitRequested)="$event==='selection'?surface()?.fitSelection():fit()"/>
@@ -51,7 +126,7 @@
       }
     </div>
     <div [hidden]="stage()!=='base'">
-      <aside><ui-drawing-inspector [state]="workspace().drawing" (intent)="draw($event)"/></aside>
+      <aside><ui-drawing-inspector [disabled]="disableFields()" [state]="workspace().drawing" (intent)="draw($event)"/></aside>
     </div>
     @if(stage()!=='base'){
       <aside class="readout">
@@ -107,7 +182,7 @@
     </details>
   }
   <div [hidden]="stage()==='base'">
-    <ui-playback-editor [document]="workspace().playback" [timeMs]="clock().timeMs" [selectedTrack]="selected()"
+    <ui-playback-editor [disabled]="disableFields()" [document]="workspace().playback" [timeMs]="clock().timeMs" [selectedTrack]="selected()"
        [targets]="targets()" [error]="message()" [session]="workspace().drawing.session"
        (seek)="player().seek($event)" (edit)="edit($event)" (trackSelected)="select($event)"/>
   </div>
@@ -116,9 +191,12 @@
     <p>{{t('保存先は試験用の一時領域です。手元に残すには JSON をコピーしてください。','Storage is temporary. Copy the JSON to retain the project.')}}</p>
     <div class="row">
       <button uiAction data-export (click)="export()">{{t('JSON を表示','Show JSON')}}</button>
-      <button uiAction data-import (click)="load()">{{t('JSON を読み込む','Import JSON')}}</button>
-      <button uiAction data-reload [disabled]="session().pending()||session().dirty()||session().conflict()" (click)="reload()">{{t('保存版を読み込む','Reload saved version')}}</button>
+      <button uiAction data-import [disabled]="session().pending()||session().conflict()" (click)="request('import')">{{t('JSON を読み込む','Import JSON')}}</button>
+      <button uiAction data-reload [disabled]="session().pending()||reading()||!!session().blockedReason()" (click)="request('reload')">{{t('保存版を読み込む','Reload saved version')}}</button>
       @if(probe){
+        <button uiAction data-disable-fields [attr.aria-pressed]="disableFields()" (click)="disableFields.set(!disableFields())">
+          {{t('編集欄を無効化','Disable edit fields')}}
+        </button>
         <select class="ui-field-control" id="fault" aria-label="Save scenario" (change)="fault.set($any($event.target).value)">
           @for(value of ['ok','slow','lost','fail','conflict'];track value){<option>{{value}}</option>}
         </select>

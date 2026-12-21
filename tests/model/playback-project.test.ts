@@ -18,6 +18,32 @@ function apply(state:PlaybackWorkspace,intent:PlaybackProjectIntent) {
   return result.state;
 }
 function selected(limit?:number){return apply(initial(limit),{type:'drawing',action:{type:'select',ids:['r']}});}
+
+test('only Redo restores a key draft target when an edit is reused on a new branch', async t=>{
+  const base=initial();
+  const scene=base.playback.scenes[0], track=scene.tracks[0];
+  const ids={sceneId:scene.id,trackId:track.id};
+  const cases=[
+    {type:'add-key',...ids,key:{timeMs:500,value:35}},
+    {type:'update-key',...ids,timeMs:1000,key:{timeMs:1000,value:80}},
+    {type:'add-track',sceneId:scene.id,track:{...track,id:'vertical',property:'y'}},
+    {type:'add-scene',sceneId:scene.id,scene:{...scene,id:'new'}},
+    {type:'duplicate-scene',sceneId:scene.id,id:'copy',name:'Copy'}
+  ] as const;
+  for (const edit of cases) await t.test(edit.type,()=>{
+    const command={type:'edit',edit} as const;
+    const target=(state:PlaybackWorkspace)=>state.playback.scenes.at(-1)!.tracks.at(-1)!.keys[1];
+    const created=apply(base,command);
+    const undo=apply(created,{type:'undo'});
+    assert.equal(target(apply(undo,{type:'redo'})),target(created));
+    const branch=apply(undo,command);
+    assert.equal(branch.future.length,0);
+    assert.deepEqual(target(branch),target(created));
+    assert.notEqual(target(branch),target(created));
+    assert.equal(branch.playback.scenes[0].tracks[0].keys[0],track.keys[0]);
+  });
+});
+
 test('deletion needs explicit consent for the affected tracks, restored together',()=>{
   const base=selected();
   const request={type:'drawing',action:{type:'delete'}} as const;

@@ -58,7 +58,7 @@ export function listSelectionDiagnostic(options:readonly ListChoice[],value:unkn
  if(required&&!values.length)return {id:'uiFoundation.listbox.selectionRequired'};if(maxSelected!==null&&values.length>maxSelected)return {id:'uiFoundation.collection.selectionLimit',parameters:{limit:maxSelected}};return null;
 }
 
-export function listSelectionProblem(options:readonly ListChoice[],value:unknown,multiple:boolean,required:boolean,maxSelected:number|null,text:(message:UiMessageRequest)=>string=message=>resolveUiMessage(message,'ja-JP')):string|null{
+export function listSelectionProblem(options:readonly ListChoice[],value:unknown,multiple:boolean,required:boolean,maxSelected:number|null,text:(message:ListSelectionMessage)=>string=message=>resolveUiMessage(message,'ja-JP')):string|null{
  const diagnostic=listSelectionDiagnostic(options,value,multiple,required,maxSelected);
  return diagnostic===null?null:text(diagnostic);
 }
