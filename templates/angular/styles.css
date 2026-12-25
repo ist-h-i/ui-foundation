@@ -108,6 +108,12 @@
   text-align: end;
 }
 /* Keep the pending message on its own row without widening the retry target. */
+.ui-code-heading > ui-copy-button > button.ui-action--busy {
+  column-gap: 0;
+}
+.ui-code-heading > ui-copy-button > button.ui-action--busy > .ui-action-content {
+  column-gap: var(--ui-space-control-gap);
+}
 .ui-code-heading > ui-copy-button > button.ui-action--busy > .ui-action-busy {
   flex-basis: 100%;
   contain: inline-size;
