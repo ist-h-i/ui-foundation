@@ -352,7 +352,7 @@ NotificationService.notify(request)で通知をFIFOへ追加し、NotificationHo
 
 `CopyButton`はtext、label、busy/disabled、successMessage/errorMessage、正のdurationSeconds（既定3）、copied/failedを持つ。既定は実Clipboard APIのwriteTextで、成功したpromiseの後だけ成功を伝える。不可用/拒否を失敗として表示し、再試行できる。処理中の重複と破棄後の古い結果を抑止し、自前buttonにfocusがある場合は処理中に操作内へ退避して完了後に復帰する。外側のfocusは奪わず、結果表示は完了時から設定時間で消す。`UI_CLIPBOARD_WRITER`で環境のwriterを注入できるが、実コピーの意味とpromiseの成否はそのadapterが所有する。画面外のclip内容は取得しない。
 
-右寄せの操作行で単独の `CopyButton` を使うときは、親の flex 行で `ui-copy-button` に残り幅を割り当て、結果をボタンの下に配置します。開始側に寄せる場合は `align-items: flex-start` を使います。 次の例はアプリのグローバルスタイルシートに記述します。
+右寄せの操作行で単独の `CopyButton` を使うときは、親の flex 行で `ui-copy-button` に残り幅を割り当て、結果をボタンの下に配置します。開始側に寄せる場合は `align-items: flex-start` と `text-align: start` を使います。 次の例はアプリのグローバルスタイルシートに記述します。
 
 ```css
 .copy-row > ui-copy-button {
@@ -364,6 +364,7 @@ NotificationService.notify(request)で通知をFIFOへ追加し、NotificationHo
 .copy-row > ui-copy-button > [role="status"] {
   align-self: stretch;
   contain: inline-size;
+  text-align: end;
 }
 ```
 
