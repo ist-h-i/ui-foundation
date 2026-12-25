@@ -102,6 +102,16 @@
 .ui-action[data-emphasis="tertiary"] .ui-action-label { text-decoration:underline; }
 
 .ui-action-label { min-inline-size: 0; white-space: normal; overflow-wrap: anywhere; }
+.ui-code-heading > ui-copy-button > .ui-copy-result {
+  align-self: stretch;
+  contain: inline-size;
+  text-align: end;
+}
+/* Keep the pending message on its own row without widening the retry target. */
+.ui-code-heading > ui-copy-button > button.ui-action--busy > .ui-action-busy {
+  flex-basis: 100%;
+  contain: inline-size;
+}
 .ui-action-busy { order:4; flex-shrink: 0; white-space: nowrap; font-size: var(--ui-text-small); font-weight: var(--ui-weight-body); }
 
 /* FormLayout owns the space between fields; their standalone margin must not add to it. */

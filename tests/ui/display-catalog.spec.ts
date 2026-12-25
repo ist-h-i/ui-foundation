@@ -204,3 +204,42 @@ for(const profile of ['guided','dense'])test.describe('表示カタログ '+prof
   const summary=page.locator('ui-avatar-group summary');await summary.focus();await summary.press('Enter');await expect(page.getByText('森 あきら',{exact:true})).toBeVisible();await page.getByRole('button',{name:'透かし内の操作',exact:true}).click();await expect(page.getByTestId('watermark-result')).toHaveText('操作 1');expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
  });
 });
+
+for (const [width, height, scale] of [[1440, 900, 100], [360, 800, 200]]) {
+  test(`コピー失敗後も同じ位置から再試行できる ${width}px`, async ({page}) => {
+    await page.setViewportSize({width, height});
+    await page.goto('/catalog/display');
+    await page.evaluate(size => { document.documentElement.style.fontSize = size + '%'; }, scale);
+    await externalCheckbox(page.getByLabel('コピーを拒否', {exact:true}), true);
+    await externalCheckbox(page.getByLabel('コピーの応答を待つ', {exact:true}), true);
+    const block = page.locator('ui-code-block');
+    const button = block.getByRole('button');
+    const status = block.getByRole('status').filter({hasNotText:'原文'});
+    await button.evaluate(el => el.scrollIntoView({block:'center'}));
+    await page.evaluate(() => document.fonts.ready);
+    const start = (await button.boundingBox())!;
+    const x = start.x + start.width / 2;
+    const y = start.y + start.height / 2;
+    const checkTarget = async () => {
+      const rect = (await button.boundingBox())!;
+      expect(Math.abs(rect.x - start.x)).toBeLessThan(1);
+      expect(Math.abs(rect.y - start.y)).toBeLessThan(1);
+      expect(Math.abs(rect.width - start.width)).toBeLessThan(1);
+      expect(await button.evaluate((el, point) => el.contains(document.elementFromPoint(...point)), [x,y] as const)).toBe(true);
+    };
+    await page.mouse.click(x, y);
+    await expect(button).toHaveAttribute('aria-busy','true');
+    await checkTarget();
+    await expect(status).toContainText('コピーできませんでした');
+    await expect(button).toBeFocused();
+    await checkTarget();
+    expect(await status.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    await page.mouse.click(x, y);
+    await expect(page.getByTestId('copy-result')).toContainText('失敗 2');
+    await externalCheckbox(page.getByLabel('コピーの応答を待つ', {exact:true}), false);
+    await button.press('Enter');
+    await expect(page.getByTestId('copy-result')).toContainText('失敗 3');
+    await expect(status).toBeEmpty();
+    await checkTarget();
+  });
+}
