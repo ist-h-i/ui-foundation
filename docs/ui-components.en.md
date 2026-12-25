@@ -350,7 +350,7 @@ Toolbar (ui-toolbar/ui-action-bar) has controlId/label/typed action-separator it
 
 CopyButton has text/label/busy-disabled/successMessage-errorMessage/positive durationSeconds default3/copied-failed. Actual Clipboard writeText success is announced only after Promise resolution. Unavailable/rejected writes show failure/retry. Suppress duplicates/stale post-destroy outcomes. Own-button focus is retained within action while pending and restored after completion, without stealing external focus. Status expires from completion after configured duration. UI_CLIPBOARD_WRITER injects an adapter that owns copy semantics/Promise outcome. It does not read unrelated clipboard contents.
 
-In a flex row, give a standalone `CopyButton` the remaining space and stack feedback below the button. For start alignment, use `align-items: flex-start`.
+In a flex row, give a standalone `CopyButton` the remaining space and stack feedback below the button. For start alignment, use `align-items: flex-start`. Put these rules in the application’s global stylesheet.
 
 ```css
 .copy-row > ui-copy-button {
