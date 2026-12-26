@@ -4,7 +4,7 @@
     "examples/ui.config.repository.yaml": "bef4dbf49699dafa75c50cfc02030fc1a2f3f2f76e8a8fa166a5397e5bb384d9",
     "package.json": "f6fd4620fee9593e2c990911645f45c2837a2fcf01e1cd5ce08e9f924a56df43",
     "package-lock.json": "1968f34bee5f5d6df590d5f5b1e7adb6fdd6d5d43c435cd5e815d7d46e979271",
-    "src/config.ts": "0b2ac13db837046007154c8bddfb8981b8c2168962ed43aa7578a44cee81708d",
+    "src/config.ts": "919c4c02cccf061e711983dd427c72b61e097c022993d95fa763208f72bba644",
     "src/roles.ts": "14c9e255cb95b779b72d0768f3b32bbe44219fa20769eae006457eb8e98d5d4d",
     "src/sync.ts": "a0e2902b48b8f2bd7044cc7917f9039a22f049dd29861f3629599af854f57797",
     "src/project-path.ts": "fd0049baa418d8c793746c36d597052d3083e84507bd8df22e6797b8768c98bc",

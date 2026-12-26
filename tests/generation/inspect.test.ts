@@ -93,6 +93,33 @@ test('separate profile guidance and overrides preserve behavior, source position
   await assert.rejects(readProjectSettings(options), /config\/ui\/guidance.yaml:\d+:1 profiles.dense.guidance/);
 });
 
+test('profile-only variable collisions point to the override in both CLI and standalone diagnostics', async t => {
+  const { options, root, config, save } = await fixture(t);
+  await syncProject(options);
+  const { profiles, ...settings } = config;
+  const sources = { profiles: {
+    dense: { context: 'ui/dense.yaml', semantic: 'ui/dense-tokens.yaml' },
+    guided: { context: 'ui/guided.yaml', semantic: 'ui/guided-tokens.yaml' },
+  } };
+  for (const [id, files] of Object.entries(sources.profiles)) {
+    const { semantic, ...context } = profiles[id];
+    await save(files.context, context);
+    await save(files.semantic, '# Additional spacing\n' + stringify({ 'space.size-control': 'space-8', ...semantic }));
+  }
+  await save('main.yaml', { ...settings, schema_version: 2, sources });
+  const location = /config\/ui\/(dense|guided)-tokens\.yaml:2:1 profiles\.\1\.semantic\.space\.size-control: Variable name collision/;
+  for (const args of [
+    ['--import', import.meta.resolve('tsx'), resolve('src/cli.ts'), 'inspect', 'overview'],
+    ['.ui/generated/check-ui.cjs'],
+  ]) {
+    await assert.rejects(run(process.execPath, [...args, '--config', options.configPath, '--format', 'json'], { cwd: root }),
+      (error: { stdout: string }) => {
+        assert.match(JSON.parse(error.stdout).error, location);
+        return true;
+      });
+  }
+});
+
 test('profile source mappings require distinct, complete files and reject duplicate definitions', async t => {
   const { options, config, save } = await fixture(t);
   const { semantic, ...context } = config.profiles.dense;
