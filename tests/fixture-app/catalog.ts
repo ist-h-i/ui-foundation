@@ -4,10 +4,9 @@ import { OverlayCatalog } from './overlay-catalog';
 import { InputCatalog } from './input-catalog';
 import { DateCatalog } from './date-catalog';
 import { GridCatalog } from './grid-catalog';
-import {
-  ActionControl, DataTableView, TableTemplate, createTableState,
-  type TableColumn, type TableState, type TableKey, type TableDataState, type TableRowAction,
-} from '../../.ui/generated/angular/index';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import { DataTableView, TableTemplate, type TableDataState, type TableRowAction } from '../../.ui/generated/angular/advanced-table';
+import { createTableState, type TableColumn, type TableState, type TableKey } from '../../.ui/generated/angular/data-table';
 interface RecordRow { id: number; name: string; amount: number | null; date: string; status: string }
 @Component({
  selector: 'fixture-app', imports: [DataTableView, TableTemplate, ActionControl, InputCatalog, DateCatalog, GridCatalog, OverlayCatalog], changeDetection: ChangeDetectionStrategy.OnPush,

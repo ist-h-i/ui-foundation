@@ -1,7 +1,17 @@
 import {JsonPipe} from '@angular/common';
 import {Component,signal,viewChild} from '@angular/core';
 import {FormControl,FormGroup,ReactiveFormsModule} from '@angular/forms';
-import {ActionControl,Slider,RangeSlider,Knob,Rating,ColorPicker,InlineEdit,Wizard,WizardStep,WizardTemplate,UiLocaleScope,FilterBuilder,FilterValueTemplate,emptyFilter,compileFilter,type NumericRange,type InlineEditRequest,type WizardTransition,type FilterSaveRequest,type FilterField,type FilterGroup,type UiLocaleOptions} from '../../.ui/generated/angular';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import {
+  Slider, RangeSlider, Knob, Rating, ColorPicker, InlineEdit, type NumericRange,
+  type InlineEditRequest,
+} from '../../.ui/generated/angular/form-controls';
+import { Wizard, WizardStep, WizardTemplate, type WizardTransition } from '../../.ui/generated/angular/form-workflow';
+import { UiLocaleScope, type UiLocaleOptions } from '../../.ui/generated/angular/core';
+import {
+  FilterBuilder, FilterValueTemplate, emptyFilter, compileFilter, type FilterSaveRequest,
+  type FilterField, type FilterGroup,
+} from '../../.ui/generated/angular/filters';
 
 @Component({selector:'fixture-app',standalone:true,imports:[JsonPipe,ReactiveFormsModule,ActionControl,Slider,RangeSlider,Knob,Rating,ColorPicker,InlineEdit,Wizard,WizardStep,WizardTemplate,UiLocaleScope,FilterBuilder,FilterValueTemplate],template:`
 <main [attr.data-ui-profile]="profile()" [attr.dir]="rtl()?'rtl':'ltr'">

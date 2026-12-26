@@ -3,12 +3,10 @@ import {ChangeDetectionStrategy,Component,signal,viewChild} from '@angular/core'
 import {FormControl,FormGroup,ReactiveFormsModule} from '@angular/forms';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {map} from 'rxjs';
-import {Tree} from '../../.ui/generated/angular/tree';
-import {TreeSelect} from '../../.ui/generated/angular/tree-select';
-import {Cascader} from '../../.ui/generated/angular/cascader';
-import {OrganizationChart,type OrganizationDirection} from '../../.ui/generated/angular/organization-chart';
-import {TreeNodeTemplate} from '../../.ui/generated/angular/tree-node-template';
-import type {TreeLoadCancellation,TreeLoadRequest,TreeNode} from '../../.ui/generated/angular/tree-model';
+import {
+  Tree, TreeSelect, Cascader, OrganizationChart, type OrganizationDirection, TreeNodeTemplate,
+  type TreeLoadCancellation, type TreeLoadRequest, type TreeNode,
+} from '../../.ui/generated/angular/trees';
 
 interface Department { code:string; memo:string; }
 type Owner='tree'|'single'|'multi'|'cascader';

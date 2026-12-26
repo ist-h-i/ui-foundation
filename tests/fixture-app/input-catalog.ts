@@ -2,10 +2,13 @@ import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/c
 import { FormControl, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { map } from 'rxjs';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import { TextInput, Textarea } from '../../.ui/generated/angular/forms';
+import { PasswordInput, NumberInput, SearchInput, type SearchRequest } from '../../.ui/generated/angular/form-controls';
+import { Checkbox, Switch, Select, MultiSelect, Combobox, type SelectOption } from '../../.ui/generated/angular/selection';
 import {
- ActionControl, TextInput, Textarea, PasswordInput, NumberInput, SearchInput, Checkbox, Switch,
- Select, MultiSelect, Combobox, FormLayout, FormGroup as UiFormGroup, FormActions, FormErrorSummary, type SelectOption, type SearchRequest, type FormError,
-} from '../../.ui/generated/angular/index';
+  FormLayout, FormGroup as UiFormGroup, FormActions, FormErrorSummary, type FormError,
+} from '../../.ui/generated/angular/form-workflow';
 @Component({selector:'input-catalog',standalone:true,changeDetection:ChangeDetectionStrategy.OnPush,
  imports:[ReactiveFormsModule,ActionControl,TextInput,Textarea,PasswordInput,NumberInput,SearchInput,Checkbox,Switch,Select,MultiSelect,Combobox,FormLayout,UiFormGroup,FormActions,FormErrorSummary],
  template:`<section aria-label="入力部品の検証"><h2>申請内容を入力する</h2>

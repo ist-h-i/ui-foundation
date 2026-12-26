@@ -2,7 +2,16 @@ import {JsonPipe} from '@angular/common';
 import {ChangeDetectionStrategy,Component,signal,viewChild} from '@angular/core';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {FormControl,ReactiveFormsModule} from '@angular/forms';
-import {ActionControl,CollectionItem,DataView,Dialog,InfiniteScroll,List,Listbox,Masonry,Menu,OverlayHost,SortableList,VirtualItem,VirtualList,createCollectionView,type CollectionLoadRequest,type CollectionMove,type ListboxValue,type ListChoice} from '../../.ui/generated/angular/index';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import {
+  CollectionItem, DataView, InfiniteScroll, List, Masonry, VirtualItem, VirtualList,
+  createCollectionView, type CollectionLoadRequest, type CollectionMove,
+} from '../../.ui/generated/angular/collections';
+import { Dialog } from '../../.ui/generated/angular/dialog';
+import { Listbox, type ListboxValue, type ListChoice } from '../../.ui/generated/angular/selection';
+import { Menu } from '../../.ui/generated/angular/navigation-menus';
+import { OverlayHost } from '../../.ui/generated/angular/overlay';
+import { SortableList } from '../../.ui/generated/angular/sortable-list';
 interface RecordRow{id:number;label:string;description:string;icon:string;}
 @Component({selector:'fixture-app',standalone:true,imports:[JsonPipe,ReactiveFormsModule,ActionControl,CollectionItem,DataView,Dialog,InfiniteScroll,List,Listbox,Masonry,Menu,OverlayHost,SortableList,VirtualItem,VirtualList],changeDetection:ChangeDetectionStrategy.OnPush,
  template:`<main [attr.data-ui-profile]="profile()" [attr.dir]="rtl()?'rtl':'ltr'"><h1>一覧・選択・スクロール・移動</h1><div class="settings catalog-settings"><label>表示設定<span class="ui-select-control fixture-select"><select class="ui-field-control" [value]="profile()" (change)="profile.set(value($event))"><option value="guided">guided</option><option value="dense">dense</option></select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></label><label><input type="checkbox" [checked]="rtl()" (change)="rtl.set(checked($event))">RTL</label><label><input type="checkbox" [checked]="busy()" (change)="busy.set(checked($event))">処理中</label><label><input type="checkbox" [checked]="readOnly()" (change)="readOnly.set(checked($event))">読取り専用</label><button uiAction id="outside">外側の操作</button></div><ui-overlay-host>

@@ -1,17 +1,17 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { ActionControl } from '../../.ui/generated/angular/action-control';
 import { PageFrame } from '../../.ui/generated/angular/page-frame';
-import { Card } from '../../.ui/generated/angular/card';
-import { Tabs, TabPanel } from '../../.ui/generated/angular/tabs';
+import { Card } from '../../.ui/generated/angular/core';
+import { Tabs, TabPanel } from '../../.ui/generated/angular/containers';
 import { Navigation } from '../../.ui/generated/angular/navigation';
 import { Alert } from '../../.ui/generated/angular/feedback';
 import { Badge, Statistic } from '../../.ui/generated/angular/display';
-import type {TableColumn} from '../../.ui/generated/angular/table-model';
-import { DataTableView } from '../../.ui/generated/angular/data-table-view';
-import { Timeline } from '../../.ui/generated/angular/timeline';
+import { type TableColumn } from '../../.ui/generated/angular/data-table';
+import { DataTableView } from '../../.ui/generated/angular/advanced-table';
+import { Timeline } from '../../.ui/generated/angular/content';
 import { Scheduler } from '../../.ui/generated/angular/scheduler';
-import {Gantt} from '../../.ui/generated/angular/gantt';
-import type {ChartAxis,GanttTask} from '../../.ui/generated/angular/specialist-model';
+import { Gantt } from '../../.ui/generated/angular/gantt';
+import { type ChartAxis, type GanttTask } from '../../.ui/generated/angular/feature-models';
 import { Chart } from '../../.ui/generated/angular/chart';
 interface Row {id:string;name:string;amount:number;confirmed:boolean;}
 @Component({selector:'profile-specimens',standalone:true,imports:[ActionControl,PageFrame,Card,Tabs,TabPanel,Navigation,Alert,Badge,Statistic,DataTableView,Timeline,Scheduler,Chart,Gantt],changeDetection:ChangeDetectionStrategy.OnPush,template:`<section id="profile-categories"><ui-page-frame title="プロファイル標本" [headingLevel]="2"><nav uiNavigation label="標本の移動"><a href="#range-case">フォームへ</a><a href="#vendor-editors">編集へ</a></nav><button uiAction id="profile-action" type="button">継続操作</button><ui-card cardId="profile-card" title="保持する入力"><div class="profile-card-field"><label for="card-draft">未確定のメモ</label><input class="ui-field-control" id="card-draft" [value]="draft()" (input)="draft.set($any($event.target).value)"></div></ui-card><ui-tabs label="表示区分"><ui-tab-panel panelId="profile-tab-a" label="A"><p>最初の内容</p></ui-tab-panel><ui-tab-panel panelId="profile-tab-b" label="B"><p>次の内容</p></ui-tab-panel></ui-tabs><ui-alert message="アプリの確認メッセージ"/><ui-badge [count]="3"/><ui-statistic label="件数" [value]="1234.5"/>

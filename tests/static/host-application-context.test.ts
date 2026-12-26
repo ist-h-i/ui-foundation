@@ -240,7 +240,11 @@ test('the project label-cap exception retains the audited fixed ratio and produc
     new URL('../fixtures/static-checks/warning-followup/component-composition-reaudit.json', import.meta.url),
   );
   const {label_cap: composition} = JSON.parse(compositionBytes.toString('utf8'));
-  const contrast = JSON.parse(await readFile(new URL('action-contrast-label-cap-reaudit.json', evidence), 'utf8'));
+  const contrastBytes = await readFile(new URL('action-contrast-label-cap-reaudit.json', evidence));
+  const contrast = JSON.parse(contrastBytes.toString('utf8'));
+  const copy = JSON.parse(await readFile(
+    new URL('../fixtures/static-checks/warning-followup/code-copy-reaudit.json', import.meta.url), 'utf8',
+  ));
   const review = JSON.parse(formAppearanceBytes.toString('utf8'));
   const sha256 = (bytes: Uint8Array) => createHash('sha256').update(bytes).digest('hex');
   assert.equal(sha256(historical), prior.prior_audit_sha256, 'historical label-cap audit changed');
@@ -248,10 +252,13 @@ test('the project label-cap exception retains the audited fixed ratio and produc
   assert.equal(sha256(formAppearanceBytes), merged.prior_audit_sha256, 'standalone label-cap audit changed');
   assert.equal(sha256(mergedBytes), composition.prior_audit_sha256, 'prior integrated label-cap review changed');
   assert.equal(sha256(compositionBytes), contrast.prior_audit_sha256, 'prior composition label-cap review changed');
+  assert.equal(sha256(contrastBytes), copy.prior_label_audit_sha256, 'prior action contrast label-cap review changed');
   const styles = 'templates/angular/styles.css';
   assert.deepEqual(Object.keys(contrast.dependencies), [styles]);
   assert.equal(contrast.dependencies[styles].prior_sha256, composition.dependencies[styles].current_sha256, styles);
   assert.ok(contrast.dependencies[styles].judgment.trim(), styles);
+  assert.equal(copy.dependencies[styles].prior_sha256, contrast.dependencies[styles].current_sha256, styles);
+  assert.ok(copy.dependencies[styles].judgment.trim(), styles);
   assert.deepEqual(Object.keys(merged.dependencies).sort(), ['templates/angular/form-field.ts', 'templates/angular/styles.css']);
   const files = Object.keys(audit.producer_sha256);
   assert.deepEqual(Object.keys(review.dependencies).sort(), [...files].sort());
@@ -272,7 +279,7 @@ test('the project label-cap exception retains the audited fixed ratio and produc
     const composed = composition.dependencies[file];
     assert.equal(composed.prior_sha256, (updated ?? dependency).current_sha256, file);
     assert.ok(composed.judgment.trim(), file);
-    const current = file === styles ? contrast.dependencies[styles] : composed;
+    const current = file === styles ? copy.dependencies[styles] : composed;
     assert.equal(sha256(bytes), current.current_sha256, `${file}: re-audit the structural label cap before refreshing the proof`);
     const target = resolve(root,file);
     await mkdir(resolve(target,'..'), {recursive:true});

@@ -1,8 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
-import {
-  ActionControl, Breadcrumb, DataTable, Dialog, Disclosure, FieldControl, FormField,
-  Navigation, NavigationItem, Pagination, RadioGroup, RadioOption, TableContainer, TabPanel, Tabs,
-} from '../../.ui/generated/angular/index';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import { Breadcrumb, Navigation, NavigationItem } from '../../.ui/generated/angular/navigation';
+import { DataTable, TableContainer } from '../../.ui/generated/angular/data-table';
+import { Dialog } from '../../.ui/generated/angular/dialog';
+import { Disclosure } from '../../.ui/generated/angular/disclosure';
+import { FieldControl, FormField } from '../../.ui/generated/angular/core';
+import { Pagination } from '../../.ui/generated/angular/advanced-table';
+import { RadioGroup, RadioOption } from '../../.ui/generated/angular/form-controls';
+import { TabPanel, Tabs } from '../../.ui/generated/angular/containers';
 
 interface ReviewRow { name: string; confirmedAt: string | null; }
 const REVIEW_ROWS: ReviewRow[] = [

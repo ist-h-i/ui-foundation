@@ -1,5 +1,6 @@
 import { Component, model, signal } from '@angular/core';
-import { ActionControl, Dialog } from '../../.ui/generated/angular/index';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import { Dialog } from '../../.ui/generated/angular/dialog';
 
 @Component({
   selector: 'fixture-retry-input',

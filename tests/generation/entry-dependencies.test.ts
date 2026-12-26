@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
 import ts from 'typescript';
+import entries from '../../src/angular-entries.json' with { type: 'json' };
 
 const root = new URL('../../.ui/generated/angular/', import.meta.url);
 const imports = new Map<string, string[]>();
@@ -19,6 +20,7 @@ function dependencies(entry: string): string[] {
   const seen = new Set<string>();
   const packages = new Set<string>();
   function visit(path: string) {
+    assert.notEqual(path, 'index.ts', entry + ' depends on the full catalog');
     if (seen.has(path)) return;
     seen.add(path);
     for (const specifier of read(path)) {
@@ -57,7 +59,7 @@ test('public Angular entries reach only their own specialist dependencies', () =
     'scheduler-template': allowed.scheduler, 'scheduler-model': allowed.scheduler, 'pdf-adapter': allowed['pdf-viewer'],
     'sheet-formula': allowed.spreadsheet, 'json-model': allowed['json-viewer'],
   });
-  const entries = new Set(['core', 'playback-model', 'playback', 'playback-editor', 'playback-drawing', 'playback-media', 'drawing', 'drawing-model', 'drawing-tools', 'drawing-layout', 'drawing-canvas', 'forms', 'layout', 'selection', ...Object.keys(allowed)]);
-  for (const specifier of read('index.ts')) entries.add(specifier.slice(2));
-  for (const entry of entries) assert.deepEqual(dependencies(entry), allowed[entry] ?? [], entry);
+  const roots = new Set([...entries.basic, ...entries.specialist, ...Object.keys(allowed)]);
+  for (const specifier of read('index.ts')) roots.add(specifier.slice(2));
+  for (const entry of roots) assert.deepEqual(dependencies(entry), allowed[entry] ?? [], entry);
 });

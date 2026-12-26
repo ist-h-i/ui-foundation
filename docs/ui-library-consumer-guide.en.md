@@ -155,7 +155,26 @@ The generated TypeScript contains inline templates, so include it in Tailwind's 
 
 ## Import generated components
 
-Choose the generated public entry point for your app. This table describes version 0.8.0. In 0.7.0, import `SortableList` from `angular/collections`. Versions 0.6.0 and 0.7.0 treat `angular/sortable-list` as internal and have no `angular/motion` entry. The `angular/dialog` and `angular/dialog-variants` entries are public from 0.7.0 onward. Check the guide shipped with your installed version for supported paths.
+For new code, import each component, service and type from its generated feature entry. This example uses `src/app.ts` and the default output path in the **development version**. With **npm 0.8.0**, import `Tooltip` from `angular/overlays` and `Snackbar` from `angular/notices`.
+
+```ts
+import { Tooltip, type PopupTrigger } from '../.ui/generated/angular/popup';
+import { Snackbar, NotificationHost, NotificationService, type NotificationOptions } from '../.ui/generated/angular/notification';
+```
+
+Use `ui-foundation inspect component Tooltip` or `ui-foundation inspect component Snackbar` to look up the path with a CLI that supports inspection. For the complete list in the development version, look up `name` in the [API catalog](ui-library-api.json) under `public_exports`. Import from `angular/<entry>` and use `import type` for `kind: "type"`. `also_from` lists other supported entries. Check the entry as well as the name for distinct APIs such as icon `shape` and `provideUiIcons`. The `files` list includes internal declarations.
+
+### Upgrade from npm 0.8.0
+
+The entries marked *Development* below require the updated generator. Existing imports from `angular/overlays` (popups, overlay services, drawers), `angular/notices` (notifications, action feedback, tours) and `angular/index` remain supported.
+
+1. Update the generator, review `sync --dry-run` and run `sync`. Check the installed guide before changing imports.
+2. Migrate one screen at a time, including type imports and re-exports. Keep local aliases. Remove only exceptions for imports that are now public.
+3. Run `check`, strict Angular compilation and the app build. Verify focus, Escape and notification dismissal. Check the dependency graph and bundle sizes in both development and production. Tree shaking can remove unused code even when the compiler needs all dependencies.
+
+In 0.7.0, import `SortableList` from `angular/collections`. Versions 0.6.0 and 0.7.0 treat `angular/sortable-list` as internal and have no `angular/motion` entry. The `angular/dialog` and `angular/dialog-variants` entries are public from 0.7.0 onward.
+
+### Feature entries
 
 | Entry point | When to use it |
 | --- | --- |
@@ -183,23 +202,30 @@ Choose the generated public entry point for your app. This table describes versi
 | `angular/page-frame.ts` | PageFrame |
 | `angular/navigation.ts` | Navigation, NavigationItem, Breadcrumb |
 | `angular/feedback.ts` | Alert, EmptyState, ResultState, ProgressBar, Spinner, Skeleton, LoadingOverlay |
-| `angular/data-table.ts` | DataTable, TableContainer, TableColumn, createTableState |
+| `angular/data-table.ts` | DataTable, TableContainer, TableColumn, createTableState, `queryTable` (Development) |
 | `angular/selection.ts` | Select, MultiSelect, Listbox, ListChoiceTemplate, Combobox, Checkbox, Switch |
 | `angular/display.ts` | Descriptions, DescriptionTemplate, Typography, Badge, Tag, Avatar, Statistic, Meter |
 | `angular/file-upload.ts` | FileUpload, UploadList, selectFiles, uploadProgress |
 | `angular/dialog.ts` | Dialog, DialogTemplate, DialogCloseRequest, DialogCloseReason, DialogResult, DialogContext |
-| `angular/dialog-variants.ts` | ConfirmDialog, AlertDialog, FormDialog, DynamicDialogHost, DynamicDialogService, DynamicDialogRef |
+| `angular/dialog-variants.ts` | ConfirmDialog, AlertDialog, FormDialog, DynamicDialogHost, DynamicDialogService, DynamicDialogRef, DynamicDialogConfiguration, UI_DYNAMIC_DIALOG_DATA, UI_DYNAMIC_DIALOG_REF |
 | `angular/action-tools.ts` | IconButton, SplitButton, CopyButton, Toolbar |
 | `angular/navigation-menus.ts` | SideNav, AnchorNavigation, Menu, Menubar, MegaMenu, CommandPalette |
-| `angular/containers.ts` | Tabs, TabPanel, Panel, Accordion, Splitter |
-| `angular/overlays.ts` | OverlayHost, OverlayRegistry, Drawer, BottomSheet, Popover, Tooltip, MoveHandle |
-| `angular/notices.ts` | AsyncRegion, ActionFeedback, Snackbar, NotificationService, NotificationCenter, Tour |
+| `angular/containers.ts` | Tabs, TabPanel, Panel, Accordion |
+| `angular/popup.ts` | Development · Tooltip, Popover, HoverCard, ConfirmPopover, PopupTemplate, PopupCloseRequest, PopupTrigger, PopupArea, PopupContext, PopupCloseReason, PopupResult |
+| `angular/notification.ts` | Development · Snackbar, NotificationHost, NotificationService, NotificationScope, NotificationOptions, ScopedNotificationRecord, NotificationRequest, NotificationRecord, NotificationSeverity, NotificationPosition, NotificationDismissReason, NotificationDedup |
+| `angular/overlay.ts` | Development · OverlayHost, OverlayRegistry, OverlayPlacement, OverlayCloseReason |
+| `angular/drawer.ts` | Development · Drawer, BottomSheet |
+| `angular/action-feedback.ts` | Development · ActionFeedback, ActionFeedbackState |
+| `angular/notification-center.ts` | Development · NotificationCenter, CenterNotification, NotificationReadChange |
+| `angular/tour.ts` | Development · Tour, TourStep, TourCloseReason |
+| `angular/overlays.ts` | Compatibility · `popup`, `overlay`, `drawer`, MoveHandle, ResizeHandle, PanelRect |
+| `angular/notices.ts` | Compatibility · `notification`, `notification-center`, `action-feedback`, `tour`, AsyncRegion, AsyncRegionState |
 | `angular/content.ts` | ReadMore, CodeBlock, InlineCode, Watermark, Timeline |
 | `angular/form-controls.ts` | RadioGroup, NumberInput, PasswordInput, SearchInput, OTPInput, Slider, InlineEdit |
 | `angular/date-controls.ts` | Calendar, DatePicker, TimePicker, DateRangePicker, DateInputFormat |
 | `angular/form-workflow.ts` | FormLayout, FormGroup, FormErrorSummary, Wizard, WizardStep |
 | `angular/filters.ts` | FilterBuilder, FilterField, FilterRule, compileFilter |
-| `angular/collections.ts` | GridList, List, DataView, VirtualList, SortableList, InfiniteScroll, TransferList |
+| `angular/collections.ts` | GridList, List, DataView, VirtualList, InfiniteScroll, TransferList |
 | `angular/trees.ts` | Tree, TreeSelect, Cascader, OrganizationChart, TreeNode |
 | `angular/advanced-table.ts` | DataTableView, Pagination, DataGrid, TreeGrid, VirtualDataTable, CellEditor, TableGridCell |
 | `angular/media.ts` | Image, ImageViewer, Lightbox, Gallery, Carousel, ImageCropper, MediaPlayer |
@@ -207,9 +233,9 @@ Choose the generated public entry point for your app. This table describes versi
 | `angular/file-browser.ts` | FileExplorer, FileExplorerItemTemplate, ExplorerNode |
 | `angular/messaging.ts` | Chat, MessageList, MessageComposer, ChatMessage |
 | `angular/feature-models.ts` | ChartSeries, MapMarker, SheetModel, CodeLanguage, checkedRichDocument |
-| `angular/index.ts` | Full catalog for apps that can resolve all specialist dependencies. |
+| `angular/index.ts` | Compatibility · Full catalog for apps that can resolve all specialist dependencies. |
 
-`sync` generates every source file. The individual entries above work with the Angular, CDK and RxJS baseline. Set your TypeScript project roots to application sources. A glob covering the generated directory forces TypeScript to resolve even unused engines. Import types and components from the same feature entry. This example needs no spreadsheet or PDF dependencies or workers.
+`sync` generates every source file. The individual entries above work with the Angular, CDK and RxJS baseline. Set your TypeScript project roots to application sources. A glob covering the generated directory forces TypeScript to resolve even unused engines. Use the recommended entries for types as well as components. This example needs no spreadsheet or PDF dependencies or workers.
 
 ```ts
 import { Dialog, type DialogResult } from '../.ui/generated/angular/dialog';
@@ -220,6 +246,8 @@ import { Select, MultiSelect, Listbox } from '../.ui/generated/angular/selection
 ```
 
 For a dialog alone, use just the first import above. Select the named exports you need from the six listed for `angular/dialog`, including aliases and type-only imports. Rendering strings, styles and the initial focus token are internal. Use `angular/dialog-variants` for confirmations and dynamic dialogs. Neither entry needs ECharts or PDF.js.
+
+Use only the four named exports listed for `angular/overlay`. Placement helpers are internal. Import `Menu` and `MenuItem` from `angular/navigation-menus`. The `angular/floating-panel` and `angular/notifications` files are internal.
 
 When upgrading from 0.6.0, keep existing named imports of `Dialog` from `angular/dialog`. Remove only the `generated-internal-import` exceptions for newly public imports. With 0.7.0, run `sync --dry-run`, `sync`, `check` and the app build in that order. If an unused engine still fails to resolve, check other imports and re-exports of the full catalog and the TypeScript project roots. Use `angular/feature-models` for models such as `ChartSeries` without a chart renderer.
 
@@ -233,10 +261,10 @@ import { ActionControl, ActionLink } from '../.ui/generated/angular/action-contr
 
 When upgrading to a version that supports this public entry, remove any `generated-internal-import` exception for this import from the app's configuration, then run `sync` and `check`.
 
-Use `core` after installing and syncing a version that provides this entry point. For example, with the default output path:
+Import cards and labeled form fields from `core` using the configured output path.
 
 ```ts
-import { ActionControl, Card, FormField, FieldControl } from '../.ui/generated/angular/core';
+import { Card, FormField, FieldControl } from '../.ui/generated/angular/core';
 ```
 
 The core entry resolves Angular core, common, CDK and its Angular Forms peer, and RxJS. The app still supplies its normal Angular build and bootstrap packages. Use app-owned source files as TypeScript roots and let imports select the generated code. A glob that adds every generated TypeScript file makes the compiler resolve specialist sources too. Load the shared tokens and component styles described above. The core entry requires no app-side `sideEffects` override or specialist CSS and worker assets. The full entry remains available to existing users.

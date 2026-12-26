@@ -1,10 +1,11 @@
 import {JsonPipe} from '@angular/common';
 import {ChangeDetectionStrategy,Component,signal,viewChild} from '@angular/core';
 import {FormControl,ReactiveFormsModule,Validators} from '@angular/forms';
-import {Scheduler} from '../../.ui/generated/angular/scheduler';
-import {Agenda} from '../../.ui/generated/angular/agenda';
-import {SchedulerEventTemplate} from '../../.ui/generated/angular/scheduler-template';
-import type {SchedulerEvent,SchedulerMoveRequest,SchedulerMoveCancellation} from '../../.ui/generated/angular/scheduler-model';
+import {
+  Scheduler, SchedulerEventTemplate, type SchedulerEvent, type SchedulerMoveRequest,
+  type SchedulerMoveCancellation,
+} from '../../.ui/generated/angular/scheduler';
+import { Agenda } from '../../.ui/generated/angular/agenda';
 interface Booking{owner:string;note:string;}
 const initial:readonly SchedulerEvent<Booking>[]=[
  {id:'fold',title:'重複する時刻の会議と長い予約名ABCDEFGHIJKLMNOPQRSTUVWXYZ',start:'2026-11-01T01:30:00-04:00',end:'2026-11-01T01:15:00-05:00',resourceIds:['east'],data:{owner:'受付担当',note:'最初のメモ'}},

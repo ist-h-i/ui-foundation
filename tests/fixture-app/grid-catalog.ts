@@ -1,5 +1,9 @@
 import {ChangeDetectionStrategy,Component,computed,signal} from '@angular/core';
-import {ActionControl,GridList,GridItem,Icon,provideUiIcons,type TableKey} from '../../.ui/generated/angular/index';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import { GridList, GridItem } from '../../.ui/generated/angular/collections';
+import { Icon } from '../../.ui/generated/angular/icons';
+import { provideUiIcons } from '../../.ui/generated/angular/icons/defaults';
+import { type TableKey } from '../../.ui/generated/angular/data-table';
 import {LucideFileText} from '@lucide/angular';
 interface Item{id:number;name:string;state:string}
 @Component({selector:'grid-catalog',standalone:true,imports:[ActionControl,GridList,GridItem,Icon],providers:[provideUiIcons(LucideFileText)],changeDetection:ChangeDetectionStrategy.OnPush,

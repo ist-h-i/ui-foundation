@@ -288,6 +288,8 @@ Iconはname、size=small/medium/large、severity、decorative、label。装飾�
 
 ### MenuとOverlay
 
+`Menu` とその型は `angular/navigation-menus` から読み込みます。開発版では `OverlayHost`、`OverlayRegistry`、`OverlayPlacement`、`OverlayCloseReason` を `angular/overlay` から名前付きで読み込みます。npm 0.8.0 ではこの4つを `angular/overlays` から読み込みます。
+
 Menuは`ui-menu/ui-dropdown-menu/ui-context-menu`。`menuId/label`必須、`items`は一意のidを持つ再帰MenuItemで、type=item|checkbox|radio|group|separator、label/icon/disabled/visible/checked/radioGroup/value/childrenを受け取ります。選択は`selected:{item,path}`、チェック変更は`itemsChange`。`open/openChange`、`trigger=click|hover|context`、`placement`、`closeOnSelect`、`disabled`を制御します。radioは明示radioGroup、未指定時は同じ親のグループで排他的に選択します。存在しない/重複ID、循環、空ラベルは拒否します。
 
 矢印、Home/End、Enter/Space、文字検索で操作し、RTLでは階層方向を反転します。無効項目はfocusで確認できますが実行しません。Escapeはfocusのある階層から一段ずつ戻り、親項目へ復帰します。TabはMenuを終了して隣の操作へ移動します。子階層の「親メニューに戻る」はtouchの代替操作です。contextは対象の右クリック、Shift+F10/ContextMenu、500ms長押し、常設の起動ボタンに対応します。context対象は`uiMenuContext`へ投影します。hoverは起動ボタンと内容の間を移動でき、外れた後の200msで終了します。
@@ -297,6 +299,8 @@ hover表示は編集中の入力からfocusを奪いません。triggerはメニ
 native popoverでトップレイヤーへ移しますが、DOMのプロファイルとRTLスコープを維持します。OverlayHostは任意のスコープでOverlayRegistryを提供し、各scopeを同じDocumentの最上位順で調停します。位置はanchor、visual viewport、RTL、外周余白に応じて反転/制限し、scroll/resizeへ追随します。native modalのinertnessとTabはブラウザーが担当します。MoveHandle/ResizeHandle（button[uiMoveHandle/uiResizeHandle]）はtarget、uiHandleDisabled、rectChangeを受け取り、pointer captureまたは矢印キー、Shiftで移動/リサイズします。
 
 ### Dialogの拡張と各種Dialog
+
+`Dialog`、`DialogTemplate` と関連型は `angular/dialog` から名前付きで読み込みます。`ConfirmDialog`、`AlertDialog`、`FormDialog` と動的ダイアログのサービス・ホスト・参照・トークンには `angular/dialog-variants` を使います。
 
 Dialogは`dialog[uiDialog]`。`open/openChange/modal`、`showHeader/showFooter`、`closable/closeOnEscape/closeOnOutsideClick`、`size=small|normal|large|full`、`position=center|top|bottom|start|end`、`draggable/resizable/maximizable/busy`を受け取ります。元の投影内容だけで利用する場合、showHeaderの既定はfalse。ヘッダー・フッターは`uiDialogHeader/uiDialogFooter`または`ng-template[uiDialogTemplate]`のheader/body/footerで差し替えます。template contextはbusyとfinish(reason,value,returnValue)。ヘッダーの移動、最大化、閉じる操作と独立したサイズ操作を配置できます。最大化中・busy中の移動とサイズ変更はnative buttonを無効にし、通常サイズへ戻ると再開できます。移動・サイズ変更の連続キーは描画待ちを挟まなくても累積し、各操作後の位置を次のキーの基準にします。
 
@@ -311,6 +315,8 @@ FormDialogはlabel、open、busy、dirty、valid、error、saveLabel、closeOnOu
 DynamicDialogServiceはDynamicDialogHostを先に配置し、`open<T>({component,label,data,inputs,modal,...})`でAngular componentを実際に描画します。contentはUI_DYNAMIC_DIALOG_DATAとUI_DYNAMIC_DIALOG_REFをinjectでき、ref.finish(reason,value)またはEscape等で終了し、ref.resultがDialogResultを返します。updateInputsはcomponentを作り直さず入力を更新します。一scopeに一host、一つの動的Dialogを扱い、未接続や重複openはエラーにします。host破棄時もresultを解決します。
 
 ### Snackbar・Toast・通知ホスト
+
+`Snackbar`、`NotificationHost`、`NotificationScope`、`NotificationService` と関連型は開発版では `angular/notification`、npm 0.8.0 では `angular/notices` から読み込みます。
 
 Snackbarは`ui-snackbar/ui-toast`。`open/openChange/message/severity/autoDismiss/durationSeconds/position/showCloseButton/actionLabel/pauseOnHover/pauseOnFocus`、action、dismissed=close|action|timeoutを受け取ります。ONの既定は5秒で、有限の正の秒数を必要とします。OFFは秒数を参照せず、0やNaNもタイマーへ使用しません。hoverとfocusが重なったpauseは両方を解除してから残り時間を再開します。action/closeは通知を終了し、操作中だったfocusを呼出元へ戻します。focusReturnで復帰先を明示できます。
 
@@ -373,6 +379,8 @@ NotificationService.notify(request)で通知をFIFOへ追加し、NotificationHo
 
 ## 通知一覧と状態表示
 
+開発版では `NotificationCenter` は `angular/notification-center`、`ActionFeedback` は `angular/action-feedback`、`Tour` は `angular/tour` から読み込みます。npm 0.8.0 ではいずれも `angular/notices` を使います。
+
 `NotificationCenter`はcontrolId/label、typed `items`（id/title/message/category/read/severity/disabled/busy）、filter/categoryと変更出力、disabled/loading/hasMore/error、追加取得/再試行の文言を持つ。未読件数と分類を表示し、`readRequested:{id,read}`、`deleteRequested:id`、`loadMoreRequested`を利用アプリへ返す。部品は既読・削除・取得成功を先取りせず、アプリから受け取る一覧を表示する。取得中は既存一覧を保持して連打を抑止し、失敗時は再試行する。行がfilter/削除で消える前、操作がbusyで無効になる前に可視操作または状態説明へfocusを移す。
 
 `Alert`（`ui-alert` / `ui-banner` / `ui-inline-message`）はopen/openChange、title/message、severity、announcement=polite/assertive/off、closable/closeLabel、actionLabel/action、busy/disabledとfocusFallbackを持つ。本文と`uiAlertActions`を投影でき、明示終了まで保持する。通知を出しただけでfocusを奪わず、閉じる際だけ内側のfocusを外へ移す。組込みの確認／閉じる操作を外部から非表示にすると、その操作にあったfocusだけを本文へ移します。残る操作や補助入力、領域外のfocusは保持します。投影した独自操作のbusy契約は利用アプリが接続する。
@@ -420,6 +428,8 @@ NotificationService.notify(request)で通知をFIFOへ追加し、NotificationHo
 参考: [HTML meter](https://html.spec.whatwg.org/multipage/form-elements.html#the-meter-element)、[HTML code/kbd](https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-code-element)、[APG disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)、[W3C bidi isolation](https://www.w3.org/International/articles/inline-bidi-markup/)。
 ## 端の領域と浮動表示
 
+開発版では `Drawer` と `BottomSheet` は `angular/drawer`、`Popover`、`Tooltip`、`HoverCard`、`ConfirmPopover`、`PopupTemplate` とポップアップの型は `angular/popup` から読み込みます。npm 0.8.0 ではいずれも `angular/overlays` を使います。
+
 `dialog[uiDrawer]`のDrawerと`dialog[uiBottomSheet]`のBottomSheetはnative Dialogの実装を継承する。`label`、`open/openChange`、`modal`、`closeOnEscape`、`closeOnOutsideClick`、`closable`、`busy`、終了保留の`closeRequested.preventDefault()`、`completed`の理由/値、`finish()`とアプリの結果後の`complete()`はDialogと同じ。`showHeader`はtrueが既定。`uiDialogTemplate=header/body/footer`のtyped contextと領域の投影をそのまま使う。
 
 Drawerの`edge=left/right/top/bottom`は物理位置（既定right）。RTLで左右を反転しない。`width/height`は正の有限pixelまたはnull。nullでは左右端の幅は`size.drawer-inline`、上下端の高さは`size.drawer-block`、反対方向はviewport。viewportを超えず内部scrollを持つ。明示寸法/edge変更は以前の移動/resizeを解除し、内容を作り直さない。Dialogのmove/resize/maximizeを選んだ場合は同じnative keyboard handleを使う。通常のDialogのpositionよりedgeを優先し、最大化はviewportになる。Drawer/BottomSheetがhidden/inert/切離しで利用不能になる場合はnative closeでmodalの背景抑止を解除し、理由nativeを返す。この後始末をUIの終了保留で妨げない。nonmodalの外部終了では、すでに別の操作へ移ったfocusを奪わない。
@@ -446,7 +456,7 @@ ConfirmPopoverは必須`label/message`、`confirmLabel/cancelLabel/busyLabel`、
 
 ## 数値・色・編集・段階・条件
 
-生成した`angular/index.ts`からimportする。操作デモは`/catalog/choices`。共通の`controlId`/`label`/`hint`/`error`/`required`/`disabled`/`busy`/`readonly`/`name`とCVAまたは`value`/`valueChange`を接続する。CVAの外部resetはUIの未完了要求を失効させるが、アプリの通信を取消さない。
+数値・色・インライン編集は `angular/form-controls`、ウィザードは `angular/form-workflow`、条件の組み立ては `angular/filters` から読み込む。操作デモは`/catalog/choices`。共通の`controlId`/`label`/`hint`/`error`/`required`/`disabled`/`busy`/`readonly`/`name`とCVAまたは`value`/`valueChange`を接続する。CVAの外部resetはUIの未完了要求を失効させるが、アプリの通信を取消さない。
 
 | 部品 | 設定と値 | 操作とアプリへの出力 |
 | --- | --- | --- |
@@ -470,7 +480,7 @@ Wizardの`next=undefined`は次の有効な投影段階、`null`は完了、ID�
 
 ### StepNavigation
 
-ページをまたぐ手続き等でアプリが遷移とフォーム状態を管理する場合は、公開入口 `angular/step-navigation.ts`（または全体カタログ）からStepNavigationを利用する。label、安定IDとstatus/statusLabel、任意のnavigable/disabledを持つitems、currentId（またはnull）、現在位置を示す翻訳済みcurrentLabel、direction、busyを指定する。各段階には順番を表示し、現在の段階には状態とは独立した文言を表示する。状態文言はアプリで翻訳する。現在位置と状態は独立しており、現在の段階がエラーでも表現できる。明示的に移動可能・有効かつ現在位置ではない段階だけがstepRequestedでIDを通知する。次の描画までは最初の移動要求だけを通知する。続けて別の段階を選んだ場合も次の描画まで通知しない。処理中の状態と遷移結果はアプリが管理する。フォーカス中の自部品の操作が利用不能になる場合は進行状況グループへフォーカスを戻し、外部のフォーカスは奪わない。遷移の採否と結果の状態はアプリが管理する。投影された段階本文・入力保持・遷移承認が必要な場合はWizardを使う。本部品は既存Wizardの動作を変更しない。
+ページをまたぐ手続き等でアプリが遷移とフォーム状態を管理する場合は、公開入口 `angular/step-navigation.ts`からStepNavigationを利用する。label、安定IDとstatus/statusLabel、任意のnavigable/disabledを持つitems、currentId（またはnull）、現在位置を示す翻訳済みcurrentLabel、direction、busyを指定する。各段階には順番を表示し、現在の段階には状態とは独立した文言を表示する。状態文言はアプリで翻訳する。現在位置と状態は独立しており、現在の段階がエラーでも表現できる。明示的に移動可能・有効かつ現在位置ではない段階だけがstepRequestedでIDを通知する。次の描画までは最初の移動要求だけを通知する。続けて別の段階を選んだ場合も次の描画まで通知しない。処理中の状態と遷移結果はアプリが管理する。フォーカス中の自部品の操作が利用不能になる場合は進行状況グループへフォーカスを戻し、外部のフォーカスは奪わない。遷移の採否と結果の状態はアプリが管理する。投影された段階本文・入力保持・遷移承認が必要な場合はWizardを使う。本部品は既存Wizardの動作を変更しない。
 
 
 Filterはtext/number/date/boolean/choiceのfield、型に合う演算子、再帰and/or、安定した重複しないIDを使う。欠損はnull/undefined/型不正で、0/false/空文字と区別する。dateは有効なYYYY-MM-DDまたはDateのUTC日で比較。`compileFilter`は妥当な条件をコピーし、rowのown propertyのみを評価する。空グループは評価から除外、ルートが空なら制限なし。任意コード・SQL・通信を実行しない。不正構造/値/未知fieldはvalidatorと欄の説明へ残す。保存した条件の復元はUI snapshotで、backend保存結果をアプリがcompleteSaveとして返す。fieldsのID/説明/型/選択肢が部品へ反映された時点で保留要求を失効させ、条件データを残して再検証する。completeSave/failSaveでも同じ定義と妥当な条件を要求する。busy/pendingで操作を抑止し、保存失敗draft、reset/外部条件変更/破棄後の古い結果、除去前の自前focusを確認する。復元されたfield/operator/boolean/choiceは、nativeの選択表示を実際のモデルへ合わせる。保存待ち・失敗・成功の自前focus先は、描画後に文字とfocus枠が画面内で読めるように表示する。別の入力や外部操作へ移したfocusと画面位置は応答で動かさない。

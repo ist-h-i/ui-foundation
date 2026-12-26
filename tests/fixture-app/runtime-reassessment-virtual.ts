@@ -1,5 +1,7 @@
 import {Component,input,signal,viewChild} from '@angular/core';
-import {VirtualList,VirtualItem,VirtualDataTable,createTableState,type TableColumn,type TableState} from '../../.ui/generated/angular';
+import { VirtualList, VirtualItem } from '../../.ui/generated/angular/collections';
+import { VirtualDataTable } from '../../.ui/generated/angular/advanced-table';
+import { createTableState, type TableColumn, type TableState } from '../../.ui/generated/angular/data-table';
 interface ReassessmentRow{id:number;name:string;amount:number;}
 /** Test-owned drafts intentionally survive CDK view recycling; the library owns scrolling. */
 @Component({selector:'runtime-reassessment-virtual',standalone:true,imports:[VirtualList,VirtualItem,VirtualDataTable],template:`

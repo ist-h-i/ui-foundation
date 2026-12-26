@@ -17,7 +17,7 @@ import {TableCatalog} from './table-catalog';
 import {MediaCatalog} from './media-catalog';
 import {decodeCanvas} from './media-decoder';
 import { bootstrapApplication } from '@angular/platform-browser';
-import {provideUiIcons} from '../../.ui/generated/angular/index';
+import { provideUiIcons } from '../../.ui/generated/angular/icons/defaults';
 import {LucideFolder} from '@lucide/angular';
 import { DialogRetryExample } from './dialog-retry-example';
 import { FixtureApp } from './app';

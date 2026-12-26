@@ -2,7 +2,12 @@ import {ChangeDetectionStrategy,Component,signal} from '@angular/core';
 import {ReactiveFormsModule,FormControl,FormGroup} from '@angular/forms';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {map} from 'rxjs';
-import {ActionControl,Calendar,CalendarDay,DatePicker,DateRangePicker,TimePicker,DateTimePicker,MonthPicker,YearPicker,FormLayout,type DateRange,type DateInputFormat} from '../../.ui/generated/angular/index';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import {
+  Calendar, CalendarDay, DatePicker, DateRangePicker, TimePicker, DateTimePicker, MonthPicker,
+  YearPicker, type DateRange, type DateInputFormat,
+} from '../../.ui/generated/angular/date-controls';
+import { FormLayout } from '../../.ui/generated/angular/form-workflow';
 @Component({selector:'date-catalog',standalone:true,changeDetection:ChangeDetectionStrategy.OnPush,imports:[ReactiveFormsModule,ActionControl,Calendar,CalendarDay,DatePicker,DateRangePicker,TimePicker,DateTimePicker,MonthPicker,YearPicker,FormLayout],
  template:`<section aria-label="日付部品の検証"><h2>日付と期間を選ぶ</h2>
   <div class="catalog-setting"><label for="date-format">日付の入力書式</label><span class="ui-select-control fixture-select"><select id="date-format" class="ui-field-control" [value]="inputFormat()" (change)="changeFormat($event)"><option value="native">ブラウザ標準</option><option value="yyyy/MM/dd">yyyy/MM/dd</option><option value="dd/MM/yyyy">dd/MM/yyyy</option><option value="MM/dd/yyyy">MM/dd/yyyy</option></select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></div>

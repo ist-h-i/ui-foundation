@@ -2,7 +2,7 @@
 
 [English](ui-library-scheduler-expansion-spec.en.md)
 
-公開部品は`Scheduler` / `Agenda`です。内部Controllerを直接importせず、生成先の`angular/index.ts`を使います。
+`Scheduler` と日程の型は `angular/scheduler`、`Agenda` は `angular/agenda` から読み込みます。内部のコントローラーは直接参照しません。
 
 ## 要求と表示
 

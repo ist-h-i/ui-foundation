@@ -1,13 +1,11 @@
 import {ChangeDetectionStrategy,Component,computed,signal,viewChild} from '@angular/core';
 import {FormControl,ReactiveFormsModule,Validators} from '@angular/forms';
 import {toSignal} from '@angular/core/rxjs-interop';
-import {MessageComposer,Chat} from '../../.ui/generated/angular/chat';
-import {FileUpload} from '../../.ui/generated/angular/file-upload';
-import {CodeEditor} from '../../.ui/generated/angular/code-editor';
-import {RichTextEditor} from '../../.ui/generated/angular/rich-text-editor';
-import {MarkdownEditor} from '../../.ui/generated/angular/markdown-editor';
-import type {ChatSendRequest} from '../../.ui/generated/angular/specialist-model';
-import type {UploadRequest,UploadSelection,UploadEntry} from '../../.ui/generated/angular/media-model';
+import { MessageComposer, Chat, type ChatSendRequest } from '../../.ui/generated/angular/messaging';
+import { FileUpload, type UploadRequest, type UploadSelection, type UploadEntry } from '../../.ui/generated/angular/file-upload';
+import { CodeEditor } from '../../.ui/generated/angular/code-editor';
+import { RichTextEditor } from '../../.ui/generated/angular/rich-text-editor';
+import { MarkdownEditor } from '../../.ui/generated/angular/markdown-editor';
 const rich=JSON.stringify({type:'doc',content:[{type:'paragraph',content:[{type:'text',text:'保つ文書'}]}]});
 @Component({selector:'new-forms',standalone:true,imports:[ReactiveFormsModule,MessageComposer,Chat,FileUpload,CodeEditor,RichTextEditor,MarkdownEditor],changeDetection:ChangeDetectionStrategy.OnPush,
 template:`<section id="composer-case"><h2>送信の下書き</h2>@if(showComposer()){<ui-message-composer [formControl]="composerControl" [readonly]="readonly()" (sendRequested)="send($event)"/>}<output id="composer-value">{{composerValue()}}</output><output id="composer-status">{{composerStatus()}}</output><output id="composer-intents">{{requests().length}}</output></section>

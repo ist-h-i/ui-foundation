@@ -1,5 +1,12 @@
 import { Component, ElementRef, signal, viewChild } from '@angular/core';
-import { ActionControl, BottomSheet, ConfirmPopover, Dialog, DialogTemplate, Drawer, HoverCard, OverlayHost, Popover, PopupTemplate, Tooltip, type OverlayPlacement, type PopupTrigger, type PopupCloseRequest, type DialogCloseRequest } from '../../.ui/generated/angular';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import { BottomSheet, Drawer } from '../../.ui/generated/angular/drawer';
+import {
+  ConfirmPopover, HoverCard, Popover, PopupTemplate, Tooltip, type PopupTrigger,
+  type PopupCloseRequest,
+} from '../../.ui/generated/angular/popup';
+import { Dialog, DialogTemplate, type DialogCloseRequest } from '../../.ui/generated/angular/dialog';
+import { OverlayHost, type OverlayPlacement } from '../../.ui/generated/angular/overlay';
 @Component({selector:'fixture-app',standalone:true,imports:[ActionControl,BottomSheet,ConfirmPopover,Dialog,DialogTemplate,Drawer,HoverCard,OverlayHost,Popover,PopupTemplate,Tooltip],
  template:`<main [attr.data-ui-profile]="profile()" [attr.dir]="rtl()?'rtl':'ltr'">
  <h1>浮動表示と補助操作</h1><p>開閉のきっかけや説明が表示されるまでの待ち時間、入力内容の保持を確認します。確認ボタンを押しただけでは、保存が成功したとはみなしません。</p>

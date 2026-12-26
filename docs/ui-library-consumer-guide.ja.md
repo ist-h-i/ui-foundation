@@ -267,7 +267,26 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 
 ## 公開入口と Angular のビルド
 
-利用する部品に応じて、生成先の公開入口を選びます。以下は 0.8.0 の一覧です。0.7.0 では `SortableList` を `angular/collections` から読み込みます。0.6.0 と 0.7.0 では `angular/sortable-list` は内部実装で、`angular/motion` は含まれません。`angular/dialog` と `angular/dialog-variants` は 0.7.0 から公開しています。導入済みの版に同梱された利用ガイドで、対応する入口を確認してください。
+新規開発では部品・サービス・型を用途別の公開入口から読み込みます。次の例は **開発版** で生成先が既定の場合の `src/app.ts` です。**npm 0.8.0** では `Tooltip` は `angular/overlays`、`Snackbar` は `angular/notices` から読み込みます。
+
+```ts
+import { Tooltip, type PopupTrigger } from '../.ui/generated/angular/popup';
+import { Snackbar, NotificationHost, NotificationService, type NotificationOptions } from '../.ui/generated/angular/notification';
+```
+
+`inspect` に対応した CLI では `ui-foundation inspect component Tooltip` や `ui-foundation inspect component Snackbar` で入口を確認できます。開発版の全公開 API は [API 目録](ui-library-api.json) の `public_exports` で `name` を検索してください。推奨パスは `angular/<entry>` です。`kind: "type"` は `import type` で読み込みます。`also_from` は同じ定義を公開する他の入口です。アイコンの `shape` や `provideUiIcons` のように同名で定義が異なる場合は `entry` も確認します。`files` には内部実装も含まれます。
+
+### npm 0.8.0 からの移行
+
+下表の「開発版」の入口は生成ツールの更新が必要です。`angular/overlays`（ポップアップ・オーバーレイ・ドロワー）、`angular/notices`（通知・操作結果・ツアー）、`angular/index` の既存の import はそのまま利用できます。
+
+1. 生成ツールを更新し、`sync --dry-run` で差分を確認してから `sync` します。導入した版のガイドで使える入口を確認します。
+2. 画面ごとに型の読み込みや再エクスポートも含めて移行します。ローカルの別名は維持し、公開された参照に対する検査の例外だけを外します。
+3. `check`、Angular の厳密な型検査、アプリのビルドを実行し、フォーカス、Escape、通知を閉じる操作を確認します。型検査に必要な依存でも、ツリーシェイキングで未使用コードが除去されることがあります。依存関係と配信サイズは開発・本番の両ビルドで確認します。
+
+0.7.0 では `SortableList` を `angular/collections` から読み込みます。0.6.0 と 0.7.0 では `angular/sortable-list` は内部実装で、`angular/motion` は含まれません。`angular/dialog` と `angular/dialog-variants` は 0.7.0 から公開しています。
+
+### 用途別の入口
 
 | 公開入口 | 用途 |
 | --- | --- |
@@ -295,23 +314,30 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 | `angular/page-frame.ts` | PageFrame |
 | `angular/navigation.ts` | Navigation, NavigationItem, Breadcrumb |
 | `angular/feedback.ts` | Alert, EmptyState, ResultState, ProgressBar, Spinner, Skeleton, LoadingOverlay |
-| `angular/data-table.ts` | DataTable, TableContainer, TableColumn, createTableState |
+| `angular/data-table.ts` | DataTable, TableContainer, TableColumn, createTableState, `queryTable` (開発版) |
 | `angular/selection.ts` | Select, MultiSelect, Listbox, ListChoiceTemplate, Combobox, Checkbox, Switch |
 | `angular/display.ts` | Descriptions, DescriptionTemplate, Typography, Badge, Tag, Avatar, Statistic, Meter |
 | `angular/file-upload.ts` | FileUpload, UploadList, selectFiles, uploadProgress |
 | `angular/dialog.ts` | Dialog, DialogTemplate, DialogCloseRequest, DialogCloseReason, DialogResult, DialogContext |
-| `angular/dialog-variants.ts` | ConfirmDialog, AlertDialog, FormDialog, DynamicDialogHost, DynamicDialogService, DynamicDialogRef |
+| `angular/dialog-variants.ts` | ConfirmDialog, AlertDialog, FormDialog, DynamicDialogHost, DynamicDialogService, DynamicDialogRef, DynamicDialogConfiguration, UI_DYNAMIC_DIALOG_DATA, UI_DYNAMIC_DIALOG_REF |
 | `angular/action-tools.ts` | IconButton, SplitButton, CopyButton, Toolbar |
 | `angular/navigation-menus.ts` | SideNav, AnchorNavigation, Menu, Menubar, MegaMenu, CommandPalette |
-| `angular/containers.ts` | Tabs, TabPanel, Panel, Accordion, Splitter |
-| `angular/overlays.ts` | OverlayHost, OverlayRegistry, Drawer, BottomSheet, Popover, Tooltip, MoveHandle |
-| `angular/notices.ts` | AsyncRegion, ActionFeedback, Snackbar, NotificationService, NotificationCenter, Tour |
+| `angular/containers.ts` | Tabs, TabPanel, Panel, Accordion |
+| `angular/popup.ts` | 開発版 · Tooltip, Popover, HoverCard, ConfirmPopover, PopupTemplate, PopupCloseRequest, PopupTrigger, PopupArea, PopupContext, PopupCloseReason, PopupResult |
+| `angular/notification.ts` | 開発版 · Snackbar, NotificationHost, NotificationService, NotificationScope, NotificationOptions, ScopedNotificationRecord, NotificationRequest, NotificationRecord, NotificationSeverity, NotificationPosition, NotificationDismissReason, NotificationDedup |
+| `angular/overlay.ts` | 開発版 · OverlayHost, OverlayRegistry, OverlayPlacement, OverlayCloseReason |
+| `angular/drawer.ts` | 開発版 · Drawer, BottomSheet |
+| `angular/action-feedback.ts` | 開発版 · ActionFeedback, ActionFeedbackState |
+| `angular/notification-center.ts` | 開発版 · NotificationCenter, CenterNotification, NotificationReadChange |
+| `angular/tour.ts` | 開発版 · Tour, TourStep, TourCloseReason |
+| `angular/overlays.ts` | 互換 · `popup`, `overlay`, `drawer`, MoveHandle, ResizeHandle, PanelRect |
+| `angular/notices.ts` | 互換 · `notification`, `notification-center`, `action-feedback`, `tour`, AsyncRegion, AsyncRegionState |
 | `angular/content.ts` | ReadMore, CodeBlock, InlineCode, Watermark, Timeline |
 | `angular/form-controls.ts` | RadioGroup, NumberInput, PasswordInput, SearchInput, OTPInput, Slider, InlineEdit |
 | `angular/date-controls.ts` | Calendar, DatePicker, TimePicker, DateRangePicker, DateInputFormat |
 | `angular/form-workflow.ts` | FormLayout, FormGroup, FormErrorSummary, Wizard, WizardStep |
 | `angular/filters.ts` | FilterBuilder, FilterField, FilterRule, compileFilter |
-| `angular/collections.ts` | GridList, List, DataView, VirtualList, SortableList, InfiniteScroll, TransferList |
+| `angular/collections.ts` | GridList, List, DataView, VirtualList, InfiniteScroll, TransferList |
 | `angular/trees.ts` | Tree, TreeSelect, Cascader, OrganizationChart, TreeNode |
 | `angular/advanced-table.ts` | DataTableView, Pagination, DataGrid, TreeGrid, VirtualDataTable, CellEditor, TableGridCell |
 | `angular/media.ts` | Image, ImageViewer, Lightbox, Gallery, Carousel, ImageCropper, MediaPlayer |
@@ -319,7 +345,7 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 | `angular/file-browser.ts` | FileExplorer, FileExplorerItemTemplate, ExplorerNode |
 | `angular/messaging.ts` | Chat, MessageList, MessageComposer, ChatMessage |
 | `angular/feature-models.ts` | ChartSeries, MapMarker, SheetModel, CodeLanguage, checkedRichDocument |
-| `angular/index.ts` | すべての専門機能の依存を解決できるアプリ向けの全件入口。 |
+| `angular/index.ts` | 互換 · すべての専門機能の依存を解決できるアプリ向けの全件入口。 |
 
 `sync` は引き続き全ソースを生成します。上記の個別入口は Angular、CDK、RxJS の基本構成で利用できます。生成ディレクトリ全体を `tsconfig` の `include` に追加すると、未使用のエンジンも型検査の対象になります。アプリのソースを起点にし、型も含めて使う入口から読み込んでください。次の例では、表計算や PDF プレビュー用の依存・ワーカーは不要です。
 
@@ -333,6 +359,8 @@ import { Select, MultiSelect, Listbox } from '../.ui/generated/angular/selection
 
 ダイアログだけを使う場合は、上の例の先頭行だけで部品と結果の型を読み込めます。`angular/dialog` からは、表にある6つのうち必要なものを名前付きで読み込みます。別名や型だけの指定にも対応しています。テンプレート文字列、スタイル、初期フォーカス用の内部定数は対象外です。確認画面や動的ダイアログには `angular/dialog-variants` を使います。どちらも ECharts や PDF.js は不要です。
 
+`angular/overlay` では表の4つのうち必要なものを名前付きで読み込みます。位置計算用の関数は内部実装です。`Menu` と `MenuItem` は `angular/navigation-menus` から読み込みます。`angular/floating-panel` や `angular/notifications` は内部実装です。
+
 0.6.0 から更新する際、既に `Dialog` を `angular/dialog` から名前付きで読み込んでいる場合、パスの変更は不要です。新たに公開された参照に対する `generated-internal-import` の例外だけを削除し、0.7.0 で `sync --dry-run`、`sync`、`check`、アプリのビルドを順に実行してください。未使用の専門部品で解決エラーが出たら、ほかのファイルや再エクスポートに残った全件入口と、型検査の対象範囲を確認します。`ChartSeries` などのモデルは `angular/feature-models` から取得できます。
 
 `action-control`、`layout`、`disclosure` が実行時に参照する Angular パッケージは `@angular/core` です。共通の生成トークンと部品用 CSS を読み込んでください。
@@ -345,10 +373,10 @@ import { ActionControl, ActionLink } from '../.ui/generated/angular/action-contr
 
 この公開入口に対応した版へ更新するときは、この import 用の `generated-internal-import` 例外があれば設定から削除し、`sync` と `check` を順に実行してください。
 
-`core` を提供する版を導入して同期すると、生成先が既定の `.ui/generated/` の場合は次のように指定できます。
+カードとラベル付きのフォーム項目には `core` を使います。生成先が既定の場合、次のように読み込みます。
 
 ```ts
-import { ActionControl, Card, FormField, FieldControl } from '../.ui/generated/angular/core';
+import { Card, FormField, FieldControl } from '../.ui/generated/angular/core';
 ```
 
 `core` は Angular core・common・CDK と CDK の peer である Angular Forms、RxJS を参照します。アプリのビルドと起動に必要な Angular パッケージも用意してください。TypeScript の検査対象にはアプリのソースを指定し、生成コードは import を通じて取り込みます。全生成ソースを glob で指定すると、専門部品の依存関係まで型検査対象になります。共通のトークンと部品用 CSS を読み込んでください。`core` を使うための `sideEffects` 指定や専門部品の CSS・worker は不要です。既存の全件入口も引き続き利用できます。
@@ -392,7 +420,7 @@ import {FormControl, ReactiveFormsModule} from '@angular/forms';
 import {
   Tree, TreeSelect, TreeNodeTemplate,
   type TreeNode,
-} from './.ui/generated/angular/index';
+} from '../.ui/generated/angular/trees';
 
 interface Department { amount: number; description: string; }
 

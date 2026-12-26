@@ -1,6 +1,13 @@
 import {Component,ChangeDetectionStrategy,EnvironmentInjector,inject,input,signal,viewChild} from '@angular/core';
 import {FormControl,ReactiveFormsModule,Validators} from '@angular/forms';
-import {ActionControl,ConfirmDialog,AlertDialog,FormDialog,TextInput,DynamicDialogHost,DynamicDialogService,UI_DYNAMIC_DIALOG_DATA,UI_DYNAMIC_DIALOG_REF,NotificationHost,NotificationService,type DialogResult} from '../../.ui/generated/angular/index';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import {
+  ConfirmDialog, AlertDialog, FormDialog, DynamicDialogHost, DynamicDialogService,
+  UI_DYNAMIC_DIALOG_DATA, UI_DYNAMIC_DIALOG_REF,
+} from '../../.ui/generated/angular/dialog-variants';
+import { TextInput } from '../../.ui/generated/angular/forms';
+import { NotificationHost, NotificationService } from '../../.ui/generated/angular/notification';
+import { type DialogResult } from '../../.ui/generated/angular/dialog';
 
 @Component({selector:'dynamic-demo-content',standalone:true,imports:[ActionControl,NotificationHost],providers:[NotificationService],changeDetection:ChangeDetectionStrategy.OnPush,
  template:`<p>{{data}}</p><label>{{description()}}<input class="ui-field-control" value="動的な下書き"></label><button uiAction (click)="notices.notify({message:'Dialog内の通知',autoDismiss:false,actionLabel:'確認を記録'})">Dialog内通知を表示</button><button uiAction (click)="background()">背景通知を追加</button><button uiAction (click)="dismissBackground()">背景通知を終了</button><ui-notification-host (action)="noticeAction.set(true)" /><p data-testid="modal-notice-action">通知操作: {{noticeAction()}}</p><button uiAction (click)="update()">動的内容から入力を更新</button><button uiAction (click)="ref.finish('confirm','動的な結果')">動的Dialogを完了</button>`})

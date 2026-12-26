@@ -1,0 +1,22 @@
+{
+  "catalog_split": {
+    "line": 127,
+    "judgment": "The extra feature imports moved the 56rem container query down six lines. The same request workspace still switches between list and detail layouts at that boundary."
+  },
+  "lines": {
+    "D171": 11,
+    "D175": 21
+  },
+  "dependencies": {
+    "tests/fixture-app/runtime-priority2-tables.ts": {
+      "prior_sha256": "b191fbad6722a398136321ddcd5a5f2f5fcc68bd591897c0d08ba18d74bfd843",
+      "current_sha256": "e589809c960e9ca9f1cceb1bd83c0a1948c31395fb734691b0932fcef850f4b7",
+      "judgment": "D171. Only imports changed. The measured column still starts at 150px and tracks resizeChange with the same 80 to 300 bounds and disabled and busy checks."
+    },
+    "tests/fixture-app/table-catalog.ts": {
+      "prior_sha256": "347433c712a44aa9d5a42f412aaea79307e7231f897e566efb36529be5270d7d",
+      "current_sha256": "0e3518ebbde33faa7e5fa778248fe30eed7d49285e73b2d639f8c9fd8ef22ebb",
+      "judgment": "D175. The import groups moved the resize example up three lines. The width still follows the same TableColumnResize output with the same 80 to 300 bounds. The two local column chooser width examples also retain their original bindings."
+    }
+  }
+}

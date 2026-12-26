@@ -162,6 +162,11 @@ test('read-only inspection distinguishes base, override, fallback and effective 
 test('component metadata follows public entries, keeping private exports out', async t => {
   const { options } = await fixture(t);
   for (const [name, entry, tier] of [['Dialog', 'dialog', 'basic'], ['ConfirmDialog', 'dialog-variants', 'basic'],
+    ['Tooltip', 'popup', 'basic'], ['PopupTemplate', 'popup', 'basic'], ['Snackbar', 'notification', 'basic'],
+    ['NotificationHost', 'notification', 'basic'], ['NotificationScope', 'notification', 'basic'],
+    ['OverlayHost', 'overlay', 'basic'], ['Drawer', 'drawer', 'basic'], ['BottomSheet', 'drawer', 'basic'],
+    ['NotificationCenter', 'notification-center', 'basic'], ['ActionFeedback', 'action-feedback', 'basic'],
+    ['Tour', 'tour', 'basic'], ['Menu', 'navigation-menus', 'basic'],
     ['SortableList', 'sortable-list', 'basic'], ['CollectionItem', 'collections', 'basic'],
     ['ExecutionStatus', 'execution', 'basic'], ['AsyncRegion', 'async-region', 'basic'],
     ['MoveHandle', 'interaction', 'basic'], ['ResizeHandle', 'interaction', 'basic'], ['Splitter', 'interaction', 'basic'],

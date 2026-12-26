@@ -1,5 +1,7 @@
 import {Component, input} from '@angular/core';
-import {ActionControl, CollectionItem, Divider, Masonry} from '../../.ui/generated/angular';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import { CollectionItem, Masonry } from '../../.ui/generated/angular/collections';
+import { Divider } from '../../.ui/generated/angular/layout';
 
 interface ReassessmentCard {id: string; label: string; text: string;}
 @Component({selector: 'runtime-reassessment-masonry', standalone: true, imports: [Masonry, CollectionItem, ActionControl],

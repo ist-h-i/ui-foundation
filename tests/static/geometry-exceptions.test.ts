@@ -53,6 +53,8 @@ const {geometry: compositionReview, layout_literals: layoutReview}: {
     retired: Pick<CheckException, 'file' | 'rule' | 'source'>;
   };
 } = JSON.parse(await readFile(resolve(directory, 'component-composition-reaudit.json'), 'utf8'));
+const {catalog_split: catalogSplit}: {catalog_split: {line: number; judgment: string}} =
+  JSON.parse(await readFile(resolve(directory, 'fixture-imports-reaudit.json'), 'utf8'));
 const interactionReview: Pick<GeometryReview, 'dependencies'> = JSON.parse(
   await readFile(resolve(directory, 'interaction-reaudit.json'), 'utf8'),
 );
@@ -133,7 +135,9 @@ test('only the fourteen audited geometry purposes are configured, retaining Unkn
 test('the checker scopes notification rail and catalog layout literals and retires the PageFrame breakpoint', async t => {
   const input = structuredClone(example);
   assert.deepEqual(Object.keys(layoutReview.sites).sort(), ['catalog_split', 'rail_center_after_start', 'rail_center_before_end', 'rail_double_edge', 'rail_three_positions']);
-  const sites = Object.values(layoutReview.sites).map(({diagnostic, judgment}) => {
+  assert.ok(catalogSplit.judgment.trim());
+  const sites = Object.entries(layoutReview.sites).map(([id, {diagnostic: original, judgment}]) => {
+    const diagnostic = id === 'catalog_split' ? {...original, line: catalogSplit.line} : original;
     assert.ok(judgment.trim(), diagnostic.source);
     assert.equal(diagnostic.rule, 'literal-token');
     assert.equal(diagnostic.severity, 'error');

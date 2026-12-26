@@ -44,7 +44,8 @@ const specialists = {
 };
 const engines = { spreadsheet: 'fast-formula-parser', 'qr-code': 'qrcode', barcode: 'jsbarcode' };
 assert.deepEqual(Object.keys(specialists).sort(), [...entries.specialist].sort());
-for (const name of ['sortable-list', 'motion', 'async-region', 'interaction', 'execution',
+for (const name of ['popup', 'notification', 'overlay', 'drawer', 'action-feedback', 'notification-center', 'tour',
+  'sortable-list', 'motion', 'async-region', 'interaction', 'execution',
   'drawing', 'drawing-canvas', 'drawing-layout', 'drawing-model', 'drawing-tools',
   'playback-model', 'playback', 'playback-editor', 'playback-drawing', 'playback-media']) {
   assert.ok(entries.basic.includes(name), `missing basic entry: ${name}`);
@@ -66,6 +67,112 @@ import { ConfirmDialog } from './.ui/generated/angular/dialog-variants';
 class App { open = false; result?: DialogResult; }
 void bootstrapApplication(App);
 `;
+
+// Compile these as separate apps. Neither interaction should need the other's
+// implementation, even as a type-only dependency before tree shaking.
+const popup = `
+import { Component } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { Tooltip, type PopupResult } from './.ui/generated/angular/popup';
+@Component({
+  selector: 'app-root', imports: [Tooltip],
+  template: '<button #anchor aria-describedby="summary">Publish</button><span id="summary">Draft</span>'
+    + '<ui-tooltip controlId="hint" [anchor]="anchor" message="Review first" (closed)="result=$event" />'
+    + '<output>{{ result?.reason }}</output>',
+})
+class App { result?: PopupResult; }
+void bootstrapApplication(App);
+`;
+async function dismissTooltip(page) {
+  const anchor = page.getByRole('button', { name: 'Publish' });
+  const hint = page.getByRole('tooltip');
+  await anchor.waitFor();
+  assert.equal(await hint.isVisible(), false);
+  await anchor.focus();
+  await hint.waitFor();
+  assert.equal(await hint.textContent(), 'Review first');
+  assert.equal(await hint.getAttribute('id'), 'hint');
+  assert.equal(await anchor.getAttribute('aria-describedby'), 'summary hint');
+  await page.keyboard.press('Escape');
+  await hint.waitFor({ state: 'hidden' });
+  await page.getByText('escape', { exact: true }).waitFor();
+  assert.ok(await anchor.evaluate(button => button.matches(':focus')));
+}
+
+const notification = `
+import { Component } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { Snackbar, type NotificationDismissReason } from './.ui/generated/angular/notification';
+@Component({
+  selector: 'app-root', imports: [Snackbar],
+  template: '<button (click)="open=true">Save</button>'
+    + '<ui-snackbar message="Draft saved" [(open)]="open" [autoDismiss]="false" actionLabel="Inspect"'
+    + ' (action)="actions=actions+1" (dismissed)="reason=$event" />'
+    + '<p>{{ actions }}/{{ reason }}/{{ open }}</p>',
+})
+class App { open = false; actions = 0; reason?: NotificationDismissReason; }
+void bootstrapApplication(App);
+`;
+async function inspectSnackbar(page) {
+  const save = page.getByRole('button', { name: 'Save' });
+  const message = page.getByRole('status');
+  await save.waitFor();
+  assert.equal(await message.isVisible(), false);
+  await save.click();
+  await message.waitFor();
+  assert.equal(await message.textContent(), 'Draft saved');
+  assert.equal(await message.getAttribute('aria-atomic'), 'true');
+  await page.getByRole('button', { name: 'Inspect' }).press('Enter');
+  await message.waitFor({ state: 'hidden' });
+  await page.getByText('1/action/false', { exact: true }).waitFor();
+  assert.ok(await save.evaluate(button => button.matches(':focus')));
+}
+
+const drawer = `
+import { Component, signal, viewChild } from '@angular/core';
+import { bootstrapApplication } from '@angular/platform-browser';
+import { Drawer, BottomSheet } from './.ui/generated/angular/drawer';
+import { OverlayHost, OverlayRegistry, type OverlayCloseReason } from './.ui/generated/angular/overlay';
+@Component({
+  selector: 'app-root', imports: [Drawer, BottomSheet, OverlayHost],
+  template: '<ui-overlay-host><button (click)="drawer=true">Details</button><button (click)="sheet=true">Tools</button>'
+    + '<dialog uiDrawer label="Details" [(open)]="drawer">'
+    + '<button (click)="preview(result)">Preview</button><output #result>{{ state() }}</output></dialog>'
+    + '<dialog uiBottomSheet label="Tools" [(open)]="sheet">Edit</dialog></ui-overlay-host>',
+})
+class App {
+  drawer = false;
+  sheet = false;
+  readonly registry = viewChild.required(OverlayHost, { read: OverlayRegistry });
+  readonly state = signal<OverlayCloseReason | 'preview' | 'idle'>('idle');
+  preview(element: HTMLElement) {
+    if (this.state() === 'preview') return;
+    this.state.set('preview');
+    const remove = this.registry().register({ element, kind: 'operation', dismiss: reason => {
+      remove();
+      this.state.set(reason);
+    } });
+  }
+}
+void bootstrapApplication(App);
+`;
+async function closePanels(page) {
+  for (const name of ['Details', 'Tools']) {
+    const opener = page.getByRole('button', { name });
+    const panel = page.getByRole('dialog', { name });
+    await opener.click();
+    await panel.waitFor();
+    if (name === 'Details') {
+      await panel.getByRole('button', { name: 'Preview' }).click();
+      await panel.locator('output').filter({ hasText: 'preview' }).waitFor();
+      await page.keyboard.press('Escape');
+      await panel.locator('output').filter({ hasText: 'escape' }).waitFor();
+    }
+    await page.keyboard.press('Escape');
+    await panel.waitFor({ state: 'hidden' });
+    await opener.and(page.locator(':focus')).waitFor();
+  }
+}
 
 // Use a normal component and the full public lookup API as separate controls.
 // The shell deliberately imports neither a player nor an editor.
@@ -123,6 +230,9 @@ export { PageFrame } from './.ui/generated/angular/page-frame';
 export { Navigation, NavigationItem } from './.ui/generated/angular/navigation';
 export { Select, MultiSelect, Listbox } from './.ui/generated/angular/selection';
 export { Descriptions, Typography, type DisplayTone, type MeterSegment } from './.ui/generated/angular/display';
+export { ActionFeedback, type ActionFeedbackState } from './.ui/generated/angular/action-feedback';
+export { NotificationCenter, type NotificationReadChange } from './.ui/generated/angular/notification-center';
+export { Tour, type TourStep } from './.ui/generated/angular/tour';
 @Component({
   selector: 'app-root', imports: [DataTable, TableContainer, FileUpload, Alert],
   template: '<ui-table-container label="Files"><table uiTable caption="Documents"><tbody><tr><td>Report</td></tr></tbody></table></ui-table-container>'
@@ -567,6 +677,9 @@ const interactive = {
   drawing:{source:drawing(false),exercise:async function drawSvg(page){await draw(page,'svg');}},
   'drawing-canvas':{source:drawing(true),exercise:async function drawCanvas(page){await draw(page,'canvas');}},
   dialog: { source: dialog, exercise: openDialog },
+  popup: { source: popup, exercise: dismissTooltip },
+  notification: { source: notification, exercise: inspectSnackbar },
+  drawer: { source: drawer, exercise: closePanels },
   basic: { source: basic, exercise: upload },
   'sortable-list': { source: sorting(false), exercise: sort },
   motion: { source: sorting(true), exercise: motion },
@@ -698,15 +811,66 @@ async function checkWorker(page) {
   assert.deepEqual(result.results[0][2], { value: 7, error: null });
 }
 
-async function verify(app, candidate, name, packages, archives) {
+async function install(app, candidate, packages, addons) {
   const execute = (file, args) => run(file, args, { cwd: app });
   const versions = candidate.manifest.devDependencies;
   const dependencies = Object.fromEntries([...foundation, ...packages].map(pkg => [pkg, versions[pkg]]));
-  const addon = archives[name];
-  if (addon) dependencies[addon.name] = 'file:vendor/' + addon.filename;
+  for (const addon of addons) dependencies[addon.name] = 'file:vendor/' + addon.filename;
   await writeFile(resolve(app, 'package.json'), JSON.stringify({ private: true, type: 'module', dependencies }));
   await cp(resolve(repository, 'package-lock.json'), resolve(app, 'package-lock.json'));
   await execute('npm', ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--omit=optional']);
+  return dependencies;
+}
+
+async function compile(app, files) {
+  const execute = (file, args) => run(file, args, { cwd: app });
+  await writeFile(resolve(app, 'tsconfig.json'), JSON.stringify({
+    compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', lib: ['ES2022', 'DOM'],
+      strict: true, experimentalDecorators: true, skipLibCheck: true, noEmitOnError: true, rootDir: '.', outDir: 'compiled' },
+    angularCompilerOptions: { strictTemplates: true, strictInjectionParameters: true, compilationMode: 'full' },
+    files,
+  }));
+  await rm(resolve(app, 'compiled'), { recursive: true, force: true });
+  await execute(process.execPath, [resolve(repository, 'node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js'), '-p', 'tsconfig.json']);
+  await cp(resolve(app, '.ui/generated/angular/engines'), resolve(app, 'compiled/.ui/generated/angular/engines'), { recursive: true });
+}
+
+// Only the import changes between builds of each app. Give the full catalog
+// all its dependencies here, after the isolated consumers proved their limits.
+// Compile the six roots together, then bundle each separately so they cannot
+// share output chunks. Resolved inputs are distinct from delivered bytes.
+async function compareEntries(app, candidate, archives) {
+  await install(app, candidate, Object.values(specialists).flat(), Object.values(archives));
+  const variants = [];
+  for (const [feature, legacy] of [['popup', 'overlays'], ['notification', 'notices']]) {
+    for (const entry of [feature, legacy, 'index']) {
+      const file = `app${variants.length}.ts`;
+      const source = interactive[feature].source.replace('/angular/' + feature, '/angular/' + entry);
+      await writeFile(resolve(app, file), source);
+      variants.push({ feature, entry, file });
+    }
+  }
+  await compile(app, variants.map(v => v.file));
+  const size = chunks => chunks.reduce((sum, chunk) => sum + chunk.bytes, 0);
+  for (const { feature, entry, file } of variants) {
+    const entryPoints = { main: 'compiled/' + file.replace('.ts', '.js') };
+    for (const production of [false, true]) {
+      const { metafile } = await build({ absWorkingDir: app, entryPoints, bundle: true, format: 'esm', target: 'es2022',
+        splitting: true, treeShaking: true, minify: production, define: { ngDevMode: String(!production) },
+        outdir: 'dist', metafile: true, write: false, plugins: [linker] });
+      const inputs = Object.keys(metafile.inputs);
+      assert.ok(inputs.includes('compiled/.ui/generated/angular/' + entry + '.js'), entry);
+      assert.equal(inputs.includes('compiled/.ui/generated/angular/index.js'), entry === 'index');
+      const { initial, lazy } = splitOutputs(metafile.outputs, entryPoints);
+      console.log(`${feature} via ${entry} (${production ? 'production' : 'development'}): ${inputs.length} inputs, `
+        + `${size(initial)} initial JS bytes, ${size(lazy)} lazy JS bytes`);
+    }
+  }
+}
+
+async function verify(app, candidate, name, packages, archives) {
+  const addon = archives[name];
+  const dependencies = await install(app, candidate, packages, addon ? [addon] : []);
   for (const archive of Object.values(archives)) {
     const directory = resolve(app, 'node_modules', archive.name);
     if (archive !== addon) {
@@ -744,15 +908,7 @@ async function verify(app, candidate, name, packages, archives) {
   if (scenario?.deferred) await writeFile(resolve(app, 'editor.ts'), scenario.deferred);
   const entrySource = addon && !worker ? codeExample(name) : `export * from './.ui/generated/angular/${name}';\n`;
   await writeFile(resolve(app, 'main.ts'), scenario?.source ?? entrySource);
-  await writeFile(resolve(app, 'tsconfig.json'), JSON.stringify({
-    compilerOptions: { target: 'ES2022', module: 'ESNext', moduleResolution: 'bundler', lib: ['ES2022', 'DOM'],
-      strict: true, experimentalDecorators: true, skipLibCheck: true, noEmitOnError: true, rootDir: '.', outDir: 'compiled' },
-    angularCompilerOptions: { strictTemplates: true, strictInjectionParameters: true, compilationMode: 'full' },
-    files: ['main.ts', ...(worker ? ['.ui/generated/angular/sheet-formula.worker.ts'] : [])],
-  }));
-  await rm(resolve(app, 'compiled'), { recursive: true, force: true });
-  await execute(process.execPath, [resolve(repository, 'node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js'), '-p', 'tsconfig.json']);
-  await cp(resolve(app, '.ui/generated/angular/engines'), resolve(app, 'compiled/.ui/generated/angular/engines'), { recursive: true });
+  await compile(app, ['main.ts', ...(worker ? ['.ui/generated/angular/sheet-formula.worker.ts'] : [])]);
   const entryPoints = { main: 'compiled/main.js' };
   if (worker) entryPoints.worker = 'compiled/.ui/generated/angular/sheet-formula.worker.js';
   const bundle = await build({ absWorkingDir: app, entryPoints, bundle: true, splitting: true, metafile: true,
@@ -796,6 +952,13 @@ async function verify(app, candidate, name, packages, archives) {
     assert.equal(bytes(/\/angular\/playback-messages\.js$/, chunks) > 0, ids.includes(controlIds[0]), name);
     assert.equal(bytes(/\/angular\/playback-editor-messages\.js$/, chunks) > 0, ids.includes(editorIds[0]), name);
   }
+  if (['popup', 'notification', 'drawer'].includes(name)) {
+    checkDelivery(/\/angular\/floating-panel\.js$/, name === 'popup');
+    checkDelivery(/\/angular\/notifications\.js$/, name === 'notification');
+    checkDelivery(/\/angular\/overlay\.js$/, name !== 'notification');
+    checkDelivery(/\/angular\/(?:drawer|dialog)\.js$/, name === 'drawer');
+    checkDelivery(/\/angular\/(?:overlays|notices|tour|notification-center|action-feedback)\.js$/, false);
+  }
   const playbackPattern = /\/angular\/playback(?!-(?:editor-)?messages\.js$)(?:-[^/]+)?\.js$/;
   checkDelivery(playbackPattern, usesPlayback, editor);
   checkDelivery(/\/angular\/playback-model\.js$/, usesPlayback, editor);
@@ -822,7 +985,7 @@ async function verify(app, candidate, name, packages, archives) {
   const canvasBytes = bytes(/\/angular\/drawing-canvas\.js$/);
   assert.equal(drawingBytes > 0, usesDrawing, 'unexpected drawing delivery for ' + name);
   assert.equal(bytes(/\/angular\/drawing-layout\.js$/) > 0, name === 'drawing-layout', 'unexpected layout delivery for ' + name);
-  const usesInteraction = usesSurface || editor || ['dialog', 'basic', 'interaction'].includes(name);
+  const usesInteraction = usesSurface || editor || ['dialog', 'drawer', 'basic', 'interaction'].includes(name);
   assert.equal(regionBytes > 0, usesRegion, `unexpected async region delivery for ${name}`);
   assert.equal(executionBytes > 0, name === 'execution', `unexpected execution delivery for ${name}`);
   assert.equal(interactionBytes > 0, usesInteraction, `unexpected interaction model delivery for ${name}`);
@@ -881,6 +1044,7 @@ try {
   }
   const entries = {};
   for (const [name, packages] of Object.entries(cases)) entries[name] = await verify(app, candidate, name, packages, archives);
+  await compareEntries(app, candidate, archives);
   if (footprint) await writeFile(footprint, JSON.stringify({ candidate: candidate.sha256, archives, entries }, null, 2) + '\n', { flag: 'wx' });
 } finally {
   await rm(app, { recursive: true, force: true });

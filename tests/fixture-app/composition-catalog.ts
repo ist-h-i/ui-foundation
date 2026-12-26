@@ -1,11 +1,17 @@
 import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
-import {
-  ActionControl, ActionFeedback, Badge, CollectionItem, DataTableView, DataView, Menu,
-  NotificationHost, NotificationService, PageFrame, SearchInput, Select, TabPanel, Tabs, Tag, Toolbar, Typography,
-  createCollectionView, createTableState, type ActionFeedbackState, type CollectionViewState,
-  type MenuItem, type SelectOption, type TableColumn, type TableKey, type TableRowAction, type TableState,
-  type ToolbarItem,
-} from '../../.ui/generated/angular';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import { ActionFeedback, type ActionFeedbackState } from '../../.ui/generated/angular/action-feedback';
+import { Badge, Tag, Typography } from '../../.ui/generated/angular/display';
+import { CollectionItem, DataView, createCollectionView, type CollectionViewState } from '../../.ui/generated/angular/collections';
+import { DataTableView, type TableRowAction } from '../../.ui/generated/angular/advanced-table';
+import { Menu, type MenuItem } from '../../.ui/generated/angular/navigation-menus';
+import { NotificationHost, NotificationService } from '../../.ui/generated/angular/notification';
+import { PageFrame } from '../../.ui/generated/angular/page-frame';
+import { SearchInput } from '../../.ui/generated/angular/form-controls';
+import { Select, type SelectOption } from '../../.ui/generated/angular/selection';
+import { TabPanel, Tabs } from '../../.ui/generated/angular/containers';
+import { Toolbar, type ToolbarItem } from '../../.ui/generated/angular/action-tools';
+import { createTableState, type TableColumn, type TableKey, type TableState } from '../../.ui/generated/angular/data-table';
 
 interface RequestRow {
   id: string;

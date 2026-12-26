@@ -1,6 +1,8 @@
 import {Component,computed,signal} from '@angular/core';
 import {JsonPipe} from '@angular/common';
-import {Spreadsheet,UiLocaleScope,type UiLocaleOptions,type SheetModel} from '../../.ui/generated/angular/index';
+import { Spreadsheet } from '../../.ui/generated/angular/spreadsheet';
+import { UiLocaleScope, type UiLocaleOptions } from '../../.ui/generated/angular/core';
+import { type SheetModel } from '../../.ui/generated/angular/feature-models';
 
 export const sheetLibraryFailure='計算結果を確認できませんでした。セルの原文は保持されています。再計算してください。';
 export const sheetAppFailure='The application refused this calculation.';

@@ -2,7 +2,16 @@ import {Component, signal} from '@angular/core';
 import {FormControl, FormGroup, ReactiveFormsModule} from '@angular/forms';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {map} from 'rxjs';
-import {ActionControl, FormField, FieldControl, FormLayout, InputGroup, FormGroup as UiFormGroup, FormActions, Textarea, SearchInput, MaskedInput, OTPInput, TagInput, MultiSelect, RadioGroup, RadioOption, Combobox, ComboboxOption, Dialog, OverlayHost, type SearchRequest, type SelectOption} from '../../.ui/generated/angular';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import { FormField, FieldControl } from '../../.ui/generated/angular/core';
+import { FormLayout, InputGroup, FormGroup as UiFormGroup, FormActions } from '../../.ui/generated/angular/form-workflow';
+import { Textarea } from '../../.ui/generated/angular/forms';
+import {
+  SearchInput, MaskedInput, OTPInput, TagInput, RadioGroup, RadioOption, type SearchRequest,
+} from '../../.ui/generated/angular/form-controls';
+import { MultiSelect, Combobox, ComboboxOption, type SelectOption } from '../../.ui/generated/angular/selection';
+import { Dialog } from '../../.ui/generated/angular/dialog';
+import { OverlayHost } from '../../.ui/generated/angular/overlay';
 @Component({selector:'fixture-app',standalone:true,
  imports:[ReactiveFormsModule,ActionControl,FormField,FieldControl,FormLayout,InputGroup,UiFormGroup,FormActions,Textarea,SearchInput,MaskedInput,OTPInput,TagInput,MultiSelect,RadioGroup,RadioOption,Combobox,ComboboxOption,Dialog,OverlayHost],
  template:`

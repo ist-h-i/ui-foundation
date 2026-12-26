@@ -37,10 +37,10 @@
     "scripts/compiler-plugin.mjs": "5908da442871b83af0629e85164ce2cf2a3f475234914556393334f8b9dce4f8",
     "tests/static/compiler-workspace.ts": "5150ec8aefad25ac7c9424f782d91e069f192f8e6c729b4c7e5d423a2afa73e4",
     "scripts/build-checker.mjs": "0d8f40c84c387b62d243ad6cf0bd611da47d11b2701ec365ac5cf53ffe05b94c",
-    "src/angular-entries.json": "5418205c4d72279b7a0b49b76b1f37aa26db617a692e1570175e50e7fd468ecd",
+    "src/angular-entries.json": "c4cc89cb639547ae0624271f3332c6f524f41c8033cc65011eb7992fdfa523fc",
     "src/angular-entries.ts": "78b48230a49003e5f666200ba808148f99864ee414783e85542dceb945cd7b54",
     "src/check/generated-imports.ts": "61525765ce6945d31d9ea16d0d0e9322fb906c882d184535be5a52b94cea6ebc",
-    "examples/checks/exceptions.yaml": "7f3043352487f2822430ff029056e9e62689300ef8bf9c313e182f1758ffb020",
+    "examples/checks/exceptions.yaml": "405c52731c56ff1e818454cae87015475a515a5bc66686003704db48a849442b",
     "src/config-sources.ts": "6269fc1767994738bae3eacd14a2521b9c6fbf656e1f4000fdccd65e4fafd101"
   },
   "reviews": [
@@ -199,7 +199,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
+          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -313,7 +313,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
+          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -439,7 +439,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
+          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -2011,7 +2011,7 @@
       "category": "runtime-input",
       "detail": "table-container-public-size",
       "disposition": "retained-warning",
-      "source_sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
+      "source_sha256": "314afe2ac624bc934bacc65aa56cbb4e077602aa8dd5f9a5bf35433751b31895",
       "producer": "public height/maxHeight input → problem() の finite/positive 検査 → host block-size.px/max-block-size。maxHeight null の場合だけ displaySize に応じ semantic viewport または null。",
       "reason": "有限正数/null であっても通常 UI 領域の任意 px サイズを semantic token とみなせない。height と maxHeight は別 sink、semantic viewport 分岐があることは数値分岐の適合を証明しない。",
       "remaining_scope": "任意の正数寸法での可読性、外部 CSS・入れ子 scroll container の全組合せ、全入力が theme 準拠であることは未確認。",
@@ -2025,19 +2025,19 @@
         {
           "file": "templates/angular/data-table.ts",
           "anchor": "'[style.block-size.px]': 'problem() ? null : height()'",
-          "sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
+          "sha256": "314afe2ac624bc934bacc65aa56cbb4e077602aa8dd5f9a5bf35433751b31895",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table.ts",
           "anchor": "'[style.block-size.px]'",
-          "sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
+          "sha256": "314afe2ac624bc934bacc65aa56cbb4e077602aa8dd5f9a5bf35433751b31895",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table.ts",
           "anchor": "protected readonly problem",
-          "sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
+          "sha256": "314afe2ac624bc934bacc65aa56cbb4e077602aa8dd5f9a5bf35433751b31895",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -2071,7 +2071,7 @@
       "category": "runtime-input",
       "detail": "table-container-public-size",
       "disposition": "retained-warning",
-      "source_sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
+      "source_sha256": "314afe2ac624bc934bacc65aa56cbb4e077602aa8dd5f9a5bf35433751b31895",
       "producer": "public height/maxHeight input → problem() の finite/positive 検査 → host block-size.px/max-block-size。maxHeight null の場合だけ displaySize に応じ semantic viewport または null。",
       "reason": "有限正数/null であっても通常 UI 領域の任意 px サイズを semantic token とみなせない。height と maxHeight は別 sink、semantic viewport 分岐があることは数値分岐の適合を証明しない。",
       "remaining_scope": "任意の正数寸法での可読性、外部 CSS・入れ子 scroll container の全組合せ、全入力が theme 準拠であることは未確認。",
@@ -2085,19 +2085,19 @@
         {
           "file": "templates/angular/data-table.ts",
           "anchor": "'[style.max-block-size]'",
-          "sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
+          "sha256": "314afe2ac624bc934bacc65aa56cbb4e077602aa8dd5f9a5bf35433751b31895",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table.ts",
           "anchor": "'[style.block-size.px]'",
-          "sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
+          "sha256": "314afe2ac624bc934bacc65aa56cbb4e077602aa8dd5f9a5bf35433751b31895",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/data-table.ts",
           "anchor": "protected readonly problem",
-          "sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
+          "sha256": "314afe2ac624bc934bacc65aa56cbb4e077602aa8dd5f9a5bf35433751b31895",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6974,7 +6974,7 @@
       "id": "D164",
       "diagnostic": {
         "file": "tests/fixture-app/actions-catalog.ts",
-        "line": 33,
+        "line": 42,
         "column": 1008,
         "rule": "unresolved",
         "severity": "warning",
@@ -6985,7 +6985,7 @@
       "category": "fixture-input",
       "detail": "fixture-controlled-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "16c678f7e63deba0e2ee93d2134b8a579c433fbdfa774100bb16c5292cfce138",
+      "source_sha256": "0505b9487a32283f8b4d217c655ee3d751dc98101d9133ed04d6df577fa129ef",
       "producer": "1000/280/160のoptionからtoolbarWidth signalを更新しconsumer幅へ設定。ActionsCatalog.toolbarWidth signalは1000で開始し、fixture selectのoption値1000/280/160をvalue($event)からunary+で数値化して直接style.inline-size.pxへ渡す。library Toolbarの公開入力ではなく幅縮小/overflow試験のconsumer設定である。",
       "reason": "fixtureの幅境界を作る構造用途は確認できるが、unary+ DOM入力と書換可能signalの静的値域を閉鎖せずwarningを維持する。",
       "remaining_scope": "select由来の通常操作値は有限でもDOM文字列は実行時入力で、signal.set/イベント改変を含む全callsite閉鎖は未証明。現在fixture用途を根拠に任意px全体を暗黙許可しない。",
@@ -6998,19 +6998,19 @@
         {
           "file": "tests/fixture-app/actions-catalog.ts",
           "anchor": "[style.inline-size.px]=\"toolbarWidth()\"",
-          "sha256": "16c678f7e63deba0e2ee93d2134b8a579c433fbdfa774100bb16c5292cfce138",
+          "sha256": "0505b9487a32283f8b4d217c655ee3d751dc98101d9133ed04d6df577fa129ef",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/actions-catalog.ts",
           "anchor": "[style.inline-size.px]=\"toolbarWidth()\"",
-          "sha256": "16c678f7e63deba0e2ee93d2134b8a579c433fbdfa774100bb16c5292cfce138",
+          "sha256": "0505b9487a32283f8b4d217c655ee3d751dc98101d9133ed04d6df577fa129ef",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/actions-catalog.ts",
           "anchor": "readonly toolbarWidth=signal(1000)",
-          "sha256": "16c678f7e63deba0e2ee93d2134b8a579c433fbdfa774100bb16c5292cfce138",
+          "sha256": "0505b9487a32283f8b4d217c655ee3d751dc98101d9133ed04d6df577fa129ef",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7033,7 +7033,7 @@
       "id": "D165",
       "diagnostic": {
         "file": "tests/fixture-app/navigation-catalog.ts",
-        "line": 85,
+        "line": 97,
         "column": 39,
         "rule": "unresolved",
         "severity": "warning",
@@ -7044,7 +7044,7 @@
       "category": "fixture-input",
       "detail": "fixture-measurement-and-app-style-lease",
       "disposition": "retained-warning",
-      "source_sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+      "source_sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
       "producer": "window.innerHeight+px を測定専用box.heightへ設定。NavigationCatalogはfixed/sticky navの高さをpage自身のscroll-paddingへ予約する。隠した測定boxをviewport高にし、marker.topへ元computed CSSを入れてcalc/%をnative layoutでpxへ解決する。reserveはnav高ceil+paddingを設定し、外部writer変更を検知して元値/priorityを更新する。cleanupはobserver/listener/boxを除去し所有中のlastだけを元値/priorityへ戻す。",
       "reason": "%/calc基準を実viewportへ合わせる非表示測定器の高さ。表示用design寸法ではなく実値のUnknownが残る。",
       "remaining_scope": "viewport/nav実矩形と任意page CSSのcalc/priority・保存値は静的に閉じない。測定/所有権復元を固定tokenへ置換するとpage契約を変えてしまう。",
@@ -7057,25 +7057,25 @@
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "box.style.height=root.ownerDocument.defaultView!.innerHeight+'px'",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const resolvePadding=",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const reserve=",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "onCleanup(()=>{observer.disconnect();",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7104,7 +7104,7 @@
       "id": "D166",
       "diagnostic": {
         "file": "tests/fixture-app/navigation-catalog.ts",
-        "line": 85,
+        "line": 97,
         "column": 105,
         "rule": "unresolved",
         "severity": "warning",
@@ -7115,7 +7115,7 @@
       "category": "fixture-input",
       "detail": "fixture-measurement-and-app-style-lease",
       "disposition": "retained-warning",
-      "source_sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+      "source_sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
       "producer": "computed scrollPaddingBlockStartのCSS文字列を非表示marker.topへ設定。NavigationCatalogはfixed/sticky navの高さをpage自身のscroll-paddingへ予約する。隠した測定boxをviewport高にし、marker.topへ元computed CSSを入れてcalc/%をnative layoutでpxへ解決する。reserveはnav高ceil+paddingを設定し、外部writer変更を検知して元値/priorityを更新する。cleanupはobserver/listener/boxを除去し所有中のlastだけを元値/priorityへ戻す。",
       "reason": "native CSSエンジンで元のcalc/%を解く測定入力。元page CSSを意味tokenに強制変換せず、任意文字列はUnknownとして保持する。",
       "remaining_scope": "viewport/nav実矩形と任意page CSSのcalc/priority・保存値は静的に閉じない。測定/所有権復元を固定tokenへ置換するとpage契約を変えてしまう。",
@@ -7128,25 +7128,25 @@
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "marker.style.top=css",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const resolvePadding=",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const reserve=",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "onCleanup(()=>{observer.disconnect();",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7175,7 +7175,7 @@
       "id": "D167",
       "diagnostic": {
         "file": "tests/fixture-app/navigation-catalog.ts",
-        "line": 87,
+        "line": 99,
         "column": 272,
         "rule": "unresolved",
         "severity": "warning",
@@ -7186,7 +7186,7 @@
       "category": "fixture-input",
       "detail": "fixture-measurement-and-app-style-lease",
       "disposition": "retained-warning",
-      "source_sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+      "source_sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
       "producer": "ceil(anchor.getBoundingClientRect().height)+resolvePadding(base)+px をpage scroll-paddingへ設定。NavigationCatalogはfixed/sticky navの高さをpage自身のscroll-paddingへ予約する。隠した測定boxをviewport高にし、marker.topへ元computed CSSを入れてcalc/%をnative layoutでpxへ解決する。reserveはnav高ceil+paddingを設定し、外部writer変更を検知して元値/priorityを更新する。cleanupはobserver/listener/boxを除去し所有中のlastだけを元値/priorityへ戻す。",
       "reason": "自pageの固定nav実高を予約する寸法。nav/font/CSS/viewportと元paddingに依存し静的に閉じられない。",
       "remaining_scope": "viewport/nav実矩形と任意page CSSのcalc/priority・保存値は静的に閉じない。測定/所有権復元を固定tokenへ置換するとpage契約を変えてしまう。",
@@ -7199,25 +7199,25 @@
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "style.setProperty(key,(Math.ceil(anchor.getBoundingClientRect().height)+resolvePadding(base))+'px')",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const resolvePadding=",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const reserve=",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "onCleanup(()=>{observer.disconnect();",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7246,7 +7246,7 @@
       "id": "D168",
       "diagnostic": {
         "file": "tests/fixture-app/navigation-catalog.ts",
-        "line": 89,
+        "line": 101,
         "column": 194,
         "rule": "unresolved",
         "severity": "warning",
@@ -7257,7 +7257,7 @@
       "category": "fixture-input",
       "detail": "fixture-measurement-and-app-style-lease",
       "disposition": "retained-warning",
-      "source_sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+      "source_sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
       "producer": "現在値/priorityが自分のlastに等しい時だけprevious/priorityを復元。NavigationCatalogはfixed/sticky navの高さをpage自身のscroll-paddingへ予約する。隠した測定boxをviewport高にし、marker.topへ元computed CSSを入れてcalc/%をnative layoutでpxへ解決する。reserveはnav高ceil+paddingを設定し、外部writer変更を検知して元値/priorityを更新する。cleanupはobserver/listener/boxを除去し所有中のlastだけを元値/priorityへ戻す。",
       "reason": "アプリ所有page CSSの復元で、保存値のトークン適合性までこのfixtureが承認しない。外部更新を壊さないため文字列を保持する。",
       "remaining_scope": "viewport/nav実矩形と任意page CSSのcalc/priority・保存値は静的に閉じない。測定/所有権復元を固定tokenへ置換するとpage契約を変えてしまう。",
@@ -7270,25 +7270,25 @@
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "style.setProperty(key,previous,priority)",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const resolvePadding=",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const reserve=",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "onCleanup(()=>{observer.disconnect();",
-          "sha256": "4af6a424062964e596d383324b828fc5bddc6b488f14e3f0822714b338f16bbd",
+          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7317,7 +7317,7 @@
       "id": "D169",
       "diagnostic": {
         "file": "tests/fixture-app/runtime-priority2-measured.ts",
-        "line": 5,
+        "line": 8,
         "column": 83,
         "rule": "unresolved",
         "severity": "warning",
@@ -7328,7 +7328,7 @@
       "category": "fixture-input",
       "detail": "fixture-variable-test-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "3bd6d47500da9cb5b6fc7f2fbea80d759ddce626a54e2c91cf9e6fbf2e7cadcc",
+      "source_sha256": "ec9025eee0117533f3bf0c3d4c6b0d870a80eeb41e391aa848aaf83dfe3c3d58",
       "producer": "height inputをframe用.scroll-root block-size.pxへ設定。RuntimeP2Measured.heightは600初期値のinputで、runtime harnessからテストが更新し、frameまたはstickyのscroll-root block-size.pxへ渡す。fixtureは測定/終端用scrollportを作るための資材でlibrary public componentのgeometry入力ではない。",
       "reason": "PageFrameの実測stack/小scrollportを試す可変構造寸法。任意inputをvalidated library値とはせず警告を残す。",
       "remaining_scope": "fixture inputの全値（NaN/Infinity等を含む）をguardしていない。テストが使った有限寸法の妥当性と任意runtime harness入力の保証は別であり、test-only用途を全値の例外へ広げない。",
@@ -7341,13 +7341,13 @@
         {
           "file": "tests/fixture-app/runtime-priority2-measured.ts",
           "anchor": "<div class=\"scroll-root\" tabindex=\"0\" aria-label=\"計測用スクロール\" [style.block-size.px]=\"height()\">",
-          "sha256": "3bd6d47500da9cb5b6fc7f2fbea80d759ddce626a54e2c91cf9e6fbf2e7cadcc",
+          "sha256": "ec9025eee0117533f3bf0c3d4c6b0d870a80eeb41e391aa848aaf83dfe3c3d58",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/runtime-priority2-measured.ts",
           "anchor": "readonly mode=input(",
-          "sha256": "3bd6d47500da9cb5b6fc7f2fbea80d759ddce626a54e2c91cf9e6fbf2e7cadcc",
+          "sha256": "ec9025eee0117533f3bf0c3d4c6b0d870a80eeb41e391aa848aaf83dfe3c3d58",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7382,7 +7382,7 @@
       "id": "D170",
       "diagnostic": {
         "file": "tests/fixture-app/runtime-priority2-measured.ts",
-        "line": 7,
+        "line": 10,
         "column": 49,
         "rule": "unresolved",
         "severity": "warning",
@@ -7393,7 +7393,7 @@
       "category": "fixture-input",
       "detail": "fixture-variable-test-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "3bd6d47500da9cb5b6fc7f2fbea80d759ddce626a54e2c91cf9e6fbf2e7cadcc",
+      "source_sha256": "ec9025eee0117533f3bf0c3d4c6b0d870a80eeb41e391aa848aaf83dfe3c3d58",
       "producer": "height inputをsticky用.scroll-root block-size.pxへ設定。RuntimeP2Measured.heightは600初期値のinputで、runtime harnessからテストが更新し、frameまたはstickyのscroll-root block-size.pxへ渡す。fixtureは測定/終端用scrollportを作るための資材でlibrary public componentのgeometry入力ではない。",
       "reason": "Sticky top/bottom/終端を比較する可変scrollport寸法。finite testsがあるがharnessの全入力値の静的閉鎖はない。",
       "remaining_scope": "fixture inputの全値（NaN/Infinity等を含む）をguardしていない。テストが使った有限寸法の妥当性と任意runtime harness入力の保証は別であり、test-only用途を全値の例外へ広げない。",
@@ -7406,13 +7406,13 @@
         {
           "file": "tests/fixture-app/runtime-priority2-measured.ts",
           "anchor": "<div class=\"scroll-root\" [style.block-size.px]=\"height()\">",
-          "sha256": "3bd6d47500da9cb5b6fc7f2fbea80d759ddce626a54e2c91cf9e6fbf2e7cadcc",
+          "sha256": "ec9025eee0117533f3bf0c3d4c6b0d870a80eeb41e391aa848aaf83dfe3c3d58",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/runtime-priority2-measured.ts",
           "anchor": "readonly mode=input(",
-          "sha256": "3bd6d47500da9cb5b6fc7f2fbea80d759ddce626a54e2c91cf9e6fbf2e7cadcc",
+          "sha256": "ec9025eee0117533f3bf0c3d4c6b0d870a80eeb41e391aa848aaf83dfe3c3d58",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7458,7 +7458,7 @@
       "category": "fixture-input",
       "detail": "fixture-external-renderer-comparison",
       "disposition": "retained-warning",
-      "source_sha256": "af7629736daebde7b0c34f2430323ebf06d47b2808ed34f6227a27c7358d3c98",
+      "source_sha256": "28e58161ae3026398b5c002c3f7c0cdf8fb40d3209b649ec069ceab3ed603d59",
       "producer": "product.chart.getDom().clientWidth+px を比較canvas surface inlineSizeへ設定。RuntimeResidualCanvas.refreshCanvasはECharts moduleをawaitした後destroyRefを確認し、実product ChartのgetDom().clientWidth/clientHeightを比較surfaceへcopyする。実product getOptionをCanvasRendererへ渡し、resizeしてsetOption(notMerge)する。fixtureはproduct APIへcanvas rendererを追加せず、destroyで比較engineをdisposeする。",
       "reason": "SVGと同じ実描画幅でCanvas比較するための寸法copy。元productの実DOM寸法を全域static証明できない。",
       "remaining_scope": "productにはcanvas renderer公開APIがない。比較は任意option/plugin/engine内部・全GPU/pixel条件・任意dataを保証せず、実product APIのcanvas対応と誤認しない。",
@@ -7471,25 +7471,25 @@
         {
           "file": "tests/fixture-app/runtime-residual-engines.ts",
           "anchor": "this.surface().nativeElement.style.inlineSize=width+'px'",
-          "sha256": "af7629736daebde7b0c34f2430323ebf06d47b2808ed34f6227a27c7358d3c98",
+          "sha256": "28e58161ae3026398b5c002c3f7c0cdf8fb40d3209b649ec069ceab3ed603d59",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/runtime-residual-engines.ts",
           "anchor": "async refreshCanvas()",
-          "sha256": "af7629736daebde7b0c34f2430323ebf06d47b2808ed34f6227a27c7358d3c98",
+          "sha256": "28e58161ae3026398b5c002c3f7c0cdf8fb40d3209b649ec069ceab3ed603d59",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/runtime-residual-engines.ts",
           "anchor": "this.surface().nativeElement.style.inlineSize",
-          "sha256": "af7629736daebde7b0c34f2430323ebf06d47b2808ed34f6227a27c7358d3c98",
+          "sha256": "28e58161ae3026398b5c002c3f7c0cdf8fb40d3209b649ec069ceab3ed603d59",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/runtime-residual-engines.ts",
           "anchor": "this.canvasEngine.setOption",
-          "sha256": "af7629736daebde7b0c34f2430323ebf06d47b2808ed34f6227a27c7358d3c98",
+          "sha256": "28e58161ae3026398b5c002c3f7c0cdf8fb40d3209b649ec069ceab3ed603d59",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7523,7 +7523,7 @@
       "category": "fixture-input",
       "detail": "fixture-external-renderer-comparison",
       "disposition": "retained-warning",
-      "source_sha256": "af7629736daebde7b0c34f2430323ebf06d47b2808ed34f6227a27c7358d3c98",
+      "source_sha256": "28e58161ae3026398b5c002c3f7c0cdf8fb40d3209b649ec069ceab3ed603d59",
       "producer": "product.chart.getDom().clientHeight+px を比較canvas surface blockSizeへ設定。RuntimeResidualCanvas.refreshCanvasはECharts moduleをawaitした後destroyRefを確認し、実product ChartのgetDom().clientWidth/clientHeightを比較surfaceへcopyする。実product getOptionをCanvasRendererへ渡し、resizeしてsetOption(notMerge)する。fixtureはproduct APIへcanvas rendererを追加せず、destroyで比較engineをdisposeする。",
       "reason": "同条件renderer比較用の高さcopyでdesign固定値ではない。任意product/cascade/実測を閉鎖しないため保持。",
       "remaining_scope": "productにはcanvas renderer公開APIがない。比較は任意option/plugin/engine内部・全GPU/pixel条件・任意dataを保証せず、実product APIのcanvas対応と誤認しない。",
@@ -7536,25 +7536,25 @@
         {
           "file": "tests/fixture-app/runtime-residual-engines.ts",
           "anchor": "this.surface().nativeElement.style.blockSize=height+'px'",
-          "sha256": "af7629736daebde7b0c34f2430323ebf06d47b2808ed34f6227a27c7358d3c98",
+          "sha256": "28e58161ae3026398b5c002c3f7c0cdf8fb40d3209b649ec069ceab3ed603d59",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/runtime-residual-engines.ts",
           "anchor": "async refreshCanvas()",
-          "sha256": "af7629736daebde7b0c34f2430323ebf06d47b2808ed34f6227a27c7358d3c98",
+          "sha256": "28e58161ae3026398b5c002c3f7c0cdf8fb40d3209b649ec069ceab3ed603d59",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/runtime-residual-engines.ts",
           "anchor": "this.surface().nativeElement.style.inlineSize",
-          "sha256": "af7629736daebde7b0c34f2430323ebf06d47b2808ed34f6227a27c7358d3c98",
+          "sha256": "28e58161ae3026398b5c002c3f7c0cdf8fb40d3209b649ec069ceab3ed603d59",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/runtime-residual-engines.ts",
           "anchor": "this.canvasEngine.setOption",
-          "sha256": "af7629736daebde7b0c34f2430323ebf06d47b2808ed34f6227a27c7358d3c98",
+          "sha256": "28e58161ae3026398b5c002c3f7c0cdf8fb40d3209b649ec069ceab3ed603d59",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7588,7 +7588,7 @@
       "category": "fixture-input",
       "detail": "fixture-external-renderer-comparison",
       "disposition": "retained-warning",
-      "source_sha256": "af7629736daebde7b0c34f2430323ebf06d47b2808ed34f6227a27c7358d3c98",
+      "source_sha256": "28e58161ae3026398b5c002c3f7c0cdf8fb40d3209b649ec069ceab3ed603d59",
       "producer": "product.chart.getOption() を比較CanvasRenderer.setOptionへcopy。RuntimeResidualCanvas.refreshCanvasはECharts moduleをawaitした後destroyRefを確認し、実product ChartのgetDom().clientWidth/clientHeightを比較surfaceへcopyする。実product getOptionをCanvasRendererへ渡し、resizeしてsetOption(notMerge)する。fixtureはproduct APIへcanvas rendererを追加せず、destroyで比較engineをdisposeする。",
       "reason": "実productのoptionを別rendererへ渡す検証用engine境界。Canvas内部全renderと全dataをこのstatic checkerの合格へ変えない。",
       "remaining_scope": "productにはcanvas renderer公開APIがない。比較は任意option/plugin/engine内部・全GPU/pixel条件・任意dataを保証せず、実product APIのcanvas対応と誤認しない。",
@@ -7601,25 +7601,25 @@
         {
           "file": "tests/fixture-app/runtime-residual-engines.ts",
           "anchor": "this.canvasEngine.setOption(product.chart.getOption(),{notMerge:true})",
-          "sha256": "af7629736daebde7b0c34f2430323ebf06d47b2808ed34f6227a27c7358d3c98",
+          "sha256": "28e58161ae3026398b5c002c3f7c0cdf8fb40d3209b649ec069ceab3ed603d59",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/runtime-residual-engines.ts",
           "anchor": "async refreshCanvas()",
-          "sha256": "af7629736daebde7b0c34f2430323ebf06d47b2808ed34f6227a27c7358d3c98",
+          "sha256": "28e58161ae3026398b5c002c3f7c0cdf8fb40d3209b649ec069ceab3ed603d59",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/runtime-residual-engines.ts",
           "anchor": "this.surface().nativeElement.style.inlineSize",
-          "sha256": "af7629736daebde7b0c34f2430323ebf06d47b2808ed34f6227a27c7358d3c98",
+          "sha256": "28e58161ae3026398b5c002c3f7c0cdf8fb40d3209b649ec069ceab3ed603d59",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/runtime-residual-engines.ts",
           "anchor": "this.canvasEngine.setOption",
-          "sha256": "af7629736daebde7b0c34f2430323ebf06d47b2808ed34f6227a27c7358d3c98",
+          "sha256": "28e58161ae3026398b5c002c3f7c0cdf8fb40d3209b649ec069ceab3ed603d59",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7775,7 +7775,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
+          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -7877,7 +7877,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
+          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -7979,7 +7979,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
+          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8093,7 +8093,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
+          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8207,7 +8207,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "4d355b15df21462394f860223068da3963abebf542bc8f4d3164e755bbbdc210",
+          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {

@@ -1,5 +1,7 @@
 import {Component,DestroyRef,inject,input,signal} from '@angular/core';
-import {VirtualList,VirtualItem,TableColumnResize,DataTableView,TableTemplate,createTablePrintDocument,type TableColumn} from '../../.ui/generated/angular';
+import { VirtualList, VirtualItem } from '../../.ui/generated/angular/collections';
+import { TableColumnResize, DataTableView, TableTemplate, createTablePrintDocument } from '../../.ui/generated/angular/advanced-table';
+import { type TableColumn } from '../../.ui/generated/angular/data-table';
 interface Row{id:number;name:string;}
 @Component({selector:'runtime-p2-virtual-editor',standalone:true,imports:[VirtualList,VirtualItem],template:`<ui-virtual-list [items]="items()" keyField="id" labelField="name" label="投影された編集一覧" [height]="height()" [itemHeight]="itemHeight()" [overscan]="overscan()"><ng-template uiVirtualItem [uiVirtualItemOf]="items()" let-item><label>{{item.name}}<input class="ui-field-control" [attr.aria-label]="'編集 '+item.id" [value]="drafts().get(item.id)??'保持 '+item.id" (input)="save(item.id,$event)"></label></ng-template></ui-virtual-list>`})
 export class RuntimeP2VirtualEditor{

@@ -1,11 +1,12 @@
 import {ChangeDetectionStrategy,Component,DestroyRef,ElementRef,inject,signal,viewChild} from '@angular/core';
 import {FormControl,ReactiveFormsModule} from '@angular/forms';
 import {toSignal} from '@angular/core/rxjs-interop';
-import {TransferList,TransferItem} from '../../.ui/generated/angular/transfer-list';
-import {Timeline,TimelineItem} from '../../.ui/generated/angular/timeline';
-import {OverlayRegistry} from '../../.ui/generated/angular/overlay';
-import type {TransferChange,TransferReorder,TransferValue} from '../../.ui/generated/angular/transfer-model';
-import type {CollectionLoadRequest} from '../../.ui/generated/angular/infinite-scroll';
+import {
+  TransferList, TransferItem, type TransferChange, type TransferReorder, type TransferValue,
+  type CollectionLoadRequest,
+} from '../../.ui/generated/angular/collections';
+import { Timeline, TimelineItem } from '../../.ui/generated/angular/content';
+import { OverlayRegistry } from '../../.ui/generated/angular/overlay';
 
 interface Choice{id:number;label:string;disabled?:boolean;hidden?:boolean;description:string;}
 interface Activity{id:string;title:string;kind:string;at:string|number|null;details:string;owner:string;}

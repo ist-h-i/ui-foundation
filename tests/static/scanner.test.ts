@@ -1130,6 +1130,35 @@ test('generated internal imports map forwarded symbols and mixed bindings to the
   assert.doesNotMatch(findings[4].suggestion, /angular\/dialog/);
 });
 
+test('generated internal imports prefer popup and notification, keeping existing public imports valid', async t => {
+  const { scan } = await fixture(t, {
+    'app/use.ts': [
+      "import { Tooltip as Hint, type PopupResult } from '../.ui/generated/angular/popup';",
+      "export { Snackbar, type NotificationRequest } from '../.ui/generated/angular/notification';",
+      "export { OverlayRegistry, type OverlayPlacement } from '../.ui/generated/angular/overlay';",
+      "export { Drawer, BottomSheet } from '../.ui/generated/angular/drawer';",
+      "export * from '../.ui/generated/angular/overlays';",
+      "export * from '../.ui/generated/angular/notices';",
+      "import { Tooltip, Snackbar } from '../.ui/generated/angular/index';",
+      "export { Tooltip as InternalHint, type PopupResult } from '../.ui/generated/angular/floating-panel';",
+      "export { Snackbar, type NotificationRequest } from '../.ui/generated/angular/notifications';",
+      "export { positionOverlay } from '../.ui/generated/angular/overlay';",
+      "export { PausableDeadline } from '../.ui/generated/angular/notification-model';",
+    ].join('\n'),
+    ...Object.fromEntries(await Promise.all(['index', 'popup', 'notification', 'overlays', 'notices', 'overlay', 'drawer',
+      'floating-panel', 'notifications', 'notification-model'].map(async name => [
+      '.ui/generated/angular/' + name + '.ts', await readFile(resolve(repository, 'templates/angular/', name + '.ts'), 'utf8'),
+    ]))),
+  });
+  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
+  assert.deepEqual(findings.map(item => item.line), [8, 9, 10, 11]);
+  assert.match(findings[0].suggestion, /angular\/popup'/);
+  assert.match(findings[1].suggestion, /angular\/notification'/);
+  assert.match(findings[2].suggestion, /OverlayRegistry/);
+  assert.doesNotMatch(findings[2].suggestion, /positionOverlay/);
+  assert.doesNotMatch(findings[3].suggestion, /angular\/notification/);
+});
+
 test('step navigation is a public lightweight entry but its model is internal', async t => {
   const { scan } = await fixture(t, {
     'app/use.ts': [

@@ -1,17 +1,20 @@
 import {ChangeDetectionStrategy,Component,computed,signal,viewChild,viewChildren} from '@angular/core';
 import {FormControl,ReactiveFormsModule} from '@angular/forms';
 import {toSignal} from '@angular/core/rxjs-interop';
-import {provideUiLocale,UiLocaleScope,UiStableMessagePipe,Slider,RangeSlider,Knob,Rating,Listbox,DataGrid,type TableEditableColumn} from '../../.ui/generated/angular';
-import type {UiLocaleOptions} from '../../.ui/generated/angular/locale-model';
-import {DateRangePicker,type DateRange} from '../../.ui/generated/angular/date-range-picker';
-import {NumberInput,TextInput} from '../../.ui/generated/angular/text-input';
+import {
+  provideUiLocale, UiLocaleScope, UiStableMessagePipe, type UiLocaleOptions, FieldControl, FormField,
+} from '../../.ui/generated/angular/core';
+import { Slider, RangeSlider, Knob, Rating, NumberInput } from '../../.ui/generated/angular/form-controls';
+import { Listbox } from '../../.ui/generated/angular/selection';
+import { DataGrid, type TableEditableColumn } from '../../.ui/generated/angular/advanced-table';
+import { DateRangePicker, type DateRange } from '../../.ui/generated/angular/date-controls';
+import { TextInput } from '../../.ui/generated/angular/forms';
 import {ProfileSpecimens} from './foundation-profile-specimens';
 import {CvaSpecimens} from './foundation-cva-specimens';
 import {RawForms} from './foundation-raw-forms';
 import {NewForms} from './foundation-new-forms';
 import {Dir} from '@angular/cdk/bidi';
 import {BidiProbe} from './foundation-bidi-probe';
-import {FieldControl, FormField} from '../../.ui/generated/angular/core';
 
 export const locale=signal<UiLocaleOptions>({locale:'ja-JP',dateInputFormat:'dd/MM/yyyy',timeZone:'Asia/Tokyo'});
 @Component({selector:'fixture-app',standalone:true,providers:[provideUiLocale(locale)],imports:[RawForms,BidiProbe,Dir,ReactiveFormsModule,UiLocaleScope,UiStableMessagePipe,Slider,RangeSlider,Knob,Rating,Listbox,DataGrid,DateRangePicker,NumberInput,TextInput,NewForms,CvaSpecimens,ProfileSpecimens,FormField,FieldControl],changeDetection:ChangeDetectionStrategy.OnPush,

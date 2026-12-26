@@ -1,5 +1,7 @@
 import {Component,input,viewChild} from '@angular/core';
-import {VirtualList,VirtualItem,VirtualDataTable,type TableColumn} from '../../.ui/generated/angular';
+import { VirtualList, VirtualItem } from '../../.ui/generated/angular/collections';
+import { VirtualDataTable } from '../../.ui/generated/angular/advanced-table';
+import { type TableColumn } from '../../.ui/generated/angular/data-table';
 
 interface FastTabRow{id:number;name:string;amount:number;}
 /** Local consumer controls; the library alone owns virtual scrolling and Tab handoff. */

@@ -1,17 +1,14 @@
 import {UnicodeTableCase} from './table-unicode-case';
 import {afterRenderEffect,Component,ElementRef,signal,viewChild} from '@angular/core';
-import {DataGrid,type GridPasteRequest} from '../../.ui/generated/angular/index';
-import {TreeGrid} from '../../.ui/generated/angular/index';
-import {CellEditor,RowEditor} from '../../.ui/generated/angular/index';
-import {ColumnFilter,ColumnChooser,SearchPanel,TableToolbar,type SavedTableSearch} from '../../.ui/generated/angular/index';
-import {TableColumnResize} from '../../.ui/generated/angular/index';
-import {DataTableView,TableTemplate} from '../../.ui/generated/angular/index';
-import {TableContainer,DataTable} from '../../.ui/generated/angular/index';
-import {copyTableMatrix,downloadTableCsv,createTablePrintDocument} from '../../.ui/generated/angular/index';
-import {type CollectionLoadRequest} from '../../.ui/generated/angular/index';
-import {createTableState,queryTable,type TableState} from '../../.ui/generated/angular/table-model';
-import {type TableEditableColumn,type TableEditRequest,type GridRange} from '../../.ui/generated/angular/index';
-import {type TreeNode} from '../../.ui/generated/angular/index';
+import {
+  DataGrid, type GridPasteRequest, TreeGrid, CellEditor, RowEditor, ColumnFilter, ColumnChooser,
+  SearchPanel, TableToolbar, type SavedTableSearch, TableColumnResize, DataTableView, TableTemplate,
+  copyTableMatrix, downloadTableCsv, createTablePrintDocument, type TableEditableColumn,
+  type TableEditRequest, type GridRange,
+} from '../../.ui/generated/angular/advanced-table';
+import { TableContainer, DataTable, createTableState, queryTable, type TableState } from '../../.ui/generated/angular/data-table';
+import { type CollectionLoadRequest } from '../../.ui/generated/angular/collections';
+import { type TreeNode } from '../../.ui/generated/angular/trees';
 interface Row{id:number;name:string;amount:number|null;date:string|null;active:boolean|null;department:string}
 const initialRows:readonly Row[]=[{id:1,name:'備品購入',amount:0,date:'2026-10-01',active:false,department:'総務'},{id:2,name:'交通費',amount:2000,date:'2026-10-02',active:true,department:'総務'},{id:3,name:'未取得',amount:null,date:null,active:null,department:'経理'}];
 @Component({selector:'fixture-app',standalone:true,imports:[UnicodeTableCase,DataGrid,TreeGrid,CellEditor,RowEditor,ColumnFilter,ColumnChooser,SearchPanel,TableToolbar,TableColumnResize,DataTableView,TableTemplate,TableContainer,DataTable],template:`<main [attr.data-ui-profile]="profile()" [attr.dir]="rtl()?'rtl':'ltr'"><h1>表拡張の検証</h1><label>表示設定<span class="ui-select-control fixture-select"><select class="ui-field-control" aria-label="表示設定" [value]="profile()" (change)="profile.set(text($event))"><option value="guided">guided</option><option value="dense">dense</option></select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></label><label><input type="checkbox" [checked]="rtl()" (change)="rtl.set(!rtl())">RTL</label><label><input type="checkbox" [checked]="busy()" (change)="busy.set(!busy())">処理中</label><label>保存の応答<span class="ui-select-control fixture-select"><select class="ui-field-control" aria-label="保存の応答" [value]="response()" (change)="response.set(text($event))"><option value="pending">待機</option><option value="complete">成功応答</option><option value="fail">失敗応答</option></select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></label><div class="catalog-actions"><button type="button" (click)="confirm()">待機した要求を確定</button><button type="button" (click)="reject()">待機した要求を失敗</button><button type="button" (click)="removeFirst()">先頭の行を除去</button><button type="button" (click)="reset()">fixtureを戻す</button></div><p data-testid="saved">保存要求: {{lastId()}}</p><p data-testid="values">{{rows()[0]?.name}} / {{rows()[0]?.amount}}</p>

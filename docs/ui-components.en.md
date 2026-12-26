@@ -286,6 +286,8 @@ Projected ui-card-header/body/footer/media/actions accept align:start|center|end
 
 ### Menu and Overlay
 
+Use `angular/navigation-menus` for `Menu` and its types. In the development version, import `OverlayHost`, `OverlayRegistry`, `OverlayPlacement` and `OverlayCloseReason` by name from `angular/overlay`. In npm 0.8.0 these four are available from `angular/overlays`.
+
 Menu selectors ui-menu/ui-dropdown-menu/ui-context-menu require menuId/label and recursive unique-ID MenuItems with type:item|checkbox|radio|group|separator, label/icon/disabled/visible/checked/radioGroup/value/children. selected returns {item,path}; itemsChange returns checks. Inputs open/openChange/trigger:click|hover|context/placement/closeOnSelect/disabled. Radio exclusivity uses explicit radioGroup or same-parent default. Reject missing/duplicate IDs/cycles/empty labels.
 
 Arrows/Home/End/Enter/Space/typeahead support RTL-reversed hierarchy directions. Disabled items are focusable/explainable, never executable. Escape returns one focused hierarchy level; Tab exits to adjacent operation. Parent-menu-return is a touch alternative. Context trigger supports right-click/Shift+F10/ContextMenu/500ms long press/permanent button, with uiMenuContext projection. Hover permits moving between trigger/content and closes200ms after leaving.
@@ -295,6 +297,8 @@ Hover does not steal editing focus. Root trigger setting does not prevent child 
 Native popovers enter top layer while preserving DOM profile/RTL scope. OverlayHost supplies optional scoped OverlayRegistry, coordinated across the same Document's top order. Anchor/visual viewport/RTL/margins determine flip/clamp and follow scroll/resize. Browser handles native-modal inertness/Tab. MoveHandle/ResizeHandle (button[uiMoveHandle/uiResizeHandle]) take target/uiHandleDisabled/rectChange and use pointer capture/arrows/Shift for movement/resizing.
 
 ### Extended Dialog and dialog variants
+
+Import `Dialog`, `DialogTemplate` and related types by name from `angular/dialog`. Use `angular/dialog-variants` for `ConfirmDialog`, `AlertDialog`, `FormDialog` and the dynamic dialog service, host, reference and tokens.
 
 Dialog selector dialog[uiDialog]. Inputs open/openChange/modal/showHeader/showFooter/closable/closeOnEscape/closeOnOutsideClick/size:small|normal|large|full/position:center|top|bottom|start|end/draggable/resizable/maximizable/busy. Header defaults false for original projection-only usage. uiDialogHeader/uiDialogFooter or ng-template[uiDialogTemplate] replace header/body/footer; context busy/finish(reason,value,returnValue). Header move/maximize/close and independent resizing controls are available. Maximize/busy disable native movement/resize buttons; restoring size re-enables them. Continuous movement/resize keys accumulate against latest coordinates without render waits.
 
@@ -309,6 +313,8 @@ FormDialog takes label/open/busy/dirty/valid/error/saveLabel/closeOnOutsideClick
 Place DynamicDialogHost before DynamicDialogService.open<T>({component,label,data,inputs,modal,...}), which actually renders Angular content. Inject UI_DYNAMIC_DIALOG_DATA/UI_DYNAMIC_DIALOG_REF; ref.finish(reason,value)/Escape end it and ref.result returns DialogResult. updateInputs preserves the component instance. One host/dialog per scope; disconnected/duplicate opens error. Host destruction resolves result too.
 
 ### Snackbar, Toast and notification host
+
+In the development version use `angular/notification` for `Snackbar`, `NotificationHost`, `NotificationScope`, `NotificationService` and their public types. In npm 0.8.0 use `angular/notices`.
 
 Snackbar selectors ui-snackbar/ui-toast take open/openChange/message/severity/autoDismiss/durationSeconds/position/showCloseButton/actionLabel/pauseOnHover/pauseOnFocus; action and dismissed:close|action|timeout. Enabled auto-dismiss defaults5 finite positive seconds. Disabled does not read seconds or pass0/NaN to timers. Overlapping hover/focus pauses resume remaining duration only after both end. Action/close ends notification and returns owned active focus to caller; focusReturn supplies explicit destination.
 
@@ -371,6 +377,8 @@ References: [APG Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/), [Too
 
 ## Notification lists and status
 
+In the development version use `angular/notification-center` for `NotificationCenter`, `angular/action-feedback` for `ActionFeedback` and `angular/tour` for `Tour`. In npm 0.8.0 use `angular/notices` for all three.
+
 NotificationCenter has controlId/label/typed items:id-title-message-category-read-severity-disabled-busy, filter/category/change outputs, disabled/loading/hasMore/error and load/retry labels. Show unread counts/categories; emit readRequested:{id,read}, deleteRequested:id, loadMoreRequested. Display app-supplied lists without assuming read/delete/fetch success. Retain lists/block repeated loads and allow retry. Before filtering/deletion/disable removes active controls, move owned focus to visible action/status.
 
 Alert (ui-alert/ui-banner/ui-inline-message) has open/openChange/title-message/severity/announcement:polite|assertive|off/closable-closeLabel/actionLabel-action/busy-disabled/focusFallback. Project body/uiAlertActions and retain until explicit dismissal. Announcing does not steal focus; closing transfers only internal focus outward. Externally hiding built-in confirm/close moves its owned focus to body while retaining other actions/auxiliary inputs/external focus. App connects custom projected-action busy behavior.
@@ -419,6 +427,8 @@ References: [HTML meter](https://html.spec.whatwg.org/multipage/form-elements.ht
 
 ## Edge regions and floating content
 
+In the development version import `Drawer` and `BottomSheet` from `angular/drawer`. Use `angular/popup` for `Popover`, `Tooltip`, `HoverCard`, `ConfirmPopover`, `PopupTemplate` and public popup types. Both groups are available from `angular/overlays` in npm 0.8.0.
+
 Drawer (dialog[uiDrawer]) and BottomSheet (dialog[uiBottomSheet]) inherit native Dialog. Label/open-openChange/modal/closeOnEscape/closeOnOutsideClick/closable/busy/closeRequested.preventDefault/completed reason-value/finish()/post-result complete() follow Dialog. ShowHeader defaults true; typed uiDialogTemplate header/body/footer and region projection remain.
 
 Drawer edge:left|right|top|bottom is physical, default right, without RTL reversal. Width/height are positive finite pixels|null. Null side widths use size.drawer-inline; top/bottom heights use size.drawer-block; cross-axis fills viewport. Bound to viewport with internal scroll. Explicit size/edge changes clear previous move/resize without rebuilding content. Optional move/resize/maximize use Dialog native keyboard handles. Edge overrides ordinary position; maximize fills viewport. Hidden/inert/disconnected Drawer/Sheet closes natively, releases modal inertness and reports native reason; UI deferral cannot block cleanup. External nonmodal closure does not steal moved focus.
@@ -445,7 +455,7 @@ References: [HTML popover](https://html.spec.whatwg.org/multipage/popover.html),
 
 ## Numbers, colors, editing, steps and conditions
 
-Import generated angular/index.ts. Authoring demo is /catalog/choices; installed consumers do not require that fixture. Shared controlId/label/hint/error/required/disabled/busy/readonly/name with CVA or value/valueChange. External CVA reset invalidates incomplete UI requests, not app transport.
+Use `angular/form-controls` for numeric inputs, colors and inline editing, `angular/form-workflow` for wizards and `angular/filters` for filter conditions. Authoring demo is /catalog/choices; installed consumers do not require that fixture. Shared controlId/label/hint/error/required/disabled/busy/readonly/name with CVA or value/valueChange. External CVA reset invalidates incomplete UI requests, not app transport.
 
 | Component | Settings/value | Interaction/output |
 | --- | --- | --- |
@@ -469,7 +479,7 @@ Wizard next=undefined means next enabled projected step, null means completion, 
 
 ### StepNavigation
 
-Use `StepNavigation` from `angular/step-navigation.ts` (or the full catalog) for progress across pages when the app owns routing and form state. Supply label, items with stable IDs, status/statusLabel and optional navigable/disabled, currentId (or null), a localized currentLabel, direction and busy. Each step shows its ordinal; the current step shows its marker independently of its status. Status labels are localized by the app; currentId is independent of status (for example, the current step can have an error). Only an explicitly navigable, enabled, non-current step emits stepRequested with its ID. In each render cycle the first eligible request is emitted. Additional clicks before the next render are ignored, including clicks on other eligible destinations. The app owns ongoing busy state and the transition result. If an owned focused step becomes unavailable, focus moves to the progress group without taking unrelated focus. The app decides whether to transition and supplies the resulting state. Use Wizard when projected step bodies, retained drafts and deferred transitions are needed; no Wizard behavior is changed by this component.
+Use `StepNavigation` from `angular/step-navigation.ts` for progress across pages when the app owns routing and form state. Supply label, items with stable IDs, status/statusLabel and optional navigable/disabled, currentId (or null), a localized currentLabel, direction and busy. Each step shows its ordinal; the current step shows its marker independently of its status. Status labels are localized by the app; currentId is independent of status (for example, the current step can have an error). Only an explicitly navigable, enabled, non-current step emits stepRequested with its ID. In each render cycle the first eligible request is emitted. Additional clicks before the next render are ignored, including clicks on other eligible destinations. The app owns ongoing busy state and the transition result. If an owned focused step becomes unavailable, focus moves to the progress group without taking unrelated focus. The app decides whether to transition and supplies the resulting state. Use Wizard when projected step bodies, retained drafts and deferred transitions are needed; no Wizard behavior is changed by this component.
 
 
 Filter uses text/number/date/boolean/choice fields, typed operators, recursive and/or, stable unique IDs. Missing=null/undefined/wrong type, distinct from0/false/empty string. Dates compare valid YYYY-MM-DD or Date UTC day. compileFilter copies valid conditions and evaluates only row own properties. Empty groups are excluded; empty root means unrestricted. No arbitrary code/SQL/network execution. Invalid structure/values/unknown fields remain with validation/field explanations. Restored saved conditions are UI snapshots; app returns persistence outcomes through completeSave. Applied field-ID/description/type/option changes invalidate pending while retaining/revalidating conditions; completeSave/failSave require same definitions/valid conditions. Busy/pending block actions. Verify failed drafts/stale post-reset-external-change-destroy responses/owned focus before removal. Restored field/operator/boolean/choice native selection must match models. Pending/failure/success owned-focus destinations reveal text/focus outlines after rendering; responses do not move externally selected input/focus/viewport position.

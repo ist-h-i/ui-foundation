@@ -1,5 +1,6 @@
 import {Component,computed,ElementRef,input,viewChild} from '@angular/core';
-import {ActionControl,ConfirmPopover,HoverCard,Popover,PopupTemplate,Tooltip} from '../../.ui/generated/angular';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import { ConfirmPopover, HoverCard, Popover, PopupTemplate, Tooltip } from '../../.ui/generated/angular/popup';
 /** Finite consumer content: long text and retained native editors use real popup slots. */
 @Component({selector:'runtime-residual-scroll',standalone:true,imports:[ActionControl,ConfirmPopover,HoverCard,Popover,PopupTemplate,Tooltip],template:`
 <button uiAction #anchor type="button" class="anchor">長文を確認する</button>

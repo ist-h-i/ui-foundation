@@ -78,6 +78,12 @@ const interactionAudit: Pick<CurrentAudit, 'dependencies'> =
   JSON.parse(await readFile(resolve(currentEvidence, 'interaction-reaudit.json'), 'utf8'));
 const drawingAudit: Pick<CurrentAudit, 'dependencies'> =
   JSON.parse(await readFile(resolve(currentEvidence, 'drawing-reaudit.json'), 'utf8'));
+const codeCopyAudit: Pick<CurrentAudit, 'dependencies'> = JSON.parse(
+  await readFile(resolve(root, 'tests/fixtures/static-checks/warning-followup/code-copy-reaudit.json'), 'utf8'),
+);
+const fixtureImports: Pick<CurrentAudit, 'dependencies'> & {lines: Record<string, number>} = JSON.parse(
+  await readFile(resolve(root, 'tests/fixtures/static-checks/warning-followup/fixture-imports-reaudit.json'), 'utf8'),
+);
 // 09ee596c removed both the diagram renderer and its three position/zoom exceptions.
 // Keep the frozen purpose evidence, but never transfer those permissions to the new surface.
 const retiredDiagram = 'templates/angular/diagram.ts';
@@ -103,6 +109,10 @@ for (const [id, {line, column, source}] of Object.entries(compositionAudit.sites
   assert.ok(priorSite, `${id}: missing site in preceding review`);
   currentSites[id] = {...priorSite, line, column, source: source ?? priorSite.source};
 }
+for (const [id, line] of Object.entries(fixtureImports.lines)) {
+  assert.ok(currentSites[id], `${id}: missing site before the fixture import change`);
+  currentSites[id] = {...currentSites[id], line};
+}
 const sha256 = (data: Uint8Array) => createHash('sha256').update(data).digest('hex');
 function currentProofFile(item: Pick<Approval, 'id'>, path: string): string {
   const audit = relocations.get(item.id);
@@ -125,7 +135,7 @@ async function validateProofDependencies(item: Pick<Approval, 'id' | 'proof_sha2
       assert.ok(dependency.judgment.trim(), `${item.id}: relocation requires a purpose judgment`);
       reviewedHash = dependency.current_sha256;
     }
-    for (const audit of [formAppearanceAudit, compositionAudit, interactionAudit, drawingAudit]) {
+    for (const audit of [formAppearanceAudit, compositionAudit, interactionAudit, drawingAudit, codeCopyAudit, fixtureImports]) {
       const update = audit.dependencies[currentFile];
       if (!update) continue;
       assert.equal(update.prior_sha256, reviewedHash, `${item.id}: re-audit must match the prior proof dependency`);
@@ -306,7 +316,7 @@ test('the checker admits the reviewed Angular and form appearance sites and reje
 });
 
 test('the table actions fixture retains the one reviewed resize width site', async () => {
-  const {exception:reason, ...warning} = actionAppearanceAudit.sites.D175;
+  const {exception:reason, ...warning} = currentSites.D175;
   const input = structuredClone(example);
   const exceptions = input.checks!.exceptions.filter(exception => exception.reason === reason);
   assert.equal(exceptions.length, 1);
@@ -318,7 +328,7 @@ test('the table actions fixture retains the one reviewed resize width site', asy
   };
   const admitted = await scan();
   assert.equal(admitted.exceptions.length, 1);
-  assert.partialDeepStrictEqual(admitted.exceptions[0], actionAppearanceAudit.sites.D175);
+  assert.partialDeepStrictEqual(admitted.exceptions[0], currentSites.D175);
 
   const exception = exceptions[0];
   exception.column = warning.column + 1;

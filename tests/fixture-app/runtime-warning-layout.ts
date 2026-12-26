@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy, Component, input} from '@angular/core';
-import {FieldControl, FormField, FormGroup, FormLayout} from '../../.ui/generated/angular';
+import { FieldControl, FormField } from '../../.ui/generated/angular/core';
+import { FormGroup, FormLayout } from '../../.ui/generated/angular/form-workflow';
 
 /** Compiled consumers are required: projected HTML cannot instantiate directives. */
 @Component({selector:'runtime-warning-layout',standalone:true,

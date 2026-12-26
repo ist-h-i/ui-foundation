@@ -1,8 +1,6637 @@
 {
   "schema_version": 1,
   "source": "templates/angular",
-  "purpose": "Exact source API inventory; compiler inference, inherited inputs and application correctness require consumer validation.",
-  "source_count": 252,
+  "purpose": "Import public_exports from angular/<entry>. also_from lists other supported paths. The files array includes internal declarations. Check inferred types and inherited bindings in the consumer.",
+  "source_count": 254,
+  "public_exports": [
+    {
+      "name": "Accordion",
+      "entry": "containers",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "AccordionItem",
+      "entry": "containers",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ActionControl",
+      "entry": "action-control",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "core",
+        "index"
+      ]
+    },
+    {
+      "name": "ActionEmphasis",
+      "entry": "action-control",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "core",
+        "index"
+      ]
+    },
+    {
+      "name": "ActionFeedback",
+      "entry": "action-feedback",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "ActionFeedbackState",
+      "entry": "action-feedback",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "ActionLink",
+      "entry": "action-control",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "core",
+        "index"
+      ]
+    },
+    {
+      "name": "ActionSize",
+      "entry": "action-control",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "core",
+        "index"
+      ]
+    },
+    {
+      "name": "ActionTone",
+      "entry": "action-control",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "core",
+        "index"
+      ]
+    },
+    {
+      "name": "ActionVariant",
+      "entry": "action-control",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "core",
+        "index"
+      ]
+    },
+    {
+      "name": "Agenda",
+      "entry": "agenda",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Alert",
+      "entry": "feedback",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "AlertDialog",
+      "entry": "dialog-variants",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "AnchorNavigation",
+      "entry": "navigation-menus",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "AnchorNavigationItem",
+      "entry": "navigation-menus",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "AspectRatio",
+      "entry": "layout",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "AsyncRegion",
+      "entry": "async-region",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "AsyncRegionState",
+      "entry": "async-region",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "AttachmentList",
+      "entry": "file-upload",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "AudioPlayer",
+      "entry": "media",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Avatar",
+      "entry": "display",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "AvatarGroup",
+      "entry": "display",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "AvatarItem",
+      "entry": "display",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Badge",
+      "entry": "display",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Barcode",
+      "entry": "barcode",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "BarcodeFormat",
+      "entry": "barcode",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "BoardCard",
+      "entry": "boards",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "BoardColumn",
+      "entry": "boards",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "BoardMove",
+      "entry": "boards",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "BottomNavigation",
+      "entry": "navigation-menus",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "BottomSheet",
+      "entry": "drawer",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "Breadcrumb",
+      "entry": "navigation",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "BreadcrumbItem",
+      "entry": "navigation",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "navigation-menus",
+        "index"
+      ]
+    },
+    {
+      "name": "ButtonGroup",
+      "entry": "action-tools",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Calendar",
+      "entry": "date-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CalendarDay",
+      "entry": "date-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CalendarDayContext",
+      "entry": "date-controls",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Card",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CardActions",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CardArea",
+      "entry": "core",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CardBody",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CardContext",
+      "entry": "core",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CardFooter",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CardHeader",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CardMedia",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CardTemplate",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Carousel",
+      "entry": "media",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Cascader",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CellEditor",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CenterNotification",
+      "entry": "notification-center",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "ChapterNavigation",
+      "entry": "navigation",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Chart",
+      "entry": "chart",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ChartAxis",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "chart",
+        "index"
+      ]
+    },
+    {
+      "name": "ChartKind",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "chart",
+        "index"
+      ]
+    },
+    {
+      "name": "ChartPoint",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "chart",
+        "index"
+      ]
+    },
+    {
+      "name": "ChartPointRow",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "chart",
+        "index"
+      ]
+    },
+    {
+      "name": "ChartSelection",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "chart",
+        "index"
+      ]
+    },
+    {
+      "name": "ChartSeries",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "chart",
+        "index"
+      ]
+    },
+    {
+      "name": "Chat",
+      "entry": "messaging",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ChatAttachment",
+      "entry": "messaging",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "ChatDraft",
+      "entry": "messaging",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "ChatLoadRequest",
+      "entry": "messaging",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "ChatLoadState",
+      "entry": "messaging",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ChatMessage",
+      "entry": "messaging",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "ChatRetryRequest",
+      "entry": "messaging",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "ChatSendRequest",
+      "entry": "messaging",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "ChatSendState",
+      "entry": "messaging",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "Checkbox",
+      "entry": "selection",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ClipboardWriter",
+      "entry": "action-tools",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CodeBlock",
+      "entry": "content",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CodeCompletion",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "code-editor",
+        "index"
+      ]
+    },
+    {
+      "name": "CodeEditor",
+      "entry": "code-editor",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CodeLanguage",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "code-editor",
+        "index"
+      ]
+    },
+    {
+      "name": "CollectionItem",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "sortable-list",
+        "index"
+      ]
+    },
+    {
+      "name": "CollectionItemContext",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "sortable-list",
+        "index"
+      ]
+    },
+    {
+      "name": "CollectionKey",
+      "entry": "selection",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "collections",
+        "sortable-list",
+        "index"
+      ]
+    },
+    {
+      "name": "CollectionLoadRequest",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CollectionMove",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "sortable-list",
+        "index"
+      ]
+    },
+    {
+      "name": "CollectionViewState",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ColorChoice",
+      "entry": "form-controls",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ColorFormat",
+      "entry": "form-controls",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ColorPicker",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ColumnChooser",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ColumnFilter",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Combobox",
+      "entry": "selection",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ComboboxOption",
+      "entry": "selection",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ComboboxOptionContext",
+      "entry": "selection",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CommandPalette",
+      "entry": "navigation-menus",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ConfirmDialog",
+      "entry": "dialog-variants",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ConfirmPopover",
+      "entry": "popup",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "Container",
+      "entry": "layout",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CopyButton",
+      "entry": "action-tools",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "CropBounds",
+      "entry": "media",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DataGrid",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DataTable",
+      "entry": "data-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DataTableView",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DataView",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DateInputFormat",
+      "entry": "date-controls",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DatePicker",
+      "entry": "date-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DatePreset",
+      "entry": "date-controls",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DateRange",
+      "entry": "date-controls",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DateRangePicker",
+      "entry": "date-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DateTimePicker",
+      "entry": "date-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DescriptionContext",
+      "entry": "display",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DescriptionItem",
+      "entry": "display",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DescriptionTemplate",
+      "entry": "display",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Descriptions",
+      "entry": "display",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Dialog",
+      "entry": "dialog",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DialogCloseReason",
+      "entry": "dialog",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DialogCloseRequest",
+      "entry": "dialog",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DialogContext",
+      "entry": "dialog",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DialogResult",
+      "entry": "dialog",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DialogTemplate",
+      "entry": "dialog",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DiffViewer",
+      "entry": "diff-viewer",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Disclosure",
+      "entry": "disclosure",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DisclosureMotion",
+      "entry": "motion",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DisclosureMotionMode",
+      "entry": "motion",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DisplayTone",
+      "entry": "display",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Divider",
+      "entry": "layout",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DraftOwner",
+      "entry": "playback-editor",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing-tools",
+        "index"
+      ]
+    },
+    {
+      "name": "Drawer",
+      "entry": "drawer",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingBox",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingCanvasFactory",
+      "entry": "drawing",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingConnection",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingDocument",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingGroup",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingHistory",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingInspector",
+      "entry": "drawing-tools",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingIntent",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingKind",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingLayer",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingLayers",
+      "entry": "drawing-tools",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingMarker",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingObject",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingObjectChange",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingObjectList",
+      "entry": "drawing-tools",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingPage",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingPageDelta",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingPatch",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingPoint",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingPort",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingSelection",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingSlot",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingState",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingSurface",
+      "entry": "drawing",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingTool",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingToolbar",
+      "entry": "drawing-tools",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DrawingViewport",
+      "entry": "drawing-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "Dropzone",
+      "entry": "file-upload",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DynamicDialogConfiguration",
+      "entry": "dialog-variants",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DynamicDialogHost",
+      "entry": "dialog-variants",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DynamicDialogRef",
+      "entry": "dialog-variants",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "DynamicDialogService",
+      "entry": "dialog-variants",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "EmptyState",
+      "entry": "feedback",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ExecutionAction",
+      "entry": "execution",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ExecutionIntent",
+      "entry": "execution",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ExecutionPhase",
+      "entry": "execution",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ExecutionState",
+      "entry": "execution",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ExecutionStatus",
+      "entry": "execution",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ExecutionUpdate",
+      "entry": "execution",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ExplorerNode",
+      "entry": "file-browser",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "ExplorerOperation",
+      "entry": "file-browser",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "ExplorerRequest",
+      "entry": "file-browser",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "ExplorerRow",
+      "entry": "file-browser",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "ExplorerView",
+      "entry": "file-browser",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "FeedbackSeverity",
+      "entry": "feedback",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FieldControl",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "forms",
+        "index"
+      ]
+    },
+    {
+      "name": "FieldHintPosition",
+      "entry": "core",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "forms",
+        "index"
+      ]
+    },
+    {
+      "name": "FieldPresentation",
+      "entry": "core",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "forms",
+        "selection",
+        "index"
+      ]
+    },
+    {
+      "name": "FieldRequirementDisplay",
+      "entry": "core",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "forms",
+        "selection",
+        "index"
+      ]
+    },
+    {
+      "name": "FileExplorer",
+      "entry": "file-browser",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FileExplorerItemContext",
+      "entry": "file-browser",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FileExplorerItemTemplate",
+      "entry": "file-browser",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FilePreview",
+      "entry": "pdf-viewer",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FileUpload",
+      "entry": "file-upload",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FilterBuilder",
+      "entry": "filters",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FilterChips",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FilterField",
+      "entry": "filters",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FilterFieldType",
+      "entry": "filters",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FilterGroup",
+      "entry": "filters",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FilterGroupContext",
+      "entry": "filters",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FilterNode",
+      "entry": "filters",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FilterOperator",
+      "entry": "filters",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FilterProblem",
+      "entry": "filters",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FilterRule",
+      "entry": "filters",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FilterSaveRequest",
+      "entry": "filters",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FilterTemplateContext",
+      "entry": "filters",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FilterValueContext",
+      "entry": "filters",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FilterValueTemplate",
+      "entry": "filters",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FloatingActionButton",
+      "entry": "action-tools",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FormActions",
+      "entry": "form-workflow",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FormDialog",
+      "entry": "dialog-variants",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FormError",
+      "entry": "form-workflow",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FormErrorSummary",
+      "entry": "form-workflow",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FormField",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "forms",
+        "index"
+      ]
+    },
+    {
+      "name": "FormGroup",
+      "entry": "form-workflow",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "FormLayout",
+      "entry": "form-workflow",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Gallery",
+      "entry": "media",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Gantt",
+      "entry": "gantt",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "GanttScale",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "gantt",
+        "index"
+      ]
+    },
+    {
+      "name": "GanttTask",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "gantt",
+        "index"
+      ]
+    },
+    {
+      "name": "GanttTaskChange",
+      "entry": "gantt",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Grid",
+      "entry": "layout",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "GridBreakpoint",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "GridCell",
+      "entry": "layout",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "GridItem",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "GridItemContext",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "GridList",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "GridPasteRequest",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "GridPlacement",
+      "entry": "layout",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "GridRange",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "GridTreeRow",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "HelpText",
+      "entry": "display",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "HoverCard",
+      "entry": "popup",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "Icon",
+      "entry": "icons",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "core",
+        "index"
+      ]
+    },
+    {
+      "name": "IconButton",
+      "entry": "action-tools",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Image",
+      "entry": "media",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ImageCompare",
+      "entry": "media",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ImageCropResult",
+      "entry": "media",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ImageCropper",
+      "entry": "media",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ImageViewer",
+      "entry": "media",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "InfiniteScroll",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "InlineCode",
+      "entry": "content",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "InlineEdit",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "InlineEditRequest",
+      "entry": "form-controls",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "InputGroup",
+      "entry": "form-workflow",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "InteractionCancel",
+      "entry": "interaction",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "InteractionCancelReason",
+      "entry": "interaction",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "InteractionCommit",
+      "entry": "interaction",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "InteractionId",
+      "entry": "interaction",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "InteractionSession",
+      "entry": "interaction",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "InteractionSource",
+      "entry": "interaction",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "InteractionState",
+      "entry": "interaction",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "JsonModel",
+      "entry": "json-viewer",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "JsonRow",
+      "entry": "json-viewer",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "JsonViewer",
+      "entry": "json-viewer",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Kanban",
+      "entry": "boards",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "KanbanCardContext",
+      "entry": "boards",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "KanbanCardTemplate",
+      "entry": "boards",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "KeyframeInspector",
+      "entry": "playback-editor",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Knob",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "LayoutBreakpoint",
+      "entry": "layout",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "LayoutSpace",
+      "entry": "layout",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Lightbox",
+      "entry": "media",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "List",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ListChoice",
+      "entry": "selection",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "collections",
+        "index"
+      ]
+    },
+    {
+      "name": "ListChoiceContext",
+      "entry": "selection",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ListChoiceTemplate",
+      "entry": "selection",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Listbox",
+      "entry": "selection",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ListboxValue",
+      "entry": "selection",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "collections",
+        "index"
+      ]
+    },
+    {
+      "name": "LngLat",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "map",
+        "index"
+      ]
+    },
+    {
+      "name": "LoadingOverlay",
+      "entry": "feedback",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MapCamera",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "map",
+        "index"
+      ]
+    },
+    {
+      "name": "MapMarker",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "map",
+        "index"
+      ]
+    },
+    {
+      "name": "MapRegion",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "map",
+        "index"
+      ]
+    },
+    {
+      "name": "MapView",
+      "entry": "map",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MarkdownEditor",
+      "entry": "markdown-editor",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MarkdownMode",
+      "entry": "markdown-editor",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MarkdownPreview",
+      "entry": "markdown-editor",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MaskedInput",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Masonry",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MasonryBreakpoint",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MediaCaption",
+      "entry": "media",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MediaImage",
+      "entry": "media",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MediaPlaybackState",
+      "entry": "media",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MediaPlaybackSync",
+      "entry": "playback-media",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MediaPlayer",
+      "entry": "media",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MegaMenu",
+      "entry": "navigation-menus",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MegaMenuGroup",
+      "entry": "navigation-menus",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Menu",
+      "entry": "navigation-menus",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MenuItem",
+      "entry": "navigation-menus",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MenuRootNavigation",
+      "entry": "navigation-menus",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MenuSelection",
+      "entry": "navigation-menus",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Menubar",
+      "entry": "navigation-menus",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MessageComposer",
+      "entry": "messaging",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MessageList",
+      "entry": "messaging",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Meter",
+      "entry": "display",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MeterGroup",
+      "entry": "display",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MeterSegment",
+      "entry": "display",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MonthPicker",
+      "entry": "date-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "MoveHandle",
+      "entry": "interaction",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "MultiSelect",
+      "entry": "selection",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Navigation",
+      "entry": "navigation",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "NavigationItem",
+      "entry": "navigation",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "NavigationNode",
+      "entry": "navigation-menus",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "NotificationCenter",
+      "entry": "notification-center",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "NotificationDedup",
+      "entry": "notification",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "NotificationDismissReason",
+      "entry": "notification",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "NotificationHost",
+      "entry": "notification",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "NotificationOptions",
+      "entry": "notification",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "NotificationPosition",
+      "entry": "notification",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "NotificationReadChange",
+      "entry": "notification-center",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "NotificationRecord",
+      "entry": "notification",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "NotificationRequest",
+      "entry": "notification",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "NotificationScope",
+      "entry": "notification",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "NotificationService",
+      "entry": "notification",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "NotificationSeverity",
+      "entry": "notification",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "NumberDomain",
+      "entry": "form-controls",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "NumberInput",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "NumericRange",
+      "entry": "form-controls",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "OTPInput",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "OrganizationChart",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "OrganizationDirection",
+      "entry": "trees",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "OverlayCloseReason",
+      "entry": "overlay",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "OverlayHost",
+      "entry": "overlay",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "OverlayPlacement",
+      "entry": "overlay",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "OverlayRegistry",
+      "entry": "overlay",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "PDFViewer",
+      "entry": "pdf-viewer",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PageFrame",
+      "entry": "page-frame",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Pagination",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PaletteCommand",
+      "entry": "navigation-menus",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Panel",
+      "entry": "containers",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PanelRect",
+      "entry": "interaction",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "PasswordInput",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PdfAssetOptions",
+      "entry": "pdf-viewer",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PdfSource",
+      "entry": "pdf-viewer",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PendingDraft",
+      "entry": "playback-editor",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "drawing-tools",
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackController",
+      "entry": "playback",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackControls",
+      "entry": "playback",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackCurve",
+      "entry": "playback-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackData",
+      "entry": "playback-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackDocument",
+      "entry": "playback-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackEdit",
+      "entry": "playback-editor",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackEditor",
+      "entry": "playback-editor",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackFrame",
+      "entry": "playback-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackIntent",
+      "entry": "playback-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackKeySelection",
+      "entry": "playback-editor",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackKeyframe",
+      "entry": "playback-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackMediaConnection",
+      "entry": "playback",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackMediaPort",
+      "entry": "playback",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackMediaStatus",
+      "entry": "playback-media",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackPoint",
+      "entry": "playback-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackProject",
+      "entry": "playback-drawing",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackProjectIntent",
+      "entry": "playback-drawing",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackSample",
+      "entry": "playback-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackScene",
+      "entry": "playback-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackScroll",
+      "entry": "playback",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackState",
+      "entry": "playback-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackTimeline",
+      "entry": "playback-editor",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackTrack",
+      "entry": "playback-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackTrackList",
+      "entry": "playback-editor",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackTrackTarget",
+      "entry": "playback-editor",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackValue",
+      "entry": "playback-model",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "PlaybackWorkspace",
+      "entry": "playback-drawing",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Popover",
+      "entry": "popup",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "PopupArea",
+      "entry": "popup",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "PopupCloseReason",
+      "entry": "popup",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "PopupCloseRequest",
+      "entry": "popup",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "PopupContext",
+      "entry": "popup",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "PopupResult",
+      "entry": "popup",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "PopupTemplate",
+      "entry": "popup",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "PopupTrigger",
+      "entry": "popup",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "ProgressBar",
+      "entry": "feedback",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ProgressValue",
+      "entry": "feedback",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "QRCode",
+      "entry": "qr-code",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "RadioGroup",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "RadioOption",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "RangeSlider",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Rating",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ReadMore",
+      "entry": "content",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ResizeHandle",
+      "entry": "interaction",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "ResponsiveVisibility",
+      "entry": "layout",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ResultState",
+      "entry": "feedback",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "RgbaColor",
+      "entry": "form-controls",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "RichTextEditor",
+      "entry": "rich-text-editor",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "RichToolbarAction",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "rich-text-editor",
+        "index"
+      ]
+    },
+    {
+      "name": "RowEditor",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SavedTableSearch",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SceneList",
+      "entry": "playback-editor",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Scheduler",
+      "entry": "scheduler",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SchedulerConfiguration",
+      "entry": "scheduler",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SchedulerDay",
+      "entry": "scheduler",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SchedulerDisambiguation",
+      "entry": "scheduler",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SchedulerEntry",
+      "entry": "scheduler",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SchedulerEvent",
+      "entry": "scheduler",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SchedulerEventContext",
+      "entry": "scheduler",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SchedulerEventTemplate",
+      "entry": "scheduler",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SchedulerLocal",
+      "entry": "scheduler",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SchedulerMoveCancellation",
+      "entry": "scheduler",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SchedulerMoveDraft",
+      "entry": "scheduler",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SchedulerMoveRequest",
+      "entry": "scheduler",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SchedulerResource",
+      "entry": "scheduler",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SchedulerView",
+      "entry": "scheduler",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ScopedNotificationRecord",
+      "entry": "notification",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "ScrollArea",
+      "entry": "layout",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ScrollPosition",
+      "entry": "layout",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SearchInput",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SearchPanel",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SearchRequest",
+      "entry": "form-controls",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SegmentOption",
+      "entry": "action-tools",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SegmentValue",
+      "entry": "action-tools",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SegmentedControl",
+      "entry": "action-tools",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Select",
+      "entry": "selection",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SelectOption",
+      "entry": "selection",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SheetAddress",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "spreadsheet",
+        "index"
+      ]
+    },
+    {
+      "name": "SheetCell",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "spreadsheet",
+        "index"
+      ]
+    },
+    {
+      "name": "SheetEdit",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "spreadsheet",
+        "index"
+      ]
+    },
+    {
+      "name": "SheetModel",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "spreadsheet",
+        "index"
+      ]
+    },
+    {
+      "name": "SheetResult",
+      "entry": "spreadsheet",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SheetSelection",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "spreadsheet",
+        "index"
+      ]
+    },
+    {
+      "name": "SheetTransfer",
+      "entry": "spreadsheet",
+      "kind": "type",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ShortcutHint",
+      "entry": "display",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SideNav",
+      "entry": "navigation-menus",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Skeleton",
+      "entry": "feedback",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Slider",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SliderTick",
+      "entry": "form-controls",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Snackbar",
+      "entry": "notification",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "SortableList",
+      "entry": "sortable-list",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "collections",
+        "index"
+      ]
+    },
+    {
+      "name": "SortableListMotion",
+      "entry": "motion",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SortableListMotionMode",
+      "entry": "motion",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Spacer",
+      "entry": "layout",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Sparkline",
+      "entry": "chart",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SparklineSummary",
+      "entry": "feature-models",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "chart",
+        "index"
+      ]
+    },
+    {
+      "name": "Spinner",
+      "entry": "feedback",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "SplitButton",
+      "entry": "action-tools",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Splitter",
+      "entry": "interaction",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "containers",
+        "index"
+      ]
+    },
+    {
+      "name": "Spreadsheet",
+      "entry": "spreadsheet",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Stack",
+      "entry": "layout",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Statistic",
+      "entry": "display",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "StepNavigation",
+      "entry": "step-navigation",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "StepNavigationItem",
+      "entry": "step-navigation",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "StepNavigationStatus",
+      "entry": "step-navigation",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "StickyRegion",
+      "entry": "layout",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Switch",
+      "entry": "selection",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TabPanel",
+      "entry": "containers",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableAggregate",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableAggregateKind",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableAggregateValue",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableBulkAction",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableColumn",
+      "entry": "data-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableColumnResize",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableConstraint",
+      "entry": "data-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableContainer",
+      "entry": "data-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableDataState",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableDraftResult",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableEditChange",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableEditRequest",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableEditableColumn",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableFilter",
+      "entry": "data-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableGridCell",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableGroupEntry",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableHeaderCell",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableHeaderGroup",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableKey",
+      "entry": "data-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableOperator",
+      "entry": "data-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableOutputIntent",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableOutputScope",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TablePasteResult",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableRowAction",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableRowGroup",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableSort",
+      "entry": "data-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableState",
+      "entry": "data-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableTemplate",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableTemplateContext",
+      "entry": "advanced-table",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TableToolbar",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Tabs",
+      "entry": "containers",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Tag",
+      "entry": "display",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TagInput",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TextInput",
+      "entry": "forms",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TextInputMode",
+      "entry": "forms",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Textarea",
+      "entry": "forms",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TimePicker",
+      "entry": "date-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Timeline",
+      "entry": "content",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TimelineDateTime",
+      "entry": "content",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TimelineItem",
+      "entry": "content",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TimelineItemContext",
+      "entry": "content",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TimelineType",
+      "entry": "content",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ToggleButton",
+      "entry": "action-tools",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Toolbar",
+      "entry": "action-tools",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ToolbarItem",
+      "entry": "action-tools",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Tooltip",
+      "entry": "popup",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "overlays",
+        "index"
+      ]
+    },
+    {
+      "name": "Tour",
+      "entry": "tour",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "TourCloseReason",
+      "entry": "tour",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "TourStep",
+      "entry": "tour",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "notices",
+        "index"
+      ]
+    },
+    {
+      "name": "TransferChange",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TransferItem",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TransferItemContext",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TransferList",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TransferOptions",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TransferReason",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TransferReorder",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TransferResult",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TransferSide",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TransferValue",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Tree",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TreeCheckState",
+      "entry": "trees",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TreeEntry",
+      "entry": "trees",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TreeGrid",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TreeItem",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TreeLoadCancellation",
+      "entry": "trees",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TreeLoadRequest",
+      "entry": "trees",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TreeNode",
+      "entry": "trees",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TreeNodeContext",
+      "entry": "trees",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TreeNodeTemplate",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TreeSelect",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "TreeSelectionMode",
+      "entry": "trees",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Typography",
+      "entry": "display",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UI_CLIPBOARD_WRITER",
+      "entry": "action-tools",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UI_DYNAMIC_DIALOG_DATA",
+      "entry": "dialog-variants",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UI_DYNAMIC_DIALOG_REF",
+      "entry": "dialog-variants",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UI_LOCALE",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UiDirection",
+      "entry": "core",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UiIconData",
+      "entry": "icons",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "UiIconInput",
+      "entry": "icons",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "UiIconNode",
+      "entry": "icons",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "UiLocaleOptions",
+      "entry": "core",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UiLocaleResolved",
+      "entry": "core",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UiLocaleScope",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UiMessageId",
+      "entry": "core",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UiMessageParameters",
+      "entry": "core",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UiMessageRequest",
+      "entry": "core",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UiMessageTranslator",
+      "entry": "core",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UiStableMessagePipe",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UploadConditions",
+      "entry": "file-upload",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UploadEntry",
+      "entry": "file-upload",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UploadIntent",
+      "entry": "file-upload",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UploadList",
+      "entry": "file-upload",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UploadRejectReason",
+      "entry": "file-upload",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UploadRejection",
+      "entry": "file-upload",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UploadRequest",
+      "entry": "file-upload",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UploadSelection",
+      "entry": "file-upload",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "UploadStatus",
+      "entry": "file-upload",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "VideoPlayer",
+      "entry": "media",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "VirtualDataTable",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "VirtualItem",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "VirtualItemContext",
+      "entry": "collections",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "VirtualList",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Watermark",
+      "entry": "content",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "WatermarkPosition",
+      "entry": "content",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "Wizard",
+      "entry": "form-workflow",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "WizardStep",
+      "entry": "form-workflow",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "WizardTemplate",
+      "entry": "form-workflow",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "WizardTemplateArea",
+      "entry": "form-workflow",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "WizardTemplateContext",
+      "entry": "form-workflow",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "WizardTransition",
+      "entry": "form-workflow",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "YearPicker",
+      "entry": "date-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "aggregateTable",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "appendPlaybackData",
+      "entry": "playback-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "applyDrawingIntent",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "applyPlaybackEdit",
+      "entry": "playback-editor",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "applyPlaybackIntent",
+      "entry": "playback-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "applyPlaybackProjectIntent",
+      "entry": "playback-drawing",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "beginExecution",
+      "entry": "execution",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "boardProblem",
+      "entry": "boards",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "boxCenter",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "cascaderPathProblem",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "changeListSelection",
+      "entry": "selection",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "collections",
+        "index"
+      ]
+    },
+    {
+      "name": "chartAxisProblem",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "chart",
+        "index"
+      ]
+    },
+    {
+      "name": "chartKinds",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "chart",
+        "index"
+      ]
+    },
+    {
+      "name": "chartLocaleProblem",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "chart",
+        "index"
+      ]
+    },
+    {
+      "name": "chartPointRows",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "chart",
+        "index"
+      ]
+    },
+    {
+      "name": "chartProblem",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "chart",
+        "index"
+      ]
+    },
+    {
+      "name": "chatCanSend",
+      "entry": "messaging",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "chatProblem",
+      "entry": "messaging",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "checkedRichDocument",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "rich-text-editor",
+        "index"
+      ]
+    },
+    {
+      "name": "civilEpoch",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "gantt",
+        "index"
+      ]
+    },
+    {
+      "name": "cloneFilter",
+      "entry": "filters",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "cloneTableState",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "collectionPage",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "collectionProblem",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "columnName",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "spreadsheet",
+        "index"
+      ]
+    },
+    {
+      "name": "comparePosition",
+      "entry": "media",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "compileFilter",
+      "entry": "filters",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "copyTableMatrix",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "createCollectionView",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "createDrawingState",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "createPlaybackWorkspace",
+      "entry": "playback-drawing",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "createTablePrintDocument",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "createTableState",
+      "entry": "data-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "cropBoundsError",
+      "entry": "media",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "currentPage",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "defaultRichDocument",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "rich-text-editor",
+        "index"
+      ]
+    },
+    {
+      "name": "defaultUiLocale",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "downloadTableCsv",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "drawingBounds",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "drawingCanvas",
+      "entry": "drawing-canvas",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "drawingCubicPoints",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "drawingHit",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "drawingKinds",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "drawingLocked",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "drawingOutline",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "drawingPoints",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "drawingRadius",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "drawingVisible",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "editFilter",
+      "entry": "filters",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "editSheet",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "spreadsheet",
+        "index"
+      ]
+    },
+    {
+      "name": "emptyFilter",
+      "entry": "filters",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "evaluatePlayback",
+      "entry": "playback-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "evaluateTrack",
+      "entry": "playback-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "executionActions",
+      "entry": "execution",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "explorerRows",
+      "entry": "file-browser",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "exportSheetCsv",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "spreadsheet",
+        "index"
+      ]
+    },
+    {
+      "name": "filterOperators",
+      "entry": "filters",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "filterProblems",
+      "entry": "filters",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "flattenTableGroups",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "formatColor",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "formatFileBytes",
+      "entry": "file-upload",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ganttProblem",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "gantt",
+        "index"
+      ]
+    },
+    {
+      "name": "gridCellMove",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "gridRangeCells",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "gridRangeContains",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "groupTable",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "importSheetCsv",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "spreadsheet",
+        "index"
+      ]
+    },
+    {
+      "name": "initialPlayback",
+      "entry": "playback-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "injectUiLocale",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "injectUiMessage",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "injectUiMessageText",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "jsonRows",
+      "entry": "json-viewer",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "keyframeDrawing",
+      "entry": "playback-drawing",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "layoutDrawing",
+      "entry": "drawing-layout",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "listSelectionProblem",
+      "entry": "selection",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "collections",
+        "index"
+      ]
+    },
+    {
+      "name": "localPoint",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "makeDrawingConnection",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "makeDrawingObject",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "mapProblem",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "map",
+        "index"
+      ]
+    },
+    {
+      "name": "markDrawingSaved",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "markPlaybackSaved",
+      "entry": "playback-drawing",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "matchesFile",
+      "entry": "file-upload",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "mediaIndex",
+      "entry": "media",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "moveBoardCard",
+      "entry": "boards",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "feature-models",
+        "index"
+      ]
+    },
+    {
+      "name": "moveCollection",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "sortable-list",
+        "index"
+      ]
+    },
+    {
+      "name": "newDrawingPage",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "numberDomain",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "numericRangeError",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "numericValueError",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "parseColor",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "parseDrawing",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "parsePlaybackProject",
+      "entry": "playback-drawing",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "parseTableDraft",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "parseTableMatrix",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "playbackDuration",
+      "entry": "playback-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "playbackProject",
+      "entry": "playback-drawing",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "prepareTablePaste",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "progressValue",
+      "entry": "feedback",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "projectDrawing",
+      "entry": "playback-drawing",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "provideUiIcons",
+      "entry": "icons/defaults",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "core",
+        "index"
+      ]
+    },
+    {
+      "name": "provideUiIcons",
+      "entry": "icons/lucide",
+      "kind": "value",
+      "tier": "optional",
+      "also_from": []
+    },
+    {
+      "name": "provideUiLocale",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "provideUiLucideInterop",
+      "entry": "icons/lucide",
+      "kind": "value",
+      "tier": "optional",
+      "also_from": []
+    },
+    {
+      "name": "queryTable",
+      "entry": "data-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "receiveExecution",
+      "entry": "execution",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "removeFilter",
+      "entry": "filters",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "reorderTransfer",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "requestExecution",
+      "entry": "execution",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "requireIds",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "resolveUiLocale",
+      "entry": "core",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "rotatePoint",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "safeEditorUrl",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "samplePlayback",
+      "entry": "playback-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "sceneStart",
+      "entry": "playback-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "schedulerConfigurationProblem",
+      "entry": "scheduler",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "schedulerDays",
+      "entry": "scheduler",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "schedulerEventProblem",
+      "entry": "scheduler",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "schedulerInstant",
+      "entry": "scheduler",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "schedulerLayout",
+      "entry": "scheduler",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "schedulerLocal",
+      "entry": "scheduler",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "schedulerMoveProblem",
+      "entry": "scheduler",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "schedulerNavigate",
+      "entry": "scheduler",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "selectFiles",
+      "entry": "file-upload",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "selectListScope",
+      "entry": "selection",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "collections",
+        "index"
+      ]
+    },
+    {
+      "name": "selected",
+      "entry": "icons",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "serializeDrawing",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "serializeTableMatrix",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "shape",
+      "entry": "icons/circle-check",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "shape",
+      "entry": "icons/circle-alert",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "shape",
+      "entry": "icons/info",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "shape",
+      "entry": "icons/search",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "shape",
+      "entry": "icons/x",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "shape",
+      "entry": "icons/chevron-right",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "shape",
+      "entry": "icons/chevron-down",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "shape",
+      "entry": "icons/copy",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "shape",
+      "entry": "icons/calendar",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "shape",
+      "entry": "icons/menu",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "shape",
+      "entry": "icons/plus",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "shape",
+      "entry": "icons/loader-circle",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "shape",
+      "entry": "icons/folder",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": []
+    },
+    {
+      "name": "sheetProblem",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "spreadsheet",
+        "index"
+      ]
+    },
+    {
+      "name": "simplifyDrawing",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "snapDrawing",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    },
+    {
+      "name": "snapNumber",
+      "entry": "form-controls",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "sparklineSummary",
+      "entry": "feature-models",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "chart",
+        "index"
+      ]
+    },
+    {
+      "name": "stopExecutionObservation",
+      "entry": "execution",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "tableCellHeaders",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "tableDraft",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "tableEditProblem",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "tableEditStillCurrent",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "tableHeaderProblem",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "tableHeaderRows",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "tableOperators",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "tableOutputMatrix",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "tableOutputRows",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "timelineConfigurationProblem",
+      "entry": "content",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "timelineDateTime",
+      "entry": "content",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "timelineDefaultDateOptions",
+      "entry": "content",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "timelineType",
+      "entry": "content",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "transferBatch",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "transferConfigurationProblem",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "transferSelectionProblem",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "transferStructureProblem",
+      "entry": "collections",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "treeBranch",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "treeCheckState",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "treeComplete",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "treeEntries",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "treeEntry",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "treeFilter",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "treeNodes",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "treePath",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "treeSelectionProblem",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "treeToggleCheck",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "treeUnloaded",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "treeVisible",
+      "entry": "trees",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "uploadConditions",
+      "entry": "file-upload",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "uploadProgress",
+      "entry": "file-upload",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "uploadStatusLabel",
+      "entry": "file-upload",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "validatePlayback",
+      "entry": "playback-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "playback",
+        "index"
+      ]
+    },
+    {
+      "name": "validatePlaybackDrawing",
+      "entry": "playback-drawing",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "validateTableRowDraft",
+      "entry": "advanced-table",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "visibleJsonRows",
+      "entry": "json-viewer",
+      "kind": "value",
+      "tier": "specialist",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "worldPoint",
+      "entry": "drawing-model",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "drawing",
+        "index"
+      ]
+    }
+  ],
   "public_components": {
     "PageFrame": {
       "entry": "page-frame",
@@ -41,7 +6670,7 @@
       "declaration": "AsyncRegion"
     },
     "ActionFeedback": {
-      "entry": "notices",
+      "entry": "action-feedback",
       "tier": "basic",
       "path": "templates/angular/action-feedback.ts",
       "declaration": "ActionFeedback"
@@ -557,25 +7186,25 @@
       "declaration": "Menu"
     },
     "OverlayHost": {
-      "entry": "overlays",
+      "entry": "overlay",
       "tier": "basic",
       "path": "templates/angular/overlay.ts",
       "declaration": "OverlayHost"
     },
     "Snackbar": {
-      "entry": "notices",
+      "entry": "notification",
       "tier": "basic",
       "path": "templates/angular/notifications.ts",
       "declaration": "Snackbar"
     },
     "NotificationHost": {
-      "entry": "notices",
+      "entry": "notification",
       "tier": "basic",
       "path": "templates/angular/notifications.ts",
       "declaration": "NotificationHost"
     },
     "NotificationScope": {
-      "entry": "notices",
+      "entry": "notification",
       "tier": "basic",
       "path": "templates/angular/notifications.ts",
       "declaration": "NotificationScope"
@@ -773,13 +7402,13 @@
       "declaration": "LoadingOverlay"
     },
     "NotificationCenter": {
-      "entry": "notices",
+      "entry": "notification-center",
       "tier": "basic",
       "path": "templates/angular/notification-center.ts",
       "declaration": "NotificationCenter"
     },
     "Tour": {
-      "entry": "notices",
+      "entry": "tour",
       "tier": "basic",
       "path": "templates/angular/tour.ts",
       "declaration": "Tour"
@@ -881,43 +7510,43 @@
       "declaration": "Watermark"
     },
     "Drawer": {
-      "entry": "overlays",
+      "entry": "drawer",
       "tier": "basic",
       "path": "templates/angular/drawer.ts",
       "declaration": "Drawer"
     },
     "BottomSheet": {
-      "entry": "overlays",
+      "entry": "drawer",
       "tier": "basic",
       "path": "templates/angular/drawer.ts",
       "declaration": "BottomSheet"
     },
     "Popover": {
-      "entry": "overlays",
+      "entry": "popup",
       "tier": "basic",
       "path": "templates/angular/floating-panel.ts",
       "declaration": "Popover"
     },
     "Tooltip": {
-      "entry": "overlays",
+      "entry": "popup",
       "tier": "basic",
       "path": "templates/angular/floating-panel.ts",
       "declaration": "Tooltip"
     },
     "HoverCard": {
-      "entry": "overlays",
+      "entry": "popup",
       "tier": "basic",
       "path": "templates/angular/floating-panel.ts",
       "declaration": "HoverCard"
     },
     "ConfirmPopover": {
-      "entry": "overlays",
+      "entry": "popup",
       "tier": "basic",
       "path": "templates/angular/floating-panel.ts",
       "declaration": "ConfirmPopover"
     },
     "PopupTemplate": {
-      "entry": "overlays",
+      "entry": "popup",
       "tier": "basic",
       "path": "templates/angular/floating-panel.ts",
       "declaration": "PopupTemplate"
@@ -5962,7 +12591,7 @@
     },
     {
       "path": "templates/angular/data-table.ts",
-      "sha256": "b1cae21795c29c355372e5e4a2bd34efa5ea83eef2403dbe545deb75cf9b03c6",
+      "sha256": "314afe2ac624bc934bacc65aa56cbb4e077602aa8dd5f9a5bf35433751b31895",
       "declarations": [
         {
           "name": "TableContainer",
@@ -6052,7 +12681,7 @@
         },
         {
           "kind": "export",
-          "declaration": "export { createTableState, type TableColumn, type TableState, type TableKey, type TableSort, type TableFilter, type TableConstraint, type TableOperator } from './table-model';"
+          "declaration": "export { createTableState, queryTable, type TableColumn, type TableState, type TableKey, type TableSort, type TableFilter, type TableConstraint, type TableOperator } from './table-model';"
         }
       ]
     },
@@ -7282,7 +13911,7 @@
     },
     {
       "path": "templates/angular/display-content.ts",
-      "sha256": "0a29991a9b529184d7001a4fa89810d88f39d1a2de2aac034458986a9fc702e5",
+      "sha256": "019064d693e6b948837f196e0011eb34d23c4889864413f68d3d5114d0ee0bd8",
       "declarations": [
         {
           "name": "ReadMore",
@@ -17604,6 +24233,20 @@
       ]
     },
     {
+      "path": "templates/angular/notification.ts",
+      "sha256": "70af55e3fe7da966ebbd23896125cc0840034580d3824e22184f901f1d3d48a9",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export {\n  Snackbar, NotificationHost, NotificationService, NotificationScope,\n  type NotificationOptions, type ScopedNotificationRecord,\n} from './notifications';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export type {\n  NotificationRequest, NotificationRecord, NotificationSeverity, NotificationPosition,\n  NotificationDismissReason, NotificationDedup,\n} from './notification-model';"
+        }
+      ]
+    },
+    {
       "path": "templates/angular/notifications.ts",
       "sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
       "declarations": [
@@ -19701,6 +26344,16 @@
               "declaration": "destroy()"
             }
           ]
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/popup.ts",
+      "sha256": "45c3c2eaa0dac1f21b23d55ea61702202b89c273b8c74472c2d88fdd3f8ec6b3",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export {\n  Tooltip, Popover, HoverCard, ConfirmPopover, PopupTemplate, PopupCloseRequest,\n  type PopupTrigger, type PopupArea, type PopupContext, type PopupCloseReason, type PopupResult,\n} from './floating-panel';"
         }
       ]
     },

@@ -1,0 +1,15 @@
+{
+  "prior_label_audit_sha256": "9975383db050bef8d5b0fad05b4ec30e571155042b51cc7833f0298317d9f92d",
+  "dependencies": {
+    "templates/angular/styles.css": {
+      "prior_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+      "current_sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
+      "judgment": "The appended rules target feedback and pending rows inside the CodeBlock copy button. The form label alias and the inline checkbox grid still use the same 40% cap at their original sites."
+    },
+    "templates/angular/display-content.ts": {
+      "prior_sha256": "0a29991a9b529184d7001a4fa89810d88f39d1a2de2aac034458986a9fc702e5",
+      "current_sha256": "019064d693e6b948837f196e0011eb34d23c4889864413f68d3d5114d0ee0bd8",
+      "judgment": "Only the CodeBlock heading's copy button gained flex alignment. ReadMore line limits, code line number digits and their CSS consumers are unchanged. The watermark opacity, dimensions and pattern reference retain their original bindings and checks."
+    }
+  }
+}

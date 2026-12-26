@@ -13,7 +13,8 @@ import {RuntimeP2Measured} from './runtime-priority2-measured';
 import {RuntimeP2VirtualEditor,RuntimeP2ColumnResize,RuntimeP2Print,RuntimeP2NativeEditors} from './runtime-priority2-tables';
 import {RuntimeP2CascadeForm} from './runtime-priority2-cascade';
 import { ApplicationRef, Component, ComponentRef, createComponent, EnvironmentInjector, ErrorHandler, input, reflectComponentType, Type, viewChild } from '@angular/core';
-import * as foundation from '../../.ui/generated/angular';
+// The runtime harness discovers components by public name, including compatibility aliases.
+import * as foundation from '../../.ui/generated/angular/index';
 
 @Component({selector:'runtime-typography',standalone:true,imports:[foundation.Typography],template:`<p [uiTypography]="$any(uiTypography())" [tone]="$any(tone())" [align]="$any(align())" [wrap]="$any(wrap())" [overflow]="overflow()" [emphasis]="$any(emphasis())">{{text()}}</p>`})
 export class TypographyRuntime {

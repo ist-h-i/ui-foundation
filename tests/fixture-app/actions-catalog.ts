@@ -1,9 +1,18 @@
 import {ChangeDetectionStrategy,Component,Injectable,inject,signal} from '@angular/core';
-import {PlaybackController,PlaybackControls} from '../../.ui/generated/angular/playback';
+import { PlaybackController, PlaybackControls } from '../../.ui/generated/angular/playback';
+import {
+  ActionControl, ActionLink, type ActionEmphasis, type ActionTone, type ActionSize,
+} from '../../.ui/generated/angular/action-control';
+import { ConfirmDialog } from '../../.ui/generated/angular/dialog-variants';
+import { Menubar, type MenuItem } from '../../.ui/generated/angular/navigation-menus';
+import {
+  IconButton, ButtonGroup, ToggleButton, SegmentedControl, SplitButton, FloatingActionButton,
+  Toolbar, CopyButton, UI_CLIPBOARD_WRITER, type ClipboardWriter, type SegmentValue,
+  type ToolbarItem,
+} from '../../.ui/generated/angular/action-tools';
 import {FormControl,ReactiveFormsModule} from '@angular/forms';
 import {toSignal} from '@angular/core/rxjs-interop';
 import {uiProfiles} from '../../.ui/generated/profiles';
-import {ActionControl,ActionLink,ConfirmDialog,Menubar,IconButton,ButtonGroup,ToggleButton,SegmentedControl,SplitButton,FloatingActionButton,Toolbar,CopyButton,UI_CLIPBOARD_WRITER,type ClipboardWriter,type SegmentValue,type ToolbarItem,type MenuItem,type ActionEmphasis,type ActionTone,type ActionSize} from '../../.ui/generated/angular';
 @Injectable()
 export class ClipboardHarness {
  readonly mode=signal<'native'|'reject'|'pending'>('native');readonly calls=signal(0);readonly copiedText=signal('');private resolvePending:(()=>void)|null=null;
