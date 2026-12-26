@@ -13,12 +13,13 @@
 ## 構文とオプション
 
 ```text
-ui-foundation init [--split] [--config ui.config.yaml] [--language en|ja]
-ui-foundation migrate (--split | --flatten) [--dry-run] [--config ui.config.yaml]
+ui-foundation init [--config ui.config.yaml] [--language en|ja]
+ui-foundation migrate --split [--dry-run] [--config ui.config.yaml]
 ui-foundation sync [--config ui.config.yaml] [--dry-run] [--from-output previous/path]
 ui-foundation check [--config ui.config.yaml] [--format text|json] [--require-source-checks] [--baseline PATH]
 ui-foundation inspect overview [--config ui.config.yaml] [--format text|json]
-ui-foundation inspect <component|profile|token|primitive> <name> [--config ui.config.yaml] [--format text|json]
+ui-foundation inspect profile <id> [--context-only] [--config ui.config.yaml] [--format text|json]
+ui-foundation inspect <component|token|primitive> <name> [--config ui.config.yaml] [--format text|json]
 ui-foundation diff [--config ui.config.yaml] [--format text|json]
 ui-foundation explain generated-internal-import [--format text|json]
 ui-foundation --help
@@ -31,8 +32,8 @@ ui-foundation -h
 | --- | --- | --- |
 | `--config PATH` | `explain` 以外 | アプリrootからの相対パス。既定は`ui.config.yaml`。`init`では作成先、それ以外では読込み元 |
 | `--language en\|ja` | `init`のみ | ひな形の説明文と生成部品の既定言語。既定は英語。日本語は`ja`。YAMLへ`default_language`を保存する |
-| `--split` | `init` / `migrate` | 設定を分割する |
-| `--flatten` | `migrate` | 設定を単一ファイルに戻す |
+| `--split` | `migrate` のみ | 必須。既存のバージョン1の設定を分割する |
+| `--context-only` | `inspect profile` のみ | 用途別の上書きを出力から除く |
 | `--dry-run` | `sync` / `migrate` | 同期予定を検査・表示し、生成物とSkillを変更しない。排他lockは取得する |
 | `--from-output PATH` | `sync`のみ | 従来v1の生成先を明示する移行用指定。[限定条件](#生成先の変更と--from-output)を参照 |
 | `--format text` | `check` / `inspect` / `diff` / `explain` | 人が読むテキスト。省略時もこの形式 |
@@ -54,6 +55,7 @@ ui-foundation -h
 | コマンド | 確認できる内容 |
 | --- | --- |
 | `ui-foundation inspect overview` | 目的、制約、生成先、プロファイルの候補、承認と例外の件数 |
+| `ui-foundation inspect profile dense --context-only` | ID、名称、対象者、利用状況、目標、制約、設計指針、既定かどうか、定義位置 |
 | `ui-foundation inspect profile dense` | 対象者、設計指針、そのプロファイルで明示的に上書きする項目 |
 | `ui-foundation inspect token color.action` | CSS変数、Tailwind変数、各プロファイルで参照するプリミティブ名、値、定義位置 |
 | `ui-foundation inspect primitive blue` | 各プロファイルでこの値を使う用途の一覧。既定の参照先を使う用途も含む |
@@ -69,20 +71,23 @@ YAMLを編集したら、同期前に `diff` を実行します。前回の `res
 
 ## 既存設定の分割と復元
 
-対応版に更新したら、まず既存の設定で `sync` を実行して検査器を更新します。既存ファイルが `ui.config.yml` の場合は次のように指定します。
+移行前の状態を Git に保存します。CLI を更新したら、従来の設定で同期し、検査器を更新します。各 `--dry-run` で変更予定を確認し、エラーがあれば次の操作に進む前に解消します。既存ファイルが `ui.config.yml` の場合は次のように指定します。
 
 ```sh
+ui-foundation sync --dry-run --config ui.config.yml
+ui-foundation sync --config ui.config.yml
+ui-foundation check --config ui.config.yml
 ui-foundation migrate --split --dry-run --config ui.config.yml
 ui-foundation migrate --split --config ui.config.yml
 ui-foundation diff --config ui.config.yml --format json
 ui-foundation check --config ui.config.yml
 ```
 
-`--split` はバージョン1の設定をバージョン2に変換します。設定ファイルと同じ階層の `ui/` に、利用目的、プリミティブ、用途別の参照、各プロファイル、検査設定、承認、例外を分けて保存します。拡張子は元の設定に合わせます。新しいアプリでは `ui-foundation init --split --language ja` で同じ構成を作れます。
+`migrate --split` はバージョン1の単一ファイルを[バージョン2の分割設定](design.md#分割設定の構成)に変換します。参照先は設定本体と同じ階層の `ui/` に保存し、拡張子は元の設定に合わせます。既存のバージョン2の設定と生成物は変更しません。
 
-`ui-foundation migrate --flatten --config ui.config.yml` は参照先を読み込み、バージョン1の単一ファイルに戻します。元の分割ファイルは残ります。他の設定から参照されていないことを確認してから整理してください。すでに指定した形式の場合は変更しません。一部だけを分割した設定もバージョン2として扱います。
+移行時は同期と共通のロックを取得し、一時領域で変換前後の設定と全プロファイルの解決結果を照合してから、最後に設定本体を更新します。分割先にあるファイルと内容が異なる場合は処理を中止します。コメントは保持します。位置や書式は変わることがあります。
 
-両方向とも `--dry-run` で変更予定を確認できます。移行時は同期と共通のロックを取得し、一時領域で変換前後の設定と全プロファイルの解決結果を照合します。分割先にあるファイルと内容が異なる場合は処理を中止します。コメントは保持します。位置や書式は変わることがあります。生成物は変更しません。分割だけを行った場合、直前の同期結果に対する `diff` は `changed: false` になります。
+`diff` が `changed: false` になり、検査結果も移行前と一致することを確認してください。違いがあれば再同期の前に調べます。設定本体とすべての参照先をまとめて Git へ登録します。元に戻す場合は、移行前に保存した設定、パッケージとロックファイル、生成物、Skill を Git からまとめて復元します。
 
 移行中は設定を編集しないでください。設定本体を同じディレクトリの `.ui-migrate-<ID>.previous` に一時退避し、内容を再確認してから新しい設定を配置します。その間、設定本体が一時的に見えなくなります。別の保存と競合して元に戻せなかった場合は、両方のファイルとロックを残します。処理が停止したことを確認し、退避ファイル、現在の設定と参照先、ロックを保全してから、一致する設定一式を復元してください。
 
@@ -95,11 +100,11 @@ ui-foundation check --config ui.config.yml
 ```
 
 - **入力**：パッケージ同梱の設定例。利用アプリ向けに`checks.source_roots: [src]`、空の承認一覧・例外一覧を設定します。開発元固有の検査対象や例外は引き継ぎません。
-- **出力**：指定先のYAMLと`Created <path>`の表示。必要な親ディレクトリも作成します。
+- **出力**：指定先にバージョン2の設定本体を、その隣の `ui/` に各ファイルを作り、作成したパスごとに `create: <path>` を表示します。
 - **副作用**：設定ファイルの新規作成だけを行います。既存の同名ファイルは上書きしません。Angular部品・Skill・アプリの`src/`や依存関係は作成しません。
 - **終了コード**：作成できれば0、既存ファイルとの衝突やパス・I/Oエラーは1です。
 
-作成後に利用者、トークン、プロファイル、`output`、検査対象をアプリに合わせて編集します。既に設定がある場合は再度`init`せず、その設定を使います。別名の設定では、以後の`sync`と`check`にも同じ`--config`を指定してください。
+作成後に設定本体と `sources` の参照先をたどり、利用者、トークン、プロファイル、`output`、検査対象をアプリに合わせて編集します。既に設定がある場合は再度`init`せず、その設定を使います。別名の設定では、以後の`sync`と`check`にも同じ`--config`を指定してください。
 
 ## `sync`：設定と生成物を同期する
 

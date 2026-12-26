@@ -37,7 +37,7 @@ function origin(input: FoundationConfig, id: string, role: string) {
   return { ...(fallback ? { fallback } : {}), path, ...configLocation(input, path) };
 }
 
-export async function inspectProject(options: ProjectOptions, kind: string, name?: string) {
+export async function inspectProject(options: ProjectOptions, kind: string, name?: string, contextOnly = false) {
   if (!['overview', 'token', 'primitive', 'profile', 'component'].includes(kind)
       || (kind === 'overview' ? name !== undefined : !name)) {
     throw new Error('Usage: ui-foundation inspect overview | inspect <token|primitive|profile|component> <name>');
@@ -69,7 +69,9 @@ export async function inspectProject(options: ProjectOptions, kind: string, name
   }
   if (!Object.hasOwn(input.profiles, key)) throw new Error(`Unknown profile: ${key}`);
   const { semantic, ...detail } = input.profiles[key];
-  return { id: key, ...detail, default: key === config.default_profile, source: configLocation(input, `profiles.${key}`),
+  const summary = { id: key, ...detail, default: key === config.default_profile, source: configLocation(input, `profiles.${key}`) };
+  if (contextOnly) return summary;
+  return { ...summary,
     overrides: Object.keys(semantic).map(role => ({ role, ...config.profiles[key].semantic[role], source: origin(input, key, role) })) };
 }
 

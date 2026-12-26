@@ -75,7 +75,9 @@ async function gitSeed(app, output, attributes) {
   git(app, 'init', '--quiet');
   git(app, 'config', 'core.autocrlf', 'false');
   await writeFile(resolve(app, '.gitattributes'), attributes);
-  git(app, 'add', '--force', '--', '.gitattributes', configFile, 'src', output, skill);
+  const config = parse(await readFile(resolve(app, configFile), 'utf8'));
+  // The published 0.2.0 fixture still owns a single v1 file.
+  git(app, 'add', '--force', '--', '.gitattributes', configFile, ...(config.sources ? ['ui'] : []), 'src', output, skill);
   commit(app, 'Track generated fixture');
 }
 

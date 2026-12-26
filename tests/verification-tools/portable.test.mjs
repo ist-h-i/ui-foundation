@@ -31,6 +31,7 @@ test('SVG consumer preparation preserves all canonical check inputs and public c
   const inventory=new Map(sourceFiles.map(file=>[file.path,file]));
   const configPath='examples/ui.config.repository.yaml';
   const config=parseYaml(await readFile(join(repository,configPath),'utf8'));
+  const checks=parseYaml(await readFile(join(repository,'examples',config.sources.checks.policy),'utf8'));
   async function exactInput(path){
     const expected=await readFile(join(repository,path));
     assert.deepEqual(await readFile(join(work,path)),expected,'Exact canonical input '+path);
@@ -46,8 +47,8 @@ test('SVG consumer preparation preserves all canonical check inputs and public c
     return files;
   }
   await t.test('configured tsconfig is copied and inventoried with exact bytes',async()=>{
-    assert.equal(typeof config.checks.tsconfig,'string');
-    await exactInput(config.checks.tsconfig);
+    assert.equal(typeof checks.tsconfig,'string');
+    await exactInput(checks.tsconfig);
   });
   await t.test('the generator has its license and all packaged documentation',async()=>{
     const manifest=JSON.parse(await readFile(join(repository,'package.json'),'utf8'));
@@ -63,12 +64,14 @@ test('SVG consumer preparation preserves all canonical check inputs and public c
     assert.equal(hash(await readFile(join(work,notice))),hash(expected),'Exact checker notices');
   });
   await t.test('every configured source and exception anchor is copied and inventoried',async()=>{
-    assert.ok(config.checks.source_roots.length>0);
+    assert.ok(checks.source_roots.length>0);
+    const {context,primitives,semantic,profiles}=config.sources;
+    for(const path of [context,primitives,semantic,...Object.values(profiles).flatMap(profile=>[profile.context,profile.semantic]),
+      ...Object.values(config.sources.checks)])await exactInput(join('examples',path));
     const exceptionPath=join('examples',config.sources.checks.exceptions);
-    await exactInput(exceptionPath);
     const exceptions=parseYaml(await readFile(join(repository,exceptionPath),'utf8'));
     const expected=new Set(exceptions.map(exception=>exception.file));
-    for(const root of config.checks.source_roots){
+    for(const root of checks.source_roots){
       const files=await filesBelow(join(repository,root));
       assert.ok(files.length>0,'Canonical source root '+root);
       for(const file of files)expected.add(join(root,file));

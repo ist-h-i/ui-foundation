@@ -1,0 +1,46 @@
+- {
+    module: '@angular/cdk/bidi',
+    export: Dir,
+    reason: CDKの公開Directionalityをnative dirへ接続する
+  }
+- {
+    module: '@angular/cdk/scrolling',
+    export: CdkVirtualScrollViewport,
+    reason: 公開CDK viewportによる仮想一覧
+  }
+- {
+    module: '@angular/cdk/scrolling',
+    export: CdkFixedSizeVirtualScroll,
+    reason: 公開CDK固定行高の仮想一覧
+  }
+- {
+    module: '@angular/cdk/scrolling',
+    export: CdkVirtualForOf,
+    reason: 公開CDK仮想行template
+  }
+- { module: '@angular/cdk/drag-drop', export: CdkDropList, reason: 公開CDKの移動領域 }
+- {
+    module: '@angular/cdk/drag-drop',
+    export: CdkDropListGroup,
+    reason: 公開CDKの領域間移動
+  }
+- {
+    module: '@angular/cdk/drag-drop',
+    export: CdkDrag,
+    reason: 公開CDKのpointer移動とkeyboard代替
+  }
+- {
+    module: '@angular/cdk/drag-drop',
+    export: CdkDragHandle,
+    reason: 公開CDKの移動handle
+  }
+- {
+    module: '@angular/cdk/drag-drop',
+    export: CdkDragPlaceholder,
+    reason: 公開CDKの移動中placeholder
+  }
+- {
+    module: '@lucide/angular',
+    export: LucideDynamicIcon,
+    reason: 採用したLucideの公開SVG directive
+  }

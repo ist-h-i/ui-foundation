@@ -58,7 +58,7 @@ npmパッケージはCLIと生成元を配布し、利用先へAngularのTypeScr
 
 ## 言語の選択
 
-README、利用ガイド、設計・API資料は日英で用意します。AI向けの入口は英語の `.agents/skills/project-ui/SKILL.md` です。同期後に、隣にある `project-context.md` と設定YAMLも参照します。
+README、利用ガイド、設計・API資料は日英で用意します。AI向けの入口は英語の `.agents/skills/project-ui/SKILL.md` です。画面設計では `inspect overview` と `inspect profile <id> --context-only` を使います。同期後は Skill の隣の `project-context.md` でも設計方針を確認できます。設定値や例外は必要なときだけ調べます。
 
 `init` は `default_language: en`、`init --language ja` は `default_language: ja` を保存します。この項目のない既存設定は日本語の既定値を引き継ぎます。実行中に言語を切り替えるときは、アプリの言語を `provideUiLocale` に渡します。部品の定型文言は安定IDと名前付き引数で指定し、業務ラベル・本文・APIエラーはアプリが翻訳します。[外部翻訳との接続と切り替え](docs/ui-library-consumer-guide.ja.md#locale文言rtl-の責任) · [beta.4からの移行](docs/ui-message-migration.ja.md)
 
@@ -83,11 +83,11 @@ CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 
 | 設定の構造と生成の契約を調べる | [設計](docs/design.md) |
 | 静的検査の対象と限界を調べる | [静的検査](docs/static-checks.ja.md) |
 
-### 設定を分割するかどうか
+### 設定ファイルの構成
 
-設定をまとめてレビューできる場合は、単一のYAMLを使い続けられます。例外一覧が長くてトークンの変更を追いにくい場合や、プロファイルごとに担当者が違う場合は分割が便利です。
+以下の手順は `--help` に `--context-only` が表示される CLI 向けです。以前の版ではインストール済みパッケージの導入ガイドを参照してください。
 
-移行コマンドは 0.7.0 から使えます。更新後に `./node_modules/.bin/ui-foundation --help` で対応を確認してください。新規導入時は `init --split` で分割できます。既存の設定には `init` を実行せず、`migrate --split --dry-run --config ui.config.yml` で変更予定を確認します。単一ファイルに戻すには `migrate --flatten` を使います。[移行と確認の手順](docs/ui-library-consumer-guide.ja.md#設定の分割と復元)
+新規導入時は `init` が `ui.config.yaml` と、設計指針・トークン・検査設定を分けた `ui/` 配下の各ファイルを作ります。設定本体と参照先をまとめて Git で管理します。既存アプリは従来の設定を使えます。単一ファイルから移行するには、Git に現状を保存し、更新版で同期・検査してから `migrate --split --dry-run` で予定を確認します。[移行と復元の手順](docs/ui-library-consumer-guide.ja.md#設定の分割と復元)
 
 ## 生成物をGitで管理する場合
 

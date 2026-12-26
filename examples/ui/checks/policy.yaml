@@ -1,0 +1,2 @@
+source_roots: [ tests/fixture-app, templates/angular ]
+tsconfig: tsconfig.json

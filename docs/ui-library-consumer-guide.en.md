@@ -16,14 +16,16 @@ npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.8.0
 
 The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.8.0` is Node.js 26.14.0, Angular and CDK 22.3.2, and TypeScript 6.0.3. Install the required dependencies before compiling the generated Angular code. [Application dependencies](#application-dependencies) · [Compatibility and recovery](npm-beta-readiness.en.md)
 
-`init` creates `ui.config.yaml` and refuses to overwrite an existing configuration. Edit the YAML before generating. English is the default configuration language. Use `init --language ja` for Japanese. `init` stores `default_language: en` (or `ja` with `--language ja`), selecting both starter prose and the generated built-in language/Intl defaults. New English apps need no locale provider for English built-in text. Existing YAML remains unchanged by sync; if it omits this setting, generated defaults stay Japanese. Use the bundled examples as schema references. [English example](../examples/ui.config.example.en.yaml) · [日本語の例](../examples/ui.config.example.yaml)
+The split setup and profile inspection instructions below apply when `--help` lists `--context-only`. For earlier versions, follow the guide in the installed package.
+
+`init` creates `ui.config.yaml` and a `ui/` directory beside it. Follow `sources` in the root to edit the [individual files](design.en.md#split-configuration) before generating. If you already have a configuration, skip initialization. English is the default configuration language. Use `init --language ja` for Japanese. `init` stores `default_language: en` (or `ja` with `--language ja`), selecting both starter prose and the generated built-in language/Intl defaults. New English apps need no locale provider for English built-in text. Existing YAML remains unchanged by sync; if it omits this setting, generated defaults stay Japanese. The bundled examples show the fields together in one file for reference. [English example](../examples/ui.config.example.en.yaml) · [日本語の例](../examples/ui.config.example.yaml)
 
 | Field | What the app defines |
 | --- | --- |
 | `context` | Product, user goals, and constraints that inform design decisions |
 | `primitives` | Concrete values for color, dimensions, typography, and other scales |
 | `semantic` | References from roles such as body text, primary action, or page padding to primitive values |
-| `profiles` | Named groups of overrides and design guidance for different contexts |
+| `profiles` | Per ID, a design brief in `ui/context/profiles/` and role overrides in `ui/tokens/profiles/` |
 | `default_profile` | Profile ID applied by default |
 | `default_language` | `en` or `ja` for generated built-in text and locale defaults; absent in older YAML means Japanese |
 | `output` | Managed output directory, initially `.ui/generated` |
@@ -37,13 +39,11 @@ The `guided` and `dense` IDs in the example are editable profile names. The CLI 
 ./node_modules/.bin/ui-foundation check --config ui.config.yaml
 ```
 
-Track the configuration, full output directory, and `.agents/skills/project-ui/` together in version control. The generated manifest records ownership and content hashes. Put application code and custom styles in app-owned paths. To move an existing output directory, follow the CLI's migration procedure and update app-owned imports and scripts. [CLI reference](commands.en.md)
+Track the root configuration and every referenced file, the full output directory, and `.agents/skills/project-ui/` together in version control. The generated manifest records ownership and content hashes. Put application code and custom styles in app-owned paths. To move an existing output directory, follow the CLI's migration procedure and update app-owned imports and scripts. [CLI reference](commands.en.md)
 
 ## Split or restore YAML
 
-A single v1 file remains supported. Keep it for settings reviewed together. Consider v2 when different teams own profiles or long exception lists hide token changes. To move just one section, see [optional sources](design.en.md#optional-sources). Automatic splitting moves all supported sections.
-
-After upgrading to 0.7.0, confirm that `./node_modules/.bin/ui-foundation --help` lists `migrate`. For a new app, choose `init --split` in place of plain `init`. For an existing app, skip initialization. Save a clean Git checkpoint and keep design changes separate from the migration.
+Existing v1 inputs remain supported. `sync` and `check` leave the file layout unchanged. To migrate a single file, first save a Git checkpoint with the configuration, package and lockfile, generated output and Skill. Keep design edits separate from this change. Run the following steps with the updated CLI. Running the migration again on v2 leaves it unchanged.
 
 Run from the app root. Replace `ui.config.yml` throughout with your actual path (default `ui.config.yaml`). Review the sync preview before updating the checker. Resolve any check errors before migrating, then review the migration preview before writing.
 
@@ -59,37 +59,29 @@ Run from the app root. Replace `ui.config.yml` throughout with your actual path 
 
 The v2 root references files under `ui/` beside it. The CLI reuses identical files and stops on conflicting content. Review the root and all referenced files together, including comments, approvals and exception reasons. Expect `changed: false` and the same check results. If they differ, stop before syncing again and inspect the Git diff. Commit all referenced files with the root. Keep using the root path in CI.
 
-To restore one file, review the preview before applying the change.
-
-```sh
-./node_modules/.bin/ui-foundation migrate --flatten --dry-run --config ui.config.yml
-./node_modules/.bin/ui-foundation migrate --flatten --config ui.config.yml
-./node_modules/.bin/ui-foundation diff --config ui.config.yml --format json
-./node_modules/.bin/ui-foundation check --config ui.config.yml
-```
-
-The former sources remain on disk. Check for other references before removing them. Flatten before downgrading to a v1-only CLI. [CLI reference](commands.en.md)
+To roll back, restore the complete checkpoint from Git. Keep unrelated edits intact. [CLI reference](commands.en.md)
 
 ## Use the English project Skill
 
-The installed package contains this guide under `node_modules/@hiroshi.inoue/ui-foundation/docs/` and the English Skill instructions under `node_modules/@hiroshi.inoue/ui-foundation/skills/ui-development/SKILL.md`. After `sync`, ask the AI tool to open the app root and read these files explicitly.
+After `sync`, point the AI tool at your app root and start with `.agents/skills/project-ui/SKILL.md`. The adjacent `project-context.md` records the product, goals, constraints, profile guidance, defaults, `output` and `config_path`. It omits resolved tokens, overrides, approvals and exceptions. The Skill directory stays fixed when `output` changes.
 
-- `.agents/skills/project-ui/SKILL.md` for the English UI workflow, with the adjacent project context and English references.
-- `.agents/skills/project-ui/project-context.md` for the resolved profiles and app context.
-- `ui.config.yaml` or the actual root configuration and the relevant files referenced by `sources`.
+| Task | Read as needed |
+| --- | --- |
+| Design a screen | `ui-foundation inspect overview`, then `ui-foundation inspect profile <id> --context-only` for the active profile. Without CLI access, use the synced `project-context.md`. |
+| Implement a component | `inspect component <name>` and the relevant contracts in the Skill's `references/docs/` |
+| Change a design value | `inspect token <role>`, `inspect primitive <name>`, and only the affected YAML sections. Use `inspect profile <id>` for all explicit overrides. |
+| Fix a diagnostic | The rule, affected code and relevant policy, approval or exception entries |
 
-The generated Skill directory stays fixed when `output` changes. The Skill's `references/docs/` directory contains the documentation shipped with the installed package, including this guide. The AI tool controls automatic discovery. Ask it to confirm which files it read, the profile it selected, and the output path before it edits the app. Have it read the generated files again after an upgrade or sync changes them.
+The CLI validates the full configuration even when the result omits values. Use the same root `--config` path as sync. Recheck the active profile in the app after changes.
 
 ### Ask the AI to read the files
 
-Use the AI tool's file/attachment or local-read capability. Automatic discovery depends on that tool; install/sync success does not prove it read anything. Start with this prompt, adjusting the actual YAML path:
+The AI tool controls automatic discovery. If it cannot run the CLI, attach the synced context alongside the Skill. You can start with this prompt.
 
 ```text
-Before implementing UI in this app, read:
-- .agents/skills/project-ui/SKILL.md
-- .agents/skills/project-ui/project-context.md
-- ui.config.yaml
-
+Read .agents/skills/project-ui/SKILL.md and identify the app context and active profile.
+Use inspect overview and inspect profile <id> --context-only, or the synced project-context.md.
+Read only the specific token or check settings required for this task.
 Use the English references selected by the Skill for component contracts and dependencies.
 Briefly report the files you read, the selected profile and the generated output path.
 Report missing or inaccessible files instead of assuming their contents.
@@ -103,17 +95,17 @@ Explain the task, data, existing operations and interactions to verify. For an a
 
 ```text
 Follow the project-ui workflow to implement a request list and editing screen.
-Use default_profile from ui.config.yaml, the existing fetch/save operations and generated public components.
+Use the default profile identified in the overview, the existing fetch/save operations and generated public components.
 Support searching, selecting, editing and checking persistence outcomes.
 Handle pending, error and partial-information states while preserving drafts.
 Report changed app files, reused components, checks run and anything unverified.
 ```
 
-Configuration changes belong in source YAML; regenerate instead of editing managed output. Do not require a profile-switch UI if the app uses one fixed profile.
+Edit the affected YAML sources for configuration changes. Review `diff --format json` on previously synced projects, then run `sync --dry-run`, `sync` and `check`. Do not require a profile-switch UI if the app uses one fixed profile.
 
 ### Provide real diagnostics and verify the result
 
-Run the app's installed check and pass its actual diagnostic output to the AI:
+Run the app's installed check. Share the exit code and relevant diagnostics with the AI.
 
 ```text
 Read this actual ui-foundation check result and explain each relevant file/rule/reason.
@@ -642,7 +634,7 @@ Keep dynamically imported browser engine chunks and worker entries in the deploy
 
 ## Check changes and upgrade
 
-The CLI's `check` validates settings, compares generated files, and scans application sources selected by `checks`. New configurations start with `checks.source_roots: [src]`. Use actual project-relative paths for those roots and for the optional `checks.tsconfig`.
+The CLI's `check` validates settings, compares generated files, and scans application sources selected by `checks`. In new configurations, `ui/checks/policy.yaml` starts with `source_roots: [src]`. Use actual project-relative paths for those roots and for the optional `checks.tsconfig`.
 
 ```sh
 ./node_modules/.bin/ui-foundation check --config ui.config.yaml --format json
