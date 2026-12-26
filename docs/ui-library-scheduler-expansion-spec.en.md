@@ -2,7 +2,7 @@
 
 [Japanese](ui-library-scheduler-expansion-spec.ja.md)
 
-Public components are Scheduler/Agenda. Use generated `angular/index.ts`, not internal controllers.
+Import `Scheduler` and scheduling types from `angular/scheduler` and `Agenda` from `angular/agenda`. Controllers are internal.
 
 ## Requests and display
 

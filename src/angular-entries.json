@@ -21,6 +21,13 @@
     "action-tools",
     "navigation-menus",
     "containers",
+    "popup",
+    "notification",
+    "overlay",
+    "drawer",
+    "action-feedback",
+    "notification-center",
+    "tour",
     "overlays",
     "notices",
     "content",
@@ -36,8 +43,8 @@
     "playback-editor",
     "playback-media",
     "playback-drawing",
-    "drawing",
     "drawing-model",
+    "drawing",
     "drawing-layout",
     "drawing-tools",
     "drawing-canvas",
@@ -66,6 +73,12 @@
     "barcode"
   ],
   "named": {
+    "overlay": [
+      "OverlayHost",
+      "OverlayRegistry",
+      "OverlayPlacement",
+      "OverlayCloseReason"
+    ],
     "dialog": [
       "Dialog",
       "DialogTemplate",

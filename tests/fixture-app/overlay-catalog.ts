@@ -1,6 +1,13 @@
 import {DialogVariantsCatalog} from './dialog-variants-catalog';
 import {Component,ChangeDetectionStrategy,inject,signal} from '@angular/core';
-import {ActionControl,Card,CardTemplate,CardHeader,CardBody,CardFooter,CardMedia,CardActions,Menu,Dialog,DialogTemplate,Snackbar,NotificationHost,NotificationService,OverlayHost,type MenuItem,type DialogCloseRequest,type DialogResult,type NotificationDedup,type NotificationPosition} from '../../.ui/generated/angular/index';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import { Card, CardTemplate, CardHeader, CardBody, CardFooter, CardMedia, CardActions } from '../../.ui/generated/angular/core';
+import { Menu, type MenuItem } from '../../.ui/generated/angular/navigation-menus';
+import { Dialog, DialogTemplate, type DialogCloseRequest, type DialogResult } from '../../.ui/generated/angular/dialog';
+import {
+  Snackbar, NotificationHost, NotificationService, type NotificationDedup, type NotificationPosition,
+} from '../../.ui/generated/angular/notification';
+import { OverlayHost } from '../../.ui/generated/angular/overlay';
 
 @Component({selector:'overlay-catalog',standalone:true,changeDetection:ChangeDetectionStrategy.OnPush,
  imports:[ActionControl,Card,CardTemplate,CardHeader,CardBody,CardFooter,CardMedia,CardActions,Menu,Dialog,DialogTemplate,Snackbar,NotificationHost,OverlayHost,DialogVariantsCatalog],

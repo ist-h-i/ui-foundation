@@ -1,6 +1,8 @@
 import {NgTemplateOutlet} from '@angular/common';
 import {Component,computed,input,signal,viewChild} from '@angular/core';
-import {VirtualList,VirtualItem,VirtualDataTable,type TableColumn} from '../../.ui/generated/angular';
+import { VirtualList, VirtualItem } from '../../.ui/generated/angular/collections';
+import { VirtualDataTable } from '../../.ui/generated/angular/advanced-table';
+import { type TableColumn } from '../../.ui/generated/angular/data-table';
 
 export interface SparseTabRow{id:number;name:string;amount:number;mode:'controls'|'none'|'hidden'|'disabled'|'negative'|'radio'|'checkedradio'|'scroll';scrollState?:'negative'|'hidden'|'inert'|'disabled';}
 /** The consumer owns drafts by row key; the collection owns virtual rendering. */

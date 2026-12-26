@@ -53,11 +53,13 @@ j(q,"",!0);let te=q=>{let ee=g.get(q),ue=ee?.value;return!ee||!ue||E.has(q)||v.h
 test(ue)?{complete:!1,candidates:[]}:{complete:D&&!b.has(q)&&r!=="unknown"&&!r.has(q),candidates:[{value:ue,resolve:te,root:ee.root}]}};return{lookup:q=>b.has(q)||
 r!=="unknown"&&r.has(q)?{complete:!1,candidates:[]}:te(q),partials:a}}var Wo=require("./report.cjs");var xt=Ke(require("node:path"),1),ve=Ke(un(),1);var ma=["circle-check","circle-alert","info","search","x","chevron-right","chevron-down","copy","calendar","menu","plus","loader-circle"],Po=[...ma,"folder"],Do="\
 icons/lucide.ts";var Ln={basic:["action-control","core","forms","interaction","layout","disclosure","step-navigation","page-frame","navigation","async-region","execution","feedb\
-ack","data-table","selection","display","file-upload","dialog","dialog-variants","action-tools","navigation-menus","containers","overlays","notices","content","\
-form-controls","date-controls","form-workflow","filters","collections","sortable-list","motion","playback-model","playback","playback-editor","playback-media","\
-playback-drawing","drawing","drawing-model","drawing-layout","drawing-tools","drawing-canvas","trees","advanced-table","media","boards","file-browser","messagin\
-g","feature-models"],specialist:["map","chart","gantt","pdf-viewer","spreadsheet","scheduler","agenda","code-editor","rich-text-editor","markdown-editor","diff-\
-viewer","json-viewer","qr-code","barcode"],named:{dialog:["Dialog","DialogTemplate","DialogCloseRequest","DialogCloseReason","DialogResult","DialogContext"]}};var No=Ln.named;function Io(f){return["icons.ts","icons/defaults.ts",...Po.map(i=>`icons/${i}.ts`),...Ln.basic.map(i=>i+".ts"),...f.icons?.lucide_interop?[Do]:[],
+ack","data-table","selection","display","file-upload","dialog","dialog-variants","action-tools","navigation-menus","containers","popup","notification","overlay",
+"drawer","action-feedback","notification-center","tour","overlays","notices","content","form-controls","date-controls","form-workflow","filters","collections","\
+sortable-list","motion","playback-model","playback","playback-editor","playback-media","playback-drawing","drawing-model","drawing","drawing-layout","drawing-to\
+ols","drawing-canvas","trees","advanced-table","media","boards","file-browser","messaging","feature-models"],specialist:["map","chart","gantt","pdf-viewer","spr\
+eadsheet","scheduler","agenda","code-editor","rich-text-editor","markdown-editor","diff-viewer","json-viewer","qr-code","barcode"],named:{overlay:["OverlayHost",
+"OverlayRegistry","OverlayPlacement","OverlayCloseReason"],dialog:["Dialog","DialogTemplate","DialogCloseRequest","DialogCloseReason","DialogResult","DialogCont\
+ext"]}};var No=Ln.named;function Io(f){return["icons.ts","icons/defaults.ts",...Po.map(i=>`icons/${i}.ts`),...Ln.basic.map(i=>i+".ts"),...f.icons?.lucide_interop?[Do]:[],
 ...Ln.specialist.map(i=>i+".ts"),"index.ts"]}function Vo(f){let{angularOutput:i,config:u,compilerHost:r,compilerOptions:c,resolutionCache:d,checker:m,fileKey:a,within:g,projectPath:E,resolveModule:b,warn:v}=f,
 D=Io(u).map(re=>xt.default.join(i,re)),j=new Set(D.map(a)),te=a(xt.default.join(i,"index.ts")),U=new Map(Object.entries(No).map(([re,le])=>[a(xt.default.join(i,
 re+".ts")),new Set(le)]));function q(re,le){return ee(re.text,le,re)}function ee(re,le,ge){return b(re,le,ge)?.resolvedFileName}let ue;function ne(){if(ue)return ue;

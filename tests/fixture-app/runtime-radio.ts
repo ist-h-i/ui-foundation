@@ -1,6 +1,8 @@
 import {NgTemplateOutlet} from '@angular/common';
 import {Component,computed,ElementRef,input,signal,viewChild} from '@angular/core';
-import {VirtualList,VirtualItem,VirtualDataTable,DataTableView,TableTemplate,createTableState} from '../../.ui/generated/angular';
+import { VirtualList, VirtualItem } from '../../.ui/generated/angular/collections';
+import { VirtualDataTable, DataTableView, TableTemplate } from '../../.ui/generated/angular/advanced-table';
+import { createTableState } from '../../.ui/generated/angular/data-table';
 
 export interface RuntimeRadioRow{id:number;kind:'radio'|'text'|'empty';checked?:boolean;hidden?:boolean;disabled?:boolean;group?:string;form?:string;}
 /** The controlled variant owns selection by the native (form, name) group key. */

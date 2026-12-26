@@ -1,10 +1,9 @@
 import {ChangeDetectionStrategy,Component,viewChild} from '@angular/core';
 import {FormControl,ReactiveFormsModule,Validators} from '@angular/forms';
-import {MessageComposer} from '../../.ui/generated/angular/chat';
-import {CodeEditor} from '../../.ui/generated/angular/code-editor';
-import {RichTextEditor} from '../../.ui/generated/angular/rich-text-editor';
-import {FileUpload} from '../../.ui/generated/angular/file-upload';
-import type {ChatSendRequest} from '../../.ui/generated/angular/specialist-model';
+import { MessageComposer, type ChatSendRequest } from '../../.ui/generated/angular/messaging';
+import { CodeEditor } from '../../.ui/generated/angular/code-editor';
+import { RichTextEditor } from '../../.ui/generated/angular/rich-text-editor';
+import { FileUpload } from '../../.ui/generated/angular/file-upload';
 @Component({selector:'raw-forms',standalone:true,imports:[ReactiveFormsModule,MessageComposer,CodeEditor,RichTextEditor,FileUpload],changeDetection:ChangeDetectionStrategy.OnPush,template:`
 <section id="raw-composer"><ui-message-composer [formControl]="text" (sendRequested)="request=$event"/><output id="raw-text-value">{{text.value}}</output><output id="raw-text-status">{{text.status}}</output></section>
 <section id="raw-code"><ui-code-editor label="Direct code" [formControl]="code"/><output id="raw-code-value">{{code.value}}</output></section>

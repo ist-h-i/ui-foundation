@@ -2,7 +2,9 @@
 
 [Japanese](ui-library-table-expansion-spec.ja.md)
 
-Import public components from generated `angular/index.ts`. Synchronize/check after app configuration changes; do not hand-edit generated files.
+Import `DataTable`, `TableContainer`, column and state types from `angular/data-table`. Use `angular/advanced-table` for `DataTableView`, grids and editors. Run `sync` and `check` after changing app configuration. Keep generated files intact.
+
+In the development version, `angular/data-table` also exports `queryTable(rows, columns, state, options?)`. It returns a new array after searching, filtering and sorting. Apply pagination separately.
 
 ## Public components and types
 

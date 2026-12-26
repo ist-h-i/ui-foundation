@@ -1,5 +1,10 @@
 import {Component,computed,signal,viewChild} from '@angular/core';
-import {DataGrid,DataTableView,TableTemplate,ColumnChooser,CellEditor,RowEditor,TreeGrid,createTableState,type TableKey,type GridPasteRequest,type TableEditableColumn,type TableEditRequest,type TableHeaderGroup,type TreeNode} from '../../.ui/generated/angular/index';
+import {
+  DataGrid, DataTableView, TableTemplate, ColumnChooser, CellEditor, RowEditor, TreeGrid,
+  type GridPasteRequest, type TableEditableColumn, type TableEditRequest, type TableHeaderGroup,
+} from '../../.ui/generated/angular/advanced-table';
+import { createTableState, type TableKey } from '../../.ui/generated/angular/data-table';
+import { type TreeNode } from '../../.ui/generated/angular/trees';
 
 interface StringTableRow { id: string | number; name: string; }
 interface CompoundTableRow { id: string | number; left: string; right: string; }

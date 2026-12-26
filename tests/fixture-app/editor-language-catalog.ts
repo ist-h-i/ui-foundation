@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { CodeEditor, type CodeLanguage } from '../../.ui/generated/angular/index';
+import { CodeEditor } from '../../.ui/generated/angular/code-editor';
+import { type CodeLanguage } from '../../.ui/generated/angular/feature-models';
 
 @Component({
   selector: 'fixture-app',

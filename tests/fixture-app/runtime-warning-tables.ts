@@ -1,5 +1,6 @@
 import {Component,input} from '@angular/core';
-import {DataTableView,TableTemplate,type TableColumn,type TableEditableColumn} from '../../.ui/generated/angular';
+import { DataTableView, TableTemplate, type TableEditableColumn } from '../../.ui/generated/angular/advanced-table';
+import { type TableColumn } from '../../.ui/generated/angular/data-table';
 
 interface WarningRow{id:number;name:string;amount:number;}
 

@@ -1,5 +1,13 @@
 import { ChangeDetectionStrategy, Component, computed, ElementRef, signal, viewChild } from '@angular/core';
-import { ActionControl, Avatar, AvatarGroup, Badge, Card, CodeBlock, Descriptions, DescriptionTemplate, HelpText, InlineCode, Meter, MeterGroup, ReadMore, ShortcutHint, Stack, Statistic, Tag, Typography, Watermark, UI_CLIPBOARD_WRITER, type DisplayTone, type WatermarkPosition } from '../../.ui/generated/angular';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import {
+  Avatar, AvatarGroup, Badge, Descriptions, DescriptionTemplate, HelpText, Meter, MeterGroup,
+  ShortcutHint, Statistic, Tag, Typography, type DisplayTone,
+} from '../../.ui/generated/angular/display';
+import { Card } from '../../.ui/generated/angular/core';
+import { CodeBlock, InlineCode, ReadMore, Watermark, type WatermarkPosition } from '../../.ui/generated/angular/content';
+import { Stack } from '../../.ui/generated/angular/layout';
+import { UI_CLIPBOARD_WRITER } from '../../.ui/generated/angular/action-tools';
 
 const copyRejects=signal(false),copyDelay=signal(false);
 

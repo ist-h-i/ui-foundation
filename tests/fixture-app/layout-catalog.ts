@@ -1,6 +1,13 @@
 import {ChangeDetectionStrategy,Component,computed,ElementRef,signal,viewChild} from '@angular/core';
 import {uiProfiles} from '../../.ui/generated/profiles';
-import {ActionControl,ActionLink,PageFrame,Container,Stack,Grid,GridCell,Panel,Accordion,AccordionItem,Splitter,Divider,Spacer,ScrollArea,StickyRegion,AspectRatio,ResponsiveVisibility,type ScrollPosition} from '../../.ui/generated/angular';
+import { ActionControl, ActionLink } from '../../.ui/generated/angular/action-control';
+import { PageFrame } from '../../.ui/generated/angular/page-frame';
+import {
+  Container, Stack, Grid, GridCell, Divider, Spacer, ScrollArea, StickyRegion, AspectRatio,
+  ResponsiveVisibility, type ScrollPosition,
+} from '../../.ui/generated/angular/layout';
+import { Panel, Accordion, AccordionItem } from '../../.ui/generated/angular/containers';
+import { Splitter } from '../../.ui/generated/angular/interaction';
 @Component({selector:'fixture-app',standalone:true,imports:[ActionControl,ActionLink,PageFrame,Container,Stack,Grid,GridCell,Panel,Accordion,AccordionItem,Splitter,Divider,Spacer,ScrollArea,StickyRegion,AspectRatio,ResponsiveVisibility],changeDetection:ChangeDetectionStrategy.OnPush,
  template:`<main class="layout-catalog" [attr.data-ui-profile]="profile()" [attr.dir]="rtl()?'rtl':'ltr'"><h1>配置部品の操作確認</h1><a href="/catalog">表・入力・日付・通知の操作確認</a>
  <div class="catalog-setting"><label for="layout-profile">表示設定</label><span class="ui-select-control fixture-select"><select class="ui-field-control" id="layout-profile" [value]="profile()" (change)="profile.set(value($event))">@for(p of profiles;track p.id){<option [value]="p.id" [selected]="p.id===profile()">{{p.label}}</option>}</select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></div>

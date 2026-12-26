@@ -2,7 +2,7 @@
 
 [Japanese](ui-library-tree-expansion-spec.ja.md)
 
-Public APIs for Tree, TreeItem, TreeSelect, Cascader, OrganizationChart and typed TreeNodeTemplate. Import needed standalone components from generated `angular/index.ts`. Run sync/check in the consumer after configuration changes; do not hand-edit output.
+Public APIs for Tree, TreeItem, TreeSelect, Cascader, OrganizationChart and typed TreeNodeTemplate. Import needed standalone components from generated `angular/trees`. Run sync/check in the consumer after configuration changes; do not hand-edit output.
 
 Trees add no runtime package. Resolve the public barrel's [shared dependencies](ui-library-consumer-guide.en.md#application-dependencies); see [Scheduler dependencies](ui-library-scheduler-expansion-spec.en.md#dependencies) for scheduling.
 

@@ -2,7 +2,7 @@
 
 [English](components.en.md) · [日本語](components.ja.md)
 
-Choose a generated Angular entry for the components you use. [Public entry points](ui-library-consumer-guide.en.md#import-generated-components) These are Angular source components with interactions and state/events; the consuming app compiles them and owns business operations. Follow the [integration guide](ui-library-consumer-guide.en.md) for dependencies, CSS, workers and assets. Public selectors, inputs, outputs, types and defaults are listed in the [API catalog](ui-library-api.json). [Detailed component contracts](ui-components.en.md)
+Import components, services and types from [generated feature entries](ui-library-consumer-guide.en.md#import-generated-components). In the development version, find the public name in `public_exports` in the [API catalog](ui-library-api.json). Use `angular/<entry>` for new imports. Other supported paths appear in `also_from`. The consuming app compiles the generated source and owns business operations. Follow the [integration guide](ui-library-consumer-guide.en.md) for dependencies, CSS, workers and assets. The API catalog also lists selectors, inputs, outputs, types and defaults. [Detailed component contracts](ui-components.en.md)
 
 | Area | Public components and capabilities |
 | --- | --- |

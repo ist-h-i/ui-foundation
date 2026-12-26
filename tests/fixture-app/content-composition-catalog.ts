@@ -1,12 +1,18 @@
 import {ChangeDetectionStrategy, Component, computed, signal} from '@angular/core';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import { Chat, type ChatAttachment, type ChatSendRequest } from '../../.ui/generated/angular/messaging';
+import { DataTableView, TableTemplate, type TableDataState, type TableRowAction } from '../../.ui/generated/angular/advanced-table';
+import { DataView, createCollectionView } from '../../.ui/generated/angular/collections';
 import {
-  ActionControl, Chat, DataTableView, DataView, FileExplorer, FileExplorerItemTemplate,
-  FileUpload, Kanban, KanbanCardTemplate, MediaPlayer, PDFViewer, RichTextEditor,
-  TableTemplate, TreeNodeTemplate, TreeSelect, createCollectionView, createTableState,
-  type BoardCard, type BoardColumn, type ChatAttachment, type ChatSendRequest,
-  type ExplorerNode, type ExplorerOperation, type MediaCaption, type TableColumn, type TableDataState,
-  type TableRowAction, type TreeNode,
-} from '../../.ui/generated/angular/index';
+  FileExplorer, FileExplorerItemTemplate, type ExplorerNode, type ExplorerOperation,
+} from '../../.ui/generated/angular/file-browser';
+import { FileUpload } from '../../.ui/generated/angular/file-upload';
+import { Kanban, KanbanCardTemplate, type BoardCard, type BoardColumn } from '../../.ui/generated/angular/boards';
+import { MediaPlayer, type MediaCaption } from '../../.ui/generated/angular/media';
+import { PDFViewer } from '../../.ui/generated/angular/pdf-viewer';
+import { RichTextEditor } from '../../.ui/generated/angular/rich-text-editor';
+import { TreeNodeTemplate, TreeSelect, type TreeNode } from '../../.ui/generated/angular/trees';
+import { createTableState, type TableColumn } from '../../.ui/generated/angular/data-table';
 
 interface ResultRow {id:string; name:string; review:'available'|'locked'|'archived';}
 

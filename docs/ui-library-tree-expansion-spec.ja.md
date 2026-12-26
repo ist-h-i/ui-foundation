@@ -2,7 +2,7 @@
 
 [English](ui-library-tree-expansion-spec.en.md)
 
-Tree、TreeItem、TreeSelect、Cascader、OrganizationChartと型付きTreeNodeTemplateの公開APIを説明します。生成先の`angular/index.ts`から必要なstandalone部品をimportします。設定変更後は利用アプリで`sync`・`check`を行い、生成物は手編集しません。
+Tree、TreeItem、TreeSelect、Cascader、OrganizationChartと型付きTreeNodeTemplateの公開APIを説明します。生成先の`angular/trees`から必要なstandalone部品をimportします。設定変更後は利用アプリで`sync`・`check`を行い、生成物は手編集しません。
 
 Tree系の追加runtime packageはありません。公開入口が参照する共通依存は[利用ガイド](ui-library-consumer-guide.ja.md#依存関係)、日程の依存は[Scheduler契約](ui-library-scheduler-expansion-spec.ja.md#依存)を参照してください。
 

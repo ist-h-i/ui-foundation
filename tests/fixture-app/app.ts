@@ -1,16 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
 import { uiProfiles } from '../../.ui/generated/profiles';
-import {
-  ActionControl,
-  ActionFeedback,
-  ActionLink,
-  AsyncRegion,
-  FieldControl,
-  FormField,
-  PageFrame,
-  type ActionFeedbackState,
-  type AsyncRegionState,
-} from '../../.ui/generated/angular/index';
+import { ActionControl, ActionLink } from '../../.ui/generated/angular/action-control';
+import { ActionFeedback, type ActionFeedbackState } from '../../.ui/generated/angular/action-feedback';
+import { AsyncRegion, type AsyncRegionState } from '../../.ui/generated/angular/async-region';
+import { FieldControl, FormField } from '../../.ui/generated/angular/core';
+import { PageFrame } from '../../.ui/generated/angular/page-frame';
 import { BasicPartsFixture } from './basic-parts';
 import { LayoutRegressionsFixture } from './layout-regressions';
 

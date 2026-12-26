@@ -2,7 +2,9 @@
 
 [English](ui-library-table-expansion-spec.en.md)
 
-生成した`angular/index.ts`から公開部品をimportします。設定変更後は利用アプリで同期・検査し、生成物は直接編集しません。
+`DataTable`・`TableContainer`・列と状態の型は `angular/data-table`、`DataTableView`・グリッド・編集部品は `angular/advanced-table` から読み込みます。設定変更後は利用アプリで同期・検査し、生成物は直接編集しません。
+
+開発版の `angular/data-table` では `queryTable(rows, columns, state, options?)` も使えます。検索・絞り込み・並べ替えを適用した新しい配列を返します。ページ分割は呼び出し側で行います。
 
 ## 公開部品と型
 

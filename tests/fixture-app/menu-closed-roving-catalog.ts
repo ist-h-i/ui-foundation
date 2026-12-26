@@ -1,5 +1,6 @@
 import {ChangeDetectionStrategy,Component,signal} from '@angular/core';
-import {Menu,OverlayHost,type MenuItem} from '../../.ui/generated/angular/index';
+import { Menu, type MenuItem } from '../../.ui/generated/angular/navigation-menus';
+import { OverlayHost } from '../../.ui/generated/angular/overlay';
 
 @Component({selector:'fixture-app',standalone:true,imports:[Menu,OverlayHost],changeDetection:ChangeDetectionStrategy.OnPush,
 template:`<main id="menu-closed-proof" dir="rtl" [attr.data-ui-profile]="profile()"><h1>Menu外部入力の終了検証</h1>

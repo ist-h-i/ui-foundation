@@ -56,6 +56,13 @@ test('dry-run writes nothing; repeated generation is stable and check observes t
   await assert.rejects(readFile(resolve(root, '.ui/generated/manifest.json')), { code: 'ENOENT' });
   await assert.rejects(readFile(resolve(root, '.agents/skills/project-ui/SKILL.md')), { code: 'ENOENT' });
   assert.equal((await syncProject({ root })).written, true);
+  const manifest = JSON.parse(await readFile(resolve(root, '.ui/generated/manifest.json'), 'utf8'));
+  for (const entry of ['popup', 'notification', 'overlay', 'drawer', 'overlays', 'notices', 'index']) {
+    const path = `.ui/generated/angular/${entry}.ts`;
+    assert.ok(manifest.files[path]?.sha256, path);
+    assert.equal(await readFile(resolve(root, path), 'utf8'),
+      await readFile(resolve(repository, 'templates/angular', entry + '.ts'), 'utf8'));
+  }
   assert.deepEqual(await syncProject({ root }), { changes: [], written: false });
   const report = await checkProject({ root });
   assert.equal(report.valid, true);

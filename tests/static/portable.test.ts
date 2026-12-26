@@ -111,6 +111,14 @@ test('distributed checker distinguishes public imports and suggests portable wor
     "export { Dialog as Modal } from '../foundation/angular/dialog';",
     "export { DIALOG_TEMPLATE } from '../foundation/angular/dialog';",
     "import type { ChartSeries } from '../foundation/angular/specialist-model';",
+    "export { Tooltip, type PopupResult } from '../foundation/angular/popup';",
+    "export { Snackbar, type NotificationOptions } from '../foundation/angular/notification';",
+    "export { OverlayHost } from '../foundation/angular/overlay';",
+    "export { Tooltip as LegacyHint } from '../foundation/angular/overlays';",
+    "export { Snackbar as LegacyBar } from '../foundation/angular/notices';",
+    "export { NotificationService } from '../foundation/angular/notifications';",
+    "export { HoverCard } from '../foundation/angular/floating-panel';",
+    "export { observeOverlay } from '../foundation/angular/overlay';",
   ].join('\n'));
   await writeFile(resolve(root, 'angular.json'), JSON.stringify({
     projects: { admin: { sourceRoot: 'projects/admin/src' } },
@@ -119,7 +127,10 @@ test('distributed checker distinguishes public imports and suggests portable wor
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const report = JSON.parse(result.stdout);
   const imports = report.diagnostics.filter((item: { rule: string }) => item.rule === 'generated-internal-import');
-  assert.deepEqual(imports.map((item: { line: number }) => item.line), [7, 11, 12]);
+  assert.deepEqual(imports.map((item: { line: number }) => item.line), [7, 11, 12, 18, 19, 20]);
+  assert.match(imports[3].suggestion, /angular\/notification'/);
+  assert.match(imports[4].suggestion, /angular\/popup'/);
+  assert.match(imports[5].suggestion, /named imports/);
   assert.match(imports[1].suggestion, /named imports/);
   assert.match(imports[2].suggestion, /angular\/feature-models'/);
   assert.ok(imports[0].suggestion.includes("'../foundation/angular/core'"));

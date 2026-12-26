@@ -1,6 +1,14 @@
 import {ChangeDetectionStrategy, Component, computed, ElementRef, signal, viewChild} from '@angular/core';
 import {uiProfiles} from '../../.ui/generated/profiles';
-import {ActionControl, ActionFeedback, AsyncRegion, Alert, EmptyState, ResultState, ProgressBar, Spinner, Skeleton, LoadingOverlay, NotificationCenter, Tour, type ActionFeedbackState, type AsyncRegionState, type FeedbackSeverity, type CenterNotification, type NotificationReadChange, type TourStep, type TourCloseReason} from '../../.ui/generated/angular';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import { ActionFeedback, type ActionFeedbackState } from '../../.ui/generated/angular/action-feedback';
+import { AsyncRegion, type AsyncRegionState } from '../../.ui/generated/angular/async-region';
+import {
+  Alert, EmptyState, ResultState, ProgressBar, Spinner, Skeleton, LoadingOverlay,
+  type FeedbackSeverity,
+} from '../../.ui/generated/angular/feedback';
+import { NotificationCenter, type CenterNotification, type NotificationReadChange } from '../../.ui/generated/angular/notification-center';
+import { Tour, type TourStep, type TourCloseReason } from '../../.ui/generated/angular/tour';
 @Component({selector:'fixture-app',standalone:true,imports:[ActionControl,ActionFeedback,AsyncRegion,Alert,EmptyState,ResultState,ProgressBar,Spinner,Skeleton,LoadingOverlay,NotificationCenter,Tour],changeDetection:ChangeDetectionStrategy.OnPush,
  template:`<main class="feedback-catalog" [attr.data-ui-profile]="profile()" [attr.dir]="rtl()?'rtl':'ltr'"><h1>状態表示の確認</h1><a href="/catalog">表・入力・日付・通知</a> <a href="/catalog/actions">操作部品</a> <a href="/catalog/layout">配置部品</a><div class="catalog-setting"><label for="feedback-profile">表示設定</label><span class="ui-select-control fixture-select"><select class="ui-field-control" id="feedback-profile" [value]="profile()" (change)="profile.set(value($event))">@for(p of profiles;track p.id){<option [value]="p.id" [selected]="p.id===profile()">{{p.label}}</option>}</select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></div><label><input type="checkbox" [checked]="rtl()" (change)="rtl.set(checked($event))">RTL</label>
  <label><input type="checkbox" [checked]="compactFeedback()" (change)="compactFeedback.set(checked($event))">状態を短く表示</label>

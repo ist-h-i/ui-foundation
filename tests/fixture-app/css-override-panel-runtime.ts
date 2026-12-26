@@ -1,5 +1,7 @@
 import {Component,input} from '@angular/core';
-import {ActionLink,BottomSheet,DialogTemplate,Drawer} from '../../.ui/generated/angular';
+import { ActionLink } from '../../.ui/generated/angular/action-control';
+import { BottomSheet, Drawer } from '../../.ui/generated/angular/drawer';
+import { DialogTemplate } from '../../.ui/generated/angular/dialog';
 
 /** Angular projects native editors into the body slot of each real panel. */
 @Component({selector:'css-panel-runtime',standalone:true,imports:[Drawer,BottomSheet,DialogTemplate,ActionLink],template:`

@@ -313,13 +313,13 @@
   rule: literal-token
   source: --ui-size-table-column-min:256px
   reason: 列選択UIの幅変更・hidden復帰への追随を確認するfixtureの局所token上書き。製品設定はYAMLに置く。
-  line: 22
+  line: 19
   column: 614
 - file: tests/fixture-app/table-catalog.ts
   rule: literal-token
   source: --ui-size-table-column-min:256px
   reason: 列選択UIの幅変更・hidden復帰への追随を確認するfixtureの局所token上書き。製品設定はYAMLに置く。
-  line: 23
+  line: 20
   column: 20
 - file: tests/fixture-app/transfer-timeline-catalog.ts
   rule: literal-token
@@ -868,7 +868,7 @@
 - file: tests/fixture-app/runtime-priority2-tables.ts
   rule: unresolved
   source: '[style.width.px]="width()"'
-  line: 9
+  line: 11
   column: 127
   reason: "[D171]
     列resize操作を試すfixtureの可変widthであり、themeとしての部品寸法ではない。実templateはTableColumnR\
@@ -878,7 +878,7 @@
 - file: tests/fixture-app/table-catalog.ts
   rule: unresolved
   source: '[style.width.px]="width()"'
-  line: 24
+  line: 21
   column: 160
   reason: "[D175]
     列resize操作を試すfixtureの可変widthであり、themeとしての部品寸法ではない。実templateはTableColumnR\
@@ -983,55 +983,8 @@
   column: 124
   source: ".ui-form-field:not(:has(input[type=\"checkbox\"])){grid-template-columns:var(--ui-field-label-columns,var(--ui-form-label-columns,none))} :: --ui-field-label-columns=min(var(--ui-form-label-width, var(--ui-size-form-label)), 40%) minmax(0, 1fr)"
   reason: inline formのラベルを親幅40%で制限し入力領域を残す配置比率。checkbox分岐と同じ構造用途。aliasの固定40%式だけに一致させ、任意の幅・別の上書き値は許可しない。
-- {"file": "tests/fixture-app/foundation-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/locale-model'", "line": 5, "column": 36, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/date-range-picker'", "line": 6, "column": 46, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/text-input'", "line": 7, "column": 37, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-cva-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/text-input'", "line": 4, "column": 72, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-cva-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/selection-input'", "line": 5, "column": 59, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-cva-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/structured-input'", "line": 6, "column": 45, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-cva-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/choice-controls'", "line": 7, "column": 58, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-cva-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/date-input'", "line": 8, "column": 75, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-cva-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/calendar'", "line": 9, "column": 24, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-cva-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/radio-group'", "line": 9, "column": 100, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-cva-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/actions'", "line": 10, "column": 32, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-cva-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/inline-edit'", "line": 10, "column": 95, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-cva-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/filter-builder'", "line": 11, "column": 29, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-cva-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/listbox'", "line": 11, "column": 96, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-cva-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/transfer-list'", "line": 11, "column": 161, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-cva-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/tree-select'", "line": 12, "column": 26, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-cva-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/cascader'", "line": 12, "column": 91, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-new-forms.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/chat'", "line": 4, "column": 36, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-new-forms.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/specialist-model'", "line": 9, "column": 36, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-new-forms.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/media-model'", "line": 10, "column": 62, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-profile-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/card'", "line": 4, "column": 22, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-profile-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/tabs'", "line": 5, "column": 32, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-profile-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/table-model'", "line": 9, "column": 32, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-profile-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/data-table-view'", "line": 10, "column": 31, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-profile-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/timeline'", "line": 11, "column": 26, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-profile-specimens.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/specialist-model'", "line": 14, "column": 40, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-raw-forms.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/chat'", "line": 3, "column": 31, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/foundation-raw-forms.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/specialist-model'", "line": 7, "column": 36, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/media-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/image-media'", "line": 1, "column": 280, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/media-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/image-cropper'", "line": 1, "column": 370, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/media-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/media-player'", "line": 1, "column": 642, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/media-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/media-model'", "line": 1, "column": 769, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/runtime-residual-engines.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/specialist-model'", "line": 3, "column": 57, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/scheduler-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/scheduler-template'", "line": 6, "column": 38, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/scheduler-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/scheduler-model'", "line": 7, "column": 82, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/table-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/table-model'", "line": 12, "column": 59, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/transfer-timeline-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/transfer-list'", "line": 4, "column": 41, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/transfer-timeline-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/timeline'", "line": 5, "column": 37, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/transfer-timeline-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/overlay'", "line": 6, "column": 31, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/transfer-timeline-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/transfer-model'", "line": 7, "column": 65, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/transfer-timeline-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/infinite-scroll'", "line": 8, "column": 42, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/tree-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/tree'", "line": 6, "column": 20, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/tree-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/tree-select'", "line": 7, "column": 26, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/tree-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/cascader'", "line": 8, "column": 24, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/tree-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/organization-chart'", "line": 9, "column": 60, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/tree-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/tree-node-template'", "line": 10, "column": 32, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
-- {"file": "tests/fixture-app/tree-catalog.ts", "rule": "generated-internal-import", "source": "'../../.ui/generated/angular/tree-model'", "line": 11, "column": 66, "reason": "開発元の部品別fixtureが生成直後の部品・内部モデル・依存の境界を直接検証する import。公開入口を使う利用アプリの試験とは分け、対象部品や参照先を変更するときに再確認する。"}
 - {"file":"templates/angular/notifications.ts","rule":"literal-token","source":":host([data-two-edges=\"true\"]) .ui-notification-rail{max-block-size: calc((100dvh - 2 * var(--ui-space-section) - var(--ui-frame-header-height,0px) - var(--ui-frame-footer-height,0px) - var(--ui-space-control-gap)) / 2)}","line":144,"column":9,"reason":"上端と下端の通知レールが同時に表示される場合は、sticky領域と通知間隔を除いた実viewportの高さを両端で分ける。操作ボタンが重ならないようにする構造上限であり、通知自体の余白や寸法には既存トークンを使う。"}
-- {"file":"tests/fixture-app/composition-catalog.ts","rule":"literal-token","source":"@container (min-width: 56rem)","line":121,"column":5,"reason":"検証用カタログで、一覧と詳細を横並びにできるコンテナ幅を切り替える境界。対象をこのfixtureのcontainer queryに限定し、表示部品の余白や寸法は既存トークンに接続する。"}
+- {"file":"tests/fixture-app/composition-catalog.ts","rule":"literal-token","source":"@container (min-width: 56rem)","line":127,"column":5,"reason":"検証用カタログで、一覧と詳細を横並びにできるコンテナ幅を切り替える境界。対象をこのfixtureのcontainer queryに限定し、表示部品の余白や寸法は既存トークンに接続する。"}
 - {"file":"templates/angular/notifications.ts","rule":"literal-token","source":".ui-notification-rail:has(> .ui-notification-stack[data-position$=\"start\"]):not(:has(> .ui-notification-stack[data-position$=\"end\"])) .ui-notification-stack[data-position$=\"center\"]{margin-inline-end: max(0px, calc((100% - var(--ui-size-dialog)) / 2))}","line":157,"column":9,"reason":"開始側と中央の通知を並べるときは、レール幅から通知幅を引いた半分を終了側に確保する。折り返しても中央の通知を同じ位置に保ち、通知がレール幅を占めるときは余白をゼロにする。"}
 - {"file":"templates/angular/notifications.ts","rule":"literal-token","source":".ui-notification-rail:has(> .ui-notification-stack[data-position$=\"end\"]):not(:has(> .ui-notification-stack[data-position$=\"start\"])) .ui-notification-stack[data-position$=\"center\"]{margin-inline-start: max(0px, calc((100% - var(--ui-size-dialog)) / 2))}","line":160,"column":9,"reason":"終了側のスタックだけが中央スタックの隣に出る場合、中央スタックをレール幅の中心から始める相対配置。レール実幅から通知の設計幅を差し引き、折返し時に負の余白が生じないようにする。通知の寸法は既存トークンへ接続する。"}
 - {"file":"templates/angular/notifications.ts","rule":"literal-token","source":".ui-notification-rail:has(> .ui-notification-stack:nth-child(3)) .ui-notification-stack[data-position$=\"center\"]{margin-inline: max(0px, calc((100% - var(--ui-size-dialog)) / 2 * sign(3 * var(--ui-size-dialog) + 2 * var(--ui-space-control-gap) - 100%)))}","line":166,"column":9,"reason":"同じ辺の3列と列間の余白がレールに収まらない場合に限り、通知幅を除いた残りの幅を両側の余白にして中央の通知を独立した行に置く。通知幅と間隔はセマンティックトークンから取得する。"}

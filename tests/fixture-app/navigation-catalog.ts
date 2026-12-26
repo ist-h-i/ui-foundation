@@ -1,5 +1,17 @@
 import {afterRenderEffect,ChangeDetectionStrategy,Component,computed,ElementRef,signal,viewChild} from '@angular/core';
-import {ActionControl,AnchorNavigation,BottomNavigation,Breadcrumb,CollectionItem,CommandPalette,Icon,List,MegaMenu,Menubar,Navigation,NavigationItem,OverlayHost,SideNav,TabPanel,Tabs,Tag,StepNavigation,type StepNavigationItem,type AnchorNavigationItem,type BreadcrumbItem,type MegaMenuGroup,type MenuItem,type MenuSelection,type NavigationNode,type PaletteCommand} from '../../.ui/generated/angular/index';
+import { ActionControl } from '../../.ui/generated/angular/action-control';
+import {
+  AnchorNavigation, BottomNavigation, CommandPalette, MegaMenu, Menubar, SideNav,
+  type AnchorNavigationItem, type MegaMenuGroup, type MenuItem, type MenuSelection,
+  type NavigationNode, type PaletteCommand,
+} from '../../.ui/generated/angular/navigation-menus';
+import { Breadcrumb, Navigation, NavigationItem, type BreadcrumbItem } from '../../.ui/generated/angular/navigation';
+import { CollectionItem, List } from '../../.ui/generated/angular/collections';
+import { Icon } from '../../.ui/generated/angular/icons';
+import { OverlayHost } from '../../.ui/generated/angular/overlay';
+import { TabPanel, Tabs } from '../../.ui/generated/angular/containers';
+import { Tag } from '../../.ui/generated/angular/display';
+import { StepNavigation, type StepNavigationItem } from '../../.ui/generated/angular/step-navigation';
 interface FixtureTab {id:string;label:string;disabled?:boolean}
 @Component({selector:'fixture-app',standalone:true,imports:[ActionControl,AnchorNavigation,BottomNavigation,Breadcrumb,CollectionItem,CommandPalette,Icon,List,MegaMenu,Menubar,Navigation,NavigationItem,OverlayHost,SideNav,TabPanel,Tabs,Tag,StepNavigation],changeDetection:ChangeDetectionStrategy.OnPush,
  template:`<main [attr.data-ui-profile]="profile()" [attr.dir]="rtl()?'rtl':'ltr'"><h1>移動先とコマンド</h1><div class="settings catalog-settings"><label>表示設定<span class="ui-select-control fixture-select"><select class="ui-field-control" [value]="profile()" (change)="profile.set(value($event))"><option value="guided">guided</option><option value="dense">dense</option></select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></label><label><input type="checkbox" [checked]="rtl()" (change)="rtl.set(checked($event))">RTL</label><button #outsideFocus uiAction data-testid="outside" (click)="outsideCount.update(increment)">外側の操作</button><output data-testid="outside-count">{{outsideCount()}}</output></div>

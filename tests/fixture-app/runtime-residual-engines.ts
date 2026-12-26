@@ -1,6 +1,6 @@
 import {Component,ChangeDetectionStrategy,DestroyRef,ElementRef,input,output,inject,viewChild} from '@angular/core';
-import {Chart} from '../../.ui/generated/angular/chart';
-import type {ChartKind,ChartSeries,ChartSelection} from '../../.ui/generated/angular/specialist-model';
+import { Chart } from '../../.ui/generated/angular/chart';
+import { type ChartKind, type ChartSeries, type ChartSelection } from '../../.ui/generated/angular/feature-models';
 import type {EChartsType} from 'echarts/core';
 
 /** Test-only renderer comparison. Product Chart has no canvas renderer input. */

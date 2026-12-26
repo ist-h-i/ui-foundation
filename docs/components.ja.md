@@ -4,9 +4,9 @@
 
 画面で実現したい操作から、生成される Angular 部品を探すための一覧です。導入と生成は [CLI コマンド](commands.ja.md)、アプリへの組込み・依存関係・CSS・worker の配置は [生成 UI の利用ガイド](ui-library-consumer-guide.ja.md)を参照してください。
 
-下表は Angular の公開名です。利用する部品に合わせて生成先の公開入口を選びます。 [公開入口と Angular のビルド](ui-library-consumer-guide.ja.md#公開入口と-angular-のビルド)npm パッケージ本体から Angular 部品を直接 import する使い方ではありません。生成先の既定値は `.ui/generated/` です。必要な standalone 部品と、使う投影用 directive を利用画面の `imports` に追加します。
+下表は Angular の公開名です。部品・サービス・型は[生成した用途別の公開入口](ui-library-consumer-guide.ja.md#公開入口と-angular-のビルド)から読み込みます。生成先の既定値は `.ui/generated/` です。必要な standalone 部品と、使う投影用 directive を利用画面の `imports` に追加します。
 
-一覧では用途の近い部品を同じ行にまとめています。型・純関数・サービスを含む公開 API 全体は [API 目録](ui-library-api.json)、入力・イベント・復旧の詳細は各行のリンクを参照してください。
+一覧では用途の近い部品を同じ行にまとめています。開発版では [API 目録](ui-library-api.json) の `public_exports` から型・純関数・サービスを含むすべての公開名を検索できます。新規開発での推奨パスは `angular/<entry>`、同じ定義を公開する他の入口は `also_from` です。入力・イベント・復旧の詳細は各行のリンクを参照してください。
 
 ## 配置・コンテナ
 
@@ -178,7 +178,7 @@ Descriptions の値の差替えには `DescriptionTemplate` を使います。Ic
 | `DrawingSurface` / `DrawingToolbar` / `DrawingObjectList` / `DrawingLayers` / `DrawingInspector` | 図形・文字・接続線の編集、選択・変形、ページとレイヤー、整列・自動配置、履歴。 | SVG と任意の Canvas 描画を共通の `DrawingState` で切り替えます。追加パッケージは不要です。[組み合わせ例](ui-library-consumer-guide.ja.md#図形編集) |
 | `Chat` / `MessageList` / `MessageComposer` | メッセージ、編集中テキスト、添付、送信・再送・追加取得要求。 | backend・添付処理・送信結果をアプリへ接続。[詳細](ui-library-specialist-expansion-spec.ja.md#ファイルflowchat) |
 
-各 engine と型は利用アプリで解決できるように導入します。公開入口が専門部品の生成ソースも参照するため、使う画面の部品だけを見て依存を省けるとは限りません。正確な依存一覧と worker・CSS・資産・NOTICE の供給は [利用ガイド](ui-library-consumer-guide.ja.md#依存関係)に従ってください。
+利用する入口が参照するエンジンと型をアプリへ導入します。既存の `angular/index` を使い続ける場合は全専門部品の依存が必要です。正確な依存一覧と worker・CSS・資産・NOTICE の供給は [利用ガイド](ui-library-consumer-guide.ja.md#依存関係)に従ってください。
 
 ## 共通の言語・方向・プロファイル
 

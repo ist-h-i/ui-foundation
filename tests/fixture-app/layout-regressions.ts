@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
-import { ActionControl, ActionLink, Breadcrumb, FieldControl, FormField, Navigation, NavigationItem } from '../../.ui/generated/angular/index';
+import { ActionControl, ActionLink } from '../../.ui/generated/angular/action-control';
+import { Breadcrumb, Navigation, NavigationItem } from '../../.ui/generated/angular/navigation';
+import { FieldControl, FormField } from '../../.ui/generated/angular/core';
 
 @Component({
   selector: 'fixture-layout-regressions',
