@@ -287,3 +287,20 @@ ui-aspect-ratio > img, ui-aspect-ratio > video, ui-aspect-ratio > iframe { box-s
 /* Projected Card content keeps a single gap between adjacent regions. */
 ui-card .ui-card__body > :first-child { margin-block-start: 0; }
 ui-card .ui-card__body > :last-child, ui-card footer > :last-child { margin-block-end: 0; }
+
+.ui-code-heading > ui-copy-button > .ui-copy-result {
+  align-self: stretch;
+  contain: inline-size;
+  text-align: end;
+}
+/* Keep the pending message on its own row without widening the retry target. */
+.ui-code-heading > ui-copy-button > button.ui-action--busy {
+  column-gap: 0;
+}
+.ui-code-heading > ui-copy-button > button.ui-action--busy > .ui-action-content {
+  column-gap: var(--ui-space-control-gap);
+}
+.ui-code-heading > ui-copy-button > button.ui-action--busy > .ui-action-busy {
+  flex-basis: 100%;
+  contain: inline-size;
+}
