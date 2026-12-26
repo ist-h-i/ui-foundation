@@ -2131,7 +2131,7 @@
       "category": "layout-measurement",
       "detail": "runtime-measurement",
       "disposition": "retained-warning",
-      "source_sha256": "0a29991a9b529184d7001a4fa89810d88f39d1a2de2aac034458986a9fc702e5",
+      "source_sha256": "019064d693e6b948837f196e0011eb34d23c4889864413f68d3d5114d0ee0bd8",
       "producer": "dimensions().width をSVG pattern widthへ設定。WatermarkはtileWidth/tileHeightのnullをsemantic寸法へ、数値をfinite>0のpxへ写し、tile実getBoundingClientRectをdimensionsへ保存してSVG pattern幅高へ渡す。0以下のhidden測定を採用せずResizeObserverをdestroyで切断する。",
       "reason": "実tileの幅を繰返し描画へ合わせる計測値で、fixed design値の逸脱とは断定できず警告を残す。",
       "remaining_scope": "測定結果はCSS zoom、font、任意app override等に依存する。有限の検証寸法を全実測値や装飾watermarkの保護機能へ拡張しない。",
@@ -2144,19 +2144,19 @@
         {
           "file": "templates/angular/display-content.ts",
           "anchor": "[attr.width]=\"size.width\"",
-          "sha256": "0a29991a9b529184d7001a4fa89810d88f39d1a2de2aac034458986a9fc702e5",
+          "sha256": "019064d693e6b948837f196e0011eb34d23c4889864413f68d3d5114d0ee0bd8",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/display-content.ts",
           "anchor": "protected readonly dimensions=signal",
-          "sha256": "0a29991a9b529184d7001a4fa89810d88f39d1a2de2aac034458986a9fc702e5",
+          "sha256": "019064d693e6b948837f196e0011eb34d23c4889864413f68d3d5114d0ee0bd8",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/display-content.ts",
           "anchor": "private measure():void{const tile=",
-          "sha256": "0a29991a9b529184d7001a4fa89810d88f39d1a2de2aac034458986a9fc702e5",
+          "sha256": "019064d693e6b948837f196e0011eb34d23c4889864413f68d3d5114d0ee0bd8",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -2190,7 +2190,7 @@
       "category": "layout-measurement",
       "detail": "runtime-measurement",
       "disposition": "retained-warning",
-      "source_sha256": "0a29991a9b529184d7001a4fa89810d88f39d1a2de2aac034458986a9fc702e5",
+      "source_sha256": "019064d693e6b948837f196e0011eb34d23c4889864413f68d3d5114d0ee0bd8",
       "producer": "dimensions().height をSVG pattern heightへ設定。WatermarkはtileWidth/tileHeightのnullをsemantic寸法へ、数値をfinite>0のpxへ写し、tile実getBoundingClientRectをdimensionsへ保存してSVG pattern幅高へ渡す。0以下のhidden測定を採用せずResizeObserverをdestroyで切断する。",
       "reason": "実tileの高さを繰返し描画へ合わせる計測値。全CSS/DOM状態での値域と描画品質は未保証。",
       "remaining_scope": "測定結果はCSS zoom、font、任意app override等に依存する。有限の検証寸法を全実測値や装飾watermarkの保護機能へ拡張しない。",
@@ -2203,19 +2203,19 @@
         {
           "file": "templates/angular/display-content.ts",
           "anchor": "[attr.height]=\"size.height\"",
-          "sha256": "0a29991a9b529184d7001a4fa89810d88f39d1a2de2aac034458986a9fc702e5",
+          "sha256": "019064d693e6b948837f196e0011eb34d23c4889864413f68d3d5114d0ee0bd8",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/display-content.ts",
           "anchor": "protected readonly dimensions=signal",
-          "sha256": "0a29991a9b529184d7001a4fa89810d88f39d1a2de2aac034458986a9fc702e5",
+          "sha256": "019064d693e6b948837f196e0011eb34d23c4889864413f68d3d5114d0ee0bd8",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/display-content.ts",
           "anchor": "private measure():void{const tile=",
-          "sha256": "0a29991a9b529184d7001a4fa89810d88f39d1a2de2aac034458986a9fc702e5",
+          "sha256": "019064d693e6b948837f196e0011eb34d23c4889864413f68d3d5114d0ee0bd8",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5716,7 +5716,7 @@
       "category": "public-css-override",
       "detail": "css-cascade-consumer",
       "disposition": "retained-warning",
-      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+      "source_sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
       "producer": "repeat(var(--ui-form-columns,1),minmax(0,1fr))。FormLayoutはcolumnsをpositiveInteger、labelWidthをnullかfinite>0として検証する。spacing→host gapは0と3semantic tokenだけへ写す。FormField のフォーム表示は labelPosition に沿って grid/block/null を設定し、inline では40%で上限を付ける。global CSS consumerはform/fieldの継承aliasとsemantic fallback、checkbox :has分岐、media/horizontal overrideでused layoutを決める。 FormField の standalone は display:block と grid-template-columns:none を設定する。",
       "reason": "form列数producerの正整数検証と、上書き可能なCSS consumerを分離する。consumerの全writerを網羅できないためUnknownを保持。",
       "remaining_scope": "finite producerを証明してもglobal CSS consumerを任意owner/class/inline/importantの上書きから閉鎖しない。任意投影form構成/label/viewport/cascadeの全域は未確認。",
@@ -5731,7 +5731,7 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "grid-template-columns: repeat(var(--ui-form-columns, 1), minmax(0, 1fr))",
-          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+          "sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5807,7 +5807,7 @@
       "category": "public-css-override",
       "detail": "css-cascade-consumer",
       "disposition": "retained-warning",
-      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+      "source_sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
       "producer": "gap:var(--ui-form-gap,var(--ui-space-field))。FormLayoutはcolumnsをpositiveInteger、labelWidthをnullかfinite>0として検証する。spacing→host gapは0と3semantic tokenだけへ写す。FormField のフォーム表示は labelPosition に沿って grid/block/null を設定し、inline では40%で上限を付ける。global CSS consumerはform/fieldの継承aliasとsemantic fallback、checkbox :has分岐、media/horizontal overrideでused layoutを決める。 FormField の standalone は display:block と grid-template-columns:none を設定する。",
       "reason": "producer側gapは0/semantic3種へ限定済み。既存7px!importantが勝つ契約があるためconsumerを有限意味tokenだけだとは認定しない。",
       "remaining_scope": "finite producerを証明してもglobal CSS consumerを任意owner/class/inline/importantの上書きから閉鎖しない。任意投影form構成/label/viewport/cascadeの全域は未確認。",
@@ -5822,7 +5822,7 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "gap: var(--ui-form-gap, var(--ui-space-field))",
-          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+          "sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5898,7 +5898,7 @@
       "category": "public-css-override",
       "detail": "css-cascade-consumer",
       "disposition": "retained-warning",
-      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+      "source_sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
       "producer": "display:var(--ui-field-label-layout,var(--ui-form-label-layout,block))。FormLayoutはcolumnsをpositiveInteger、labelWidthをnullかfinite>0として検証する。spacing→host gapは0と3semantic tokenだけへ写す。FormField のフォーム表示は labelPosition に沿って grid/block/null を設定し、inline では40%で上限を付ける。global CSS consumerはform/fieldの継承aliasとsemantic fallback、checkbox :has分岐、media/horizontal overrideでused layoutを決める。 FormField の standalone は display:block と grid-template-columns:none を設定する。",
       "reason": "通常producerはgrid/block/nullでもglobal aliasの継承・app上書きと:has/media分岐が残る。構造keywordの許可だけで全consumer値を証明しない。",
       "remaining_scope": "finite producerを証明してもglobal CSS consumerを任意owner/class/inline/importantの上書きから閉鎖しない。任意投影form構成/label/viewport/cascadeの全域は未確認。",
@@ -5913,7 +5913,7 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "display:var(--ui-field-label-layout,var(--ui-form-label-layout,block))",
-          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+          "sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5989,7 +5989,7 @@
       "category": "public-css-override",
       "detail": "css-cascade-consumer",
       "disposition": "retained-warning",
-      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+      "source_sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
       "producer": "grid-template-columns:var(--ui-field-label-columns,var(--ui-form-label-columns,none))。FormLayoutはcolumnsをpositiveInteger、labelWidthをnullかfinite>0として検証する。spacing→host gapは0と3semantic tokenだけへ写す。FormField のフォーム表示は labelPosition に沿って grid/block/null を設定し、inline では40%で上限を付ける。global CSS consumerはform/fieldの継承aliasとsemantic fallback、checkbox :has分岐、media/horizontal overrideでused layoutを決める。 FormField の standalone は display:block と grid-template-columns:none を設定する。",
       "reason": "fieldまたはformのinline-label track式を継承する。40%上限の既存限定承認を、外部alias全体の承認へ広げない。",
       "remaining_scope": "finite producerを証明してもglobal CSS consumerを任意owner/class/inline/importantの上書きから閉鎖しない。任意投影form構成/label/viewport/cascadeの全域は未確認。",
@@ -6004,7 +6004,7 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "grid-template-columns:var(--ui-field-label-columns,var(--ui-form-label-columns,none))",
-          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+          "sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6080,7 +6080,7 @@
       "category": "public-css-override",
       "detail": "css-cascade-consumer",
       "disposition": "retained-warning",
-      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+      "source_sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
       "producer": "min(var(--ui-form-label-width,var(--ui-size-form-label)),40%) minmax(0,1fr) をinline checkboxのcolumnsへ設定。FormLayoutはcolumnsをpositiveInteger、labelWidthをnullかfinite>0として検証する。spacing→host gapは0と3semantic tokenだけへ写す。FormField のフォーム表示は labelPosition に沿って grid/block/null を設定し、inline では40%で上限を付ける。global CSS consumerはform/fieldの継承aliasとsemantic fallback、checkbox :has分岐、media/horizontal overrideでused layoutを決める。 FormField の standalone は display:block と grid-template-columns:none を設定する。",
       "reason": "公開label幅はvalidated positive pxまたはsemanticだがCSS aliasの上書きとcheckbox特有consumerは任意。40%は正当な入力領域確保の構造上限で、alias全値は未確認。",
       "remaining_scope": "finite producerを証明してもglobal CSS consumerを任意owner/class/inline/importantの上書きから閉鎖しない。任意投影form構成/label/viewport/cascadeの全域は未確認。",
@@ -6095,7 +6095,7 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "grid-template-columns:min(var(--ui-form-label-width,var(--ui-size-form-label)),40%) minmax(0,1fr)",
-          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+          "sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -6171,7 +6171,7 @@
       "category": "public-css-override",
       "detail": "css-cascade-consumer",
       "disposition": "retained-warning",
-      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+      "source_sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
       "producer": "object-fit:var(--ui-content-fit) を投影img/video/iframeへ適用。AspectRatioはratio finite>0、fitをlayoutKeyword(contain/cover/fill)で検証しhost --ui-content-fitへ写す。global consumer ui-aspect-ratio > img/video/iframe のobject-fitがaliasを読む。",
       "reason": "validated host keywordを任意CSS上書きから閉鎖しない。global consumerの全供給元とmedia描画が未保証なのでwarningを維持する。",
       "remaining_scope": "fit producerは有限でもglobal consumer aliasのlocal/inherited/important CSSは開いている。任意projected media/iframe内部・external stylesheetと全pixel条件は保証しない。",
@@ -6184,7 +6184,7 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "object-fit:var(--ui-content-fit)",
-          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+          "sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -8051,13 +8051,13 @@
         {
           "file": "tests/ui/display-catalog.spec.ts",
           "anchor": "Avatarは画像失敗を代替し、変更後の画像/サイズ/形状を描画する",
-          "sha256": "e448e34f4f10e569ec1f0bac2cf5d4ee4b0ee883c3577c5a1ee14e1a3aa5a432",
+          "sha256": "b5018b6bf7ee4ba2e7314ee52ed2bda0a49595a9cbe9546efd5300cda7c28eb1",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/display-catalog.spec.ts",
           "anchor": "Avatarの全サイズで拡大した代替文字が1行で枠内に収まる",
-          "sha256": "e448e34f4f10e569ec1f0bac2cf5d4ee4b0ee883c3577c5a1ee14e1a3aa5a432",
+          "sha256": "b5018b6bf7ee4ba2e7314ee52ed2bda0a49595a9cbe9546efd5300cda7c28eb1",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8165,13 +8165,13 @@
         {
           "file": "tests/ui/display-catalog.spec.ts",
           "anchor": "Avatarは画像失敗を代替し、変更後の画像/サイズ/形状を描画する",
-          "sha256": "e448e34f4f10e569ec1f0bac2cf5d4ee4b0ee883c3577c5a1ee14e1a3aa5a432",
+          "sha256": "b5018b6bf7ee4ba2e7314ee52ed2bda0a49595a9cbe9546efd5300cda7c28eb1",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/display-catalog.spec.ts",
           "anchor": "Avatarの全サイズで拡大した代替文字が1行で枠内に収まる",
-          "sha256": "e448e34f4f10e569ec1f0bac2cf5d4ee4b0ee883c3577c5a1ee14e1a3aa5a432",
+          "sha256": "b5018b6bf7ee4ba2e7314ee52ed2bda0a49595a9cbe9546efd5300cda7c28eb1",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8415,7 +8415,7 @@
       "category": "public-css-override",
       "detail": "open-action-scale-alias",
       "disposition": "retained-warning",
-      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+      "source_sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
       "producer": "Global .ui-action CSS sets --ui-action-size-factor=1; data-size small/medium/large and grouped inherited-size selectors choose .875/1/1.25. font-size consumes it with semantic text/control lengths.",
       "reason": "font-sizeの既知係数は無次元のsize variantであり、semantic長さへの積またはmaxとの合成は規則に適合する。ただしglobal CSSは複数component/nativeとButtonGroupの条件selectorへ届き、任意のclass/id・style/DOM writerと別stylesheetの上書き先をすべて閉じない。あるbuttonの安全値を別instanceのsize-factor供給として使えず、group状態の候補があるだけでは無条件consumerの完全性を認定できない。通常UI寸法のaliasなのでデータ用途例外にはしない。",
       "remaining_scope": "任意factor token列とCSS次元型、unknown class/style bag・dynamic DOM writer、groupとchild stateの全selector/cascade、任意内容/font/inline axis・block axisの使用寸法。",
@@ -8429,13 +8429,13 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "--ui-action-size-factor:1;",
-          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+          "sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "templates/angular/styles.css",
           "anchor": "--ui-action-size-factor:0.875;",
-          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+          "sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8511,7 +8511,7 @@
       "category": "public-css-override",
       "detail": "open-action-scale-alias",
       "disposition": "retained-warning",
-      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+      "source_sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
       "producer": "Global .ui-action CSS sets --ui-action-size-factor=1; data-size small/medium/large and grouped inherited-size selectors choose .875/1/1.25. min-block-size consumes it with semantic text/control lengths.",
       "reason": "min-block-sizeの既知係数は無次元のsize variantであり、semantic長さへの積またはmaxとの合成は規則に適合する。ただしglobal CSSは複数component/nativeとButtonGroupの条件selectorへ届き、任意のclass/id・style/DOM writerと別stylesheetの上書き先をすべて閉じない。あるbuttonの安全値を別instanceのsize-factor供給として使えず、group状態の候補があるだけでは無条件consumerの完全性を認定できない。通常UI寸法のaliasなのでデータ用途例外にはしない。",
       "remaining_scope": "任意factor token列とCSS次元型、unknown class/style bag・dynamic DOM writer、groupとchild stateの全selector/cascade、任意内容/font/inline axis・block axisの使用寸法。",
@@ -8525,13 +8525,13 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "--ui-action-size-factor:1;",
-          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+          "sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "templates/angular/styles.css",
           "anchor": "--ui-action-size-factor:0.875;",
-          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+          "sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8607,7 +8607,7 @@
       "category": "public-css-override",
       "detail": "open-action-scale-alias",
       "disposition": "retained-warning",
-      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+      "source_sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
       "producer": "Global .ui-action CSS sets --ui-action-size-factor=1; data-size small/medium/large and grouped inherited-size selectors choose .875/1/1.25. min-inline-size consumes it with semantic text/control lengths.",
       "reason": "min-inline-sizeの既知係数は無次元のsize variantであり、semantic長さへの積またはmaxとの合成は規則に適合する。ただしglobal CSSは複数component/nativeとButtonGroupの条件selectorへ届き、任意のclass/id・style/DOM writerと別stylesheetの上書き先をすべて閉じない。あるbuttonの安全値を別instanceのsize-factor供給として使えず、group状態の候補があるだけでは無条件consumerの完全性を認定できない。通常UI寸法のaliasなのでデータ用途例外にはしない。",
       "remaining_scope": "任意factor token列とCSS次元型、unknown class/style bag・dynamic DOM writer、groupとchild stateの全selector/cascade、任意内容/font/inline axis・block axisの使用寸法。",
@@ -8621,13 +8621,13 @@
         {
           "file": "templates/angular/styles.css",
           "anchor": "--ui-action-size-factor:1;",
-          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+          "sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
           "scope": "Read source at audited snapshot."
         },
         {
           "file": "templates/angular/styles.css",
           "anchor": "--ui-action-size-factor:0.875;",
-          "sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+          "sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9026,7 +9026,7 @@
       "category": "runtime-input",
       "detail": "optional-character-based-editor-sizing",
       "disposition": "retained-warning",
-      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+      "source_sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
       "producer": "FormField.controlCharacters defaults to null. fieldCharacterWidth validates a positive safe integer and resolvedCharacterWidth emits a ch length for that field.",
       "reason": "The optional input expresses the approximate editor width. The native field and the select or combobox anchor use that length with semantic padding and control size. The runtime value is neither a fixed theme token nor a validation limit.",
       "verified_scope": "The source model checks absence, invalid numeric values and the ch producer. The fixture exercises editor and anchor width, retained content and adjacent UI at both profiles.",
@@ -9079,7 +9079,7 @@
       "category": "runtime-input",
       "detail": "optional-character-based-editor-sizing",
       "disposition": "retained-warning",
-      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+      "source_sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
       "producer": "FormField.controlCharacters defaults to null. fieldCharacterWidth validates a positive safe integer and resolvedCharacterWidth emits a ch length for that field.",
       "reason": "The optional input expresses the approximate editor width. The native field and the select or combobox anchor use that length with semantic padding and control size. The runtime value is neither a fixed theme token nor a validation limit.",
       "verified_scope": "The source model checks absence, invalid numeric values and the ch producer. The fixture exercises editor and anchor width, retained content and adjacent UI at both profiles.",
@@ -9132,7 +9132,7 @@
       "category": "runtime-input",
       "detail": "optional-character-based-editor-sizing",
       "disposition": "retained-warning",
-      "source_sha256": "943586a52d6bffa79712f0cbad86601c4bcef31ab00468f2f21af45823c2f09a",
+      "source_sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
       "producer": "FormField.controlCharacters defaults to null. fieldCharacterWidth validates a positive safe integer and resolvedCharacterWidth emits a ch length for that field.",
       "reason": "The optional input expresses the approximate editor width. The native field and the select or combobox anchor use that length with semantic padding and control size. The runtime value is neither a fixed theme token nor a validation limit.",
       "verified_scope": "The source model checks absence, invalid numeric values and the ch producer. The fixture exercises editor and anchor width, retained content and adjacent UI at both profiles.",
@@ -9209,7 +9209,7 @@
         {
           "file": "tests/ui/display-catalog.spec.ts",
           "anchor": "灰色の面に文字と統計を直接置き、文字バッジをドットと切り替える",
-          "sha256": "e448e34f4f10e569ec1f0bac2cf5d4ee4b0ee883c3577c5a1ee14e1a3aa5a432",
+          "sha256": "b5018b6bf7ee4ba2e7314ee52ed2bda0a49595a9cbe9546efd5300cda7c28eb1",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         }
       ],
@@ -9760,7 +9760,7 @@
       "category": "runtime-input",
       "detail": "code-language-class",
       "disposition": "retained-warning",
-      "source_sha256": "0a29991a9b529184d7001a4fa89810d88f39d1a2de2aac034458986a9fc702e5",
+      "source_sha256": "019064d693e6b948837f196e0011eb34d23c4889864413f68d3d5114d0ee0bd8",
       "producer": "CodeBlock.checkedLanguage が空値と識別子を判定し、languageClass が code 要素の class に null または language- に続く識別子を渡す。",
       "reason": "言語名は英数字、下線、プラス、ハイフンに制限される。利用者が新しい言語名を指定でき、検査器はこの呼び出し経路ですべてのクラス候補を確定できない。",
       "verified_scope": "既定の計算式と入力検証を確認した。静的試験は検証式や読み取り元を変更した例を含む。ブラウザー試験は余計なクラスを含む入力の拒否と、typescript、c++、独自名への復帰を扱う。",
@@ -9773,7 +9773,7 @@
         {
           "file": "templates/angular/display-content.ts",
           "anchor": "protected readonly checkedLanguage=computed",
-          "sha256": "0a29991a9b529184d7001a4fa89810d88f39d1a2de2aac034458986a9fc702e5",
+          "sha256": "019064d693e6b948837f196e0011eb34d23c4889864413f68d3d5114d0ee0bd8",
           "scope": "空値と許可文字の判定、languageClass の計算式。"
         },
         {

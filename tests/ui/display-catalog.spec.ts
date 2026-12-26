@@ -233,7 +233,12 @@ for (const [width, height, scale] of [[1440, 900, 100], [360, 800, 200]]) {
     await expect(status).toContainText('コピーできませんでした');
     await expect(button).toBeFocused();
     await checkTarget();
-    expect(await status.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await status.evaluate(el =>
+      el.scrollWidth <= el.clientWidth && el.scrollHeight <= el.clientHeight
+    )).toBe(true);
+    const feedback = (await status.boundingBox())!;
+    const viewport = (await block.getByRole('region').boundingBox())!;
+    expect(feedback.y + feedback.height).toBeLessThanOrEqual(viewport.y);
     await page.mouse.click(x, y);
     await expect(page.getByTestId('copy-result')).toContainText('失敗 2');
     await externalCheckbox(page.getByLabel('コピーの応答を待つ', {exact:true}), false);
