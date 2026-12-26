@@ -78,6 +78,9 @@ const interactionAudit: Pick<CurrentAudit, 'dependencies'> =
   JSON.parse(await readFile(resolve(currentEvidence, 'interaction-reaudit.json'), 'utf8'));
 const drawingAudit: Pick<CurrentAudit, 'dependencies'> =
   JSON.parse(await readFile(resolve(currentEvidence, 'drawing-reaudit.json'), 'utf8'));
+const codeCopyAudit: Pick<CurrentAudit, 'dependencies'> = JSON.parse(
+  await readFile(resolve(root, 'tests/fixtures/static-checks/warning-followup/code-copy-reaudit.json'), 'utf8'),
+);
 // 09ee596c removed both the diagram renderer and its three position/zoom exceptions.
 // Keep the frozen purpose evidence, but never transfer those permissions to the new surface.
 const retiredDiagram = 'templates/angular/diagram.ts';
@@ -125,7 +128,7 @@ async function validateProofDependencies(item: Pick<Approval, 'id' | 'proof_sha2
       assert.ok(dependency.judgment.trim(), `${item.id}: relocation requires a purpose judgment`);
       reviewedHash = dependency.current_sha256;
     }
-    for (const audit of [formAppearanceAudit, compositionAudit, interactionAudit, drawingAudit]) {
+    for (const audit of [formAppearanceAudit, compositionAudit, interactionAudit, drawingAudit, codeCopyAudit]) {
       const update = audit.dependencies[currentFile];
       if (!update) continue;
       assert.equal(update.prior_sha256, reviewedHash, `${item.id}: re-audit must match the prior proof dependency`);
