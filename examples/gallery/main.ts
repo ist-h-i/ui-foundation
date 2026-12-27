@@ -64,7 +64,7 @@ class Gallery {
       body: t('夜が明ける前、東の岬に登った。雲と海のあいだに細い光が差すと、波の輪郭が一つずつ浮かんだ。',
         'Before dawn we climbed the eastern cape. A thin band of sunlight traced the edge of each wave.'),
       alt: t('赤い朝日と灯台の間に、海鳥が三羽。', 'Three seabirds glide between the rising sun and the lighthouse.') },
-    { id: 'wind', name: t('昼','Noon'), title: t('午後の風', 'Afternoon wind'),
+    { id: 'wind', name: t('昼','Day'), title: t('午後の風', 'Sea breeze'),
       body: t('海風が吹き始めると、丘の草は斜面の下から順に揺れた。岬の風速計が一日の最高値を記録した。',
         'The sea breeze moved up the hillside, bending the grass in waves. The cape recorded its strongest wind of the day.'),
       alt: t('風速計の向こうに白波が立ち、灯台の上には大きな入道雲。', 'Whitecaps beyond a wind gauge, with a towering cloud above the lighthouse.') },

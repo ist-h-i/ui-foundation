@@ -172,6 +172,39 @@ test('動き低減時もキーボードで時刻を指定し、風速を比較�
   await expect(time).toHaveAttribute('aria-valuetext', '21:12:00, 0°');
 });
 
+test('英語の見出しと目次は幅320px・文字200%でも単語の途中で折り返さない', async ({page}) => {
+  await page.setViewportSize({width:320, height:890});
+  await page.goto('/gallery.html?lang=en');
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+  const scenes = page.getByRole('navigation', {name:'Scenes'});
+  for (const name of ['Visit', 'Stations', 'Journal']) {
+    await scenes.getByRole('button', {name}).press('Enter');
+    await expect(page.locator('h1')).toBeVisible();
+    if (name === 'Stations') {
+      await page.getByRole('button', {name:'Profile'}).press('Enter');
+      await page.getByRole('combobox', {name:'Profile'}).selectOption('journal');
+    }
+    const split = await page.locator('h1, .chapter-title').evaluateAll(elements => {
+      const words: string[] = [];
+      for (const element of elements) {
+        const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        while (text.nextNode()) {
+          const node = text.currentNode;
+          for (const match of (node.textContent ?? '').matchAll(/[a-z]+/gi)) {
+            range.setStart(node, match.index);
+            range.setEnd(node, match.index + match[0].length);
+            if (range.getClientRects().length > 1) words.push(match[0]);
+          }
+        }
+      }
+      return words;
+    });
+    expect.soft(split, name).toEqual([]);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+  }
+});
+
 test('英語の5画面は幅320pxでページが横にはみ出さず、axeの重大な違反がない', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/gallery.html?lang=en');
@@ -181,8 +214,8 @@ test('英語の5画面は幅320pxでページが横にはみ出さず、axeの�
     ['Satellite', 'Over the island', 'orbit'],
     ['Journal', 'First light', 'journal'],
     ['Wind', 'Hourly wind', 'signal'],
-    ['Visit', 'Observatory night', 'guided'],
-    ['Stations', 'Observation stations', 'dense'],
+    ['Visit', 'Star party', 'guided'],
+    ['Stations', 'Station readings', 'dense'],
   ]) {
     await test.step(name, async () => {
       await scenes.getByRole('button', { name }).press('Enter');

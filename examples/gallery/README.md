@@ -27,7 +27,7 @@ Play a simulated 12-minute pass in 12 seconds. The marker, path and readout shar
 
 ## [島の手帖 / Journal](http://127.0.0.1:4183/gallery.html?scene=journal)
 
-目次で朝・昼・夕を選ぶと文章と挿絵が変わります。Choose dawn, noon or dusk to change the text, print and image description.
+目次で朝・昼・夕を選ぶと文章と挿絵が変わります。Choose Dawn, Day or Dusk to change the story, illustration and alt text.
 
 [設計意図 / Context](../ui/context/profiles/journal.yaml) · [設定値 / Tokens](../ui/tokens/profiles/journal.yaml)
 
@@ -41,7 +41,7 @@ Play a simulated 12-minute pass in 12 seconds. The marker, path and readout shar
 
 ![時間別風速 / Wind speed by hour](signal.png)
 
-## [夜の観測会 / Observatory night](http://127.0.0.1:4183/gallery.html?scene=guided)
+## [夜の観測会 / Star party](http://127.0.0.1:4183/gallery.html?scene=guided)
 
 集合場所と開始時刻を確かめて、日付と人数を選びます。「選び直す」で選択中の日付に戻ります。Check the meeting point and start time, then choose a date and group size. Editing returns focus to the selected date.
 
@@ -49,7 +49,7 @@ Play a simulated 12-minute pass in 12 seconds. The marker, path and readout shar
 
 ![観測会の確認 / Observatory visit](guided.png)
 
-## [観測地点 / Observation stations](http://127.0.0.1:4183/gallery.html?scene=dense)
+## [観測地点 / Station readings](http://127.0.0.1:4183/gallery.html?scene=dense)
 
 表と略図のどちらからでも地点を選べます。風速順に並べ替えても選択を保持します。東の岬だけは14時前後の記録も確認できます。Select a station on the map or in the table. Sorting keeps that selection. Only East cape has observations beyond the 14:00 snapshot.
 
