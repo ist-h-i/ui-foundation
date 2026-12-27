@@ -4956,7 +4956,7 @@
       "category": "runtime-input",
       "detail": "runtime-public-geometry-input",
       "disposition": "retained-warning",
-      "source_sha256": "aeb649ea404a8891ef3e8a139a0e15be067e0f2d5366d06b2edf6ddc235fa48a",
+      "source_sha256": "b4d6701b9fe9ddffe6f1d08f4a61160a59d08625b203698b9e1f0db76e56cd16",
       "producer": "folded()?null:checkedWidth() をnav inline-size.pxへ設定。SideNav.checkedWidthはnullまたはfinite>0を返す。folded時はbindingをnullに戻してCSS rail tokenを使い、展開時だけcheckedWidthをpxへ渡す。nav自体はmax-inline-size100%に制限される。",
       "reason": "native railへの復帰と公開pixel幅の二経路がある。妥当な入力検証でも任意幅のtoken適合/画面結果は閉じないのでwarningを維持する。",
       "remaining_scope": "任意正数widthと親width/CSS cascadeの全組合せを静的token集合へ閉じられない。公開pixel入力は用途限定構造値で、全描画品質の証明ではない。",
@@ -4969,13 +4969,13 @@
         {
           "file": "templates/angular/navigation-tree.ts",
           "anchor": "[style.inline-size.px]=\"folded()?null:checkedWidth()\"",
-          "sha256": "aeb649ea404a8891ef3e8a139a0e15be067e0f2d5366d06b2edf6ddc235fa48a",
+          "sha256": "b4d6701b9fe9ddffe6f1d08f4a61160a59d08625b203698b9e1f0db76e56cd16",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/navigation-tree.ts",
           "anchor": "protected readonly checkedWidth",
-          "sha256": "aeb649ea404a8891ef3e8a139a0e15be067e0f2d5366d06b2edf6ddc235fa48a",
+          "sha256": "b4d6701b9fe9ddffe6f1d08f4a61160a59d08625b203698b9e1f0db76e56cd16",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
