@@ -26,24 +26,69 @@ export function gaugeLayout(count:number,theme:SpecialistTheme,geometry?:ChartGe
  return {columns,rows,radius,labelWidth,lineHeight,detailHeight,titleOffset,detailOffset,height:count?rows*cellHeight:0,center:index=>[(index%columns+.5)*cellWidth,Math.floor(index/columns)*cellHeight+scale.padding+radius]};
 }
 export interface ChartPlotLayout {readonly width:number;readonly height:number;}
+// Keep the requested calendar and zone. A single long tick should not force
+// a second pan just to read its clock, even inside a scrollable plot.
+function timeTick(axis: ChartAxis, vertical: boolean, kind: ChartKind, series: readonly ChartSeries[],
+                  presentation: ChartPresentation, geometry?: ChartGeometry) {
+ if (axis.type !== 'time') return undefined;
+ const {locale, timeZone, dateTimeOptions} = presentation;
+ const date = timeZone === null ? null : new Intl.DateTimeFormat(locale, {...dateTimeOptions, timeZone});
+ // Measure once for the axis. Proportional digits can otherwise put 10:00
+ // and 11:00 on different baselines in adjacent ticks.
+ const exceeds = (value: number | null | undefined) => value != null && date &&
+   geometry?.measureText && geometry.width > 0 && geometry.measureText(date.format(value)) > geometry.width;
+ const wrap = exceeds(axis.min) || exceeds(axis.max) || series.some(item => item.points.some((point, index) =>
+   exceeds(vertical ? (kind === 'scatter' ? point.y : point.value) : point.x ?? index)));
+ return (value: unknown): string => {
+   if (typeof value !== 'number' || !Number.isFinite(value)) return String(value ?? '');
+   if (!date) throw new RangeError('Chart time axis needs an explicit timezone.');
+   const label = date.format(value);
+   if (!wrap) return label;
+   const parts = date.formatToParts(value);
+   const clock = parts.findIndex(p => p.type === 'hour' || p.type === 'dayPeriod');
+   if (clock <= 0 || !parts.slice(0, clock).some(p => p.type !== 'literal')) return label;
+   const before = parts.slice(0, clock).map(p => p.value).join('').trimEnd();
+   return before + '\n' + parts.slice(clock).map(p => p.value).join('');
+ };
+}
 /** Reserve real text space; category labels remain complete in a locally scrollable plot. */
 export function chartPlotLayout(kind:ChartKind,series:readonly ChartSeries[],x:ChartAxis,y:ChartAxis,legend:boolean,compact:boolean,theme:SpecialistTheme,geometry:ChartGeometry,presentation:ChartPresentation):ChartPlotLayout {
  const number=new Intl.NumberFormat(presentation.locale,presentation.numberOptions);
  if(kind==='gauge'){const min=y.min??0,max=y.max??100,scale=gaugeScaleGeometry(gaugeScaleLabels(min,max,value=>number.format(value)),theme,geometry);return {width:Math.max(geometry.width,(scale.radius+scale.padding)*2),height:0};}
  if(kind==='radar'){const radius=theme.controlSize*2,measure=geometry.measureText??((label:string)=>[...label].length*theme.fontSize),labelWidth=Math.max(theme.fontSize,...series.flatMap(item=>item.points.map(point=>measure(point.label)))),lineHeight=geometry.lineHeight>0?geometry.lineHeight:theme.fontSize*2;return {width:Math.max(geometry.width,2*(radius+labelWidth+theme.gap)),height:Math.max(theme.controlSize*5,2*(radius+lineHeight+theme.gap))};}
  if(compact||!['line','bar','area','scatter','heatmap'].includes(kind))return {width:geometry.width,height:0};
- const format=(value:number,axis:ChartAxis)=>axis.type==='time'?new Intl.DateTimeFormat(presentation.locale,{...presentation.dateTimeOptions,timeZone:presentation.timeZone!}).format(value):number.format(value);
+ const formatX = timeTick(x, false, kind, series, presentation, geometry) ?? number.format;
+ const formatY = timeTick(y, true, kind, series, presentation, geometry) ?? number.format;
  const width=(label:string)=>[...label].length*theme.fontSize,longest=(labels:readonly string[])=>Math.max(theme.fontSize,...labels.map(width));
  const points=series.flatMap(item=>item.points),coordinates=(axis:'x'|'y')=>[...new Set(points.map(point=>String(point[axis])))];
- const xLabels=x.type==='category'?(kind==='heatmap'?coordinates('x'):[...new Set(points.map(point=>point.label))]):points.map((point,index)=>format(point.x??index,x));
- const yLabels=y.type==='category'?coordinates('y'):[...points.filter(point=>point.value!==null).map(point=>format(kind==='scatter'?(point.y??point.value!):point.value!,y)),...([y.min,y.max,0].filter((value):value is number=>value!==undefined).map(value=>format(value,y)))];
+ const xLabels=x.type==='category'?(kind==='heatmap'?coordinates('x'):[...new Set(points.map(point=>point.label))]):points.map((point,index)=>formatX(point.x??index));
+ const yLabels=y.type==='category'?coordinates('y'):[...points.filter(point=>point.value!==null).map(point=>formatY(kind==='scatter'?(point.y??point.value!):point.value!)),...([y.min,y.max,0].filter((value):value is number=>value!==undefined).map(value=>formatY(value)))];
  const lineHeight=geometry.lineHeight>0?geometry.lineHeight:theme.fontSize*2;
- const xSpace=x.type==='category'?xLabels.reduce((total,label)=>total+width(label)+theme.gap,theme.gap):longest(xLabels)*4;
+ // Reserve space for the two ends and a middle tick. Time ticks come from
+ // the engine, so their count can exceed the requested number of intervals.
+ const timeWidth = (labels: readonly string[]) => {
+   const measure = geometry.measureText ?? width;
+   let widest = theme.fontSize;
+   for (const label of labels) {
+     for (const line of label.split('\n')) widest = Math.max(widest, measure(line));
+   }
+   return widest;
+ };
+ if (x.type === 'time') {
+   if (x.min !== undefined) xLabels.push(formatX(x.min));
+   if (x.max !== undefined) xLabels.push(formatX(x.max));
+ }
+ const ySpace = y.type === 'time' ? timeWidth(yLabels) : longest(yLabels);
+ const xSpace=x.type==='category'?xLabels.reduce((total,label)=>total+width(label)+theme.gap,theme.gap)
+   :x.type==='time'?timeWidth(xLabels)*3+theme.gap*2
+   :longest(xLabels)*4;
  const visualSpace=kind==='heatmap'?longest(points.map(point=>number.format(point.value??0)))+theme.gap*3:0;
- return {width:Math.max(geometry.width,Math.max(xSpace,width(x.label))+longest(yLabels)+theme.fontSize+lineHeight+theme.gap*6+visualSpace),height:Math.max(width(y.label),lineHeight*(y.type==='category'?Math.max(1,yLabels.length):8))+lineHeight*2+theme.gap*4+(legend?lineHeight+theme.gap*3:0)};
+ return {width:Math.max(geometry.width,Math.max(xSpace,width(x.label))+ySpace+theme.fontSize+lineHeight+theme.gap*6+visualSpace),height:Math.max(width(y.label),lineHeight*(y.type==='category'?Math.max(1,yLabels.length):8))+lineHeight*2+theme.gap*4+(legend?lineHeight+theme.gap*3:0)};
 }
 export function chartOptions(kind:ChartKind,series:readonly ChartSeries[],x:ChartAxis,y:ChartAxis,legend:boolean,selected:ChartSelection|null,theme:SpecialistTheme,compact=false,hiddenSeries:readonly string[]=[],presentation:ChartPresentation={locale:'ja-JP',timeZone:null,numberOptions:{},dateTimeOptions:{dateStyle:'medium',timeStyle:'short'}},geometry?:ChartGeometry):EChartsOption {
- const number=new Intl.NumberFormat(presentation.locale,presentation.numberOptions),numberLabel=(value:unknown)=>typeof value==='number'&&Number.isFinite(value)?number.format(value):String(value??''),axisLabel=(axis:ChartAxis)=>axis.type==='value'?numberLabel:axis.type==='time'?(value:unknown)=>{if(typeof value!=='number'||!Number.isFinite(value))return String(value??'');if(presentation.timeZone===null)throw new RangeError('Chart time axis needs an explicit timezone.');return new Intl.DateTimeFormat(presentation.locale,{...presentation.dateTimeOptions,timeZone:presentation.timeZone}).format(value);}:undefined;
+ const number=new Intl.NumberFormat(presentation.locale,presentation.numberOptions),numberLabel=(value:unknown)=>typeof value==='number'&&Number.isFinite(value)?number.format(value):String(value??'');
+ const axisLabel = (axis: ChartAxis, vertical: boolean) =>
+   axis.type === 'value' ? numberLabel : timeTick(axis, vertical, kind, series, presentation, geometry);
   const point=(seriesId:string,p:ChartPoint):Record<string,unknown>=>({id:p.id,name:p.label,value:p.value,applicationSeriesId:seriesId,selected:selected?.seriesId===seriesId&&selected.pointId===p.id,...(p.children?{children:p.children.map(child=>point(seriesId,child))}:{})});
   const labels=[...new Set(series.flatMap(s=>s.points.map(p=>p.label)))],colors=[theme.action,theme.success,theme.danger,theme.muted];
   const graphicLegend=!['pie','doughnut','gauge','treemap'].includes(kind);
@@ -55,7 +100,9 @@ export function chartOptions(kind:ChartKind,series:readonly ChartSeries[],x:Char
   const heatX=kind==='heatmap'?coordinates('x'):[],heatY=kind==='heatmap'?coordinates('y'):[];
   const lineHeight=geometry?.lineHeight&&geometry.lineHeight>0?geometry.lineHeight:theme.fontSize*2;
   const axis=(configuration:ChartAxis,data:readonly string[],vertical=false)=>{
-    const common={name:configuration.label,nameLocation:'middle' as const,nameRotate:vertical?90:0,nameGap:theme.gap,nameMoveOverlap:true,nameTextStyle:{color:theme.text,fontSize:theme.fontSize,lineHeight},min:configuration.min,max:configuration.max,axisLabel:{color:theme.text,fontSize:theme.fontSize,lineHeight,formatter:axisLabel(configuration)},axisLine:{lineStyle:{color:theme.border}},...(vertical?{splitLine:{lineStyle:{color:theme.border}}}:{})};
+    const common={name:configuration.label,nameLocation:'middle' as const,nameRotate:vertical?90:0,nameGap:theme.gap,nameMoveOverlap:true,nameTextStyle:{color:theme.text,fontSize:theme.fontSize,lineHeight},min:configuration.min,max:configuration.max,axisLabel:{color:theme.text,fontSize:theme.fontSize,lineHeight,formatter:axisLabel(configuration, vertical)},axisLine:{lineStyle:{color:theme.border}},...(vertical?{splitLine:{lineStyle:{color:theme.border}}}:{})};
+    if(configuration.type==='time')return {...common,type:'time' as const,splitNumber:3,
+      axisLabel:{...common.axisLabel,showMinLabel:true,showMaxLabel:true,hideOverlap:true}};
     return configuration.type==='category'?{...common,type:'category' as const,data:[...data],axisLabel:{...common.axisLabel,interval:0},...(kind==='heatmap'?{boundaryGap:true}:{})}:{...common,type:configuration.type};
   };
   const axes={xAxis:axis(x,kind==='heatmap'?heatX:labels),yAxis:axis(y,heatY,true)};

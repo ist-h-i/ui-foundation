@@ -56,3 +56,12 @@ fixture-app > main > a {
   background: var(--ui-color-action);
   border-color: var(--ui-color-action);
 }
+
+/* Keep the catalog frame aligned with the gallery. The application form,
+   editor canvases and runtime measurements have their own layouts. */
+@media (max-width: 46rem) {
+  fixture-app > main:not(.fixture-main):not(.fixture-custom-frame),
+  fixture-app > .frame > :is(header, main) {
+    padding-inline: var(--ui-space-frame-narrow);
+  }
+}

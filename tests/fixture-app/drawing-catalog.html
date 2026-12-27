@@ -1,4 +1,4 @@
-<main [class.expanded]="expanded()" [attr.data-ui-profile]="dense()?'dense':'guided'" [dir]="rtl()?'rtl':'ltr'" [attr.lang]="english()?'en':'ja'"
+<main class="fixture-custom-frame" [class.expanded]="expanded()" [attr.data-ui-profile]="dense()?'dense':'guided'" [dir]="rtl()?'rtl':'ltr'" [attr.lang]="english()?'en':'ja'"
   [uiLocale]="{locale:english()?'en-US':'ja-JP'}" [attr.data-selected]="selected()" [attr.data-count]="page().objects.length"
   [attr.data-revision]="state().revision" [attr.data-zoom]="state().viewport.zoom" [attr.data-dirty]="changed()">
   <header>

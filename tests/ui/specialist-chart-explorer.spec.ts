@@ -3,6 +3,33 @@ import {openSpecialistCatalog,openSpecialistSurface,profiles} from './specialist
 
 test.use({reducedMotion:'reduce'});
 
+test('the chart table uses y for scatter times and value for line times, preserving missing values', async ({page}) => {
+  await page.goto('/catalog/static-runtime');
+  const id = await page.evaluate(() => (window as any).__runtime.create('Chart', {
+    kind:'scatter', locale:'en-GB', timeZone:'UTC', dateTimeOptions:{hour:'2-digit',minute:'2-digit',hourCycle:'h23'},
+    yAxis:{type:'time',label:'Time'}, series:[{id:'s',label:'Series',points:[
+      {id:'a',label:'First',x:1,y:1791248400000,value:7}, {id:'b',label:'Second',x:2,y:1791252000000,value:9},
+    ]}],
+  }));
+  const chart = page.locator(`[data-runtime-id="${id}"]`);
+  const cells = chart.locator('tbody tr').first().locator('td');
+  await expect(cells.nth(1)).toHaveText('7');
+  await expect(cells.nth(2)).toContainText('01:00');
+  await expect(cells.nth(2)).toContainText('1791248400000');
+  await page.evaluate(id => (window as any).__runtime.update(id, {
+    kind:'line', series:[{id:'s',label:'Series',points:[
+      {id:'a',label:'First',value:1791252000000}, {id:'b',label:'Missing',value:null},
+    ]}],
+  }), id);
+  await expect(cells.nth(1)).toContainText('02:00');
+  await expect(cells.nth(1)).toContainText('1791252000000');
+  await expect(cells.nth(2)).not.toContainText(/\d:\d\d/);
+  await expect(chart.locator('tbody tr').nth(1)).not.toContainText(/\d:\d\d/);
+  await expect(chart.locator('svg')).toBeVisible();
+  await expect(chart.getByRole('alert')).toHaveCount(0);
+  expect(await page.evaluate(id => (window as any).__runtime.inspect(id).errors, id)).toEqual([]);
+});
+
 for(const profile of profiles){
  test(profile+': chart legend stays clear of axis labels and each gauge value has an independent readable position',async({page},info)=>{
   await openSpecialistCatalog(page,profile);

@@ -71,3 +71,11 @@ git ls-tree -r --name-only 2a3c554601c4d5839e759752ff04da3cdfeed671 research/dyn
 - **設定例に置いたもの**　[用途別の役割](../../examples/ui/tokens/semantic.yaml)で共通外周、ナビ、主題、区切り線を指定する。既存アプリへの必須設定は増やさず、プロファイル固有の色や密度を保つ。
 - **作例が持つもの**　[観測データと選択](../../examples/gallery/main.ts)、[図と操作](../../examples/gallery/gallery.html)、[構図](../../examples/gallery/gallery.css)、[挿絵](../../examples/gallery/art/)はアプリの責務。Primitives の寸法を画面で直に使わず、図の座標や画像の焦点などの例外は[理由と範囲](../../examples/ui/checks/exceptions.yaml)を限定した。
 - **検証の範囲**　[操作の試験](../../tests/ui/profile-gallery.spec.ts)と[拡大の試験](../../tests/ui/design-consistency.spec.ts)を参照。静的検査の一致、ブラウザでの操作、目視した構成、実ユーザーの評価は別々に扱う。自動検査で読みやすさや好みの優劣まで保証することはできない。
+
+## 共通部品で見直した点
+
+[カタログの外周](../../tests/fixture-app/catalog.css)も幅46rem以下で `space.frame-narrow` を使う。一般の部品ページと、統合例の見出し・本文が対象。入力作業に合わせて余白を詰めるアプリ、描画・再生の編集画面、実行時の計測専用画面では、それぞれが決めた幅を保つ。
+
+[時間軸](../../templates/angular/chart-options.ts)は、日付と時刻を一緒に置くと表示枠に収まらない場合に、同じ軸の時刻をそろえて改行する。両端を優先し、中間の目盛りは重なりに応じて間引く。[併設の表](../../templates/angular/chart.ts)には全件の値を残す。ブラウザの設定に依存せず、指定タイムゾーンでの日時とミリ秒の原値を照合できる。[文字拡大とタイムゾーンの試験](../../tests/ui/foundation.spec.ts)と[系列の種類を変える試験](../../tests/ui/specialist-chart-explorer.spec.ts)で確かめる。
+
+[月の選択](../../templates/angular/calendar.ts)、[メニューの操作対象](../../templates/angular/menu.ts)、[展開した本文](../../templates/angular/panels.ts)には、名前と操作の範囲が一緒に伝わる役割を持たせる。[操作の試験](../../tests/ui/design-consistency.spec.ts)は名前で対象を探し、キーボードでの開閉とフォーカスの戻り先も確認する。

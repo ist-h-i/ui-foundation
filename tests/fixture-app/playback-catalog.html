@@ -1,5 +1,5 @@
 @if(clockTest){<playback-clock-fixture/>} @else if(benchmark){<playback-benchmark/>} @else {
-<main [attr.data-ui-profile]="dense()?'dense':'guided'" [dir]="rtl()?'rtl':'ltr'" [attr.lang]="english()?'en':'ja'"
+<main class="fixture-custom-frame" [attr.data-ui-profile]="dense()?'dense':'guided'" [dir]="rtl()?'rtl':'ltr'" [attr.lang]="english()?'en':'ja'"
       [uiLocale]="{locale:english()?'en-US':'ja-JP',direction:rtl()?'rtl':'ltr'}" [attr.data-revision]="workspace().revision"
       [attr.data-drafts]="fields().length" [attr.data-draft-revision]="draftRevision()" [attr.data-reading]="reading()"
       [attr.data-dirty]="session().dirty()" [attr.data-time]="clock().timeMs" [attr.data-playing]="clock().playing">

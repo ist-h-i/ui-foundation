@@ -1,5 +1,28 @@
 import {expect, test} from './catalog-test';
 
+test('catalog and integration pages reserve the narrow frame for content, including the header', async ({page}) => {
+  for (const [path, selector, wide] of [
+    ['/catalog', 'fixture-app > main', '--ui-space-page'],
+    ['/catalog/foundation', 'fixture-app > main', '--ui-space-page'],
+    ['/catalog/integration', 'fixture-app > .frame > :is(header,main)', '--ui-space-field'],
+  ] as const) {
+    await page.goto(path);
+    const region = page.locator(selector);
+    await expect(region).toHaveCount(path === '/catalog/integration' ? 2 : 1);
+    for (const width of [737, 736, 320]) {
+      await page.setViewportSize({width, height: 830});
+      const role = width > 736 ? wide : '--ui-space-frame-narrow';
+      const padding = await region.evaluateAll((elements, role) => elements.map(element => {
+        const css = getComputedStyle(element);
+        return [css.paddingInlineStart, css.paddingInlineEnd, css.getPropertyValue(role).trim()];
+      }), role);
+      for (const [start, end, expected] of padding) {
+        expect.soft([start, end], path + ' ' + width).toEqual([expected, expected]);
+      }
+    }
+  }
+});
+
 test('the calendar and context menu expose named groups around their actions', async ({page}) => {
   await page.goto('/catalog');
   await page.getByRole('button', {name: '年の月一覧を切替', exact: true}).click();

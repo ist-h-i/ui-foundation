@@ -242,11 +242,57 @@ test('public CDK direction follows locale, explicit parent Dir and dynamic nativ
  await page.evaluate(()=>{const app=(window as any).__stage;app.nativeDirection.set('ltr');app.showBidiScope.set(true);});await expect(page.locator('#bidi-native')).toHaveAttribute('data-bidi-value','ltr');await page.evaluate(()=>{(window as any).__stage.nativeDirection.set(undefined);});await expect(page.locator('#bidi-native')).toHaveAttribute('data-bidi-value','rtl');expect(await page.locator('#bidi-native').evaluate(element=>getComputedStyle(element).direction)).toBe('rtl');
 });
 
+test('enlarged time ticks stay separate and the data table retains both local times and source coordinates', async ({page}) => {
+  await page.emulateMedia({reducedMotion: 'reduce'});
+  await page.setViewportSize({width: 320, height: 830});
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+  const chart = page.locator('#chart-time');
+  const labels = chart.locator('svg text').filter({hasText: /\d:\d\d/});
+  await expect(labels.first()).toBeVisible();
+  const ticks = () => labels.evaluateAll(nodes => {
+    const boxes = nodes.map(node => node.getBoundingClientRect()).sort((a,b) => a.left - b.left);
+    const plot = nodes[0]?.closest('svg')?.getBoundingClientRect();
+    const viewport = nodes[0]?.closest('.ui-specialist-plot-scroll')?.clientWidth;
+    return boxes.length > 1 && !!plot && boxes.every((box, i) =>
+      !!viewport && box.width <= viewport && box.left >= plot.left - 1 && box.right <= plot.right + 1 &&
+      Math.abs(box.top - boxes[0].top) <= 1 && (!i || box.left > boxes[i-1].right));
+  });
+  const rows = chart.locator('tbody tr');
+  await expect(rows).toHaveCount(2);
+  await expect.poll(ticks).toBe(true);
+  await expect(chart.locator('svg')).toContainText(/2026[./年-]10[./月-]0?6/);
+  for (const [i, time] of ['10:00', '11:00'].entries()) {
+    await expect(labels.filter({hasText: time})).toHaveCount(1);
+    const coordinate = rows.nth(i).locator('td').nth(2);
+    await expect(coordinate).toContainText(time);
+    await expect(coordinate).toContainText(['1791248400000','1791252000000'][i]);
+    const split = await coordinate.evaluate(el => {
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        for (const match of n.textContent!.matchAll(/\d{13}|\d\d:\d\d/g)) {
+          const range = new Range();
+          range.setStart(n, match.index);
+          range.setEnd(n, match.index + match[0].length);
+          const viewport = el.closest('.ui-specialist-scroll')!.clientWidth;
+          if (range.getClientRects().length > 1 || range.getBoundingClientRect().width > viewport) return match[0];
+        }
+      }
+      return null;
+    });
+    expect(split).toBeNull();
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
 test('Chart and Gantt inherit Intl presentation while explicit props and ISO model values retain priority',async({page})=>{
  await page.evaluate(()=>{(window as any).__stage.rootLocale.set({locale:'de-DE',timeZone:'UTC',dateInputFormat:'dd/MM/yyyy',numberOptions:{minimumFractionDigits:2,maximumFractionDigits:2},civilDateOptions:{year:'numeric',month:'2-digit',day:'2-digit'},dateTimeOptions:{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}});});
  await expect(page.locator('#chart-inherited table')).toContainText('1.234,50');await expect(page.locator('#chart-explicit table')).toContainText('1234.5');await expect(page.locator('#chart-time svg')).toContainText('01:00');await expect(page.locator('#gantt-inherited .ui-specialist-surface svg')).toContainText('06.10.2026');const date=page.locator('#gantt-inherited input[type=date]').first();await expect(date).toHaveValue('2026-10-06');await date.evaluate(element=>(window as any).__ganttDate=element);
+ await expect(page.locator('#chart-time table')).toContainText('01:00');
  await page.evaluate(()=>{(window as any).__stage.rootLocale.set({locale:'en-US',timeZone:'Asia/Tokyo',dateInputFormat:'dd/MM/yyyy',civilDateOptions:{year:'numeric',month:'2-digit',day:'2-digit'},dateTimeOptions:{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}});});await expect(page.locator('#chart-time svg')).toContainText('10:00');await expect(page.locator('#gantt-inherited .ui-specialist-surface svg')).toContainText('10/06/2026');expect(await date.evaluate(element=>element===(window as any).__ganttDate)).toBe(true);await expect(date).toHaveValue('2026-10-06');
+ await expect(page.locator('#chart-time table')).toContainText('10:00');
  await page.evaluate(()=>{(window as any).__stage.rootLocale.set({locale:'en-US',timeZone:null,dateInputFormat:'dd/MM/yyyy'});});await expect(page.locator('#chart-time [role=alert]')).toContainText('time zone');await expect(page.locator('#chart-inherited [role=alert]')).toHaveCount(0);await expect(date).toHaveValue('2026-10-06');
+ await expect(page.locator('#chart-time table')).not.toContainText(/\d:\d\d/);
+ await expect(page.locator('#chart-time table')).toContainText('1791248400000');
 });
 
 test('zoneless OnPush consumers observe direct FormControl values for vendor edits and asynchronous acknowledgement/reset',async({page})=>{

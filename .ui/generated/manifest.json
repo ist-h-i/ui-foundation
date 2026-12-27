@@ -86,10 +86,10 @@
       "sha256": "8070ecd96d0f9d9cec33566dfc0c2e1d52dc4b1075b005ecc31d6f48d0b8d5c2"
     },
     ".ui/generated/angular/chart-options.ts": {
-      "sha256": "53c8f4bfaa871bff1fee7970eb794179a28166b97ed8583b6b1ed83138e50a73"
+      "sha256": "4a1b097c10d9f0f0207a1e27cb9e7499396d5d98a9e73313de687d4038b3e94c"
     },
     ".ui/generated/angular/chart.ts": {
-      "sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24"
+      "sha256": "40a5b779b8d60675e3fad3d79ac0946a858b7207f4d173f1752747e6aa652a4a"
     },
     ".ui/generated/angular/chat.ts": {
       "sha256": "0c5d4ef73043a1fca4966d1b34f62e2fc9cec0debab29e4fe5ad22019e7cb830"
