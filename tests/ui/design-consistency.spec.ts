@@ -132,7 +132,7 @@ test('an uncertain response keeps the new input focused and in view', async ({pa
   await page.evaluate(() => document.documentElement.style.fontSize = '200%');
   await page.locator('#save-outcome').selectOption('unknown');
   const time = new Date('2026-10-05T00:00:00Z');
-  await page.clock.install({time});
+  await page.clock.install({time: time.getTime() - 60_000});
   await page.clock.pauseAt(time);
   const save = page.getByRole('button', {name: '変更を保存'});
   await save.press('Enter');
