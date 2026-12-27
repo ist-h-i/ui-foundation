@@ -71,7 +71,7 @@ test('profile comments, approvals and exception reasons survive the split', asyn
   assert.deepEqual(parse(await read(checks.policy)), { source_roots: ['src'] });
 });
 
-test('split fills omitted check lists and keeps nested roots distinct from fragment paths', async t => {
+test('[windows] split fills omitted check lists and keeps nested roots distinct from fragment paths', async t => {
   const { root, read, original, options } = await fixture(t);
   const configPath = 'ui/context/project.yml';
   await mkdir(resolve(root, 'ui/context'), { recursive: true });
@@ -104,7 +104,10 @@ test('init creates a nested split starter and refuses to replace it', async t =>
   const settings = await readProjectSettings(options);
   assert.equal(settings.input.default_language, 'ja');
   assert.deepEqual(settings.config.checks?.source_roots, ['src']);
+  const path = resolve(root, options.configPath);
+  const original = await readFile(path);
   await assert.rejects(migrateProject(options), /already exists/);
+  assert.deepEqual(await readFile(path), original);
 });
 
 test('split preserves the exact YAML extension used by the application', async t => {

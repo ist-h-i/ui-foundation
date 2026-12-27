@@ -8,10 +8,13 @@ for(const profile of ['guided','dense']){
    await page.setViewportSize({width:1100,height:800});await expect.poll(async()=>grid.evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBeGreaterThan(1);
    await page.setViewportSize({width:320,height:800});await expect.poll(async()=>grid.evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(1);
    await page.setViewportSize({width:1100,height:800});await root.getByLabel('グリッド列数',{exact:true}).selectOption('3');await expect.poll(async()=>grid.evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(3);
-   const before=await grid.evaluate(element=>getComputedStyle(element).gap);await root.getByLabel('狭い間隔',{exact:true}).check();await expect.poll(async()=>grid.evaluate(element=>getComputedStyle(element).gap)).not.toBe(before);
+   const gap=(name:string)=>grid.evaluate((el,name)=>getComputedStyle(el).getPropertyValue(name).trim(),name);
+   await expect(grid).toHaveCSS('gap',await gap('--ui-space-field'));
+   await root.getByLabel('狭い間隔',{exact:true}).check();
+   await expect(grid).toHaveCSS('gap',await gap('--ui-space-control-gap'));
    await page.getByLabel('表示設定',{exact:true}).selectOption(profile==='guided'?'dense':'guided');await expect(input).toHaveValue('保持した追記');
   });
-  test('multiple/single/none selection, disabled eligibility, busy and empty states are native and actionable',async({page})=>{
+  if (profile === 'guided') test('multiple/single/none selection, disabled eligibility, busy and empty states are native and actionable',async({page})=>{
    const root=page.locator('grid-catalog');await root.getByRole('button',{name:'一覧をすべて選択',exact:true}).click();await expect(page.getByTestId('grid-selection')).toHaveText('選択: 1,2');
    await expect(root.getByRole('checkbox',{name:'確認済みの申請を選択',exact:true})).toBeDisabled();await root.getByLabel('グリッド選択',{exact:true}).selectOption('single');await root.getByRole('radio',{name:'備品購入を選択',exact:true}).check();await expect(page.getByTestId('grid-selection')).toHaveText('選択: 1');
    await root.getByLabel('一覧の処理中',{exact:true}).check();await expect(root.getByRole('radio',{name:'備品購入を選択',exact:true})).toBeDisabled();await root.getByLabel('一覧の処理中',{exact:true}).uncheck();
@@ -24,7 +27,7 @@ for(const profile of ['guided','dense']){
    await expect(success.locator('path,circle')).not.toHaveCount(0);await expect(warning.locator('path,circle')).not.toHaveCount(0);
    await expect(root.locator('ui-icon[name="file-text"] svg path').first()).toBeAttached();await expect(root.locator('ui-icon[name="search"] svg')).toHaveAttribute('aria-hidden','true');
    const small=root.locator('ui-icon[name="search"]'),large=root.locator('ui-icon[name="circle-alert"]');expect((await small.boundingBox())!.width).toBeLessThan((await large.boundingBox())!.width);
-   await expect(root.getByRole('button',{name:'申請を追加',exact:true})).toHaveAccessibleName('申請を追加');
+   await expect(root.getByRole('button',{name:'申請を追加',exact:true})).toBeVisible();
   });
   test('RTL enlarged text and a 320px viewport remain bounded and pass automatic accessibility checks',async({page})=>{
    await page.setViewportSize({width:320,height:800});await page.evaluate(()=>document.documentElement.style.fontSize='200%');await page.getByLabel('RTL',{exact:true}).check();

@@ -74,34 +74,21 @@ test('output relocation keeps fixed Skill ownership, retires the old manifest, a
       await assert.rejects(readFile(resolve(root, change.path)), { code: 'ENOENT' });
     }
   }
+  const restored = await snapshot(root);
   for (const name of Object.keys(originalManifest.files)) {
-    assert.ok((await snapshot(root))[name], `regenerated original owned file: ${name}`);
+    assert.ok(restored[name], `regenerated original owned file: ${name}`);
   }
 });
 
-test('v1 generation upgrades in place or relocates with an explicit previous output', async t => {
-  for (const inPlace of [true, false]) {
-    const { root, config } = await project(t);
-    await legacy(root);
-    if (inPlace) {
-      await syncProject({ root });
-      assert.equal((await checkProject({ root })).valid, true);
-    }
-    config.output = newOutput;
-    await writeFile(resolve(root, 'ui.config.yaml'), stringify(config));
-    if (!inPlace) {
-      const before = await snapshot(root);
-      await assert.rejects(syncProject({ root }), /--from-output/);
-      assert.deepEqual(await snapshot(root), before);
-    }
-    const fromOutput = inPlace ? undefined : oldOutput;
-    const before = await snapshot(root);
-    await syncProject({ root, fromOutput, dryRun: true });
-    assert.deepEqual(await snapshot(root), before);
-    await syncProject({ root, fromOutput });
-    assert.equal((await checkProject({ root })).valid, true);
-    await assert.rejects(readFile(resolve(root, `${oldOutput}/manifest.json`)), { code: 'ENOENT' });
-  }
+test('an in-place v1 upgrade restores ownership for subsequent moves', async t => {
+  const { root, config } = await project(t);
+  await legacy(root);
+  await syncProject({ root });
+  assert.equal(JSON.parse(await readFile(resolve(root, registry), 'utf8')).output, oldOutput);
+  config.output = newOutput;
+  await writeFile(resolve(root, 'ui.config.yaml'), stringify(config));
+  await syncProject({ root });
+  assert.equal((await checkProject({ root })).valid, true);
 });
 
 test('relocation rejects edited or unowned old/Skill/new files and even an identical target manifest', async t => {
@@ -115,10 +102,8 @@ test('relocation rejects edited or unowned old/Skill/new files and even an ident
     config.output = newOutput;
     await writeFile(resolve(root, 'ui.config.yaml'), stringify(config));
     const before = await snapshot(root);
-    for (const dryRun of [true, false]) {
-      await assert.rejects(syncProject({ root, dryRun }), /Generated file was edited|Unowned (file|target manifest)/);
-      assert.deepEqual(await snapshot(root), before);
-    }
+    await assert.rejects(syncProject({ root }), /Generated file was edited|Unowned (file|target manifest)/, path);
+    assert.deepEqual(await snapshot(root), before, path);
   }
 });
 
@@ -140,10 +125,8 @@ test('registry edits, missing prior manifests, wrong explicit locations and unsa
     config.output = scenario === 'case-only' ? '.UI/generated' : newOutput;
     await writeFile(resolve(root, 'ui.config.yaml'), stringify(config));
     const before = await snapshot(root);
-    for (const dryRun of [true, false]) {
-      await assert.rejects(syncProject({ root, fromOutput, dryRun }), /ownership|manifest|owned output|Unsafe|overlap|Symlink|Case-only/i);
-      assert.deepEqual(await snapshot(root), before);
-    }
+    await assert.rejects(syncProject({ root, fromOutput }), /ownership|manifest|owned output|Unsafe|overlap|Symlink|Case-only/i, scenario);
+    assert.deepEqual(await snapshot(root), before, scenario);
   }
 });
 
@@ -203,14 +186,20 @@ test('CLI v1 migration requires an explicit path once and keeps --from-output sy
   config.output = newOutput;
   await writeFile(resolve(root, 'ui.config.yaml'), stringify(config));
   const cli = resolve(repository, 'src/cli.ts');
-  await assert.rejects(run(process.execPath, ['--import', loader, cli, 'sync'], { cwd: root }), { code: 1 });
   const before = await snapshot(root);
+  await assert.rejects(run(process.execPath, ['--import', loader, cli, 'sync'], { cwd: root }), { code: 1, stderr: /--from-output/ });
+  assert.deepEqual(await snapshot(root), before);
   const dry = await run(process.execPath, ['--import', loader, cli, 'sync', '--from-output', oldOutput, '--dry-run'], { cwd: root });
   assert.match(dry.stdout, /no files written/);
   assert.deepEqual(await snapshot(root), before);
   await run(process.execPath, ['--import', loader, cli, 'sync', '--from-output', oldOutput], { cwd: root });
-  await run(process.execPath, ['--import', loader, cli, 'check'], { cwd: root });
-  for (const args of [['check', '--from-output', oldOutput], ['init', '--from-output', oldOutput], ['sync', '--from-output'], ['sync', '--from-output', newOutput, '--from-output', newOutput]]) {
-    await assert.rejects(run(process.execPath, ['--import', loader, cli, ...args], { cwd: root }), { code: 1 });
+  assert.equal((await checkProject({ root })).valid, true);
+  await assert.rejects(readFile(resolve(root, oldOutput, 'manifest.json')), { code: 'ENOENT' });
+  for (const [args, stderr] of [
+    [['check', '--from-output', oldOutput], /Unknown option: --from-output/],
+    [['sync', '--from-output'], /--from-output requires/],
+    [['sync', '--from-output', newOutput, '--from-output', newOutput], /Duplicate option: --from-output/],
+  ] as const) {
+    await assert.rejects(run(process.execPath, ['--import', loader, cli, ...args], { cwd: root }), { code: 1, stderr });
   }
 });

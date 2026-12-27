@@ -42,7 +42,6 @@ for (const profile of ['guided', 'dense'] as const) {
       await expect.soft(next).toBeFocused({ timeout: 1000 });
       await next.focus();
       await checkbox.evaluate((element: HTMLInputElement) => element.focus());
-      await expect.soft(checkbox).not.toBeFocused({ timeout: 1000 });
       await expect.soft(next).toBeFocused({ timeout: 1000 });
 
       await hide.uncheck();

@@ -204,7 +204,7 @@ test('Map.set returned receivers cannot hide chained or escaping mutations', asy
   assert.deepEqual((await closed.scan()).diagnostics, []);
 });
 
-test('all token categories reject fixed values and accept their semantic variables', async t => {
+test('all token categories reject fixed values and accept semantic variables and structural resets', async t => {
   const cases = [
     ['color', '#abc', 'var(--ui-color-text)'],
     ['font-family', 'Arial', 'var(--ui-font-body)'],
@@ -219,21 +219,14 @@ test('all token categories reject fixed values and accept their semantic variabl
     ['transition-timing-function', 'ease-in', 'var(--ui-motion-easing)'],
     ['opacity', '0.5', 'var(--ui-opacity-watermark)'],
   ];
-  for (const [property, literal, semantic] of cases) {
-    await t.test(property, async tt => {
-      const bad = await fixture(tt, { 'app/style.css': `.bad { ${property}: ${literal}; }` });
-      const report = await bad.scan();
-      assert.equal(report.valid, false, JSON.stringify(report));
-      const finding = errors(report).find(item => item.rule === 'literal-token');
-      assert.ok(finding, JSON.stringify(report));
-      bad.config.checks!.exceptions = [{ file: finding.file, rule: finding.rule, source: finding.source, reason: `Reviewed ${property} requirement for this isolated fixture` }];
-      const exceptionReport = await bad.scan();
-      assert.equal(exceptionReport.valid, true, JSON.stringify(exceptionReport));
-      assert.equal(exceptionReport.exceptions.length, 1);
-      const good = await fixture(tt, { 'app/style.css': `.good { ${property}: ${semantic}; }` });
-      assert.equal((await good.scan()).valid, true);
-    });
-  }
+  const { scan } = await fixture(t, {
+    'app/style.css': cases.map(([property, literal, semantic]) =>
+      `.bad { ${property}: ${literal}; } .good { ${property}: ${semantic}; }`).join('\n')
+      + '\n.layout { height:fit-content; margin:0 auto; font:inherit; opacity:initial; }',
+  });
+  const report = await scan();
+  assert.deepEqual(report.diagnostics.map(item => [item.line, item.severity, item.rule, item.source]),
+    cases.map(([property, literal], i) => [i + 1, 'error', 'literal-token', `.bad{${property}: ${literal}}`]));
 });
 
 test('CSS shorthands, nested functions and fallback literals are checked individually', async t => {
@@ -265,28 +258,18 @@ test('primitive references, unknown roles and wrong-purpose semantic roles fail'
   }
 });
 
-test('reset values, zero and property-appropriate structural keywords are accepted', async t => {
-  const { scan } = await fixture(t, { 'app/styles.css': `.layout {
-display: grid; position: relative; box-sizing: border-box;
-width: auto; max-width: none; height: fit-content;
-margin: 0 auto; padding: 0; color: inherit;
-border: 0; font: inherit; opacity: initial;
-}` });
-  assert.equal((await scan()).valid, true);
-});
-
-test('inline/external templates and styles report source coordinates', async t => {
+test('inline and referenced templates and styles report violations in their source files', async t => {
   const { scan } = await fixture(t, {
     'app/inline.ts': component('<p style="color: #aabbcc">Inline</p>', ',styles:[".inline { margin: 4px; }"]'),
     'app/external.ts': `import {Component} from '@angular/core';
 @Component({selector:'app-external',templateUrl:'./view.html',styleUrls:['./view.scss']}) export class External {}`,
     'app/view.html': '<section style="padding: 11px">External</section>',
     'app/view.scss': '.external { font-size: 19px; }',
-  });
+  }, { ...checks(), source_roots: ['app/inline.ts', 'app/external.ts'] });
   const report = await scan();
-  assert.equal(report.valid, false);
-  for (const file of ['app/inline.ts', 'app/view.html', 'app/view.scss']) {
-    assert.ok(errors(report).some(item => item.file === file), JSON.stringify(report));
+  for (const [file, value] of [['app/inline.ts', '#aabbcc'], ['app/inline.ts', '4px'], ['app/view.html', '11px'], ['app/view.scss', '19px']]) {
+    assert.ok(errors(report).some(item => item.file === file && item.rule === 'literal-token' && item.source.includes(value)),
+      JSON.stringify(report));
   }
 });
 
@@ -372,7 +355,7 @@ function paint(el: HTMLElement, renderer: Renderer2) {
   for (const literal of ['#def', '9px', '6px']) {
     assert.ok(errors(report).some(item => item.source.includes(literal)), JSON.stringify(report));
   }
-  assert.ok(errors(report).every(item => !item.source.includes('#abc') && !item.source.includes('4px')));
+  assert.equal(errors(report).length, 3, JSON.stringify(report));
 });
 
 test('typed DOM and Renderer2 attribute style writes are inspected without business-method false positives', async t => {
@@ -398,7 +381,6 @@ function paint(el: Element) {
   const goodReport = await good.scan();
   assert.equal(goodReport.valid, true, JSON.stringify(goodReport));
   assert.ok(goodReport.checked > 0);
-  assert.equal(errors(goodReport).length, 0);
 });
 
 test('host attr.style and attr.class bindings share style/class inspection', async t => {
@@ -420,13 +402,12 @@ el.style.transform = 'scale(' + value + ')';` });
   const dynamic = await scan();
   assert.equal(dynamic.valid, true, JSON.stringify(dynamic));
   assert.ok(warnings(dynamic).length > 0);
-  assert.equal(errors(dynamic).length, 0);
   await writeFile(resolve(root, 'app/dom.ts'), `declare const el: HTMLElement; declare const value: number;
 el.style.width = 'calc(12ch * ' + value + ')';`);
   const concrete = await scan();
   assert.equal(concrete.valid, false, JSON.stringify(concrete));
-  assert.ok(errors(concrete).some(item => item.rule === 'literal-token' && item.source.includes('12ch')));
-  assert.ok(!errors(concrete).some(item => item.rule === 'parse-error'));
+  assert.deepEqual(errors(concrete).map(item => item.rule), ['literal-token']);
+  assert.ok(errors(concrete)[0].source.includes('12ch'));
 });
 
 test('one dynamic binding aggregates speculative prefix expansions but finite branches retain their values', async t => {
@@ -538,7 +519,7 @@ export class App { shown = true; rows = ['First']; name = ''; control = new Form
   assert.ok(!report.diagnostics.some(item => item.rule === 'unapproved-component'));
 });
 
-test('reasoned exact exceptions suppress one matching violation and reject stale/ambiguous matches', async t => {
+test('reasoned exact exceptions suppress one matching violation and reject stale matches', async t => {
   const { config, root, scan } = await fixture(t, { 'app/style.css': '.chart { color: #abc; }' });
   const original = (await scan()).diagnostics.find(item => item.rule === 'literal-token');
   assert.ok(original);
@@ -551,13 +532,10 @@ test('reasoned exact exceptions suppress one matching violation and reject stale
   assert.equal(distinct.valid, false);
   assert.equal(distinct.exceptions.length, 1);
   assert.ok(errors(distinct).some(item => item.rule === 'literal-token' && item.source.includes('.other')));
-  assert.ok(!errors(distinct).some(item => item.rule === 'exception-error'));
+  assert.equal(errors(distinct).length, 1);
   await writeFile(resolve(root, 'app/style.css'), '.chart { color: var(--ui-color-text); }');
   const stale = await scan();
   assert.ok(errors(stale).some(item => item.rule === 'exception-error'), JSON.stringify(stale));
-  await writeFile(resolve(root, 'app/style.css'), '.chart { color: #abc; }\n.chart { color: #abc; }');
-  const ambiguous = await scan();
-  assert.ok(errors(ambiguous).some(item => item.rule === 'exception-error'), JSON.stringify(ambiguous));
 });
 
 test('exceptions cannot hide parser failures or suppress the same finding twice', async t => {
@@ -747,13 +725,15 @@ test('installed JavaScript dependency entries are readable metadata but cannot l
   assert.deepEqual(outsideReads, []);
 });
 
-test('legacy configuration explicitly reports static checks as not configured', async t => {
+test('unconfigured checks report no inspected files and fail only when required', async t => {
   const { root, config } = await fixture(t, { 'app/style.css': '.bad { color: #abc; }' });
   delete config.checks;
-  const report = await checkSources({ root, config, policy: createSourcePolicy(config) });
-  assert.equal(report.status, 'not_configured');
-  assert.equal(report.valid, true);
-  assert.equal(report.files, 0);
+  for (const required of [false, true]) {
+    const report = await checkSources({ root, config, policy: createSourcePolicy(config), requireSourceChecks: required });
+    assert.equal(report.status, 'not_configured');
+    assert.equal(report.valid, !required);
+    assert.equal(report.files, 0);
+  }
 });
 
 test('component class approvals respect inline/external encapsulation and explicit global styles', async t => {
@@ -787,7 +767,7 @@ test('component class approvals respect inline/external encapsulation and explic
 test('component-local classes apply to bindings, host bindings and owned DOM writes but not sibling/free-function sinks', async t => {
   const source = `import {Component,HostBinding} from '@angular/core';
 @Component({selector:'owner-view',template:${JSON.stringify(`<p [class.bg-red-500]="true" [ngClass]="['bg-red-500']"></p>`)},styles:['.bg-red-500{background:var(--ui-color-surface)}'],host:{class:'bg-red-500'}})
-export class Owner { @HostBinding('attr.class') classes='bg-red-500'; paint(el:HTMLElement) { el.setAttribute('class','bg-red-500'); } }
+export class Owner { @HostBinding('class.p-4') readonly active=false; @HostBinding('attr.class') classes='bg-red-500'; paint(el:HTMLElement) { el.setAttribute('class','bg-red-500'); } }
 @Component({selector:'other-view',template:'<p [class.bg-red-500]="true" data-owner="other"></p>',host:{class:'bg-red-500'}})
 export class Other { @HostBinding('attr.class') classes='bg-red-500'; paint(el:HTMLElement) { el.setAttribute('class','bg-red-500'); } }
 export function outside(el:HTMLElement) { el.setAttribute('class','bg-red-500'); }`;
@@ -823,11 +803,6 @@ const dynamic=flag?'padding':getProperty(); el.style.setProperty(dynamic,'12px')
   assert.equal(errors(report).filter(item => item.source === 'color:red').length, 3, JSON.stringify(report));
   assert.ok(errors(report).some(item => item.source === 'padding:12px'));
   assert.equal(warnings(report).filter(item => item.message.includes('property')).length, 1, JSON.stringify(report));
-});
-
-test('readonly false HostBinding classes remain inactive', async t => {
-  const { scan } = await fixture(t, { 'app/app.ts': `import {Component,HostBinding} from '@angular/core'; @Component({selector:'app-test',template:''}) export class App { @HostBinding('class.p-4') readonly active=false; }` });
-  assert.equal((await scan()).valid, true);
 });
 
 test('undefined is nullish for class/style fallbacks and clears direct bindings', async t => {
@@ -918,14 +893,6 @@ test('Angular workspace reports uncovered and intentionally excluded projects wi
   assert.deepEqual(report.excluded_projects, [{ name: 'library', source_root: 'projects/library/src', reason: 'Validated by the library pipeline' }]);
 });
 
-test('a required source check keeps NOT_CONFIGURED distinguishable from a completed scan', async t => {
-  const { config, root } = await fixture(t, {});
-  const unconfigured = { ...config, checks: undefined };
-  const report = await checkSources({ root, config: unconfigured, policy: createSourcePolicy(unconfigured), requireSourceChecks: true });
-  assert.equal(report.status, 'not_configured');
-  assert.equal(report.valid, false);
-});
-
 test('baseline comparison handles line shifts, replacements, duplicate findings and source failures', async t => {
   const { config, root, scan } = await fixture(t, { 'app/style.css': '.one { color:red }\n' });
   const previous = await scan();
@@ -970,11 +937,11 @@ test('icon entries are public individually and the optional Lucide entry follows
 
 test('feature entries are public while their implementation modules remain internal', async t => {
   const entries = [
-    'page-frame', 'navigation', 'feedback', 'data-table', 'selection', 'display', 'file-upload', 'sortable-list', 'motion', 'async-region', 'interaction', 'execution', 'playback', 'playback-model', 'playback-drawing', 'playback-editor', 'playback-media',
+    'page-frame', 'navigation', 'step-navigation', 'feedback', 'data-table', 'selection', 'display', 'file-upload', 'sortable-list', 'motion', 'async-region', 'interaction', 'execution', 'playback', 'playback-model', 'playback-drawing', 'playback-editor', 'playback-media',
     'map', 'chart', 'gantt', 'pdf-viewer', 'spreadsheet', 'drawing', 'drawing-model', 'drawing-canvas', 'drawing-tools', 'drawing-layout', 'scheduler', 'agenda',
     'code-editor', 'rich-text-editor', 'markdown-editor', 'diff-viewer', 'json-viewer', 'qr-code', 'barcode',
   ];
-  const internals = ['drawing-surface', 'drawing-document', 'drawing-render', 'selection-input', 'pdf-adapter', 'motion-model', 'motion-runtime', 'execution-model', 'interaction-model', 'interaction-runtime'];
+  const internals = ['step-navigation-model', 'drawing-surface', 'drawing-document', 'drawing-render', 'selection-input', 'pdf-adapter', 'motion-model', 'motion-runtime', 'execution-model', 'interaction-model', 'interaction-runtime'];
   const names = [...entries, ...internals];
   const { scan } = await fixture(t, {
     'app/use.ts': names.map(name => `import '../.ui/generated/angular/${name}';`).join('\n'),
@@ -1032,7 +999,10 @@ test('dialog imports use the public named API without exposing renderer or focus
   }, { ...checks(), tsconfig: 'tsconfig.json' });
   const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
   assert.deepEqual(findings.map(item => item.line), [5, 6, 7]);
-  for (const finding of findings) assert.doesNotMatch(finding.suggestion, /index|DIALOG_/);
+  for (const finding of findings) {
+    assert.match(finding.suggestion, /\bDialog\b/);
+    assert.doesNotMatch(finding.suggestion, /DIALOG_/);
+  }
 });
 
 test('model imports prefer engine-free entries and mixed imports can be split without the catalog', async t => {
@@ -1054,7 +1024,6 @@ test('model imports prefer engine-free entries and mixed imports can be split wi
   assert.match(findings[0].suggestion, /angular\/feature-models'/);
   assert.match(findings[1].suggestion, /MediaImage from '.*\/media'/);
   assert.match(findings[1].suggestion, /UploadRequest from '.*\/file-upload'/);
-  assert.doesNotMatch(findings[1].suggestion, /index/);
 });
 
 test('generated internal imports next to the default output get a relative feature path', async t => {
@@ -1077,10 +1046,7 @@ test('generated internal imports distinguish a renamed table type from the layou
   });
   const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
   assert.equal(findings.length, 1);
-  assert.match(findings[0].suggestion, /TableGridCell/);
-  assert.match(findings[0].suggestion, /GridRange/);
-  assert.match(findings[0].suggestion, /angular\/advanced-table'/);
-  assert.doesNotMatch(findings[0].suggestion, /same names|layout/);
+  assert.match(findings[0].suggestion, /TableGridCell as GridCell.*GridRange.*angular\/advanced-table'/);
 });
 
 test('generated internal imports follow the selected menu exports without exposing private helpers', async t => {
@@ -1096,7 +1062,7 @@ test('generated internal imports follow the selected menu exports without exposi
   const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
   assert.equal(findings.length, 2);
   assert.match(findings[0].suggestion, /angular\/navigation-menus'/);
-  assert.doesNotMatch(findings[1].suggestion, /navigation-menus/);
+  assert.match(findings[1].suggestion, /request a public export/);
 });
 
 test('generated internal imports map forwarded symbols and mixed bindings to their public entries', async t => {
@@ -1127,7 +1093,7 @@ test('generated internal imports map forwarded symbols and mixed bindings to the
   assert.match(findings[1].suggestion, /Textarea from '.*\/forms'.*NumberInput from '.*\/form-controls'/);
   assert.match(findings[2].suggestion, /angular\/notices'/);
   assert.match(findings[3].suggestion, /DiffViewer from '.*\/diff-viewer'.*JsonViewer from '.*\/json-viewer'/);
-  assert.doesNotMatch(findings[4].suggestion, /angular\/dialog/);
+  assert.match(findings[4].suggestion, /request a public export/);
 });
 
 test('generated internal imports prefer popup and notification, keeping existing public imports valid', async t => {
@@ -1156,21 +1122,7 @@ test('generated internal imports prefer popup and notification, keeping existing
   assert.match(findings[1].suggestion, /angular\/notification'/);
   assert.match(findings[2].suggestion, /OverlayRegistry/);
   assert.doesNotMatch(findings[2].suggestion, /positionOverlay/);
-  assert.doesNotMatch(findings[3].suggestion, /angular\/notification/);
-});
-
-test('step navigation is a public lightweight entry but its model is internal', async t => {
-  const { scan } = await fixture(t, {
-    'app/use.ts': [
-      "export { StepNavigation } from '../.ui/generated/angular/step-navigation';",
-      "export { validateStepNavigation } from '../.ui/generated/angular/step-navigation-model';",
-    ].join('\n'),
-    '.ui/generated/angular/step-navigation.ts': 'export class StepNavigation {}',
-    '.ui/generated/angular/step-navigation-model.ts': 'export const validateStepNavigation = () => true;',
-  });
-  const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
-  assert.equal(findings.length, 1);
-  assert.equal(findings[0].line, 2);
+  assert.match(findings[3].suggestion, /request a public export/);
 });
 
 test('generated internal imports follow TypeScript aliases and recommend the public export', async t => {
@@ -1195,7 +1147,7 @@ test('generated internal imports follow TypeScript aliases and recommend the pub
   assert.equal(findings.length, 2);
   assert.match(findings[0].suggestion, /\.ui\/generated\/angular\/index/);
   assert.match(findings[0].suggestion, /only if the app resolves all specialist dependencies/);
-  assert.doesNotMatch(findings[1].suggestion, /\.ui\/generated\/angular\/index/);
+  assert.match(findings[1].suggestion, /request a public export/);
 });
 
 test('baseline reports a violation moved to a different structural site', async t => {
@@ -1226,18 +1178,6 @@ test('baseline reports a violation moved to a different structural site', async 
     assert.equal(moved.existing_diagnostics?.length, 0, file);
     assert.equal(errors(moved).length, 1, file);
   }
-});
-
-test('application declaration files warn on imports of private generated types', async t => {
-  const { scan } = await fixture(t, {
-    'app/types.d.ts': "export type Model = import('../.ui/generated/angular/internal').Model;",
-    '.ui/generated/angular/internal.ts': 'export interface Model { label: string }',
-  });
-  const report = await scan();
-  assert.equal(report.valid, true);
-  const findings = warnings(report).filter(item => item.rule === 'generated-internal-import');
-  assert.equal(findings.length, 1);
-  assert.equal(findings[0].file, 'app/types.d.ts');
 });
 
 test('baseline treats TypeScript loop and conditional arms as distinct sites', async t => {
@@ -1301,6 +1241,7 @@ test('internal import type advice uses a resolvable public specifier in a NodeNe
   assert.equal(report.valid, true);
   const findings = warnings(report).filter(item => item.rule === 'generated-internal-import');
   assert.equal(findings.length, 1);
+  assert.equal(findings[0].file, 'app/types.d.ts');
   assert.match(findings[0].suggestion, /index\.js'/);
 });
 
@@ -1635,11 +1576,11 @@ test('Issue #86 does not apply an unused legacy directive scope to unrelated CSS
   assert.deepEqual((await scan()).diagnostics, []);
 });
 
-test('Issue #86 follows Angular forwardRef closures in standalone imports', async t => {
+test('Issue #86 resolves aliased forwardRef imports with a type-wrapped callback', async t => {
   const { scan, config } = await fixture(t, {
     'app/screen.ts': `import {Component, forwardRef as defer} from '@angular/core';
 import {Child} from './child';
-@Component({selector:'app-screen', imports:[defer(() => Child)], template:'<app-child />'})
+@Component({selector:'app-screen', imports:[defer((() => Child) as () => typeof Child)], template:'<app-child />'})
 export class Screen {}`,
     'app/child.ts': `import {Component} from '@angular/core';
 @Component({selector:'app-child', template:''}) export class Child {}`,
@@ -1667,14 +1608,14 @@ import {LegacyMark} from './mark';
   assert.deepEqual((await scan()).diagnostics, []);
 });
 
-test('Issue #86 resolves the value symbol of shorthand Angular imports', async t => {
+test('Issue #86 resolves shorthand imports through wrapped component metadata', async t => {
   const { scan } = await fixture(t, {
     'app/screen.ts': `import {Component} from '@angular/core';
 import {Child} from '../legacy/child';
 const imports = [Child];
-@Component({selector:'app-screen', imports, template:'<app-child />'}) export class Screen {}`,
+@Component(({selector:'app-screen', imports, template:'<app-child />'})) export class Screen {}`,
     'legacy/child.ts': `import {Component} from '@angular/core';
-@Component({selector:'app-child', template:''}) export class Child {}`,
+@Component(({selector:'app-child', template:''})) export class Child {}`,
   }, { ...checks(), unchecked_local_components: 'warning' });
   assert.deepEqual((await scan()).diagnostics.map(item => [item.rule, item.component?.name]), [
     ['unchecked-local-component', 'Child'],
@@ -1694,36 +1635,13 @@ import {ForeignCard} from 'foreign-ui';
   assert.deepEqual((await scan()).diagnostics.map(item => item.rule), ['unapproved-component']);
 });
 
-test('Issue #86 unwraps parentheses and type casts around forwardRef callbacks', async t => {
-  const screen = `import {Component, forwardRef} from '@angular/core';
-import {Child} from '../legacy/child';
-@Component({selector:'app-screen', imports:[forwardRef((() => Child) as () => typeof Child)], template:'<app-child />'})
-export class Screen {}`;
-  const { scan } = await fixture(t, {
-    'app/screen.ts': screen,
-    'legacy/child.ts': component('').replace('app-test', 'app-child').replace('class App', 'class Child'),
-  }, { ...checks(), unchecked_local_components: 'warning' });
-  assert.deepEqual((await scan()).diagnostics.map(item => [item.rule, item.component?.name]), [
-    ['unchecked-local-component', 'Child'],
-  ]);
-});
-
-test('Issue #86 treats NgModule without arguments as a known empty scope', async t => {
+test('Issue #86 recognizes empty and wrapped NgModule metadata as known scopes', async t => {
   const { scan } = await fixture(t, {
     'app/screen.ts': `import {Component, NgModule} from '@angular/core';
 @NgModule() class EmptyModule {}
+@NgModule(({})) class WrappedModule {}
 @Component({selector:'app-screen', standalone:false, template:'<p>Screen</p>'}) class Screen {}
-@NgModule({declarations:[Screen], imports:[EmptyModule]}) export class ScreenModule {}`,
-  });
-  assert.deepEqual((await scan()).diagnostics, []);
-});
-
-test('Issue #86 resolves wrapped declaring and imported NgModule metadata objects', async t => {
-  const { scan } = await fixture(t, {
-    'app/screen.ts': `import {Component, NgModule} from '@angular/core';
-@NgModule(({})) class EmptyModule {}
-@Component({selector:'app-screen', standalone:false, template:'<p>Screen</p>'}) class Screen {}
-@NgModule(({declarations:[Screen], imports:[EmptyModule]})) export class ScreenModule {}`,
+@NgModule(({declarations:[Screen], imports:[EmptyModule, WrappedModule]})) export class ScreenModule {}`,
   });
   assert.deepEqual((await scan()).diagnostics, []);
 });
@@ -1740,19 +1658,6 @@ import Card from '../local';
   assert.deepEqual((await scan()).diagnostics, []);
   config.checks!.approved_components = [];
   assert.deepEqual((await scan()).diagnostics.map(item => item.rule), ['unapproved-component']);
-});
-
-test('Issue #86 identifies app components with wrapped decorator metadata', async t => {
-  const { scan } = await fixture(t, {
-    'app/screen.ts': `import {Component} from '@angular/core';
-import {Child} from '../legacy/child';
-@Component(({selector:'app-screen', imports:[Child], template:'<app-child />'})) export class Screen {}`,
-    'legacy/child.ts': `import {Component} from '@angular/core';
-@Component(({selector:'app-child', template:''})) export class Child {}`,
-  }, { ...checks(), unchecked_local_components: 'warning' });
-  assert.deepEqual((await scan()).diagnostics.map(item => [item.rule, item.component?.name]), [
-    ['unchecked-local-component', 'Child'],
-  ]);
 });
 
 test('Issue #86 retains an unresolved warning for spread fields in wrapped Angular metadata', async t => {

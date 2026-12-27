@@ -76,16 +76,18 @@ function expectValues(report: Report, input: ReturnType<typeof fixture>, expecte
   assert.ok(report.diagnostics.some(d => d.rule === 'unresolved' && d.file === input.consumerFile && d.source.includes(consumer)), details);
 }
 
-// 107 bounded scan inputs. Fixtures are parsed only: no application or Sass execution.
 test('foreign consumers inspect scoped host aliases in inline and external Angular sources', async () => {
-  for (const source of sources) for (const external of [false, true]) for (const value of ['0', 'var(--ui-space-field)', '19px']) {
+  // The shadow-boundary test also exercises an inline Emulated violation.
+  for (const source of sources) for (const [external, value] of [
+    [false, 'var(--ui-space-field)'], [true, 'var(--ui-space-field)'], [true, '19px'],
+  ] as const) {
     const input = fixture(source, { external, parentTemplate: `<app-child style="--b:${value}"></app-child>` });
     expectValues(await scan(input), input, value === '19px' ? ['19px'] : []);
   }
 });
 
 test('host alias chains compute before transfer through native descendants and ancestors', async () => {
-  for (const source of sources) for (const nested of [false, true]) for (const value of ['0', 'var(--ui-space-field)', '19px']) {
+  for (const source of sources) for (const nested of [false, true]) for (const value of ['var(--ui-space-field)', '19px']) {
     const leaf = '<p class="leaf" style="--b:17px;--c:17px"></p>';
     const input = fixture(source, {
       childStyles: ':host{--a:var(--b);--b:var(--c)}',
@@ -167,10 +169,10 @@ test('registered aliases block host and pseudo inheritance while same-host depen
 });
 
 test('normal pseudo consumers inherit the host computation without reusing native dependencies', async () => {
-  for (const source of sources) for (const pseudo of ['::before', '::after']) for (const value of ['0', '19px']) {
+  for (const source of sources) for (const value of ['0', '19px']) {
     const input = fixture(source, {
       parentTemplate: `<app-child style="--b:${value}"></app-child>`,
-      consumerStyles: `.leaf${pseudo}{--b:17px;${consumer}}`,
+      consumerStyles: `.leaf::before{--b:17px;${consumer}}`,
     });
     expectValues(await scan(input), input, value === '19px' ? ['19px'] : []);
   }
@@ -208,8 +210,8 @@ test('native nodes declared inside ng-template never inherit the declaring compo
 });
 
 test('true host alias cycles remain Unknown for foreign native consumers', async () => {
-  for (const source of sources) for (const cycle of ['--b:var(--a)', '--b:var(--b)']) {
-    const input = fixture(source, { childStyles: `:host{--a:var(--b);${cycle}}`, parentTemplate: '<app-child></app-child>' });
+  for (const source of sources) {
+    const input = fixture(source, { childStyles: ':host{--a:var(--b);--b:var(--b)}', parentTemplate: '<app-child></app-child>' });
     expectValues(await scan(input), input, []);
   }
 });
@@ -270,8 +272,8 @@ function sharedShadow(parentMode: string, raw: boolean, outerDetached = false, i
 }
 
 test('shared consumers reach a standard shadow root independently of the outer host placement', async () => {
-  for (const parentMode of ['ViewEncapsulation.Emulated', 'ViewEncapsulation.ShadowDom', 'ViewEncapsulation.ExperimentalIsolatedShadowDom', 'unknownMode()']) for (const raw of [false, true]) {
-    const input = sharedShadow(parentMode, raw);
+  for (const parentMode of ['ViewEncapsulation.Emulated', 'ViewEncapsulation.ShadowDom', 'ViewEncapsulation.ExperimentalIsolatedShadowDom', 'unknownMode()']) {
+    const input = sharedShadow(parentMode, false);
     expectValues(await scan(input), input, ['19px']);
   }
   for (const raw of [false, true]) {

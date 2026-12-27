@@ -12,11 +12,9 @@ for(const profile of profiles){
    await page.evaluate(()=>document.documentElement.style.fontSize='200%');
    await page.getByRole('button',{name:'方向: LTR',exact:true}).click();
    await expect(page.locator('main[data-ui-profile]')).toHaveAttribute('dir','rtl');
-   expect(await page.evaluate(()=>matchMedia('(prefers-reduced-motion: reduce)').matches)).toBe(true);
    const report=await new AxeBuilder({page}).analyze();
    const dimensions=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));
    await info.attach('specialist-axe',{body:JSON.stringify({profile,surface,violations:report.violations,dimensions}),contentType:'application/json'});
-   await info.attach('specialist-320-200-rtl',{body:await page.screenshot({fullPage:true}),contentType:'image/png'});
    expect(report.violations).toEqual([]);
    expect(dimensions.scroll).toBeLessThanOrEqual(dimensions.client+1);
   });

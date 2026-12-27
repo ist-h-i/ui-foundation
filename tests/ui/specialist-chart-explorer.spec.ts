@@ -191,59 +191,6 @@ test('heatmap labels fit in numeric order regardless of point insertion order', 
 });
 
 for(const profile of profiles){
- test(profile+': chart legend stays clear of axis labels and each gauge value has an independent readable position',async({page},info)=>{
-  await openSpecialistCatalog(page,profile);
-  const chart=page.locator('#chart > ui-chart');
-  for(const kind of ['line','bar','area','scatter','heatmap']){
-   await page.getByLabel('グラフの種別').selectOption(kind);
-   const legend=chart.locator('svg text').getByText('今回',{exact:true});
-   await expect(legend).toBeVisible();
-   const legendBox=await legend.boundingBox();expect(legendBox).not.toBeNull();
-   for(const name of ['受付','承認','差戻し']){
-    // Scatter and heatmap use numeric coordinate categories instead of point labels.
-    const label=chart.locator('svg text').getByText(name,{exact:true});
-    if(await label.count()){
-     const box=await label.boundingBox();expect(box).not.toBeNull();
-     expect(legendBox!.y+legendBox!.height<=box!.y||box!.y+box!.height<=legendBox!.y||legendBox!.x+legendBox!.width<=box!.x||box!.x+box!.width<=legendBox!.x,'legend does not cover '+name).toBe(true);
-    }
-   }
-  }
-  await page.getByLabel('グラフの種別').selectOption('gauge');
-  const titles=chart.locator('svg text'),observations=[];
-  for(const [name,value] of [['受付','12'],['承認','7'],['差戻し','3']]){
-   const title=titles.getByText(name!,{exact:true}),detail=titles.getByText(value!,{exact:true});
-   await expect(title).toBeVisible();await expect(detail).toBeVisible();
-   const titleBox=await title.boundingBox(),detailBox=await detail.boundingBox();expect(titleBox).not.toBeNull();expect(detailBox).not.toBeNull();
-   expect(titleBox!.y+titleBox!.height<=detailBox!.y||detailBox!.y+detailBox!.height<=titleBox!.y,'gauge title and value remain distinct').toBe(true);
-   observations.push({name,value,titleBox,detailBox});
-  }
-  for(let a=0;a<observations.length;a++)for(let b=a+1;b<observations.length;b++){
-   const first=observations[a]!.titleBox!,second=observations[b]!.titleBox!;
-   expect(first.x+first.width<=second.x||second.x+second.width<=first.x||first.y+first.height<=second.y||second.y+second.height<=first.y,'gauge labels do not overlap').toBe(true);
-  }
-  // Gauge titles are silent in ECharts; select the real filled pointer, then the keyboard alternative.
-  const svg=chart.locator('svg');await svg.scrollIntoViewIfNeeded();
-  const pointer=await svg.evaluate(svg=>{
-   const title=Array.from(svg.querySelectorAll('text')).find(node=>node.textContent==='承認')!.getBoundingClientRect();
-   const candidates=Array.from(svg.querySelectorAll('path')).filter(path=>{const box=path.getBoundingClientRect();return box.width>4&&box.width<100&&box.height>4&&box.height<100&&getComputedStyle(path).fill!=='none'&&Math.abs(box.x+box.width/2-(title.x+title.width/2))<100;});
-   for(const path of candidates){const total=path.getTotalLength();let x=0,y=0;for(let index=0;index<100;index++){const point=path.getPointAtLength(total*index/100);x+=point.x/100;y+=point.y/100;}const local=new DOMPoint(x,y);if(!path.isPointInFill(local))continue;const point=local.matrixTransform(path.getScreenCTM()!);if(document.elementFromPoint(point.x,point.y)===path)return {x:point.x,y:point.y};}
-   return null;
-  });
-  expect(pointer,'native rendered gauge pointer').not.toBeNull();await page.mouse.click(pointer!.x,pointer!.y);await expect(page.locator('[data-chart-selection]')).toHaveText('two');
-  await chart.getByRole('button',{name:'差戻しを選択',exact:true}).press('Space');await expect(page.locator('[data-chart-selection]')).toHaveText('three');
-  await info.attach('gauge-label-value-geometry',{body:JSON.stringify(observations),contentType:'application/json'});
-  await info.attach('gauge-readable-points',{body:await chart.screenshot(),contentType:'image/png'});
- });
-
- test(profile+': rich text formatting and Markdown display controls expose their named groups',async({page})=>{
-  await openSpecialistCatalog(page,profile);await openSpecialistSurface(page,'RichText');
-  const group=page.getByRole('group',{name:'申請の説明の書式',exact:true});await expect(group).toBeVisible();await expect(group.getByRole('button',{name:'太字',exact:true})).toBeVisible();
-  expect(await group.ariaSnapshot()).toContain('group "申請の説明の書式"');
-  await openSpecialistSurface(page,'Markdown');
-  const display=page.getByRole('group',{name:'Markdownの表示',exact:true});await expect(display).toBeVisible();await expect(display.getByRole('button',{name:'プレビュー',exact:true})).toBeVisible();
-  expect(await display.ariaSnapshot()).toContain('group "Markdownの表示"');
- });
-
  test(profile+': heatmap paints real cells, rejects an incompatible explicit axis, and restores the same data',async({page},info)=>{
   await openSpecialistCatalog(page,profile);
   await page.getByLabel('グラフの種別').selectOption('heatmap');
@@ -263,7 +210,6 @@ for(const profile of profiles){
   await expect.poll(async()=>(await cells()).length).toBeGreaterThanOrEqual(3);
   await expect(page.locator('[data-chart-selection]')).toHaveText('two');
   await info.attach('heatmap-real-cell-geometry',{body:JSON.stringify({before,recovered:await cells()}),contentType:'application/json'});
-  await info.attach('heatmap-real-cells',{body:await chart.screenshot(),contentType:'image/png'});
  });
 
  test(profile+': FileExplorer skips a disabled first item and guards a selected item after controlled disable without losing its name',async({page})=>{

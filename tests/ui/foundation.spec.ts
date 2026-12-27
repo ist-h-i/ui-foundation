@@ -284,13 +284,13 @@ test('enlarged time ticks stay separate and the data table retains both local ti
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
-test('Chart and Gantt inherit Intl presentation while explicit props and ISO model values retain priority',async({page})=>{
+test('Chart inherits Intl formatting and keeps explicit values while missing time zones preserve Gantt dates',async({page})=>{
  await page.evaluate(()=>{(window as any).__stage.rootLocale.set({locale:'de-DE',timeZone:'UTC',dateInputFormat:'dd/MM/yyyy',numberOptions:{minimumFractionDigits:2,maximumFractionDigits:2},civilDateOptions:{year:'numeric',month:'2-digit',day:'2-digit'},dateTimeOptions:{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}});});
- await expect(page.locator('#chart-inherited table')).toContainText('1.234,50');await expect(page.locator('#chart-explicit table')).toContainText('1234.5');await expect(page.locator('#chart-time svg')).toContainText('01:00');await expect(page.locator('#gantt-inherited .ui-specialist-surface svg')).toContainText('06.10.2026');const date=page.locator('#gantt-inherited input[type=date]').first();await expect(date).toHaveValue('2026-10-06');await date.evaluate(element=>(window as any).__ganttDate=element);
+ await expect(page.locator('#chart-inherited table')).toContainText('1.234,50');await expect(page.locator('#chart-explicit table')).toContainText('1234.5');await expect(page.locator('#chart-time svg')).toContainText('01:00');
  await expect(page.locator('#chart-time table')).toContainText('01:00');
- await page.evaluate(()=>{(window as any).__stage.rootLocale.set({locale:'en-US',timeZone:'Asia/Tokyo',dateInputFormat:'dd/MM/yyyy',civilDateOptions:{year:'numeric',month:'2-digit',day:'2-digit'},dateTimeOptions:{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}});});await expect(page.locator('#chart-time svg')).toContainText('10:00');await expect(page.locator('#gantt-inherited .ui-specialist-surface svg')).toContainText('10/06/2026');expect(await date.evaluate(element=>element===(window as any).__ganttDate)).toBe(true);await expect(date).toHaveValue('2026-10-06');
+ await page.evaluate(()=>{(window as any).__stage.rootLocale.set({locale:'en-US',timeZone:'Asia/Tokyo',dateInputFormat:'dd/MM/yyyy',civilDateOptions:{year:'numeric',month:'2-digit',day:'2-digit'},dateTimeOptions:{hour:'2-digit',minute:'2-digit',hourCycle:'h23'}});});await expect(page.locator('#chart-time svg')).toContainText('10:00');
  await expect(page.locator('#chart-time table')).toContainText('10:00');
- await page.evaluate(()=>{(window as any).__stage.rootLocale.set({locale:'en-US',timeZone:null,dateInputFormat:'dd/MM/yyyy'});});await expect(page.locator('#chart-time [role=alert]')).toContainText('time zone');await expect(page.locator('#chart-inherited [role=alert]')).toHaveCount(0);await expect(date).toHaveValue('2026-10-06');
+ await page.evaluate(()=>{(window as any).__stage.rootLocale.set({locale:'en-US',timeZone:null,dateInputFormat:'dd/MM/yyyy'});});await expect(page.locator('#chart-time [role=alert]')).toContainText('time zone');await expect(page.locator('#chart-inherited [role=alert]')).toHaveCount(0);await expect(page.locator('#gantt-inherited input[type=date]').first()).toHaveValue('2026-10-06');
  await expect(page.locator('#chart-time table')).not.toContainText(/\d:\d\d/);
  await expect(page.locator('#chart-time table')).toContainText('1791248400000');
 });

@@ -2,7 +2,7 @@
   "schema_version": 1,
   "inputs": {
     "examples/ui.config.repository.yaml": "bef4dbf49699dafa75c50cfc02030fc1a2f3f2f76e8a8fa166a5397e5bb384d9",
-    "package.json": "864cc141f7b22171afdae6777fa4f5ea68e44a74dea702e7f297a288cdc43e5b",
+    "package.json": "bdc26e920efd27417284ae35a3cd4a3af51193d967ba0764b2fbe89043b9d942",
     "package-lock.json": "ffd5d51db0996755d6819adde6fb95dffe85345cefee55925d968f9d15812a3b",
     "src/config.ts": "919c4c02cccf061e711983dd427c72b61e097c022993d95fa763208f72bba644",
     "src/roles.ts": "14c9e255cb95b779b72d0768f3b32bbe44219fa20769eae006457eb8e98d5d4d",
@@ -23,9 +23,9 @@
     "src/check/types.ts": "99dfc828f2a1b8e4428457f4121f406942ffac375e933fee87da9f3f802e2016",
     "src/warning-review.ts": "f71c49f952cfdf32ad5857ace57f5352d7b9960b443dc84ee260e1ace2eb55b6",
     "src/warning-review-cli.ts": "9751597d24dadd07f0db8a59dad2421044f1ab345794e00b271ddf32ee7a24a5",
-    "tests/static/warning-review.test.ts": "aa1e8c5e5b085b3fda49fbe5788034b7b6f5e6e98ac69cad49a030505cb56e34",
+    "tests/static/warning-review.test.ts": "ff993727620dcb710655163ef7fa6559e205a94f790e123fdc0414459ff21504",
     "tests/static/write-sinks.test.ts": "8ec17aad28c151b6e22522fad1aabfc2a551ef7000a93df4e548af57c4bfd610",
-    "tests/static/write-sinks-portable.test.ts": "6c05914858e1775974f35b17502d32b27dfb84f4c1beb4011637bfae03375105",
+    "tests/static/write-sinks-portable.test.ts": "92c4d1beeca78d12bb9da1b0038d666013f3143958ee23aa5a7eea96b0ef07a4",
     "src/sync-lock.ts": "6145864d21dc441d7477284c46d69b944679382fe04e1fec10d65882a885b3f0",
     "src/skill-docs.ts": "53eb743dcad10e719de1ebbe9f4763d3401e8c48bd64a53ce45fa2a86301f099",
     "scripts/build-package.ts": "6b3c4d1cf5668076323495f7686842f2e3a925bab3a3280c0bdb4c1a0e089a40",
@@ -166,13 +166,13 @@
         {
           "file": "tests/static/host-alias-dependencies.test.ts",
           "anchor": "same physical host connects parent CSS dependencies to child host CSS",
-          "sha256": "609971811634c8ff50e8857e0fcfdfa8d79372ccfdc13fd3c32d169d2fb11834",
+          "sha256": "123dba628b3b4c34b0f4dde395a7981c4789b1b3f0eb13cd388d053f9b7da42e",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/static-runtime-layout.spec.ts",
           "anchor": "divider-line-style-domain guards producer and applies semantic pseudo-element border",
-          "sha256": "d5930172dd00e5170828385f1998166135976355753bee5515bd033b8c035b67",
+          "sha256": "a266e07e4905b3157ab6d91eb2e86582285457866d1d3ede5341a95c1392ce23",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -208,19 +208,19 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
+          "sha256": "aac0648059b5b659eb2d8a82fcb7ae8403b7c4f888321b870901b5ad17c2557b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "host alias chains compute before transfer through native descendants and ancestors",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "arbitrary child internal scoped CSS is not promoted into foreign stylesheet supply",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -280,13 +280,13 @@
         {
           "file": "tests/static/host-alias-dependencies.test.ts",
           "anchor": "same physical host connects parent CSS dependencies to child host CSS",
-          "sha256": "609971811634c8ff50e8857e0fcfdfa8d79372ccfdc13fd3c32d169d2fb11834",
+          "sha256": "123dba628b3b4c34b0f4dde395a7981c4789b1b3f0eb13cd388d053f9b7da42e",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/static-runtime-layout.spec.ts",
           "anchor": "divider-line-style-domain guards producer and applies semantic pseudo-element border",
-          "sha256": "d5930172dd00e5170828385f1998166135976355753bee5515bd033b8c035b67",
+          "sha256": "a266e07e4905b3157ab6d91eb2e86582285457866d1d3ede5341a95c1392ce23",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -322,19 +322,19 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
+          "sha256": "aac0648059b5b659eb2d8a82fcb7ae8403b7c4f888321b870901b5ad17c2557b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "host alias chains compute before transfer through native descendants and ancestors",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "arbitrary child internal scoped CSS is not promoted into foreign stylesheet supply",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -412,7 +412,7 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "specialist-style-css-cascade R161 actual table min width exact semantic font scope overrides priority destruction",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -448,19 +448,19 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
+          "sha256": "aac0648059b5b659eb2d8a82fcb7ae8403b7c4f888321b870901b5ad17c2557b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "host alias chains compute before transfer through native descendants and ancestors",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "arbitrary child internal scoped CSS is not promoted into foreign stylesheet supply",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -513,7 +513,7 @@
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "anchor-navigation-css-cascade",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -572,13 +572,13 @@
         {
           "file": "tests/ui/navigation-catalog.spec.ts",
           "anchor": "anchor release preserves inline priority",
-          "sha256": "401b1f648b25dcc99c499e8508a3414f713da5d6c39673d68e34ca2be10dca4c",
+          "sha256": "eb1902edb1b5de7c45316b68bb6352bc6980f6286bf2648d8b713b01f67e2c46",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "anchor-scroll-geometry ${m.name}",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -644,7 +644,7 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "chart-measured-engine R010-R012",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -722,7 +722,7 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "chart-measured-engine R010-R012",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -800,7 +800,7 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "chart-measured-engine R010-R012",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -842,7 +842,7 @@
         "resolvedColumns/validation/ResizeObserver変更",
         "列数API・breakpoint優先順位・CSS gap/measure token変更"
       ],
-      "verified_scope": "gap 0/20/500/invalid、幅179/180/181/299、breakpoint境界、0/小数/NaN/Infinity拒否、hidden reveal、異なる高さの7カードの非重複・非分断・操作保持を確かめるassertionがある。 今回はtest source/production sourceの読解のみであり、ブラウザー実走の成功を主張しない。",
+      "verified_scope": "gap 0pxで幅179/180/299px、20pxで199/200px、500pxで299pxの列数、breakpoint境界、0/小数/NaN/Infinity拒否、hidden reveal、異なる高さの7カードの非重複・非分断・操作保持を確かめるassertionがある。 今回はtest source/production sourceの読解のみであり、ブラウザー実走の成功を主張しない。",
       "evidence": [
         {
           "file": "templates/angular/collection-views.ts",
@@ -865,7 +865,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "masonry-measured-column-count",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -1123,7 +1123,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "native-table-measured-layout R020-R036 ${m.name}: width",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -1321,7 +1321,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "native-table-measured-layout R020-R036 ${m.name}: width",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -1512,13 +1512,13 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "native-table-measured-layout R020-R036 ${m.name}: width",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/data-table-view.spec.ts",
           "anchor": "column hide/order/pin/resize",
-          "sha256": "e32d0d206bb24dcda76e1d248233c4dda521ea3bf346334f84fb173970a3fcd7",
+          "sha256": "1f68b8693b2ebab2f678bed80c1489b4df06b6376122ee897acd3e4e950fc7a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -1584,13 +1584,13 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "native-table-measured-layout R020-R036 ${m.name}: width",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/data-table-view.spec.ts",
           "anchor": "column hide/order/pin/resize",
-          "sha256": "e32d0d206bb24dcda76e1d248233c4dda521ea3bf346334f84fb173970a3fcd7",
+          "sha256": "1f68b8693b2ebab2f678bed80c1489b4df06b6376122ee897acd3e4e950fc7a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -1644,7 +1644,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "native-table-measured-layout R020-R036 ${m.name}: width",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -1704,7 +1704,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "native-table-measured-layout R020-R036 ${m.name}: width",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -1776,13 +1776,13 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "native-table-measured-layout R020-R036 ${m.name}: width",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/data-table-view.spec.ts",
           "anchor": "column hide/order/pin/resize",
-          "sha256": "e32d0d206bb24dcda76e1d248233c4dda521ea3bf346334f84fb173970a3fcd7",
+          "sha256": "1f68b8693b2ebab2f678bed80c1489b4df06b6376122ee897acd3e4e950fc7a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -1848,13 +1848,13 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "native-table-measured-layout R020-R036 ${m.name}: width",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/data-table-view.spec.ts",
           "anchor": "column hide/order/pin/resize",
-          "sha256": "e32d0d206bb24dcda76e1d248233c4dda521ea3bf346334f84fb173970a3fcd7",
+          "sha256": "1f68b8693b2ebab2f678bed80c1489b4df06b6376122ee897acd3e4e950fc7a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -1920,13 +1920,13 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "native-table-measured-layout R020-R036 ${m.name}: width",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/data-table-view.spec.ts",
           "anchor": "column hide/order/pin/resize",
-          "sha256": "e32d0d206bb24dcda76e1d248233c4dda521ea3bf346334f84fb173970a3fcd7",
+          "sha256": "1f68b8693b2ebab2f678bed80c1489b4df06b6376122ee897acd3e4e950fc7a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -1992,13 +1992,13 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "native-table-measured-layout R020-R036 ${m.name}: width",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/data-table-view.spec.ts",
           "anchor": "column hide/order/pin/resize",
-          "sha256": "e32d0d206bb24dcda76e1d248233c4dda521ea3bf346334f84fb173970a3fcd7",
+          "sha256": "1f68b8693b2ebab2f678bed80c1489b4df06b6376122ee897acd3e4e950fc7a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -2171,13 +2171,13 @@
         {
           "file": "tests/ui/static-runtime-media.spec.ts",
           "anchor": "R054-R059 watermark measured tile",
-          "sha256": "0a50834057955b9bb8a7eeacc752458da6abfb370212595a1aba0d4c93b9663e",
+          "sha256": "1dd5b9a3a04f6b123b31874284f58004a0bce9fe0daf767ac65acbf7d8532fb1",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-media.spec.ts",
           "anchor": "R054-R059 watermark rejects",
-          "sha256": "0a50834057955b9bb8a7eeacc752458da6abfb370212595a1aba0d4c93b9663e",
+          "sha256": "1dd5b9a3a04f6b123b31874284f58004a0bce9fe0daf767ac65acbf7d8532fb1",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -2230,13 +2230,13 @@
         {
           "file": "tests/ui/static-runtime-media.spec.ts",
           "anchor": "R054-R059 watermark measured tile",
-          "sha256": "0a50834057955b9bb8a7eeacc752458da6abfb370212595a1aba0d4c93b9663e",
+          "sha256": "1dd5b9a3a04f6b123b31874284f58004a0bce9fe0daf767ac65acbf7d8532fb1",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-media.spec.ts",
           "anchor": "R054-R059 watermark rejects",
-          "sha256": "0a50834057955b9bb8a7eeacc752458da6abfb370212595a1aba0d4c93b9663e",
+          "sha256": "1dd5b9a3a04f6b123b31874284f58004a0bce9fe0daf767ac65acbf7d8532fb1",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -2314,7 +2314,7 @@
         {
           "file": "tests/ui/static-warning-recheck-layout.spec.ts",
           "anchor": "warning recheck mixed unit panel maxima",
-          "sha256": "41bd66599b8250348db634877de6a5e452f836d83d68c2cbb5ff02abdcb19564",
+          "sha256": "453fe4f7b25cb889690ede63bf189594e1e7683c5d8823c4319ae92175d5fb1b",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -2392,7 +2392,7 @@
         {
           "file": "tests/ui/static-warning-recheck-layout.spec.ts",
           "anchor": "warning recheck mixed unit panel maxima",
-          "sha256": "41bd66599b8250348db634877de6a5e452f836d83d68c2cbb5ff02abdcb19564",
+          "sha256": "453fe4f7b25cb889690ede63bf189594e1e7683c5d8823c4319ae92175d5fb1b",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -2470,7 +2470,7 @@
         {
           "file": "tests/ui/static-warning-recheck-layout.spec.ts",
           "anchor": "warning recheck mixed unit panel maxima",
-          "sha256": "41bd66599b8250348db634877de6a5e452f836d83d68c2cbb5ff02abdcb19564",
+          "sha256": "453fe4f7b25cb889690ede63bf189594e1e7683c5d8823c4319ae92175d5fb1b",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -2548,7 +2548,7 @@
         {
           "file": "tests/ui/static-warning-recheck-layout.spec.ts",
           "anchor": "warning recheck mixed unit panel maxima",
-          "sha256": "41bd66599b8250348db634877de6a5e452f836d83d68c2cbb5ff02abdcb19564",
+          "sha256": "453fe4f7b25cb889690ede63bf189594e1e7683c5d8823c4319ae92175d5fb1b",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -2620,7 +2620,7 @@
         {
           "file": "tests/ui/static-warning-recheck-layout.spec.ts",
           "anchor": "warning recheck mixed unit panel maxima",
-          "sha256": "41bd66599b8250348db634877de6a5e452f836d83d68c2cbb5ff02abdcb19564",
+          "sha256": "453fe4f7b25cb889690ede63bf189594e1e7683c5d8823c4319ae92175d5fb1b",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -3065,13 +3065,13 @@
         {
           "file": "tests/ui/static-runtime-layout.spec.ts",
           "anchor": "form-label-input-geometry",
-          "sha256": "d5930172dd00e5170828385f1998166135976355753bee5515bd033b8c035b67",
+          "sha256": "a266e07e4905b3157ab6d91eb2e86582285457866d1d3ede5341a95c1392ce23",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-warning-recheck-layout.spec.ts",
           "anchor": "warning recheck form composition",
-          "sha256": "41bd66599b8250348db634877de6a5e452f836d83d68c2cbb5ff02abdcb19564",
+          "sha256": "453fe4f7b25cb889690ede63bf189594e1e7683c5d8823c4319ae92175d5fb1b",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -3119,13 +3119,13 @@
         {
           "file": "tests/ui/static-runtime-layout.spec.ts",
           "anchor": "form-label-input-geometry",
-          "sha256": "d5930172dd00e5170828385f1998166135976355753bee5515bd033b8c035b67",
+          "sha256": "a266e07e4905b3157ab6d91eb2e86582285457866d1d3ede5341a95c1392ce23",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-warning-recheck-layout.spec.ts",
           "anchor": "warning recheck form composition",
-          "sha256": "41bd66599b8250348db634877de6a5e452f836d83d68c2cbb5ff02abdcb19564",
+          "sha256": "453fe4f7b25cb889690ede63bf189594e1e7683c5d8823c4319ae92175d5fb1b",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -3186,13 +3186,13 @@
         {
           "file": "tests/ui/static-runtime-layout.spec.ts",
           "anchor": "form-label-input-geometry",
-          "sha256": "d5930172dd00e5170828385f1998166135976355753bee5515bd033b8c035b67",
+          "sha256": "a266e07e4905b3157ab6d91eb2e86582285457866d1d3ede5341a95c1392ce23",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-warning-recheck-layout.spec.ts",
           "anchor": "warning recheck form composition",
-          "sha256": "41bd66599b8250348db634877de6a5e452f836d83d68c2cbb5ff02abdcb19564",
+          "sha256": "453fe4f7b25cb889690ede63bf189594e1e7683c5d8823c4319ae92175d5fb1b",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -3252,13 +3252,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "gantt-measured-engine R089-R091 actual",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "supported date boundaries",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -3330,13 +3330,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "gantt-measured-engine R089-R091 actual",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "supported date boundaries",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -3408,13 +3408,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "gantt-measured-engine R089-R091 actual",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "supported date boundaries",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -3485,7 +3485,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "grid-list-measured-column-count",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -3556,19 +3556,19 @@
         {
           "file": "tests/ui/static-runtime-media.spec.ts",
           "anchor": "R093-R098 real deferred bitmap",
-          "sha256": "0a50834057955b9bb8a7eeacc752458da6abfb370212595a1aba0d4c93b9663e",
+          "sha256": "1dd5b9a3a04f6b123b31874284f58004a0bce9fe0daf767ac65acbf7d8532fb1",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-media.spec.ts",
           "anchor": "R093-R098 crop ratio domain",
-          "sha256": "0a50834057955b9bb8a7eeacc752458da6abfb370212595a1aba0d4c93b9663e",
+          "sha256": "1dd5b9a3a04f6b123b31874284f58004a0bce9fe0daf767ac65acbf7d8532fb1",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-cropper-css-cascade R099",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -3639,19 +3639,19 @@
         {
           "file": "tests/ui/static-runtime-media.spec.ts",
           "anchor": "R093-R098 real deferred bitmap",
-          "sha256": "0a50834057955b9bb8a7eeacc752458da6abfb370212595a1aba0d4c93b9663e",
+          "sha256": "1dd5b9a3a04f6b123b31874284f58004a0bce9fe0daf767ac65acbf7d8532fb1",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-media.spec.ts",
           "anchor": "R093-R098 crop ratio domain",
-          "sha256": "0a50834057955b9bb8a7eeacc752458da6abfb370212595a1aba0d4c93b9663e",
+          "sha256": "1dd5b9a3a04f6b123b31874284f58004a0bce9fe0daf767ac65acbf7d8532fb1",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-cropper-css-cascade R099",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -3722,19 +3722,19 @@
         {
           "file": "tests/ui/static-runtime-media.spec.ts",
           "anchor": "R093-R098 real deferred bitmap",
-          "sha256": "0a50834057955b9bb8a7eeacc752458da6abfb370212595a1aba0d4c93b9663e",
+          "sha256": "1dd5b9a3a04f6b123b31874284f58004a0bce9fe0daf767ac65acbf7d8532fb1",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-media.spec.ts",
           "anchor": "R093-R098 crop ratio domain",
-          "sha256": "0a50834057955b9bb8a7eeacc752458da6abfb370212595a1aba0d4c93b9663e",
+          "sha256": "1dd5b9a3a04f6b123b31874284f58004a0bce9fe0daf767ac65acbf7d8532fb1",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-cropper-css-cascade R099",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -3805,13 +3805,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 actual",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 delayed",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -3882,13 +3882,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 actual",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 delayed",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -3959,13 +3959,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 actual",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 delayed",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4036,13 +4036,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 actual",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 delayed",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4113,13 +4113,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 actual",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "image-viewer-measured-transform R102-R106 delayed",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4179,19 +4179,19 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "listbox-virtual-geometry",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-warning-recheck-listbox-gaps.spec.ts",
           "anchor": "warning gaps Listbox virtual switch",
-          "sha256": "3c3718af9c42e453bb2a6447342f07d07d720a0d76437e39a6024c64157c4684",
+          "sha256": "5ccee139b28e2a77b39c4dddc4f74a4cc592fc5a7a43629408517540ae66d4d3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-warning-recheck-listbox-gaps.spec.ts",
           "anchor": "warning gaps Listbox destruction",
-          "sha256": "3c3718af9c42e453bb2a6447342f07d07d720a0d76437e39a6024c64157c4684",
+          "sha256": "5ccee139b28e2a77b39c4dddc4f74a4cc592fc5a7a43629408517540ae66d4d3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -4245,7 +4245,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "listbox-virtual-geometry",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4257,13 +4257,13 @@
         {
           "file": "tests/ui/static-warning-recheck-listbox-gaps.spec.ts",
           "anchor": "warning gaps Listbox search",
-          "sha256": "3c3718af9c42e453bb2a6447342f07d07d720a0d76437e39a6024c64157c4684",
+          "sha256": "5ccee139b28e2a77b39c4dddc4f74a4cc592fc5a7a43629408517540ae66d4d3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-warning-recheck-listbox-gaps.spec.ts",
           "anchor": "warning gaps Listbox destruction",
-          "sha256": "3c3718af9c42e453bb2a6447342f07d07d720a0d76437e39a6024c64157c4684",
+          "sha256": "5ccee139b28e2a77b39c4dddc4f74a4cc592fc5a7a43629408517540ae66d4d3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -4317,13 +4317,13 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "listbox-virtual-geometry",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-warning-recheck-listbox-gaps.spec.ts",
           "anchor": "warning gaps Listbox virtual switch",
-          "sha256": "3c3718af9c42e453bb2a6447342f07d07d720a0d76437e39a6024c64157c4684",
+          "sha256": "5ccee139b28e2a77b39c4dddc4f74a4cc592fc5a7a43629408517540ae66d4d3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -4377,19 +4377,19 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "listbox-virtual-geometry",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-warning-recheck-listbox-gaps.spec.ts",
           "anchor": "warning gaps Listbox virtual switch",
-          "sha256": "3c3718af9c42e453bb2a6447342f07d07d720a0d76437e39a6024c64157c4684",
+          "sha256": "5ccee139b28e2a77b39c4dddc4f74a4cc592fc5a7a43629408517540ae66d4d3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-warning-recheck-listbox-gaps.spec.ts",
           "anchor": "warning gaps Listbox destruction",
-          "sha256": "3c3718af9c42e453bb2a6447342f07d07d720a0d76437e39a6024c64157c4684",
+          "sha256": "5ccee139b28e2a77b39c4dddc4f74a4cc592fc5a7a43629408517540ae66d4d3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -4443,7 +4443,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "listbox-virtual-geometry",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4455,13 +4455,13 @@
         {
           "file": "tests/ui/static-warning-recheck-listbox-gaps.spec.ts",
           "anchor": "warning gaps Listbox search",
-          "sha256": "3c3718af9c42e453bb2a6447342f07d07d720a0d76437e39a6024c64157c4684",
+          "sha256": "5ccee139b28e2a77b39c4dddc4f74a4cc592fc5a7a43629408517540ae66d4d3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-warning-recheck-listbox-gaps.spec.ts",
           "anchor": "warning gaps Listbox destruction",
-          "sha256": "3c3718af9c42e453bb2a6447342f07d07d720a0d76437e39a6024c64157c4684",
+          "sha256": "5ccee139b28e2a77b39c4dddc4f74a4cc592fc5a7a43629408517540ae66d4d3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -4533,13 +4533,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 actual",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 same JSON",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4617,13 +4617,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 actual",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 same JSON",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4701,13 +4701,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 actual",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 same JSON",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4785,13 +4785,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 actual",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 same JSON",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4869,13 +4869,13 @@
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 actual",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "map-engine-rendering R138-R142 same JSON",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4928,7 +4928,7 @@
         {
           "file": "tests/ui/static-runtime-layout.spec.ts",
           "anchor": "mega-menu-column-guard-timing",
-          "sha256": "d5930172dd00e5170828385f1998166135976355753bee5515bd033b8c035b67",
+          "sha256": "a266e07e4905b3157ab6d91eb2e86582285457866d1d3ede5341a95c1392ce23",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -4981,7 +4981,7 @@
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "side-nav-public-width",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -5053,7 +5053,7 @@
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "page-frame-measured-stacks",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -5137,7 +5137,7 @@
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "page-frame-measured-stacks",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -5221,7 +5221,7 @@
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "page-frame-measured-stacks",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -5460,7 +5460,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "spreadsheet-frozen-measured-layout",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -5537,7 +5537,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "spreadsheet-frozen-measured-layout",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -5614,7 +5614,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "spreadsheet-frozen-measured-layout",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -5691,7 +5691,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "spreadsheet-frozen-measured-layout",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -5770,13 +5770,13 @@
         {
           "file": "tests/ui/static-runtime-final-style-domain.spec.ts",
           "anchor": "FormLayout and Grid retain every",
-          "sha256": "8bbd89e71dd195b06456489cee155b48ac660346c44395d1e65faaed61091d04",
+          "sha256": "304a4252ade03f29bcf38b09085f217e649d2361bc6c49f207fbca90f230c19e",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-final-style-domain.spec.ts",
           "anchor": "exposed computed replacements",
-          "sha256": "8bbd89e71dd195b06456489cee155b48ac660346c44395d1e65faaed61091d04",
+          "sha256": "304a4252ade03f29bcf38b09085f217e649d2361bc6c49f207fbca90f230c19e",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -5794,7 +5794,7 @@
         {
           "file": "tests/ui/static-warning-recheck-layout.spec.ts",
           "anchor": "warning recheck form composition",
-          "sha256": "41bd66599b8250348db634877de6a5e452f836d83d68c2cbb5ff02abdcb19564",
+          "sha256": "453fe4f7b25cb889690ede63bf189594e1e7683c5d8823c4319ae92175d5fb1b",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -5861,13 +5861,13 @@
         {
           "file": "tests/ui/static-runtime-final-style-domain.spec.ts",
           "anchor": "FormLayout and Grid retain every",
-          "sha256": "8bbd89e71dd195b06456489cee155b48ac660346c44395d1e65faaed61091d04",
+          "sha256": "304a4252ade03f29bcf38b09085f217e649d2361bc6c49f207fbca90f230c19e",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-final-style-domain.spec.ts",
           "anchor": "exposed computed replacements",
-          "sha256": "8bbd89e71dd195b06456489cee155b48ac660346c44395d1e65faaed61091d04",
+          "sha256": "304a4252ade03f29bcf38b09085f217e649d2361bc6c49f207fbca90f230c19e",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -5885,7 +5885,7 @@
         {
           "file": "tests/ui/static-warning-recheck-layout.spec.ts",
           "anchor": "warning recheck form composition",
-          "sha256": "41bd66599b8250348db634877de6a5e452f836d83d68c2cbb5ff02abdcb19564",
+          "sha256": "453fe4f7b25cb889690ede63bf189594e1e7683c5d8823c4319ae92175d5fb1b",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -5952,13 +5952,13 @@
         {
           "file": "tests/ui/static-runtime-final-style-domain.spec.ts",
           "anchor": "FormLayout and Grid retain every",
-          "sha256": "8bbd89e71dd195b06456489cee155b48ac660346c44395d1e65faaed61091d04",
+          "sha256": "304a4252ade03f29bcf38b09085f217e649d2361bc6c49f207fbca90f230c19e",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-final-style-domain.spec.ts",
           "anchor": "exposed computed replacements",
-          "sha256": "8bbd89e71dd195b06456489cee155b48ac660346c44395d1e65faaed61091d04",
+          "sha256": "304a4252ade03f29bcf38b09085f217e649d2361bc6c49f207fbca90f230c19e",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -5976,7 +5976,7 @@
         {
           "file": "tests/ui/static-warning-recheck-layout.spec.ts",
           "anchor": "warning recheck form composition",
-          "sha256": "41bd66599b8250348db634877de6a5e452f836d83d68c2cbb5ff02abdcb19564",
+          "sha256": "453fe4f7b25cb889690ede63bf189594e1e7683c5d8823c4319ae92175d5fb1b",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -6043,13 +6043,13 @@
         {
           "file": "tests/ui/static-runtime-final-style-domain.spec.ts",
           "anchor": "FormLayout and Grid retain every",
-          "sha256": "8bbd89e71dd195b06456489cee155b48ac660346c44395d1e65faaed61091d04",
+          "sha256": "304a4252ade03f29bcf38b09085f217e649d2361bc6c49f207fbca90f230c19e",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-final-style-domain.spec.ts",
           "anchor": "exposed computed replacements",
-          "sha256": "8bbd89e71dd195b06456489cee155b48ac660346c44395d1e65faaed61091d04",
+          "sha256": "304a4252ade03f29bcf38b09085f217e649d2361bc6c49f207fbca90f230c19e",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -6067,7 +6067,7 @@
         {
           "file": "tests/ui/static-warning-recheck-layout.spec.ts",
           "anchor": "warning recheck form composition",
-          "sha256": "41bd66599b8250348db634877de6a5e452f836d83d68c2cbb5ff02abdcb19564",
+          "sha256": "453fe4f7b25cb889690ede63bf189594e1e7683c5d8823c4319ae92175d5fb1b",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -6134,13 +6134,13 @@
         {
           "file": "tests/ui/static-runtime-final-style-domain.spec.ts",
           "anchor": "FormLayout and Grid retain every",
-          "sha256": "8bbd89e71dd195b06456489cee155b48ac660346c44395d1e65faaed61091d04",
+          "sha256": "304a4252ade03f29bcf38b09085f217e649d2361bc6c49f207fbca90f230c19e",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-final-style-domain.spec.ts",
           "anchor": "exposed computed replacements",
-          "sha256": "8bbd89e71dd195b06456489cee155b48ac660346c44395d1e65faaed61091d04",
+          "sha256": "304a4252ade03f29bcf38b09085f217e649d2361bc6c49f207fbca90f230c19e",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -6158,7 +6158,7 @@
         {
           "file": "tests/ui/static-warning-recheck-layout.spec.ts",
           "anchor": "warning recheck form composition",
-          "sha256": "41bd66599b8250348db634877de6a5e452f836d83d68c2cbb5ff02abdcb19564",
+          "sha256": "453fe4f7b25cb889690ede63bf189594e1e7683c5d8823c4319ae92175d5fb1b",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -6205,13 +6205,13 @@
         {
           "file": "tests/ui/static-runtime-layout.spec.ts",
           "anchor": "image-aspect-fit-domain guards fit",
-          "sha256": "d5930172dd00e5170828385f1998166135976355753bee5515bd033b8c035b67",
+          "sha256": "a266e07e4905b3157ab6d91eb2e86582285457866d1d3ede5341a95c1392ce23",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-engines.spec.ts",
           "anchor": "styles-css-cascade R174 supplemental",
-          "sha256": "3de701d7684505719b82044a16790d90f0bf72d22480231ebcd000d5a1d87c6c",
+          "sha256": "221babff3e8c28e76ea3891d82d7b1446d1105e80cda69506165fc195db934a3",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -6277,7 +6277,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "print-document-css-copy",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -6336,7 +6336,7 @@
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "textarea-auto-measure",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -6348,13 +6348,13 @@
         {
           "file": "tests/ui/static-warning-recheck-layout.spec.ts",
           "anchor": "warning recheck textarea hidden latest",
-          "sha256": "41bd66599b8250348db634877de6a5e452f836d83d68c2cbb5ff02abdcb19564",
+          "sha256": "453fe4f7b25cb889690ede63bf189594e1e7683c5d8823c4319ae92175d5fb1b",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-warning-recheck-layout.spec.ts",
           "anchor": "warning recheck textarea queued cleanup",
-          "sha256": "41bd66599b8250348db634877de6a5e452f836d83d68c2cbb5ff02abdcb19564",
+          "sha256": "453fe4f7b25cb889690ede63bf189594e1e7683c5d8823c4319ae92175d5fb1b",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -6414,7 +6414,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "virtual-table-measured-layout",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -6486,7 +6486,7 @@
         {
           "file": "tests/ui/virtual-fast-tab.spec.ts",
           "anchor": "fast native Tab ${kind}",
-          "sha256": "523b4df14e8245db103e680f47d996c95f3029a0ab3538ac3b8447646300dd54",
+          "sha256": "a0fbd316602f794311e03fc999f4a29ca761b77d27c1d9cfcbbeb53d3bf414f4",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -6618,7 +6618,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "virtual-table-measured-layout",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -6690,7 +6690,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "virtual-list-measured-layout",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -6768,7 +6768,7 @@
         {
           "file": "tests/ui/virtual-fast-tab.spec.ts",
           "anchor": "fast native Tab ${kind}",
-          "sha256": "523b4df14e8245db103e680f47d996c95f3029a0ab3538ac3b8447646300dd54",
+          "sha256": "a0fbd316602f794311e03fc999f4a29ca761b77d27c1d9cfcbbeb53d3bf414f4",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -6900,7 +6900,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "virtual-list-measured-layout",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -6966,7 +6966,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "virtual-list-measured-layout",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7025,7 +7025,7 @@
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "fixture-toolbar-width",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7090,7 +7090,7 @@
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "fixture-anchor-css-lease",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7102,7 +7102,7 @@
         {
           "file": "tests/ui/navigation-catalog.spec.ts",
           "anchor": "the page reserves a sticky region",
-          "sha256": "401b1f648b25dcc99c499e8508a3414f713da5d6c39673d68e34ca2be10dca4c",
+          "sha256": "eb1902edb1b5de7c45316b68bb6352bc6980f6286bf2648d8b713b01f67e2c46",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -7161,7 +7161,7 @@
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "fixture-anchor-css-lease",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7173,7 +7173,7 @@
         {
           "file": "tests/ui/navigation-catalog.spec.ts",
           "anchor": "the page reserves a sticky region",
-          "sha256": "401b1f648b25dcc99c499e8508a3414f713da5d6c39673d68e34ca2be10dca4c",
+          "sha256": "eb1902edb1b5de7c45316b68bb6352bc6980f6286bf2648d8b713b01f67e2c46",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -7232,7 +7232,7 @@
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "fixture-anchor-css-lease",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7244,7 +7244,7 @@
         {
           "file": "tests/ui/navigation-catalog.spec.ts",
           "anchor": "the page reserves a sticky region",
-          "sha256": "401b1f648b25dcc99c499e8508a3414f713da5d6c39673d68e34ca2be10dca4c",
+          "sha256": "eb1902edb1b5de7c45316b68bb6352bc6980f6286bf2648d8b713b01f67e2c46",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -7303,7 +7303,7 @@
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "fixture-anchor-css-lease",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7315,7 +7315,7 @@
         {
           "file": "tests/ui/navigation-catalog.spec.ts",
           "anchor": "the page reserves a sticky region",
-          "sha256": "401b1f648b25dcc99c499e8508a3414f713da5d6c39673d68e34ca2be10dca4c",
+          "sha256": "eb1902edb1b5de7c45316b68bb6352bc6980f6286bf2648d8b713b01f67e2c46",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -7362,19 +7362,19 @@
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "page-frame-measured-stacks",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "layout-public-geometry ${m.name}",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "layout-public-geometry R130 supplemental",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7427,19 +7427,19 @@
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "page-frame-measured-stacks",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "layout-public-geometry ${m.name}",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/ui/static-runtime-p2-measured.spec.ts",
           "anchor": "layout-public-geometry R130 supplemental",
-          "sha256": "6c772c067c7cc5e501beb68d592bb13ce74cef5d134b3cbf0e1487fcfae3a610",
+          "sha256": "fd08794dd50a038e085075e29926a9e0d9ab972e6c05249e222866997b8950d0",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7700,7 +7700,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "print-document-css-copy",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         }
       ],
@@ -7784,19 +7784,19 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
+          "sha256": "aac0648059b5b659eb2d8a82fcb7ae8403b7c4f888321b870901b5ad17c2557b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "host alias chains compute before transfer through native descendants and ancestors",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "arbitrary child internal scoped CSS is not promoted into foreign stylesheet supply",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -7886,19 +7886,19 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
+          "sha256": "aac0648059b5b659eb2d8a82fcb7ae8403b7c4f888321b870901b5ad17c2557b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "host alias chains compute before transfer through native descendants and ancestors",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "arbitrary child internal scoped CSS is not promoted into foreign stylesheet supply",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -7988,19 +7988,19 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
+          "sha256": "aac0648059b5b659eb2d8a82fcb7ae8403b7c4f888321b870901b5ad17c2557b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "host alias chains compute before transfer through native descendants and ancestors",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "arbitrary child internal scoped CSS is not promoted into foreign stylesheet supply",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8060,13 +8060,13 @@
         {
           "file": "tests/ui/display-catalog.spec.ts",
           "anchor": "Avatarは画像失敗を代替し、変更後の画像/サイズ/形状を描画する",
-          "sha256": "b5018b6bf7ee4ba2e7314ee52ed2bda0a49595a9cbe9546efd5300cda7c28eb1",
+          "sha256": "c422e581496a5993d18c73596d7ce73531097bfb280f213db4d54f718a667851",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/display-catalog.spec.ts",
           "anchor": "Avatarの全サイズで拡大した代替文字が1行で枠内に収まる",
-          "sha256": "b5018b6bf7ee4ba2e7314ee52ed2bda0a49595a9cbe9546efd5300cda7c28eb1",
+          "sha256": "c422e581496a5993d18c73596d7ce73531097bfb280f213db4d54f718a667851",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8102,19 +8102,19 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
+          "sha256": "aac0648059b5b659eb2d8a82fcb7ae8403b7c4f888321b870901b5ad17c2557b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "host alias chains compute before transfer through native descendants and ancestors",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "arbitrary child internal scoped CSS is not promoted into foreign stylesheet supply",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8174,13 +8174,13 @@
         {
           "file": "tests/ui/display-catalog.spec.ts",
           "anchor": "Avatarは画像失敗を代替し、変更後の画像/サイズ/形状を描画する",
-          "sha256": "b5018b6bf7ee4ba2e7314ee52ed2bda0a49595a9cbe9546efd5300cda7c28eb1",
+          "sha256": "c422e581496a5993d18c73596d7ce73531097bfb280f213db4d54f718a667851",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/display-catalog.spec.ts",
           "anchor": "Avatarの全サイズで拡大した代替文字が1行で枠内に収まる",
-          "sha256": "b5018b6bf7ee4ba2e7314ee52ed2bda0a49595a9cbe9546efd5300cda7c28eb1",
+          "sha256": "c422e581496a5993d18c73596d7ce73531097bfb280f213db4d54f718a667851",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8216,19 +8216,19 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
+          "sha256": "aac0648059b5b659eb2d8a82fcb7ae8403b7c4f888321b870901b5ad17c2557b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "host alias chains compute before transfer through native descendants and ancestors",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/static/global-host-inheritance.test.ts",
           "anchor": "arbitrary child internal scoped CSS is not promoted into foreign stylesheet supply",
-          "sha256": "8194f3e57300178a5007704644c88ce08907b04fe3f6c98379eb2f205dce95fa",
+          "sha256": "97e58f57d1830053c663e9c6785f1e9be58d64557b3128c30e9052db8edce1bd",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8294,7 +8294,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "spreadsheet-frozen-measured-layout R165-R168",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8378,7 +8378,7 @@
         {
           "file": "tests/ui/static-runtime-p2-tables.spec.ts",
           "anchor": "spreadsheet-frozen-measured-layout R165-R168",
-          "sha256": "6a7070c66d3a1d0fe3bcc93a641184af5e2d674a1333a142554c3e4a74b4c0d6",
+          "sha256": "8b2854d25e0d538c4daf943313af7f6bcd99feaafef1c6a650390f88af5e2158",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8468,13 +8468,13 @@
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "Buttonは種類、サイズ、全幅、icon位置とnative submit/resetを反映",
-          "sha256": "600ed43f2e93ae6522501e02fdb296b9709f01b7604358eb855617827b3c3713",
+          "sha256": "481def68a02f2c86e0fe9f60450845bf4afb4b3153cf60a73e175a50daa92990",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "ButtonGroupの共通サイズ、連結border、方向がnative操作へ適用",
-          "sha256": "600ed43f2e93ae6522501e02fdb296b9709f01b7604358eb855617827b3c3713",
+          "sha256": "481def68a02f2c86e0fe9f60450845bf4afb4b3153cf60a73e175a50daa92990",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8564,13 +8564,13 @@
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "Buttonは種類、サイズ、全幅、icon位置とnative submit/resetを反映",
-          "sha256": "600ed43f2e93ae6522501e02fdb296b9709f01b7604358eb855617827b3c3713",
+          "sha256": "481def68a02f2c86e0fe9f60450845bf4afb4b3153cf60a73e175a50daa92990",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "ButtonGroupの共通サイズ、連結border、方向がnative操作へ適用",
-          "sha256": "600ed43f2e93ae6522501e02fdb296b9709f01b7604358eb855617827b3c3713",
+          "sha256": "481def68a02f2c86e0fe9f60450845bf4afb4b3153cf60a73e175a50daa92990",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8660,13 +8660,13 @@
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "Buttonは種類、サイズ、全幅、icon位置とnative submit/resetを反映",
-          "sha256": "600ed43f2e93ae6522501e02fdb296b9709f01b7604358eb855617827b3c3713",
+          "sha256": "481def68a02f2c86e0fe9f60450845bf4afb4b3153cf60a73e175a50daa92990",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/actions-catalog.spec.ts",
           "anchor": "ButtonGroupの共通サイズ、連結border、方向がnative操作へ適用",
-          "sha256": "600ed43f2e93ae6522501e02fdb296b9709f01b7604358eb855617827b3c3713",
+          "sha256": "481def68a02f2c86e0fe9f60450845bf4afb4b3153cf60a73e175a50daa92990",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8730,7 +8730,7 @@
         {
           "file": "tests/ui/grid-icon.spec.ts",
           "anchor": "informative icons have names, decorative icons stay hidden, registered custom icons actually draw",
-          "sha256": "bac6be8cc1a1740631c6efa1e49ef12c928eb7e0df35c0547df3aefaa46df3fe",
+          "sha256": "0a76d37b0056542423ad64ce651a93c72c6f82c8289742a01e2ad245ff474b37",
           "scope": "登録した図形の描画とアクセシブルな名前、大小のレイアウトを検査する実行可能な試験。"
         }
       ],
@@ -8770,7 +8770,7 @@
         {
           "file": "tests/ui/grid-icon.spec.ts",
           "anchor": "informative icons have names, decorative icons stay hidden, registered custom icons actually draw",
-          "sha256": "bac6be8cc1a1740631c6efa1e49ef12c928eb7e0df35c0547df3aefaa46df3fe",
+          "sha256": "0a76d37b0056542423ad64ce651a93c72c6f82c8289742a01e2ad245ff474b37",
           "scope": "登録した図形の描画とアクセシブルな名前、大小のレイアウトを検査する実行可能な試験。"
         },
         {
@@ -8816,7 +8816,7 @@
         {
           "file": "tests/ui/grid-icon.spec.ts",
           "anchor": "informative icons have names, decorative icons stay hidden, registered custom icons actually draw",
-          "sha256": "bac6be8cc1a1740631c6efa1e49ef12c928eb7e0df35c0547df3aefaa46df3fe",
+          "sha256": "0a76d37b0056542423ad64ce651a93c72c6f82c8289742a01e2ad245ff474b37",
           "scope": "登録した図形の描画とアクセシブルな名前、大小のレイアウトを検査する実行可能な試験。"
         },
         {
@@ -8862,7 +8862,7 @@
         {
           "file": "tests/ui/grid-icon.spec.ts",
           "anchor": "informative icons have names, decorative icons stay hidden, registered custom icons actually draw",
-          "sha256": "bac6be8cc1a1740631c6efa1e49ef12c928eb7e0df35c0547df3aefaa46df3fe",
+          "sha256": "0a76d37b0056542423ad64ce651a93c72c6f82c8289742a01e2ad245ff474b37",
           "scope": "登録した図形の描画とアクセシブルな名前、大小のレイアウトを検査する実行可能な試験。"
         },
         {
@@ -8908,7 +8908,7 @@
         {
           "file": "tests/ui/grid-icon.spec.ts",
           "anchor": "informative icons have names, decorative icons stay hidden, registered custom icons actually draw",
-          "sha256": "bac6be8cc1a1740631c6efa1e49ef12c928eb7e0df35c0547df3aefaa46df3fe",
+          "sha256": "0a76d37b0056542423ad64ce651a93c72c6f82c8289742a01e2ad245ff474b37",
           "scope": "登録した図形の描画とアクセシブルな名前、大小のレイアウトを検査する実行可能な試験。"
         },
         {
@@ -8954,7 +8954,7 @@
         {
           "file": "tests/ui/grid-icon.spec.ts",
           "anchor": "informative icons have names, decorative icons stay hidden, registered custom icons actually draw",
-          "sha256": "bac6be8cc1a1740631c6efa1e49ef12c928eb7e0df35c0547df3aefaa46df3fe",
+          "sha256": "0a76d37b0056542423ad64ce651a93c72c6f82c8289742a01e2ad245ff474b37",
           "scope": "登録した図形の描画とアクセシブルな名前、大小のレイアウトを検査する実行可能な試験。"
         },
         {
@@ -9013,7 +9013,7 @@
         {
           "file": "tests/ui/inputs.spec.ts",
           "anchor": "入力欄の幅指定は補助文や操作領域を制限せず",
-          "sha256": "f7a99ec2185a509e9c6039c1902c3fa1ee395e57c2848880a52a89532b7cd627",
+          "sha256": "b23b46b5270d29aaecd1283d04d3657a36dc2e93a710b20d9b565f2ab2a3509c",
           "scope": "Regression for editor, select arrow, combobox anchor and popup, and separate text or actions."
         }
       ],
@@ -9066,7 +9066,7 @@
         {
           "file": "tests/ui/inputs.spec.ts",
           "anchor": "入力欄の幅指定は補助文や操作領域を制限せず",
-          "sha256": "f7a99ec2185a509e9c6039c1902c3fa1ee395e57c2848880a52a89532b7cd627",
+          "sha256": "b23b46b5270d29aaecd1283d04d3657a36dc2e93a710b20d9b565f2ab2a3509c",
           "scope": "Regression for editor, select arrow, combobox anchor and popup, and separate text or actions."
         }
       ],
@@ -9119,7 +9119,7 @@
         {
           "file": "tests/ui/inputs.spec.ts",
           "anchor": "入力欄の幅指定は補助文や操作領域を制限せず",
-          "sha256": "f7a99ec2185a509e9c6039c1902c3fa1ee395e57c2848880a52a89532b7cd627",
+          "sha256": "b23b46b5270d29aaecd1283d04d3657a36dc2e93a710b20d9b565f2ab2a3509c",
           "scope": "Regression for editor, select arrow, combobox anchor and popup, and separate text or actions."
         }
       ],
@@ -9172,7 +9172,7 @@
         {
           "file": "tests/ui/inputs.spec.ts",
           "anchor": "入力欄の幅指定は補助文や操作領域を制限せず",
-          "sha256": "f7a99ec2185a509e9c6039c1902c3fa1ee395e57c2848880a52a89532b7cd627",
+          "sha256": "b23b46b5270d29aaecd1283d04d3657a36dc2e93a710b20d9b565f2ab2a3509c",
           "scope": "Regression for editor, select arrow, combobox anchor and popup, and separate text or actions."
         }
       ],
@@ -9218,7 +9218,7 @@
         {
           "file": "tests/ui/display-catalog.spec.ts",
           "anchor": "灰色の面に文字と統計を直接置き、文字バッジをドットと切り替える",
-          "sha256": "b5018b6bf7ee4ba2e7314ee52ed2bda0a49595a9cbe9546efd5300cda7c28eb1",
+          "sha256": "c422e581496a5993d18c73596d7ce73531097bfb280f213db4d54f718a667851",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         }
       ],
@@ -9380,7 +9380,7 @@
         {
           "file": "tests/ui/layout-catalog.spec.ts",
           "anchor": "固定headerとsidebarは長い本文の実scroll・文字拡大でも操作を覆わない",
-          "sha256": "430dc8c981355f6a43a374b54af33f3c3a6b49c1ab81e2871ef96f3ee8fd4106",
+          "sha256": "1a12c2091890163d0e370a47f91a06f8622110ebb5257da9cdcdfe57a0c6464e",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         }
       ],
@@ -9438,7 +9438,7 @@
         {
           "file": "tests/ui/layout-catalog.spec.ts",
           "anchor": "固定headerとsidebarは長い本文の実scroll・文字拡大でも操作を覆わない",
-          "sha256": "430dc8c981355f6a43a374b54af33f3c3a6b49c1ab81e2871ef96f3ee8fd4106",
+          "sha256": "1a12c2091890163d0e370a47f91a06f8622110ebb5257da9cdcdfe57a0c6464e",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         }
       ],
@@ -9496,7 +9496,7 @@
         {
           "file": "tests/ui/layout-catalog.spec.ts",
           "anchor": "固定headerとsidebarは長い本文の実scroll・文字拡大でも操作を覆わない",
-          "sha256": "430dc8c981355f6a43a374b54af33f3c3a6b49c1ab81e2871ef96f3ee8fd4106",
+          "sha256": "1a12c2091890163d0e370a47f91a06f8622110ebb5257da9cdcdfe57a0c6464e",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         }
       ],
@@ -9554,7 +9554,7 @@
         {
           "file": "tests/ui/layout-catalog.spec.ts",
           "anchor": "固定headerとsidebarは長い本文の実scroll・文字拡大でも操作を覆わない",
-          "sha256": "430dc8c981355f6a43a374b54af33f3c3a6b49c1ab81e2871ef96f3ee8fd4106",
+          "sha256": "1a12c2091890163d0e370a47f91a06f8622110ebb5257da9cdcdfe57a0c6464e",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         }
       ],
@@ -9747,7 +9747,7 @@
         {
           "file": "tests/ui/interaction.spec.ts",
           "anchor": "previews the same geometry with keys and pointer",
-          "sha256": "f13ccb1dda035cc75030ec53091a4b80b206f9becddadb4ec56ff02ebf814ed8",
+          "sha256": "162a351d10f12d636378661f306aeb1ce58756fd303d239966d96a6fa0f5ae43",
           "scope": "実ブラウザーで位置と寸法の復元と確定を比較する。"
         }
       ],
@@ -9806,7 +9806,7 @@
         {
           "file": "tests/ui/static-runtime-media.spec.ts",
           "anchor": "R051 language rejects extra class at first render and update, then recovers",
-          "sha256": "0a50834057955b9bb8a7eeacc752458da6abfb370212595a1aba0d4c93b9663e",
+          "sha256": "1dd5b9a3a04f6b123b31874284f58004a0bce9fe0daf767ac65acbf7d8532fb1",
           "scope": "複数クラスの拒否と有効な言語への復帰を確認する試験。"
         }
       ],

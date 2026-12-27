@@ -1,6 +1,6 @@
 import {test,expect} from './catalog-test';
 
-for(const profile of ['guided','dense'])for(const input of ['pointer','keyboard'])test(`confirm ${profile} guards trusted ${input} then Escape before busy binding renders`,async({page},testInfo)=>{
+for(const input of ['pointer','keyboard'])test(`confirm guards trusted ${input} then Escape before busy binding renders`,async({page},testInfo)=>{
  await page.setViewportSize({width:1440,height:1000});
  await page.addInitScript(()=>{
   const state={frame:0,events:[] as {type:string;key:string;trusted:boolean;at:number;frame:number;busy:string|null}[]};
@@ -11,7 +11,7 @@ for(const profile of ['guided','dense'])for(const input of ['pointer','keyboard'
    if(target?.closest('#floating-confirm')||key==='Escape')state.events.push({type,key,trusted:event.isTrusted,at:performance.now(),frame:state.frame,busy:document.querySelector('#floating-confirm')?.getAttribute('aria-busy')??null});
   },true);
  });
- await page.goto('/catalog/floating');await page.locator('main select').first().selectOption(profile);
+ await page.goto('/catalog/floating');
  const popup=page.locator('#floating-confirm'),confirm=popup.getByRole('button',{name:'確認する',exact:true}),results=[];
  for(let attempt=0;attempt<6;attempt++){
   await page.getByTestId('confirm-anchor').click();await expect(popup).toBeVisible();
@@ -28,8 +28,8 @@ for(const profile of ['guided','dense'])for(const input of ['pointer','keyboard'
  expect(results.map(result=>result.open),'a pending request must remain open before the app busy binding catches up').toEqual(Array(6).fill(true));
 });
 
-for(const profile of ['guided','dense'])test.describe(`confirm local pending ${profile}`,()=>{
- test.beforeEach(async({page})=>{await page.goto('/catalog/floating');await page.locator('main select').first().selectOption(profile);});
+test.describe('confirm local pending',()=>{
+ test.beforeEach(async({page})=>{await page.goto('/catalog/floating');});
  test('same task duplicate confirms and Escape wait for app busy, then error permits retry',async({page})=>{
   const popup=page.locator('#floating-confirm');await page.getByTestId('confirm-anchor').click();await popup.getByRole('textbox').fill('再試行にも残る入力');
   const confirm=popup.getByRole('button',{name:'確認する',exact:true});

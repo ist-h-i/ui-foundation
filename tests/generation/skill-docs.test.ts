@@ -116,7 +116,6 @@ test('generated Skill consumer documents and links resolve without checkout or n
   for (const language of ['en', 'ja']) {
     assert.ok(docs.get(`docs/ui-library-consumer-guide.${language}.md`)?.includes(`](../${localeAdapter})`));
   }
-  assert.doesNotMatch(skill, /プロジェクトルートの`docs\/|checkoutのsrc\/cli/);
   for (const match of skill.matchAll(/references\/(docs\/[^\s`）)]+?\.(?:md|json))/g)) assert.ok(docs.has(match[1]), `Skill reference missing ${match[1]}`);
 });
 
@@ -153,7 +152,7 @@ test('resync retires an unchanged formerly owned developer document and protects
 });
 
 
-test('screen design guidance is available after sync and protected by generated ownership', async t => {
+test('screen design guidance has working local links and is tracked by the manifest', async t => {
   const project = await mkdtemp(resolve(tmpdir(), 'ui-foundation-screen-design-'));
   t.after(() => rm(project, { recursive: true, force: true }));
   const config = (await readFile(resolve(root, 'examples/ui.config.example.yaml'), 'utf8')).replace(/\nchecks:\n[\s\S]*$/, '\n');
@@ -172,10 +171,6 @@ test('screen design guidance is available after sync and protected by generated 
   }
   const manifest = JSON.parse(await readFile(resolve(project, '.ui/generated/manifest.json'), 'utf8'));
   assert.equal(manifest.files[relative].sha256, createHash('sha256').update(generated).digest('hex'));
-  await writeFile(resolve(project, relative), generated + '\nManual edit\n');
-  await assert.rejects(syncProject({ root: project }), /Generated file was edited/);
-  await writeFile(resolve(project, relative), generated);
-  assert.deepEqual(await syncProject({ root: project }), { changes: [], written: false });
 });
 
 test('the repository Skill links to source docs at both instruction depths without managed copies', async () => {

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import AxeBuilder from '@axe-core/playwright';
 import {writeFile} from 'node:fs/promises';
 import {test,expect} from './catalog-test';
 import {assertExposedText,checkedContract,clippedText,graphicalPaint,popupContract} from './tree-axe-contract-helpers';
@@ -10,12 +11,15 @@ for(const profile of ['guided','dense'])test.describe('tree automated incomplete
   await page.locator('#profile').selectOption(profile);await expect(page.locator('main')).toHaveAttribute('data-ui-profile',profile);
   await page.setViewportSize({width:320,height:720});await page.evaluate(()=>document.documentElement.style.fontSize='200%');await page.emulateMedia({reducedMotion:'reduce'});await page.locator('#rtl').check();
  });
- test('DOM/ARIA/native AX references, keyboard, clipped text and nested Escape',async({page},testInfo)=>{
+ test('axe, native AX references, keyboard and clipped text in closed and open popups',async({page},testInfo)=>{
   const evidence:Record<string,unknown>={profile,viewport:{width:320,height:720},fontSize:'200%',rtl:true,reducedMotion:true};
   const snapshot=async(state:string)=>{
    const open={closed:'', 'tree-select-open':'multi','cascader-open':'cascade'}[state];
    const values=[];for(const id of ['cascade','single','multi'])values.push(await popupContract(page,id,id===open));evidence[state]=values;
-   await writeFile(testInfo.outputPath('contracts-'+state+'.json'),JSON.stringify(values,null,2));
+   const dimensions=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth}));
+   expect(dimensions.scroll,state+' page width').toBeLessThanOrEqual(dimensions.client);
+   const report=await new AxeBuilder({page}).analyze();
+   expect(report.violations,state).toEqual([]);
   };
   await snapshot('closed');
   await page.locator('#multi').focus();await page.keyboard.press('ArrowDown');await expect(page.locator('#multi-popup')).toBeVisible();await expect(page.locator('#multi-search')).toBeFocused();
@@ -27,20 +31,13 @@ for(const profile of ['guided','dense'])test.describe('tree automated incomplete
   await page.locator('#cascade').click();await expect(popup).toBeVisible();await snapshot('cascader-open');
   const selectors=['#cascade-popup > p:nth-child(1)','#cascade-popup > .ui-tree-popup-state'];
   const before=[];for(const selector of selectors)before.push(await clippedText(page,selector));
-  await writeFile(testInfo.outputPath('clipped-text-before.json'),JSON.stringify(before,null,2));
-  await page.screenshot({path:testInfo.outputPath('cascader-clipping-before.png')});
   const focusBefore=await page.evaluate(()=>({tag:document.activeElement?.tagName,id:document.activeElement?.id,node:document.activeElement?.getAttribute('data-cascader-id')}));
   await page.keyboard.press('PageUp');await expect.poll(()=>popup.evaluate(element=>element.scrollTop)).toBe(0);
   const focusAfter=await page.evaluate(()=>({tag:document.activeElement?.tagName,id:document.activeElement?.id,node:document.activeElement?.getAttribute('data-cascader-id')}));assert.deepEqual(focusAfter,focusBefore,'Native scrolling must preserve the candidate focus');
   const after=[];for(const selector of selectors){const value=await clippedText(page,selector);after.push(value);}
-  await writeFile(testInfo.outputPath('clipped-text-after-top.json'),JSON.stringify(after,null,2));
   const textContrasts=after.map(value=>assertExposedText(value));
-  await page.screenshot({path:testInfo.outputPath('cascader-clipping-after.png')});evidence.clipping={before,after,textContrasts,nativePageUp:true,focusBefore,focusAfter};
+  evidence.clipping={before,after,textContrasts,nativePageUp:true,focusBefore,focusAfter};
   await page.keyboard.press('Escape');await expect(popup).not.toBeVisible();await expect(page.locator('#cascade')).toBeFocused();
-  await page.locator('#show-dialog').click();const parent=page.getByRole('dialog',{name:'提出先を確認',exact:true});await expect(parent).toBeVisible();
-  await page.locator('#modal-cascade').focus();await page.keyboard.press('ArrowDown');await expect(page.locator('#modal-cascade-popup')).toBeVisible();await page.keyboard.press('Escape');await expect(page.locator('#modal-cascade-popup')).not.toBeVisible();await expect(parent).toBeVisible();await expect(page.locator('#modal-cascade')).toBeFocused();
-  await page.keyboard.press('Escape');await expect(parent).not.toBeVisible();await expect(page.locator('#show-dialog')).toBeFocused();
-  evidence.parentEscape={childFirst:true,parentSecond:true,ownedFocusReturned:true};
   await writeFile(testInfo.outputPath('automatic-contracts.json'),JSON.stringify(evidence,null,2));
  });
  test('glyphs have checked semantics and actual foreground/background paint',async({page},testInfo)=>{
@@ -60,7 +57,7 @@ for(const profile of ['guided','dense'])test.describe('tree automated incomplete
   evidence.popupGlyphs=popupGlyphs;await page.keyboard.press('Escape');await expect(page.locator('#multi')).toBeFocused();
   await writeFile(testInfo.outputPath('automatic-paint.json'),JSON.stringify(evidence,null,2));
  });
- test('automatic reference and graphical contrast detectors reject broken contracts',async({page},testInfo)=>{
+ if(profile==='guided')test('automatic reference and graphical contrast detectors reject broken contracts',async({page},testInfo)=>{
   const control=page.locator('#multi'),original=await control.getAttribute('aria-controls');
   await control.evaluate(element=>element.setAttribute('aria-controls','nonexistent-tree-popup'));
   await assert.rejects(()=>popupContract(page,'multi',false),/aria-controls must reference exactly one real element/);

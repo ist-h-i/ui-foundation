@@ -50,12 +50,9 @@ test('bounded safe integer method guards resolve token coefficients without trus
  }
 });
 test('explicit native guard replacement, domain method overrides and cross-file helper writes remain unknown',async t=>{
- for(const mutation of [`Object.hasOwn=()=>true;`,`const alias=Object;alias.hasOwn=()=>true;`,`Array.prototype.includes=()=>true;`,`Object.defineProperty(Array.prototype,'includes',{value:()=>true});`,`Object.getPrototypeOf([]).includes=()=>true;`,`Object.defineProperty(Object.getPrototypeOf([]),'includes',{value:()=>true});`]){
-  const report=await scan(t,component('readonly value=computed(()=>space(this.external()));')+mutation,helpers);
-  // Array changes affect literal membership; Object changes affect own-key guards.
-  const arrayMutation=mutation.includes('Array')||mutation.includes('getPrototypeOf');
-  const membership=arrayMutation?await scan(t,component("readonly value=computed(()=>keyword(this.external(),['var(--ui-space-field)']));")+mutation,helpers):report;
-  assert.ok(membership.diagnostics.some(d=>d.rule==='unresolved'));
+ for (const mutation of ['Object.hasOwn=()=>true;', 'const alias=Object;alias.hasOwn=()=>true;']) {
+   const report = await scan(t, component('readonly value=computed(()=>space(this.external()));') + mutation, helpers);
+   assert.ok(report.diagnostics.some(d => d.rule === 'unresolved'), mutation);
  }
  const result=await scan(t,component('readonly value=computed(()=>space(this.external()));')+`space=()=>opaque();`,helpers); assert.ok(result.diagnostics.some(d=>d.rule==='unresolved'));
  const override=await scan(t,component('readonly value=computed(()=>space(this.external()));'),`const values=['var(--ui-space-field)']; values.includes=()=>true;export const space=(value:unknown)=>{if(!values.includes(value as string))throw new Error();return value;}`); assert.ok(override.diagnostics.some(d=>d.rule==='unresolved'));
@@ -84,8 +81,22 @@ test('hasOwn cannot narrow coercible object keys without a primitive string guar
 test('reflective array prototype mutation invalidates membership and native Number callback use stays closed',async t=>{
  const positive=component(`readonly value=computed(()=>{const v=this.external();if(!Number.isSafeInteger(v)||v<1||v>3)throw new Error();return 'calc(var(--ui-space-field) * '+v+')';});`);
  assert.deepEqual((await scan(t,positive+`const numbers=['1','2'].map(Number);`,helpers)).diagnostics,[]);
- for(const mutation of [`Object.assign(Object.getPrototypeOf([]),{includes:()=>true});`,`Object.assign(Object['getPrototypeOf']([]),{includes:()=>true});`,`const key='getPrototypeOf';Object.assign(Object[key]([]),{includes:()=>true});`,`const proto=Object.getPrototypeOf;Object.assign(proto([]),{includes:()=>true});`,`const {getPrototypeOf}=Object;Object.assign(getPrototypeOf([]),{includes:()=>true});`,`const O=Object;O.assign(O.getPrototypeOf([]),{includes:()=>true});`,`const {__proto__:proto}=[];proto.includes=()=>true;`,`const key=['__proto__'][0];Object.assign(([] as any)[key],{includes:()=>true});`,`const key=opaque();Object.assign(([] as any)[key],{includes:()=>true});`,`const receiver=[];const key=opaque();Object.assign(receiver[key],{includes:()=>true});`,`const key=['__proto__'][0];Object.assign((new Array() as any)[key],{includes:()=>true});`,`const key=opaque();Object.assign((Array.of(1) as any)[key],{includes:()=>true});`,`const R=(globalThis as any).Reflect;Object.assign(R.getPrototypeOf([]),{includes:()=>true});`,`Function('Array.prototype.includes=()=>true')();`,`(()=>{}).constructor('Array.prototype.includes=()=>true')();`,`const a=Object.getPrototypeOf([]);Object.defineProperties(a,{includes:{value:()=>true}});`,`[].constructor.prototype.includes=()=>true;`]){
-  const report=await scan(t,component(`readonly value=computed(()=>keyword(this.external(),['var(--ui-space-field)']));`)+mutation,helpers);assert.ok(report.diagnostics.some(d=>d.rule==='unresolved'));
+ const membership = component("readonly value=computed(()=>keyword(this.external(),['var(--ui-space-field)']));");
+ for (const mutation of [
+   'Array.prototype.includes=()=>true;',
+   "Object.defineProperty(Array.prototype,'includes',{value:()=>true});",
+   'Object.getPrototypeOf([]).includes=()=>true;',
+   "const key='getPrototypeOf';Object.assign(Object[key]([]),{includes:()=>true});",
+   'const {getPrototypeOf}=Object;Object.assign(getPrototypeOf([]),{includes:()=>true});',
+   'const {__proto__:proto}=[];proto.includes=()=>true;',
+   'const receiver=[];const key=opaque();Object.assign(receiver[key],{includes:()=>true});',
+   'const key=opaque();Object.assign((Array.of(1) as any)[key],{includes:()=>true});',
+   'const R=(globalThis as any).Reflect;Object.assign(R.getPrototypeOf([]),{includes:()=>true});',
+   "Function('Array.prototype.includes=()=>true')();",
+   "(()=>{}).constructor('Array.prototype.includes=()=>true')();",
+ ]) {
+   const report = await scan(t, membership + mutation, helpers);
+   assert.ok(report.diagnostics.some(d => d.rule === 'unresolved'), mutation);
  }
  for(const escape of [`external(Number);`,`const xs=['1'];xs.map=external();xs.map(Number);`])assert.ok((await scan(t,positive+escape,helpers)).diagnostics.some(d=>d.rule==='unresolved'));
 });

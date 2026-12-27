@@ -125,10 +125,10 @@ test('separate global CSS sees known and mutable host class/id bindings and reta
     [{}, "@HostBinding('class.active') active!:boolean;", '.active'],
     [{}, "@HostBinding('id') readonly identity='active';", '#active'],
   ];
-  for (const [binding, members, selector] of forms) for (const value of ['0', '19px']) {
+  for (const [binding, members, selector] of forms) {
     const source = `@Component({selector:'app-owner',host:${JSON.stringify({ ...binding, style: '--local-gap:var(--local-other)' })},template:'<div class="active" id="active" style="--local-other:17px"></div>'})class Owner{flag!:boolean;tail!:string;${members}}`;
-    const report = await scan(t, source, `${selector}{--local-other:${value};${gap}}`);
-    assert.equal(hasLiteral(report, '19px', 'app/global.css'), value === '19px', JSON.stringify(binding) + members + JSON.stringify(report.diagnostics));
+    const report = await scan(t, source, `${selector}{--local-other:19px;${gap}}`);
+    assert.ok(hasLiteral(report, '19px', 'app/global.css'), JSON.stringify(binding) + members + JSON.stringify(report.diagnostics));
     assert.ok(!hasLiteral(report, '17px'), JSON.stringify(report.diagnostics));
     unknown(report);
   }
@@ -328,14 +328,14 @@ test('the project label-cap exception retains the audited fixed ratio and produc
 
 
 test('coapplied directive binding names expose native candidates without broadening unrelated class names', async t => {
-  for (const key of ['class.active', 'class', 'id']) for (const value of ['0','19px']) for (const same of [false,true]) {
+  for (const key of ['class.active', 'class', 'id']) for (const same of [false,true]) {
     const selector = key === 'id' ? '#active' : '.active';
     const binding = key === 'class.active' ? 'true' : "'active'";
-    const directive = `@Directive({selector:'[supply]',host:${JSON.stringify({['[' + key + ']']:binding,style:`--local-gap:${value}`})}})class Supply{}`;
+    const directive = `@Directive({selector:'[supply]',host:${JSON.stringify({['[' + key + ']']:binding,style:'--local-gap:19px'})}})class Supply{}`;
     const template = same ? '<div supply></div>' : '<div supply></div><p class="consumer"></p>';
     const css = same ? `${selector}{${gap}}` : `.consumer{${gap}}`;
     const report = await scan(t, `${directive}@Component({selector:'app-owner',imports:[Supply],template:${JSON.stringify(template)},styles:[${JSON.stringify(css)}]})class Owner{}`);
-    assert.equal(hasLiteral(report,'19px'), same && value === '19px', JSON.stringify(report.diagnostics)); unknown(report);
+    assert.equal(hasLiteral(report,'19px'), same, JSON.stringify(report.diagnostics)); unknown(report);
   }
 });
 

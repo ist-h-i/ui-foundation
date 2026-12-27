@@ -79,11 +79,9 @@ for(const profile of profiles){
        const text=texts[0]!;return {text:text.text,left:text.box.left-bounds.left,right:text.box.right-bounds.left,client:root.clientWidth};
       },edge);
       expect(visible.left,visible.text+' remains reachable at '+edge).toBeGreaterThanOrEqual(-1);expect(visible.right).toBeLessThanOrEqual(visible.client+1);
-      await info.attach(profile+'-'+kind+'-scroll-'+edge,{body:await region.screenshot(),contentType:'image/png'});
      }
     }
     configurations.push({size,kind,geometry,scroll});
-    await info.attach(profile+'-'+size+'-'+kind,{body:await surface.screenshot(),contentType:'image/png'});
    }
    await page.getByLabel('グラフの種別').selectOption('gauge');
    for(const text of ['受付','承認','差戻し','12','7','3'])await expect(surface.locator('svg text').getByText(text,{exact:true})).toHaveCSS('font-size',font+'px');
@@ -94,10 +92,6 @@ for(const profile of profiles){
     await expect.poll(()=>region.evaluate(root=>root.scrollLeft)).toBeGreaterThan(0);
     const keyboard=await region.evaluate(root=>root.scrollLeft);await region.hover();await page.mouse.wheel(160,0);
     await expect.poll(()=>region.evaluate(root=>root.scrollLeft)).toBeGreaterThan(keyboard);
-    for(const edge of ['left','right']){
-     await region.evaluate((root,edge)=>root.scrollLeft=edge==='left'?0:root.scrollWidth,edge);
-     await info.attach(profile+'-gauge-scroll-'+edge,{body:await region.screenshot(),contentType:'image/png'});
-    }
    }
    for(const [label,id] of [['受付','one'],['承認','two'],['差戻し','three']]){
     await clickRenderedGaugePointer(page,chart,label!);await expect(page.locator('[data-chart-selection]')).toHaveText(id!);
@@ -109,7 +103,6 @@ for(const profile of profiles){
    const ax=await chart.ariaSnapshot(),axe=await new AxeBuilder({page}).include('#chart > ui-chart').analyze();expect(ax).toContain('承認を選択');expect(axe.violations).toEqual([]);
    const width=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));expect(width.scroll).toBeLessThanOrEqual(width.client);
    configurations.push({size,kind:'gauge',geometry,ax,violations:axe.violations,incomplete:axe.incomplete,width});
-   await info.attach(profile+'-'+size+'-gauge',{body:await surface.screenshot(),contentType:'image/png'});
   }
   await info.attach('responsive-chart-evidence',{body:JSON.stringify(configurations),contentType:'application/json'});
  });

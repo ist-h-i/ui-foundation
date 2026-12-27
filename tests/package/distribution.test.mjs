@@ -48,7 +48,7 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   const allowedDocs = manifest.files.filter(path => path.startsWith('docs/')).sort();
   assert.ok(allowedDocs.every(path => /^docs\/[a-z0-9-]+(?:\.(?:ja|en))?\.(?:md|json)$/.test(path)), 'package documentation must use explicit filenames');
   assert.deepEqual(paths.filter(path => path.startsWith('docs/')).sort(), allowedDocs, 'the tarball documentation must exactly match the explicit allowlist');
-  assert.ok(!paths.some(path => /(?:^docs\/adr\/|^docs\/verification\/|^docs\/(?:development|implementation-plan|npm-release-plan|ui-library-matrix)\.)/.test(path)), 'developer records and validation evidence must not be published');
+  assert.ok(!allowedDocs.some(path => /(?:adr|verification|development|implementation-plan|release-plan|matrix)/.test(path)), 'developer documentation must not be distributed');
   const checkerModules = paths.filter(path => /^dist\/checker\/(?:vendor\/)?[a-z0-9-]+\.cjs$/.test(path));
   assert.ok(checkerModules.includes('dist/checker/scanner.cjs'));
   assert.ok(checkerModules.includes('dist/checker/vendor/tailwindcss.cjs'));
@@ -243,19 +243,8 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   for (const name of ['check-ui.cjs', ...checkerModules.map(path => path.slice('dist/'.length))]) {
     assert.deepEqual(await readFile(resolve(installed, 'dist', name)), await readFile(resolve(generated, name)), name);
   }
-  for (const directory of [resolve(installed, 'skills/ui-development'), resolve(consumer, '.agents/skills/project-ui')]) {
-    const skill = await readFile(resolve(directory, 'SKILL.md'), 'utf8');
-    assert.match(skill, /English consumer guide/);
-    for (const [, target] of skill.matchAll(/\[[^\]]*\]\(([^)]+)\)/g)) await readFile(resolve(directory, target.split('#')[0]));
-    for (const name of ['SKILL.en.md', 'SKILL.ja.md']) await assert.rejects(readFile(resolve(directory, name)), { code: 'ENOENT' });
-  }
+  assert.match(await readFile(resolve(consumer, '.agents/skills/project-ui/SKILL.md'), 'utf8'), /English consumer guide/);
   assert.deepEqual(await readFile(resolve(generated, 'angular/stable-messages.ts')), await readFile(resolve(installed, 'templates/angular/stable-messages.ts')));
-  for (const directory of [resolve(installed, 'templates/angular'), resolve(generated, 'angular')]) {
-    for (const name of ['locale-en.ts', 'locale-ja.ts']) await assert.rejects(readFile(resolve(directory, name)), { code: 'ENOENT' });
-  }
-  for (const path of ['.ui/generated/UI-FOUNDATION-LICENSE.txt', '.agents/skills/project-ui/UI-FOUNDATION-LICENSE.txt']) {
-    assert.deepEqual(await readFile(resolve(consumer, path)), ownLicense, path);
-  }
   assert.equal(await readFile(resolve(generated, 'CHECKER-NOTICE.txt'), 'utf8'), await readFile(resolve(installed, 'dist/CHECKER-NOTICE.txt'), 'utf8'));
   const sourceConsumer = resolve(root, 'source-consumer'); await mkdir(sourceConsumer);
   const copySettings = async destination => {

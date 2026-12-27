@@ -21,7 +21,8 @@ export async function prepareCandidate({ repository, root, execute, env = proces
     assert.match(env.UI_FOUNDATION_PACKAGE_SHA256, /^[a-f0-9]{64}$/, 'external candidate SHA256 must contain 64 lowercase hexadecimal characters');
     source = resolve(env.UI_FOUNDATION_PACKAGE_TARBALL);
     expected = env.UI_FOUNDATION_PACKAGE_SHA256;
-    origin = 'external';
+    // A suite-local build is handed to each subprocess as a frozen input.
+    origin = env.UI_FOUNDATION_SUITE_BUILD === expected ? 'source-build' : 'external';
   } else {
     await execute(process.execPath, ['--import', 'tsx', 'scripts/build-package.ts'], repository);
     const [pack] = JSON.parse(await execute('npm', ['pack', '--json', '--ignore-scripts', '--pack-destination', root], repository));

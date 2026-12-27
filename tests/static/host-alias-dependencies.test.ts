@@ -200,10 +200,22 @@ test('None parent CSS inspects real native peers as well as a matching host cons
 });
 
 test('projected descendants inherit peer candidates at the ancestor compute origin', async () => {
-  for (const parentMode of ['ViewEncapsulation.Emulated', 'ViewEncapsulation.None']) for (const mode of ['ViewEncapsulation.Emulated', 'ViewEncapsulation.ShadowDom', 'ViewEncapsulation.None']) for (const pseudo of ['', '::before']) for (const value of ['0', '19px']) {
-    const selector = mode.endsWith('.None') ? 'app-child' : ':host';
-    const source = app([`${selector}{--a:var(--c)}`], [`.leaf${pseudo}{padding:var(--a)}`], `<app-child style="--c:${value}"><span class="leaf" style="--c:17px"></span></app-child>`, '<ng-content></ng-content><p style="--c:17px"></p>', ',encapsulation:' + mode).replace('})class Parent', `,encapsulation:${parentMode}})class Parent`);
-    const r = await scan(source); assert.equal(bad(r), value === '19px', JSON.stringify(r)); assert.equal(bad(r, '17px'), false, JSON.stringify(r)); assert.equal(r.valid, value !== '19px', JSON.stringify(r)); unknown(r);
+  // Exercise both sinks with the same projected node and a competing leaf value.
+  for (const parentMode of ['ViewEncapsulation.Emulated', 'ViewEncapsulation.None']) {
+    for (const mode of ['ViewEncapsulation.Emulated', 'ViewEncapsulation.ShadowDom', 'ViewEncapsulation.None']) {
+      const selector = mode.endsWith('.None') ? 'app-child' : ':host';
+      const source = app([`${selector}{--a:var(--c)}`], ['.leaf{padding:var(--a)}.leaf::before{margin:var(--a)}'],
+        '<app-child style="--c:19px"><span class="leaf" style="--c:17px"></span></app-child>',
+        '<ng-content></ng-content><p style="--c:17px"></p>', ',encapsulation:' + mode)
+        .replace('})class Parent', `,encapsulation:${parentMode}})class Parent`);
+      const r = await scan(source);
+      for (const sink of ['padding:var(--a)', 'margin:var(--a)']) {
+        assert.ok(r.diagnostics.some(d => d.rule === 'literal-token' && d.source.includes(sink)
+          && d.message.includes('19px')), JSON.stringify(r));
+      }
+      assert.equal(bad(r, '17px'), false, JSON.stringify(r));
+      unknown(r);
+    }
   }
   for (const [template, blocked] of [
     ['<app-child style="--c:0"><span class="leaf"></span></app-child><app-child style="--c:19px"><span></span></app-child>', true],
@@ -226,17 +238,23 @@ test('projected descendants inherit peer candidates at the ancestor compute orig
 });
 
 test('incoming-only native values do not reflect as an additional child-own writer', async () => {
-  for (const parentMode of ['ViewEncapsulation.Emulated', 'ViewEncapsulation.ShadowDom', 'ViewEncapsulation.None']) for (const childMode of ['ViewEncapsulation.Emulated', 'ViewEncapsulation.ShadowDom', 'ViewEncapsulation.None']) for (const binding of [false, true]) for (const value of ['var(--ui-space-field)', '19px']) {
-    const template = binding ? '<app-child [style.--a]="gap"></app-child>' : `<app-child style="--a:${value}"></app-child>`;
-    const source = app([], ['app-child{padding:var(--a)}'], template, '', ',encapsulation:' + childMode).replace('})class Parent', `,encapsulation:${parentMode}})class Parent`).replace('flag!:boolean', `readonly gap=${JSON.stringify(value)};flag!:boolean`);
-    const r = await scan(source); assert.equal(bad(r), value === '19px', JSON.stringify(r)); assert.equal(r.valid, value !== '19px', JSON.stringify(r));
-    assert.equal(r.diagnostics.some(d => d.rule === 'unresolved'), false, JSON.stringify({ parentMode, childMode, binding, value, r }));
+  const modes = ['ViewEncapsulation.Emulated', 'ViewEncapsulation.ShadowDom', 'ViewEncapsulation.None'];
+  const template = `<app-child style="--a:var(--ui-space-field);--b:19px" [style.--c]="gap" [style.--d]="raw"></app-child>`;
+  const css = 'app-child{padding:var(--a);margin:var(--b);padding-inline:var(--c);margin-inline:var(--d)}';
+  for (const parentMode of modes) for (const childMode of modes) {
+    const source = app([], [css], template, '', ',encapsulation:' + childMode)
+      .replace('})class Parent', `,encapsulation:${parentMode}})class Parent`)
+      .replace('flag!:boolean', "readonly gap='var(--ui-space-field)';readonly raw='23px';");
+    const r = await scan(source);
+    // A second, fictitious writer would leave an unresolved warning even
+    // though these inline and bound values have complete provenance.
+    assert.deepEqual(r.diagnostics.map(d => d.rule), ['literal-token', 'literal-token'], JSON.stringify(r));
+    for (const [sink, value] of [['margin:var(--b)', '19px'], ['margin-inline:var(--d)', '23px']]) {
+      assert.ok(r.diagnostics.some(d => d.source.includes(sink) && d.message.includes(value)), JSON.stringify(r));
+    }
   }
   for (const metadata of [false, true]) {
     const r = await scan(app(metadata ? [] : [':host{--a:19px}'], ['app-child{padding:var(--a)}'], '<app-child style="--a:var(--ui-space-field)"></app-child>', '', metadata ? `,host:{'[style.--a]':"'19px'"}` : ''));
     assert.ok(bad(r), JSON.stringify(r)); unknown(r);
   }
-  const internal = app([':host{--a:var(--b)}'], [], '<app-child style="--b:19px"></app-child>', '<span class="leaf"></span>');
-  const global = await scan(internal, { 'global.css': '.leaf{padding:var(--a)}' }); unknown(global);
-  const none = await scan(internal.replace('styles:[]})class Parent', 'styles:[".leaf{padding:var(--a)}"],encapsulation:ViewEncapsulation.None})class Parent')); unknown(none);
 });

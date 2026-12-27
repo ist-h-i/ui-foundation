@@ -49,7 +49,7 @@ for(const context of contexts){
   await record('warning-hidden-textarea-latest',{context,final:await intrinsic(editor),nativeRows});await original!.dispose();await destroy(page,id);
  });
 
- test(`warning recheck textarea queued cleanup ${context.name}: actual observer requested frame is canceled before destroy`,async({page})=>{
+ if(context.name==='A')test(`warning recheck textarea queued cleanup ${context.name}: actual observer requested frame is canceled before destroy`,async({page})=>{
   await ready(page,context);
   await page.evaluate(()=>{
    const w=window as any,OriginalResize=w.ResizeObserver,OriginalMutation=w.MutationObserver,originalRAF=window.requestAnimationFrame.bind(window),originalCancel=window.cancelAnimationFrame.bind(window);

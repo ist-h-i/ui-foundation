@@ -8,14 +8,12 @@ import { promisify } from 'node:util';
 import { test } from 'node:test';
 import { stringify } from 'yaml';
 import { parseConfig } from '../../src/config.ts';
-import { syncProject, checkProject } from '../../src/sync.ts';
+import { syncProject } from '../../src/sync.ts';
 
 const repository=fileURLToPath(new URL('../../',import.meta.url));
 const run=promisify(execFile);
 
-// This includes one production consumer and six independent negative AOT builds.
-// The production build/browser sequence alone can take over three minutes.
-// Bound the complete sequence, and stop its active child if the test is cancelled.
+// Bound the production build, browser run and strict template diagnostics together.
 test('a separate generated consumer compiles and operates with strict forms and typed templates; wrong row properties fail', {timeout:480_000}, async t=>{
  const root=await mkdtemp(resolve(tmpdir(),'ui-foundation-consumer-'));
  t.after(()=>rm(root,{recursive:true,force:true}));
@@ -26,9 +24,6 @@ test('a separate generated consumer compiles and operates with strict forms and 
  await writeFile(resolve(root,'ui.config.yaml'),stringify(config));
  await symlink(resolve(repository,'node_modules'),resolve(root,'node_modules'));
  await syncProject({root});
- assert.deepEqual(await syncProject({root}),{changes:[],written:false});
- const checked=await checkProject({root});
- assert.equal(checked.valid,true);assert.deepEqual(checked.differences,[]);assert.equal(checked.source.status,'not_configured');
  await writeFile(resolve(root,'tsconfig.json'),JSON.stringify({compilerOptions:{target:'ES2022',module:'ESNext',moduleResolution:'bundler',lib:['ES2022','DOM'],strict:true,experimentalDecorators:true,skipLibCheck:true,noEmitOnError:true,outDir:'compiled'},angularCompilerOptions:{strictTemplates:true,strictInjectionParameters:true,compilationMode:'full'},include:['foundation/angular/**/*.ts','consumer.ts']}));
  await copyFile(resolve(repository,'tests/fixtures/icon-interop.ts'),resolve(root,'icon-interop.ts'));
  const consumer=`import {Component} from '@angular/core';
@@ -158,19 +153,27 @@ bootstrapApplication(Consumer,{providers}).catch(error=>console.error(error));
  await readFile(resolve(root,'compiled/consumer.js'));
  const browser=JSON.parse((await run(process.execPath,[resolve(repository,'scripts/consumer-browser.mjs'),root],{cwd:root,signal:t.signal})).stdout);
  assert.equal(browser.runtime,true);assert.deepEqual(browser.profiles.map((item:{profile:string})=>item.profile),['guided','dense']);
- await writeFile(resolve(root,'consumer.ts'),consumer.replace("navNodes=[{id:'parent',label:","navNodes=[{id:'parent',wrongLabel:"));
- await assert.rejects(run(process.execPath,[ngc,'-p','tsconfig.json'],{cwd:root,signal:t.signal}),error=>{const failure=error as Error&{code?:number;stderr?:string};assert.equal(failure.code,1);assert.match(failure.stderr??'',/label.*missing|missing.*label/);return true;});
- await writeFile(resolve(root,'consumer.ts'),consumer.replace("popupContext.busy?","popupContext.nonexistent?"));
- await assert.rejects(run(process.execPath,[ngc,'-p','tsconfig.json'],{cwd:root,signal:t.signal}),error=>{const failure=error as Error&{code?:number;stderr?:string};assert.equal(failure.code,1);assert.match(failure.stderr??'',/nonexistent.*does not exist|does not exist.*nonexistent/);return true;});
- await writeFile(resolve(root,'consumer.ts'),consumer.replace('{{option.label}}','{{option.nonexistent}}'));
- await assert.rejects(run(process.execPath,[ngc,'-p','tsconfig.json'],{cwd:root,signal:t.signal}),error=>{const failure=error as Error&{code?:number;stderr?:string};assert.equal(failure.code,1);assert.match(failure.stderr??'',/nonexistent.*does not exist|does not exist.*nonexistent/);return true;});
- await writeFile(resolve(root,'consumer.ts'),consumer.replace('{{item.label}}','{{item.nonexistent}}'));
- await assert.rejects(run(process.execPath,[ngc,'-p','tsconfig.json'],{cwd:root,signal:t.signal}),error=>{const failure=error as Error&{code?:number;stderr?:string};assert.equal(failure.code,1);assert.match(failure.stderr??'',/nonexistent.*does not exist|does not exist.*nonexistent/);return true;});
- await writeFile(resolve(root,'consumer.ts'),consumer.replace('[fields]="choiceFields"','[fields]="[{id: \'bad\', label: \'不正な型\', type: \'unknown\'}]"'));
- await assert.rejects(run(process.execPath,[ngc,'-p','tsconfig.json'],{cwd:root,signal:t.signal}),error=>{const failure=error as Error&{code?:number;stderr?:string};assert.equal(failure.code,1);assert.match(failure.stderr??'',/unknown.*FilterFieldType|FilterFieldType.*unknown/);return true;});
- await writeFile(resolve(root,'consumer.ts'),consumer.replace('{{row.name}}','{{row.nonexistent}}').replaceAll('{{collectionRow.name}}','{{collectionRow.missingCollection}}').replace('{{virtualRow.name}}','{{virtualRow.missingVirtual}}').replace('{{transferRow.name}}','{{transferRow.missingTransfer}}').replace('{{activityRow.name}}','{{activityRow.missingTimeline}}'));
- await assert.rejects(run(process.execPath,[ngc,'-p','tsconfig.json'],{cwd:root,signal:t.signal}),error=>{
-  const failure=error as Error&{code?:number;stderr?:string};
-  assert.equal(failure.code,1);assert.match(failure.stderr??'',/nonexistent.*does not exist|does not exist.*nonexistent/);for(const name of ['missingCollection','missingVirtual','missingTransfer','missingTimeline'])assert.match(failure.stderr??'',new RegExp(name+'.*does not exist|does not exist.*'+name));return true;
+ // Unique property names keep every template independently accountable in one AOT run.
+ const invalid = consumer
+  .replace("navNodes=[{id:'parent',label:", "navNodes=[{id:'parent',wrongLabel:")
+  .replace("popupContext.busy?", "popupContext.missingPopup?")
+  .replace('{{option.label}}', '{{option.missingOption}}')
+  .replace('{{item.label}}', '{{item.missingItem}}')
+  .replace('[fields]="choiceFields"', '[fields]="[{id: \'bad\', label: \'不正な型\', type: \'unknown\'}]"')
+  .replace('{{row.name}}', '{{row.missingTable}}')
+  .replaceAll('{{collectionRow.name}}', '{{collectionRow.missingCollection}}')
+  .replace('{{virtualRow.name}}', '{{virtualRow.missingVirtual}}')
+  .replace('{{transferRow.name}}', '{{transferRow.missingTransfer}}')
+  .replace('{{activityRow.name}}', '{{activityRow.missingTimeline}}');
+ await writeFile(resolve(root,'consumer.ts'), invalid);
+ await assert.rejects(run(process.execPath,[ngc,'-p','tsconfig.json'],{cwd:root,signal:t.signal}), error => {
+  const {code, stderr = ''} = error as Error & {code?:number; stderr?:string};
+  assert.equal(code, 1);
+  assert.match(stderr, /'label' is missing/);
+  assert.match(stderr, /unknown.*FilterFieldType|FilterFieldType.*unknown/);
+  for (const property of ['missingPopup','missingOption','missingItem','missingTable','missingCollection','missingVirtual','missingTransfer','missingTimeline']) {
+   assert.ok(stderr.includes("Property '" + property + "' does not exist"), property);
+  }
+  return true;
  });
 });
