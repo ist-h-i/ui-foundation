@@ -331,6 +331,8 @@ Snackbarは`ui-snackbar/ui-toast`。`open/openChange/message/severity/autoDismis
 
 NotificationService.notify(request)で通知をFIFOへ追加し、NotificationHostのmaxConcurrency、dedup=ignore|replace|allow、positionを設定します。queuedの通知は描画されるまでタイマーを開始しません。dedupKey、未指定時はmessage/severity/positionの組合せで同一とみなします。replaceは同じIDのrevisionを更新して表示時間を再開し、古いaction/timeoutの終了が新しい通知を消しません。dismiss(id)とclearで明示終了できます。位置はtop/bottomとstart/center/endの六種類で、start/endはRTLの論理方向です。
 
+拡大時に通知が操作中のボタンを覆う場合は、ボタンの近くに `<ui-notification-host inline />` を置きます。リクエストの `position` を省略すると、ホストの既定位置を使わず、本文中に通知の場所を確保します。リクエストで位置を指定した通知は従来どおり画面の端に表示します。既定は `inline=false` です。文字を拡大し、横向きの低いダイアログでも、Tab で移ったボタンの輪郭と、通知を閉じた後の戻り先が見えることを確認してください。背景通知で編集中の欄をスクロールさせないでください。
+
 中央配置は入れ子の異なるdirにも対応します。画面より長い通知は表示領域内でスクロールでき、本文と操作へ到達できます。dismiss/clearは自scopeで操作中の通知からだけfocusを復帰し、別scopeの通知操作へ干渉しません。IDはNotificationServiceごとのローカル識別子です。
 
 同時表示数を減らして待機へ戻した通知や位置の変更で描画し直した通知は、次の表示で設定時間から開始します。これらは全体の経過時間を保証するTTLではありません。同じNotificationServiceに一つのhostを置きます。modal内の操作付き通知はuiNotificationScopeまたは専用NotificationService providerと、そのDOM内のNotificationHostを使います。native modalの外の通知は背景として扱い、背景操作を許可しません。実際のUndo、バックエンド保存、通知本文の業務意味、重複キーの設計はアプリが所有します。

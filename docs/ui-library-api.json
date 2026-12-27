@@ -24248,7 +24248,7 @@
     },
     {
       "path": "templates/angular/notifications.ts",
-      "sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
+      "sha256": "3bc0ff624dab73809fd4d605727001d567eff6325cac7dfac3681b2e95e69a6d",
       "declarations": [
         {
           "kind": "export",
@@ -24436,6 +24436,12 @@
           ],
           "extends": [],
           "members": [
+            {
+              "name": "inline",
+              "kind": "input",
+              "declaration": "readonly inline = input(false, { transform: booleanAttribute });",
+              "initializer": "input(false, { transform: booleanAttribute })"
+            },
             {
               "name": "maxConcurrency",
               "kind": "input",

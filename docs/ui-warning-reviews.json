@@ -9344,8 +9344,8 @@
       "category": "layout-measurement",
       "detail": "notification-page-frame-offset",
       "disposition": "retained-warning",
-      "source_sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
-      "producer": "PageFrameがstickyのときだけ実測したheader/footer高さを親の--ui-frame-header-heightと--ui-frame-footer-heightへ公開する。通知レールは未定義時0pxを使い、CSSで単一側レールの実表示上限。",
+      "source_sha256": "3bc0ff624dab73809fd4d605727001d567eff6325cac7dfac3681b2e95e69a6d",
+      "producer": "PageFrameがstickyのときだけ実測したheader/footer高さを親の--ui-frame-header-heightと--ui-frame-footer-heightへ公開する。通知レールは未定義時0pxを使い、CSSで単一側レールの実表示上限。 位置を明示した通知と通常のホストが対象。inline ホストで位置を省略した通知は本文中に配置するため、この固定レールの高さ・位置計算と両端の判定には加えない。",
       "reason": "外部に置くNotificationHostの親階層とcustom propertyの供給元は型検査で固定できない。値は親の実測レイアウトのため、テーマトークン値へ閉じない。",
       "verified_scope": "PageFrameの実測・CSSの計算・通知の操作範囲を読んだ。既存の回帰コードは固定headerの手前への重なり、幅320pxの下端2件、広幅の中央寄せを有限条件で確認する。上下同時表示や親の全cascadeの成功は含めない。",
       "remaining_scope": "上下両端の最大件数、高さが極小のviewport、独自フッターや外部祖先CSSによる上書き、モバイルブラウザーでの視覚viewport変更の全組み合わせは未網羅。",
@@ -9368,7 +9368,7 @@
         {
           "file": "templates/angular/notifications.ts",
           "anchor": "max-block-size: calc(100dvh - 2 * var(--ui-space-section)",
-          "sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
+          "sha256": "3bc0ff624dab73809fd4d605727001d567eff6325cac7dfac3681b2e95e69a6d",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
@@ -9402,8 +9402,8 @@
       "category": "layout-measurement",
       "detail": "notification-page-frame-offset",
       "disposition": "retained-warning",
-      "source_sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
-      "producer": "PageFrameがstickyのときだけ実測したheader/footer高さを親の--ui-frame-header-heightと--ui-frame-footer-heightへ公開する。通知レールは未定義時0pxを使い、CSSで上下同時表示時の高さ分担。",
+      "source_sha256": "3bc0ff624dab73809fd4d605727001d567eff6325cac7dfac3681b2e95e69a6d",
+      "producer": "PageFrameがstickyのときだけ実測したheader/footer高さを親の--ui-frame-header-heightと--ui-frame-footer-heightへ公開する。通知レールは未定義時0pxを使い、CSSで上下同時表示時の高さ分担。 位置を明示した通知と通常のホストが対象。inline ホストで位置を省略した通知は本文中に配置するため、この固定レールの高さ・位置計算と両端の判定には加えない。",
       "reason": "外部に置くNotificationHostの親階層とcustom propertyの供給元は型検査で固定できない。値は親の実測レイアウトのため、テーマトークン値へ閉じない。",
       "verified_scope": "PageFrameの実測・CSSの計算・通知の操作範囲を読んだ。既存の回帰コードは固定headerの手前への重なり、幅320pxの下端2件、広幅の中央寄せを有限条件で確認する。上下同時表示や親の全cascadeの成功は含めない。",
       "remaining_scope": "上下両端の最大件数、高さが極小のviewport、独自フッターや外部祖先CSSによる上書き、モバイルブラウザーでの視覚viewport変更の全組み合わせは未網羅。",
@@ -9426,7 +9426,7 @@
         {
           "file": "templates/angular/notifications.ts",
           "anchor": "max-block-size: calc(100dvh - 2 * var(--ui-space-section)",
-          "sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
+          "sha256": "3bc0ff624dab73809fd4d605727001d567eff6325cac7dfac3681b2e95e69a6d",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
@@ -9460,8 +9460,8 @@
       "category": "layout-measurement",
       "detail": "notification-page-frame-offset",
       "disposition": "retained-warning",
-      "source_sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
-      "producer": "PageFrameがstickyのときだけ実測したheader/footer高さを親の--ui-frame-header-heightと--ui-frame-footer-heightへ公開する。通知レールは未定義時0pxを使い、CSSで上端レールを固定ヘッダーの下に置く。",
+      "source_sha256": "3bc0ff624dab73809fd4d605727001d567eff6325cac7dfac3681b2e95e69a6d",
+      "producer": "PageFrameがstickyのときだけ実測したheader/footer高さを親の--ui-frame-header-heightと--ui-frame-footer-heightへ公開する。通知レールは未定義時0pxを使い、CSSで上端レールを固定ヘッダーの下に置く。 位置を明示した通知と通常のホストが対象。inline ホストで位置を省略した通知は本文中に配置するため、この固定レールの高さ・位置計算と両端の判定には加えない。",
       "reason": "外部に置くNotificationHostの親階層とcustom propertyの供給元は型検査で固定できない。値は親の実測レイアウトのため、テーマトークン値へ閉じない。",
       "verified_scope": "PageFrameの実測・CSSの計算・通知の操作範囲を読んだ。既存の回帰コードは固定headerの手前への重なり、幅320pxの下端2件、広幅の中央寄せを有限条件で確認する。上下同時表示や親の全cascadeの成功は含めない。",
       "remaining_scope": "上下両端の最大件数、高さが極小のviewport、独自フッターや外部祖先CSSによる上書き、モバイルブラウザーでの視覚viewport変更の全組み合わせは未網羅。",
@@ -9484,7 +9484,7 @@
         {
           "file": "templates/angular/notifications.ts",
           "anchor": "max-block-size: calc(100dvh - 2 * var(--ui-space-section)",
-          "sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
+          "sha256": "3bc0ff624dab73809fd4d605727001d567eff6325cac7dfac3681b2e95e69a6d",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
@@ -9518,8 +9518,8 @@
       "category": "layout-measurement",
       "detail": "notification-page-frame-offset",
       "disposition": "retained-warning",
-      "source_sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
-      "producer": "PageFrameがstickyのときだけ実測したheader/footer高さを親の--ui-frame-header-heightと--ui-frame-footer-heightへ公開する。通知レールは未定義時0pxを使い、CSSで下端レールを固定フッターの上に置く。",
+      "source_sha256": "3bc0ff624dab73809fd4d605727001d567eff6325cac7dfac3681b2e95e69a6d",
+      "producer": "PageFrameがstickyのときだけ実測したheader/footer高さを親の--ui-frame-header-heightと--ui-frame-footer-heightへ公開する。通知レールは未定義時0pxを使い、CSSで下端レールを固定フッターの上に置く。 位置を明示した通知と通常のホストが対象。inline ホストで位置を省略した通知は本文中に配置するため、この固定レールの高さ・位置計算と両端の判定には加えない。",
       "reason": "外部に置くNotificationHostの親階層とcustom propertyの供給元は型検査で固定できない。値は親の実測レイアウトのため、テーマトークン値へ閉じない。",
       "verified_scope": "PageFrameの実測・CSSの計算・通知の操作範囲を読んだ。既存の回帰コードは固定headerの手前への重なり、幅320pxの下端2件、広幅の中央寄せを有限条件で確認する。上下同時表示や親の全cascadeの成功は含めない。",
       "remaining_scope": "上下両端の最大件数、高さが極小のviewport、独自フッターや外部祖先CSSによる上書き、モバイルブラウザーでの視覚viewport変更の全組み合わせは未網羅。",
@@ -9542,7 +9542,7 @@
         {
           "file": "templates/angular/notifications.ts",
           "anchor": "max-block-size: calc(100dvh - 2 * var(--ui-space-section)",
-          "sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
+          "sha256": "3bc0ff624dab73809fd4d605727001d567eff6325cac7dfac3681b2e95e69a6d",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {

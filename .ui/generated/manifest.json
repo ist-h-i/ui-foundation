@@ -8,7 +8,7 @@
       "sha256": "c9a347af0a7324bb4f9cdc2961fa1395ffc31c343bcf4516bb3ea70de90e18fa"
     },
     ".agents/skills/project-ui/references/component-checks.md": {
-      "sha256": "fb70744d01ed536e8040a7c61a1ecb06a10475e5d60e1d7014298a348af2dd97"
+      "sha256": "ac50bab824a90194abdab729cf98df11ffd797e41324193c5d8311d58808ce05"
     },
     ".agents/skills/project-ui/references/examples/dialog-retry.ts": {
       "sha256": "8d09a8a1d92106bdb0ca8d31a25045828085a38f9e20113bbbe9313f7d021be9"
@@ -542,7 +542,7 @@
       "sha256": "70af55e3fe7da966ebbd23896125cc0840034580d3824e22184f901f1d3d48a9"
     },
     ".ui/generated/angular/notifications.ts": {
-      "sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1"
+      "sha256": "3bc0ff624dab73809fd4d605727001d567eff6325cac7dfac3681b2e95e69a6d"
     },
     ".ui/generated/angular/organization-chart.ts": {
       "sha256": "1580ed4d68f11043ca26d08b11ce255f5d7433612759ecfc743eb92d40d88401"

@@ -257,3 +257,55 @@ test('scrolling an enlarged field to the viewport edge leaves its focus outline 
   expect(edge.outline).toBeGreaterThan(0);
   expect(edge.room).toBeGreaterThanOrEqual(edge.outline - 0.5);
 });
+
+for (const {modal, width, height} of [
+  {modal:false, width:320, height:850},
+  {modal:false, width:568, height:320},
+  {modal:true, width:320, height:568},
+  {modal:true, width:568, height:320},
+]) {
+  test(`scoped notices keep the focused trigger visible and return to it on dismissal (${modal ? 'dialog' : 'queue'}, ${width}×${height})`, async ({page, browserName}) => {
+    // Option+Tab includes native buttons with the default macOS WebKit preferences.
+    const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+    await page.setViewportSize({width, height});
+    await page.goto('/catalog');
+    await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+    const button = (name: string) => page.getByRole('button', {name, exact:true});
+    if (modal) await button('DynamicDialogを開く').click();
+    const trigger = button(modal ? 'Dialog内通知を表示' : '同じ通知を追加');
+    await trigger.evaluate(node => node.scrollIntoView({block:'end'}));
+    await trigger.press('Enter');
+
+    const host = page.locator('ui-notification-host').filter({hasText:modal ? 'Dialog内の通知' : '重複通知'});
+    const action = host.getByRole('button', {name:modal ? '確認を記録' : '置換して保持'});
+    const buttonVisible = (button: typeof trigger) => button.evaluate(element => {
+      const box = element.getBoundingClientRect();
+      const dialog = element.closest('dialog');
+      const edge = dialog?.getBoundingClientRect();
+      const css = getComputedStyle(element);
+      const ring = (parseFloat(css.outlineWidth) || 0) + (parseFloat(css.outlineOffset) || 0);
+      const top = (edge?.top ?? 0) + (dialog?.clientTop ?? 0);
+      const bottom = top + (dialog?.clientHeight ?? innerHeight);
+      if (box.top - ring < top - 1 || box.bottom + ring > bottom + 1) return false;
+      return [box.top + 2, box.top + box.height / 2, box.bottom - 2].every(y =>
+        element.contains(document.elementFromPoint(box.left + box.width / 2, y)));
+    });
+    await expect(host.getByRole('status')).toBeInViewport();
+    await expect(trigger).toBeFocused();
+    await expect.poll(() => buttonVisible(trigger)).toBe(true);
+    await expect.poll(() => host.evaluate(root => {
+      const box = root.querySelector('.ui-snackbar')!.getBoundingClientRect();
+      const source = document.activeElement!.getBoundingClientRect();
+      return box.top >= source.bottom || box.bottom <= source.top;
+    })).toBe(true);
+
+    await page.keyboard.press(tab);
+    await expect(action).toBeFocused();
+    await expect.poll(() => buttonVisible(action)).toBe(true);
+    await page.keyboard.press('Enter');
+    await expect(action).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect.poll(() => buttonVisible(trigger)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
+  });
+}
