@@ -172,7 +172,7 @@ test('heatmap labels fit in numeric order regardless of point insertion order', 
   const render = async (sorted:boolean) => {
     const id = await page.evaluate(sorted => {
       document.documentElement.style.fontSize = '200%';
-      const xs = [0,1000000000,1,1000000001,...Array.from({length:16},(_,i) => i+2)];
+      const xs = [0,1000000001,1,1000000000,...Array.from({length:16},(_,i) => i+2)];
       if (sorted) xs.sort((a,b) => a-b);
       return (window as any).__runtime.create('Chart', {
         kind:'heatmap',legend:false,xAxis:{type:'category',label:'X'},yAxis:{type:'category',label:'Y'},
