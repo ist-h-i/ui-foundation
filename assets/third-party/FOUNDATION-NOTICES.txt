@@ -262,7 +262,7 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ========================================================================
-entities@8.1.0 — LICENSE (node_modules/entities; BSD-2-Clause)
+entities@9.0.0 — LICENSE (node_modules/entities; BSD-2-Clause)
 Original file SHA256: cb992345949ccd6e8394b2cd6c465f7b897c864f845937dbf64e8997f389e164
 ------------------------------------------------------------------------
 Copyright (c) Felix Böhm
@@ -279,7 +279,7 @@ EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 
 ========================================================================
-parse5@8.0.1 — LICENSE (node_modules/parse5; MIT)
+parse5@8.1.1 — LICENSE (node_modules/parse5; MIT)
 Original file SHA256: 8c535800331e1e4439835555b3f9edc7fe9dee2fab0d8bbbd5a982e8b8343d4d
 ------------------------------------------------------------------------
 Copyright (c) 2013-2019 Ivan Nikulin (ifaaan@gmail.com, https://github.com/inikulin)

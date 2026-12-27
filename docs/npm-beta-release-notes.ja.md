@@ -2,7 +2,18 @@
 
 [English](npm-beta-release-notes.en.md)
 
-`@hiroshi.inoue/ui-foundation@0.8.0` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+`@hiroshi.inoue/ui-foundation@0.9.0` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+
+## 0.9.0
+
+- **新規導入**では `init` がバージョン2の設定本体と `ui/` 配下のファイルを作ります。プロファイルごとに設計指針とトークンの上書きを分けました。初期化スクリプトの `init --split` は `init` に変更し、設定本体と参照先をまとめて Git で管理してください。
+- **既存アプリ**では、バージョン1の単一ファイルも、バージョン2の従来の分割設定もそのまま使えます。任意の[移行](ui-library-consumer-guide.ja.md#設定の分割と復元)はバージョン1から2への一方向です。`migrate --flatten` は廃止しました。分割前の状態に戻すには、Git に保存した一式を復元してください。
+- 同期時に作る `project-context.md` には設計に必要な情報を残し、トークンの値や上書き、承認と例外の一覧を省きました。画面設計では `inspect overview` と `inspect profile <id> --context-only` を使います。上書きも確認するには `--context-only` を外します。
+- 新しい画面では、Tooltip や Popover は `angular/popup`、Snackbar や通知サービスは `angular/notification` から読み込めます。`angular/overlay`、`angular/drawer`、`angular/action-feedback`、`angular/notification-center`、`angular/tour` も公開入口になりました。`queryTable` は `angular/data-table` から使えます。
+- [API 目録](ui-library-api.json) の `public_exports` で、型・値ごとの推奨入口と互換入口を確認できます。`angular/index`、`angular/overlays`、`angular/notices` は引き続き利用できるので、既存の画面は段階的に移行できます。
+- CodeBlock のコピーに失敗したとき、結果の表示でボタンがずれず、同じ位置で再試行できるようにしました。
+- 検査器に同梱する `postcss-selector-parser` を 7.1.8 に更新しました。Angular CDK を使うアプリでは、アプリ側のロックファイルでも `parse5` が 8.1.1 以降になっていることを確認してください。UI Foundation の更新だけではアプリの依存版は変わりません。
+- 更新前に設定、生成物、Skill、ロックファイルを保存してください。[更新手順](ui-library-consumer-guide.ja.md#npm-080-からの移行)に従い、CLI と使用する数式・QR・バーコードのローカルアーカイブを 0.9.0 にそろえます。`sync --dry-run` で変更を確認してから、`sync`、`check` とアプリのビルドを実行してください。
 
 ## 0.8.0
 

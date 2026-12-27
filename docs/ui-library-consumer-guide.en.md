@@ -6,19 +6,19 @@ UI Foundation generates Angular components, design tokens, a Tailwind theme, a p
 
 ## Install and generate
 
-From the app root, install the exact package version and initialize the configuration. Commit `package.json` and `package-lock.json` together so teammates and CI can install the same version with `npm ci`.
+For a new setup, run the commands below from your app root. If you already have a configuration, [upgrade without initializing](#upgrade-from-npm-080). Commit `package.json` and `package-lock.json` together so teammates and CI can install the same version with `npm ci`.
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.8.0
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.9.0
 ./node_modules/.bin/ui-foundation --help
 ./node_modules/.bin/ui-foundation init
 ```
 
-The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.8.0` is Node.js 26.14.0, Angular and CDK 22.3.2, and TypeScript 6.0.3. Install the required dependencies before compiling the generated Angular code. [Application dependencies](#application-dependencies) · [Compatibility and recovery](npm-beta-readiness.en.md)
+The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.9.0` is Node.js 26.14.0 on macOS arm64, Angular and CDK 22.3.2, and TypeScript 6.0.3. Install the required dependencies before compiling the generated Angular code. [Application dependencies](#application-dependencies) · [Compatibility and recovery](npm-beta-readiness.en.md)
 
-The split setup and profile inspection instructions below apply when `--help` lists `--context-only`. For earlier versions, follow the guide in the installed package.
+Basic components need only the installed package and the [app dependencies](#application-dependencies). To build [local archives for formulas, QR codes or barcodes](#specialist-dependencies-by-entry-point), use the source checkout matching the CLI version.
 
-`init` creates `ui.config.yaml` and a `ui/` directory beside it. Follow `sources` in the root to edit the [individual files](design.en.md#split-configuration) before generating. If you already have a configuration, skip initialization. English is the default configuration language. Use `init --language ja` for Japanese. `init` stores `default_language: en` (or `ja` with `--language ja`), selecting both starter prose and the generated built-in language/Intl defaults. New English apps need no locale provider for English built-in text. Existing YAML remains unchanged by sync; if it omits this setting, generated defaults stay Japanese. The bundled examples show the fields together in one file for reference. [English example](../examples/ui.config.example.en.yaml) · [日本語の例](../examples/ui.config.example.yaml)
+`init` creates `ui.config.yaml` and a `ui/` directory beside it. Follow `sources` in the root to edit the [individual files](design.en.md#split-configuration) before generating. English is the default configuration language. Use `init --language ja` for Japanese. `init` stores `default_language: en` (or `ja` with `--language ja`), selecting both starter prose and the generated built-in language/Intl defaults. New English apps need no locale provider for English built-in text. Existing YAML remains unchanged by sync; if it omits this setting, generated defaults stay Japanese. The bundled examples show the fields together in one file for reference. [English example](../examples/ui.config.example.en.yaml) · [日本語の例](../examples/ui.config.example.yaml)
 
 | Field | What the app defines |
 | --- | --- |
@@ -43,7 +43,7 @@ Track the root configuration and every referenced file, the full output director
 
 ## Split or restore YAML
 
-Existing v1 inputs remain supported. `sync` and `check` leave the file layout unchanged. To migrate a single file, first save a Git checkpoint with the configuration, package and lockfile, generated output and Skill. Keep design edits separate from this change. Run the following steps with the updated CLI. Running the migration again on v2 leaves it unchanged.
+The migration is optional and one-way. Existing v1 files and v2 layouts, including a single file per profile, remain supported. `sync` and `check` leave the file layout unchanged. To migrate a single file, first save a Git checkpoint with the configuration, package and lockfile, generated output and Skill. Keep design edits separate from this change. Run the following steps with the updated CLI. Running the migration again on v2 leaves it unchanged.
 
 Run from the app root. Replace `ui.config.yml` throughout with your actual path (default `ui.config.yaml`). Review the sync preview before updating the checker. Resolve any check errors before migrating, then review the migration preview before writing.
 
@@ -147,22 +147,25 @@ The generated TypeScript contains inline templates, so include it in Tailwind's 
 
 ## Import generated components
 
-For new code, import each component, service and type from its generated feature entry. This example uses `src/app.ts` and the default output path in the **development version**. With **npm 0.8.0**, import `Tooltip` from `angular/overlays` and `Snackbar` from `angular/notices`.
+For new code, import each component, service and type from its generated feature entry. This example uses `src/app.ts` and the default output path in **0.9.0**.
 
 ```ts
 import { Tooltip, type PopupTrigger } from '../.ui/generated/angular/popup';
 import { Snackbar, NotificationHost, NotificationService, type NotificationOptions } from '../.ui/generated/angular/notification';
 ```
 
-Use `ui-foundation inspect component Tooltip` or `ui-foundation inspect component Snackbar` to look up the path with a CLI that supports inspection. For the complete list in the development version, look up `name` in the [API catalog](ui-library-api.json) under `public_exports`. Import from `angular/<entry>` and use `import type` for `kind: "type"`. `also_from` lists other supported entries. Check the entry as well as the name for distinct APIs such as icon `shape` and `provideUiIcons`. The `files` list includes internal declarations.
+Use `ui-foundation inspect component Tooltip` or `ui-foundation inspect component Snackbar` to find the generated path. For the complete list in 0.9.0, look up `name` in the [API catalog](ui-library-api.json) under `public_exports`. Import from `angular/<entry>` and use `import type` for `kind: "type"`. `also_from` lists other supported entries. Check the entry as well as the name for distinct APIs such as icon `shape` and `provideUiIcons`. The `files` list includes internal declarations.
 
 ### Upgrade from npm 0.8.0
 
-The entries marked *Development* below require the updated generator. Existing imports from `angular/overlays` (popups, overlay services, drawers), `angular/notices` (notifications, action feedback, tours) and `angular/index` remain supported.
+To use the entries and `queryTable` marked *0.9.0* below, update the generator to 0.9.0 and run `sync`. Existing imports from `angular/overlays` (popups, overlay services, drawers), `angular/notices` (notifications, action feedback, tours) and `angular/index` remain supported.
 
-1. Update the generator, review `sync --dry-run` and run `sync`. Check the installed guide before changing imports.
-2. Migrate one screen at a time, including type imports and re-exports. Keep local aliases. Remove only exceptions for imports that are now public.
-3. Run `check`, strict Angular compilation and the app build. Verify focus, Escape and notification dismissal. Check the dependency graph and bundle sizes in both development and production. Tree shaking can remove unused code even when the compiler needs all dependencies.
+1. Save `package.json`, the lockfile, any local engine archives, YAML sources, generated files and Skill together in Git. Review the [CLI and dependency changes](npm-beta-release-notes.en.md#090).
+2. Run `npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.9.0` and update any [local formula, QR and barcode archives](#specialist-dependencies-by-entry-point) you use to 0.9.0. Skip `init` and keep the existing YAML.
+3. Remove only the `generated-internal-import` exceptions for imports that are now public. Review `sync --dry-run`, then run `sync` and `check`. Use the same root `--config` path throughout. You can [split a v1 file](#split-or-restore-yaml) separately after the upgrade.
+4. Migrate imports one screen at a time, including type imports and re-exports. Keep local aliases. Run `check`, strict Angular compilation and the app build. Verify focus, Escape and notification dismissal. Check the dependency graph and bundle sizes in both development and production. Tree shaking can remove unused code even when the compiler needs all dependencies.
+
+To return to 0.8.0, revert app imports that require 0.9.0 and restore the matching package, lockfile, optional archives, YAML, output and Skill from your checkpoint. [Recovery steps](npm-beta-readiness.en.md#upgrade-and-recovery)
 
 In 0.7.0, import `SortableList` from `angular/collections`. Versions 0.6.0 and 0.7.0 treat `angular/sortable-list` as internal and have no `angular/motion` entry. The `angular/dialog` and `angular/dialog-variants` entries are public from 0.7.0 onward.
 
@@ -194,7 +197,7 @@ In 0.7.0, import `SortableList` from `angular/collections`. Versions 0.6.0 and 0
 | `angular/page-frame.ts` | PageFrame |
 | `angular/navigation.ts` | Navigation, NavigationItem, Breadcrumb |
 | `angular/feedback.ts` | Alert, EmptyState, ResultState, ProgressBar, Spinner, Skeleton, LoadingOverlay |
-| `angular/data-table.ts` | DataTable, TableContainer, TableColumn, createTableState, `queryTable` (Development) |
+| `angular/data-table.ts` | DataTable, TableContainer, TableColumn, createTableState, `queryTable` (0.9.0) |
 | `angular/selection.ts` | Select, MultiSelect, Listbox, ListChoiceTemplate, Combobox, Checkbox, Switch |
 | `angular/display.ts` | Descriptions, DescriptionTemplate, Typography, Badge, Tag, Avatar, Statistic, Meter |
 | `angular/file-upload.ts` | FileUpload, UploadList, selectFiles, uploadProgress |
@@ -203,13 +206,13 @@ In 0.7.0, import `SortableList` from `angular/collections`. Versions 0.6.0 and 0
 | `angular/action-tools.ts` | IconButton, SplitButton, CopyButton, Toolbar |
 | `angular/navigation-menus.ts` | SideNav, AnchorNavigation, Menu, Menubar, MegaMenu, CommandPalette |
 | `angular/containers.ts` | Tabs, TabPanel, Panel, Accordion |
-| `angular/popup.ts` | Development · Tooltip, Popover, HoverCard, ConfirmPopover, PopupTemplate, PopupCloseRequest, PopupTrigger, PopupArea, PopupContext, PopupCloseReason, PopupResult |
-| `angular/notification.ts` | Development · Snackbar, NotificationHost, NotificationService, NotificationScope, NotificationOptions, ScopedNotificationRecord, NotificationRequest, NotificationRecord, NotificationSeverity, NotificationPosition, NotificationDismissReason, NotificationDedup |
-| `angular/overlay.ts` | Development · OverlayHost, OverlayRegistry, OverlayPlacement, OverlayCloseReason |
-| `angular/drawer.ts` | Development · Drawer, BottomSheet |
-| `angular/action-feedback.ts` | Development · ActionFeedback, ActionFeedbackState |
-| `angular/notification-center.ts` | Development · NotificationCenter, CenterNotification, NotificationReadChange |
-| `angular/tour.ts` | Development · Tour, TourStep, TourCloseReason |
+| `angular/popup.ts` | 0.9.0 · Tooltip, Popover, HoverCard, ConfirmPopover, PopupTemplate, PopupCloseRequest, PopupTrigger, PopupArea, PopupContext, PopupCloseReason, PopupResult |
+| `angular/notification.ts` | 0.9.0 · Snackbar, NotificationHost, NotificationService, NotificationScope, NotificationOptions, ScopedNotificationRecord, NotificationRequest, NotificationRecord, NotificationSeverity, NotificationPosition, NotificationDismissReason, NotificationDedup |
+| `angular/overlay.ts` | 0.9.0 · OverlayHost, OverlayRegistry, OverlayPlacement, OverlayCloseReason |
+| `angular/drawer.ts` | 0.9.0 · Drawer, BottomSheet |
+| `angular/action-feedback.ts` | 0.9.0 · ActionFeedback, ActionFeedbackState |
+| `angular/notification-center.ts` | 0.9.0 · NotificationCenter, CenterNotification, NotificationReadChange |
+| `angular/tour.ts` | 0.9.0 · Tour, TourStep, TourCloseReason |
 | `angular/overlays.ts` | Compatibility · `popup`, `overlay`, `drawer`, MoveHandle, ResizeHandle, PanelRect |
 | `angular/notices.ts` | Compatibility · `notification`, `notification-center`, `action-feedback`, `tour`, AsyncRegion, AsyncRegionState |
 | `angular/content.ts` | ReadMore, CodeBlock, InlineCode, Watermark, Timeline |
@@ -296,7 +299,7 @@ Keep `strictTemplates` and `strictInjectionParameters` enabled. The Angular buil
 
 ### Commit a layout change and check an operation
 
-These entries describe version 0.8.0. In 0.7.0 use `angular/containers` for `Splitter`, `angular/overlays` for the handles and `angular/notices` for `AsyncRegion`. Use the commit outputs and execution API below only when your generator supports them.
+The `angular/interaction`, `angular/async-region` and `angular/execution` entries are available from 0.8.0 onward. In 0.7.0 use `angular/containers` for `Splitter`, `angular/overlays` for the handles and `angular/notices` for `AsyncRegion`. Use the commit outputs and execution API below only when your generator supports them.
 
 Keep the settled ratio in the parent and let the splitter display intermediate values. Arrows commit a step. After Space, press Enter to commit or Escape to cancel. The [panel handles](ui-components.en.md#interactionsession) follow the same convention.
 
@@ -397,7 +400,7 @@ Update reordering from `itemsChange` and avoid saving twice from `moved`. The ap
 
 ### Drawing editor
 
-Use the same editor for network maps, sticky notes, forms, screen layouts and approval flows. This example uses the development entries under `.ui/generated`. Start on a blank page, choose Node and press Add twice. Turn on Multi-select in the object list, select the other node and apply Connect selection. Arrange left to right and then press Undo to revert just the layout.
+Use the same editor for network maps, sticky notes, forms, screen layouts and approval flows. This example uses the drawing entries available since 0.8.0 under `.ui/generated`. Start on a blank page, choose Node and press Add twice. Turn on Multi-select in the object list, select the other node and apply Connect selection. Arrange left to right and then press Undo to revert just the layout.
 
 The surface and controls share the parent's `DrawingState`. They emit committed operations through `intent`. Check permissions and business rules in the parent, then pass the state accepted by `applyDrawingIntent` back to every component. This example assumes the user can edit the document.
 
@@ -462,7 +465,7 @@ export class AppDrawing {
 
 ### Animate disclosure and reordering
 
-This example requires version 0.8.0 with public `angular/motion` and `angular/sortable-list` entries. Import each directive on the screen that needs it. This example keeps the note mounted and applies the review order locally.
+This example uses the `angular/motion` and `angular/sortable-list` entries, public since 0.8.0. Import each directive on the screen that needs it. This example keeps the note mounted and applies the review order locally.
 
 ```ts
 import { Component, signal } from '@angular/core';
@@ -532,7 +535,7 @@ At the application root, combining plain `selected(...)` with an empty `provideL
 
 ## Application dependencies
 
-The npm package installs the CLI. Install the dependencies for the generated code in the consuming app and record the exact versions in its lockfile. The `0.8.0` verification setup uses Angular and CDK `22.3.2`, RxJS `7.8.2`, `@lucide/angular@1.52.0`, TypeScript `6.0.3`, and, when Tailwind is used, `tailwindcss@4.3.0`. Use your Angular compiler and builder to compile the app.
+The npm package installs the CLI. Install the dependencies for the generated code in the consuming app and record the exact versions in its lockfile. The `0.9.0` verification setup uses Angular and CDK `22.3.2`, RxJS `7.8.2`, `@lucide/angular@1.52.0`, TypeScript `6.0.3`, and, when Tailwind is used, `tailwindcss@4.3.0`. Use your Angular compiler and builder to compile the app.
 
 ### Specialist dependencies by entry point
 
@@ -553,7 +556,7 @@ Install only the packages for the entries you use. The version table below lists
 | `angular/qr-code` | `@hiroshi.inoue/ui-foundation-qr-code` (`qrcode`) |
 | `angular/barcode` | `@hiroshi.inoue/ui-foundation-barcode` (`jsbarcode`) |
 
-In 0.8.0 each engine is an optional local npm archive. Run `node --import tsx scripts/pack-engines.ts` in the source checkout used to build the CLI. From `dist/optional`, copy only the archives your app needs into its `vendor` directory. For example, install the QR archive with `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.8.0.tgz` for a local 0.8.0 build. Commit the chosen archives and lockfile together. These optional packages have not been published.
+For formulas, QR codes and barcodes, use local npm archives that match the CLI version. Run `node --import tsx scripts/pack-engines.ts` in the source checkout used to build the CLI. From `dist/optional`, copy only the archives your app needs into its `vendor` directory. For example, install the QR archive with `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.9.0.tgz` for a local 0.9.0 build. Commit the chosen archives and lockfile together. The script sets `private: true` for these optional packages.
 
 Use the feature entries above. The full index can require resolution of all of them. The generated type declarations and small ESM files under `angular/engines` reference versioned exports. An absent or mismatched engine fails during bundling. A type check alone cannot prove the engine is installed. When bundling `ngc` output separately, copy `angular/engines` alongside the emitted modules before bundling. Remove the feature, worker and deployment assets before uninstalling its engine. Retain the notices of each distributed archive and the generated notices. The repository's own fixture uses the same engine bytes directly for development.
 

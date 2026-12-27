@@ -82,7 +82,7 @@ FormFieldのhostへ `[hidden]="true"` を指定すると、チェックボック
 
 ### ExecutionStatus
 
-開発版の `angular/execution` から読み込みます。並行する処理を独立した単位に分け、処理ごとに一つの表示を置きます。読み取りだけの領域には `angular/async-region` の `AsyncRegion`、単発の保存結果には `ActionFeedback` を使えます。既存の `angular/notices` も使えます。
+`ExecutionStatus` は 0.8.0 から `angular/execution` で使えます。並行する処理を独立した単位に分け、処理ごとに一つの表示を置きます。読み取りだけの領域には `angular/async-region` の `AsyncRegion`、単発の保存結果には `ActionFeedback` を使えます。既存の `angular/notices` も使えます。
 
 ```html
 <ui-execution-status [state]="job()" label="出張精算" [message]="explanation()"
@@ -112,7 +112,7 @@ FormFieldのhostへ `[hidden]="true"` を指定すると、チェックボック
 
 ### InteractionSession
 
-開発版の `angular/interaction` は `MoveHandle`、`ResizeHandle`、`PanelRect`、`Splitter` と操作セッションの型・実装を公開します。既存の入口も利用できます。
+0.8.0 以降の `angular/interaction` は `MoveHandle`、`ResizeHandle`、`PanelRect`、`Splitter` と操作セッションの型・実装を公開します。既存の入口も利用できます。
 
 - ボタンの `uiMoveHandle` と `uiResizeHandle` は `[target]` で指定した要素の矩形を、表示領域を基準に CSS ピクセルで扱います。`rectChange` でプレビューと取消しの復元を即時反映します。分割領域は同じ目的で `ratioChange` を使います。
 - 自動配置と確定済みの矩形を区別したい場合は、ハンドルの読み取り専用シグナル `previewRect()` を表示に使い、`null` の間は確定済みの値または CSS の自動配置に戻します。親から配置を初期化するときは `[uiHandleRevision]` の値を更新すると、同じ要素が同じ座標に戻る場合でも前の操作を無効にできます。プレビューのたびには更新しません。
@@ -288,7 +288,7 @@ Iconはname、size=small/medium/large、severity、decorative、label。装飾�
 
 ### MenuとOverlay
 
-`Menu` とその型は `angular/navigation-menus` から読み込みます。開発版では `OverlayHost`、`OverlayRegistry`、`OverlayPlacement`、`OverlayCloseReason` を `angular/overlay` から名前付きで読み込みます。npm 0.8.0 ではこの4つを `angular/overlays` から読み込みます。
+`Menu` とその型は `angular/navigation-menus` から読み込みます。0.9.0 では `OverlayHost`、`OverlayRegistry`、`OverlayPlacement`、`OverlayCloseReason` を `angular/overlay` から名前付きで読み込みます。
 
 Menuは`ui-menu/ui-dropdown-menu/ui-context-menu`。`menuId/label`必須、`items`は一意のidを持つ再帰MenuItemで、type=item|checkbox|radio|group|separator、label/icon/disabled/visible/checked/radioGroup/value/childrenを受け取ります。選択は`selected:{item,path}`、チェック変更は`itemsChange`。`open/openChange`、`trigger=click|hover|context`、`placement`、`closeOnSelect`、`disabled`を制御します。radioは明示radioGroup、未指定時は同じ親のグループで排他的に選択します。存在しない/重複ID、循環、空ラベルは拒否します。
 
@@ -316,7 +316,7 @@ DynamicDialogServiceはDynamicDialogHostを先に配置し、`open<T>({component
 
 ### Snackbar・Toast・通知ホスト
 
-`Snackbar`、`NotificationHost`、`NotificationScope`、`NotificationService` と関連型は開発版では `angular/notification`、npm 0.8.0 では `angular/notices` から読み込みます。
+`Snackbar`、`NotificationHost`、`NotificationScope`、`NotificationService` と関連型は 0.9.0 から `angular/notification` で読み込めます。
 
 Snackbarは`ui-snackbar/ui-toast`。`open/openChange/message/severity/autoDismiss/durationSeconds/position/showCloseButton/actionLabel/pauseOnHover/pauseOnFocus`、action、dismissed=close|action|timeoutを受け取ります。ONの既定は5秒で、有限の正の秒数を必要とします。OFFは秒数を参照せず、0やNaNもタイマーへ使用しません。hoverとfocusが重なったpauseは両方を解除してから残り時間を再開します。action/closeは通知を終了し、操作中だったfocusを呼出元へ戻します。focusReturnで復帰先を明示できます。
 
@@ -379,7 +379,7 @@ NotificationService.notify(request)で通知をFIFOへ追加し、NotificationHo
 
 ## 通知一覧と状態表示
 
-開発版では `NotificationCenter` は `angular/notification-center`、`ActionFeedback` は `angular/action-feedback`、`Tour` は `angular/tour` から読み込みます。npm 0.8.0 ではいずれも `angular/notices` を使います。
+0.9.0 では `NotificationCenter` は `angular/notification-center`、`ActionFeedback` は `angular/action-feedback`、`Tour` は `angular/tour` から読み込みます。
 
 `NotificationCenter`はcontrolId/label、typed `items`（id/title/message/category/read/severity/disabled/busy）、filter/categoryと変更出力、disabled/loading/hasMore/error、追加取得/再試行の文言を持つ。未読件数と分類を表示し、`readRequested:{id,read}`、`deleteRequested:id`、`loadMoreRequested`を利用アプリへ返す。部品は既読・削除・取得成功を先取りせず、アプリから受け取る一覧を表示する。取得中は既存一覧を保持して連打を抑止し、失敗時は再試行する。行がfilter/削除で消える前、操作がbusyで無効になる前に可視操作または状態説明へfocusを移す。
 
@@ -428,7 +428,7 @@ NotificationService.notify(request)で通知をFIFOへ追加し、NotificationHo
 参考: [HTML meter](https://html.spec.whatwg.org/multipage/form-elements.html#the-meter-element)、[HTML code/kbd](https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-code-element)、[APG disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)、[W3C bidi isolation](https://www.w3.org/International/articles/inline-bidi-markup/)。
 ## 端の領域と浮動表示
 
-開発版では `Drawer` と `BottomSheet` は `angular/drawer`、`Popover`、`Tooltip`、`HoverCard`、`ConfirmPopover`、`PopupTemplate` とポップアップの型は `angular/popup` から読み込みます。npm 0.8.0 ではいずれも `angular/overlays` を使います。
+0.9.0 では `Drawer` と `BottomSheet` は `angular/drawer`、`Popover`、`Tooltip`、`HoverCard`、`ConfirmPopover`、`PopupTemplate` とポップアップの型は `angular/popup` から読み込みます。
 
 `dialog[uiDrawer]`のDrawerと`dialog[uiBottomSheet]`のBottomSheetはnative Dialogの実装を継承する。`label`、`open/openChange`、`modal`、`closeOnEscape`、`closeOnOutsideClick`、`closable`、`busy`、終了保留の`closeRequested.preventDefault()`、`completed`の理由/値、`finish()`とアプリの結果後の`complete()`はDialogと同じ。`showHeader`はtrueが既定。`uiDialogTemplate=header/body/footer`のtyped contextと領域の投影をそのまま使う。
 

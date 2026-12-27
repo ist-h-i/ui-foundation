@@ -2,7 +2,7 @@
 
 [Japanese](npm-beta-readiness.ja.md)
 
-This is the installation, upgrade and recovery contract for `@hiroshi.inoue/ui-foundation@0.8.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms are retained.
+This is the installation, upgrade and recovery contract for `@hiroshi.inoue/ui-foundation@0.9.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms are retained.
 
 ## Tested environment and public contract
 
@@ -19,9 +19,9 @@ The full `angular/index.ts` entry references specialist components, so apps that
 
 ## Installation and documentation
 
-Install the npm package and use its installed bin for init/dry-run/sync/check. Follow the [integration guide](ui-library-consumer-guide.en.md#install-and-generate) and provide actual app sources at `checks.source_roots`.
+Use the installed CLI. For a new project, `init` creates split v2 settings. Existing projects can keep their YAML and [upgrade from 0.8.0](ui-library-consumer-guide.en.md#upgrade-from-npm-080) without initialization. Follow the [integration guide](ui-library-consumer-guide.en.md#install-and-generate) and provide actual app sources at `checks.source_roots`.
 
-Consumer API/design/installation/upgrade documents ship in npm `docs/` and generated Skill `references/docs/`. Development plans, ADRs, requirement matrices and audit/verification records do not ship. Do not assume the app root contains authoring-repository docs. Author matrices/evidence do not establish the installed app's successful verification. Historical logs/fixtures outside the package are not required inputs.
+Consumer API, design, installation and upgrade documents ship in npm `docs/` and generated Skill `references/docs/`. The [release history](npm-beta-release-notes.en.md) ships only in npm. Development plans, ADRs, requirement matrices and audit/verification records do not ship. Do not assume the app root contains authoring-repository docs. Author matrices/evidence do not establish the installed app's successful verification. Historical logs/fixtures outside the package are not required inputs.
 
 Original MIT text ships as `UI-FOUNDATION-LICENSE.txt` in generated output and Skill. Do not overwrite the app's root LICENSE. Preserve it as `ui-foundation/LICENSE.txt` in distributed app output. This license does not change app/third-party terms.
 

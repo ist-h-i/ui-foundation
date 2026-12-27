@@ -1,6 +1,6 @@
 {
   "name": "@hiroshi.inoue/ui-foundation",
-  "version": "0.8.0",
+  "version": "0.9.0",
   "private": false,
   "bin": {
     "ui-foundation": "dist/cli.js"
@@ -142,7 +142,7 @@
     "pdfjs-dist": "6.4.299",
     "postcss": "8.5.30",
     "postcss-scss": "4.0.9",
-    "postcss-selector-parser": "7.1.6",
+    "postcss-selector-parser": "7.1.8",
     "postcss-value-parser": "4.2.0",
     "prosemirror-commands": "1.7.2",
     "prosemirror-history": "1.5.1",
