@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "templates/angular/scheduler-view.ts": {
+      "prior_sha256": "5c699c3ee1c5fcf7cd575e59fbe0594268556e9a3048ee8ea50a5d138f34e074",
+      "current_sha256": "ed2526eede0cd6722e496a707491dad07b95adae1fed5e803b592711480d9b83",
+      "judgment": "R153–R157. Only the toolbar heading margin is reset. The scheduler still builds column tracks from layout().columns and positions days and events using the same row, column and full-row bindings."
+    },
+    "tests/fixture-app/table-catalog.ts": {
+      "prior_sha256": "0e3518ebbde33faa7e5fa778248fe30eed7d49285e73b2d639f8c9fd8ef22ebb",
+      "current_sha256": "0c2d23915de9f04951c276f46e79ac3a73467e6f7514af0493da8dbe3ea8c20d",
+      "judgment": "D175. The demo grid owns action spacing and uses ActionControl on commands. Its dedicated resize handle, width binding and resize listener are unchanged. The width still comes from the same resizeChange output of TableColumnResize, with minimum 80, maximum 300 and busy guard."
+    }
+  }
+}

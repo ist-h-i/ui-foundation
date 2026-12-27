@@ -101,6 +101,7 @@ const graph=()=>signal(createDrawingState({version:1,pages:[{...newDrawingPage('
     .columns {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,var(--ui-size-sidebar)),1fr));
       gap:var(--ui-space-section);margin-block-start:var(--ui-space-field)}
     .columns > * {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-space-control-gap);align-content:start}
+    .stack > ui-form-field {margin-block-end:0}
     .columns > section > button {justify-self:start}
     [data-select] bdi {white-space:nowrap}
     #job-details {margin-block-start:var(--ui-space-section);border-block-start:var(--ui-border-control) solid var(--ui-color-border);

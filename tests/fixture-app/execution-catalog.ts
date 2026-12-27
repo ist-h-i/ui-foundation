@@ -74,6 +74,7 @@ import {ExecutionReview} from './execution-review';
       gap: var(--ui-space-field); }
     h1 { font-size: var(--ui-text-page-title); font-weight: var(--ui-weight-heading); line-height: var(--ui-leading-heading); }
     .eyebrow { color: var(--ui-color-link); font-size: var(--ui-text-small); margin-block-end: var(--ui-space-control-gap); }
+    ui-execution-status ui-form-field { margin-block-end: 0; }
     .evidence { font-weight: var(--ui-weight-heading); }
     p { margin: 0; }
     ol, ul { padding-inline-start: var(--ui-space-section); list-style: decimal; }

@@ -1,3 +1,4 @@
+import { ActionControl } from '../../.ui/generated/angular/action-control';
 import {Component,computed,signal,viewChild} from '@angular/core';
 import {
   DataGrid, DataTableView, TableTemplate, ColumnChooser, CellEditor, RowEditor, TreeGrid,
@@ -14,9 +15,9 @@ interface MapTableRow { id: string | number; name: string; other: string; }
 /** A legal typed consumer, independent of the number-only catalog DTO. */
 @Component({
     selector: 'stage-unicode-case', standalone: true,
-    imports: [DataGrid, DataTableView, TableTemplate, ColumnChooser, CellEditor, RowEditor, TreeGrid],
+    imports: [ActionControl, DataGrid, DataTableView, TableTemplate, ColumnChooser, CellEditor, RowEditor, TreeGrid],
     template: `<section aria-label="文字列IDの検証">
-      <button type="button" (click)="enabled.set(true)">文字列IDの表を開く</button>
+      <button uiAction type="button" (click)="enabled.set(true)">文字列IDの表を開く</button>
       @if(enabled()){
         <h2>文字列キーの表</h2>
         <ui-data-grid #grid caption="文字列キーのグリッド" gridId="unicode-grid" [rows]="rows()" [columns]="columns" keyField="id" (saveRequested)="save($event)" (pasteRequested)="paste($event)" (rowsChange)="rows.set($event)" />
@@ -42,7 +43,7 @@ interface MapTableRow { id: string | number; name: string; other: string; }
         <p data-testid="map-state">{{serializedMapState()}}</p><p data-testid="map-pastes">{{serializedMapPastes()}}</p><p data-testid="map-saves">{{serializedMapSaves()}}</p>
       }
     </section>`,
-    styles: `:host{display:block;min-inline-size:0;max-inline-size:100%;}section{display:grid;gap:var(--ui-space-field);min-inline-size:0;}h2,p{margin:0;overflow-wrap:anywhere;}button{font:inherit;max-inline-size:100%;white-space:normal;}`
+    styles: `:host{display:block;min-inline-size:0;max-inline-size:100%;}section{display:grid;gap:var(--ui-space-field);min-inline-size:0;}h2,p{margin:0;overflow-wrap:anywhere;}section>button{justify-self:start;}`
 })
 export class UnicodeTableCase {
     readonly enabled = signal(false);

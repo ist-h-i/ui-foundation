@@ -1,5 +1,5 @@
 {
-  "configuration_hash": "7581ed83876fd295ab0e4c90497c8965e92960f1c80822d5d0715e8f84683e47",
+  "configuration_hash": "7abe84db427e7971d5ca7dbc6910ab67a2e884146354a1c6074f6850c087b2e6",
   "files": {
     ".agents/skills/project-ui/ownership.json": {
       "sha256": "76879f87b153948098a69e51a9b2fc0d8f10c3d54f627fc973312d5d62ef8669"
@@ -20,7 +20,7 @@
       "sha256": "a02a35dee0115a7efce3fa4374e7cd294e192ca1cb10e2d050972f95f935f3e0"
     },
     ".agents/skills/project-ui/references/screen-design.md": {
-      "sha256": "97948485a6526ad133c7b633887e8aba087731321f043888d8f3030c244b5863"
+      "sha256": "5e501470d323348114c9ff5e5c1000d5879378ed5ed61d71e2ffa2a907bea8fd"
     },
     ".agents/skills/project-ui/references/token-design.md": {
       "sha256": "d80701f6f2771d768d776c5cd124ca038833cb82f85b012819ecdb235208a663"
@@ -653,7 +653,7 @@
       "sha256": "d8d14762a6444d2136ae5457a44df00e9b983b6cf2aafe43d62a65fd17d7a216"
     },
     ".ui/generated/angular/scheduler-view.ts": {
-      "sha256": "5c699c3ee1c5fcf7cd575e59fbe0594268556e9a3048ee8ea50a5d138f34e074"
+      "sha256": "ed2526eede0cd6722e496a707491dad07b95adae1fed5e803b592711480d9b83"
     },
     ".ui/generated/angular/scheduler.ts": {
       "sha256": "70b2429423a9f8a54a3bc294edb570d5bb63056b7c071283be5035871ca37675"
@@ -869,13 +869,13 @@
       "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
     },
     ".ui/generated/policy.json": {
-      "sha256": "6e4f6d894608d43a81b55e6380fb2020b3b69244812e7337d25d07aa8c4c2e18"
+      "sha256": "a96e1d81f6cec5e5692f3d8b46b7b666b4fce7030dbbe54e78ce807c1090ac07"
     },
     ".ui/generated/profiles.ts": {
       "sha256": "16792c5a22ad0b58e4de24915de0a8ac9e82481160aa7e3628a21344742b4613"
     },
     ".ui/generated/resolved.json": {
-      "sha256": "7581ed83876fd295ab0e4c90497c8965e92960f1c80822d5d0715e8f84683e47"
+      "sha256": "7abe84db427e7971d5ca7dbc6910ab67a2e884146354a1c6074f6850c087b2e6"
     },
     ".ui/generated/tailwind.css": {
       "sha256": "f4dbb7f6d9883811d542eab4f9dafb015c3188edefa8fe62938d9f2dbb9b8d68"

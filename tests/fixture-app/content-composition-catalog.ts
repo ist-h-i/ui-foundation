@@ -25,6 +25,7 @@ interface ResultRow {id:string; name:string; review:'available'|'locked'|'archiv
     TableTemplate, TreeNodeTemplate, TreeSelect,
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  styles: `main > section + section { margin-block-start: var(--ui-space-section); }`,
   template:`
     <main class="fixture-main">
       <h1>一覧・添付・編集の構成</h1>

@@ -24,7 +24,7 @@ Use the first view to answer a specific question. Keep shared navigation in the 
 | Inspect an item | Align comparable numbers and units. Connect each row to its location or detail using a stable identity. | Sorting retains the selected entity. A single observation cannot support a trend. Explain the gap where someone would look for that detail. |
 | Read or replay a sequence | Use an illustration that explains the current passage, or derive the marker, travelled path, time and text value from one frame. Keep controls close. | Check the crop at each width. Seek backwards and forwards across extrema. Reading and manual selection still work with reduced motion. |
 
-Use a larger display style only for the dominant subject or value. A compact working title can leave more room for comparison. Reuse the project's spacing scale for the outer frame, related controls and section breaks. Keep separators quiet and preserve strong boundaries on controls. Before adding another panel, check whether alignment, spacing or a heading already identifies the group.
+Use a larger display style only for the dominant subject or value. A compact working title can leave more room for comparison. Reuse the project's spacing scale for the outer frame, related controls and section breaks. Give each separation one owner. If the parent grid already supplies the section gap, do not add it again on the child. Scope margins to content in normal flow so they cannot offset fixed panels when the app restores their coordinates. Keep separators quiet and preserve strong boundaries on controls. Before adding another panel, check whether alignment, spacing or a heading already identifies the group.
 
 ## Choose controls from value and commitment
 

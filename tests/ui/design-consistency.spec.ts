@@ -309,3 +309,72 @@ for (const {modal, width, height} of [
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(width);
   });
 }
+
+test('adjacent sections use one section gap in a flow or a grid', async ({page}) => {
+  for (const path of ['/catalog/content-composition','/catalog/motion']) {
+    await page.goto(path);
+    const sections = page.locator('.fixture-main > section + section');
+    await expect(sections.first()).toBeVisible();
+    for (const profile of path === '/catalog/motion' ? ['guided','dense'] : ['guided']) {
+      if (profile === 'dense') await page.locator('#dense').click();
+      const gaps = await sections.evaluateAll(nodes => nodes.map(section => ({
+        actual: section.getBoundingClientRect().top - section.previousElementSibling!.getBoundingClientRect().bottom,
+        expected: parseFloat(getComputedStyle(section).getPropertyValue('--ui-space-section')),
+      })));
+      expect(gaps.length).toBeGreaterThan(0);
+      for (const {actual, expected} of gaps) expect.soft(actual, path + ' ' + profile).toBeCloseTo(expected);
+    }
+  }
+});
+
+
+test('layout groups own the space between fields and actions, including wrapped controls', async ({page}) => {
+  await page.setViewportSize({width:320, height:800});
+  for (const [route, selector] of [
+    ['/', '.fixture-purge, .fixture-controls'],
+    ['/catalog/tables', 'main > .catalog-actions'],
+    ['/catalog/menu-closed-roving', '.catalog-setting > label'],
+    ['/catalog/scheduler', '.ui-scheduler-toolbar > h2, .settings > .catalog-actions'],
+    ['/catalog/feedback', '.overlay-body .catalog-actions > button'],
+  ] as const) {
+    await page.goto(route);
+    await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+    const items = page.locator(selector);
+    await expect(items.first()).toBeVisible();
+    const occupied = await items.evaluateAll(nodes => nodes.map(node => {
+      const css = getComputedStyle(node);
+      const parent = getComputedStyle(node.parentElement!);
+      return {gap:parseFloat(parent.rowGap), extra:parseFloat(css.marginBlockStart) + parseFloat(css.marginBlockEnd)};
+    }));
+    for (const {gap, extra} of occupied) {
+      expect.soft(gap, route).toBeGreaterThan(0);
+      expect.soft(extra, route).toBe(0);
+    }
+  }
+});
+
+test('catalog commands keep a visible boundary, target size and readable label', async ({page}) => {
+  for (const [path, controls] of [
+    ['/catalog/tables', 'main > .catalog-actions > button, main > button, stage-unicode-case > section > button'],
+    ['/catalog/foundation', '#reset-range'],
+    ['/catalog/menu-closed-roving', '[data-testid="menu-external-after"]'],
+  ] as const) {
+    await page.goto(path);
+    const buttons = page.locator(controls);
+    await expect(buttons.first()).toBeVisible();
+    for (const [width, scale] of [[1280, 100], [320, 200]]) {
+      await page.setViewportSize({width, height: 800});
+      await page.evaluate(value => document.documentElement.style.fontSize = value + '%', scale);
+      const failures = await buttons.evaluateAll(list => list.flatMap(node => {
+        const rect = node.getBoundingClientRect();
+        const css = getComputedStyle(node);
+        const minimum = parseFloat(css.getPropertyValue('--ui-size-control'));
+        const size = minimum >= 44 && rect.width >= minimum && rect.height >= minimum;
+        const boundary = parseFloat(css.borderTopWidth) > 0 && css.borderTopStyle !== 'none';
+        const fits = node.scrollWidth <= node.clientWidth + 1 && rect.left >= -1 && rect.right <= innerWidth + 1;
+        return size && boundary && fits ? [] : [{label:node.textContent?.trim(), height:rect.height, boundary, fits}];
+      }));
+      expect.soft(failures, path + ' at ' + width).toEqual([]);
+    }
+  }
+});

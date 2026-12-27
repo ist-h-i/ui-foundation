@@ -18,7 +18,8 @@
   vertical-align: middle;
 }
 .fixture-select > select { min-inline-size: 0; }
-.catalog-settings > .catalog-setting { margin: 0; }
+.catalog-settings > .catalog-setting,
+.catalog-settings > .catalog-actions { margin: 0; }
 .catalog-settings > label:has(> input[type="checkbox"]),
 fixture-app > main > label:has(> input[type="checkbox"]),
 fixture-app > main > section > label:has(> input[type="checkbox"]) {
@@ -27,6 +28,9 @@ fixture-app > main > section > label:has(> input[type="checkbox"]) {
   gap: var(--ui-space-control-gap);
   min-block-size: var(--ui-size-control);
   max-inline-size: 100%;
+}
+fixture-app > main > label:has(> input[type="checkbox"]),
+fixture-app > main > section > label:has(> input[type="checkbox"]) {
   margin-inline-end: var(--ui-space-control-gap);
 }
 .catalog-settings input[type="checkbox"],

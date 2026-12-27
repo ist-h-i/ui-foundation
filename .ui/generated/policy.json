@@ -1446,7 +1446,7 @@
         {
           "column": 1,
           "file": "tests/fixture-app/catalog.css",
-          "line": 62,
+          "line": 66,
           "reason": "カタログの左右の余白をギャラリーと同じ幅で space.frame-narrow に切り替える。CSS変数を使えないメディアクエリの境界だけを固定し、余白自体は意味トークンで指定する。",
           "rule": "literal-token",
           "source": "@media (max-width: 46rem)"
@@ -2221,7 +2221,7 @@
       ],
       "tsconfig": "tsconfig.json"
     },
-    "configuration_hash": "7581ed83876fd295ab0e4c90497c8965e92960f1c80822d5d0715e8f84683e47",
+    "configuration_hash": "7abe84db427e7971d5ca7dbc6910ab67a2e884146354a1c6074f6850c087b2e6",
     "generated_components": [
       {
         "file": ".ui/generated/angular/action-control.ts",
