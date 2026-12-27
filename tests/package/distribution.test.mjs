@@ -80,6 +80,12 @@ test('packed CLI works offline without checkout dependencies and preserves gener
     checkerBytes += code.length;
   }
   assert.ok(checkerBytes <= 1_380_000);
+  // The parser embeds an adaptation whose notice is absent from its root LICENSE.
+  const embedded = await readFile(resolve(repository, 'node_modules/postcss-selector-parser/dist/util/cssesc.js'), 'utf8');
+  const notice = embedded.match(/\/\*![^]*?\*\//)?.[0];
+  assert.ok(notice?.includes('Adapted from cssesc'));
+  const parser = await readFile(resolve(installed, 'dist/checker/vendor/postcss-selector-parser.cjs'), 'utf8');
+  assert.ok(parser.includes(notice), 'The shipped selector parser must retain the full cssesc notice');
   const bin = resolve(consumer, 'node_modules/.bin/ui-foundation');
   const cli = (...args) => run(bin, args, consumer);
   assert.match(cli('--help'), /Usage: ui-foundation/);
