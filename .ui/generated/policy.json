@@ -61,19 +61,19 @@
           "value": "#172033"
         },
         "color.background": {
-          "reference": "canvas",
+          "reference": "dense-canvas",
           "type": "color",
-          "value": "#f5f7fa"
+          "value": "#dbece1"
         },
         "color.border": {
-          "reference": "outline",
+          "reference": "dense-outline",
           "type": "color",
-          "value": "#778496"
+          "value": "#537263"
         },
         "color.card-surface": {
-          "reference": "white",
+          "reference": "dense-surface",
           "type": "color",
-          "value": "#ffffff"
+          "value": "#f4faf6"
         },
         "color.danger": {
           "reference": "red",
@@ -86,9 +86,9 @@
           "value": "#801919"
         },
         "color.disabled-surface": {
-          "reference": "disabled-wash",
+          "reference": "dense-disabled",
           "type": "color",
-          "value": "#e7ebf0"
+          "value": "#cbdad1"
         },
         "color.error-surface": {
           "reference": "error-wash",
@@ -96,9 +96,9 @@
           "value": "#fff0ef"
         },
         "color.field-surface": {
-          "reference": "white",
+          "reference": "dense-surface",
           "type": "color",
-          "value": "#ffffff"
+          "value": "#f4faf6"
         },
         "color.focus": {
           "reference": "green",
@@ -106,9 +106,9 @@
           "value": "#175c3a"
         },
         "color.indicator-surface": {
-          "reference": "canvas",
+          "reference": "dense-canvas",
           "type": "color",
-          "value": "#f5f7fa"
+          "value": "#dbece1"
         },
         "color.link": {
           "reference": "green",
@@ -116,9 +116,9 @@
           "value": "#175c3a"
         },
         "color.muted": {
-          "reference": "muted",
+          "reference": "dense-muted",
           "type": "color",
-          "value": "#526075"
+          "value": "#355749"
         },
         "color.on-action": {
           "reference": "white",
@@ -131,19 +131,19 @@
           "value": "#ffffff"
         },
         "color.popup-surface": {
-          "reference": "white",
+          "reference": "dense-surface",
           "type": "color",
-          "value": "#ffffff"
+          "value": "#f4faf6"
         },
         "color.secondary-action-surface": {
-          "reference": "white",
+          "reference": "dense-surface",
           "type": "color",
-          "value": "#ffffff"
+          "value": "#f4faf6"
         },
         "color.shadow": {
-          "reference": "outline",
+          "reference": "dense-shadow",
           "type": "color",
-          "value": "#778496"
+          "value": "#8aa698"
         },
         "color.success": {
           "reference": "green",
@@ -156,9 +156,9 @@
           "value": "#eaf6ef"
         },
         "color.surface": {
-          "reference": "white",
+          "reference": "dense-surface",
           "type": "color",
-          "value": "#ffffff"
+          "value": "#f4faf6"
         },
         "color.tab-selected": {
           "reference": "green",
@@ -166,9 +166,9 @@
           "value": "#175c3a"
         },
         "color.text": {
-          "reference": "ink",
+          "reference": "dense-ink",
           "type": "color",
-          "value": "#1c293d"
+          "value": "#102f25"
         },
         "color.warning": {
           "reference": "warning-ink",
@@ -181,9 +181,9 @@
           "value": "#fff4d6"
         },
         "font.body": {
-          "reference": "system-font",
+          "reference": "dense-font",
           "type": "fontFamily",
-          "value": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+          "value": "Arial, \"Hiragino Sans\", \"Yu Gothic\", \"Noto Sans CJK JP\", system-ui, sans-serif"
         },
         "font.code": {
           "reference": "code-font",
@@ -191,9 +191,9 @@
           "value": "ui-monospace, \"SFMono-Regular\", Consolas, monospace"
         },
         "leading.body": {
-          "reference": "leading-body",
+          "reference": "dense-leading",
           "type": "number",
-          "value": 1.6
+          "value": 1.5
         },
         "leading.control": {
           "reference": "leading-control",
@@ -233,7 +233,7 @@
         "radius.surface": {
           "reference": "surface-dense",
           "type": "length",
-          "value": "6px"
+          "value": "4px"
         },
         "size.avatar": {
           "reference": "avatar-dense",
@@ -494,14 +494,14 @@
           "value": "#172033"
         },
         "color.background": {
-          "reference": "canvas",
+          "reference": "guided-canvas",
           "type": "color",
-          "value": "#f5f7fa"
+          "value": "#e8f2ff"
         },
         "color.border": {
-          "reference": "outline",
+          "reference": "guided-outline",
           "type": "color",
-          "value": "#778496"
+          "value": "#627ea8"
         },
         "color.card-surface": {
           "reference": "white",
@@ -519,9 +519,9 @@
           "value": "#801919"
         },
         "color.disabled-surface": {
-          "reference": "disabled-wash",
+          "reference": "guided-disabled",
           "type": "color",
-          "value": "#e7ebf0"
+          "value": "#d7e3f4"
         },
         "color.error-surface": {
           "reference": "error-wash",
@@ -539,9 +539,9 @@
           "value": "#1856a6"
         },
         "color.indicator-surface": {
-          "reference": "canvas",
+          "reference": "guided-canvas",
           "type": "color",
-          "value": "#f5f7fa"
+          "value": "#e8f2ff"
         },
         "color.link": {
           "reference": "blue",
@@ -549,9 +549,9 @@
           "value": "#1856a6"
         },
         "color.muted": {
-          "reference": "muted",
+          "reference": "guided-muted",
           "type": "color",
-          "value": "#526075"
+          "value": "#385477"
         },
         "color.on-action": {
           "reference": "white",
@@ -574,9 +574,9 @@
           "value": "#ffffff"
         },
         "color.shadow": {
-          "reference": "outline",
+          "reference": "guided-shadow",
           "type": "color",
-          "value": "#778496"
+          "value": "#b4cdf0"
         },
         "color.success": {
           "reference": "green",
@@ -599,9 +599,9 @@
           "value": "#1856a6"
         },
         "color.text": {
-          "reference": "ink",
+          "reference": "guided-ink",
           "type": "color",
-          "value": "#1c293d"
+          "value": "#142f57"
         },
         "color.warning": {
           "reference": "warning-ink",
@@ -614,9 +614,9 @@
           "value": "#fff4d6"
         },
         "font.body": {
-          "reference": "system-font",
+          "reference": "guided-font",
           "type": "fontFamily",
-          "value": "system-ui, -apple-system, BlinkMacSystemFont, \"Segoe UI\", sans-serif"
+          "value": "ui-rounded, \"Hiragino Maru Gothic ProN\", \"Yu Gothic UI\", Meiryo, system-ui, sans-serif"
         },
         "font.code": {
           "reference": "code-font",
@@ -666,7 +666,7 @@
         "radius.surface": {
           "reference": "surface-guided",
           "type": "length",
-          "value": "16px"
+          "value": "24px"
         },
         "size.avatar": {
           "reference": "avatar-guided",
@@ -2084,7 +2084,7 @@
       ],
       "tsconfig": "tsconfig.json"
     },
-    "configuration_hash": "d5adba031532335c2a0517448f0ec1cc253f2981d06be08512c7e17089b0945d",
+    "configuration_hash": "256bec86574d6d0ec2fd5eb178911d6c91be7a7372ea78a66d405067b330e4b1",
     "generated_components": [
       {
         "file": ".ui/generated/angular/action-control.ts",

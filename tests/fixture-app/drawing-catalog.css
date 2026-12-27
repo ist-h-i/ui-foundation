@@ -12,7 +12,6 @@ ui-drawing-toolbar {grid-row:2}
 h1 {font-size:var(--ui-text-heading);font-weight:var(--ui-weight-heading);color:var(--ui-color-link)}
 #save-status,footer {font-size:var(--ui-text-small);color:var(--ui-color-muted)}
 #save-status {margin-inline-end:auto}
-select.ui-field-control {inline-size:auto;max-inline-size:100%}
 nav {display:none;grid-row:3}
 #notice {grid-row:4}
 #notice:not(:empty) {padding:var(--ui-space-control-y) var(--ui-space-field);background:var(--ui-color-warning-surface);color:var(--ui-color-warning)}

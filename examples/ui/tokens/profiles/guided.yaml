@@ -1,1 +1,7 @@
-{}
+color.text: guided-ink
+color.muted: guided-muted
+color.background: guided-canvas
+color.border: guided-outline
+color.disabled-surface: guided-disabled
+color.shadow: guided-shadow
+font.body: guided-font

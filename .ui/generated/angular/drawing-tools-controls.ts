@@ -53,14 +53,14 @@ export interface DrawingOption {
   template: `
     <label>
       {{ label() }}
-      <select #select class="ui-field-control" [attr.data-field]="field()" [disabled]="disabled()"
+      <span class="ui-select-control"><select #select class="ui-field-control" [attr.data-field]="field()" [disabled]="disabled()"
               (change)="pick(select)">
         @for (option of options(); track option.value) {
           <option [value]="option.value" [disabled]="option.disabled" [selected]="option.value === value()">
             {{ option.label }}
           </option>
         }
-      </select>
+      </select></span>
     </label>
   `,
 })

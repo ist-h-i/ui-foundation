@@ -20,6 +20,7 @@
     "compilationMode": "full"
   },
   "include": [
+    "examples/gallery/main.ts",
     ".ui/generated/angular/**/*.ts",
     "tests/fixture-app/**/*.ts"
   ]

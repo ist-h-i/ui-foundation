@@ -74,14 +74,14 @@ function sliceAt(track: PlaybackTrack, t: number) {
   template: `
     <div class="bar">
       <label class="short">{{t('zoom')}}
-        <select class="ui-field-control" dir="ltr" data-zoom [disabled]="disabled()" (change)="magnify($event)">
+        <span class="ui-select-control" dir="ltr"><select class="ui-field-control" data-zoom [disabled]="disabled()" (change)="magnify($event)">
           @for (factor of factors; track factor) { <option [value]="factor" [selected]="zoom() === factor">{{factor}}×</option> }
-        </select>
+        </select></span>
       </label>
       <label class="short">{{t('snap')}}
-        <select class="ui-field-control" data-snap [disabled]="disabled()" (change)="snap.set(+$any($event.target).value)">
+        <span class="ui-select-control"><select class="ui-field-control" data-snap [disabled]="disabled()" (change)="snap.set(+$any($event.target).value)">
           @for (ms of intervals; track ms) { <option [value]="ms" [selected]="snap() === ms">{{ms || t('off')}}</option> }
-        </select>
+        </select></span>
       </label>
       <button uiAction data-edit="multiple" [disabled]="disabled()" [attr.aria-pressed]="multiple()"
         (click)="multiple.set(!multiple())">{{t('multi')}}</button>

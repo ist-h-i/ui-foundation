@@ -14,7 +14,7 @@ export interface SparseTabRow{id:number;name:string;amount:number;mode:'controls
     <input class="ui-field-control" data-sparse-control="main" [attr.aria-label]="'入力 '+row.id" [value]="draft(row)" (input)="save(row,$event)" [disabled]="disabled()">
     @if(mixed()){
      <input hidden data-sparse-control="hidden" aria-label="非表示入力"><button disabled data-sparse-control="disabled">無効操作</button><input tabindex="-1" data-sparse-control="negative" aria-label="Tab対象外">
-     <select class="ui-field-control" data-sparse-control="select" [attr.aria-label]="'選択 '+row.id" [disabled]="disabled()"><option value="one">候補1</option><option value="two">候補2</option></select>
+     <span class="ui-select-control"><select class="ui-field-control" data-sparse-control="select" [attr.aria-label]="'選択 '+row.id" [disabled]="disabled()"><option value="one">候補1</option><option value="two">候補2</option></select></span>
      <a href="#runtime-anchor" data-sparse-control="link">詳細 {{row.id}}</a>
     }
    }
@@ -38,7 +38,7 @@ export interface SparseTabRow{id:number;name:string;amount:number;mode:'controls
   <ui-virtual-data-table caption="Tab対象が疎な表" tableId="sparse-tab-table" [rows]="rows()" [radioGroups]="radioGroups" [columns]="columns" keyField="id" [height]="360" [itemHeight]="itemHeight()" [overscan]="overscan()" [sortable]="false" [disabled]="disabled()" [cellTemplates]="{name:controls}" />
  }
  <button type="button" data-sparse-boundary="after">一覧の後</button>
- `,styles:`:host{display:block;min-inline-size:0;max-inline-size:100%;}.sparse-tab-controls{display:flex;gap:var(--ui-space-control-gap);min-inline-size:0;}.sparse-tab-controls>.ui-field-control{flex:1;min-inline-size:0;max-inline-size:100%;}.sparse-tab-controls>[data-sparse-control=negative]{max-inline-size:var(--ui-size-icon);min-inline-size:0;}.sparse-tab-scroll{display:block;min-inline-size:0;max-inline-size:100%;block-size:var(--ui-size-collection-item);overflow:auto;}.sparse-tab-scroll[hidden]{display:none;}`})
+ `,styles:`:host{display:block;min-inline-size:0;max-inline-size:100%;}.sparse-tab-controls{display:flex;gap:var(--ui-space-control-gap);min-inline-size:0;}.sparse-tab-controls>.ui-field-control,.sparse-tab-controls>.ui-select-control{flex:1;min-inline-size:0;max-inline-size:100%;}.sparse-tab-controls>[data-sparse-control=negative]{max-inline-size:var(--ui-size-icon);min-inline-size:0;}.sparse-tab-scroll{display:block;min-inline-size:0;max-inline-size:100%;block-size:var(--ui-size-collection-item);overflow:auto;}.sparse-tab-scroll[hidden]{display:none;}`})
 export class RuntimeSparseTab{
  readonly kind=input<'list'|'table'>('list');
  readonly rows=input<readonly SparseTabRow[]>([]);

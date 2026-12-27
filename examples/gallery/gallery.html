@@ -1,0 +1,162 @@
+<main [attr.data-ui-profile]="profile()">
+  <div class="shell">
+    <header>
+      <div class="brand">
+        <svg width="38" height="38" viewBox="0 0 40 40" aria-hidden="true">
+          <circle cx="20" cy="20" r="16" fill="none" stroke="currentColor" stroke-width="2"/>
+          <path d="M5 26 17 9l5 8 3-4 11 15H4" fill="currentColor"/>
+          <circle cx="27" cy="8" r="4" fill="var(--ui-color-action)"/>
+        </svg>
+        <div>{{ t('島の観測所','Island Observatory') }}<small>UI FOUNDATION · 05</small></div>
+      </div>
+      <div class="compare">
+        <label for="display-profile" id="profile-label">{{ t('表示設定','Profile') }}</label>
+        <ui-select controlId="display-profile" presentation="standalone" labelledBy="profile-label"
+          [options]="profiles" [value]="profile()" (valueChange)="compare($event)" />
+      </div>
+    </header>
+    <nav [attr.aria-label]="t('体験する画面','Scenes')">
+      @for (item of scenes; track item.id) {
+        <button type="button" [attr.aria-pressed]="scene() === item" (click)="open(item)">
+          <span>0{{$index+1}}</span> {{item.type}}
+        </button>
+      }
+    </nav>
+    @switch (scene().id) {
+      @case ('orbit') {
+        <section class="orbit">
+          <div class="intro">
+            <small>01 / ORBIT</small>
+            <h1>{{t('夜空を渡る','Over the island')}}</h1>
+            <p>{{t('観測所の上を通過する衛星の12分間。時刻を選んで、空のどこを通るか確かめてみましょう。','Follow a satellite for twelve minutes. Choose a time to see where it crosses the sky.')}}</p>
+            <div class="metrics">
+              <div>{{t('観測時刻','Local time')}}<strong>21:{{pass().minute}}</strong></div>
+              <div>{{t('仰角','Elevation')}}<strong>{{pass().elevation}}°</strong></div>
+            </div>
+            <div class="transport">
+              @if (!clock.reduced()) {
+                <button uiAction variant="primary" (click)="toggle()">
+                  {{clock.state().playing ? t('一時停止','Pause') : t('再生','Play')}}
+                </button>
+              }
+              <input #time type="range" min="0" max="12000" step="100" [value]="clock.state().timeMs"
+                 [attr.aria-label]="t('軌道上の時刻','Time on path')" [attr.aria-valuetext]="'21:'+pass().minute"
+                 (input)="scrub(time.valueAsNumber)">
+            </div>
+          </div>
+          <svg class="sky" viewBox="0 0 680 435" aria-hidden="true">
+            <defs>
+              <radialGradient id="haze"><stop stop-color="currentColor" stop-opacity=".16"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient>
+              <linearGradient id="night" x2="0" y2="1"><stop stop-color="currentColor" stop-opacity=".04"/><stop offset="1" stop-color="currentColor" stop-opacity=".21"/></linearGradient>
+            </defs>
+            <rect width="680" height="435" fill="url(#night)"/>
+            <circle cx="336" cy="310" r="350" fill="url(#haze)"/>
+            @for (star of stars; track $index) {
+              <circle [attr.cx]="star.x" [attr.cy]="star.y" [attr.r]="star.r" fill="currentColor" opacity=".64"/>
+            }
+            <g fill="none" stroke="currentColor" opacity=".3">
+              @for (r of [90,164,238,312]; track r) { <circle cx="340" cy="345" [attr.r]="r"/> }
+              <path d="M340 33V345M120 125l220 220 220-220M28 345H652" stroke-dasharray="2 6"/>
+            </g>
+            <path d="M50 289Q340 -143 630 289" stroke="var(--ui-color-action)" stroke-width="2" stroke-dasharray="5 7" fill="none"/>
+            <path [attr.d]="'M340 345L'+pass().x+' '+pass().y" stroke="var(--ui-color-action)" opacity=".72"/>
+            <g data-testid="satellite" [attr.transform]="'translate('+pass().x+' '+pass().y+')'" fill="var(--ui-color-action)">
+              <circle r="30" opacity=".13"/><circle r="16" opacity=".24"/><circle r="7"/>
+              <path d="M-30 0H-13M13 0H30M0 -30V-13M0 13V30" stroke="currentColor" stroke-width="2"/>
+            </g>
+            <path fill="var(--ui-color-background)" opacity=".55" d="M0 298 86 330 184 278 278 336 370 364 481 319 535 338 611 275 680 301V435H0Z"/>
+            <path fill="var(--ui-color-surface)" d="M0 370 140 330 236 374 340 350 434 373 588 326 680 366V435H0Z"/>
+            <g fill="currentColor">
+              <path d="M308 347a32 32 0 0 1 64 0zM308 350h64v16h-64zM339 319l15-27 12 6-16 25z"/>
+              <circle cx="340" cy="347" r="4" fill="var(--ui-color-surface)"/>
+              <path d="M0 394 115 367 160 380 230 366 267 377 325 360 357 359 505 397 680 371V435H0Z" opacity=".15"/>
+            </g>
+          </svg>
+        </section>
+      }
+      @case ('journal') {
+        <section class="journal">
+          <div>
+            <small>02 / ISLAND JOURNAL &nbsp; · &nbsp; 0{{chapter()+1}}</small>
+            <h1>{{chapters[chapter()].title}}</h1>
+            <p>{{chapters[chapter()].body}}</p>
+            <div class="choices" [attr.aria-label]="t('章','Chapter')" role="group">
+              @for (name of [t('朝','Dawn'), t('昼','Noon'), t('夕','Dusk')]; track name) {
+                <button uiAction [attr.aria-pressed]="chapter() === $index" [variant]="chapter() === $index ? 'primary' : 'secondary'" (click)="chapter.set($index)">{{name}}</button>
+              }
+            </div>
+          </div>
+          <svg viewBox="0 0 520 400" aria-hidden="true">
+            <rect width="520" height="400" fill="var(--ui-color-action)" opacity=".08"/>
+            <circle [attr.cx]="113+chapter()*146" [attr.cy]="chapter()===1 ? 87 : 182" r="66" fill="var(--ui-color-action)"/>
+            <path d="M0 230H520V400H0Z" fill="currentColor" opacity=".12"/>
+            @for(row of [1,2,3,4,5,6,7,8,9,10]; track row) {
+              <path [attr.transform]="'translate(0 '+row*16+')'" d="M0 230 Q65 224 130 230T260 230T390 230T520 230" fill="none" stroke="currentColor" opacity=".5"/>
+            }
+            <path fill="currentColor" d="M0 312 54 289 142 306 302 229 360 208 392 201 444 212 520 201V400H0z"/>
+            <path fill="var(--ui-color-surface)" d="M368 205 376 108H400L408 205Z"/>
+            <path d="M375 128 403 138 404 155 373 144Z" fill="var(--ui-color-action)"/>
+            <path fill="currentColor" d="M366 107H410V114H366ZM375 87H401V107H375ZM367 87 388 73 409 87Z"/>
+            <path fill="var(--ui-color-surface)" d="M380 90H396V104H380Z"/>
+          </svg>
+        </section>
+      }
+      @case ('signal') {
+        <section class="signal">
+          <small>03 / EAST CAPE · 08/12</small>
+          <h1>{{t('毎時の風速','Hourly wind')}}</h1>
+          <div class="readout" aria-live="polite">{{8 + hour()}}:00 <strong>{{readings[hour()]}} m/s</strong></div>
+          <div class="bars">
+            @for (wind of readings; track $index) {
+              <button type="button" [attr.aria-pressed]="hour() === $index" [attr.aria-label]="(8+$index)+':00 · '+wind+' m/s'" (click)="hour.set($index)">
+                <i [style.height.%]="wind*9"></i>{{8+$index}}
+              </button>
+            }
+          </div>
+          <p>{{t('棒を選ぶと、その時刻の観測値を表示します。','Select a bar to read the wind speed for that hour.')}}</p>
+        </section>
+      }
+      @case ('guided') {
+        <section class="visit">
+          <small>04 / OPEN NIGHT</small>
+          <h1>{{t('夜の観測会','Observatory night')}}</h1>
+          @if (!review()) {
+            <p>{{t('1 / 2　希望日と人数を選んでください。','1 / 2　Choose a date and group size.')}}</p>
+            <div class="fields">
+              <ui-select controlId="date" [label]="t('参加日','Date')" [options]="dates" [value]="date()"
+                required requirementDisplay="none" (valueChange)="$event && date.set($event)" />
+              <ui-select controlId="guests" [label]="t('参加人数','Guests')" [options]="sizes" [value]="visitors()"
+                required requirementDisplay="none" (valueChange)="$event && visitors.set($event)" />
+            </div>
+          } @else {
+            <p role="status">{{t('2 / 2　内容の確認','2 / 2　Review your visit')}} · {{date()}} 19:00 · {{visitors()}} {{t('名','visitors')}}</p>
+            <p>{{t('体験はここまでです。予約は送信されません。','This completes the demo. No booking will be sent.')}}</p>
+          }
+          <button uiAction variant="primary" (click)="review.set(!review())">{{review() ? t('選び直す','Edit visit') : t('内容を確認','Review visit')}}</button>
+        </section>
+      }
+      @case ('dense') {
+        <section class="dense">
+          <small>05 / STATION LOG · 14:00</small>
+          <h1>{{t('観測地点','Observation stations')}}</h1>
+          <table>
+            <thead><tr><th scope="col">{{t('地点','Station')}}</th><th scope="col" [attr.aria-sort]="descending() ? 'descending':'ascending'">
+              <button type="button" (click)="descending.set(!descending())">{{t('風速','Wind')}} {{descending() ? '↓' : '↑'}}</button>
+            </th><th scope="col">{{t('気温','Temp')}}</th></tr></thead>
+            <tbody>
+              @for (station of sorted(); track station.name) {
+                <tr [class.current]="selected() === station">
+                  <th scope="row"><button type="button" [attr.aria-pressed]="selected() === station" (click)="selected.set(station)">{{station.name}}</button></th>
+                  <td>{{station.wind}} m/s</td><td>{{station.temp}} °C</td>
+                </tr>
+              }
+            </tbody>
+          </table>
+          <p role="status">{{t('選択中','Selected')}} · {{selected().name}}　{{selected().wind}} m/s　{{selected().temp}} °C</p>
+        </section>
+      }
+    }
+    <footer><span>{{t('シミュレーション · 架空の観測データを使用','Simulation · Sample observations')}}</span>
+      <a [href]="t('/catalog/integration/','/catalog/integration/?lang=en')" target="_blank" rel="noopener">{{t('動的UIの実装例を開く','Explore dynamic apps')}} ↗</a></footer>
+  </div>
+</main>

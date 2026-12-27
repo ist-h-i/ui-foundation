@@ -1,57 +1,57 @@
-"use strict";var ea=Object.create;var En=Object.defineProperty;var ta=Object.getOwnPropertyDescriptor;var na=Object.getOwnPropertyNames;var ia=Object.getPrototypeOf,oa=Object.prototype.hasOwnProperty;var Tn=(f,i)=>()=>{try{return i||f((i={exports:{}}).exports,i),i.exports}catch(u){throw i=0,u}},aa=(f,i)=>{for(var u in i)En(f,u,{get:i[u],enumerable:!0})},mo=(f,i,u,r)=>{
-if(i&&typeof i=="object"||typeof i=="function")for(let c of na(i))!oa.call(f,c)&&c!==u&&En(f,c,{get:()=>i[c],enumerable:!(r=ta(i,c))||r.enumerable});return f};var Ke=(f,i,u)=>(u=f!=null?ea(ia(f)):{},mo(i||!f||!f.__esModule?En(u,"default",{value:f,enumerable:!0}):u,f)),sa=f=>mo(En({},"__esModule",{value:!0}),f);var un=Tn((Ia,go)=>{go.exports=require("./runtime.cjs").compiler("typescript")});var Cn=Tn((Va,ho)=>{ho.exports=require("./vendor/postcss.cjs").postcss});var ui=Tn((Ra,yo)=>{yo.exports=require("./vendor/postcss.cjs")["postcss-scss"]});var bo=Tn((Ma,Fo)=>{Fo.exports=require("./runtime.cjs").compiler("@angular/compiler")});var xa={};aa(xa,{angularDeclarations:()=>va,checkSources:()=>Sa});module.exports=sa(xa);var wt=Ke(require("node:fs/promises"),1),je=Ke(require("node:fs"),1),K=Ke(require("node:path"),1),
-e=Ke(un(),1),kt=Ke(Cn(),1),di=Ke(ui(),1),oe=Ke(bo(),1),Ee=require("./styles.cjs");var vo=require("./vendor/tailwindcss.cjs"),So=Ke(Cn(),1),xo=Ke(require("./vendor/postcss-selector-parser.cjs"),1),An=Ke(require("./vendor/postcss-value-parser.cjs"),1),
-wo=require("./styles.cjs"),ra;function ko(){return ra??=(async()=>{let f=await(0,vo.__unstable__loadDesignSystem)(""),i=[...f.utilities.keys("static"),...f.utilities.
-keys("functional"),...(0,wo.fallbackUtilityRoots)()],u=new Map;return Object.assign(r=>{if(u.has(r))return u.get(r);let c=f.candidatesToCss([r])[0];if(!c){u.set(
-r,void 0);return}let d=So.default.parse(c),m=[];d.walkDecls(U=>{let q=U.parent;for(;q;){if(q.type==="rule"){let ee=!1;if((0,xo.default)(ue=>ue.walkClasses(ne=>{
-ne.value===r&&(ee=!0)})).processSync(q.selector),ee){m.push(U);break}}q=q.parent}});let a=f.parseCandidate(r)[0],g=a?.kind==="arbitrary"?a.value:a?.kind==="func\
+"use strict";var ta=Object.create;var En=Object.defineProperty;var na=Object.getOwnPropertyDescriptor;var ia=Object.getOwnPropertyNames;var oa=Object.getPrototypeOf,aa=Object.prototype.hasOwnProperty;var Tn=(f,i)=>()=>{try{return i||f((i={exports:{}}).exports,i),i.exports}catch(u){throw i=0,u}},sa=(f,i)=>{for(var u in i)En(f,u,{get:i[u],enumerable:!0})},go=(f,i,u,r)=>{
+if(i&&typeof i=="object"||typeof i=="function")for(let c of ia(i))!aa.call(f,c)&&c!==u&&En(f,c,{get:()=>i[c],enumerable:!(r=na(i,c))||r.enumerable});return f};var Ke=(f,i,u)=>(u=f!=null?ta(oa(f)):{},go(i||!f||!f.__esModule?En(u,"default",{value:f,enumerable:!0}):u,f)),ra=f=>go(En({},"__esModule",{value:!0}),f);var un=Tn((Va,ho)=>{ho.exports=require("./runtime.cjs").compiler("typescript")});var Cn=Tn((Ra,yo)=>{yo.exports=require("./vendor/postcss.cjs").postcss});var ui=Tn((Ma,Fo)=>{Fo.exports=require("./vendor/postcss.cjs")["postcss-scss"]});var vo=Tn((Oa,bo)=>{bo.exports=require("./runtime.cjs").compiler("@angular/compiler")});var wa={};sa(wa,{angularDeclarations:()=>Sa,checkSources:()=>xa});module.exports=ra(wa);var wt=Ke(require("node:fs/promises"),1),je=Ke(require("node:fs"),1),K=Ke(require("node:path"),1),
+e=Ke(un(),1),kt=Ke(Cn(),1),pi=Ke(ui(),1),oe=Ke(vo(),1),Ee=require("./styles.cjs");var So=require("./vendor/tailwindcss.cjs"),xo=Ke(Cn(),1),wo=Ke(require("./vendor/postcss-selector-parser.cjs"),1),An=Ke(require("./vendor/postcss-value-parser.cjs"),1),
+ko=require("./styles.cjs"),ua;function Eo(){return ua??=(async()=>{let f=await(0,So.__unstable__loadDesignSystem)(""),i=[...f.utilities.keys("static"),...f.utilities.
+keys("functional"),...(0,ko.fallbackUtilityRoots)()],u=new Map;return Object.assign(r=>{if(u.has(r))return u.get(r);let c=f.candidatesToCss([r])[0];if(!c){u.set(
+r,void 0);return}let d=xo.default.parse(c),m=[];d.walkDecls(U=>{let $=U.parent;for(;$;){if($.type==="rule"){let ee=!1;if((0,wo.default)(ue=>ue.walkClasses(ne=>{
+ne.value===r&&(ee=!0)})).processSync($.selector),ee){m.push(U);break}}$=$.parent}});let a=f.parseCandidate(r)[0],g=a?.kind==="arbitrary"?a.value:a?.kind==="func\
 tional"&&a.value?.kind==="arbitrary"?a.value.value:void 0,E=new Set,b=a?.kind==="functional"||a?.kind==="arbitrary"?a.modifier:void 0,v=[g,b?.kind==="arbitrary"?
-b.value:void 0].filter(U=>U!==void 0).join(" ");(0,An.default)(v).walk(U=>{if(U.type==="function"&&U.value==="var"){let q=U.nodes.find(ee=>ee.type==="word")?.value;
-q&&E.add(q)}});let D=new Map(m.filter(U=>U.prop.startsWith("--tw-")).map(U=>[U.prop,U.value])),j=(U,q=new Set)=>{let ee=(0,An.default)(U);return ee.walk(ue=>{if(ue.
+b.value:void 0].filter(U=>U!==void 0).join(" ");(0,An.default)(v).walk(U=>{if(U.type==="function"&&U.value==="var"){let $=U.nodes.find(ee=>ee.type==="word")?.value;
+$&&E.add($)}});let D=new Map(m.filter(U=>U.prop.startsWith("--tw-")).map(U=>[U.prop,U.value])),j=(U,$=new Set)=>{let ee=(0,An.default)(U);return ee.walk(ue=>{if(ue.
 type!=="function"||ue.value!=="var")return;let ne=ue.nodes.find(ge=>ge.type==="word")?.value;if(!ne?.startsWith("--tw-")||E.has(ne))return;let ce=ue.nodes.findIndex(
-ge=>ge.type==="div"&&ge.value===","),re=ce<0?"":An.default.stringify(ue.nodes.slice(ce+1)),le=q.has(ne)?"":j(D.get(ne)??re,new Set([...q,ne]));return Object.assign(
+ge=>ge.type==="div"&&ge.value===","),re=ce<0?"":An.default.stringify(ue.nodes.slice(ce+1)),le=$.has(ne)?"":j(D.get(ne)??re,new Set([...$,ne]));return Object.assign(
 ue,{type:"word",value:le}),!1}),ee.toString()},te=[];for(let U of m){if(U.prop==="mask-image"&&/var\(--tw-mask-(linear|radial|conic)\)/.test(U.value)&&m.some(ee=>/^--tw-mask-.*-(size|position|color)$/.
-test(ee.prop)))continue;if(!U.prop.startsWith("--tw-")){te.push([U.prop,j(U.value)]);continue}let q;if(/^--tw-gradient-(from|via|to)$/.test(U.prop))q="color";else if(U.
-prop.endsWith("-color"))q="color";else if(/^--tw-mask-.*-position$/.test(U.prop))q="mask-position";else if(/^--tw-mask-.*-size$/.test(U.prop))q="mask-size";else if(/^--tw-gradient-.*-position$/.
-test(U.prop))q="background-position";else if(/^--tw-(?:inset-)?ring-shadow$/.test(U.prop)&&g!==void 0){te.push(["outline-width",g]);continue}else/^--tw-(?:translate|scale)-[xyz]$/.
-test(U.prop)?q=U.prop.includes("-scale-")?"scale":"translate":/^--tw-(?:rotate|skew)-[xyz]$/.test(U.prop)?q="transform":U.prop==="--tw-font-weight"?q="font-weig\
-ht":/^--tw-(?:inset-)?shadow$/.test(U.prop)?q="box-shadow":U.prop==="--tw-text-shadow"?q="text-shadow":/^--tw-(?:backdrop-)?(?:blur|brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia|drop-shadow)$/.
-test(U.prop)&&(q="filter");q&&te.push([q,j(U.value)])}return u.set(r,te),te},{disjointClassPrefix:r=>{if(!/^[a-z]+-$/.test(r))return!1;let c=r.slice(0,-1);return!i.
+test(ee.prop)))continue;if(!U.prop.startsWith("--tw-")){te.push([U.prop,j(U.value)]);continue}let $;if(/^--tw-gradient-(from|via|to)$/.test(U.prop))$="color";else if(U.
+prop.endsWith("-color"))$="color";else if(/^--tw-mask-.*-position$/.test(U.prop))$="mask-position";else if(/^--tw-mask-.*-size$/.test(U.prop))$="mask-size";else if(/^--tw-gradient-.*-position$/.
+test(U.prop))$="background-position";else if(/^--tw-(?:inset-)?ring-shadow$/.test(U.prop)&&g!==void 0){te.push(["outline-width",g]);continue}else/^--tw-(?:translate|scale)-[xyz]$/.
+test(U.prop)?$=U.prop.includes("-scale-")?"scale":"translate":/^--tw-(?:rotate|skew)-[xyz]$/.test(U.prop)?$="transform":U.prop==="--tw-font-weight"?$="font-weig\
+ht":/^--tw-(?:inset-)?shadow$/.test(U.prop)?$="box-shadow":U.prop==="--tw-text-shadow"?$="text-shadow":/^--tw-(?:backdrop-)?(?:blur|brightness|contrast|grayscale|hue-rotate|invert|opacity|saturate|sepia|drop-shadow)$/.
+test(U.prop)&&($="filter");$&&te.push([$,j(U.value)])}return u.set(r,te),te},{disjointClassPrefix:r=>{if(!/^[a-z]+-$/.test(r))return!1;let c=r.slice(0,-1);return!i.
 some(d=>d===c||d.startsWith(`${c}-`))},variantThresholds:r=>{let c=f.parseVariant(r);for(;c?.kind==="compound";)c=c.variant;return c?.kind==="functional"&&["min",
 "max","@","@min","@max"].includes(c.root)&&c.value?.kind==="arbitrary"?[c.value.value]:[]}})})()}var ae=Ke(un(),1),ze=f=>{for(;ae.default.isParenthesizedExpression(f)||ae.default.isAsExpression(f)||ae.default.isTypeAssertionExpression(f)||ae.default.isNonNullExpression(
 f)||ae.default.isSatisfiesExpression(f);)f=f.expression;return f};function li(f){let i=ze(f);return ae.default.isCallExpression(i)&&!i.questionDotToken&&i.arguments.
 length===0&&!i.typeArguments?.length&&ae.default.isPropertyAccessExpression(i.expression)&&i.expression.expression.kind===ae.default.SyntaxKind.ThisKeyword&&!i.
-expression.questionDotToken?i:void 0}function ua(f,i){let u=li(f),r=li(i);return!!u&&!!r&&u.expression.name.text===r.expression.name.text}function la(f){return ae.default.
+expression.questionDotToken?i:void 0}function la(f,i){let u=li(f),r=li(i);return!!u&&!!r&&u.expression.name.text===r.expression.name.text}function ca(f){return ae.default.
 isBlock(f)?f.statements.length===1&&ae.default.isReturnStatement(f.statements[0])&&f.statements[0].expression?ze(f.statements[0].expression):void 0:ze(f)}function ln(f,i){
 let u=ze(f);return ae.default.isIdentifier(u)&&u.text===i}function Bt(f,i){let u=ze(f);return ae.default.isBinaryExpression(u)&&u.operatorToken.kind===i?u:void 0}
-function ci(f,i){let u=ze(f);return ae.default.isStringLiteralLike(u)&&u.text===i}function Eo(f){return ze(f).kind===ae.default.SyntaxKind.NullKeyword}function ca(f,i){
+function ci(f,i){let u=ze(f);return ae.default.isStringLiteralLike(u)&&u.text===i}function To(f){return ze(f).kind===ae.default.SyntaxKind.NullKeyword}function da(f,i){
 if(!ae.default.isIfStatement(f)||f.elseStatement)return!1;let u=Bt(f.expression,ae.default.SyntaxKind.BarBarToken);if(!u)return!1;let r=Bt(u.left,ae.default.SyntaxKind.
 EqualsEqualsToken),c=Bt(u.right,ae.default.SyntaxKind.EqualsEqualsEqualsToken),d=ae.default.isBlock(f.thenStatement)&&f.thenStatement.statements.length===1?f.thenStatement.
-statements[0]:f.thenStatement;return!!r&&ln(r.left,i)&&Eo(r.right)&&!!c&&ln(c.left,i)&&ci(c.right,"")&&ae.default.isReturnStatement(d)&&!!d.expression&&ci(d.expression,
-"")}function da(f){let i=/^\/\^\[([^\]]+)\]\+\$\/$/.exec(f.text);if(!i)return!1;let u=new Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_+-"),
+statements[0]:f.thenStatement;return!!r&&ln(r.left,i)&&To(r.right)&&!!c&&ln(c.left,i)&&ci(c.right,"")&&ae.default.isReturnStatement(d)&&!!d.expression&&ci(d.expression,
+"")}function pa(f){let i=/^\/\^\[([^\]]+)\]\+\$\/$/.exec(f.text);if(!i)return!1;let u=new Set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789_+-"),
 r=i[1];for(let c=0;c<r.length;c++){let d=r[c];if(!u.has(d))return!1;if(r[c+1]==="-"&&c+2<r.length){let m=r[c+2],a=d.charCodeAt(0),g=m.charCodeAt(0);if(a>g)return!1;
-for(let E=a;E<=g;E++)if(!u.has(String.fromCharCode(E)))return!1;c+=2}}return!0}function pa(f,i){if(!ae.default.isIfStatement(f)||f.elseStatement)return!1;let u=Bt(
+for(let E=a;E<=g;E++)if(!u.has(String.fromCharCode(E)))return!1;c+=2}}return!0}function fa(f,i){if(!ae.default.isIfStatement(f)||f.elseStatement)return!1;let u=Bt(
 f.expression,ae.default.SyntaxKind.BarBarToken);if(!u)return!1;let r=Bt(u.left,ae.default.SyntaxKind.ExclamationEqualsEqualsToken);if(!r||!ae.default.isTypeOfExpression(
 ze(r.left))||!ln(ze(r.left).expression,i)||!ci(r.right,"string"))return!1;let c=ze(u.right);if(!ae.default.isPrefixUnaryExpression(c)||c.operator!==ae.default.SyntaxKind.
 ExclamationToken)return!1;let d=ze(c.operand);if(!ae.default.isCallExpression(d)||d.arguments.length!==1||!ln(d.arguments[0],i)||d.questionDotToken||!ae.default.
 isPropertyAccessExpression(d.expression)||d.expression.name.text!=="test")return!1;let m=ze(d.expression.expression);if(!ae.default.isRegularExpressionLiteral(m)||
-!da(m))return!1;let a=ae.default.isBlock(f.thenStatement)&&f.thenStatement.statements.length===1?f.thenStatement.statements[0]:f.thenStatement;return ae.default.
-isThrowStatement(a)}function fa(f,i){if(!ae.default.isBlock(f))return!1;let u=f.statements;if(u.length!==3&&u.length!==4)return!1;let r=u[0];if(!ae.default.isVariableStatement(
+!pa(m))return!1;let a=ae.default.isBlock(f.thenStatement)&&f.thenStatement.statements.length===1?f.thenStatement.statements[0]:f.thenStatement;return ae.default.
+isThrowStatement(a)}function ma(f,i){if(!ae.default.isBlock(f))return!1;let u=f.statements;if(u.length!==3&&u.length!==4)return!1;let r=u[0];if(!ae.default.isVariableStatement(
 r)||!(r.declarationList.flags&ae.default.NodeFlags.Const)||r.declarationList.declarations.length!==1)return!1;let c=r.declarationList.declarations[0];if(!ae.default.
-isIdentifier(c.name)||!c.initializer||!i.isTrustedInputRead(ze(c.initializer)))return!1;let d=c.name.text,m=1;if(u.length===4&&!ca(u[m++],d)||!pa(u[m++],d))return!1;
-let a=u[m];return ae.default.isReturnStatement(a)&&!!a.expression&&ln(a.expression,d)}function To(f,i){if(i.intrinsicRegExpTestIntact!==!0||!i.utilities?.disjointClassPrefix)
-return!1;let u=la(f);if(!u||!ae.default.isConditionalExpression(u)||!Eo(u.whenFalse))return!1;let r=li(u.condition),c=Bt(u.whenTrue,ae.default.SyntaxKind.PlusToken);
-if(!r||!c||!ua(r,c.right)||!ae.default.isStringLiteralLike(ze(c.left)))return!1;let d=ze(c.left).text;if(!i.utilities.disjointClassPrefix(d))return!1;let m=i.resolveComputed(
-r);return!!m&&fa(m,i)}var Kt=Ke(require("node:path"),1),Co=Ke(Cn(),1),Ao=Ke(ui(),1);function Lo(f,i,u,r,c,d){let m=new Set(f.entries);if(![...m].some(q=>i.has(q)))return;let a=new Set,g=new Map,E=new Set,b=new Set,v=new Set(c),D=d&&r!=="unknown"&&
-f.entries.every(q=>i.has(q));function j(q,ee,ue){try{let ne=ue?Ao.default.parse(q):Co.default.parse(q);/\$|#\{|\\/.test(q)&&(D=!1),ne.walkAtRules(ce=>{if(ce.name.
+isIdentifier(c.name)||!c.initializer||!i.isTrustedInputRead(ze(c.initializer)))return!1;let d=c.name.text,m=1;if(u.length===4&&!da(u[m++],d)||!fa(u[m++],d))return!1;
+let a=u[m];return ae.default.isReturnStatement(a)&&!!a.expression&&ln(a.expression,d)}function Co(f,i){if(i.intrinsicRegExpTestIntact!==!0||!i.utilities?.disjointClassPrefix)
+return!1;let u=ca(f);if(!u||!ae.default.isConditionalExpression(u)||!To(u.whenFalse))return!1;let r=li(u.condition),c=Bt(u.whenTrue,ae.default.SyntaxKind.PlusToken);
+if(!r||!c||!la(r,c.right)||!ae.default.isStringLiteralLike(ze(c.left)))return!1;let d=ze(c.left).text;if(!i.utilities.disjointClassPrefix(d))return!1;let m=i.resolveComputed(
+r);return!!m&&ma(m,i)}var Kt=Ke(require("node:path"),1),Ao=Ke(Cn(),1),Lo=Ke(ui(),1);function Po(f,i,u,r,c,d){let m=new Set(f.entries);if(![...m].some($=>i.has($)))return;let a=new Set,g=new Map,E=new Set,b=new Set,v=new Set(c),D=d&&r!=="unknown"&&
+f.entries.every($=>i.has($));function j($,ee,ue){try{let ne=ue?Lo.default.parse($):Ao.default.parse($);/\$|#\{|\\/.test($)&&(D=!1),ne.walkAtRules(ce=>{if(ce.name.
 toLowerCase()==="property"&&v.add(ce.params.trim()),m.has(ee)&&ue&&ce.parent===ne&&ce.name==="use"){let re=/^(['"])(\.\/[\w/-]+)\1$/.exec(ce.params);if(re){let le=Kt.default.
 posix.join(Kt.default.posix.dirname(ee),re[2]),ge=Kt.default.posix.join(Kt.default.posix.dirname(le),"_"+Kt.default.posix.basename(le)+".scss");i.has(ge)&&!i.has(
 le+".scss")&&a.add(ge)}}/^(import|use|forward|include|extend|if|for|each|while|at-root)$/i.test(ce.name)&&(D=!1)}),ne.walkDecls(ce=>{let re=ce.prop;if(!re.startsWith(
 "--"))return;let le=ce.parent;if(!m.has(ee)||le?.type!=="rule"||le.parent!==ne||le.selector!==":root"){b.add(re);return}g.has(re)&&E.add(re);let ge=ce.source.start;
-g.set(re,{value:ce.value.trim(),root:{name:re,file:ee,line:ge.line,column:ge.column}})})}catch{D=!1}}for(let[q,ee]of i)j(ee,q,q.endsWith(".scss"));for(let q of u)
-j(q,"",!0);let te=q=>{let ee=g.get(q),ue=ee?.value;return!ee||!ue||E.has(q)||v.has(q)||/^(?:initial|inherit|unset|revert|revert-layer)$/i.test(ue)||/\$|#\{|\\/.
-test(ue)?{complete:!1,candidates:[]}:{complete:D&&!b.has(q)&&r!=="unknown"&&!r.has(q),candidates:[{value:ue,resolve:te,root:ee.root}]}};return{lookup:q=>b.has(q)||
-r!=="unknown"&&r.has(q)?{complete:!1,candidates:[]}:te(q),partials:a}}var Wo=require("./report.cjs");var xt=Ke(require("node:path"),1),ve=Ke(un(),1);var ma=["circle-check","circle-alert","info","search","x","chevron-right","chevron-down","copy","calendar","menu","plus","loader-circle"],Po=[...ma,"folder"],Do="\
+g.set(re,{value:ce.value.trim(),root:{name:re,file:ee,line:ge.line,column:ge.column}})})}catch{D=!1}}for(let[$,ee]of i)j(ee,$,$.endsWith(".scss"));for(let $ of u)
+j($,"",!0);let te=$=>{let ee=g.get($),ue=ee?.value;return!ee||!ue||E.has($)||v.has($)||/^(?:initial|inherit|unset|revert|revert-layer)$/i.test(ue)||/\$|#\{|\\/.
+test(ue)?{complete:!1,candidates:[]}:{complete:D&&!b.has($)&&r!=="unknown"&&!r.has($),candidates:[{value:ue,resolve:te,root:ee.root}]}};return{lookup:$=>b.has($)||
+r!=="unknown"&&r.has($)?{complete:!1,candidates:[]}:te($),partials:a}}var Uo=require("./report.cjs");var xt=Ke(require("node:path"),1),ve=Ke(un(),1);var ga=["circle-check","circle-alert","info","search","x","chevron-right","chevron-down","copy","calendar","menu","plus","loader-circle"],Do=[...ga,"folder"],No="\
 icons/lucide.ts";var Ln={basic:["action-control","core","forms","interaction","layout","disclosure","step-navigation","page-frame","navigation","async-region","execution","feedb\
 ack","data-table","selection","display","file-upload","dialog","dialog-variants","action-tools","navigation-menus","containers","popup","notification","overlay",
 "drawer","action-feedback","notification-center","tour","overlays","notices","content","form-controls","date-controls","form-workflow","filters","collections","\
@@ -59,14 +59,14 @@ sortable-list","motion","playback-model","playback","playback-editor","playback-
 ols","drawing-canvas","trees","advanced-table","media","boards","file-browser","messaging","feature-models"],specialist:["map","chart","gantt","pdf-viewer","spr\
 eadsheet","scheduler","agenda","code-editor","rich-text-editor","markdown-editor","diff-viewer","json-viewer","qr-code","barcode"],named:{overlay:["OverlayHost",
 "OverlayRegistry","OverlayPlacement","OverlayCloseReason"],dialog:["Dialog","DialogTemplate","DialogCloseRequest","DialogCloseReason","DialogResult","DialogCont\
-ext"]}};var No=Ln.named;function Io(f){return["icons.ts","icons/defaults.ts",...Po.map(i=>`icons/${i}.ts`),...Ln.basic.map(i=>i+".ts"),...f.icons?.lucide_interop?[Do]:[],
-...Ln.specialist.map(i=>i+".ts"),"index.ts"]}function Vo(f){let{angularOutput:i,config:u,compilerHost:r,compilerOptions:c,resolutionCache:d,checker:m,fileKey:a,within:g,projectPath:E,resolveModule:b,warn:v}=f,
-D=Io(u).map(re=>xt.default.join(i,re)),j=new Set(D.map(a)),te=a(xt.default.join(i,"index.ts")),U=new Map(Object.entries(No).map(([re,le])=>[a(xt.default.join(i,
-re+".ts")),new Set(le)]));function q(re,le){return ee(re.text,le,re)}function ee(re,le,ge){return b(re,le,ge)?.resolvedFileName}let ue;function ne(){if(ue)return ue;
+ext"]}};var Io=Ln.named;function Vo(f){return["icons.ts","icons/defaults.ts",...Do.map(i=>`icons/${i}.ts`),...Ln.basic.map(i=>i+".ts"),...f.icons?.lucide_interop?[No]:[],
+...Ln.specialist.map(i=>i+".ts"),"index.ts"]}function Ro(f){let{angularOutput:i,config:u,compilerHost:r,compilerOptions:c,resolutionCache:d,checker:m,fileKey:a,within:g,projectPath:E,resolveModule:b,warn:v}=f,
+D=Vo(u).map(re=>xt.default.join(i,re)),j=new Set(D.map(a)),te=a(xt.default.join(i,"index.ts")),U=new Map(Object.entries(Io).map(([re,le])=>[a(xt.default.join(i,
+re+".ts")),new Set(le)]));function $(re,le){return ee(re.text,le,re)}function ee(re,le,ge){return b(re,le,ge)?.resolvedFileName}let ue;function ne(){if(ue)return ue;
 ue=new Map;let re=new Map;function le(de){let Y=a(de),ie=re.get(Y);if(ie)return ie;let be=[];if(re.set(Y,be),!r.fileExists(de))return be;let Se=r.readFile(de);if(Se===
 void 0)return be;let he=ve.default.createSourceFile(de,Se,{languageVersion:ve.default.ScriptTarget.Latest,impliedNodeFormat:ve.default.getImpliedNodeFormatForFile(
 de,d.getPackageJsonInfoCache(),r,c)},!0);for(let xe of he.statements){if(!ve.default.isExportDeclaration(xe)||!xe.moduleSpecifier||!ve.default.isStringLiteralLike(
-xe.moduleSpecifier)||xe.exportClause&&!ve.default.isNamedExports(xe.exportClause))continue;let Pe=q(xe.moduleSpecifier,he);!Pe||!g(i,Pe)||be.push({target:Pe,names:xe.
+xe.moduleSpecifier)||xe.exportClause&&!ve.default.isNamedExports(xe.exportClause))continue;let Pe=$(xe.moduleSpecifier,he);!Pe||!g(i,Pe)||be.push({target:Pe,names:xe.
 exportClause&&new Map(xe.exportClause.elements.map(Te=>[Te.name.text,(Te.propertyName??Te.name).text]))})}return be}for(let de of D){let be=function(Se,he,xe){let Pe=a(
 Se),Te=Y.get(Pe);Te||(Te=new Map,Y.set(Pe,Te)),(he===xe||!Te.has(he))&&Te.set(he,xe)};var ge=be;let Y=new Map,ie=U.get(a(de));for(let{target:Se,names:he}of le(de))
 if(he){for(let[xe,Pe]of he)if(!(ie&&!ie.has(xe))){be(Se,Pe,xe);for(let Te of le(Se)){let ut=Te.names?Te.names.get(Pe):Pe;ut&&be(Te.target,ut,xe)}}}ue.set(de,Y)}
@@ -75,13 +75,13 @@ includes(ie.name))continue;let be=ie.flags&ve.default.SymbolFlags.Alias?m.getAli
 a(Se)!==ge&&Y.push({imported:ie.name,original:be.name,key:a(Se)})}return Y}return function(le){function ge(Y,ie=[],be=!1){let Se=b(Y.text,le,Y);be||f.reviewValueImport(
 le,Y,Se);let he=Se?.resolvedFileName;if(!he||!g(i,he))return;let xe=a(he);if(j.has(xe)){let Te=U.get(xe);if(!Te||ie.length&&ie.every(ut=>Te.has(ut)))return;v(le,
 Y,`Only named public exports are supported from ${E(he)}.`,`Use named imports or re-exports of: ${[...Te].join(", ")}.`);return}let Pe="Use a public API where a\
-vailable, or request a public export for this dependency.";if(ie.length){let Te=new Map,ut=ce(Y,ie,xe),Ct;for(let[fe,$e]of ne()){let Ue=a(fe),He=U.get(Ue),De=new Map(
-$e.get(xe));for(let{imported:Ae,original:I,key:B}of ut){let nt=B===Ue?I:$e.get(B)?.get(I);nt&&(!He||He.has(nt))&&!De.has(Ae)&&De.set(Ae,nt)}if(!ie.some(Ae=>De.has(
+vailable, or request a public export for this dependency.";if(ie.length){let Te=new Map,ut=ce(Y,ie,xe),Ct;for(let[fe,qe]of ne()){let Ue=a(fe),He=U.get(Ue),De=new Map(
+qe.get(xe));for(let{imported:Ae,original:I,key:B}of ut){let nt=B===Ue?I:qe.get(B)?.get(I);nt&&(!He||He.has(nt))&&!De.has(Ae)&&De.set(Ae,nt)}if(!ie.some(Ae=>De.has(
 Ae)))continue;let tt=xt.default.relative(xt.default.dirname(le.fileName),fe).split(xt.default.sep).join("/").replace(/\.ts$/,""),At=tt.startsWith("../")?tt:"./"+
-tt,$t=(Y.text.endsWith(".js")?[At+".js",At]:[At,At+".js"]).find(Ae=>{let I=ee(Ae,le,Y);return I!==void 0&&a(I)===Ue});$t&&(Ue!==te?Te.set($t,De):ie.every(Ae=>De.
-has(Ae))&&(Ct=$t))}let we=[...Te].find(([,fe])=>ie.every($e=>fe.has($e))),Re=ie.map(fe=>[...Te].find(([,$e])=>$e.has(fe)));if(we){let[fe,$e]=we,Ue=ie.map(He=>$e.
-get(He)===He?He:`${$e.get(He)} as ${He}`);Pe=ie.every(He=>$e.get(He)===He)?`Import the same names from '${fe}' instead.`:`Use the public exports { ${Ue.join(", ")}\
- } from '${fe}'. Keep your local aliases.`}else Re.every(fe=>fe!==void 0)?Pe="Split the import by feature: "+Re.map(([fe,$e],Ue)=>`${$e.get(ie[Ue])} from '${fe}\
+tt,qt=(Y.text.endsWith(".js")?[At+".js",At]:[At,At+".js"]).find(Ae=>{let I=ee(Ae,le,Y);return I!==void 0&&a(I)===Ue});qt&&(Ue!==te?Te.set(qt,De):ie.every(Ae=>De.
+has(Ae))&&(Ct=qt))}let we=[...Te].find(([,fe])=>ie.every(qe=>fe.has(qe))),Re=ie.map(fe=>[...Te].find(([,qe])=>qe.has(fe)));if(we){let[fe,qe]=we,Ue=ie.map(He=>qe.
+get(He)===He?He:`${qe.get(He)} as ${He}`);Pe=ie.every(He=>qe.get(He)===He)?`Import the same names from '${fe}' instead.`:`Use the public exports { ${Ue.join(", ")}\
+ } from '${fe}'. Keep your local aliases.`}else Re.every(fe=>fe!==void 0)?Pe="Split the import by feature: "+Re.map(([fe,qe],Ue)=>`${qe.get(ie[Ue])} from '${fe}\
 '`).join(", ")+".":Ct&&(Pe=`Use '${Ct}' only if the app resolves all specialist dependencies. Otherwise request a feature entry.`)}v(le,Y,`Import resolves to in\
 ternal generated file ${E(he)}.`,Pe)}function de(Y){if(ve.default.isImportDeclaration(Y)&&ve.default.isStringLiteralLike(Y.moduleSpecifier)){let ie=Y.importClause?.
 namedBindings,be=ie&&ve.default.isNamedImports(ie)&&!Y.importClause?.name?ie.elements:void 0,Se=Y.importClause?.isTypeOnly||!!be?.length&&be.every(he=>he.isTypeOnly);
@@ -91,7 +91,7 @@ moduleSpecifier,be?.map(he=>(he.propertyName??he.name).text),Se)}if(ve.default.i
 Y.argument.literal)){let ie=Y.qualifier;for(;ie&&ve.default.isQualifiedName(ie);)ie=ie.left;ge(Y.argument.literal,ie?[ie.text]:[],!0)}ve.default.isCallExpression(
 Y)&&Y.expression.kind===ve.default.SyntaxKind.ImportKeyword&&Y.arguments[0]&&ve.default.isStringLiteralLike(Y.arguments[0])&&ge(Y.arguments[0]),ve.default.isImportEqualsDeclaration(
 Y)&&ve.default.isExternalModuleReference(Y.moduleReference)&&Y.moduleReference.expression&&ve.default.isStringLiteralLike(Y.moduleReference.expression)&&ge(Y.moduleReference.
-expression,[],Y.isTypeOnly),ve.default.forEachChild(Y,de)}de(le)}}var se=Ke(un(),1);function Ro(f,i,u){if(!u||!se.default.isForStatement(f)||i.statements.at(-2)!==f||!se.default.isThrowStatement(i.statements.at(-1)))return;let r=ne=>{
+expression,[],Y.isTypeOnly),ve.default.forEachChild(Y,de)}de(le)}}var se=Ke(un(),1);function Mo(f,i,u){if(!u||!se.default.isForStatement(f)||i.statements.at(-2)!==f||!se.default.isThrowStatement(i.statements.at(-1)))return;let r=ne=>{
 for(;se.default.isParenthesizedExpression(ne)||se.default.isAsExpression(ne)||se.default.isTypeAssertionExpression(ne)||se.default.isNonNullExpression(ne)||se.default.
 isSatisfiesExpression(ne);)ne=ne.expression;return ne},c=(ne,ce)=>u.getSymbolAtLocation(ne)===u.getSymbolAtLocation(ce)&&!!u.getSymbolAtLocation(ne),d=f.initializer,
 m=f.condition,a=f.incrementor;if(!d||!se.default.isVariableDeclarationList(d)||!(d.flags&se.default.NodeFlags.Let)||d.declarations.length!==1)return;let g=d.declarations[0];
@@ -104,9 +104,9 @@ length!==1)return;let D=b.declarationList.declarations[0];if(!se.default.isIdent
 j)||!se.default.isIdentifier(j.expression)||!c(j.expression,E.expression)||!se.default.isIdentifier(j.argumentExpression)||!c(j.argumentExpression,g.name)||!v||
 !se.default.isIfStatement(v)||v.elseStatement)return;let te=r(v.expression);if(!se.default.isBinaryExpression(te)||te.operatorToken.kind!==se.default.SyntaxKind.
 EqualsEqualsEqualsToken||!se.default.isIdentifier(te.left)||!se.default.isIdentifier(te.right))return;let U=c(te.left,D.name)?te.right:c(te.right,D.name)?te.left:
-void 0;if(!U||c(U,D.name)||c(U,g.name))return;let q=u.getSymbolAtLocation(U)?.valueDeclaration;if(!q||!(se.default.isParameter(q)||se.default.isVariableDeclaration(
-q)))return;let ee=v.thenStatement;if(se.default.isBlock(ee)){if(ee.statements.length!==1)return;ee=ee.statements[0]}if(!se.default.isReturnStatement(ee)||!ee.expression)
-return;let ue=r(ee.expression);if(!(!se.default.isIdentifier(ue)||!c(ue,D.name)))return{collection:E.expression,input:U}}var Ie=require("./application.cjs");var Mo={"uiFoundation.actionButton.busy":{},"uiFoundation.actionControl.busy":{},"uiFoundation.actionFeedback.busy":{},"uiFoundation.actionLink.external":{},"ui\
+void 0;if(!U||c(U,D.name)||c(U,g.name))return;let $=u.getSymbolAtLocation(U)?.valueDeclaration;if(!$||!(se.default.isParameter($)||se.default.isVariableDeclaration(
+$)))return;let ee=v.thenStatement;if(se.default.isBlock(ee)){if(ee.statements.length!==1)return;ee=ee.statements[0]}if(!se.default.isReturnStatement(ee)||!ee.expression)
+return;let ue=r(ee.expression);if(!(!se.default.isIdentifier(ue)||!c(ue,D.name)))return{collection:E.expression,input:U}}var Ie=require("./application.cjs");var Oo={"uiFoundation.actionButton.busy":{},"uiFoundation.actionControl.busy":{},"uiFoundation.actionFeedback.busy":{},"uiFoundation.actionLink.external":{},"ui\
 Foundation.alert.closeLabel":{},"uiFoundation.alertDialog.acknowledged":{},"uiFoundation.asyncRegion.retryAction":{},"uiFoundation.avatarGroup.showMoreCount":{count:[
 "number"]},"uiFoundation.badge.count":{},"uiFoundation.barcode.unableToCreateABarcodeWithThisFormatContentAndSizeCheckTheRequiredNumberOfDigitsAndT":{},"uiFound\
 ation.bottomSheet.decreaseHeight":{},"uiFoundation.bottomSheet.heightLabel":{},"uiFoundation.bottomSheet.increaseHeight":{},"uiFoundation.breadcrumb.breadcrumbs":{},
@@ -578,28 +578,28 @@ irtualRadio.checkTheSelectedValueInTheVirtualRadio":{},"uiFoundation.virtualRadi
 lRadioGroupMembersAndRow":{},"uiFoundation.virtualRadio.checkTheVirtualRadioGroupNameFormAnd":{},"uiFoundation.virtualRadio.useAUniqueFormAndNameCombinationFor":{},
 "uiFoundation.wizard.back":{},"uiFoundation.wizard.checkingWhetherYouCanContinue":{},"uiFoundation.wizard.finish":{},"uiFoundation.wizard.formSteps":{},"uiFound\
 ation.wizard.next":{},"uiFoundation.wizard.stepCompleted":{},"uiFoundation.wizard.theConditionsForThisStepHaveChangedReviewItAgain":{},"uiFoundation.wizard.ther\
-eAreNoAvailableSteps":{},"uiFoundation.yearPicker.formattedYear":{year:["number"]}};var In=require("./i18n.cjs");function ya(f){function i(r,c,d){return r instanceof oe.TmplAstElement&&r.name===c&&!r.inputs.length&&!r.outputs.length&&!r.references.
+eAreNoAvailableSteps":{},"uiFoundation.yearPicker.formattedYear":{year:["number"]}};var In=require("./i18n.cjs");function Fa(f){function i(r,c,d){return r instanceof oe.TmplAstElement&&r.name===c&&!r.inputs.length&&!r.outputs.length&&!r.references.
 length&&r.attributes.length===Object.keys(d).length&&Object.entries(d).every(([m,a])=>r.attributes.some(g=>g.name===m&&g.value===a))}if(!i(f,":svg:svg",{class:"\
 ui-select-control__chevron",viewBox:"0 0 24 24",fill:"none",stroke:"currentColor","stroke-width":"2","aria-hidden":"true",focusable:"false"})||f.children.length!==
-1)return!1;let u=f.children[0];return i(u,":svg:path",{d:"m6 9 6 6 6-6"})&&!u.children.length}var Wt=new Set(["node_modules",".git",".agents","dist","build","co\
-verage","artifacts"]),Fa=new Set([".ts",".html",".css",".scss"]),Le=Symbol("unknown"),X=(f,i)=>i===f||!K.default.relative(f,i).startsWith(".."+K.default.sep)&&K.default.
-relative(f,i)!==".."&&!K.default.isAbsolute(K.default.relative(f,i)),Ut=(f,i)=>K.default.relative(f,i).split(K.default.sep).join("/");function We(f,i,u,r,c,d){let m=f.
-text.slice(0,Math.max(0,f.offset)),a=m.split(`
+1)return!1;let u=f.children[0];return i(u,":svg:path",{d:"m6 9 6 6 6-6"})&&!u.children.length}var di="For split checks, edit source_roots in the file referenced\
+ by sources.checks.policy.",Wt=new Set(["node_modules",".git",".agents","dist","build","coverage","artifacts"]),ba=new Set([".ts",".html",".css",".scss"]),Le=Symbol(
+"unknown"),X=(f,i)=>i===f||!K.default.relative(f,i).startsWith(".."+K.default.sep)&&K.default.relative(f,i)!==".."&&!K.default.isAbsolute(K.default.relative(f,i)),
+Ut=(f,i)=>K.default.relative(f,i).split(K.default.sep).join("/");function We(f,i,u,r,c,d){let m=f.text.slice(0,Math.max(0,f.offset)),a=m.split(`
 `).length,g=m.length-m.lastIndexOf(`
 `);return{file:f.file,line:a,column:g,rule:i,severity:u,message:r,suggestion:c,source:d??f.text.slice(f.offset).split(`
-`)[0]??""}}var Tt=new WeakSet,Uo=new WeakMap,pi=new WeakMap;function zo(f){if(!f.dynamic&&f.values.length===1)return f.values[0];let i=f.dynamic?[...f.values,Le]:
-f.values;return i.length?(Tt.add(i),Uo.set(i,f),i):Le}function zt(f){return f===Le?{values:[],dynamic:!0}:Array.isArray(f)&&Tt.has(f)?Uo.get(f)??{values:Ve(f).filter(
+`)[0]??""}}var Tt=new WeakSet,zo=new WeakMap,fi=new WeakMap;function $o(f){if(!f.dynamic&&f.values.length===1)return f.values[0];let i=f.dynamic?[...f.values,Le]:
+f.values;return i.length?(Tt.add(i),zo.set(i,f),i):Le}function zt(f){return f===Le?{values:[],dynamic:!0}:Array.isArray(f)&&Tt.has(f)?zo.get(f)??{values:Ve(f).filter(
 i=>i!==Le),dynamic:f.includes(Le)}:{values:[f],dynamic:!1}}function st(f){return f===Le?!0:Array.isArray(f)&&Tt.has(f)?f.some(st):!!f}var Ye=f=>({values:f.flatMap(
 i=>i.values),dynamic:f.some(i=>i.dynamic),fragments:f.some(i=>i.fragments),completeValues:f.flatMap(et)});function Ve(f){return f.flatMap(i=>Array.isArray(i)&&Tt.
 has(i)?Ve(i):[i])}function et(f){return Ve(f.fragments?f.completeValues??[]:f.values)}function Pn(f,i,u){let r=Ve(f.values).filter(g=>g!==Le),c=g=>u==="&&"?!!g:
 u==="||"?!g:g==null,d=r.filter(g=>!c(g)),m=f.dynamic||r.some(c),a=Ye([{...f,values:d,completeValues:et(f).filter(g=>!c(g))},...m?[i()]:[]]);return{...a,dynamic:f.
-dynamic||a.dynamic}}function fi(f,i,u){let r=Ve(f.values).filter(d=>d!==Le);return Ye([...f.dynamic||r.some(d=>!!d)?[i()]:[],...f.dynamic||r.some(d=>!d)?[u()]:[]])}
-function rt(f){return f==null||["string","number","boolean"].includes(typeof f)}function mi(f,i){let u=[],r=!1;for(let m of Ve(f.values))for(let a of Ve(i.values)){
+dynamic||a.dynamic}}function mi(f,i,u){let r=Ve(f.values).filter(d=>d!==Le);return Ye([...f.dynamic||r.some(d=>!!d)?[i()]:[],...f.dynamic||r.some(d=>!d)?[u()]:[]])}
+function rt(f){return f==null||["string","number","boolean"].includes(typeof f)}function gi(f,i){let u=[],r=!1;for(let m of Ve(f.values))for(let a of Ve(i.values)){
 if(!rt(m)||!rt(a)){r=!0;continue}let g=typeof m=="string"||typeof a=="string"?String(m)+String(a):Number(m)+Number(a);typeof g=="number"&&!Number.isFinite(g)?r=
 !0:u.push(g)}let c=f.dynamic||i.dynamic||r||!u.length||u.length>128,d=[];for(let m of et(f))for(let a of et(i))if(rt(m)&&rt(a)){let g=typeof m=="string"||typeof a==
 "string"?String(m)+String(a):Number(m)+Number(a);(typeof g!="number"||Number.isFinite(g))&&d.push(g)}return c&&u.push(...f.values,...i.values),{values:u.slice(0,
-128),dynamic:c,fragments:c,completeValues:d.slice(0,128)}}function Oo(f){return e.default.isBinaryExpression(f)&&f.operatorToken.kind>=e.default.SyntaxKind.FirstAssignment&&
-f.operatorToken.kind<=e.default.SyntaxKind.LastAssignment}function ba(f){return(e.default.isPrefixUnaryExpression(f)||e.default.isPostfixUnaryExpression(f))&&(f.
+128),dynamic:c,fragments:c,completeValues:d.slice(0,128)}}function jo(f){return e.default.isBinaryExpression(f)&&f.operatorToken.kind>=e.default.SyntaxKind.FirstAssignment&&
+f.operatorToken.kind<=e.default.SyntaxKind.LastAssignment}function va(f){return(e.default.isPrefixUnaryExpression(f)||e.default.isPostfixUnaryExpression(f))&&(f.
 operator===e.default.SyntaxKind.PlusPlusToken||f.operator===e.default.SyntaxKind.MinusMinusToken)}function me(f){if(f&&(e.default.isIdentifier(f)||e.default.isStringLiteralLike(
 f)||e.default.isNumericLiteral(f)))return f.text}function Qe(f,i,u=new Set){if(u.has(f))return;if(u=new Set(u).add(f),e.default.isStringLiteralLike(f)||e.default.
 isNumericLiteral(f))return f.text;if(e.default.isParenthesizedExpression(f)||e.default.isAsExpression(f)||e.default.isNonNullExpression(f)||e.default.isSatisfiesExpression(
@@ -611,23 +611,23 @@ return{receiver:f.expression,name:f.argumentExpression?Qe(f.argumentExpression,i
 f)??[]:[]}function qo(f,i){for(let u of i.statements){if(!e.default.isImportDeclaration(u)||!e.default.isStringLiteral(u.moduleSpecifier))continue;let r=u.importClause?.
 namedBindings;if(r&&e.default.isNamedImports(r)&&e.default.isIdentifier(f)){let c=r.elements.find(d=>d.name.text===f.text);if(c)return{module:u.moduleSpecifier.
 text,export:c.propertyName?.text??c.name.text}}if(r&&e.default.isNamespaceImport(r)&&e.default.isPropertyAccessExpression(f)&&e.default.isIdentifier(f.expression)&&
-r.name.text===f.expression.text)return{module:u.moduleSpecifier.text,export:f.name.text}}}function qe(f,i,u){let r=qo(f,i),c=r?.module==="@angular/core"?r.export:
+r.name.text===f.expression.text)return{module:u.moduleSpecifier.text,export:f.name.text}}}function $e(f,i,u){let r=qo(f,i),c=r?.module==="@angular/core"?r.export:
 void 0;if(c&&u){let d=e.default.isPropertyAccessExpression(f)?f.expression:f;u.getSymbolAtLocation(d)?.declarations?.some(a=>e.default.isImportSpecifier(a)||e.default.
 isNamespaceImport(a)||e.default.isImportClause(a))||(c=void 0)}if(!c&&u){let d=u.getSymbolAtLocation(e.default.isPropertyAccessExpression(f)?f.name:f),m=new Set;
 for(;d&&!m.has(d)&&m.size<32;){if(m.add(d),d.declarations?.some(a=>a.getSourceFile().fileName.replaceAll("\\","/").includes("/node_modules/@angular/core/"))){c=
 d.name;break}for(let a of d.declarations??[]){let g=e.default.isImportSpecifier(a)?a.parent.parent.parent:e.default.isExportSpecifier(a)?a.parent.parent:void 0;
 g&&(e.default.isImportDeclaration(g)||e.default.isExportDeclaration(g))&&g.moduleSpecifier&&e.default.isStringLiteral(g.moduleSpecifier)&&g.moduleSpecifier.text===
 "@angular/core"&&(e.default.isImportSpecifier(a)||e.default.isExportSpecifier(a))&&(c=a.propertyName?.text??a.name.text)}if(c||!(d.flags&e.default.SymbolFlags.Alias))
-break;d=u.getImmediateAliasedSymbol(d)}}return c}function $o(f,i,u){let r=qe(f,i,u);if(r==="Component")return"component";if(r==="Directive")return"directive"}var jo=new WeakMap,
-Bo=new Map([[oe.ASTWithSource,"ASTWithSource"],[oe.LiteralPrimitive,"LiteralPrimitive"],[oe.LiteralArray,"LiteralArray"],[oe.LiteralMap,"LiteralMap"],[oe.Conditional,
-"Conditional"],[oe.Binary,"Binary"],[oe.PropertyRead,"PropertyRead"],[oe.Call,"Call"],[oe.Interpolation,"Interpolation"],[oe.PrefixNot,"PrefixNot"]]);function qt(f){
-let i=jo.get(f);if(i)return i;i=[];function u(r){e.default.isClassDeclaration(r)&&i.push(r),e.default.forEachChild(r,u)}return u(f),jo.set(f,i),i}function mt(f,i){
-for(let u of Et(f)){if(!e.default.isCallExpression(u.expression))continue;let r=$o(u.expression.expression,f.getSourceFile(),i);if(r&&u.expression.arguments[0])
+break;d=u.getImmediateAliasedSymbol(d)}}return c}function Ho(f,i,u){let r=$e(f,i,u);if(r==="Component")return"component";if(r==="Directive")return"directive"}var Bo=new WeakMap,
+Ko=new Map([[oe.ASTWithSource,"ASTWithSource"],[oe.LiteralPrimitive,"LiteralPrimitive"],[oe.LiteralArray,"LiteralArray"],[oe.LiteralMap,"LiteralMap"],[oe.Conditional,
+"Conditional"],[oe.Binary,"Binary"],[oe.PropertyRead,"PropertyRead"],[oe.Call,"Call"],[oe.Interpolation,"Interpolation"],[oe.PrefixNot,"PrefixNot"]]);function $t(f){
+let i=Bo.get(f);if(i)return i;i=[];function u(r){e.default.isClassDeclaration(r)&&i.push(r),e.default.forEachChild(r,u)}return u(f),Bo.set(f,i),i}function mt(f,i){
+for(let u of Et(f)){if(!e.default.isCallExpression(u.expression))continue;let r=Ho(u.expression.expression,f.getSourceFile(),i);if(r&&u.expression.arguments[0])
 return{kind:r,expression:u.expression.arguments[0]}}}var Nn=class f{constructor(i,u=[],r=new Map,c=new Map,d=[],m=new Map){this.checker=i;this.libraries=u;this.
 bindings=r;this.ranges=c;this.sources=d;this.builtinIntegrity=m}checker;libraries;bindings;ranges;sources;builtinIntegrity;referenceCache=new WeakMap;referenceState={
 indexed:new Set,bySymbol:new Map};computedOwnerEscapeCache=new WeakMap;ownerExposure={indexed:!1,owners:new Set};methodReplacementState={indexed:!1,writes:[],byMethod:new WeakMap};symbol(i){
 return e.default.isIdentifier(i)&&e.default.isShorthandPropertyAssignment(i.parent)&&i.parent.name===i?this.checker?.getShorthandAssignmentValueSymbol(i.parent):
-this.checker?.getSymbolAtLocation(e.default.isPropertyAccessExpression(i)?i.name:i)}computedValue(i,u=new Set){if(!i||!e.default.isCallExpression(i)||qe(i.expression,
+this.checker?.getSymbolAtLocation(e.default.isPropertyAccessExpression(i)?i.name:i)}computedValue(i,u=new Set){if(!i||!e.default.isCallExpression(i)||$e(i.expression,
 i.getSourceFile(),this.checker)!=="computed")return{values:[],dynamic:!0};let r=i.arguments[0];return!r||!e.default.isArrowFunction(r)||r.parameters.length?{values:[],
 dynamic:!0}:e.default.isBlock(r.body)?this.blockValue(r.body,u):this.evaluate(r.body,u)}fork(){let i=new f(this.checker,this.libraries,new Map(this.bindings),new Map(
 [...this.ranges].map(([u,r])=>[u,{...r}])),this.sources,this.builtinIntegrity);return i.referenceCache=this.referenceCache,i.referenceState=this.referenceState,
@@ -680,7 +680,7 @@ m=Math.floor(D):b===e.default.SyntaxKind.GreaterThanToken?d=Math.floor(D)+1:b===
 unwrapped(c),v=e.default.isIdentifier(b)?this.symbol(b)?.valueDeclaration:void 0;if(v&&(e.default.isParameter(v)||e.default.isVariableDeclaration(v))&&!this.references(
 v).some(D=>this.written(this.accessUse(D)))){let D={...this.ranges.get(v)};if(a&&(D.integer=!0),d!==void 0&&(D.min=Math.max(D.min??-1/0,d)),m!==void 0&&(D.max=Math.
 min(D.max??1/0,m)),this.ranges.set(v,D),D.integer&&Number.isSafeInteger(D.min)&&Number.isSafeInteger(D.max)&&D.max-D.min<128){let j=Array.from({length:Math.max(
-0,D.max-D.min+1)},(U,q)=>D.min+q),te=this.bindings.get(v);this.bindings.set(v,{values:te&&!te.dynamic?te.values.filter(U=>j.includes(U)):j,dynamic:!1})}}}if(!u||
+0,D.max-D.min+1)},(U,$)=>D.min+$),te=this.bindings.get(v);this.bindings.set(v,{values:te&&!te.dynamic?te.values.filter(U=>j.includes(U)):j,dynamic:!1})}}}if(!u||
 !e.default.isCallExpression(i))return;let g,E;if(e.default.isPropertyAccessExpression(i.expression)&&i.expression.name.text==="includes"&&this.builtinIntact("Ar\
 ray")&&i.arguments.length===1){let b=this.evaluate(i.expression.expression,r);!b.dynamic&&b.values.every(v=>Array.isArray(v)&&!Tt.has(v)&&v.every(D=>typeof D=="\
 string"||typeof D=="number"))&&(g=i.arguments[0],E={values:b.values.flatMap(v=>v),dynamic:!1})}else if(this.hasOwnCall(i)){let b=this.evaluate(i.arguments[0],r),
@@ -689,17 +689,17 @@ j.values.length>0&&j.values.every(U=>typeof U=="string"))&&!b.dynamic&&b.values.
 values.flatMap(U=>Object.keys(U)),dynamic:!1})}if(g&&E){g=this.unwrapped(g);let b=e.default.isIdentifier(g)?this.symbol(g)?.valueDeclaration:void 0;if(b&&(e.default.
 isParameter(b)||e.default.isVariableDeclaration(b))&&!this.references(b).some(v=>this.written(this.accessUse(v)))){let v=this.bindings.get(b);this.bindings.set(
 b,v&&!v.dynamic?{values:v.values.filter(D=>E.values.includes(D)),dynamic:!1}:E)}}}blockValue(i,u){let r=[],c=256,d=(a,g)=>{let E=g;for(let b of a){let v=[];for(let D of E){
-if(--c<0){r.push({values:[],dynamic:!0});continue}let j=D.evaluator,te=Ro(b,i,this.checker);if(te){let U=j.evaluate(te.collection,u),q=U.values.filter(re=>Array.
-isArray(re)&&!Tt.has(re)),ee=q.flat().filter(rt),ue=!U.dynamic&&q.length===U.values.length&&q.length>0&&q.every(re=>re.length<=32&&re.every(rt)),ne=j.evaluate(te.
+if(--c<0){r.push({values:[],dynamic:!0});continue}let j=D.evaluator,te=Mo(b,i,this.checker);if(te){let U=j.evaluate(te.collection,u),$=U.values.filter(re=>Array.
+isArray(re)&&!Tt.has(re)),ee=$.flat().filter(rt),ue=!U.dynamic&&$.length===U.values.length&&$.length>0&&$.every(re=>re.length<=32&&re.every(rt)),ne=j.evaluate(te.
 input,u),ce=ne.dynamic?ee:ee.filter(re=>Ve(ne.values).some(le=>re===le));r.push({values:ce,dynamic:!ue||D.uncertain}),v.push({...D,uncertain:D.uncertain||!ue});
 continue}if(e.default.isReturnStatement(b)){let U=b.expression?j.evaluate(b.expression,u):{values:[void 0],dynamic:!1};r.push({...U,dynamic:U.dynamic||D.uncertain})}else if(!e.default.
-isThrowStatement(b))if(e.default.isBlock(b))v.push(...d(b.statements,[D]));else if(e.default.isIfStatement(b)){let U=j.evaluate(b.expression,u),q=Ve(U.values).filter(
-ee=>ee!==Le);for(let ee of[!0,!1]){if(!U.dynamic&&!q.some(ce=>!!ce===ee))continue;let ue={evaluator:j.fork(),uncertain:D.uncertain};ue.evaluator.refine(b.expression,
+isThrowStatement(b))if(e.default.isBlock(b))v.push(...d(b.statements,[D]));else if(e.default.isIfStatement(b)){let U=j.evaluate(b.expression,u),$=Ve(U.values).filter(
+ee=>ee!==Le);for(let ee of[!0,!1]){if(!U.dynamic&&!$.some(ce=>!!ce===ee))continue;let ue={evaluator:j.fork(),uncertain:D.uncertain};ue.evaluator.refine(b.expression,
 ee,u);let ne=ee?b.thenStatement:b.elseStatement;v.push(...ne?d(e.default.isBlock(ne)?ne.statements:[ne],[ue]):[ue])}}else if(e.default.isVariableStatement(b)&&b.
 declarationList.flags&e.default.NodeFlags.Const&&b.declarationList.declarations.every(U=>e.default.isIdentifier(U.name))){for(let U of b.declarationList.declarations)
-j.bindings.set(U,j.declarationValue(U,u));v.push(D)}else{let U=q=>{e.default.isFunctionLike(q)||e.default.isClassDeclaration(q)||e.default.isClassExpression(q)||
-(e.default.isReturnStatement(q)&&q.expression&&r.push({...j.evaluate(q.expression,u),dynamic:!0}),e.default.forEachChild(q,U))};U(b);for(let[q,ee]of j.bindings)
-j.bindings.set(q,{...ee,dynamic:!0});v.push({evaluator:j,uncertain:!0})}}E=v}return E},m=d(i.statements,[{evaluator:this.fork(),uncertain:!1}]);return m.length&&
+j.bindings.set(U,j.declarationValue(U,u));v.push(D)}else{let U=$=>{e.default.isFunctionLike($)||e.default.isClassDeclaration($)||e.default.isClassExpression($)||
+(e.default.isReturnStatement($)&&$.expression&&r.push({...j.evaluate($.expression,u),dynamic:!0}),e.default.forEachChild($,U))};U(b);for(let[$,ee]of j.bindings)
+j.bindings.set($,{...ee,dynamic:!0});v.push({evaluator:j,uncertain:!0})}}E=v}return E},m=d(i.statements,[{evaluator:this.fork(),uncertain:!1}]);return m.length&&
 r.push({values:[void 0],dynamic:m.some(a=>a.uncertain)}),r.length?Ye(r):{values:[],dynamic:!1}}argumentValue(i,u){let r=u.dynamic;for(let c of this.references(i)){
 let d=!1,m=c;for(;m.parent&&m.parent!==i.parent;){if(m=m.parent,e.default.isTryStatement(m)||e.default.isFunctionLike(m)){d=!1;break}e.default.isThrowStatement(
 m)&&(d=!0)}if(!d&&(this.written(this.accessUse(c))&&(r=!0),u.values.some(a=>!!a&&typeof a=="object"))){let a=c.parent;!(e.default.isPropertyAccessExpression(a)&&
@@ -753,7 +753,7 @@ set(E,this.argumentValue(E,b))}let a=new Set(u).add(d);return e.default.isBlock(
 i)||!e.default.isVariableDeclarationList(i.parent)||!e.default.isVariableStatement(i.parent.parent))return!1;let u=i.parent.parent,r=u.parent;if(!e.default.isSourceFile(
 r))return!1;if(u.modifiers?.some(m=>m.kind===e.default.SyntaxKind.ExportKeyword))return!0;let c=i.name,d=c&&this.checker?.getSymbolAtLocation(c);return!!d&&r.statements.
 some(m=>e.default.isExportDeclaration(m)&&m.exportClause&&e.default.isNamedExports(m.exportClause)&&m.exportClause.elements.some(a=>this.checker?.getExportSpecifierLocalTargetSymbol(
-a)===d))}inputOwned(i){if(Et(i).some(a=>qe(e.default.isCallExpression(a.expression)?a.expression.expression:a.expression,i.getSourceFile(),this.checker)==="Inpu\
+a)===d))}inputOwned(i){if(Et(i).some(a=>$e(e.default.isCallExpression(a.expression)?a.expression.expression:a.expression,i.getSourceFile(),this.checker)==="Inpu\
 t"))return!0;if(!e.default.isClassDeclaration(i.parent))return!1;let u=mt(i.parent,this.checker),r=u&&ot(u.expression,this)?.get("inputs");if(!r)return!1;let c=this.
 evaluate(r),d=me(i.name),m=c.values.flatMap(a=>Array.isArray(a)?a:[a]);return c.dynamic||m.some(a=>typeof a=="string"?a.split(":")[0].trim()===d:a&&typeof a=="o\
 bject"&&!Array.isArray(a)?a.name===d:!0)}accessUse(i){let u=i;for(;(e.default.isPropertyAccessExpression(u.parent)||e.default.isElementAccessExpression(u.parent))&&
@@ -772,14 +772,14 @@ void 0;if(a===void 0){if(c.some(g=>!g||typeof g!="object"||Object.values(g).some
 continue}c=c.flatMap(g=>g&&typeof g=="object"?[g[a]??Le]:[Le])}d=m}return c.some(m=>m===Le||!!m&&typeof m=="object")}closedComputedBody(i){if(!i.modifiers?.some(
 c=>c.kind===e.default.SyntaxKind.ReadonlyKeyword)||i.modifiers.some(c=>c.kind===e.default.SyntaxKind.StaticKeyword)||this.inputOwned(i)||e.default.isClassDeclaration(
 i.parent)&&this.computedOwnerEscaped(i.parent)||this.references(i).some(c=>this.written(this.accessUse(c))))return;let u=i.initializer;if(!u||!e.default.isCallExpression(
-u)||qe(u.expression,u.getSourceFile(),this.checker)!=="computed")return;let r=u.arguments[0];return r&&e.default.isArrowFunction(r)&&!r.parameters.length?r.body:
+u)||$e(u.expression,u.getSourceFile(),this.checker)!=="computed")return;let r=u.arguments[0];return r&&e.default.isArrowFunction(r)&&!r.parameters.length?r.body:
 void 0}computedMemberValue(i,u=new Set){let r=this.closedComputedBody(i);return r?{...e.default.isBlock(r)?this.blockValue(r,u):this.evaluate(r,u),classDomain:r}:
 {values:[],dynamic:!0}}computedCallBody(i){let u=this.symbol(i.expression)?.valueDeclaration;return u&&e.default.isPropertyDeclaration(u)?this.closedComputedBody(
 u):void 0}trustedInputRead(i){if(!e.default.isCallExpression(i)||i.arguments.length||!e.default.isPropertyAccessExpression(i.expression)||i.expression.expression.
 kind!==e.default.SyntaxKind.ThisKeyword)return!1;let u=this.symbol(i.expression)?.valueDeclaration;if(!u||!e.default.isPropertyDeclaration(u)||!u.modifiers?.some(
 c=>c.kind===e.default.SyntaxKind.ReadonlyKeyword)||u.modifiers.some(c=>c.kind===e.default.SyntaxKind.StaticKeyword)||!e.default.isClassDeclaration(u.parent)||this.
 computedOwnerEscaped(u.parent)||this.references(u).some(c=>this.written(this.accessUse(c))))return!1;let r=u.initializer;return!!r&&e.default.isCallExpression(r)&&
-qe(r.expression,r.getSourceFile(),this.checker)==="input"}classGuardIntact(){if(!this.builtinIntact("RegExp"))return!1;let i=!0,u=r=>{if(!i||e.default.isTypeNode(
+$e(r.expression,r.getSourceFile(),this.checker)==="input"}classGuardIntact(){if(!this.builtinIntact("RegExp"))return!1;let i=!0,u=r=>{if(!i||e.default.isTypeNode(
 r))return;let c=pe(r,this.checker);if(e.default.isIdentifier(r)&&["Function","eval"].includes(r.text)&&this.standard(r,r.text)&&(i=!1),c?.name&&["getPrototypeOf",
 "setPrototypeOf"].includes(c.name)&&(i=!1),this.unknownIntrinsicMember(r,"RegExp")&&(i=!1),c?.name&&["constructor","__proto__","prototype"].includes(c.name)&&!(c.
 name==="prototype"&&this.standard(c.receiver,"Object"))&&(i=!1),c&&this.standard(c.receiver,"Object")&&(c.name===void 0||["getPrototypeOf","setPrototypeOf"].includes(
@@ -825,7 +825,7 @@ m))&&(c=!0),e.default.isBinaryExpression(a)&&a.left===m&&a.operatorToken.kind>=e
 LastAssignment?(c=!0,a.operatorToken.kind===e.default.SyntaxKind.EqualsToken&&d.push(this.evaluate(a.right,u))):(e.default.isPostfixUnaryExpression(a)||e.default.
 isPrefixUnaryExpression(a)&&[e.default.SyntaxKind.PlusPlusToken,e.default.SyntaxKind.MinusMinusToken].includes(a.operator))&&(c=!0),r.values.some(g=>!!g&&typeof g==
 "object")){(this.exported(i)||e.default.isPropertyDeclaration(i)&&!i.modifiers?.some(D=>D.kind===e.default.SyntaxKind.PrivateKeyword))&&(c=!0);let g=e.default.isShorthandPropertyAssignment(
-a)||e.default.isPropertyAssignment(a)?a.parent:void 0,E=g&&e.default.isObjectLiteralExpression(g)&&e.default.isCallExpression(g.parent)&&$o(g.parent.expression,
+a)||e.default.isPropertyAssignment(a)?a.parent:void 0,E=g&&e.default.isObjectLiteralExpression(g)&&e.default.isCallExpression(g.parent)&&Ho(g.parent.expression,
 g.getSourceFile(),this.checker),b=e.default.isCallExpression(a)&&this.hasOwnCall(a)&&a.arguments[0]===m,v=e.default.isSpreadAssignment(a)&&r.values.every(D=>!!D&&
 typeof D=="object"&&!Array.isArray(D)&&Object.values(D).every(j=>j===null||typeof j!="object"));!E&&!v&&!b&&this.objectReferenceUnsafe(m,r)&&(c=!0)}}return{...Ye(
 [r,...d]),dynamic:c||r.dynamic||d.some(m=>m.dynamic)}}parameterValues(i,u){let r=i.parent,c=e.default.isArrowFunction(r)&&e.default.isVariableDeclaration(r.parent)&&
@@ -847,7 +847,7 @@ text):i.text],dynamic:!1};if(i.kind===e.default.SyntaxKind.TrueKeyword||i.kind==
 TrueKeyword],dynamic:!1};if(i.kind===e.default.SyntaxKind.NullKeyword)return{values:[null],dynamic:!1};if(e.default.isIdentifier(i)&&i.text==="undefined"&&this.
 checker&&!this.checker.getSymbolAtLocation(i)?.declarations?.length)return{values:[void 0],dynamic:!1};if(e.default.isParenthesizedExpression(i)||e.default.isAsExpression(
 i)||e.default.isTypeAssertionExpression(i)||e.default.isNonNullExpression(i)||e.default.isSatisfiesExpression(i))return d(i.expression);if(e.default.isConditionalExpression(
-i))return fi(d(i.condition),()=>d(i.whenTrue),()=>d(i.whenFalse));if(e.default.isPrefixUnaryExpression(i)){let m=d(i.operand);return i.operator===e.default.SyntaxKind.
+i))return mi(d(i.condition),()=>d(i.whenTrue),()=>d(i.whenFalse));if(e.default.isPrefixUnaryExpression(i)){let m=d(i.operand);return i.operator===e.default.SyntaxKind.
 ExclamationToken?{values:Ve(m.values).filter(a=>a!==Le).map(a=>!a),dynamic:m.dynamic}:[e.default.SyntaxKind.PlusToken,e.default.SyntaxKind.MinusToken,e.default.
 SyntaxKind.TildeToken].includes(i.operator)?{values:m.values.filter(a=>typeof a=="number").map(a=>i.operator===e.default.SyntaxKind.MinusToken?-a:i.operator===e.default.
 SyntaxKind.TildeToken?~a:a),dynamic:m.dynamic||!m.values.every(a=>typeof a=="number")}:{values:[],dynamic:!0}}if(e.default.isBinaryExpression(i)){let m=d(i.left);
@@ -857,14 +857,14 @@ SyntaxKind.MinusToken,e.default.SyntaxKind.AsteriskToken,e.default.SyntaxKind.Sl
 E=!1;for(let b of Ve(m.values))for(let v of Ve(a.values)){if(!rt(b)||!rt(v)){E=!0;continue}let D=Number(b),j=Number(v),te=i.operatorToken.kind===e.default.SyntaxKind.
 MinusToken?D-j:i.operatorToken.kind===e.default.SyntaxKind.AsteriskToken?D*j:i.operatorToken.kind===e.default.SyntaxKind.SlashToken?D/j:D%j;Number.isFinite(te)?
 g.push(te):E=!0}return{values:g.slice(0,128),dynamic:m.dynamic||a.dynamic||E||!g.length||g.length>128}}if(i.operatorToken.kind===e.default.SyntaxKind.PlusToken)
-return mi(m,a)}if(e.default.isTemplateExpression(i)){let m={values:[i.head.text],dynamic:!1};for(let a of i.templateSpans){let g=d(a.expression),E=[],b=!1;for(let D of m.
+return gi(m,a)}if(e.default.isTemplateExpression(i)){let m={values:[i.head.text],dynamic:!1};for(let a of i.templateSpans){let g=d(a.expression),E=[],b=!1;for(let D of m.
 values)for(let j of Ve(g.values))rt(j)?E.push(`${String(D)}${String(j)}${a.literal.text}`):b=!0;g.dynamic&&E.push(...m.values,a.literal.text);let v=[];for(let D of et(
 m))for(let j of et(g))rt(j)&&v.push(`${String(D)}${String(j)}${a.literal.text}`);m={values:E.slice(0,128),dynamic:m.dynamic||g.dynamic||b||E.length>128,fragments:m.
 dynamic||g.dynamic||b,completeValues:v.slice(0,128)}}return m}if(e.default.isArrayLiteralExpression(i)){let m=i.elements.map(g=>e.default.isSpreadElement(g)?d(g.
-expression):d(g)),a=m.flatMap(g=>g.values);return pi.set(a,Ye(m)),{values:[a],dynamic:m.some(g=>g.dynamic),fragments:m.some(g=>g.fragments)}}if(e.default.isObjectLiteralExpression(
+expression):d(g)),a=m.flatMap(g=>g.values);return fi.set(a,Ye(m)),{values:[a],dynamic:m.some(g=>g.dynamic),fragments:m.some(g=>g.fragments)}}if(e.default.isObjectLiteralExpression(
 i)){let m={},a=!1,g=!1;for(let E of i.properties){if(e.default.isSpreadAssignment(E)){let D=d(E.expression);a||=D.dynamic,g||=!!D.fragments;for(let j of D.values)
 j&&typeof j=="object"&&!Array.isArray(j)&&Object.assign(m,j);continue}let b=me(E.name);if(!b){a=!0;continue}let v=e.default.isPropertyAssignment(E)?d(E.initializer):
-e.default.isShorthandPropertyAssignment(E)?d(E.name):{values:[],dynamic:!0};m[b]=zo(v),a||=v.dynamic,g||=!!v.fragments}return{values:[m],dynamic:a,fragments:g}}
+e.default.isShorthandPropertyAssignment(E)?d(E.name):{values:[],dynamic:!0};m[b]=$o(v),a||=v.dynamic,g||=!!v.fragments}return{values:[m],dynamic:a,fragments:g}}
 if(e.default.isCallExpression(i)&&e.default.isPropertyAccessExpression(i.expression)&&i.expression.expression.kind===e.default.SyntaxKind.ThisKeyword&&i.arguments.
 length===0){let m=this.symbol(i.expression)?.valueDeclaration;if(m&&e.default.isPropertyDeclaration(m)&&m.modifiers?.some(a=>a.kind===e.default.SyntaxKind.ReadonlyKeyword)){
 let a=i.parent;for(;a&&!e.default.isClassDeclaration(a);)a=a.parent;if(a===m.parent)return this.computedMemberValue(m,u)}}if(e.default.isCallExpression(i)){let m=this.
@@ -886,37 +886,37 @@ isParenthesizedExpression(f)||e.default.isAsExpression(f);)f=f.expression;return
 u).add(f),!e.default.isObjectLiteralExpression(f)){let c=i.checker?.getSymbolAtLocation(f);c?.flags&&c.flags&e.default.SymbolFlags.Alias&&(c=i.checker?.getAliasedSymbol(
 c));let d=c?.valueDeclaration;return d&&e.default.isVariableDeclaration(d)&&d.initializer&&d.initializer!==f?ot(d.initializer,i,u):void 0}let r=new Map;for(let c of f.
 properties)if(e.default.isPropertyAssignment(c)){let d=me(c.name);d&&r.set(d,c.initializer)}else e.default.isShorthandPropertyAssignment(c)&&r.set(c.name.text,c.
-name);return r}function Ce(f){return f.values.flatMap(i=>typeof i=="string"?[i]:Array.isArray(i)?Ce({values:i,dynamic:!1}):[])}var Ko=/^(?:\s*(?:px|cm|mm|q|in|pt|pc|r?(?:em|ex|cap|ch|ic|lh)|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|deg|grad|rad|turn|ms|s|hz|khz|dpi|dpcm|dppx|x|fr|%|[),;])+\s*)$/i;
-function va(f){let i=[],u=new Nn;for(let[r,c]of f){if(!r.endsWith(".ts"))continue;let d=e.default.createSourceFile(r,c,e.default.ScriptTarget.Latest,!0);for(let m of qt(
+name);return r}function Ce(f){return f.values.flatMap(i=>typeof i=="string"?[i]:Array.isArray(i)?Ce({values:i,dynamic:!1}):[])}var Wo=/^(?:\s*(?:px|cm|mm|q|in|pt|pc|r?(?:em|ex|cap|ch|ic|lh)|[sld]?v(?:w|h|i|b|min|max)|cq(?:w|h|i|b|min|max)|deg|grad|rad|turn|ms|s|hz|khz|dpi|dpcm|dppx|x|fr|%|[),;])+\s*)$/i;
+function Sa(f){let i=[],u=new Nn;for(let[r,c]of f){if(!r.endsWith(".ts"))continue;let d=e.default.createSourceFile(r,c,e.default.ScriptTarget.Latest,!0);for(let m of $t(
 d)){let a=mt(m);if(!a)continue;let g=ot(a.expression,u),E=Ce(u.evaluate(g?.get("selector")))[0];E&&i.push({file:r,name:m.name?.text??"(anonymous)",selector:E,kind:a.
-kind})}}return i.sort((r,c)=>r.file.localeCompare(c.file)||r.name.localeCompare(c.name))}async function Sa(f){let i=f.policy.checks;if(!i)return{status:"not_con\
+kind})}}return i.sort((r,c)=>r.file.localeCompare(c.file)||r.name.localeCompare(c.name))}async function xa(f){let i=f.policy.checks;if(!i)return{status:"not_con\
 figured",valid:!f.requireSourceChecks&&f.baselinePath===void 0,files:0,checked:0,diagnostics:[],exceptions:[]};let u=K.default.resolve(f.root),r=K.default.resolve(
 u,f.config.output),c=new Map,d=[],m=[],a=0,g=new Set,E=t=>{let n=JSON.stringify([t.file,t.line,t.column,t.rule,t.source,t.message,t.severity]);g.has(n)||(g.add(
-n),d.push(t))},b=new Map,v={policy:f.policy,emit:E,recordProperty(t,n){let s=b.get(t)??new Set;s.add(n),b.set(t,s)},checked:()=>{a++},utilities:await ko()},D=(t,n,s=0)=>({
+n),d.push(t))},b=new Map,v={policy:f.policy,emit:E,recordProperty(t,n){let s=b.get(t)??new Set;s.add(n),b.set(t,s)},checked:()=>{a++},utilities:await Eo()},D=(t,n,s=0)=>({
 file:Ut(u,t),text:n,offset:s}),j=(t,n,s,o="",p=0,l="error",h)=>E(We(D(t,o,p),n,l,s,l==="warning"?"Use a finite literal or review this unresolved source manually\
 .":"Correct the source or inspection configuration.",h));async function te(t){if(!X(u,t)){j(t,"source-error","Source path escapes the project root.");return}let n=K.default.
 relative(u,t).split(K.default.sep),s=u;try{for(let o of n)if(s=K.default.join(s,o),(await wt.default.lstat(s)).isSymbolicLink()){j(t,"source-error","Symlinked i\
 nspection paths are not allowed.");return}if(!(await wt.default.stat(t)).isFile()){j(t,"source-error","Expected a source file.");return}return await wt.default.
 readFile(t,"utf8")}catch(o){j(t,"source-error",`Cannot read source: ${o.message}`);return}}let U=[];for(let t of i.i18n?.dictionaries??[]){let n=K.default.resolve(
 u,t.file),s=await te(n);if(s!==void 0)try{U.push((0,In.readMessageDictionary)(s,t.complete))}catch(o){j(n,"source-error",`Cannot use message dictionary: ${o.message}`,
-s)}}let q=i.i18n?(0,In.createMessageChecks)(i.i18n,U,{messages:new Map(Object.entries(Mo)),complete:!0}):void 0,ee=(t,n,s,o,p)=>(l,h,y,S,w,k,A=[],C={start:w,end:k})=>{
+s)}}let $=i.i18n?(0,In.createMessageChecks)(i.i18n,U,{messages:new Map(Object.entries(Oo)),complete:!0}):void 0,ee=(t,n,s,o,p)=>(l,h,y,S,w,k,A=[],C={start:w,end:k})=>{
 a++;let W=s.slice(C.start,C.end).trim(),F=(0,Ie.withBaselineSubject)(We(D(t,n,o(w)),l,h,y,S,W),"i18n",y,W);E(p?(0,Ie.withBaselineContext)(F,...p,...A):F)},ue=[],
 ne=K.default.join(u,"angular.json"),ce,re=!1;try{await wt.default.lstat(ne),re=!0}catch(t){t.code!=="ENOENT"&&j(ne,"source-error",`Cannot inspect Angular worksp\
 ace: ${t.message}`)}if(re){let t=await te(ne);if(t!==void 0)try{let n=(0,Ie.workspaceSourceRoots)(ne,t);n.length===1&&(ce=n[0].styles);for(let{name:s,sourceRoot:o}of n){
 let p=K.default.resolve(u,o),l=!X(r,p)&&!K.default.relative(u,p).split(K.default.sep).some(y=>Wt.has(y));if(l&&i.source_roots.some(y=>X(K.default.resolve(u,y),p)))
 continue;let h=i.excluded_projects?.find(y=>y.name===s);if(h)ue.push({name:s,source_root:o,reason:h.reason});else{let y=l&&o!=="."?`Add ${JSON.stringify(o)} to \
 checks.source_roots.`:"Declare an inspectable application sourceRoot and add it to checks.source_roots.";E(We(D(ne,t),"uncovered-project","warning",`Angular pro\
-ject ${s} is outside the inspected source roots: ${o}.`,`${y} For an intentional exclusion, record ${JSON.stringify(s)} with a reason in checks.excluded_project\
-s.`,s))}}}catch(n){j(ne,"parse-error",n.message,t)}}async function le(t){if(!X(u,t))return j(t,"source-error","Source root escapes the project root."),0;if(X(r,
-t)||K.default.relative(u,t).split(K.default.sep).some(n=>Wt.has(n)))return 0;try{let n=await wt.default.lstat(t);if(n.isSymbolicLink())return j(t,"source-error",
-"Symlinked inspection paths are not allowed."),0;if(n.isDirectory()){let o=0;for(let p of(await wt.default.readdir(t)).sort())o+=await le(K.default.join(t,p));return o}
-if(!n.isFile()||!Fa.has(K.default.extname(t)))return 0;let s=await te(t);return s===void 0?0:(c.set(t,s),1)}catch(n){return j(t,"source-error",`Cannot enumerate\
- source: ${n.message}`),0}}for(let t of i.source_roots){let n=K.default.resolve(u,t);await le(n)||j(n,"source-error","Configured source root contains no inspect\
-able source files.")}let ge=[],de=[];function Y(t){let n=u;for(let s of K.default.relative(u,t).split(K.default.sep)){n=K.default.join(n,s);try{if(je.default.lstatSync(
-n).isSymbolicLink())return!0}catch{return!1}}return!1}let ie=i.local_component_roots===void 0?[u]:[];for(let t of i.local_component_roots??[]){let n=K.default.resolve(
-u,t);if(!X(u,n)||X(r,n)||Y(n)||K.default.relative(u,n).split(K.default.sep).some(s=>Wt.has(s.toLowerCase()))){j(n,"source-error","Local component root must be a\
- project source directory without symlinks.");continue}try{if(je.default.statSync(n).isDirectory()){ie.push(n);continue}}catch{}j(n,"source-error","Local compon\
-ent root is not an accessible source directory.")}function be(t){return/\.d\.(?:ts|mts|cts)$/.test(t)||K.default.basename(t)==="package.json"}function Se(t,n=!1){
+ject ${s} is outside the inspected source roots: ${o}.`,`${y} ${di} For an intentional exclusion, record ${JSON.stringify(s)} with a reason in checks.excluded_p\
+rojects.`,s))}}}catch(n){j(ne,"parse-error",n.message,t)}}async function le(t){if(!X(u,t))return j(t,"source-error","Source root escapes the project root."),0;if(X(
+r,t)||K.default.relative(u,t).split(K.default.sep).some(n=>Wt.has(n)))return 0;try{let n=await wt.default.lstat(t);if(n.isSymbolicLink())return j(t,"source-erro\
+r","Symlinked inspection paths are not allowed."),0;if(n.isDirectory()){let o=0;for(let p of(await wt.default.readdir(t)).sort())o+=await le(K.default.join(t,p));
+return o}if(!n.isFile()||!ba.has(K.default.extname(t)))return 0;let s=await te(t);return s===void 0?0:(c.set(t,s),1)}catch(n){return j(t,"source-error",`Cannot \
+enumerate source: ${n.message}`),0}}for(let t of i.source_roots){let n=K.default.resolve(u,t);await le(n)||j(n,"source-error","Configured source root contains n\
+o inspectable source files.")}let ge=[],de=[];function Y(t){let n=u;for(let s of K.default.relative(u,t).split(K.default.sep)){n=K.default.join(n,s);try{if(je.default.
+lstatSync(n).isSymbolicLink())return!0}catch{return!1}}return!1}let ie=i.local_component_roots===void 0?[u]:[];for(let t of i.local_component_roots??[]){let n=K.default.
+resolve(u,t);if(!X(u,n)||X(r,n)||Y(n)||K.default.relative(u,n).split(K.default.sep).some(s=>Wt.has(s.toLowerCase()))){j(n,"source-error","Local component root m\
+ust be a project source directory without symlinks.");continue}try{if(je.default.statSync(n).isDirectory()){ie.push(n);continue}}catch{}j(n,"source-error","Loca\
+l component root is not an accessible source directory.")}function be(t){return/\.d\.(?:ts|mts|cts)$/.test(t)||K.default.basename(t)==="package.json"}function Se(t,n=!1){
 let s=K.default.resolve(t);if(!n&&(be(s)||/\.(?:js|mjs|cjs)$/.test(s))){let o=[...ge,...be(s)?de:[]].find(p=>X(p,s));if(o)try{return X(je.default.realpathSync(o),
 je.default.realpathSync(s))}catch{return!0}}return!(!X(u,s)||Y(s)||!n&&X(K.default.join(u,"node_modules"),s))}function he(t,n=!1){let s=K.default.resolve(t);if(!Se(
 s,n)){j(s,"source-error","TypeScript IO path is outside its permitted root or traverses a disallowed source symlink.");return}try{let o=je.default.readFileSync(
@@ -938,56 +938,56 @@ resolve(u,i.tsconfig),n=await te(t);if(n!==void 0){let s=e.default.parseConfigFi
 s.error.messageText,`
 `),n);else{let o=e.default.parseJsonConfigFileContent(s.config,Te,K.default.dirname(t));we=o.options;for(let p of o.errors)p.code!==18003&&j(t,"parse-error",e.default.
 flattenDiagnosticMessageText(p.messageText,`
-`),n)}}}let Re=e.default.createCompilerHost(we),fe=t=>Re.getCanonicalFileName(K.default.normalize(t)),$e=new Set([...c.keys()].map(fe)),Ue=t=>$e.has(fe(t)),He=e.default.
+`),n)}}}let Re=e.default.createCompilerHost(we),fe=t=>Re.getCanonicalFileName(K.default.normalize(t)),qe=new Set([...c.keys()].map(fe)),Ue=t=>qe.has(fe(t)),He=e.default.
 getDefaultLibFilePath(we),De,tt=K.default.join(u,"node_modules");try{je.default.statSync(tt).isDirectory()&&ge.push(tt,je.default.realpathSync(tt))}catch{}if(je.default.
 existsSync(He)&&(De=K.default.dirname(He)),De&&X(u,De)&&!X(tt,De)&&Y(De)&&(j(De,"source-error","Packaged TypeScript library roots cannot traverse a source symli\
 nk."),De=void 0),De){try{de.push(De,je.default.realpathSync(De))}catch{}Re.getDefaultLibFileName=t=>K.default.join(De,K.default.basename(e.default.getDefaultLibFilePath(
 t))),Re.getDefaultLibLocation=()=>De}else!we.noLib&&[...c.keys()].some(t=>t.endsWith(".ts"))&&j([...c.keys()].find(t=>t.endsWith(".ts")),"unresolved","TypeScrip\
 t standard libraries are unavailable; typed DOM sink coverage is incomplete.","",0,"warning");let At=t=>{let n=K.default.resolve(t);return X(u,n)&&!X(tt,n)&&!Y(
-n)?!0:[...ge,...de].some(s=>X(s,n))&&(Pe(n)||xe(n))},Vn=[...we.typeRoots??[],...we.rootDirs??[],...we.baseUrl?[we.baseUrl]:[]],$t=we.baseUrl??(typeof we.pathsBasePath==
+n)?!0:[...ge,...de].some(s=>X(s,n))&&(Pe(n)||xe(n))},Vn=[...we.typeRoots??[],...we.rootDirs??[],...we.baseUrl?[we.baseUrl]:[]],qt=we.baseUrl??(typeof we.pathsBasePath==
 "string"?we.pathsBasePath:i.tsconfig?K.default.dirname(K.default.resolve(u,i.tsconfig)):u);for(let t of Object.values(we.paths??{}))for(let n of t)Vn.push(K.default.
-resolve($t,n.split("*")[0]||"."));for(let t of Vn)At(t)||j(K.default.resolve(t),"source-error","Explicit TypeScript resolution options escape the project/declar\
+resolve(qt,n.split("*")[0]||"."));for(let t of Vn)At(t)||j(K.default.resolve(t),"source-error","Explicit TypeScript resolution options escape the project/declar\
 ation roots or traverse a source symlink.");if(Re.readFile=t=>he(t),Re.fileExists=t=>xe(t),Re.directoryExists=t=>Pe(t),Re.realpath=t=>X(u,t)&&!X(tt,t)?t:Se(t)?(()=>{
 try{return je.default.realpathSync(t)}catch{return t}})():t,Re.getDirectories=t=>Pe(t)?je.default.readdirSync(t,{withFileTypes:!0}).filter(n=>Pe(K.default.join(
 t,n.name))).map(n=>n.name):[],Re.readDirectory=()=>[],Re.getCurrentDirectory=()=>u,De)for(let t of we.lib??[])xe(K.default.join(De,t))||j(K.default.join(De,t),"\
 source-error","Requested TypeScript standard library is unavailable; DOM type coverage cannot be established.");let Ae=e.default.createProgram([...c.keys()].filter(
 t=>t.endsWith(".ts")),we,Re),I=Ae.getTypeChecker(),B=new Nn(I,de,void 0,void 0,Ae.getSourceFiles().filter(t=>!t.isDeclarationFile&&!X(tt,t.fileName))),nt=K.default.
-join(r,"angular"),gi=t=>t.text.startsWith(".")&&X(nt,K.default.resolve(K.default.dirname(t.getSourceFile().fileName),t.text))||(I.getSymbolAtLocation(t)?.declarations?.
-some(n=>X(nt,K.default.resolve(n.getSourceFile().fileName)))??!1),hi=e.default.createModuleResolutionCache(u,Re.getCanonicalFileName,we);function yi(t,n,s){return e.default.
-resolveModuleName(t,n.fileName,we,Re,hi,void 0,e.default.getModeForUsageLocation(n,s,we)).resolvedModule}let Ho=Vo({angularOutput:nt,config:f.config,compilerHost:Re,
-compilerOptions:we,resolutionCache:hi,checker:I,fileKey:fe,within:X,resolveModule:yi,projectPath:t=>Ut(u,t),reviewValueImport(t,n,s){let o=/^(konva|@dagrejs\/dagre|dagre)(?:\/|$)/.
+join(r,"angular"),hi=t=>t.text.startsWith(".")&&X(nt,K.default.resolve(K.default.dirname(t.getSourceFile().fileName),t.text))||(I.getSymbolAtLocation(t)?.declarations?.
+some(n=>X(nt,K.default.resolve(n.getSourceFile().fileName)))??!1),yi=e.default.createModuleResolutionCache(u,Re.getCanonicalFileName,we);function Fi(t,n,s){return e.default.
+resolveModuleName(t,n.fileName,we,Re,yi,void 0,e.default.getModeForUsageLocation(n,s,we)).resolvedModule}let Go=Ro({angularOutput:nt,config:f.config,compilerHost:Re,
+compilerOptions:we,resolutionCache:yi,checker:I,fileKey:fe,within:X,resolveModule:Fi,projectPath:t=>Ut(u,t),reviewValueImport(t,n,s){let o=/^(konva|@dagrejs\/dagre|dagre)(?:\/|$)/.
 test(n.text),p=/^(@motion-canvas\/[^/]+|remotion|@remotion\/[^/]+)(?:\/|$)/.test(n.text);!o&&!p&&!/^(motion|motion-dom|framer-motion|animejs|ola|shifty|tweenjs)(?:\/|$)/.
 test(n.text)||s&&!s.isExternalLibraryImport||(a++,E(We(D(t.fileName,t.text,n.getStart(t)),"unresolved","warning",p?`Review the direct playback engine reference \
 to '${n.text}'.`:o?`Review the direct drawing engine reference to '${n.text}'. Angular component approvals do not cover this API.`:`Review the direct motion eng\
 ine reference to '${n.text}'. Angular component approvals do not cover this API.`,p?"Prefer the generated playback entry for scenes and timed content.":o?"Use d\
 rawing and drawing-layout for editing and layout. Review any specialist adapter separately.":"Prefer the generated motion entry. Check dependency approval and r\
 educed motion for specialist integrations.",n.getText(t))))},warn(t,n,s,o){E(We(D(t.fileName,t.text,n.getStart(t)),"generated-internal-import","warning",s,o,n.getText(
-t)))}});for(let t of Ae.getSourceFiles())Ue(t.fileName)&&Ho(t);function Fi(t){let n=B.evaluate(t.right);return[e.default.SyntaxKind.EqualsToken,e.default.SyntaxKind.
+t)))}});for(let t of Ae.getSourceFiles())Ue(t.fileName)&&Go(t);function bi(t){let n=B.evaluate(t.right);return[e.default.SyntaxKind.EqualsToken,e.default.SyntaxKind.
 BarBarEqualsToken,e.default.SyntaxKind.AmpersandAmpersandEqualsToken,e.default.SyntaxKind.QuestionQuestionEqualsToken].includes(t.operatorToken.kind)?n:t.operatorToken.
-kind===e.default.SyntaxKind.PlusEqualsToken?mi({values:[],dynamic:!0},n):{values:[],dynamic:!0}}function bi(t){if(Oo(t)){let n;return{target:t.left,value:()=>n??=
-Fi(t)}}if(ba(t))return{target:t.operand,value:()=>({values:[],dynamic:!0})}}function vi(t,n){let s=me(n.name),o=t.arguments.length?B.evaluate(t.arguments[0]):{values:s===
+kind===e.default.SyntaxKind.PlusEqualsToken?gi({values:[],dynamic:!0},n):{values:[],dynamic:!0}}function vi(t){if(jo(t)){let n;return{target:t.left,value:()=>n??=
+bi(t)}}if(va(t))return{target:t.operand,value:()=>({values:[],dynamic:!0})}}function Si(t,n){let s=me(n.name),o=t.arguments.length?B.evaluate(t.arguments[0]):{values:s===
 void 0?[]:[s],dynamic:s===void 0},p=Ve(o.values);return{values:p.filter(l=>typeof l=="string").map(l=>/^attr\.(style|class|id)$/.exec(l)?.[1]??l),dynamic:o.dynamic||
 p.some(l=>typeof l!="string")}}for(let t of Ae.getSyntacticDiagnostics())t.file&&Ue(t.file.fileName)&&j(t.file.fileName,"parse-error",e.default.flattenDiagnosticMessageText(
 t.messageText,`
-`),t.file.text,t.start??0);let Ht=[],bt=t=>ge.some(n=>X(n,t))||X(u,t)&&K.default.relative(u,t).split(K.default.sep).includes("node_modules"),Si={...we,paths:void 0,
-baseUrl:void 0},Go=e.default.createModuleResolutionCache(u,Re.getCanonicalFileName,Si),Rn=new Map,Gt=t=>t&&t.flags&e.default.SymbolFlags.Alias?I.getAliasedSymbol(
-t):t;function _o(t,n){let s=Rn.get(t);if(s!==void 0)return s;if(Rn.set(t,!1),t.text.startsWith(".")||K.default.isAbsolute(t.text)||!n.declarations?.some(S=>e.default.
-isSourceFile(S)&&bt(S.fileName)))return!1;let o=t.getSourceFile(),p=yi(t.text,o,t);if(!p||!bt(p.resolvedFileName))return!1;let l=we.paths||we.baseUrl?e.default.
-resolveModuleName(t.text,o.fileName,Si,Re,Go,void 0,Ae.getModeForUsageLocation(o,t)).resolvedModule:p,h=l?.packageId?.name,y=!!l?.isExternalLibraryImport&&l.resolvedFileName===
+`),t.file.text,t.start??0);let Ht=[],bt=t=>ge.some(n=>X(n,t))||X(u,t)&&K.default.relative(u,t).split(K.default.sep).includes("node_modules"),xi={...we,paths:void 0,
+baseUrl:void 0},_o=e.default.createModuleResolutionCache(u,Re.getCanonicalFileName,xi),Rn=new Map,Gt=t=>t&&t.flags&e.default.SymbolFlags.Alias?I.getAliasedSymbol(
+t):t;function Yo(t,n){let s=Rn.get(t);if(s!==void 0)return s;if(Rn.set(t,!1),t.text.startsWith(".")||K.default.isAbsolute(t.text)||!n.declarations?.some(S=>e.default.
+isSourceFile(S)&&bt(S.fileName)))return!1;let o=t.getSourceFile(),p=Fi(t.text,o,t);if(!p||!bt(p.resolvedFileName))return!1;let l=we.paths||we.baseUrl?e.default.
+resolveModuleName(t.text,o.fileName,xi,Re,_o,void 0,Ae.getModeForUsageLocation(o,t)).resolvedModule:p,h=l?.packageId?.name,y=!!l?.isExternalLibraryImport&&l.resolvedFileName===
 p.resolvedFileName&&!!h&&(t.text===h||t.text.startsWith(h+"/"));return Rn.set(t,y),y}function Lt(t,n,s,o){if(!e.default.isStringLiteralLike(t)||o.has(t))return[];
-let p=I.getSymbolAtLocation(t);if(!p||Gt(I.getExportsOfModule(p).find(w=>w.name===n))!==s)return[];if(_o(t,p))return[{surface:{specifier:t,module:p},export:n}];
+let p=I.getSymbolAtLocation(t);if(!p||Gt(I.getExportsOfModule(p).find(w=>w.name===n))!==s)return[];if(Yo(t,p))return[{surface:{specifier:t,module:p},export:n}];
 let l=new Set(o).add(t),h=[],y=[],S=!1;for(let w of p.declarations??[])if(e.default.isSourceFile(w))for(let k of w.statements){if(n==="default"&&e.default.isExportAssignment(
-k)&&!k.isExportEquals){S=!0,h.push(...wi(Dn(k.expression),s,l));continue}if(!(!e.default.isExportDeclaration(k)||k.isTypeOnly)&&(!k.exportClause&&k.moduleSpecifier&&
+k)&&!k.isExportEquals){S=!0,h.push(...ki(Dn(k.expression),s,l));continue}if(!(!e.default.isExportDeclaration(k)||k.isTypeOnly)&&(!k.exportClause&&k.moduleSpecifier&&
 n!=="default"&&y.push(k.moduleSpecifier),!(!k.exportClause||!e.default.isNamedExports(k.exportClause))))for(let A of k.exportClause.elements)A.name.text===n&&(S=
-!0,!A.isTypeOnly&&(k.moduleSpecifier?h.push(...Lt(k.moduleSpecifier,(A.propertyName??A.name).text,s,l)):h.push(...xi(I.getExportSpecifierLocalTargetSymbol(A),s,
-l))))}return S?h:y.flatMap(w=>Lt(w,n,s,l))}function xi(t,n,s){let o=[];for(let p of t?.declarations??[])e.default.isImportSpecifier(p)&&!p.isTypeOnly&&!p.parent.
+!0,!A.isTypeOnly&&(k.moduleSpecifier?h.push(...Lt(k.moduleSpecifier,(A.propertyName??A.name).text,s,l)):h.push(...wi(I.getExportSpecifierLocalTargetSymbol(A),s,
+l))))}return S?h:y.flatMap(w=>Lt(w,n,s,l))}function wi(t,n,s){let o=[];for(let p of t?.declarations??[])e.default.isImportSpecifier(p)&&!p.isTypeOnly&&!p.parent.
 parent.isTypeOnly?o.push(...Lt(p.parent.parent.parent.moduleSpecifier,(p.propertyName??p.name).text,n,s)):e.default.isImportClause(p)&&!p.isTypeOnly&&o.push(...Lt(
-p.parent.moduleSpecifier,"default",n,s));return o}function wi(t,n,s=new Set){let o=e.default.isPropertyAccessExpression(t)?t.expression:e.default.isQualifiedName(
-t)?t.left:void 0;if(!o){let y=e.default.isIdentifier(t)?B.symbol(t):I.getSymbolAtLocation(t);return xi(y,n,s)}let p=e.default.isPropertyAccessExpression(t)?t.name.
+p.parent.moduleSpecifier,"default",n,s));return o}function ki(t,n,s=new Set){let o=e.default.isPropertyAccessExpression(t)?t.expression:e.default.isQualifiedName(
+t)?t.left:void 0;if(!o){let y=e.default.isIdentifier(t)?B.symbol(t):I.getSymbolAtLocation(t);return wi(y,n,s)}let p=e.default.isPropertyAccessExpression(t)?t.name.
 text:t.right.text,l=I.getSymbolAtLocation(o),h=new Set;for(;l&&!h.has(l);){h.add(l);for(let y of l.declarations??[]){if(e.default.isNamespaceImport(y)&&!y.parent.
 isTypeOnly)return Lt(y.parent.parent.moduleSpecifier,p,n,s);if(e.default.isNamespaceExport(y)&&y.parent.moduleSpecifier&&!y.parent.isTypeOnly)return Lt(y.parent.
-moduleSpecifier,p,n,s)}l=l.flags&e.default.SymbolFlags.Alias?I.getImmediateAliasedSymbol(l):void 0}return[]}let Yo=t=>i.approved_components.some(n=>n.module===t.
-module&&n.export===t.export),Mn=new oe.DomElementSchemaRegistry;for(let t of Ae.getSourceFiles())for(let n of qt(t)){let s=mt(n,I),o,p=s?.kind;if(s){let A=ot(s.
+moduleSpecifier,p,n,s)}l=l.flags&e.default.SymbolFlags.Alias?I.getImmediateAliasedSymbol(l):void 0}return[]}let Qo=t=>i.approved_components.some(n=>n.module===t.
+module&&n.export===t.export),Mn=new oe.DomElementSchemaRegistry;for(let t of Ae.getSourceFiles())for(let n of $t(t)){let s=mt(n,I),o,p=s?.kind;if(s){let A=ot(s.
 expression,B),C=A?.get("selector");o=Ce(B.evaluate(C))[0],s.kind==="component"&&A&&(!C||o==="")&&(o=Mn.getDefaultComponentElementName())}if(!o)for(let A of n.members){
 if(!e.default.isPropertyDeclaration(A)||!A.type||!e.default.isTypeReferenceNode(A.type))continue;let C=me(A.name);if(C!=="\u0275cmp"&&C!=="\u0275dir")continue;p=
 C==="\u0275cmp"?"component":"directive";let W=A.type.typeArguments?.[1];W&&e.default.isLiteralTypeNode(W)&&e.default.isStringLiteral(W.literal)&&(o=W.literal.text)}
@@ -997,59 +997,59 @@ Se(t.fileName)&&!K.default.relative(u,t.fileName).split(K.default.sep).some(A=>W
 y?"application":bt(t.fileName)?"external":"unknown",w=Ue(t.fileName)?"inside":y?"outside":"not-applicable",k=S==="application"&&w==="outside"?i.unchecked_local_components??
 "error":S==="generated"||S==="angular"||S==="application"?"allow":"error";Ht.push({file:t.fileName,name:n.name?.text??"(anonymous)",selector:o,kind:p,node:n,ownership:S,
 inspection:w,usage:k})}for(let t of f.policy.generated_components)Ht.some(n=>n.ownership==="generated"&&fe(n.file)===fe(K.default.resolve(u,t.file))&&n.selector===
-t.selector&&n.name===t.name)||Ht.push({...t,ownership:"generated",inspection:"not-applicable",usage:"allow"});function ki(t){return Et(t).some(n=>e.default.isCallExpression(
-n.expression)&&qe(n.expression.expression,t.getSourceFile(),I)==="Pipe")?!0:t.members.some(n=>{if(!e.default.isPropertyDeclaration(n)||me(n.name)!=="\u0275pipe"||
-!n.type||!e.default.isTypeReferenceNode(n.type))return!1;let s=n.type.typeName;if(e.default.isIdentifier(s))return qe(s,t.getSourceFile(),I)==="\u0275\u0275PipeDeclaratio\
+t.selector&&n.name===t.name)||Ht.push({...t,ownership:"generated",inspection:"not-applicable",usage:"allow"});function Ei(t){return Et(t).some(n=>e.default.isCallExpression(
+n.expression)&&$e(n.expression.expression,t.getSourceFile(),I)==="Pipe")?!0:t.members.some(n=>{if(!e.default.isPropertyDeclaration(n)||me(n.name)!=="\u0275pipe"||
+!n.type||!e.default.isTypeReferenceNode(n.type))return!1;let s=n.type.typeName;if(e.default.isIdentifier(s))return $e(s,t.getSourceFile(),I)==="\u0275\u0275PipeDeclaratio\
 n";if(e.default.isQualifiedName(s)&&e.default.isIdentifier(s.left)){for(let o of t.getSourceFile().statements)if(e.default.isImportDeclaration(o)&&e.default.isStringLiteral(
 o.moduleSpecifier)&&o.moduleSpecifier.text==="@angular/core"&&o.importClause?.namedBindings&&e.default.isNamespaceImport(o.importClause.namedBindings)&&o.importClause.
-namedBindings.name.text===s.left.text&&s.right.text==="\u0275\u0275PipeDeclaration")return!0}return!1})}let Ei=new Map(Ht.filter(t=>t.node).map(t=>[t.node,t]));
-function On(t){for(let n of Et(t)){let s=n.expression;if(e.default.isCallExpression(s)&&qe(s.expression,t.getSourceFile(),I)==="NgModule")return s}}function Ti(t){
+namedBindings.name.text===s.left.text&&s.right.text==="\u0275\u0275PipeDeclaration")return!0}return!1})}let Ti=new Map(Ht.filter(t=>t.node).map(t=>[t.node,t]));
+function On(t){for(let n of Et(t)){let s=n.expression;if(e.default.isCallExpression(s)&&$e(s.expression,t.getSourceFile(),I)==="NgModule")return s}}function Ci(t){
 if(e.default.isParenthesizedExpression(t)||e.default.isAsExpression(t)||e.default.isSatisfiesExpression(t)||e.default.isNonNullExpression(t))return t.expression;
-if(!e.default.isCallExpression(t)||t.arguments.length!==1||qe(t.expression,t.getSourceFile(),I)!=="forwardRef")return;let n=Dn(t.arguments[0]);if(!e.default.isArrowFunction(
+if(!e.default.isCallExpression(t)||t.arguments.length!==1||$e(t.expression,t.getSourceFile(),I)!=="forwardRef")return;let n=Dn(t.arguments[0]);if(!e.default.isArrowFunction(
 n)&&!e.default.isFunctionExpression(n))return;if(!e.default.isBlock(n.body))return n.body;let[s]=n.body.statements;if(n.body.statements.length===1&&e.default.isReturnStatement(
-s))return s.expression}function Ci(t){if(t){if(e.default.isVariableDeclaration(t))return t.initializer;if(e.default.isExportAssignment(t)&&!t.isExportEquals)return t.
+s))return s.expression}function Ai(t){if(t){if(e.default.isVariableDeclaration(t))return t.initializer;if(e.default.isExportAssignment(t)&&!t.isExportEquals)return t.
 expression}}function lt(t,n,s=new Set,o=[],p=!1){if(s.has(t)){p&&(n.incompleteModule=!0);return}let l=new Set(s).add(t);if(e.default.isArrayLiteralExpression(t)||
-e.default.isTupleTypeNode(t)){for(let V of t.elements)lt(e.default.isSpreadElement(V)?V.expression:V,n,l,o,p);return}let h=Ti(t);if(h){lt(h,n,l,o,p);return}if(p&&
+e.default.isTupleTypeNode(t)){for(let V of t.elements)lt(e.default.isSpreadElement(V)?V.expression:V,n,l,o,p);return}let h=Ci(t);if(h){lt(h,n,l,o,p);return}if(p&&
 e.default.isCallExpression(t)&&e.default.isPropertyAccessExpression(t.expression)){let V=t.expression.expression,L=Gt(I.getSymbolAtLocation(V)),M=I.getTypeAtLocation(
-t).getProperty("ngModule"),$=M&&I.getTypeOfSymbolAtLocation(M,t).getConstructSignatures();if(L&&$?.length===1&&$[0].getReturnType().getSymbol()===L){lt(V,n,l,o,
+t).getProperty("ngModule"),q=M&&I.getTypeOfSymbolAtLocation(M,t).getConstructSignatures();if(L&&q?.length===1&&q[0].getReturnType().getSymbol()===L){lt(V,n,l,o,
 p);return}}if(t.kind===e.default.SyntaxKind.NeverKeyword)return;let y=e.default.isTypeQueryNode(t)?t.exprName:e.default.isTypeReferenceNode(t)?t.typeName:t,S=Gt(
-e.default.isIdentifier(y)||e.default.isPropertyAccessExpression(y)?B.symbol(y):I.getSymbolAtLocation(y)),w=S?.valueDeclaration??S?.declarations?.[0],k=Ci(w);if(k){
-lt(k,n,l,o,p);return}if(!S||!w||!e.default.isClassDeclaration(w)){p&&(n.incompleteModule=!0);return}let A=Ei.get(w),C=bt(w.getSourceFile().fileName)?wi(y,S):[];
+e.default.isIdentifier(y)||e.default.isPropertyAccessExpression(y)?B.symbol(y):I.getSymbolAtLocation(y)),w=S?.valueDeclaration??S?.declarations?.[0],k=Ai(w);if(k){
+lt(k,n,l,o,p);return}if(!S||!w||!e.default.isClassDeclaration(w)){p&&(n.incompleteModule=!0);return}let A=Ti.get(w),C=bt(w.getSourceFile().fileName)?ki(y,S):[];
 if(A){let V=n.declarations.get(A)??[];for(let L of C)V.push({module:L.surface.specifier.text,export:L.export});for(let L of o)for(let M of I.getExportsOfModule(
 L.module))Gt(M)===S&&V.push({module:L.specifier.text,export:M.name});n.declarations.set(A,V);return}let W=[...o,...C.map(V=>V.surface)];for(let V of w.members)if(e.default.
 isPropertyDeclaration(V)&&me(V.name)==="\u0275mod"&&V.type&&e.default.isTypeReferenceNode(V.type)){let L=V.type.typeArguments?.[3];L?lt(L,n,l,W,p):p&&(n.incompleteModule=
-!0);return}let F=On(w);if(F){let V=F.arguments[0];if(!V)return;let L=ot(V,B),M=L?.get("exports");M?lt(M,n,l,W,!0):L||(n.incompleteModule=!0);return}p&&!ki(w)&&(n.
-incompleteModule=!0)}let Ai=()=>({declarations:new Map,incompleteModule:!1}),Li=new Map;for(let t of Ae.getSourceFiles())if(!(t.isDeclarationFile||bt(t.fileName)))
-for(let n of qt(t)){let s=On(n)?.arguments[0],o=s&&ot(s,B),p=o?.get("declarations");if(!p)continue;let l=Ai();lt(p,l,void 0,void 0,!0);let h=[...l.declarations.
-keys()],y=o?.get("imports");y&&lt(y,l,void 0,void 0,!0);for(let S of h)S.node&&Li.set(S.node,l)}let Pi=new Map;function Di(t,n){let s=Pi.get(t);if(s)return s;let o=n?.
-get("imports"),p=Li.get(t),l=p??Ai();o&&!p&&lt(o,l);let h=Ei.get(t);!p&&h?.kind==="component"&&l.declarations.set(h,[]);let y=n?.get("standalone");return!p&&y&&
-B.evaluate(y).values.includes(!1)&&(l.incompleteModule=!0),Pi.set(t,l),l}let Ni=new oe.SelectorMatcher,Ii=new Map;for(let t of Ht)try{let n=oe.CssSelector.parse(
-t.selector);Ni.addSelectables(n,t),t.node&&Ii.set(t.node,n)}catch{Ue(t.file)&&j(t.file,"parse-error",`Invalid Angular selector ${t.selector}.`)}let jn="Check th\
-e template imports and set checks.tsconfig to the application tsconfig that resolves its paths aliases.";function Vi(t,n,s=!1){let o=(0,oe.createCssSelectorFromNode)(
-t),p=new Set,l=!1;return Ni.match(o,(h,y)=>{y.kind==="directive"&&y.ownership==="angular"&&h.element&&h.element===o.element&&n?.declarations.get(y)?.some(S=>/^@angular\/(core|common|forms|router)$/.
+!0);return}let F=On(w);if(F){let V=F.arguments[0];if(!V)return;let L=ot(V,B),M=L?.get("exports");M?lt(M,n,l,W,!0):L||(n.incompleteModule=!0);return}p&&!Ei(w)&&(n.
+incompleteModule=!0)}let Li=()=>({declarations:new Map,incompleteModule:!1}),Pi=new Map;for(let t of Ae.getSourceFiles())if(!(t.isDeclarationFile||bt(t.fileName)))
+for(let n of $t(t)){let s=On(n)?.arguments[0],o=s&&ot(s,B),p=o?.get("declarations");if(!p)continue;let l=Li();lt(p,l,void 0,void 0,!0);let h=[...l.declarations.
+keys()],y=o?.get("imports");y&&lt(y,l,void 0,void 0,!0);for(let S of h)S.node&&Pi.set(S.node,l)}let Di=new Map;function Ni(t,n){let s=Di.get(t);if(s)return s;let o=n?.
+get("imports"),p=Pi.get(t),l=p??Li();o&&!p&&lt(o,l);let h=Ti.get(t);!p&&h?.kind==="component"&&l.declarations.set(h,[]);let y=n?.get("standalone");return!p&&y&&
+B.evaluate(y).values.includes(!1)&&(l.incompleteModule=!0),Di.set(t,l),l}let Ii=new oe.SelectorMatcher,Vi=new Map;for(let t of Ht)try{let n=oe.CssSelector.parse(
+t.selector);Ii.addSelectables(n,t),t.node&&Vi.set(t.node,n)}catch{Ue(t.file)&&j(t.file,"parse-error",`Invalid Angular selector ${t.selector}.`)}let jn="Check th\
+e template imports and set checks.tsconfig to the application tsconfig that resolves its paths aliases.";function Ri(t,n,s=!1){let o=(0,oe.createCssSelectorFromNode)(
+t),p=new Set,l=!1;return Ii.match(o,(h,y)=>{y.kind==="directive"&&y.ownership==="angular"&&h.element&&h.element===o.element&&n?.declarations.get(y)?.some(S=>/^@angular\/(core|common|forms|router)$/.
 test(S.module))&&(l=!0),(n?.declarations.has(y)||!y.node||s&&(y.inspection==="inside"||y.ownership!=="application"))&&p.add(y)}),{matches:p,angularElement:l}}let cn=new Set,
-Ri=new Set,at=new Set,dn=new Map,Bn=new Map,Kn=new Set,Wn=new Set,Mi=new Map;function Me(t,n,s,o,p){j(t,"unresolved",o,n,s,"warning",p)}function Ne(t,n,s,o,p="",l=v,h=at){
+Mi=new Set,at=new Set,dn=new Map,Bn=new Map,Kn=new Set,Wn=new Set,Oi=new Map;function Me(t,n,s,o,p){j(t,"unresolved",o,n,s,"warning",p)}function Ne(t,n,s,o,p="",l=v,h=at){
 let y=new Set,S=new Set(et(t)),w=!!t.fragments,k={...l,separateLiteralValues:l.separateLiteralValues||!!(t.dynamic&&t.fragments),emit:C=>{let W=C;if(w){let V=/Concrete value (.+?) in /.
 exec(C.message)?.[1]??"",L=/^(?:#[a-f\d]{3,8}|[+-]?(?:\d*\.)?\d+(?:px|rem|em|ch|ex|vh|vw|vmin|vmax|%|ms|s|deg)|red|blue|green|white|black|yellow|orange|purple|pink|gray|grey|cyan|magenta|transparent|(?:\d*\.)?\d+)$/i.
 test(V);(C.rule==="parse-error"||C.rule==="literal-token"&&!L||C.rule==="unknown-token"&&(/(?:var\(\s*--ui-[\w-]*|[\w-]+-)\s*$/.test(C.source)||/var\(\s*--ui-(?:color|font|text|leading|weight|space|radius|size|border|motion|opacity)-\s*\)/.
 test(C.source)))&&(W={...C,rule:"unresolved",severity:"warning",message:"Incomplete dynamic string fragment: "+C.message})}if(t.fragments){let V=C.source.slice(
 C.source.indexOf(":")+1).trim();if(!(n==="class"&&!/[[(]|-$/.test(C.source)||/^(?:#[a-f\d]{3,8}|[+-]?(?:\d*\.)?\d+(?:px|rem|em|ch|ex|vh|vw|vmin|vmax|%|ms|s|deg)?|red|blue|green|white|black|yellow|orange|purple|pink|gray|grey|cyan|magenta|transparent)$/i.
-test(V))){let M=s.replace(/^--%NS%/,"--")||/^[\w-]+(?=:)/.exec(C.source)?.[0]||n,$=W.rule==="literal-token"?/Concrete value (.+?) in /.exec(W.message)?.[1]:void 0,
-R=$?`${M}:(dynamic expression; fixed ${$})`:`${M}:(dynamic expression)`;W={...W,source:l===v?`${o.text.slice(o.offset).split(`
+test(V))){let M=s.replace(/^--%NS%/,"--")||/^[\w-]+(?=:)/.exec(C.source)?.[0]||n,q=W.rule==="literal-token"?/Concrete value (.+?) in /.exec(W.message)?.[1]:void 0,
+R=q?`${M}:(dynamic expression; fixed ${q})`:`${M}:(dynamic expression)`;W={...W,source:l===v?`${o.text.slice(o.offset).split(`
 `)[0]} :: ${R}`:R}}}let F=`${W.file}:${W.line}:${W.column}:${W.rule}:${W.message}:${W.source}`;t.dynamic&&w&&W.rule==="unresolved"||y.has(F)||(y.add(F),l.emit(W))}};
-for(let C of t.values)if(w=!!t.fragments&&!S.has(C),!(C===Le||C===null||C===void 0||typeof C=="boolean")&&!(w&&typeof C=="string"&&Ko.test(C))){if(Array.isArray(
-C)){w=!1,Ne(pi.get(C)??{values:C,dynamic:!1,fragments:t.fragments,completeValues:S.has(C)?C:void 0},n,s,o,p,k,h);continue}if(typeof C=="object"){w=!1;for(let[W,
+for(let C of t.values)if(w=!!t.fragments&&!S.has(C),!(C===Le||C===null||C===void 0||typeof C=="boolean")&&!(w&&typeof C=="string"&&Wo.test(C))){if(Array.isArray(
+C)){w=!1,Ne(fi.get(C)??{values:C,dynamic:!1,fragments:t.fragments,completeValues:S.has(C)?C:void 0},n,s,o,p,k,h);continue}if(typeof C=="object"){w=!1;for(let[W,
 F]of Object.entries(C)){if(n==="class"){st(F)&&(0,Ee.checkClasses)(W,o,k,h);continue}Ne(zt(F),"style",W,o,"",k,h)}}else n==="class"?(0,Ee.checkClasses)(String(C),
-o,k,h):n==="css"?(0,Ee.checkCSS)(String(C),o,k):(0,Ee.checkStyle)(s.replace(/^--%NS%/,"--"),String(C)+p,o,k)}let A=n==="class"&&t.classDomain&&To(t.classDomain,
+o,k,h):n==="css"?(0,Ee.checkCSS)(String(C),o,k):(0,Ee.checkStyle)(s.replace(/^--%NS%/,"--"),String(C)+p,o,k)}let A=n==="class"&&t.classDomain&&Co(t.classDomain,
 {utilities:l.utilities,resolveComputed:C=>B.computedCallBody(C),isTrustedInputRead:C=>B.trustedInputRead(C),intrinsicRegExpTestIntact:B.classGuardIntact()});t.dynamic&&
 !A&&l.emit(We(o,"unresolved","warning",`Cannot fully resolve ${n==="class"?"class list":"style value"} statically. Known literal branches were inspected.`,"Use \
 semantic tokens and review unresolved runtime values."))}function ke(t){for(;e.default.isParenthesizedExpression(t)||e.default.isAsExpression(t)||e.default.isTypeAssertionExpression(
-t)||e.default.isNonNullExpression(t)||e.default.isSatisfiesExpression(t);)t=t.expression;return t}function Oi(t){let n=I.getNonNullableType(I.getTypeAtLocation(
+t)||e.default.isNonNullExpression(t)||e.default.isSatisfiesExpression(t);)t=t.expression;return t}function ji(t){let n=I.getNonNullableType(I.getTypeAtLocation(
 t));function s(p,l=0){if(l>32)return!1;let h=w=>s(w,l+1);if(p.isUnion())return p.types.every(h);if(p.isIntersection())return p.types.some(h);if(p.flags&e.default.
 TypeFlags.TypeParameter){let w=I.getBaseConstraintOfType(p);return!!w&&h(w)}let y=p.getSymbol();return y?.name==="Element"&&y.declarations?.some(w=>{let k=w.getSourceFile().
 fileName;return e.default.isInterfaceDeclaration(w)&&K.default.basename(k)==="lib.dom.d.ts"&&de.some(A=>X(A,k))})?!0:(y&&y.flags&(e.default.SymbolFlags.Class|e.default.
 SymbolFlags.Interface)?I.getDeclaredTypeOfSymbol(y):p).getBaseTypes()?.some(h)??!1}let o=I.getPropertyOfType(n,"animate")?.declarations;return!!o?.length&&s(n)&&
-o.every(p=>{let l=p.getSourceFile().fileName;return e.default.isMethodSignature(p)&&K.default.basename(l)==="lib.dom.d.ts"&&de.some(h=>X(h,l))})}function Qo(t,n){
+o.every(p=>{let l=p.getSourceFile().fileName;return e.default.isMethodSignature(p)&&K.default.basename(l)==="lib.dom.d.ts"&&de.some(h=>X(h,l))})}function Zo(t,n){
 a++;let s=new Map([["duration","animation-duration"],["delay","animation-delay"],["endDelay","animation-delay"],["easing","animation-timing-function"]]),o=!1;function p(T,O){
 let N=s.get(T);if(N){o||=O.dynamic;for(let P of et(O))P==null||T==="duration"&&P==="auto"||(typeof P=="number"&&T!=="easing"?(0,Ee.checkStyle)(N,P+"ms",n,v):typeof P==
 "string"?(0,Ee.checkStyle)(N,P,n,v):o=!0)}}let l={values:[],dynamic:!0},h={definite:!1,value:l};function y(T){let O=T.filter(N=>N!==void 0);if(O.length)return{definite:O.
@@ -1061,18 +1061,18 @@ z.has(ye)||B.exported(ye)?!1:(z.add(ye),B.references(ye).every(dt=>{let Fe=B.acc
 parent.condition!==Fe||w(Fe.parent));)Fe=B.accessUse(Fe.parent);let Ze=S(Fe),jt=!!P&&!!H&&Ze?.parent===H;if(jt&&Ze.pos>=P.end)return!0;let Ft=ke(Fe);if(B.written(
 Fe)){let ft=Fe.parent,si=pe(Ft,I),ri=N?Ft===dt?"value":void 0:si&&ke(si.receiver)===dt?si.name:void 0;if(!it||!jt||!e.default.isExpressionStatement(Ze)||!e.default.
 isBinaryExpression(ft)||ft.operatorToken.kind!==e.default.SyntaxKind.EqualsToken||ke(Ze.expression)!==ft||ri===void 0)return!1;if(Ze===P)return ft.right.pos<=O.
-pos&&O.end<=ft.right.end;let fo=x.get(ri);return(!fo||fo.pos<ft.right.pos)&&x.set(ri,ft.right),!0}if(N)return!0;if(e.default.isPropertyAccessExpression(Ft)||e.default.
+pos&&O.end<=ft.right.end;let mo=x.get(ri);return(!mo||mo.pos<ft.right.pos)&&x.set(ri,ft.right),!0}if(N)return!0;if(e.default.isPropertyAccessExpression(Ft)||e.default.
 isElementAccessExpression(Ft))return!(e.default.isCallExpression(Fe.parent)&&Fe.parent.expression===Fe);let Be=Fe.parent;if(e.default.isSpreadAssignment(Be))return!0;
 if(e.default.isVariableDeclaration(Be)&&e.default.isIdentifier(Be.name)&&Be.initializer===Fe&&e.default.isVariableDeclarationList(Be.parent)&&Be.parent.flags&e.default.
 NodeFlags.Const)return J(Be,it&&ke(Fe)===dt);if(!e.default.isCallExpression(Be)||Be.arguments[1]!==Fe)return!1;let pt=pe(ke(Be.expression),I);return pt?.name===
-"animate"&&Oi(pt.receiver)}))}if(!J(T,!0))return;let Q=T.initializer&&ke(T.initializer);if(!(!N&&x.size&&(!Q||!e.default.isObjectLiteralExpression(Q)||Q.properties.
+"animate"&&ji(pt.receiver)}))}if(!J(T,!0))return;let Q=T.initializer&&ke(T.initializer);if(!(!N&&x.size&&(!Q||!e.default.isObjectLiteralExpression(Q)||Q.properties.
 some(ye=>e.default.isGetAccessorDeclaration(ye)||e.default.isSetAccessorDeclaration(ye)))))return x}let A=128,C=new Map,W=!1,F=[],V=new Map;function L(T){let O=R(
 T,!0);return O.dynamic&&F.push(T),O}function M(T){let O=B.symbol(T);O&&O.flags&e.default.SymbolFlags.Alias&&(O=I.getAliasedSymbol(O));let N=O?.valueDeclaration;
-return N&&e.default.isVariableDeclaration(N)&&e.default.isVariableDeclarationList(N.parent)?N:void 0}function $(T,O){for(;T!==O;){let N=B.accessUse(T);if(ke(N)!==
+return N&&e.default.isVariableDeclaration(N)&&e.default.isVariableDeclarationList(N.parent)?N:void 0}function q(T,O){for(;T!==O;){let N=B.accessUse(T);if(ke(N)!==
 T)return!1;let P=N.parent;if(e.default.isPrefixUnaryExpression(P))return P.operator===e.default.SyntaxKind.ExclamationToken;if(!e.default.isBinaryExpression(P)||
 P.operatorToken.kind!==e.default.SyntaxKind.AmpersandAmpersandToken&&P.operatorToken.kind!==e.default.SyntaxKind.BarBarToken)return!1;T=P}return!0}function R(T,O=!1){
-return--A<0?l:B.evaluate(T,new Set,N=>{if(e.default.isConditionalExpression(N))return fi(L(N.condition),()=>R(N.whenTrue),()=>R(N.whenFalse));if(e.default.isIdentifier(
-N)){let x=M(N)??B.symbol(N)?.valueDeclaration;if(!x)return N.text==="undefined"?void 0:l;let z=$(N,O&&T?ke(T):void 0),J=C.get(x);if(J!==void 0)return J==="falsy"&&
+return--A<0?l:B.evaluate(T,new Set,N=>{if(e.default.isConditionalExpression(N))return mi(L(N.condition),()=>R(N.whenTrue),()=>R(N.whenFalse));if(e.default.isIdentifier(
+N)){let x=M(N)??B.symbol(N)?.valueDeclaration;if(!x)return N.text==="undefined"?void 0:l;let z=q(N,O&&T?ke(T):void 0),J=C.get(x);if(J!==void 0)return J==="falsy"&&
 !z?(W=!0,l):zt(J===!0);let Q=l;if(e.default.isVariableDeclaration(x))if(x.parent.flags&e.default.NodeFlags.Const)Q=R(x.initializer,z);else{let ye=k(x,N,!0);ye&&
 (Q=R(ye.get("value")??x.initializer))}return(Q.dynamic||Q.values.length>1)&&I.getTypeAtLocation(N).flags&e.default.TypeFlags.BooleanLike&&F.push(x),Q}if(e.default.
 isArrayLiteralExpression(N)||e.default.isObjectLiteralExpression(N)||e.default.isCallExpression(N))return l;let P=pe(N,I);if(!P)return;if(P.name===void 0)return l;
@@ -1095,21 +1095,21 @@ get(Q)??0)):[...P]).find(Q=>(e.default.isVariableDeclaration(Q)||e.default.isPar
 e.default.TypeFlags.BooleanLike)&&!B.references(Q).some(ye=>B.written(B.accessUse(ye))));if(!x||C.size>=4)return h;C.set(x,!0);let z=G(T);C.set(x,Z(x)?!1:"falsy");
 let J=G(T);return C.delete(x),y([z,J])}for(let T of s.keys()){let O=G(T);O&&p(T,O.value)}o&&E(We(n,"unresolved","warning","Cannot fully resolve Element.animate \
 timing. Known literal branches were inspected.","Check the timing against the active motion tokens and the reduced-motion preference."))}function Je(t,n,s=0){if(!t||
-s>40)return{values:[],dynamic:!0};let o=p=>Je(p,n,s+1);switch(Bo.get(t.constructor)){case"ASTWithSource":return o(t.ast);case"PrefixNot":{let p=o(t.expression);
+s>40)return{values:[],dynamic:!0};let o=p=>Je(p,n,s+1);switch(Ko.get(t.constructor)){case"ASTWithSource":return o(t.ast);case"PrefixNot":{let p=o(t.expression);
 return{values:Ve(p.values).filter(l=>l!==Le).map(l=>!l),dynamic:p.dynamic}}case"LiteralPrimitive":return{values:[t.value],dynamic:!1};case"LiteralArray":{let p=t.
-expressions.map(o),l=p.flatMap(h=>h.values);return pi.set(l,Ye(p)),{values:[l],dynamic:p.some(h=>h.dynamic),fragments:p.some(h=>h.fragments)}}case"LiteralMap":{
-let p={},l=!1,h=!1;return t.keys.forEach((y,S)=>{let w=o(t.values[S]);p[y.key]=zo(w),l||=w.dynamic,h||=!!w.fragments}),{values:[p],dynamic:l,fragments:h}}case"C\
-onditional":return fi(o(t.condition),()=>o(t.trueExp),()=>o(t.falseExp));case"Call":{let p=t.receiver;if(p instanceof oe.PropertyRead&&(p.receiver instanceof oe.ImplicitReceiver||
+expressions.map(o),l=p.flatMap(h=>h.values);return fi.set(l,Ye(p)),{values:[l],dynamic:p.some(h=>h.dynamic),fragments:p.some(h=>h.fragments)}}case"LiteralMap":{
+let p={},l=!1,h=!1;return t.keys.forEach((y,S)=>{let w=o(t.values[S]);p[y.key]=$o(w),l||=w.dynamic,h||=!!w.fragments}),{values:[p],dynamic:l,fragments:h}}case"C\
+onditional":return mi(o(t.condition),()=>o(t.trueExp),()=>o(t.falseExp));case"Call":{let p=t.receiver;if(p instanceof oe.PropertyRead&&(p.receiver instanceof oe.ImplicitReceiver||
 p.receiver instanceof oe.ThisReceiver)){let l=n.get(p.name);if(l&&e.default.isPropertyDeclaration(l.parent)&&!t.args.length)return B.computedMemberValue(l.parent);
 if(l&&e.default.isMethodDeclaration(l.parent))return B.methodValue(l.parent,t.args.map(o))}return{values:[],dynamic:!0}}case"Binary":{let p=o(t.left);if(["||","\
-??","&&"].includes(t.operation))return Pn(p,()=>o(t.right),t.operation);let l=o(t.right);return t.operation==="+"?mi(p,l):{values:[],dynamic:!0}}case"PropertyRe\
+??","&&"].includes(t.operation))return Pn(p,()=>o(t.right),t.operation);let l=o(t.right);return t.operation==="+"?gi(p,l):{values:[],dynamic:!0}}case"PropertyRe\
 ad":if((t.receiver instanceof oe.ImplicitReceiver||t.receiver instanceof oe.ThisReceiver)&&n.has(t.name)){let p=n.get(t.name);return e.default.isPropertyDeclaration(
 p.parent)?B.declarationValue(p.parent):B.evaluate(p)}return{values:[],dynamic:!0};case"Interpolation":{let p=t.expressions.map(o);return{values:[...t.strings.filter(
 l=>l.trim()),...p.flatMap(l=>l.values)],dynamic:!0,fragments:!0}}default:return{values:[],dynamic:!0}}}function _t(t,n,s=new Set){if(s.has(t))return;if(s.add(t),
 e.default.isStringLiteralLike(t))return t.text===n?t:void 0;if(e.default.isArrayLiteralExpression(t))for(let l of t.elements){let h=_t(e.default.isSpreadElement(
 l)?l.expression:l,n,s);if(h)return h}if(e.default.isParenthesizedExpression(t)||e.default.isAsExpression(t)||e.default.isSatisfiesExpression(t))return _t(t.expression,
 n,s);let o=B.symbol(t);o&&o.flags&e.default.SymbolFlags.Alias&&(o=I.getAliasedSymbol(o));let p=o?.valueDeclaration;if(p&&e.default.isVariableDeclaration(p)&&p.initializer)
-return _t(p.initializer,n,s)}function ji(t){let n=t.getText().slice(1,-1),s=[],o=0;for(;o<n.length;){let l=o;if(n[o]!=="\\"){s.push(l),o+=n[o]==="\r"&&n[o+1]===
+return _t(p.initializer,n,s)}function Bi(t){let n=t.getText().slice(1,-1),s=[],o=0;for(;o<n.length;){let l=o;if(n[o]!=="\\"){s.push(l),o+=n[o]==="\r"&&n[o+1]===
 `
 `?2:1;continue}o++;let h=n[o++];if(h===`
 `||h==="\r"){h==="\r"&&n[o]===`
@@ -1119,49 +1119,49 @@ t))return t.elements.flatMap(l=>vt(e.default.isSpreadElement(l)?l.expression:l,n
 isSatisfiesExpression(t))return vt(t.expression,n);let s=B.symbol(t);s&&s.flags&e.default.SymbolFlags.Alias&&(s=I.getAliasedSymbol(s));let o=s?.valueDeclaration;
 if(o&&e.default.isVariableDeclaration(o)&&o.initializer)return vt(o.initializer,n);if(e.default.isBinaryExpression(t)&&t.operatorToken.kind===e.default.SyntaxKind.
 PlusToken){let l=[...vt(t.left,n),...vt(t.right,n)];if(l.length&&l.every(h=>{if(h.fragments)return!1;try{return kt.default.parse(h.value),!0}catch{return!1}}))return l}
-let p=B.evaluate(t);return Ce(p).map(l=>({value:l,expression:t,fragments:p.fragments}))}let Bi=new Set,Un=new Map;async function zn(t){if(Ue(t))return!0;if(Un.has(
-t))return Un.get(t);let s=await te(t)!==void 0;return Un.set(t,s),s&&cn.add(t),s}function Zo(t,n){let s=t.node;if(!s)return t.kind==="component";let o=mt(s,I),p=o?
+let p=B.evaluate(t);return Ce(p).map(l=>({value:l,expression:t,fragments:p.fragments}))}let Ki=new Set,Un=new Map;async function zn(t){if(Ue(t))return!0;if(Un.has(
+t))return Un.get(t);let s=await te(t)!==void 0;return Un.set(t,s),s&&cn.add(t),s}function Jo(t,n){let s=t.node;if(!s)return t.kind==="component";let o=mt(s,I),p=o?
 ot(o.expression,B)?.get("inputs"):void 0;if(p&&Ce(B.evaluate(p)).some(l=>l.split(":").at(-1)?.trim()===n))return!0;for(let l of s.members){if(e.default.isPropertyDeclaration(
 l)&&["\u0275cmp","\u0275dir"].includes(me(l.name)??"")&&l.type&&e.default.isTypeReferenceNode(l.type)){let h=l.type.typeArguments?.[3];if(h&&e.default.isTypeLiteralNode(
 h)){for(let y of h.members)if(e.default.isPropertySignature(y)&&y.type&&(e.default.isLiteralTypeNode(y.type)&&e.default.isStringLiteral(y.type.literal)&&y.type.
 literal.text===n||e.default.isTypeLiteralNode(y.type)&&y.type.members.some(S=>e.default.isPropertySignature(S)&&me(S.name)==="alias"&&S.type&&e.default.isLiteralTypeNode(
 S.type)&&e.default.isStringLiteral(S.type.literal)&&S.type.literal.text===n)))return!0}}for(let h of Et(l)){let y=e.default.isCallExpression(h.expression)?h.expression:
-void 0;if(qe(y?.expression??h.expression,s.getSourceFile(),I)!=="Input")continue;if(((y?B.evaluate(y.arguments[0]).values:[]).flatMap(k=>typeof k=="string"?[k]:
+void 0;if($e(y?.expression??h.expression,s.getSourceFile(),I)!=="Input")continue;if(((y?B.evaluate(y.arguments[0]).values:[]).flatMap(k=>typeof k=="string"?[k]:
 k&&typeof k=="object"&&!Array.isArray(k)&&typeof k.alias=="string"?[k.alias]:[])[0]??me(l.name))===n)return!0}if(e.default.isPropertyDeclaration(l)&&l.initializer&&
-e.default.isCallExpression(l.initializer)){let h=l.initializer.expression;if(qe(h,s.getSourceFile(),I)==="input"||e.default.isPropertyAccessExpression(h)&&h.name.
-text==="required"&&qe(h.expression,s.getSourceFile(),I)==="input"){let S=l.initializer.arguments.at(-1);if(((S?B.evaluate(S).values.flatMap(k=>k&&typeof k=="obj\
-ect"&&!Array.isArray(k)&&typeof k.alias=="string"?[k.alias]:[]):[])[0]??me(l.name))===n)return!0}}}return!1}let Ki=new Map;function pn(t,n,s,o,p=new Map,l,h,y=at,S,w=!1){
+e.default.isCallExpression(l.initializer)){let h=l.initializer.expression;if($e(h,s.getSourceFile(),I)==="input"||e.default.isPropertyAccessExpression(h)&&h.name.
+text==="required"&&$e(h.expression,s.getSourceFile(),I)==="input"){let S=l.initializer.arguments.at(-1);if(((S?B.evaluate(S).values.flatMap(k=>k&&typeof k=="obj\
+ect"&&!Array.isArray(k)&&typeof k.alias=="string"?[k.alias]:[]):[])[0]??me(l.name))===n)return!0}}}return!1}let Wi=new Map;function pn(t,n,s,o,p=new Map,l,h,y=at,S,w=!1){
 let k=(0,oe.parseTemplate)(s,Ut(u,t),{preserveWhitespaces:!1});if(a++,k.errors?.length){for(let F of k.errors)j(t,"parse-error",F.msg,n,h?h(F.span.start.offset):
-o+F.span.start.offset);return}q?.template(k.nodes,ee(t,n,s,h??(F=>o+F),["Angular message"]),p,(F,V)=>(0,Ie.templateOpeningContext)(s.slice(F,V)),I,gi);let A=S?Ki.
-get(S)??new Set:new Set;S&&Ki.set(S,A);let C=new Set;function W(F,V){if(!F||typeof F!="object"||C.has(F))return;C.add(F);let L=F.startSourceSpan,M=L?[...V,s.slice(
-L.start.offset,L.end.offset)]:V,$=R=>{let _=R.rule==="unapproved-component"?(0,Ie.withBaselineSubject)(R,"Angular declaration",R.message):R;v.emit(_.severity===
+o+F.span.start.offset);return}$?.template(k.nodes,ee(t,n,s,h??(F=>o+F),["Angular message"]),p,(F,V)=>(0,Ie.templateOpeningContext)(s.slice(F,V)),I,hi);let A=S?Wi.
+get(S)??new Set:new Set;S&&Wi.set(S,A);let C=new Set;function W(F,V){if(!F||typeof F!="object"||C.has(F))return;C.add(F);let L=F.startSourceSpan,M=L?[...V,s.slice(
+L.start.offset,L.end.offset)]:V,q=R=>{let _=R.rule==="unapproved-component"?(0,Ie.withBaselineSubject)(R,"Angular declaration",R.message):R;v.emit(_.severity===
 "error"?(0,Ie.withBaselineContext)(_,"Template",...M.map(Ie.templateOpeningContext)):_)};if((F.name||F.tagName)&&F.attributes&&F.inputs){let R=F.name??"ng-templ\
 ate",_=x=>R!==":svg:rect"&&(x==="width"||x==="height")&&Mn.hasElement(R,[]),Z=F.name||F.tagName==="ng-template"?F.attributes:[],G=F.name||F.tagName==="ng-templa\
 te"?F.inputs:[],T=x=>{let z=x.sourceSpan?.start?.offset??F.sourceSpan?.start?.offset??0;return D(t,n,h?h(z):o+z)},O=s.slice(F.startSourceSpan?.start?.offset??F.
-sourceSpan.start.offset,F.startSourceSpan?.end?.offset??F.sourceSpan.end.offset),N={...v,emit:x=>$({...x,source:`${O} :: ${x.source}`})};for(let x of Z)x.name===
-"stroke-width"&&ya(F)||(x.name==="class"&&(0,Ee.checkClasses)(x.value,T(x),N,y),x.name==="style"&&(0,Ee.checkCSS)(x.value,T(x),N),(["fill","stroke","stroke-widt\
+sourceSpan.start.offset,F.startSourceSpan?.end?.offset??F.sourceSpan.end.offset),N={...v,emit:x=>q({...x,source:`${O} :: ${x.source}`})};for(let x of Z)x.name===
+"stroke-width"&&Fa(F)||(x.name==="class"&&(0,Ee.checkClasses)(x.value,T(x),N,y),x.name==="style"&&(0,Ee.checkCSS)(x.value,T(x),N),(["fill","stroke","stroke-widt\
 h","opacity","font-size","font-family","font-weight"].includes(x.name)||_(x.name))&&(0,Ee.checkStyle)(x.name,x.value,T(x),N));let{matches:P,angularElement:H}=w?
-{matches:new Set,angularElement:!1}:Vi(F,l,!S);if(!w){for(let x of P){a++;let z=O;if(x.ownership==="application"&&x.inspection==="outside"){if(A.has(x))continue;
-A.add(x);let J=Ut(u,x.file),Q=x.usage==="warning"?"warning":"error";$({...We(T(F),"unchecked-local-component",Q,`Angular ${x.kind} ${x.name} in ${J} matches ${x.
+{matches:new Set,angularElement:!1}:Ri(F,l,!S);if(!w){for(let x of P){a++;let z=O;if(x.ownership==="application"&&x.inspection==="outside"){if(A.has(x))continue;
+A.add(x);let J=Ut(u,x.file),Q=x.usage==="warning"?"warning":"error";q({...We(T(F),"unchecked-local-component",Q,`Angular ${x.kind} ${x.name} in ${J} matches ${x.
 selector}. Its declaration is outside checks.source_roots, so its body was not inspected.`,`Add ${JSON.stringify(J)} or its directory to checks.source_roots to \
-inspect the component body.`,z),component:{name:x.name,declaration:J,selector:x.selector,ownership:"application",inspection:"outside",usage:Q}})}else if(x.usage===
-"error"){let J=l?.declarations.get(x)??[];if(x.ownership==="external"&&J.some(Yo))continue;let Q=J[0];$(We(T(F),"unapproved-component","error",`Unapproved Angul\
-ar ${x.kind} ${x.name} (${Q?.module??"unknown module"}:${Q?.export??x.name}) matches ${x.selector}.`,x.ownership==="external"&&Q?"Approve the exported identity \
-and module with a reason, or use a generated/local component.":jn,s.slice(F.sourceSpan.start.offset,F.sourceSpan.end.offset)))}}!Mn.hasElement(R,[])&&!["ng-temp\
-late","ng-content"].includes(R)&&!H&&![...P].some(x=>x.kind==="component")&&$(We(T(F),"unapproved-component","error",`Unknown custom element ${R}; its Angular i\
-dentity cannot be approved.`,jn,s.slice(F.sourceSpan.start.offset,F.sourceSpan.end.offset)))}for(let x of G)if(x.type===3)Ne(Je(x.value,p),"style",x.name,T(x),x.
-unit??"",N,y);else if(x.type===2){let z=Je(x.value,p);(z.dynamic||z.values.some(st))&&Ne({values:[x.name],dynamic:!1},"class","",T(x),"",N,y)}else x.name==="cla\
-ss"||x.name==="ngClass"?Ne(Je(x.value,p),"class","",T(x),"",N,y):x.name==="style"||x.name==="ngStyle"?Ne(Je(x.value,p),x.name==="ngStyle"?"style":"css","",T(x),
-"",N,y):(_(x.name)&&(x.type===1||x.type===0&&![...P].some(z=>z.kind==="component"||Zo(z,x.name)))||x.type===1&&["fill","stroke","opacity","font-size","stroke-wi\
-dth"].includes(x.name))&&Ne(Je(x.value,p),"style",x.name,T(x),"",N,y)}for(let R of["children","branches","cases","nodes"])if(Array.isArray(F[R]))for(let _ of F[R])
-W(_,M);for(let R of["empty","placeholder","loading","error"])F[R]&&W(F[R],M)}for(let F of k.nodes)W(F,[])}async function qn(t,n){let s=K.default.resolve(K.default.
+inspect the component body. ${di}`,z),component:{name:x.name,declaration:J,selector:x.selector,ownership:"application",inspection:"outside",usage:Q}})}else if(x.
+usage==="error"){let J=l?.declarations.get(x)??[];if(x.ownership==="external"&&J.some(Qo))continue;let Q=J[0];q(We(T(F),"unapproved-component","error",`Unapprov\
+ed Angular ${x.kind} ${x.name} (${Q?.module??"unknown module"}:${Q?.export??x.name}) matches ${x.selector}.`,x.ownership==="external"&&Q?"Approve the exported i\
+dentity and module with a reason, or use a generated/local component.":jn,s.slice(F.sourceSpan.start.offset,F.sourceSpan.end.offset)))}}!Mn.hasElement(R,[])&&![
+"ng-template","ng-content"].includes(R)&&!H&&![...P].some(x=>x.kind==="component")&&q(We(T(F),"unapproved-component","error",`Unknown custom element ${R}; its A\
+ngular identity cannot be approved.`,jn,s.slice(F.sourceSpan.start.offset,F.sourceSpan.end.offset)))}for(let x of G)if(x.type===3)Ne(Je(x.value,p),"style",x.name,
+T(x),x.unit??"",N,y);else if(x.type===2){let z=Je(x.value,p);(z.dynamic||z.values.some(st))&&Ne({values:[x.name],dynamic:!1},"class","",T(x),"",N,y)}else x.name===
+"class"||x.name==="ngClass"?Ne(Je(x.value,p),"class","",T(x),"",N,y):x.name==="style"||x.name==="ngStyle"?Ne(Je(x.value,p),x.name==="ngStyle"?"style":"css","",T(
+x),"",N,y):(_(x.name)&&(x.type===1||x.type===0&&![...P].some(z=>z.kind==="component"||Jo(z,x.name)))||x.type===1&&["fill","stroke","opacity","font-size","stroke\
+-width"].includes(x.name))&&Ne(Je(x.value,p),"style",x.name,T(x),"",N,y)}for(let R of["children","branches","cases","nodes"])if(Array.isArray(F[R]))for(let _ of F[R])
+W(_,M);for(let R of["empty","placeholder","loading","error"])F[R]&&W(F[R],M)}for(let F of k.nodes)W(F,[])}async function $n(t,n){let s=K.default.resolve(K.default.
 dirname(t),n);if(X(r,s)||K.default.relative(u,s).split(K.default.sep).some(p=>Wt.has(p))){j(t,"source-error",`External template/style points into excluded outpu\
-t: ${n}.`);return}let o=await te(s);if(o!==void 0)return cn.add(s),{file:s,text:o}}function $n(t,n=new Set){if(!t)return"scoped";if(n.has(t))return"unknown";if(n=
-new Set(n).add(t),e.default.isParenthesizedExpression(t)||e.default.isAsExpression(t)||e.default.isSatisfiesExpression(t))return $n(t.expression,n);if(e.default.
-isPropertyAccessExpression(t)&&qe(t.expression,t.getSourceFile(),I)==="ViewEncapsulation"){if(t.name.text==="None")return"global";if(t.name.text==="Emulated")return"\
+t: ${n}.`);return}let o=await te(s);if(o!==void 0)return cn.add(s),{file:s,text:o}}function qn(t,n=new Set){if(!t)return"scoped";if(n.has(t))return"unknown";if(n=
+new Set(n).add(t),e.default.isParenthesizedExpression(t)||e.default.isAsExpression(t)||e.default.isSatisfiesExpression(t))return qn(t.expression,n);if(e.default.
+isPropertyAccessExpression(t)&&$e(t.expression,t.getSourceFile(),I)==="ViewEncapsulation"){if(t.name.text==="None")return"global";if(t.name.text==="Emulated")return"\
 scoped";if(t.name.text==="ShadowDom")return"shadow"}if(e.default.isNumericLiteral(t))return t.text==="2"?"global":t.text==="3"?"shadow":t.text==="0"?"scoped":"u\
 nknown";if(e.default.isIdentifier(t)){let s=I.getSymbolAtLocation(t);s&&s.flags&e.default.SymbolFlags.Alias&&(s=I.getAliasedSymbol(s));let o=s?.valueDeclaration;
-if(o&&e.default.isVariableDeclaration(o)&&o.initializer&&e.default.isVariableDeclarationList(o.parent)&&o.parent.flags&e.default.NodeFlags.Const)return $n(o.initializer,
+if(o&&e.default.isVariableDeclaration(o)&&o.initializer&&e.default.isVariableDeclarationList(o.parent)&&o.parent.flags&e.default.NodeFlags.Const)return qn(o.initializer,
 n)}return"unknown"}function Hn(t){let n=new Set;for(;!n.has(t);){if(n.add(t),e.default.isParenthesizedExpression(t)||e.default.isAsExpression(t)||e.default.isTypeAssertionExpression(
 t)||e.default.isNonNullExpression(t)||e.default.isSatisfiesExpression(t)){t=t.expression;continue}let s=e.default.isIdentifier(t)&&B.symbol(t)?.valueDeclaration;
 if(s&&e.default.isVariableDeclaration(s)&&s.initializer){t=s.initializer;continue}break}return t}function Oe(t){let n=I.getTypeAtLocation(t);if((n.isUnion()?n.types:
@@ -1173,7 +1173,7 @@ some(p=>p.getSourceFile().fileName.replaceAll("\\","/").includes("/node_modules/
 e.default.isPropertyAccessExpression(t)?t.name:t)?.valueDeclaration;if(o&&(e.default.isParameter(o)||e.default.isPropertyDeclaration(o))&&o.type&&e.default.isTypeReferenceNode(
 o.type)&&e.default.isIdentifier(o.type.typeName)){let p=qo(o.type.typeName,o.getSourceFile());return p?.module==="@angular/core"&&p.export==="Renderer2"}return!1}
 function Xe(t,n){let s=I.getTypeAtLocation(t);if((s.isUnion()?s.types:[s]).some(l=>{let h=l.getSymbol();return!!h&&(!n||n.includes(h.name))&&!!h.declarations?.some(
-y=>K.default.basename(y.getSourceFile().fileName)==="lib.dom.d.ts"&&de.some(S=>X(S,y.getSourceFile().fileName)))}))return!0;let p=Hn(t);return p!==t&&Xe(p,n)}function Wi(t){
+y=>K.default.basename(y.getSourceFile().fileName)==="lib.dom.d.ts"&&de.some(S=>X(S,y.getSourceFile().fileName)))}))return!0;let p=Hn(t);return p!==t&&Xe(p,n)}function Ui(t){
 if(Ge(t)||Xe(t,["Attr","NamedNodeMap","CSSStyleDeclaration","Document","HTMLDocument","XMLDocument","DOMTokenList","DOMStringMap"]))return!0;let n=I.getTypeAtLocation(
 t);return(n.isUnion()?n.types:[n]).some(o=>{let p=o.getSymbol()?.name;return!!p&&p.startsWith("CSS")&&Xe(t)})}function Gn(t,n=new Set){if(n.has(t))return!1;for(n=
 new Set(n).add(t);e.default.isParenthesizedExpression(t)||e.default.isAsExpression(t)||e.default.isNonNullExpression(t);)t=t.expression;let s=B.symbol(t)?.valueDeclaration;
@@ -1183,7 +1183,7 @@ buteNode","getAttributeNodeNS","createAttribute","createAttributeNS"].includes(o
 symbol(t);return n?.name==="Object"&&!!n.declarations?.some(s=>de.some(o=>X(o,s.getSourceFile().fileName)))}function Yt(t){let n=pe(t.expression,I);if(n?.name!==
 "assign"||!fn(n.receiver)||!B.nativeIntact("Object")||t.arguments.length<2||!Oe(t.arguments[0]))return;let s=[];for(let o of t.arguments.slice(1)){if(!e.default.
 isObjectLiteralExpression(o))return;for(let p of o.properties){if(!e.default.isPropertyAssignment(p))return;let l=e.default.isComputedPropertyName(p.name)?Qe(p.
-name.expression,I):me(p.name);if(l===void 0)return;s.push({name:l,value:p.initializer})}}return s}let Pt=!1,_e=!1,_n=new Set,St=new Map,mn=new Set,Ui=new Map,Qt=new Map,
+name.expression,I):me(p.name);if(l===void 0)return;s.push({name:l,value:p.initializer})}}return s}let Pt=!1,_e=!1,_n=new Set,St=new Map,mn=new Set,zi=new Map,Qt=new Map,
 Dt=new Map,gn=new Map,Zt=()=>({selectors:new Set,optional:new Set,classesUnknown:!1,idUnknown:!1,classAlternatives:[new Set]}),Jt=(t,n)=>{if(!(!t||!n||t.length*
 n.length>128))return[...new Map(t.flatMap(s=>n.map(o=>{let p=new Set([...s,...o]);return[[...p].sort().join(" "),p]}))).values()]},hn=t=>{if(t!==Le){if(typeof t==
 "string")return[new Set(t.split(/\s+/).filter(Boolean).map(n=>"."+n))];if(Array.isArray(t)){if(Tt.has(t)){let n=t.map(hn);return n.every(s=>!!s)?n.flatMap(s=>s):
@@ -1196,32 +1196,32 @@ s.values.some(st))&&l.push(new Set(["."+n.slice(6)])),t.classAlternatives=Jt(t.c
 string")for(let S of y.split(/\s+/).filter(Boolean))p("."+S);else if(Array.isArray(y))for(let S of y)l(S);else if(y&&typeof y=="object")for(let[S,w]of Object.entries(
 y))st(w)&&l(S)};for(let y of et(s))l(y);t.classesUnknown||=!!s.fragments||s.dynamic&&!o;let h=et(s).map(hn);t.classAlternatives=Jt(t.classAlternatives,!s.dynamic&&
 !s.fragments&&h.every(y=>!!y)?h.flatMap(y=>y):void 0)}else if(n==="id"){for(let l of et(s))(typeof l=="string"||typeof l=="number")&&String(l)&&p("#"+l);t.idUnknown||=
-s.dynamic||!!s.fragments}},yn=new Map,zi=new Map,gt=t=>{let n=zi.get(t);return n||zi.set(t,n=Zt()),n},qi=[],Nt=new Map,Qn=new Map,Fn=new Set,$i=new Set,en=(t,n,s=!1)=>{
+s.dynamic||!!s.fragments}},yn=new Map,$i=new Map,gt=t=>{let n=$i.get(t);return n||$i.set(t,n=Zt()),n},qi=[],Nt=new Map,Qn=new Map,Fn=new Set,Hi=new Set,en=(t,n,s=!1)=>{
 if(_n.add(t),n||Fn.add(t),n&&s){let o=gn.get(t)??new Set;o.add(n),gn.set(t,o)}},It=(t,n,s)=>t.set(n,t.has(n)?Ye([t.get(n),s]):s);v.customPropertyWrites=_n;let tn=(t,n)=>{
-t.dynamic&&(v.customPropertyWrites="unknown");for(let s of Ce(t))s.startsWith("--")&&(en(s),n&&!n.fragments&&St.set(s,[...St.get(s)??[],...Ce(n)]))},Hi=t=>{t.dynamic&&
+t.dynamic&&(v.customPropertyWrites="unknown");for(let s of Ce(t))s.startsWith("--")&&(en(s),n&&!n.fragments&&St.set(s,[...St.get(s)??[],...Ce(n)]))},Gi=t=>{t.dynamic&&
 (v.customPropertyWrites="unknown");for(let n of Ce(t))try{kt.default.parse(n).walkDecls(s=>{s.prop.startsWith("--")&&(en(s.prop),t.fragments||St.set(s.prop,[...St.
-get(s.prop)??[],s.value]))})}catch{v.customPropertyWrites="unknown"}},ht=t=>{Pt=!0,Hi(t)},Gi=t=>{let n=t.parent;return!e.default.isVariableDeclaration(n)||!e.default.
+get(s.prop)??[],s.value]))})}catch{v.customPropertyWrites="unknown"}},ht=t=>{Pt=!0,Gi(t)},_i=t=>{let n=t.parent;return!e.default.isVariableDeclaration(n)||!e.default.
 isIdentifier(n.name)||B.exported(n)||n.initializer!==t||!e.default.isVariableDeclarationList(n.parent)||!(n.parent.flags&e.default.NodeFlags.Const)?!1:B.references(
 n).every(s=>{let o=s.parent;return(e.default.isPropertyAccessExpression(o)||e.default.isElementAccessExpression(o))&&o.expression===s||e.default.isCallExpression(
 o)&&o.arguments[0]===s&&!!Yt(o)})},Zn=new Set(["getAttribute","getAttributeNS","getAttributeNode","getAttributeNodeNS","getAttributeNames","hasAttribute","hasAt\
 tributeNS","hasAttributes","getBoundingClientRect","getClientRects","querySelector","querySelectorAll","matches","closest","contains","compareDocumentPosition",
 "getRootNode","checkVisibility","isDefaultNamespace","lookupNamespaceURI","lookupPrefix","hasChildNodes","getPropertyValue","getPropertyPriority","getComputedSt\
 yle","isSameNode","isEqualNode","item","getNamedItem","getNamedItemNS","toString","addEventListener","removeEventListener","createAttribute","createAttributeNS",
-"createElement","createElementNS","createTextNode","createDocumentFragment"]),_i=new Set(["setProperty","removeProperty","setStyle","removeStyle","setAttribute",
+"createElement","createElementNS","createTextNode","createDocumentFragment"]),Yi=new Set(["setProperty","removeProperty","setStyle","removeStyle","setAttribute",
 "removeAttribute","setAttributeNS","removeAttributeNS","setAttributeNode","setAttributeNodeNS","removeAttributeNode","toggleAttribute"]);for(let[t]of c){let s=function(o){
-if(e.default.isTypeNode(o))return;let p=pe(o,I);if(p&&Gn(p.receiver)&&B.written(o)&&(_e=!0,Oo(o.parent)&&o.parent.left===o&&["value","nodeValue","textContent"].
-includes(p.name??"")?ht(Fi(o.parent)):v.customPropertyWrites="unknown"),p&&Wi(p.receiver)){if(I.getTypeAtLocation(o).flags&(e.default.TypeFlags.Any|e.default.TypeFlags.
+if(e.default.isTypeNode(o))return;let p=pe(o,I);if(p&&Gn(p.receiver)&&B.written(o)&&(_e=!0,jo(o.parent)&&o.parent.left===o&&["value","nodeValue","textContent"].
+includes(p.name??"")?ht(bi(o.parent)):v.customPropertyWrites="unknown"),p&&Ui(p.receiver)){if(I.getTypeAtLocation(o).flags&(e.default.TypeFlags.Any|e.default.TypeFlags.
 Unknown)&&(_e=!0,v.customPropertyWrites="unknown"),B.written(o)){let S=Oe(p.receiver)&&p.name!==void 0,w=Ge(p.receiver)&&p.name==="style";!S&&!w&&(_e=!0),Xe(p.receiver,
 ["Attr"])&&(_e=!0,Gn(p.receiver)||(v.customPropertyWrites="unknown"))}let h=e.default.isCallExpression(o.parent)&&o.parent.expression===o,y=I.getTypeAtLocation(
-o);y.getCallSignatures().length&&!Zn.has(p.name??"")&&!_i.has(p.name??"")&&(_e=!0,Xe(p.receiver,["CSSStyleSheet","CSSGroupingRule","CSSStyleRule","CSSKeyframesR\
-ule","CSSKeyframeRule","NamedNodeMap","Attr"])&&(v.customPropertyWrites="unknown")),!h&&y.getCallSignatures().length&&_i.has(p.name??"")&&(v.customPropertyWrites=
+o);y.getCallSignatures().length&&!Zn.has(p.name??"")&&!Yi.has(p.name??"")&&(_e=!0,Xe(p.receiver,["CSSStyleSheet","CSSGroupingRule","CSSStyleRule","CSSKeyframesR\
+ule","CSSKeyframeRule","NamedNodeMap","Attr"])&&(v.customPropertyWrites="unknown")),!h&&y.getCallSignatures().length&&Yi.has(p.name??"")&&(v.customPropertyWrites=
 "unknown")}if((e.default.isPropertyAccessExpression(o)||e.default.isElementAccessExpression(o)||e.default.isCallExpression(o)||e.default.isNewExpression(o)||e.default.
 isIdentifier(o)&&!(e.default.isPropertyAccessExpression(o.parent)&&o.parent.name===o)&&!((e.default.isVariableDeclaration(o.parent)||e.default.isParameter(o.parent)||
-e.default.isPropertyDeclaration(o.parent))&&o.parent.name===o))&&Wi(o)){let h=o;for(;(e.default.isParenthesizedExpression(h.parent)||e.default.isAsExpression(h.
+e.default.isPropertyDeclaration(o.parent))&&o.parent.name===o))&&Ui(o)){let h=o;for(;(e.default.isParenthesizedExpression(h.parent)||e.default.isAsExpression(h.
 parent)||e.default.isNonNullExpression(h.parent))&&h.parent.expression===h;)h=h.parent;let y=h.parent,S=(e.default.isPropertyAccessExpression(y)||e.default.isElementAccessExpression(
 y))&&y.expression===h,w=e.default.isCallExpression(y)&&y.arguments.includes(h)&&(()=>{let A=pe(y.expression,I),C=B.symbol(y.expression);return A&&Zn.has(A.name??
 "")&&Xe(A.receiver)||!!C&&Zn.has(C.name)&&!!C.declarations?.some(W=>K.default.basename(W.getSourceFile().fileName)==="lib.dom.d.ts")})(),k=e.default.isCallExpression(
-y)&&y.arguments[0]===h&&Oe(h)&&!!Yt(y);!S&&!w&&!k&&!Gi(h)&&(_e=!0,v.customPropertyWrites="unknown")}if(p){let h=!!(I.getTypeAtLocation(p.receiver).flags&(e.default.
+y)&&y.arguments[0]===h&&Oe(h)&&!!Yt(y);!S&&!w&&!k&&!_i(h)&&(_e=!0,v.customPropertyWrites="unknown")}if(p){let h=!!(I.getTypeAtLocation(p.receiver).flags&(e.default.
 TypeFlags.Any|e.default.TypeFlags.Unknown)),y=p.name,S=Oe(p.receiver),w=ct(p.receiver),k=Ge(p.receiver);if(y&&(["setProperty","removeProperty"].includes(y)&&(S||
 h)||["setStyle","removeStyle"].includes(y)&&(w||h)||["setAttribute","removeAttribute","setAttributeNS","removeAttributeNS","setAttributeNode","setAttributeNodeN\
 S","removeAttributeNode","toggleAttribute"].includes(y)&&(k||w||h))&&!(e.default.isCallExpression(o.parent)&&o.parent.expression===o)&&(v.customPropertyWrites="\
@@ -1230,7 +1230,7 @@ C))||C.expression!==p.receiver)&&(v.customPropertyWrites="unknown")}}if((e.defau
 isIdentifier(o)&&!(e.default.isPropertyAccessExpression(o.parent)&&o.parent.name===o)&&!((e.default.isVariableDeclaration(o.parent)||e.default.isParameter(o.parent)||
 e.default.isPropertyDeclaration(o.parent))&&o.parent.name===o))&&Oe(o)){let h=o;for(;(e.default.isParenthesizedExpression(h.parent)||e.default.isAsExpression(h.
 parent)||e.default.isNonNullExpression(h.parent))&&h.parent.expression===h;)h=h.parent;let y=h.parent;!((e.default.isPropertyAccessExpression(y)||e.default.isElementAccessExpression(
-y))&&y.expression===h)&&!(e.default.isCallExpression(y)&&y.arguments[0]===h&&Yt(y))&&!Gi(h)&&(v.customPropertyWrites="unknown")}if(e.default.isCallExpression(o)){
+y))&&y.expression===h)&&!(e.default.isCallExpression(y)&&y.arguments[0]===h&&Yt(y))&&!_i(h)&&(v.customPropertyWrites="unknown")}if(e.default.isCallExpression(o)){
 let h=pe(o.expression,I);if(h){let y=h.name,S=h.receiver;Xe(S)&&I.getTypeAtLocation(o).flags&(e.default.TypeFlags.Any|e.default.TypeFlags.Unknown)&&(_e=!0,v.customPropertyWrites=
 "unknown");let w=!!(I.getTypeAtLocation(S).flags&(e.default.TypeFlags.Any|e.default.TypeFlags.Unknown));if(y&&["setProperty","removeProperty"].includes(y)&&(Oe(
 S)||w)&&tn(B.evaluate(o.arguments[0]),y==="setProperty"&&Oe(S)?B.evaluate(o.arguments[1]):void 0),y&&["setStyle","removeStyle"].includes(y)&&(ct(S)||w)&&tn(B.evaluate(
@@ -1239,7 +1239,7 @@ o.arguments[ct(S)?1:0]);k.dynamic?v.customPropertyWrites="unknown":Ce(k).include
 S)?2:1])):v.customPropertyWrites="unknown")}if(y&&["setAttributeNS","removeAttributeNS","toggleAttribute"].includes(y)&&(Ge(S)||w)){let k=B.evaluate(o.arguments[y===
 "toggleAttribute"?0:1]);k.dynamic?v.customPropertyWrites="unknown":Ce(k).includes("style")&&(y==="setAttributeNS"?Ge(S)?ht(B.evaluate(o.arguments[2])):v.customPropertyWrites=
 "unknown":Pt=!0)}if(y&&["setAttributeNode","setAttributeNodeNS","removeAttributeNode"].includes(y)&&(Ge(S)||w)&&(y==="removeAttributeNode"?Pt=!0:v.customPropertyWrites=
-"unknown"),y&&["insertRule","replaceSync","replace"].includes(y)&&Xe(S)&&(_e=!0,v.customPropertyWrites="unknown",Hi(B.evaluate(o.arguments[0]))),y&&Xe(S,["Named\
+"unknown"),y&&["insertRule","replaceSync","replace"].includes(y)&&Xe(S)&&(_e=!0,v.customPropertyWrites="unknown",Gi(B.evaluate(o.arguments[0]))),y&&Xe(S,["Named\
 NodeMap"])&&["removeNamedItem","removeNamedItemNS","setNamedItem","setNamedItemNS"].includes(y)&&(_e=!0,y.startsWith("remove")?Pt=!0:v.customPropertyWrites="unk\
 nown"),y==="assign"&&fn(S)&&o.arguments[0]&&Xe(o.arguments[0],["Attr","NamedNodeMap","CSSStyleSheet","CSSStyleRule"])&&(_e=!0,v.customPropertyWrites="unknown"),
 y==="assign"&&fn(S)&&o.arguments[0]&&Ge(o.arguments[0])){B.nativeIntact("Object")||(v.customPropertyWrites="unknown");for(let k of o.arguments.slice(1)){if(!e.default.
@@ -1248,214 +1248,214 @@ isObjectLiteralExpression(k)){v.customPropertyWrites="unknown";continue}for(let 
 B.evaluate(A.initializer))}}}if(y==="assign"&&fn(S)&&o.arguments[0]&&Oe(o.arguments[0])){let k=Yt(o);if(!k)v.customPropertyWrites="unknown";else for(let A of k)
 if(A.name==="cssText")ht(B.evaluate(A.value));else if(A.name.startsWith("--")){en(A.name);let C=B.evaluate(A.value);C.fragments||St.set(A.name,[...St.get(A.name)??
 [],...Ce(C)])}}}}e.default.isDeleteExpression(o)&&e.default.isElementAccessExpression(o.expression)&&Oe(o.expression.expression)&&tn(B.evaluate(o.expression.argumentExpression));
-let l=bi(o);if(l){let h=l.target,y=l.value,S=pe(h,I);S&&Oe(S.receiver)&&S.name?.startsWith("--")&&tn({values:[S.name],dynamic:!1},y()),S?.name==="style"&&Ge(S.receiver)&&
+let l=vi(o);if(l){let h=l.target,y=l.value,S=pe(h,I);S&&Oe(S.receiver)&&S.name?.startsWith("--")&&tn({values:[S.name],dynamic:!1},y()),S?.name==="style"&&Ge(S.receiver)&&
 ht(y()),S?.name==="cssText"&&Oe(S.receiver)&&ht(y()),e.default.isPropertyAccessExpression(h)&&h.name.text==="cssText"&&(Oe(h.expression)||I.getTypeAtLocation(h.
 expression).flags&(e.default.TypeFlags.Any|e.default.TypeFlags.Unknown))&&ht(y()),e.default.isElementAccessExpression(h)&&Oe(h.expression)&&tn(B.evaluate(h.argumentExpression))}
-e.default.forEachChild(o,s)};var Xo=s;if(!t.endsWith(".ts"))continue;let n=Ae.getSourceFile(t);n&&s(n)}let Yi=new Set,nn=!1;function on(t,n=new Map,s,o=!1){let p=(0,oe.parseTemplate)(
-t,"custom-property-write-coverage");for(let k of p.styles)Yi.add(k);if((p.styleUrls.length||/<link\b[^>]*\bstylesheet\b/i.test(t))&&(nn=!0),p.errors?.length){v.
-customPropertyWrites="unknown";return}let l=new Set,h=s&&mt(s,I),y=h&&ot(h.expression,B),S=s?Di(s,y):void 0;!o&&S?.incompleteModule&&(_e=!0,v.customPropertyWrites=
-"unknown");function w(k,A=[],C=!1){if(!k||typeof k!="object"||l.has(k))return;l.add(k);let W=Zt(),F=new Map,V=!1,L=!1,M=!1,$=!1,R=typeof k.name=="string"&&k.name!==
+e.default.forEachChild(o,s)};var ea=s;if(!t.endsWith(".ts"))continue;let n=Ae.getSourceFile(t);n&&s(n)}let Qi=new Set,nn=!1;function on(t,n=new Map,s,o=!1){let p=(0,oe.parseTemplate)(
+t,"custom-property-write-coverage");for(let k of p.styles)Qi.add(k);if((p.styleUrls.length||/<link\b[^>]*\bstylesheet\b/i.test(t))&&(nn=!0),p.errors?.length){v.
+customPropertyWrites="unknown";return}let l=new Set,h=s&&mt(s,I),y=h&&ot(h.expression,B),S=s?Ni(s,y):void 0;!o&&S?.incompleteModule&&(_e=!0,v.customPropertyWrites=
+"unknown");function w(k,A=[],C=!1){if(!k||typeof k!="object"||l.has(k))return;l.add(k);let W=Zt(),F=new Map,V=!1,L=!1,M=!1,q=!1,R=typeof k.name=="string"&&k.name!==
 "ng-container"&&k.name!=="ng-template",_=new Set;typeof k.name=="string"&&_.add(k.name);let Z=(P,H)=>{en(P,s,o),It(F,P,H)},G=P=>{(P.dynamic||P.values.some(H=>typeof H!=
 "string"))&&(V=!0,v.customPropertyWrites="unknown");for(let H of Ce(P))try{kt.default.parse(H).walkDecls(x=>{x.prop.startsWith("--")&&Z(x.prop,{values:[x.value],
 dynamic:!1})})}catch{V=!0,v.customPropertyWrites="unknown"}};for(let P of R?k.attributes??[]:[]){if(P.name==="style"&&G({values:[P.value],dynamic:!1}),P.name===
 "class")for(let H of P.value.split(/\s+/).filter(Boolean))_.add("."+H);P.name==="id"&&_.add("#"+P.value)}for(let P of R?k.inputs??[]:[]){if(P.type===2?Yn(W,"cla\
-ss."+P.name,Je(P.value,n)):["class","ngClass","id"].includes(P.name)&&Yn(W,P.name,Je(P.value,n),Bo.get((P.value.ast??P.value).constructor)==="LiteralMap"),P.type===
+ss."+P.name,Je(P.value,n)):["class","ngClass","id"].includes(P.name)&&Yn(W,P.name,Je(P.value,n),Ko.get((P.value.ast??P.value).constructor)==="LiteralMap"),P.type===
 3&&P.name.startsWith("--")){let H=Je(P.value,n);Z(P.name.replace(/^--%NS%/,"--"),{...H,values:H.values.map(x=>typeof x=="number"&&P.unit?`${x}${P.unit}`:x)})}else if(P.
 name==="style")V=!0,v.customPropertyWrites="unknown",G(Je(P.value,n));else if(P.name==="ngStyle"){V=!0,v.customPropertyWrites="unknown";let H=Je(P.value,n);(H.dynamic||
 !H.values.length||H.values.some(x=>!x||typeof x!="object"||Array.isArray(x)))&&(V=!0,v.customPropertyWrites="unknown");for(let x of H.values)if(x&&typeof x=="ob\
 ject"&&!Array.isArray(x))for(let[z,J]of Object.entries(x))z.startsWith("--")&&Z(z,zt(J))}(P.name==="class"||P.name==="ngClass"||P.type===2)&&(M=!0),P.name==="id"&&
-($=!0),L=M||$}let T={selectors:_,values:F,uncertainStyles:V,uncertainClasses:L,unknownClassNames:M,unknownId:$,ancestors:A,bindings:W,hostDetached:C};if(s){if(o){
+(q=!0),L=M||q}let T={selectors:_,values:F,uncertainStyles:V,uncertainClasses:L,unknownClassNames:M,unknownId:q,ancestors:A,bindings:W,hostDetached:C};if(s){if(o){
 Xt(gt(s),W);let P=Dt.get(s)??new Map;for(let[H,x]of F)It(P,H,x);Dt.set(s,P)}else if(R){let P=Qt.get(s)??[];P.push(T),Qt.set(s,P)}}if(!o&&s&&k.attributes&&k.inputs){
-let P=[...Vi(k,S).matches];P.some(x=>x.ownership==="application"&&x.inspection==="outside")&&(_e=!0,v.customPropertyWrites="unknown",T.uncertainStyles=T.uncertainClasses=
+let P=[...Ri(k,S).matches];P.some(x=>x.ownership==="application"&&x.inspection==="outside")&&(_e=!0,v.customPropertyWrites="unknown",T.uncertainStyles=T.uncertainClasses=
 T.unknownClassNames=T.unknownId=!0);let H=P.filter(x=>x.node&&S?.declarations.has(x)&&!(x.ownership==="application"&&x.inspection==="outside"));R&&H.length&&qi.
 push({owner:s,subject:T,matches:H,values:F,selectors:_,state:W})}let O=k.tagName==="ng-template"?[]:R?[...A,T]:A,N=C||k.tagName==="ng-template";for(let P of["ch\
 ildren","branches","cases","nodes"])if(Array.isArray(k[P]))for(let H of k[P])w(H,O,N);for(let P of["empty","placeholder","loading","error"])k[P]&&w(k[P],O,N)}for(let k of p.
-nodes)w(k)}let Jn=new Map,Qi=new Set,bn=new Set,Jo=(t,n)=>{try{(n?di.default.parse(t):kt.default.parse(t)).walkAtRules("property",s=>{bn.add(s.params.trim())})}catch{}},
-vn=!1,Zi=(t,n=!1,s=!1)=>{if(s&&Qi.add(t),Jn.has(t))return;let o=[];try{let p=n?di.default.parse(t):kt.default.parse(t);n&&p.walkAtRules(l=>{/^(mixin|include|extend|function|if|else|for|each|while|use|forward|import)$/.
+nodes)w(k)}let Jn=new Map,Zi=new Set,bn=new Set,Xo=(t,n)=>{try{(n?pi.default.parse(t):kt.default.parse(t)).walkAtRules("property",s=>{bn.add(s.params.trim())})}catch{}},
+vn=!1,Ji=(t,n=!1,s=!1)=>{if(s&&Zi.add(t),Jn.has(t))return;let o=[];try{let p=n?pi.default.parse(t):kt.default.parse(t);n&&p.walkAtRules(l=>{/^(mixin|include|extend|function|if|else|for|each|while|use|forward|import)$/.
 test(l.name)&&(vn=!0)}),p.walkDecls(l=>{if(!l.prop.startsWith("--"))return;/\$|#\{/.test(l.prop)&&(vn=!0);let h=l.parent?.type==="rule"?l.parent.selector:void 0,
 y=!0;for(let w=l.parent?.parent;w&&w.type!=="root";w=w.parent)(w.type!=="atrule"||!/^(media|container|supports|layer)$/.test(w.name))&&(y=!1);let S=y?h?.split("\
 ,").map(w=>w.trim()).filter(w=>/^(?:[a-z][\w-]*)?(?:[.#][\w-]+)*$/.test(w)&&!!w)??[]:[];S.length||o.push({name:l.prop});for(let w of S)o.push({name:l.prop,value:l.
 value,selector:w})}),p.walkAtRules("property",l=>{o.push({name:l.params.trim()}),bn.add(l.params.trim())})}catch{vn=!0}Jn.set(t,o)},Sn=new Set,Vt=new Set,Rt=new Set,
-an=new Set;for(let[t,n]of c){if(!t.endsWith(".ts"))continue;let s=Ae.getSourceFile(t);if(s)for(let o of qt(s)){let p=mt(o,I);if(!p)continue;mn.add(o);let l=(A,C)=>{
-en(A,o,!0);let W=Dt.get(o)??new Map;It(W,A,C),Dt.set(o,W)};for(let A of o.members)for(let C of Et(A)){if(!e.default.isCallExpression(C.expression))continue;let W=qe(
+an=new Set;for(let[t,n]of c){if(!t.endsWith(".ts"))continue;let s=Ae.getSourceFile(t);if(s)for(let o of $t(s)){let p=mt(o,I);if(!p)continue;mn.add(o);let l=(A,C)=>{
+en(A,o,!0);let W=Dt.get(o)??new Map;It(W,A,C),Dt.set(o,W)};for(let A of o.members)for(let C of Et(A)){if(!e.default.isCallExpression(C.expression))continue;let W=$e(
 C.expression.expression,s,I);if(W!=="HostBinding"){if(!W&&I.getTypeAtLocation(C.expression.expression).flags&(e.default.TypeFlags.Any|e.default.TypeFlags.Unknown)){
-v.customPropertyWrites="unknown";let R=gt(o);R.classesUnknown=R.idUnknown=!0}continue}let F=vi(C.expression,A);if(F.dynamic){v.customPropertyWrites="unknown";let R=gt(
-o);R.classesUnknown=R.idUnknown=!0}let V=e.default.isPropertyDeclaration(A)?B.declarationValue(A):{values:[],dynamic:!0},L=[...new Set(Ce(F))],M=gt(o),$=[];for(let R of L){
-let _=R,Z=L.length>1?Zt():M;if(Yn(Z,_,V),$.push(Z),_.startsWith("style.--")){let[G,T]=_.slice(6).split(".");l(G,{...V,dynamic:V.dynamic||F.dynamic||L.length>1,values:V.
+v.customPropertyWrites="unknown";let R=gt(o);R.classesUnknown=R.idUnknown=!0}continue}let F=Si(C.expression,A);if(F.dynamic){v.customPropertyWrites="unknown";let R=gt(
+o);R.classesUnknown=R.idUnknown=!0}let V=e.default.isPropertyDeclaration(A)?B.declarationValue(A):{values:[],dynamic:!0},L=[...new Set(Ce(F))],M=gt(o),q=[];for(let R of L){
+let _=R,Z=L.length>1?Zt():M;if(Yn(Z,_,V),q.push(Z),_.startsWith("style.--")){let[G,T]=_.slice(6).split(".");l(G,{...V,dynamic:V.dynamic||F.dynamic||L.length>1,values:V.
 values.map(O=>typeof O=="number"&&T?`${O}${T}`:O)})}else if(_==="style"){v.customPropertyWrites="unknown";for(let G of Ce(V))try{kt.default.parse(G).walkDecls(T=>{
-T.prop.startsWith("--")&&l(T.prop,{values:[T.value],dynamic:!1})})}catch{v.customPropertyWrites="unknown"}}}L.length>1&&$.some(R=>R.selectors.size||R.classesUnknown||
-R.idUnknown)&&(M.keyAlternatives??=[]).push($)}let h=ot(p.expression,B);if(!h){v.customPropertyWrites="unknown";continue}let y=new Map;for(let A of o.members){let C=me(
+T.prop.startsWith("--")&&l(T.prop,{values:[T.value],dynamic:!1})})}catch{v.customPropertyWrites="unknown"}}}L.length>1&&q.some(R=>R.selectors.size||R.classesUnknown||
+R.idUnknown)&&(M.keyAlternatives??=[]).push(q)}let h=ot(p.expression,B);if(!h){v.customPropertyWrites="unknown";continue}let y=new Map;for(let A of o.members){let C=me(
 A.name);C&&e.default.isPropertyDeclaration(A)&&A.initializer?y.set(C,A.initializer):C&&e.default.isMethodDeclaration(A)&&e.default.isIdentifier(A.name)&&y.set(C,
 A.name)}let S=h.get("template");if(S){let A=B.evaluate(S);A.dynamic&&(v.customPropertyWrites="unknown");for(let C of Ce(A))on(C,y,o)}let w=h.get("templateUrl");
-if(w){let A=B.evaluate(w);A.dynamic&&(v.customPropertyWrites="unknown");for(let C of Ce(A)){let W=await qn(t,C);W?($i.add(W.file),on(W.text,y,o)):v.customPropertyWrites=
+if(w){let A=B.evaluate(w);A.dynamic&&(v.customPropertyWrites="unknown");for(let C of Ce(A)){let W=await $n(t,C);W?(Hi.add(W.file),on(W.text,y,o)):v.customPropertyWrites=
 "unknown"}}let k=h.get("host");if(k){let A=B.evaluate(k);if(A.dynamic){v.customPropertyWrites="unknown";let C=gt(o);C.classesUnknown=C.idUnknown=!0}for(let C of A.
 values)if(C&&typeof C=="object"&&!Array.isArray(C))for(let[W,F]of Object.entries(C)){if((W==="class"||W==="id")&&typeof F!="string"){let V=gt(o);W==="class"?V.classesUnknown=
 !0:V.idUnknown=!0}if((W==="class"||W==="id")&&typeof F=="string"){let V=yn.get(o)??new Set;if(W==="class")for(let L of F.split(/\s+/).filter(Boolean))V.add("."+
 L);else F&&V.add("#"+F);yn.set(o,V)}W==="style"&&on(`<div style="${String(F).replaceAll("&","&amp;").replaceAll('"',"&quot;")}"></div>`,y,o,!0),/^\[(?:attr\.)?(?:style|ngStyle|class|ngClass|id)(?:\.|\])/.
-test(W)&&typeof F=="string"&&on(`<div ${W}="${F.replaceAll("&","&amp;").replaceAll('"',"&quot;")}"></div>`,y,o,!0)}}}}for(let[t,n]of c)t.endsWith(".html")&&!$i.
+test(W)&&typeof F=="string"&&on(`<div ${W}="${F.replaceAll("&","&amp;").replaceAll('"',"&quot;")}"></div>`,y,o,!0)}}}}for(let[t,n]of c)t.endsWith(".html")&&!Hi.
 has(t)&&on(n);for(let t of qi){let n=new Map;for(let o of t.matches)for(let p of yn.get(o.node)??[])t.selectors.add(p);for(let o of t.matches)if(o.kind==="direc\
 tive")for(let[p,l]of Dt.get(o.node)??[])It(n,p,{...l,dynamic:!0,classDomain:void 0});let s=Zt();Xt(s,t.state);for(let o of t.matches)Xt(s,gt(o.node));Object.assign(
 t.state,s);for(let o of t.matches){let p=new Map;for(let[h,y]of t.values)It(p,h,{...y,dynamic:!0,classDomain:void 0});for(let[h,y]of n)It(p,h,y);let l=Nt.get(o.
 node)??[];l.push({id:{},values:p,selectors:new Set(t.selectors),state:s,parent:t.owner,subject:t.subject}),Nt.set(o.node,l)}n.size&&Qn.set(t.values,n)}if(Pt)for(let t of _n)
-Fn.add(t);let Ji=t=>!!t&&!t.dynamic&&t.values.length>0&&Ve(t.values).every(n=>(typeof n=="string"||typeof n=="number")&&!!String(n).trim()&&!/^(initial|inherit|unset|revert|revert-layer)$/i.
+Fn.add(t);let Xi=t=>!!t&&!t.dynamic&&t.values.length>0&&Ve(t.values).every(n=>(typeof n=="string"||typeof n=="number")&&!!String(n).trim()&&!/^(initial|inherit|unset|revert|revert-layer)$/i.
 test(String(n).trim())),Mt=t=>et(t).filter(n=>typeof n=="string"||typeof n=="number").map(String),sn=t=>t?Ve(t.values).filter(n=>typeof n=="string"||typeof n=="\
-number").map(String).filter(n=>!t.fragments||Mt(t).includes(n)||!Ko.test(n)):[];for(let t of mn){let n=[],s={selectors:[":host"],host:!0};for(let[l,h]of Dt.get(
-t)??[])n.push({name:l,selector:":host",origin:s,values:sn(h),fragments:h.fragments,wholeValues:Mt(h),complete:!_e&&Ji(h)&&!(Nt.get(t)??[]).some(y=>y.values.has(
+number").map(String).filter(n=>!t.fragments||Mt(t).includes(n)||!Wo.test(n)):[];for(let t of mn){let n=[],s={selectors:[":host"],host:!0};for(let[l,h]of Dt.get(
+t)??[])n.push({name:l,selector:":host",origin:s,values:sn(h),fragments:h.fragments,wholeValues:Mt(h),complete:!_e&&Xi(h)&&!(Nt.get(t)??[]).some(y=>y.values.has(
 l))&&!Fn.has(l)&&[...gn.get(l)??[]].every(y=>y===t)});let o=Qt.get(t)??[],p=new Set(o.flatMap(l=>[...l.selectors]));for(let l of p){let h=o.filter(S=>S.selectors.
 has(l)||S.uncertainClasses&&(l.startsWith(".")||l.startsWith("#"))),y=new Set(h.flatMap(S=>[...S.values.keys()]));for(let S of y){let w=!_e&&h.length>0&&h.every(
-k=>!k.uncertainStyles&&!k.uncertainClasses&&Ji(k.values.get(S)))&&!Fn.has(S)&&!gn.get(S)?.size;for(let k of h){let A=k.values.get(S);n.push({name:S,selector:l,values:sn(
+k=>!k.uncertainStyles&&!k.uncertainClasses&&Xi(k.values.get(S)))&&!Fn.has(S)&&!gn.get(S)?.size;for(let k of h){let A=k.values.get(S);n.push({name:S,selector:l,values:sn(
 A),complete:w,fragments:A?.fragments,wholeValues:A?Mt(A):[],subjectSelectors:[...k.selectors],partialSubject:!0,subjectClassesUnknown:k.unknownClassNames,subjectIdUnknown:k.
 unknownId,subjectId:k.values,origin:{subjectId:k.values,selectors:[...k.selectors]}})}}}for(let l of o)for(let h of l.ancestors)for(let[y,S]of[...h.values,...Qn.
 get(h.values)??[]])for(let w of l.selectors)n.push({name:y,selector:w,values:sn(S),fragments:S.fragments,wholeValues:Mt(S),complete:!1,subjectSelectors:[...l.selectors],
 partialSubject:!0,subjectClassesUnknown:l.unknownClassNames,subjectIdUnknown:l.unknownId,subjectId:l.values,inherited:!0,origin:{subjectId:h.values,selectors:[...h.
 selectors]}});for(let l of o)for(let[h,y]of Qn.get(l.values)??[])for(let S of l.selectors)n.push({name:h,selector:S,values:sn(y),fragments:y.fragments,wholeValues:Mt(
-y),complete:!1,subjectSelectors:[...l.selectors],subjectId:l.values,origin:{subjectId:l.values,selectors:[...l.selectors]}});Ui.set(t,n)}for(let[t,n]of c){if(!t.
-endsWith(".ts"))continue;let s=Ae.getSourceFile(t);if(s)for(let o of qt(s)){let p=mt(o,I);if(p?.kind!=="component")continue;let l=ot(p.expression,B),h=$n(l?.get(
+y),complete:!1,subjectSelectors:[...l.selectors],subjectId:l.values,origin:{subjectId:l.values,selectors:[...l.selectors]}});zi.set(t,n)}for(let[t,n]of c){if(!t.
+endsWith(".ts"))continue;let s=Ae.getSourceFile(t);if(s)for(let o of $t(s)){let p=mt(o,I);if(p?.kind!=="component")continue;let l=ot(p.expression,B),h=qn(l?.get(
 "encapsulation"));(h==="scoped"||h==="shadow")&&Sn.add(o),h!=="unknown"&&Vt.add(o),h==="shadow"&&Rt.add(o),h==="unknown"&&an.add(o),h==="unknown"&&Me(t,n,l.get(
 "encapsulation").getStart(),"Angular style encapsulation cannot be resolved; its class approvals remain component-local.");let y=new Set;dn.set(o,y);let S=[];Bn.
-set(o,S);let w=(A,C=!1)=>{S.push({css:A,scss:C}),Jo(A,C),h==="global"&&Zi(A,C,!0);for(let W of(0,Ee.collectLocalClasses)(A,C))y.add(W),h==="global"&&at.add(W)},
+set(o,S);let w=(A,C=!1)=>{S.push({css:A,scss:C}),Xo(A,C),h==="global"&&Ji(A,C,!0);for(let W of(0,Ee.collectLocalClasses)(A,C))y.add(W),h==="global"&&at.add(W)},
 k=l?.get("styles");if(ce&&k&&B.evaluate(k).dynamic&&(nn=!0),k)for(let A of vt(k))!X(r,A.expression.getSourceFile().fileName)&&await zn(A.expression.getSourceFile().
-fileName)&&w(A.value);for(let A of["styleUrl","styleUrls"]){let C=l?.get(A);if(C){ce&&B.evaluate(C).dynamic&&(nn=!0);for(let W of Ce(B.evaluate(C))){let F=await qn(
-t,W);if(!F){nn=!0;continue}Mi.set(F.file,F.text),(h==="global"?Wn:Kn).add(F.file),w(F.text,F.file.endsWith(".scss"))}}}}}for(let[t,n]of c)if(/\.(css|scss)$/.test(
-t)&&(!Kn.has(t)||Wn.has(t))){Zi(n,t.endsWith(".scss"));for(let s of(0,Ee.collectLocalClasses)(n,t.endsWith(".scss")))at.add(s)}for(let t of Wn)for(let n of(0,Ee.collectLocalClasses)(
-Mi.get(t),t.endsWith(".scss")))at.add(n);for(let t of dn.values())for(let n of at)t.add(n);let xn=ce&&K.default.resolve(u,ce.sourceRoot),Xn=ce&&xn!==void 0?Lo(ce,
-new Map([...c].filter(([t])=>/\.(css|scss)$/.test(t)).map(([t,n])=>[Ut(u,t),n])),[...Yi,...[...Bn.values()].flatMap(t=>t.map(n=>n.css))],v.customPropertyWrites,
-bn,!nn&&i.source_roots.some(t=>X(K.default.resolve(u,t),xn))):void 0,Xi=new Map,eo=new Map,to=(t,n)=>{if(!t.parent)return!0;if(!(t.subject?.hostDetached||an.has(
-t.parent)))return Rt.has(t.parent)?n:(n?eo:Xi).get(t.parent)};for(let t of[!1,!0]){let n=t?eo:Xi,s=!0;for(;s;){s=!1;for(let o of mn){if(n.has(o))continue;let p=(Nt.
-get(o)??[]).map(h=>to(h,t)),l=p.every(h=>h===!0)?!0:p.every(h=>h===!1)?!1:void 0;l!==void 0&&(n.set(o,l),s=!0)}}}let no=new Set,io=new WeakMap,wn=(t,n,s)=>{if(n.
-keyAlternatives?.length){let S=io.get(n.selectors);if(S)return S.flatMap(k=>wn(t,k,s));let w=[{...n,keyAlternatives:void 0}];for(let k of n.keyAlternatives){let A=[],
+fileName)&&w(A.value);for(let A of["styleUrl","styleUrls"]){let C=l?.get(A);if(C){ce&&B.evaluate(C).dynamic&&(nn=!0);for(let W of Ce(B.evaluate(C))){let F=await $n(
+t,W);if(!F){nn=!0;continue}Oi.set(F.file,F.text),(h==="global"?Wn:Kn).add(F.file),w(F.text,F.file.endsWith(".scss"))}}}}}for(let[t,n]of c)if(/\.(css|scss)$/.test(
+t)&&(!Kn.has(t)||Wn.has(t))){Ji(n,t.endsWith(".scss"));for(let s of(0,Ee.collectLocalClasses)(n,t.endsWith(".scss")))at.add(s)}for(let t of Wn)for(let n of(0,Ee.collectLocalClasses)(
+Oi.get(t),t.endsWith(".scss")))at.add(n);for(let t of dn.values())for(let n of at)t.add(n);let xn=ce&&K.default.resolve(u,ce.sourceRoot),Xn=ce&&xn!==void 0?Po(ce,
+new Map([...c].filter(([t])=>/\.(css|scss)$/.test(t)).map(([t,n])=>[Ut(u,t),n])),[...Qi,...[...Bn.values()].flatMap(t=>t.map(n=>n.css))],v.customPropertyWrites,
+bn,!nn&&i.source_roots.some(t=>X(K.default.resolve(u,t),xn))):void 0,eo=new Map,to=new Map,no=(t,n)=>{if(!t.parent)return!0;if(!(t.subject?.hostDetached||an.has(
+t.parent)))return Rt.has(t.parent)?n:(n?to:eo).get(t.parent)};for(let t of[!1,!0]){let n=t?to:eo,s=!0;for(;s;){s=!1;for(let o of mn){if(n.has(o))continue;let p=(Nt.
+get(o)??[]).map(h=>no(h,t)),l=p.every(h=>h===!0)?!0:p.every(h=>h===!1)?!1:void 0;l!==void 0&&(n.set(o,l),s=!0)}}}let io=new Set,oo=new WeakMap,wn=(t,n,s)=>{if(n.
+keyAlternatives?.length){let S=oo.get(n.selectors);if(S)return S.flatMap(k=>wn(t,k,s));let w=[{...n,keyAlternatives:void 0}];for(let k of n.keyAlternatives){let A=[],
 C=!1;for(let W of w)for(let F of k){if(A.length>=128){C=!0;continue}let V=Zt();Xt(V,W),Xt(V,F),V.keyBranch={},A.push(V)}if(w=A,C&&(v.customPropertyWrites="unkno\
-wn",!no.has(s))){let W=s.getSourceFile();Me(W.fileName,W.text,s.getStart(),"HostBinding selector alternatives exceed 128; bounded candidates were inspected and \
-coverage remains unknown."),no.add(s)}}return io.set(n.selectors,w),w.flatMap(k=>wn(t,k,s))}let o=[...t],p=new Set([...o,...n.selectors]),l=o.filter(S=>S.startsWith(
+wn",!io.has(s))){let W=s.getSourceFile();Me(W.fileName,W.text,s.getStart(),"HostBinding selector alternatives exceed 128; bounded candidates were inspected and \
+coverage remains unknown."),io.add(s)}}return oo.set(n.selectors,w),w.flatMap(k=>wn(t,k,s))}let o=[...t],p=new Set([...o,...n.selectors]),l=o.filter(S=>S.startsWith(
 ".")),h=n.classAlternatives?.map(S=>({classes:new Set([...S,...l]),identity:S})),y=[...p].filter(S=>S.startsWith("#"));return(h?.length?h:[void 0]).flatMap(S=>(y.
 length>1?y:[void 0]).map(w=>{let k=[...p].filter(C=>(!S||!C.startsWith(".")||S.classes.has(C))&&(!w||!C.startsWith("#")||C===w)),A=new Set([...n.optional].filter(
 C=>k.includes(C)));if([...A].some(C=>C.startsWith(".")))for(let C of k)C.startsWith(".")&&A.add(C);if([...A].some(C=>C.startsWith("#")))for(let C of k)C.startsWith(
 "#")&&A.add(C);return{selectors:k,subjectClassesUnknown:n.classesUnknown,subjectIdUnknown:n.idUnknown,subjectOptionalSelectors:[...A],classBranch:S?.identity,idBranch:w,
-keyBranch:n.keyBranch}}))},Ot=new Map;function oo(t,n=[]){let s=Ot.get(t);if(s)return s;let o=new Set(yn.get(t)),p=Nt.get(t),l=(Ii.get(t)??[new oe.CssSelector]).
+keyBranch:n.keyBranch}}))},Ot=new Map;function ao(t,n=[]){let s=Ot.get(t);if(s)return s;let o=new Set(yn.get(t)),p=Nt.get(t),l=(Vi.get(t)??[new oe.CssSelector]).
 map(w=>{let k=new Set;w.element&&k.add(w.element);for(let A of w.classNames)k.add("."+A);for(let A=0;A<w.attrs.length;A+=2)w.attrs[A]==="id"&&w.attrs[A+1]&&k.add(
 "#"+w.attrs[A+1]);return{id:{owner:t,selector:w},values:new Map,selectors:k,state:gt(t)}}),h=128,S=(p?.length?p.every(w=>w.parent===t)?[...l,...p]:p:l).flatMap(
-w=>{let k=wn([...o,...w.selectors],w.state,t),A=Math.min(32,Math.floor(h/k.length)),C=w.parent&&w.subject&&n.length<8&&![...n,t].includes(w.parent),W=C?oo(w.parent,
+w=>{let k=wn([...o,...w.selectors],w.state,t),A=Math.min(32,Math.floor(h/k.length)),C=w.parent&&w.subject&&n.length<8&&![...n,t].includes(w.parent),W=C?ao(w.parent,
 [...n,t]):[],F=W.filter(L=>L.depth<8).slice(0,A),V=!!w.parent&&(!C||F.length<W.length);return h=Math.max(0,h-F.length*k.length),(F.length?F:[void 0]).flatMap(L=>k.
-map(M=>{let $=L||k.length>1?{application:w.id,parent:L?.id,variant:M}:w.id,R=_=>w.subject?.hostDetached||w.parent&&an.has(w.parent)?void 0:w.parent&&Rt.has(w.parent)?
-_:L?_?L.facts.sharedStyles:L.facts.documentStyles:to(w,_);return{id:$,owner:t,depth:L?L.depth+1:0,values:w.values,facts:{...M,applicationId:$,host:!0,selectors:[
+map(M=>{let q=L||k.length>1?{application:w.id,parent:L?.id,variant:M}:w.id,R=_=>w.subject?.hostDetached||w.parent&&an.has(w.parent)?void 0:w.parent&&Rt.has(w.parent)?
+_:L?_?L.facts.sharedStyles:L.facts.documentStyles:no(w,_);return{id:q,owner:t,depth:L?L.depth+1:0,values:w.values,facts:{...M,applicationId:q,host:!0,selectors:[
 ":host",...M.selectors],documentStyles:R(!1),sharedStyles:R(!0),untrackedSupply:V||!w.subject?.hostDetached&&L?.facts.untrackedSupply},parent:L&&w.subject?{context:L,
-subject:w.subject}:void 0}}))});return Ot.set(t,S),S}for(let t of mn)oo(t);let ao=(t,n)=>{let s=t.match(/^[a-z][\w-]*|[.#][\w-]+/g)??[];return new Set(s.filter(
+subject:w.subject}:void 0}}))});return Ot.set(t,S),S}for(let t of mn)ao(t);let so=(t,n)=>{let s=t.match(/^[a-z][\w-]*|[.#][\w-]+/g)??[];return new Set(s.filter(
 o=>o.startsWith("#"))).size<=1&&s.length>0&&s.every(o=>n.selectors.includes(o)||o.startsWith(".")&&n.subjectClassesUnknown||o.startsWith("#")&&n.subjectIdUnknown)},
-so=new Map;function ei(t){let n=so.get(t);if(n)return n;let s=new Map;for(let o of Qt.get(t.owner)??[]){let p=wn(o.selectors,o.bindings,t.owner);s.set(o.values,
+ro=new Map;function ei(t){let n=ro.get(t);if(n)return n;let s=new Map;for(let o of Qt.get(t.owner)??[]){let p=wn(o.selectors,o.bindings,t.owner);s.set(o.values,
 p.map(l=>({...l,applicationId:t.id,hostDetached:o.hostDetached,documentStyles:o.hostDetached||an.has(t.owner)?void 0:Rt.has(t.owner)?!1:t.facts.documentStyles,sharedStyles:o.
 hostDetached||an.has(t.owner)?void 0:Rt.has(t.owner)?!0:t.facts.sharedStyles,subjectId:p.length>1?{node:o.values,variant:l}:o.values})))}for(let o of Qt.get(t.owner)??
-[]){let p=o.ancestors.flatMap(l=>s.get(l.values)??[]);for(let l of s.get(o.values)??[])l.nativeAncestors=p}return so.set(t,s),s}let ro=new Map,uo=t=>{if(!t.parent)
+[]){let p=o.ancestors.flatMap(l=>s.get(l.values)??[]);for(let l of s.get(o.values)??[])l.nativeAncestors=p}return ro.set(t,s),s}let uo=new Map,lo=t=>{if(!t.parent)
 return[];let{context:n,subject:s}=t.parent;return(ei(n).get(s.values)??[]).filter(o=>o.keyBranch===t.facts.keyBranch&&(!o.classBranch||!t.facts.classBranch||o.classBranch===
-t.facts.classBranch)&&(!o.idBranch||!t.facts.idBranch||o.idBranch===t.facts.idBranch))},ti=t=>{let n=ro.get(t);return n||(n=kn("",t.owner,Sn.has(t.owner),[t]),ro.
-set(t,n)),n},ni=new Map,lo=new Map,co=new Map;for(let t of Ot.values())for(let n of t)if(n.parent){let{context:s}=n.parent,o;if(n.facts.supply=p=>(o||(o=uo(n).map(
-h=>(0,Ee.customPropertyResolver)(ti(s),h,"incoming"))),{complete:!1,candidates:o.map(h=>h(p)).flatMap(h=>h.candidates)}),Vt.has(n.owner))for(let p of uo(n)){if(p.
-sharedStyles!==!0)continue;let l=ni.get(p)??[];l.push(n),ni.set(p,l),p.sameHost=h=>({complete:!1,candidates:l.flatMap(y=>{let S=lo.get(y);return S||(S=(0,Ee.customPropertyResolver)(
-ti(y),y.facts,"own"),lo.set(y,S)),S(h).candidates})})}}for(let[t,n]of Nt)if(Vt.has(t)){for(let s of n)if(s.parent&&s.subject)for(let o of Ot.get(s.parent)??[])for(let p of ei(
+t.facts.classBranch)&&(!o.idBranch||!t.facts.idBranch||o.idBranch===t.facts.idBranch))},ti=t=>{let n=uo.get(t);return n||(n=kn("",t.owner,Sn.has(t.owner),[t]),uo.
+set(t,n)),n},ni=new Map,co=new Map,po=new Map;for(let t of Ot.values())for(let n of t)if(n.parent){let{context:s}=n.parent,o;if(n.facts.supply=p=>(o||(o=lo(n).map(
+h=>(0,Ee.customPropertyResolver)(ti(s),h,"incoming"))),{complete:!1,candidates:o.map(h=>h(p)).flatMap(h=>h.candidates)}),Vt.has(n.owner))for(let p of lo(n)){if(p.
+sharedStyles!==!0)continue;let l=ni.get(p)??[];l.push(n),ni.set(p,l),p.sameHost=h=>({complete:!1,candidates:l.flatMap(y=>{let S=co.get(y);return S||(S=(0,Ee.customPropertyResolver)(
+ti(y),y.facts,"own"),co.set(y,S)),S(h).candidates})})}}for(let[t,n]of Nt)if(Vt.has(t)){for(let s of n)if(s.parent&&s.subject)for(let o of Ot.get(s.parent)??[])for(let p of ei(
 o).get(s.subject.values)??[])ni.get(p)?.some(l=>l.owner===t)||(p.untrackedSupply=!0)}function kn(t,n,s=!1,o){let p=[...Jn].filter(([L])=>L!==t).flatMap(([L,M])=>M.
-map($=>({...$,shared:Qi.has(L)}))),l=new Set(p.map(L=>L.name)),h=vn||v.customPropertyWrites==="unknown"?"unknown":new Set([...v.customPropertyWrites??[],...l]),
+map(q=>({...q,shared:Zi.has(L)}))),l=new Set(p.map(L=>L.name)),h=vn||v.customPropertyWrites==="unknown"?"unknown":new Set([...v.customPropertyWrites??[],...l]),
 y=[],S=[],w=[],k=new Set,A=new Map,C=!n||!s&&Vt.has(n),W=o??(n&&!C?Ot.get(n)??[]:[...Ot.values()].flat()),F=(L,M)=>!!n&&M.owner===n||(n?L.sharedStyles:L.documentStyles)===
-!0;for(let L of W){let M=L.id,$=L.facts,R=ei(L),_=F($,L);if(!_&&![...R.values()].some(G=>G.some(T=>F(T,L))))continue;S.push($),_&&(!n||L.owner===n)&&k.add($);let Z=s?
-{applicationId:M,host:!0,selectors:[":host"]}:$;for(let G of Ui.get(L.owner)??[]){let T=G.subjectId?R.get(G.subjectId)??[void 0]:[void 0];for(let O of T){if(O?!F(
+!0;for(let L of W){let M=L.id,q=L.facts,R=ei(L),_=F(q,L);if(!_&&![...R.values()].some(G=>G.some(T=>F(T,L))))continue;S.push(q),_&&(!n||L.owner===n)&&k.add(q);let Z=s?
+{applicationId:M,host:!0,selectors:[":host"]}:q;for(let G of zi.get(L.owner)??[]){let T=G.subjectId?R.get(G.subjectId)??[void 0]:[void 0];for(let O of T){if(O?!F(
 O,L):!_)continue;let N=G.origin?.host?[Z]:G.origin?.subjectId===G.subjectId&&O?[O]:G.origin?.subjectId?R.get(G.origin.subjectId)??[G.origin]:[G.origin];for(let P of N)
 y.push({...G,applicationId:M,subjectId:O?.subjectId??G.subjectId,subjectSelectors:O?.selectors??G.subjectSelectors,subjectClassesUnknown:O?.subjectClassesUnknown??
 G.subjectClassesUnknown,subjectIdUnknown:O?.subjectIdUnknown??G.subjectIdUnknown,subjectOptionalSelectors:O?.subjectOptionalSelectors??G.subjectOptionalSelectors,
 complete:G.complete&&!l.has(G.name)&&(!O||!O.subjectClassesUnknown&&!O.subjectIdUnknown&&!O.subjectOptionalSelectors?.length),origin:P?{...P,applicationId:M}:void 0})}}
 if(_)for(let[G,T]of L.values)y.push({name:G,selector:":host",applicationId:M,origin:Z,incomingHost:!0,values:sn(T),fragments:T.fragments,wholeValues:Mt(T),complete:!1});
-for(let G of R.values())for(let T of G)if(F(T,L)){w.push(T),L.owner!==n&&!T.hostDetached&&Vt.has(L.owner)&&A.set(T,O=>{let N=co.get(L);return N||(N=(0,Ee.customPropertyResolver)(
-ti(L),L.facts),co.set(L,N)),N(O)});for(let O of p)if((O.shared?T.sharedStyles:T.documentStyles)===!0&&O.selector&&O.value!==void 0&&ao(O.selector,T))for(let N of T.
+for(let G of R.values())for(let T of G)if(F(T,L)){w.push(T),L.owner!==n&&!T.hostDetached&&Vt.has(L.owner)&&A.set(T,O=>{let N=po.get(L);return N||(N=(0,Ee.customPropertyResolver)(
+ti(L),L.facts),po.set(L,N)),N(O)});for(let O of p)if((O.shared?T.sharedStyles:T.documentStyles)===!0&&O.selector&&O.value!==void 0&&so(O.selector,T))for(let N of T.
 selectors)y.push({name:O.name,selector:N,values:[O.value],applicationId:M,complete:!1,subjectSelectors:T.selectors,subjectClassesUnknown:T.subjectClassesUnknown,
-subjectIdUnknown:T.subjectIdUnknown,subjectOptionalSelectors:T.subjectOptionalSelectors,subjectId:T.subjectId,origin:T})}if(_)for(let G of p)(G.shared?$.sharedStyles:
-$.documentStyles)===!0&&G.selector&&G.value!==void 0&&ao(G.selector,$)&&y.push({name:G.name,selector:":host",applicationId:M,origin:Z,values:[G.value],complete:!1})}
+subjectIdUnknown:T.subjectIdUnknown,subjectOptionalSelectors:T.subjectOptionalSelectors,subjectId:T.subjectId,origin:T})}if(_)for(let G of p)(G.shared?q.sharedStyles:
+q.documentStyles)===!0&&G.selector&&G.value!==void 0&&so(G.selector,q)&&y.push({name:G.name,selector:":host",applicationId:M,origin:Z,values:[G.value],complete:!1})}
 if(!n)for(let L of p)L.selector&&L.value!==void 0&&y.push({name:L.name,selector:L.selector,values:[L.value],complete:!1});let V=xn&&n&&X(xn,n.getSourceFile().fileName)&&
 Vt.has(n)&&!Rt.has(n);return{...v,documentProperties:V?Xn?.lookup:void 0,customPropertyWrites:h,customPropertyValues:n?St:v.customPropertyValues,registeredCustomProperties:bn,
 scopedCustomProperties:y,componentStyles:s,hostSubjects:S,hostConsumers:k,nativeSubjects:w,hostInheritance:A,siblingStyles:n?Bn.get(n)?.filter(L=>L.css!==t):void 0}}
-for(let[t,n]of[...c]){let o=function(F,V,L,M=at){let $=B.evaluate(V),R=Ce($),_=D(t,n,F.getStart());for(let Z of R)Z==="style"?Ne(B.evaluate(L),"css","style",_,"",
+for(let[t,n]of[...c]){let o=function(F,V,L,M=at){let q=B.evaluate(V),R=Ce(q),_=D(t,n,F.getStart());for(let Z of R)Z==="style"?Ne(B.evaluate(L),"css","style",_,"",
 v,M):Z==="class"?Ne(B.evaluate(L),"class","class",_,"",v,M):["fill","stroke","stroke-width","opacity","font-size","font-family","font-weight","color","width","h\
-eight"].includes(Z)&&Ne(B.evaluate(L),"style",Z,_);$.dynamic&&Me(t,n,F.getStart(),"Dynamic DOM attribute name may write class/style/presentation values and requ\
+eight"].includes(Z)&&Ne(B.evaluate(L),"style",Z,_);q.dynamic&&Me(t,n,F.getStart(),"Dynamic DOM attribute name may write class/style/presentation values and requ\
 ires manual review.")},p=function(F){return e.default.isPropertyAccessExpression(F)&&F.name.text==="style"&&!!(I.getTypeAtLocation(F).flags&(e.default.TypeFlags.
 Any|e.default.TypeFlags.Unknown))},l=function(F,V,L){let M=I.getNonNullableType(I.getTypeAtLocation(V));I.getPropertyOfType(M,"finished")?.declarations?.some(R=>{
 let _=R.getSourceFile().fileName;return e.default.isInterfaceDeclaration(R.parent)&&R.parent.name.text==="Animation"&&K.default.basename(_)==="lib.dom.d.ts"&&de.
 some(Z=>X(Z,_))})&&(L&&I.getTypeAtLocation(L).flags&(e.default.TypeFlags.Null|e.default.TypeFlags.Undefined)||(a++,E(We(D(t,n,F.getStart()),"unresolved","warnin\
 g","Review how DOM animation completion is used. The callback or following code may only update presentation.","Verify save and approval outcomes independently \
 of animation completion, cancellation and reduced motion."))))},h=function(F,V,L){let M=pe(ke(V),I);M?.name==="finished"&&l(F,M.receiver,L)},y=function(F){let V=ke(
-F.expression),L=pe(V,I);if(!L)return;let{name:M,receiver:$}=L;M==="then"&&F.arguments[0]&&h(F,$,F.arguments[0]),M==="addEventListener"&&F.arguments[0]&&F.arguments[1]&&
-Qe(F.arguments[0],I)==="finish"&&l(F,$,F.arguments[1]),M==="animate"&&F.arguments[1]&&Oi($)&&Qo(F.arguments[1],D(t,n,F.getStart()))},S=function(F,V){let L=I.getSymbolAtLocation(
+F.expression),L=pe(V,I);if(!L)return;let{name:M,receiver:q}=L;M==="then"&&F.arguments[0]&&h(F,q,F.arguments[0]),M==="addEventListener"&&F.arguments[0]&&F.arguments[1]&&
+Qe(F.arguments[0],I)==="finish"&&l(F,q,F.arguments[1]),M==="animate"&&F.arguments[1]&&ji(q)&&Zo(F.arguments[1],D(t,n,F.getStart()))},S=function(F,V){let L=I.getSymbolAtLocation(
 F);return L&&I.getExportsOfModule(L).find(M=>M.name===V)},w=function(F){let V=new Set;for(;F&&F.flags&e.default.SymbolFlags.Alias;){if(V.has(F))return;V.add(F);
 let L=F.declarations?.[0];if(L&&e.default.isImportSpecifier(L)&&!L.isTypeOnly&&!L.parent.parent.isTypeOnly)F=S(L.parent.parent.parent.moduleSpecifier,(L.propertyName??
 L.name).text);else if(L&&e.default.isExportSpecifier(L)&&!L.isTypeOnly&&!L.parent.parent.isTypeOnly){let M=L.parent.parent.moduleSpecifier;F=M?S(M,(L.propertyName??
 L.name).text):I.getExportSpecifierLocalTargetSymbol(L)}else return}return F?.valueDeclaration},k=function(F){let V=ke(F.expression);for(;e.default.isVoidExpression(
 V)||e.default.isAwaitExpression(V);)V=ke(V.expression);if(!e.default.isCallExpression(V))return;let L=ke(V.expression),M;if(e.default.isIdentifier(L))M=I.getSymbolAtLocation(
 L);else{let Z=pe(L,I);if(!Z?.name)return;let G=ke(Z.receiver);if(!e.default.isIdentifier(G))return;let T=I.getSymbolAtLocation(G)?.declarations?.find(e.default.
-isNamespaceImport);if(!T||T.parent.isTypeOnly)return;M=S(T.parent.parent.moduleSpecifier,Z.name)}let $=w(M);if(!$||!e.default.isFunctionDeclaration($))return;let R=$.
+isNamespaceImport);if(!T||T.parent.isTypeOnly)return;M=S(T.parent.parent.moduleSpecifier,Z.name)}let q=w(M);if(!q||!e.default.isFunctionDeclaration(q))return;let R=q.
 name?.text,_={applyPlaybackIntent:"playback-model",appendPlaybackData:"playback-model",applyPlaybackEdit:"playback-editor-model",keyframeDrawing:"playback-drawi\
-ng-model",applyPlaybackProjectIntent:"playback-project",markPlaybackSaved:"playback-project"};if(R&&Object.hasOwn(_,R)&&fe($.getSourceFile().fileName)===fe(K.default.
+ng-model",applyPlaybackProjectIntent:"playback-project",markPlaybackSaved:"playback-project"};if(R&&Object.hasOwn(_,R)&&fe(q.getSourceFile().fileName)===fe(K.default.
 join(nt,_[R]+".ts"))){a++,E(We(D(t,n,V.getStart()),"unresolved","warning",`The playback state returned by ${R} is discarded.`,"Retain the accepted version. Chec\
-k rejected edits and save outcomes separately."));return}if((R==="applyDrawingIntent"||R==="markDrawingSaved")&&fe($.getSourceFile().fileName)===fe(K.default.join(
+k rejected edits and save outcomes separately."));return}if((R==="applyDrawingIntent"||R==="markDrawingSaved")&&fe(q.getSourceFile().fileName)===fe(K.default.join(
 nt,"drawing-model.ts"))){a++,E(We(D(t,n,V.getStart()),"unresolved","warning",`The drawing state returned by ${R} is discarded. The document is immutable.`,R==="\
 applyDrawingIntent"?"Check accepted and publish result.state. Keep rejected input available for correction.":"Publish the state after matching the successful sa\
-ve to the submitted version."));return}R!=="requestExecution"&&R!=="receiveExecution"&&R!=="stopExecutionObservation"||fe($.getSourceFile().fileName)!==fe(K.default.
+ve to the submitted version."));return}R!=="requestExecution"&&R!=="receiveExecution"&&R!=="stopExecutionObservation"||fe(q.getSourceFile().fileName)!==fe(K.default.
 join(nt,"execution-model.ts"))||(a++,E(We(D(t,n,V.getStart()),"unresolved","warning",`The execution state returned by ${R} is discarded. This function does not \
 update the job in place.`,R==="requestExecution"?"Check for a changed state and publish it before sending the request.":R==="stopExecutionObservation"?"Keep the\
  unknown outcome available for a lookup of the original operation.":"Apply only accepted updates to the current job. Ignore duplicate or stale responses.")))},A=function(F){
 let V=ke(F.expression),L=e.default.isIdentifier(V)?V.text:pe(V,I)?.name;if(!L||!["effect","computed","setInterval","requestAnimationFrame"].includes(L))return;let M=F.
-arguments[0]&&ke(F.arguments[0]);if(!M||!(e.default.isArrowFunction(M)||e.default.isFunctionExpression(M)))return;let $=!1,R=[];function _(Z){if(!e.default.isFunctionLike(
+arguments[0]&&ke(F.arguments[0]);if(!M||!(e.default.isArrowFunction(M)||e.default.isFunctionExpression(M)))return;let q=!1,R=[];function _(Z){if(!e.default.isFunctionLike(
 Z)){if(e.default.isCallExpression(Z)){let G=ke(Z.expression),T=pe(G,I),O=e.default.isIdentifier(G)?G.text:T?.name;if(T&&(O==="frame"||O==="state")){let P=I.getTypeAtLocation(
-T.receiver).getProperty(O)?.valueDeclaration?.getSourceFile().fileName;P&&fe(P)===fe(K.default.join(nt,"playback.ts"))&&($=!0)}O&&["save","approve","notify","se\
-nd","submit","fetch","setInterval","requestAnimationFrame"].includes(O)&&R.push(Z)}e.default.forEachChild(Z,_)}}if(_(M.body),!!$){a++,(L==="requestAnimationFram\
+T.receiver).getProperty(O)?.valueDeclaration?.getSourceFile().fileName;P&&fe(P)===fe(K.default.join(nt,"playback.ts"))&&(q=!0)}O&&["save","approve","notify","se\
+nd","submit","fetch","setInterval","requestAnimationFrame"].includes(O)&&R.push(Z)}e.default.forEachChild(Z,_)}}if(_(M.body),!!q){a++,(L==="requestAnimationFram\
 e"||L==="setInterval")&&R.unshift(F);for(let Z of R)E(We(D(t,n,Z.getStart()),"unresolved","warning","Review this timer or side effect in a playback observer.","\
 Use one clock. Seeking and replay must not repeat storage, approval or notification requests."))}},C=function(F,V=at){if(e.default.isExpressionStatement(F)&&k(F),
 e.default.isClassDeclaration(F)&&(V=dn.get(F)??at),e.default.isAwaitExpression(F)&&h(F,F.expression),e.default.isCallExpression(F)&&(y(F),A(F)),e.default.isBinaryExpression(
 F)&&[e.default.SyntaxKind.EqualsToken,e.default.SyntaxKind.QuestionQuestionEqualsToken,e.default.SyntaxKind.BarBarEqualsToken,e.default.SyntaxKind.AmpersandAmpersandEqualsToken].
-includes(F.operatorToken.kind)){let M=pe(ke(F.left),I);M?.name==="onfinish"&&l(F,M.receiver,F.right)}let L=bi(F);if(L){let M=L.target,$=L.value;if(Oe(M))Ne($(),
-"css","style",D(t,n,F.getStart()));else if(e.default.isPropertyAccessExpression(M)&&Oe(M.expression))Ne($(),M.name.text==="cssText"?"css":"style",M.name.text.replace(
+includes(F.operatorToken.kind)){let M=pe(ke(F.left),I);M?.name==="onfinish"&&l(F,M.receiver,F.right)}let L=vi(F);if(L){let M=L.target,q=L.value;if(Oe(M))Ne(q(),
+"css","style",D(t,n,F.getStart()));else if(e.default.isPropertyAccessExpression(M)&&Oe(M.expression))Ne(q(),M.name.text==="cssText"?"css":"style",M.name.text.replace(
 /[A-Z]/g,R=>"-"+R.toLowerCase()),D(t,n,F.getStart()));else if(e.default.isElementAccessExpression(M)&&Oe(M.expression)){let R=B.evaluate(M.argumentExpression),_=Ce(
-R);for(let Z of new Set(_))Ne($(),Z==="cssText"?"css":"style",Z,D(t,n,F.getStart()));(R.dynamic||!_.length)&&Me(t,n,F.getStart(),"Dynamic DOM style property can\
+R);for(let Z of new Set(_))Ne(q(),Z==="cssText"?"css":"style",Z,D(t,n,F.getStart()));(R.dynamic||!_.length)&&Me(t,n,F.getStart(),"Dynamic DOM style property can\
 not be fully resolved; known names were inspected.")}else(e.default.isPropertyAccessExpression(M)||e.default.isElementAccessExpression(M))&&p(M.expression)&&Me(
 t,n,F.getStart(),"DOM style target type is unavailable; this style assignment requires manual review.")}if(e.default.isCallExpression(F)&&pe(F.expression,I)){let M=pe(
-F.expression,I),$=M.receiver,R=M.name,_=Yt(F);if(_)for(let Z of _)Ne(B.evaluate(Z.value),Z.name==="cssText"?"css":"style",Z.name.replace(/[A-Z]/g,G=>"-"+G.toLowerCase()),
-D(t,n,F.getStart()));if(R&&["insertRule","replaceSync","replace"].includes(R)&&Xe($)&&Ne(B.evaluate(F.arguments[0]),"css","style",D(t,n,F.getStart())),R==="setA\
-ttributeNS"&&Ge($)&&o(F,F.arguments[1],F.arguments[2],V),R==="setAttribute"&&(Ge($)?o(F,F.arguments[0],F.arguments[1],V):ct($)&&o(F,F.arguments[1],F.arguments[2],
-V)),R==="setProperty"&&Oe($)){let Z=B.evaluate(F.arguments[0]),G=Ce(Z);for(let T of new Set(G))Ne(B.evaluate(F.arguments[1]),"style",T,D(t,n,F.getStart()));(Z.dynamic||
-!G.length)&&Me(t,n,F.getStart(),"Dynamic DOM style property cannot be fully resolved; known names were inspected.")}if(R==="setProperty"&&!Oe($)&&p($)&&Me(t,n,F.
-getStart(),"DOM style target type is unavailable; this setProperty call requires manual review."),R==="setStyle"&&ct($)){let Z=B.evaluate(F.arguments[1]),G=Ce(Z);
+F.expression,I),q=M.receiver,R=M.name,_=Yt(F);if(_)for(let Z of _)Ne(B.evaluate(Z.value),Z.name==="cssText"?"css":"style",Z.name.replace(/[A-Z]/g,G=>"-"+G.toLowerCase()),
+D(t,n,F.getStart()));if(R&&["insertRule","replaceSync","replace"].includes(R)&&Xe(q)&&Ne(B.evaluate(F.arguments[0]),"css","style",D(t,n,F.getStart())),R==="setA\
+ttributeNS"&&Ge(q)&&o(F,F.arguments[1],F.arguments[2],V),R==="setAttribute"&&(Ge(q)?o(F,F.arguments[0],F.arguments[1],V):ct(q)&&o(F,F.arguments[1],F.arguments[2],
+V)),R==="setProperty"&&Oe(q)){let Z=B.evaluate(F.arguments[0]),G=Ce(Z);for(let T of new Set(G))Ne(B.evaluate(F.arguments[1]),"style",T,D(t,n,F.getStart()));(Z.dynamic||
+!G.length)&&Me(t,n,F.getStart(),"Dynamic DOM style property cannot be fully resolved; known names were inspected.")}if(R==="setProperty"&&!Oe(q)&&p(q)&&Me(t,n,F.
+getStart(),"DOM style target type is unavailable; this setProperty call requires manual review."),R==="setStyle"&&ct(q)){let Z=B.evaluate(F.arguments[1]),G=Ce(Z);
 for(let T of new Set(G))Ne(B.evaluate(F.arguments[2]),"style",T,D(t,n,F.getStart()));(Z.dynamic||!G.length)&&Me(t,n,F.getStart(),"Dynamic Renderer2 style proper\
 ty cannot be fully resolved; known names were inspected.")}R&&["setOption","setPaintProperty"].includes(R)&&Me(t,n,F.getStart(),"Styling inside an external rend\
-ering engine requires manual review.")}e.default.forEachChild(F,M=>C(M,V))};var wa=o,ka=p,Ea=l,Ta=h,Ca=y,Aa=S,La=w,Pa=k,Da=A,Xo=C;if(!t.endsWith(".ts"))continue;
-let s=Ae.getSourceFile(t);if(s){for(let F of qt(s)){let V=mt(F,I);if(!V)continue;let L=dn.get(F)??at,M=Dn(V.expression),$=ot(M,B);if(!$){Me(t,n,V.expression.getStart(),
+ering engine requires manual review.")}e.default.forEachChild(F,M=>C(M,V))};var ka=o,Ea=p,Ta=l,Ca=h,Aa=y,La=S,Pa=w,Da=k,Na=A,ea=C;if(!t.endsWith(".ts"))continue;
+let s=Ae.getSourceFile(t);if(s){for(let F of $t(s)){let V=mt(F,I);if(!V)continue;let L=dn.get(F)??at,M=Dn(V.expression),q=ot(M,B);if(!q){Me(t,n,V.expression.getStart(),
 "Angular decorator metadata cannot be resolved statically.");continue}e.default.isObjectLiteralExpression(M)&&M.properties.some(N=>!e.default.isShorthandPropertyAssignment(
 N)&&(!e.default.isPropertyAssignment(N)||!me(N.name)))&&Me(t,n,V.expression.getStart(),"Angular metadata includes unsupported spread or computed fields.");let R=new Map;
 for(let N of F.members){let P=me(N.name);P&&e.default.isPropertyDeclaration(N)&&N.initializer?R.set(P,N.initializer):P&&e.default.isMethodDeclaration(N)&&e.default.
 isIdentifier(N.name)&&R.set(P,N.name)}let _=(N,P=new Set)=>{if(P.has(N)){Me(t,n,N.getStart(),"Cyclic Angular import metadata cannot be resolved.");return}if(P=new Set(
-P).add(N),e.default.isArrayLiteralExpression(N)){for(let Q of N.elements)_(e.default.isSpreadElement(Q)?Q.expression:Q,P);return}let H=Ti(N);if(H){_(H,P);return}
-let x=Gt(B.symbol(N)),z=x?.valueDeclaration??x?.declarations?.[0],J=Ci(z);if(J){_(J,P);return}z&&e.default.isClassDeclaration(z)&&(mt(z,I)||On(z)||ki(z)||z.members.
+P).add(N),e.default.isArrayLiteralExpression(N)){for(let Q of N.elements)_(e.default.isSpreadElement(Q)?Q.expression:Q,P);return}let H=Ci(N);if(H){_(H,P);return}
+let x=Gt(B.symbol(N)),z=x?.valueDeclaration??x?.declarations?.[0],J=Ai(z);if(J){_(J,P);return}z&&e.default.isClassDeclaration(z)&&(mt(z,I)||On(z)||Ei(z)||z.members.
 some(Q=>["\u0275cmp","\u0275dir","\u0275mod"].includes(me(Q.name)??"")))||E(We(D(t,n,N.getStart()),"unresolved","warning","Imported Angular declaration/module m\
-etadata is unavailable; attribute directive coverage is incomplete.",jn))},Z=$.get("imports");Z&&_(Z);let G=Di(F,$);V.kind==="component"&&G.incompleteModule&&E(
-We(D(t,n,(Z??$.get("standalone")??V.expression).getStart()),"source-error","error","Angular NgModule scope is incomplete, so directive coverage cannot be establ\
-ished.","Include the declaring module in checks.source_roots and use statically resolvable NgModule imports and exports."));let T=$.get("selector");T&&B.evaluate(
-T).dynamic&&Me(t,n,T.getStart(),"Angular selector cannot be fully resolved.");for(let N of["template","styles","templateUrl","styleUrl","styleUrls"]){let P=$.get(
+etadata is unavailable; attribute directive coverage is incomplete.",jn))},Z=q.get("imports");Z&&_(Z);let G=Ni(F,q);V.kind==="component"&&G.incompleteModule&&E(
+We(D(t,n,(Z??q.get("standalone")??V.expression).getStart()),"source-error","error","Angular NgModule scope is incomplete, so directive coverage cannot be establ\
+ished.","Include the declaring module in checks.source_roots and use statically resolvable NgModule imports and exports. "+di));let T=q.get("selector");T&&B.evaluate(
+T).dynamic&&Me(t,n,T.getStart(),"Angular selector cannot be fully resolved.");for(let N of["template","styles","templateUrl","styleUrl","styleUrls"]){let P=q.get(
 N);if(!P)continue;let H=B.evaluate(P);H.dynamic&&Me(t,n,P.getStart(),`Angular ${N} cannot be fully resolved.`);for(let x of Ce(H))if(N==="template"){let z=_t(P,
-x),J=z?.getSourceFile();if(J&&(X(r,J.fileName)||!await zn(J.fileName)))continue;pn(J?.fileName??t,J?.text??n,x,P.getStart(),R,G,z?ji(z):void 0,L,F)}else if(N!==
-"styles"){let z=await qn(t,x);if(z)if(N==="templateUrl")pn(z.file,z.text,z.text,0,R,G,void 0,L,F);else{let J=`${z.file}:${t}:${F.getStart()}`;Ri.has(J)||(Ri.add(
+x),J=z?.getSourceFile();if(J&&(X(r,J.fileName)||!await zn(J.fileName)))continue;pn(J?.fileName??t,J?.text??n,x,P.getStart(),R,G,z?Bi(z):void 0,L,F)}else if(N!==
+"styles"){let z=await $n(t,x);if(z)if(N==="templateUrl")pn(z.file,z.text,z.text,0,R,G,void 0,L,F);else{let J=`${z.file}:${t}:${F.getStart()}`;Mi.has(J)||(Mi.add(
 J),(0,Ee.checkCSS)(z.text,D(z.file,z.text),kn(z.text,F,Sn.has(F)),z.file.endsWith(".scss")))}}if(N==="styles")for(let x of vt(P)){let z=x.expression.getSourceFile();
 if(X(r,z.fileName)||!await zn(z.fileName))continue;let J=_t(x.expression,x.value),Q=J?.getStart()??x.expression.getStart(),ye=`${z.fileName}:${Q}:${x.value}:${t}\
-:${F.getStart()}`;if(Bi.has(ye))continue;Bi.add(ye);let it=J?ji(J):void 0,dt={...kn(x.value,F,Sn.has(F)),emit:Fe=>{let Ze=Fe;if(it){let Ft=x.value.split(`
+:${F.getStart()}`;if(Ki.has(ye))continue;Ki.add(ye);let it=J?Bi(J):void 0,dt={...kn(x.value,F,Sn.has(F)),emit:Fe=>{let Ze=Fe;if(it){let Ft=x.value.split(`
 `).slice(0,Fe.line-1).reduce((pt,ft)=>pt+ft.length+1,0)+Fe.column-1,Be=z.text.slice(0,it(Ft));Ze={...Fe,line:Be.split(`
 `).length,column:Be.length-Be.lastIndexOf(`
 `)}}v.emit(x.fragments&&Ze.rule==="parse-error"?{...Ze,rule:"unresolved",severity:"warning",message:"Incomplete dynamic stylesheet fragment: "+Ze.message}:Ze)}};
-(0,Ee.checkCSS)(x.value,J?D(z.fileName,x.value):D(z.fileName,z.text,Q),dt)}}let O=$.get("host");if(O){let N=B.evaluate(O);N.dynamic&&Me(t,n,O.getStart(),"Angula\
+(0,Ee.checkCSS)(x.value,J?D(z.fileName,x.value):D(z.fileName,z.text,Q),dt)}}let O=q.get("host");if(O){let N=B.evaluate(O);N.dynamic&&Me(t,n,O.getStart(),"Angula\
 r host metadata cannot be fully resolved.");for(let P of N.values)if(P&&typeof P=="object"&&!Array.isArray(P))for(let[H,x]of Object.entries(P)){let z=D(t,n,O.getStart());
 H==="class"?Ne({values:[x],dynamic:x===Le},"class","",z,"",v,L):H==="style"?Ne({values:[x],dynamic:x===Le},"css","",z,"",v,L):/^\[(?:attr\.)?(?:style|class|ngStyle|ngClass)(?:\.|\])/.
 test(H)&&(typeof x=="string"?pn(t,n,`<div ${H}="${x.replaceAll("&","&amp;").replaceAll('"',"&quot;")}"></div>`,O.getStart(),R,G,void 0,L,F,!0):Me(t,n,O.getStart(),
-`Cannot resolve host binding ${H}.`))}}for(let N of F.members)for(let P of Et(N)){if(!e.default.isCallExpression(P.expression))continue;let H=qe(P.expression.expression,
+`Cannot resolve host binding ${H}.`))}}for(let N of F.members)for(let P of Et(N)){if(!e.default.isCallExpression(P.expression))continue;let H=$e(P.expression.expression,
 s,I);if(H!=="HostBinding"){!H&&I.getTypeAtLocation(P.expression.expression).flags&(e.default.TypeFlags.Any|e.default.TypeFlags.Unknown)&&Me(t,n,N.getStart(),"De\
-corator identity is unavailable; host style/class coverage requires manual review.");continue}let x=vi(P.expression,N),z=D(t,n,N.getStart());(x.dynamic||!x.values.
+corator identity is unavailable; host style/class coverage requires manual review.");continue}let x=Si(P.expression,N),z=D(t,n,N.getStart());(x.dynamic||!x.values.
 length)&&Me(t,n,N.getStart(),"Dynamic HostBinding key cannot be fully resolved; known keys were inspected.");for(let J of new Set(Ce(x))){let Q=J;if(Q==="class"||
 Q==="style"||Q.startsWith("style.")||Q.startsWith("class."))if(Q.startsWith("class.")){let ye=e.default.isPropertyDeclaration(N)&&N.modifiers?.some(it=>it.kind===
 e.default.SyntaxKind.ReadonlyKeyword)?B.evaluate(N.initializer):void 0;(!ye||ye.dynamic||ye.values.some(st))&&(0,Ee.checkClasses)(Q.slice(6),z,v,L)}else if(e.default.
 isPropertyDeclaration(N)){let[ye,it]=Q.startsWith("style.")?Q.slice(6).split("."):["",""];Ne(B.declarationValue(N),Q==="class"?"class":Q==="style"?"css":"style",
 ye,z,it,v,L)}else Me(t,n,N.getStart(),`Computed HostBinding ${Q} cannot be resolved.`)}}}C(s)}}for(let[t,n]of c)if(!cn.has(t)&&(t.endsWith(".html")&&pn(t,n,n,0),
-/\.(css|scss)$/.test(t))){let s=kn(n);Xn?.partials.has(Ut(u,t))&&!Kn.has(t)&&(s.documentProperties=Xn.lookup),(0,Ee.checkCSS)(n,D(t,n),s,t.endsWith(".scss"))}if(q)
-for(let[t,n]of c){if(!t.endsWith(".ts"))continue;let s=Ae.getSourceFile(t);s&&q.typescript(s,I,ee(t,n,n,o=>o),gi)}let ii=new Set;for(let t of i.exceptions){let n=d.
+/\.(css|scss)$/.test(t))){let s=kn(n);Xn?.partials.has(Ut(u,t))&&!Kn.has(t)&&(s.documentProperties=Xn.lookup),(0,Ee.checkCSS)(n,D(t,n),s,t.endsWith(".scss"))}if($)
+for(let[t,n]of c){if(!t.endsWith(".ts"))continue;let s=Ae.getSourceFile(t);s&&$.typescript(s,I,ee(t,n,n,o=>o),hi)}let ii=new Set;for(let t of i.exceptions){let n=d.
 filter(s=>s.file===t.file&&s.rule===t.rule&&(s.rule.startsWith("i18n-")?s.source===t.source:s.source.includes(t.source))&&(t.line===void 0||s.line===t.line)&&(t.
 column===void 0||s.column===t.column));if(!(0,Ie.isExceptableRule)(t.rule)||n.length!==1||ii.has(n[0]))j(K.default.resolve(u,t.file),"exception-error",`Exceptio\
 n must match exactly one unsuppressed diagnostic: ${t.rule} (${n.length} matches).`,t.source);else{let s=n[0];ii.add(s);let{baseline_context:o,baseline_subject:p,
@@ -1466,6 +1466,6 @@ urce baseline: ${s.message}`)}}}let oi=[],yt=[];for(let t of d){if(ii.has(t))con
 let n=Ae.getSourceFile(K.default.resolve(u,t.file)),s=n?(0,Ie.typescriptBaselineContext)(n,t.line,t.column):[],o=t.baseline_subject?(0,Ie.withBaselineContext)(t,
 ...s):{...t,baseline_context:null};if(!rn||!o.baseline_context){yt.push(o);continue}let p=(0,Ie.fingerprint)(o),l=rn.get(p)??0;l>0?(rn.set(p,l-1),oi.push(o)):yt.
 push(o)}let ai=(t,n)=>t.file.localeCompare(n.file)||t.line-n.line||t.column-n.column||t.rule.localeCompare(n.rule)||t.message.localeCompare(n.message);yt.sort(ai),
-m.sort(ai),oi.sort(ai);let po=!yt.some(t=>t.severity==="error");return{status:po?yt.length?"warnings":"passed":"failed",valid:po,files:c.size+[...cn].filter(t=>!Ue(
-t)).length,checked:a,diagnostics:yt,exceptions:m,source_roots:i.source_roots,...(0,Wo.propertyWarnings)(yt,b),...rn?{existing_diagnostics:oi}:{},...ue.length?{excluded_projects:ue}:
+m.sort(ai),oi.sort(ai);let fo=!yt.some(t=>t.severity==="error");return{status:fo?yt.length?"warnings":"passed":"failed",valid:fo,files:c.size+[...cn].filter(t=>!Ue(
+t)).length,checked:a,diagnostics:yt,exceptions:m,source_roots:i.source_roots,...(0,Uo.propertyWarnings)(yt,b),...rn?{existing_diagnostics:oi}:{},...ue.length?{excluded_projects:ue}:
 {}}}0&&(module.exports={angularDeclarations,checkSources});

@@ -31,7 +31,6 @@ type Command = typeof editGroups[number]['items'][number];
     .bar > * { min-inline-size: 0; max-inline-size: 100%; }
     .row { flex-wrap: wrap; }
     .zoom { inline-size: calc(var(--ui-text-small) * 7); }
-    select.ui-field-control { inline-size: auto; max-inline-size: 100%; }
   `],
   template: `
     @if (drafts.recovered(); as saved) {
@@ -39,7 +38,7 @@ type Command = typeof editGroups[number]['items'][number];
     }
     <div class="bar" role="group" [attr.aria-label]="t('toolbar')" [attr.aria-busy]="busy()">
       <div class="row">
-        <select #tool class="ui-field-control" data-drawing-tool [attr.aria-label]="t('tool')"
+        <span class="ui-select-control"><select #tool class="ui-field-control" data-drawing-tool [attr.aria-label]="t('tool')"
                 [disabled]="blocked()" (change)="pickTool(tool)">
           @for (group of tools; track group.label) {
             <optgroup [label]="t(group.label)">
@@ -50,7 +49,7 @@ type Command = typeof editGroups[number]['items'][number];
               }
             </optgroup>
           }
-        </select>
+        </select></span>
         @if (addKind()) {
           <button uiAction emphasis="primary" data-action="add" [disabled]="!canInsert()"
                   [attr.title]="t('insertHint')" (click)="add()">{{ t('insert') }}</button>
@@ -65,7 +64,7 @@ type Command = typeof editGroups[number]['items'][number];
         </div>
       }
       <div class="row">
-        <select #edit class="ui-field-control" data-drawing-edit [attr.aria-label]="t('command')"
+        <span class="ui-select-control"><select #edit class="ui-field-control" data-drawing-edit [attr.aria-label]="t('command')"
                 [disabled]="blocked()" (change)="choose(edit.value)">
           <option value="" [selected]="!command()">{{ t('edit') }}</option>
           @for (group of edits; track group.label) {
@@ -77,7 +76,7 @@ type Command = typeof editGroups[number]['items'][number];
               }
             </optgroup>
           }
-        </select>
+        </select></span>
         <button uiAction data-action="apply" [disabled]="!command() || !can(command())"
                 [tone]="command() === 'delete' ? 'danger' : 'normal'" (click)="run()">{{ t('apply') }}</button>
       </div>

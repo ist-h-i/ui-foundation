@@ -6,6 +6,14 @@ Angular UI components and a configurable design foundation, generated from YAML 
 
 Define colors, typography, spacing, dimensions and shapes once. Generate Angular source, two-layer design tokens, a Tailwind theme, AI development guidance and a source checker together.
 
+## Try five interactive designs
+
+[![Orbit playback in the Island Observatory demo](https://raw.githubusercontent.com/ist-h-i/ui-foundation/v0.9.0/examples/gallery/orbit.png)](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery)
+
+Play or scrub a satellite pass, turn the pages of a field journal, compare hourly observations, review a visit and sort a station table. Change **Profile** on the same screen to compare type, surfaces and spacing while keeping your input. Angular and `PlaybackController` implement the interactions.
+
+In the [source checkout](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery) run `npm ci` and `npm start`, then open `http://127.0.0.1:4183/gallery.html?lang=en`. The gallery uses five profiles from `examples/ui.config.gallery.yaml`. New apps start with the two smaller examples, `guided` and `dense`.
+
 ## Get started
 
 For a new setup, run these commands from the root of your Angular app. If you already use UI Foundation, skip `init` and follow the [upgrade guide for 0.8.0 users](docs/ui-library-consumer-guide.en.md#upgrade-from-npm-080).

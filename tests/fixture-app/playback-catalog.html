@@ -5,9 +5,9 @@
       [attr.data-dirty]="session().dirty()" [attr.data-time]="clock().timeMs" [attr.data-playing]="clock().playing">
   <header class="row">
     <h1 tabindex="-1">{{t('時間軸スタジオ','Playback studio')}}</h1>
-    <select class="ui-field-control" id="example" [attr.aria-label]="t('教材と実例','Examples')" (change)="change($any($event.target).value)">
+    <span class="ui-select-control"><select class="ui-field-control" id="example" [attr.aria-label]="t('教材と実例','Examples')" (change)="change($any($event.target).value)">
       @for(k of cases;track k){<option [value]="k" [selected]="active()===k">{{names[k][english()?1:0]}}</option>}
-    </select>
+    </select></span>
     <span class="grow" data-save-status role="status">{{status()}}</span>
     @if(fields().length){
       <button uiAction data-review (click)="request('review')">{{t('未確定の入力','Drafts')}} ({{fields().length}})</button>
@@ -197,9 +197,9 @@
         <button uiAction data-disable-fields [attr.aria-pressed]="disableFields()" (click)="disableFields.set(!disableFields())">
           {{t('編集欄を無効化','Disable edit fields')}}
         </button>
-        <select class="ui-field-control" id="fault" aria-label="Save scenario" (change)="fault.set($any($event.target).value)">
+        <span class="ui-select-control"><select class="ui-field-control" id="fault" aria-label="Save scenario" (change)="fault.set($any($event.target).value)">
           @for(value of ['ok','slow','lost','fail','conflict'];track value){<option>{{value}}</option>}
-        </select>
+        </select></span>
       }
     </div>
     <label>{{t('プロジェクト','Project')}} JSON

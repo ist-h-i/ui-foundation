@@ -11,11 +11,11 @@ import {EditorDrafts, editorStyles, injectEditorText, localId} from './playback-
   template: `
     @let active = scene();
     <label>{{t('scene')}}
-      <select class="ui-field-control" data-scene [disabled]="disabled()" (change)="pick($event)">
+      <span class="ui-select-control"><select class="ui-field-control" data-scene [disabled]="disabled()" (change)="pick($event)">
         @for (s of document().scenes; track s.id) {
           <option [value]="s.id" [selected]="s === active">{{$index + 1}} · {{s.name}}</option>
         }
-      </select>
+      </select></span>
     </label>
     @if (drafts.recovered(); as saved) {
       <label>{{saved.label}}<textarea readonly class="ui-field-control" data-recovered-draft [value]="saved.text"></textarea></label>
@@ -171,7 +171,7 @@ function candidateId(t: PlaybackTrackTarget | PlaybackTrack) {
   template: `
     @let active = track();
     <label>{{t('track')}}
-      <select #picker class="ui-field-control" data-track [disabled]="disabled() || !matches().length"
+      <span class="ui-select-control"><select #picker class="ui-field-control" data-track [disabled]="disabled() || !matches().length"
         (change)="select(picker)">
         @if (!matches().length) {
           <option value="">{{t(scene().tracks.length ? 'noResults' : 'empty')}}</option>
@@ -184,7 +184,7 @@ function candidateId(t: PlaybackTrackTarget | PlaybackTrack) {
             @if (track.hidden) { · {{t('hidden')}} }
           </option>
         }
-      </select>
+      </select></span>
     </label>
     <details #settings [open]="!scene().tracks.length" (toggle)="expanded.set(settings.open)">
       <summary>{{t('trackSettings')}}</summary>
@@ -224,31 +224,31 @@ function candidateId(t: PlaybackTrackTarget | PlaybackTrack) {
             </label>
             @if (ranges().length > 1) {
               <label>{{t('targetRange')}}
-                <select #range class="ui-field-control" data-target-range [disabled]="disabled()" (change)="choose(range.value)">
+                <span class="ui-select-control"><select #range class="ui-field-control" data-target-range [disabled]="disabled()" (change)="choose(range.value)">
                   @for (range of ranges(); track range.start) {
                     <option [value]="groups()[range.start].id" [selected]="range.start === offset()">{{range.start + 1}}–{{range.end}} / {{groups().length}}</option>
                   }
-                </select>
+                </select></span>
               </label>
             }
             <label>{{t('object')}}
-              <select #object class="ui-field-control" data-target-object [disabled]="disabled() || !groups().length"
+              <span class="ui-select-control"><select #object class="ui-field-control" data-target-object [disabled]="disabled() || !groups().length"
                 (change)="choose(object.value)">
                 @if (!selected) { <option value="" disabled selected>{{t('selection')}}</option> }
                 @for (group of visibleGroups(); track group.id) {
                   <option [value]="group.id" [selected]="group.id === selected?.group">{{group.label}}</option>
                 }
-              </select>
+              </select></span>
             </label>
             @if (group(); as current) {
               <label>{{t('target')}}
-                <select #property class="ui-field-control" data-target [disabled]="disabled()"
+                <span class="ui-select-control"><select #property class="ui-field-control" data-target [disabled]="disabled()"
                   (change)="choice.set({group:current.id, property:property.value})">
                   @if (!selected?.property) { <option value="" disabled selected>{{t('selection')}}</option> }
                   @for (candidate of current.properties; track candidate.id) {
                     <option [value]="candidate.id" [selected]="candidate.id === selected?.property">{{candidate.target.name}}</option>
                   }
-                </select>
+                </select></span>
               </label>
               <button uiAction data-edit="add-track" [disabled]="disabled() || !selected?.property" (click)="add(property.value)">{{t('addTrack')}}</button>
             } @else {

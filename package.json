@@ -85,7 +85,7 @@
     "ui:check": "tsx src/cli.ts check --config examples/ui.config.repository.yaml",
     "ui:check:warnings": "tsx src/warning-review-cli.ts",
     "typecheck": "tsc -p tsconfig.tools.json && ngc -p tsconfig.json --noEmit && npm run typecheck:ui:media && npm run typecheck:ui:runtime",
-    "build": "npm run ui:check && ngc -p tsconfig.json && node scripts/build.mjs && tailwindcss -i tests/fixture-app/styles.css -o dist/fixture-app/styles.css",
+    "build": "npm run ui:check && ngc -p tsconfig.json && tsx scripts/build.mjs && tailwindcss -i tests/fixture-app/styles.css -o dist/fixture-app/styles.css",
     "start": "npm run build && node scripts/serve.mjs",
     "test": "npm run ui:check:warnings && npm run typecheck && npm run test:config && npm run test:generation && npm run test:package && npm run test:static && npm run test:model && npm run test:ui && npm run test:svg-paint",
     "test:model": "node scripts/catalog-message-arguments.mjs --check && tsx --test tests/model/*.test.ts",

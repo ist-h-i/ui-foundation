@@ -6,6 +6,8 @@ Consumer changes through `@hiroshi.inoue/ui-foundation@0.9.0`. Original CLI/temp
 
 ## 0.9.0
 
+- The starter now distinguishes a spacious blue `guided` profile from compact green `dense` screens. Existing YAML keeps its settings. The [gallery](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery) adds animated, editorial and analytical examples. Drawing, playback and board controls use the same dropdown indicator spacing.
+
 - **CLI changes for new projects.** `init` now creates only a v2 root and files under `ui/`. Each profile has separate guidance and token overrides. Replace `init --split` in setup scripts with `init` and track the root and all referenced files together.
 - **Existing projects.** Keep your v1 file or existing v2 layout. The optional [migration](ui-library-consumer-guide.en.md#split-or-restore-yaml) goes from v1 to v2 only. The CLI no longer accepts `migrate --flatten`. Restore your Git checkpoint to undo a split.
 - The synced `project-context.md` focuses on design guidance. It omits token values, overrides, approvals and exceptions. Use `inspect overview` and `inspect profile <id> --context-only` for screen design. Omit the flag to include explicit overrides.

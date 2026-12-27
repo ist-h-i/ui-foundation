@@ -9,7 +9,7 @@ export function renderTokens(config: ResolvedConfig): string {
   const primitives = Object.keys(config.primitives).sort()
     .map((name) => `  ${primitiveVariable(name)}: ${config.primitives[name].value};`);
   const blocks = [
-    ['/* Generated from explicit primitives and references. Edit ui.config.yaml, then sync. */', ':root {',
+    ['/* Generated from explicit primitives and references. Edit the source YAML for the token, then sync. */', ':root {',
       ...primitives, ...profileDeclarations(config.profiles[config.default_profile]), '}'].join('\n'),
     ...Object.keys(config.profiles).sort().map((id) => [
       `[data-ui-profile="${id}"] {`, ...profileDeclarations(config.profiles[id]), '}',

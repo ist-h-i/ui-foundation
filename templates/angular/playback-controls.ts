@@ -23,7 +23,6 @@ function format(ms:number) {
     label {display:flex; flex-wrap:wrap; align-items:center; gap:calc(var(--ui-space-control-gap) / 2);}
     .actions > *, input,select {max-inline-size:100%; min-inline-size:0; font-size:var(--ui-text-small);}
     input[type=number] {inline-size:calc(var(--ui-size-control) * 3);}
-    .actions select.ui-field-control {inline-size:auto;}
     .actions button {padding-inline:var(--ui-space-control-gap);}
     .state {margin-inline-start:auto; color:var(--ui-color-muted);}
     p {margin-block:var(--ui-space-control-gap); color:var(--ui-color-muted);}
@@ -49,9 +48,9 @@ function format(ms:number) {
         <button uiAction (click)="jump(-1)" [disabled]="blocked() || index()===0">{{t('prev')}}</button>
         <button uiAction (click)="jump(1)" [disabled]="blocked() || index()===controller().document().scenes.length-1">{{t('next')}}</button>
       }
-      <select class="ui-field-control" data-speed [disabled]="blocked()" [attr.aria-label]="t('speed')" (change)="!blocked() && controller().setSpeed(+$any($event.target).value)">
+      <span class="ui-select-control"><select class="ui-field-control" data-speed [disabled]="blocked()" [attr.aria-label]="t('speed')" (change)="!blocked() && controller().setSpeed(+$any($event.target).value)">
         @for(rate of rates; track rate){<option [value]="rate" [selected]="rate===state().speed">{{rate}}×</option>}
-      </select>
+      </select></span>
       @if (!controller().media()){
         <label><input type="checkbox" data-loop [disabled]="blocked()" [checked]="!!state().loop"
           (change)="!blocked() && loop($any($event.target).checked)">{{t('loop')}}</label>

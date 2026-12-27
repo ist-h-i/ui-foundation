@@ -7,9 +7,10 @@ strong {font-size:calc(var(--ui-text-heading) * 1.25);font-variant-numeric:tabul
 .row {display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);align-items:center}
 .grow {flex:1 1 auto;font-size:var(--ui-text-small);color:var(--ui-color-muted)}
 .bar {background:var(--ui-color-background);padding:var(--ui-space-control-gap);border-radius:var(--ui-radius-control)}
-button.ui-action,select.ui-field-control {font-size:var(--ui-text-small);padding-inline:var(--ui-space-control-gap)}
+button.ui-action,select.ui-field-control {font-size:var(--ui-text-small);padding-inline-start:var(--ui-space-control-gap)}
+button.ui-action {padding-inline-end:var(--ui-space-control-gap)}
 button[aria-pressed=true] {background:var(--ui-color-action);color:var(--ui-color-on-action)}
-.row > *,select.ui-field-control {max-inline-size:100%;min-inline-size:0;inline-size:auto}
+.row > * {max-inline-size:100%;min-inline-size:0;inline-size:auto}
 .work {display:grid;grid-template-columns:minmax(0,1fr) var(--ui-size-sidebar);gap:var(--ui-space-field)}
 .work.editing {grid-template-columns:var(--ui-size-sidebar) minmax(0,1fr) var(--ui-size-sidebar)}
 .preview,aside,label {display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:var(--ui-space-control-gap);min-inline-size:0}
