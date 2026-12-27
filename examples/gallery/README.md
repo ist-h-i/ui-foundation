@@ -63,6 +63,10 @@ Play a simulated 12-minute pass in 12 seconds. The marker, path and readout shar
 
 The illustrations were generated for this fictional island. The map and trajectory use SVG and HTML. These assets stay in the gallery when you reuse a profile or component.
 
-新規アプリでは `guided` と `dense` が生成されます。追加例を使うには、採用するプロファイルの設計意図と設定値だけを対応する `ui/` 配下にコピーし、設定の入口の `sources.profiles` に2つの参照を追加します。既存アプリでは参照する[プリミティブ](../ui/tokens/primitives.yaml)も照合し、既存値を置き換えずに不足分を追加してください。生成前に `ui-foundation sync --dry-run` で確認します。
+新規アプリでは `guided` と `dense` が生成されます。追加するプロファイルの設計意図と設定値を対応する `ui/` 配下にコピーし、設定の入口の `sources.profiles` に2つの参照を追加します。
 
-New apps start with `guided` and `dense`. To reuse another profile, copy its two YAML files under the corresponding `ui/` folders and add their paths under `sources.profiles` in your root configuration. Check the [primitive definitions](../ui/tokens/primitives.yaml) and add missing references without overwriting your palette. Preview with `ui-foundation sync --dry-run`. Profile settings affect presentation. The app owns the scenes, state and animation.
+既存アプリでは[プリミティブ](../ui/tokens/primitives.yaml)と[共通の役割](../ui/tokens/semantic.yaml)を照合し、既存値を保って不足分を補います。追加先の全プロファイルで各役割を解決できるようにします。例えば、旧版の設定に `orbit` や `journal` を加えるときは、未定義なら共通の設定に `color.divider: disabled-wash` を追加します。生成前に `ui-foundation sync --dry-run` で確認します。
+
+New apps start with `guided` and `dense`. Copy the two YAML files for each additional profile under the corresponding `ui/` folders and add their paths under `sources.profiles` in your root configuration.
+
+For existing apps, check both the [primitives](../ui/tokens/primitives.yaml) and the [base semantic mapping](../ui/tokens/semantic.yaml). Add missing definitions without overwriting existing values. Every profile must resolve every role. For example, when adding `orbit` or `journal` to an older starter, add `color.divider: disabled-wash` to the base mapping if the role is missing. Preview with `ui-foundation sync --dry-run`. The app owns the scenes, state and animation.

@@ -123,6 +123,14 @@ class Gallery {
     if (profile) this.profile.set(profile.id);
   }
 
+  keepHourFocus(event: FocusEvent) {
+    // Only a control hidden by the layout switch hands off its focus. Tab and clicks leave normally.
+    const from = event.target;
+    if (event.relatedTarget || !(from instanceof HTMLElement) || !from.isConnected || from.getClientRects().length) return;
+    const next = from instanceof HTMLInputElement ? '.current button' : '.scrub input';
+    from.closest('.graph')?.querySelector<HTMLElement>(next)?.focus();
+  }
+
   // Only East cape at 14:00 is present in both data sets. Normal navigation retains the last selection.
   compareReading(destination: 'signal' | 'dense') {
     if (destination === 'signal') this.hour.set(stationHour);

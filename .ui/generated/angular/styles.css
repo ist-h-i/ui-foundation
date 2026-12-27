@@ -264,7 +264,11 @@ input.ui-field-control[type="checkbox"], input.ui-field-control[type="radio"] {
   color: var(--ui-color-text);
   line-height: var(--ui-leading-control);
 }
-.ui-radio-group__options[data-direction="horizontal"] > .ui-radio-option--choice { flex: 1 1 0; }
+/* Keep the last choice the same width as its peers when a row wraps. */
+.ui-radio-group__options[data-direction="horizontal"]:has(> .ui-radio-option--choice) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, calc(var(--ui-size-control) + 2 * var(--ui-space-control-gap))), 1fr));
+}
 .ui-radio-option--choice .ui-radio-option__input { flex: none; margin: 0; }
 .ui-radio-option--choice:has(:checked) {
   border-color: var(--ui-color-action);

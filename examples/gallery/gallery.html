@@ -34,7 +34,7 @@
       @case ('guided') {
         <section class="visit spread">
           <img class="print" src="assets/observatory/observatory.webp" width="1122" height="1402"
-            [alt]="t('天の川の下、海を見渡す観測ドームと望遠鏡', 'A telescope and observatory overlooking the sea under the Milky Way')">
+            [alt]="t('星空の下、海を見渡す観測ドームと望遠鏡', 'A telescope and observatory overlooking the sea under the stars')">
           <div class="story">
             <div>
               <div class="kicker">
@@ -147,7 +147,7 @@
               </div>
             </div>
           </div>
-          <div class="graph">
+          <div class="graph" (focusout)="keepHourFocus($event)">
             <div class="vertical-scale" aria-hidden="true">
               @for (tick of ticks; track tick) { <div><span>{{tick}}</span></div> }
             </div>

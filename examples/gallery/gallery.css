@@ -182,7 +182,8 @@ footer a, footer span, .related button, .chapter-title { text-wrap: balance; }
   display: grid;
   /* The last clock label is centred on the end of the path, including at enlarged type. */
   grid-template-columns: minmax(max-content, 1fr) minmax(0, 12fr) minmax(max(var(--ui-size-control), calc(var(--ui-text-small) * 2)), 1fr);
-  grid-template-rows: 3fr 10fr 7fr;
+  /* Keep the time scale above the observatory roof even in a narrow crop. */
+  grid-template-rows: 1fr 4fr 3fr;
   position: relative;
   margin-block: var(--ui-space-field);
   inline-size: 100%;
@@ -241,7 +242,15 @@ input[type="range"] {
 }
 .statistics > div { color: var(--ui-color-muted); }
 .benchmarks { gap: var(--ui-space-section); }
-.statistics strong { display: block; color: var(--ui-color-text); font-size: var(--ui-text-heading); line-height: var(--ui-leading-heading); }
+.statistics strong {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  column-gap: var(--ui-space-control-gap);
+  color: var(--ui-color-text);
+  font-size: var(--ui-text-heading);
+  line-height: var(--ui-leading-heading);
+}
 .statistics strong span { font-size: var(--ui-text-body); font-weight: var(--ui-weight-body); white-space: nowrap; }
 .readout { margin-inline-end: auto; }
 .readout .time { display: inline-block; color: var(--ui-color-text); background: var(--ui-color-indicator-surface); padding-inline: var(--ui-space-control-gap); font-weight: var(--ui-weight-control); }
@@ -405,10 +414,10 @@ tr.current button { text-decoration: underline; }
     grid-row: 1;
     aspect-ratio: 2 / 1;
     max-inline-size: none;
-    object-position: center 63%;
+    object-position: center 56%;
   }
-  .journal .print { aspect-ratio: 5 / 3; object-position: center 39%; }
-  .journal .dusk { object-position: center 24%; }
+  .journal .print { aspect-ratio: 3 / 2; object-position: center 24%; }
+  .journal .dusk { object-position: center 8%; }
   .journal .story { grid-row: 2; }
   .story, .journal .story { max-inline-size: var(--ui-size-dialog); gap: var(--ui-space-frame-narrow); }
   .visit .facts { padding-block-end: var(--ui-space-frame-narrow); }
@@ -468,7 +477,7 @@ tr.current button { text-decoration: underline; }
   .station-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .station-table th:first-child { grid-column: 1 / -1; border-block-end: 0; padding-block-end: 0; }
   .station-table th:nth-child(2), .station-table td:first-of-type { text-align: start; }
-  .visit .ui-radio-option--choice { flex-basis: 100%; flex-direction: row; }
+  .visit .ui-radio-option--choice { grid-column: 1 / -1; flex-direction: row; }
   .altitudes { padding-inline-end: var(--ui-space-control-gap); }
   .times span:nth-child(2) { visibility: hidden; }
   .sample:nth-last-child(9) .tick { display: none; }

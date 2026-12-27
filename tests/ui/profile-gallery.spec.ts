@@ -2,6 +2,10 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from './catalog-test';
 import { readSelectGeometry } from './select-geometry';
 
+// Option+Tab includes all native controls with the default macOS WebKit preferences.
+const nextControl = (browserName: string) =>
+  browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+
 test('同じ予約フォームの配色と書体を切り替え、画面を移動しても日付と人数を保持する', async ({ page }) => {
   await page.goto('/gallery.html?scene=guided');
   const profile = page.getByRole('combobox', { name: '表示設定' });
@@ -97,8 +101,7 @@ test('衛星と観測時刻が再生に合わせて進み、一時停止で止�
 });
 
 test('動き低減時もキーボードで時刻を指定し、風速を比較して観測地点を選べる', async ({ page, browserName }) => {
-  // Option+Tab includes all native controls with the default macOS WebKit preferences.
-  const tab = browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
+  const tab = nextControl(browserName);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 320, height: 720 });
   await page.goto('/gallery.html');
@@ -225,6 +228,63 @@ test('予約の日付は拡大時に行を分け、強制色でもラジオと�
   await expect(noon).toBeChecked();
   await expect(noon).toBeFocused();
   await expect(noon).toHaveCSS('outline-style', 'solid');
+});
+
+test('予約と同じ選択肢を狭い親の中に置いても最終行だけが伸びない', async ({page}) => {
+  await page.goto('/gallery.html?scene=guided');
+  // Outside .visit the group receives only its shared layout, with no scene breakpoint.
+  const group = page.locator('ui-radio-group');
+  await group.evaluate(el => {
+    document.body.append(el);
+    el.querySelectorAll('label span').forEach((label,i) => label.textContent = String.fromCharCode(65+i));
+  });
+  for (const width of [144, 155, 280]) {
+    await group.evaluate((el, width) => el.style.width = width + 'px', width);
+    const sizes = await group.locator('label').evaluateAll(labels => labels.map(el => el.getBoundingClientRect().width));
+    expect(sizes).toHaveLength(3);
+    expect(Math.min(...sizes)).toBeGreaterThanOrEqual(44);
+    expect(Math.max(...sizes) - Math.min(...sizes)).toBeLessThan(1);
+    expect(await group.evaluate(el => el.scrollWidth)).toBeLessThanOrEqual(width);
+  }
+});
+
+test('風速の切り替え中は幅が変わってもキーボードで続けられ、グラフの外からはフォーカスを奪わない', async ({page, browserName}) => {
+  const resize = (width: number) => page.setViewportSize({width, height:800});
+  await resize(769);
+  await page.goto('/gallery.html?scene=signal');
+  await page.getByRole('button', {name:'15:00 · 8.5 m/s'}).press('Space');
+  await resize(768);
+  const slider = page.getByRole('slider', {name:'観測時刻'});
+  await expect(slider).toBeFocused();
+  await page.keyboard.press('ArrowRight');
+  await expect(slider).toHaveAttribute('aria-valuetext','16:00 · 6.1 m/s');
+  await resize(769);
+  await expect(page.getByRole('button', {name:'16:00 · 6.1 m/s'})).toBeFocused();
+  await page.keyboard.press(nextControl(browserName));
+  await expect(page.getByRole('button', {name:'17:00 · 5.9 m/s'})).toBeFocused();
+  await page.keyboard.press('Space');
+  await expect(page.locator('.readout .time')).toHaveText('17:00');
+  const compare = page.getByRole('button', {name:/5地点を比べる/});
+  await compare.focus();
+  await resize(320);
+  await expect(slider).toBeVisible();
+  await expect(compare).toBeFocused();
+});
+
+test('風速は文字200%でも値と単位を同じ行で読める', async ({page}) => {
+  await page.setViewportSize({width:320, height:800});
+  await page.goto('/gallery.html?scene=signal');
+  await page.evaluate(() => document.documentElement.style.fontSize='200%');
+  const values = page.locator('.statistics strong');
+  await expect(values).toHaveCount(3);
+  for (const value of await values.all()) {
+    const gap = await value.evaluate(el => {
+      const number = document.createRange();
+      number.selectNodeContents(el.firstChild!);
+      return el.querySelector('span')!.getBoundingClientRect().top - number.getBoundingClientRect().bottom;
+    });
+    expect(gap).toBeLessThan(0);
+  }
 });
 
 test('風速の12本は幅を変えてもゼロを揃え、時刻と選択値を保つ', async ({page}) => {

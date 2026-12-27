@@ -81,19 +81,19 @@
         "file": "examples/gallery/gallery.css",
         "reason": "観測会の縦長の挿絵を横長に見せたとき、ドームと望遠鏡を残す画像内の焦点。UIの余白には使わない。",
         "rule": "literal-token",
-        "source": ".print, .journal .print{object-position: center 63%}"
+        "source": ".print, .journal .print{object-position: center 56%}"
       },
       {
         "file": "examples/gallery/gallery.css",
-        "reason": "手帖の朝と昼の版画を狭幅で見せるとき、岬と水平線を残す画像内の焦点。",
+        "reason": "手帖の朝と昼の版画を狭幅で見せるとき、朝の三羽の海鳥や昼の風速計と水平線を残す画像内の焦点。",
         "rule": "literal-token",
-        "source": ".journal .print{object-position: center 39%}"
+        "source": ".journal .print{object-position: center 24%}"
       },
       {
         "file": "examples/gallery/gallery.css",
-        "reason": "夕方の絵では灯台の光源と船の両方を見せるため、他の章より上に焦点を置く。",
+        "reason": "夕方の絵では月、灯台の光源と船をすべて見せるため、他の章より上に焦点を置く。",
         "rule": "literal-token",
-        "source": ".journal .dusk{object-position: center 24%}"
+        "source": ".journal .dusk{object-position: center 8%}"
       },
       {
         "file": "examples/gallery/gallery.css",
