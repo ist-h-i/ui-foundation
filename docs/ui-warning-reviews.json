@@ -50,7 +50,7 @@
     "examples/ui/tokens/profiles/dense.yaml": "3d618d45cc4fa6f9412ace1f9c4c2c3164c757c3d384873e82bf9754b996b49d",
     "examples/ui/checks/policy.yaml": "351be731c6c0a28c7a12ee80673fc5996457f89e8cddaba0f8fc93fa6e8d6449",
     "examples/ui/checks/approved-components.yaml": "d9c8e3f83bbaf262ef3228748c32a9bd69b016f09635adb253cbcd36736e6b6f",
-    "examples/ui/checks/exceptions.yaml": "eb8bf3da399182a6019a722a090fd007e29f1ffc097644533ccebda9b5aeb591"
+    "examples/ui/checks/exceptions.yaml": "a331aab0971b89309868156dc074a6fce98d65b639108b9543bba7e2f2da9475"
   },
   "reviews": [
     {
