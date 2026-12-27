@@ -36,7 +36,6 @@ test('host metadata alias expressions retain the host compute origin through nat
 
 test('host metadata and HostBinding forms keep expressions out of the unscoped value pool', async t => {
   const forms = [
-    [host('0'), ''],
     [JSON.stringify({ '[style.--local-host]': "'var(--local-other)'", '[style.--local-other]': '0' }), ''],
     [JSON.stringify({ '[style]': "'--local-host:var(--local-other);--local-other:0'" }), ''],
     [JSON.stringify({ '[ngStyle]': "{'--local-host':'var(--local-other)','--local-other':'0'}" }), ''],
@@ -176,8 +175,12 @@ test('external global host sheets retain known CSS dependency candidates across 
 
 test('global host selector bindings retain possible CSS values without borrowing native writers', async t => {
   const base = { style: '--local-host:var(--local-other)' };
-  const forms: [string, string, string][] = [
-    [JSON.stringify({ ...base, '[class]': "'active'" }), '', '.active'],
+  type Form = [string, string, string];
+  const classBinding: Form = [JSON.stringify({ ...base, '[class]': "'active'" }), '', '.active'];
+  const idDecorator: Form = [JSON.stringify(base), "@HostBinding('id') readonly identity='active';", '#active'];
+  const forms: Form[] = [
+    classBinding,
+    idDecorator,
     [JSON.stringify({ ...base, '[class.active]': 'flag' }), '', '.active'],
     [JSON.stringify({ ...base, '[ngClass]': "['active']" }), '', '.active'],
     [JSON.stringify({ ...base, '[attr.class]': "'active'" }), '', '.active'],
@@ -185,15 +188,16 @@ test('global host selector bindings retain possible CSS values without borrowing
     [JSON.stringify(base), "@HostBinding('class.active') readonly active=true;", '.active'],
     [JSON.stringify({ ...base, '[id]': "'active'" }), '', '#active'],
     [JSON.stringify({ ...base, '[attr.id]': "'active'" }), '', '#active'],
-    [JSON.stringify(base), "@HostBinding('id') readonly identity='active';", '#active'],
   ];
   for (const [metadata, members, selector] of forms) {
     const report = await scan(t, metadata, '<div class="active" id="active" style="--local-other:17px"></div>', `${selector}{--local-other:19px;padding:var(--local-host)}`, members, {}, true);
     assert.ok(errors(report).some(d => d.rule === 'literal-token' && d.message.includes('19px')), metadata + members + JSON.stringify(report.diagnostics));
     assert.ok(!errors(report).some(d => d.message.includes('Concrete value 17px')));
     assert.ok(report.diagnostics.some(d => d.rule === 'unresolved'));
-    const safe = await scan(t, metadata, '<div class="active" id="active" style="--local-other:17px"></div>', `${selector}{--local-other:0;padding:var(--local-host)}`, members, {}, true);
-    assert.deepEqual(errors(safe), []);
+  }
+  // Check encapsulation once per selector kind. Each binding above already
+  // distinguishes the host's 19px from the matching descendant's 17px.
+  for (const [metadata, members, selector] of [classBinding, idDecorator]) {
     const scoped = await scan(t, metadata, '<div class="active" id="active" style="--local-other:17px"></div>', `${selector}{--local-other:19px;padding:var(--local-host)}`, members);
     assert.deepEqual(errors(scoped), [], 'encapsulated native rules do not define host dependencies');
   }

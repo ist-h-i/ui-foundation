@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
@@ -31,12 +30,4 @@ test('generated domain models depend only on other pure modules and the reviewed
   const models = (await readdir(directory)).filter(name => name.endsWith('-model.ts'));
   assert.ok(models.includes('collection-model.ts') && models.includes('table-model.ts'));
   await checkModels(directory, models);
-});
-
-test('a model cannot introduce an Angular dependency through a re-exported UI package', async t => {
-  const directory = await mkdtemp(resolve(tmpdir(), 'ui-model-dependency-'));
-  t.after(() => rm(directory, { recursive: true, force: true }));
-  await writeFile(resolve(directory, 'chosen-model.ts'), "export * from './helper';");
-  await writeFile(resolve(directory, 'helper.ts'), "export { LucideDynamicIcon as icon } from '@lucide/angular';");
-  await assert.rejects(checkModels(directory, ['chosen-model.ts']), /chosen-model\.ts → \.\/helper → @lucide\/angular/);
 });

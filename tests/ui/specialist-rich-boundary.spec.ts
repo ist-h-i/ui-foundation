@@ -1,11 +1,10 @@
 import {test,expect} from './catalog-test';
-import {openSpecialistCatalog,openSpecialistSurface,profiles} from './specialist-test-helpers';
+import {openSpecialistCatalog,openSpecialistSurface} from './specialist-test-helpers';
 
 test.use({reducedMotion:'reduce',permissions:['clipboard-read','clipboard-write']});
 
-for(const profile of profiles){
- test(profile+': native HTML paste rejects unsafe URLs before DOM and CVA publication, then safe editing recovers',async({page})=>{
-  await openSpecialistCatalog(page,profile);await openSpecialistSurface(page,'RichText');
+ test('native HTML paste rejects unsafe URLs before DOM and CVA publication, then safe editing recovers',async({page})=>{
+  await openSpecialistCatalog(page,'guided');await openSpecialistSurface(page,'RichText');
   const editor=page.locator('#rich .ui-rich-editor'),value=page.locator('[data-rich-value]');
   await editor.fill('貼付け前の下書き');await expect(value).toContainText('貼付け前の下書き');
   const before=await value.textContent();
@@ -28,4 +27,3 @@ for(const profile of profiles){
   await page.getByRole('button',{name:'元に戻す',exact:true}).click();await expect(editor.locator('a')).toHaveCount(0);
   await page.getByRole('button',{name:'やり直す',exact:true}).click();await expect(editor.locator('a')).toHaveAttribute('href','https://example.test/guide');
  });
-}

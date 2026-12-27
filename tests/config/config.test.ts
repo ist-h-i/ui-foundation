@@ -26,71 +26,45 @@ test('Lucide interoperability is optional and requires an explicit boolean', () 
   rejects(edited(config => { config.icons = { lucide: true }; }), /Unknown key "lucide"/);
   assert.equal(resolve(edited(config => { config.icons = {}; })).icons, undefined);
 });
-test('visualization viewport remains independent from table and media roles across profiles',()=>{
- const result=resolve();
- for(const profile of ['guided','dense'])assert.equal(result.profiles[profile].semantic['size.visualization-viewport'].value,'480px');
- assert.match(renderTokens(result),/--ui-size-visualization-viewport: var\(--ui-p-table-viewport\)/);
- assert.match(renderTailwind(result),/--spacing-size-visualization-viewport: var\(--ui-size-visualization-viewport\)/);
- rejects(edited(config=>{delete config.semantic['size.visualization-viewport'];}),/size.visualization-viewport/);
- rejects(edited(config=>{config.semantic['size.visualization-viewport']='ink';}),/size.visualization-viewport/);
- const alternate=resolve(edited(config=>{config.primitives['visualization-tall']={type:'length',value:'36rem'};config.profiles.dense.semantic['size.visualization-viewport']='visualization-tall';}));
- assert.equal(alternate.profiles.dense.semantic['size.visualization-viewport'].value,'36rem');
- assert.equal(alternate.profiles.guided.semantic['size.visualization-viewport'].value,'480px');
- assert.equal(alternate.profiles.dense.semantic['size.media-viewport'].value,'480px');
- assert.equal(alternate.profiles.dense.semantic['size.table-viewport'].value,'480px');
- for(const profile of ['guided','dense'])rejects(edited(config=>{config.primitives['visualization-zero']={type:'length',value:'0px'};config.profiles[profile].semantic['size.visualization-viewport']='visualization-zero';}),/greater than zero/);
+test('media and visualization sizes can override the shared viewport independently', () => {
+  const result = resolve(edited(config => {
+    config.primitives['visualization-tall'] = { type: 'length', value: '36rem' };
+    config.primitives['media-compact'] = { type: 'length', value: '20rem' };
+    config.profiles.dense.semantic['size.visualization-viewport'] = 'visualization-tall';
+    config.profiles.dense.semantic['size.media-viewport'] = 'media-compact';
+  }));
+  for (const viewport of ['media', 'visualization', 'table']) {
+    assert.equal(result.profiles.guided.semantic['size.' + viewport + '-viewport'].value, '480px');
+  }
+  const dense = result.profiles.dense.semantic;
+  assert.equal(dense['size.visualization-viewport'].value, '36rem');
+  assert.equal(dense['size.media-viewport'].value, '20rem');
+  assert.equal(dense['size.table-viewport'].value, '480px');
 });
-test('media viewport has a required positive semantic length that can be mapped independently in each profile',()=>{
- const result=resolve();for(const profile of ['guided','dense'])assert.equal(result.profiles[profile].semantic['size.media-viewport'].value,'480px');
- assert.match(renderTokens(result),/--ui-size-media-viewport: var\(--ui-p-table-viewport\)/);
- assert.match(renderTailwind(result),/--spacing-size-media-viewport: var\(--ui-size-media-viewport\)/);
- rejects(edited(config=>{delete config.semantic['size.media-viewport'];}),/size.media-viewport/);
- rejects(edited(config=>{config.semantic['size.media-viewport']='ink';}),/size.media-viewport/);
- rejects(edited(config=>{config.primitives['table-viewport'].value='0px';}),/greater than zero/);
- const alternate=resolve(edited(config=>{config.primitives['media-compact']={type:'length',value:'20rem'};config.profiles.dense.semantic['size.media-viewport']='media-compact';}));
- assert.equal(alternate.profiles.dense.semantic['size.media-viewport'].value,'20rem');assert.equal(alternate.profiles.guided.semantic['size.media-viewport'].value,'480px');
- for(const profile of ['guided','dense'])rejects(edited(config=>{config.primitives['media-zero']={type:'length',value:'0px'};config.profiles[profile].semantic['size.media-viewport']='media-zero';}),/greater than zero/);
+
+test('required component dimensions resolve for both profiles and reject missing mappings', () => {
+  const result = resolve();
+  for (const [name, guided, dense] of [
+    ['collection-item', '5rem', '4rem'], ['collection-viewport', '20rem', '16rem'],
+    ['knob', '160px', '128px'], ['navigation-rail', '72px', '64px'],
+    ['mega-menu', '960px', '768px'], ['navigation-column', '192px', '160px'],
+    ['drawer-inline', '384px', '320px'], ['drawer-block', '480px', '400px'],
+    ['form-label', '12rem', '9rem'], ['media-viewport', '480px', '480px'],
+    ['visualization-viewport', '480px', '480px'],
+  ]) {
+    const role = 'size.' + name;
+    assert.equal(result.profiles.guided.semantic[role].value, guided, role);
+    assert.equal(result.profiles.dense.semantic[role].value, dense, role);
+    rejects(edited(config => { delete config.semantic[role]; }), new RegExp('Required role.*' + role));
+  }
+  rejects(edited(config => { config.semantic['size.knob'] = 'ink'; }), /size.knob.*requires length/);
+  rejects(edited(config => { config.primitives['knob-guided'].value = '0px'; }), /size.knob.*greater than zero/);
+  rejects(edited(config => {
+    config.primitives.zero = { type: 'length', value: '0px' };
+    config.profiles.dense.semantic['size.media-viewport'] = 'zero';
+  }), /size.media-viewport.*greater than zero/);
 });
-test('collection rows and viewports have distinct positive semantics in both profiles',()=>{
- const result=resolve();
- for(const [role,guided,dense] of [['size.collection-item','5rem','4rem'],['size.collection-viewport','20rem','16rem']]){
-  assert.equal(result.profiles.guided.semantic[role].value,guided);assert.equal(result.profiles.dense.semantic[role].value,dense);
-  rejects(edited(config=>{delete config.semantic[role];}),new RegExp(role));
-  rejects(edited(config=>{config.primitives[config.semantic[role]].value='0px';}),/greater than zero/);
-  for(const profile of ['guided','dense'])rejects(edited(config=>{config.primitives[config.profiles[profile].semantic[role]??config.semantic[role]].value='0px';}),/greater than zero/);
-  rejects(edited(config=>{config.semantic[role]='ink';}),new RegExp(role));
- }
- assert.match(renderTailwind(result),/--spacing-size-collection-item: var\(--ui-size-collection-item\)/);
- assert.match(renderTokens(result),/--ui-size-collection-viewport: var\(--ui-p-collection-viewport-guided\)/);
-});
-test('knob size follows its own positive semantic role and profile mapping',()=>{
- const result=resolve();assert.equal(result.profiles.guided.semantic['size.knob'].value,'160px');assert.equal(result.profiles.dense.semantic['size.knob'].value,'128px');
- assert.match(renderTailwind(result),/--spacing-size-knob: var\(--ui-size-knob\)/);assert.match(renderTokens(result),/--ui-size-knob: var\(--ui-p-knob-guided\)/);
- rejects(edited(config=>{delete config.semantic['size.knob'];}),/size.knob/);rejects(edited(config=>{config.primitives['knob-guided'].value='0px';}),/greater than zero/);
- rejects(edited(config=>{config.semantic['size.knob']='ink';}),/size.knob/);
-});
-test('navigation rail has a required positive semantic width in each profile',()=>{
- const result=resolve();assert.equal(result.profiles.guided.semantic['size.navigation-rail'].value,'72px');assert.equal(result.profiles.dense.semantic['size.navigation-rail'].value,'64px');
- assert.match(renderTailwind(result),/--spacing-size-navigation-rail: var\(--ui-size-navigation-rail\)/);assert.match(renderTokens(result),/--ui-size-navigation-rail: var\(--ui-p-navigation-rail-guided\)/);
- rejects(edited(config=>{delete config.semantic['size.navigation-rail'];}),/size.navigation-rail/);rejects(edited(config=>{config.primitives['navigation-rail-guided'].value='0px';}),/greater than zero/);
-});
-test('mega menu and column widths have dedicated positive semantics and explicit profile mappings',()=>{
- const result=resolve();assert.equal(result.profiles.guided.semantic['size.mega-menu'].value,'960px');assert.equal(result.profiles.dense.semantic['size.mega-menu'].value,'768px');assert.equal(result.profiles.guided.semantic['size.navigation-column'].value,'192px');assert.equal(result.profiles.dense.semantic['size.navigation-column'].value,'160px');
- assert.match(renderTailwind(result),/--spacing-size-navigation-column: var\(--ui-size-navigation-column\)/);assert.match(renderTokens(result),/--ui-size-mega-menu: var\(--ui-p-mega-menu-guided\)/);
- for(const role of ['size.mega-menu','size.navigation-column'])rejects(edited(config=>{delete config.semantic[role];}),new RegExp(role));rejects(edited(config=>{config.primitives['mega-menu-guided'].value='0px';}),/greater than zero/);
-});
-test('drawer dimensions are dedicated positive semantics with explicit profile mappings',()=>{
- const result=resolve();assert.equal(result.profiles.guided.semantic['size.drawer-inline'].value,'384px');assert.equal(result.profiles.dense.semantic['size.drawer-inline'].value,'320px');
- assert.equal(result.profiles.guided.semantic['size.drawer-block'].value,'480px');assert.equal(result.profiles.dense.semantic['size.drawer-block'].value,'400px');
- assert.match(renderTailwind(result),/--spacing-size-drawer-inline: var\(--ui-size-drawer-inline\)/);assert.match(renderTokens(result),/--ui-size-drawer-block: var\(--ui-p-drawer-block-guided\)/);
- rejects(edited(config=>{delete config.semantic['size.drawer-inline'];}),/size.drawer-inline/);
- rejects(edited(config=>{config.primitives['drawer-block-guided'].value='0px';}),/greater than zero/);
-});
-test('form label width has its own required semantic role and profile mapping',()=>{
- const result=resolve();assert.equal(result.profiles.guided.semantic['size.form-label'].value,'12rem');assert.equal(result.profiles.dense.semantic['size.form-label'].value,'9rem');
- assert.match(renderTailwind(result),/--spacing-size-form-label: var\(--ui-size-form-label\)/);assert.match(renderTokens(result),/--ui-size-form-label: var\(--ui-p-form-label-guided\)/);
- rejects(edited(config=>{delete config.semantic['size.form-label'];}),/size.form-label/);
-});
+
 test('display roles resolve from the source configuration and generate supported namespaces',()=>{
  const result=resolve();assert.equal(result.profiles.guided.semantic['size.avatar'].value,'64px');assert.equal(result.profiles.dense.semantic['size.avatar'].value,'48px');
  assert.match(String(result.profiles.guided.semantic['font.code'].value),/monospace/);assert.equal(result.profiles.guided.semantic['opacity.watermark'].value,.12);
@@ -156,13 +130,14 @@ test('tokens and Tailwind are deterministic and respond to direct primitive refe
   assert.equal(renderTailwind(resolve()), renderTailwind(original));
   const changed = resolve(edited((config) => { config.profiles.dense.semantic['space.page'] = 'space-32'; }));
   assert.equal(changed.profiles.dense.semantic['space.page'].value, '32px');
-  assert.notEqual(renderTokens(changed), renderTokens(original));
+  assert.match(renderTokens(changed), /\[data-ui-profile="dense"\] \{[^}]*--ui-space-page: var\(--ui-p-space-32\);/);
   assert.match(renderTailwind(changed), /--spacing-page: var\(--ui-space-page\);/);
 });
 
 test('root defaults and every nested profile emit all roles rather than partial overrides', () => {
   const result = resolve();
   const css = renderTokens(result);
+  const tailwind = renderTailwind(result);
   const blocks = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
   const root = blocks.find((block) => block[1].trim() === ':root');
   assert.ok(root);
@@ -171,10 +146,13 @@ test('root defaults and every nested profile emit all roles rather than partial 
   for (const id of ['guided', 'dense']) {
     const block = blocks.find((block) => block[1].trim() === `[data-ui-profile="${id}"]`);
     assert.ok(block);
-    for (const role of Object.keys(result.profiles[id].semantic)) {
-      assert.ok(block[2].includes(`--ui-${role.replace('.', '-')}:`), `${id}: ${role}`);
+    for (const [role, token] of Object.entries(result.profiles[id].semantic)) {
+      const name = role.replace('.', '-');
+      assert.ok(block[2].includes('--ui-' + name + ': var(--ui-p-' + token.reference + ');'), id + ': ' + role);
+      if (role.startsWith('size.')) {
+        assert.ok(tailwind.includes('--spacing-' + name + ': var(--ui-' + name + ');'), role);
+      }
     }
-    assert.match(block[2], /--ui-size-control: var\(--ui-p-control-minimum\);/);
   }
   const denseDefault = resolve(edited((config) => { config.default_profile = 'dense'; }));
   assert.match(renderTokens(denseDefault), /:root \{[^}]*--ui-color-action: var\(--ui-p-green\);/);
@@ -390,30 +368,34 @@ for (const id of ['guided', 'dense']) {
   });
 }
 
-for (const role of ['color.link', 'color.tab-selected']) {
-  const invalidRoleMappings: Array<[string, (c: any) => void, string, RegExp]> = [
-    ['missing base mapping', (c) => {
-      delete c.semantic[role];
-      c.profiles.guided.semantic[role] = 'blue';
-      c.profiles.dense.semantic[role] = 'green';
-    }, `semantic.${role}`, /Required role/],
-    ['wrong base primitive type', (c) => { c.semantic[role] = 'space-16'; }, `semantic.${role}`, /requires color/],
-    ['unknown profile primitive', (c) => { c.profiles.dense.semantic[role] = 'missing'; }, `profiles.dense.semantic.${role}`, /Unknown primitive reference/],
-    ['wrong profile primitive type', (c) => { c.profiles.dense.semantic[role] = 'space-16'; }, `profiles.dense.semantic.${role}`, /requires color/],
-  ];
-  for (const [name, change, path, message] of invalidRoleMappings) {
-    test(`${role} rejects ${name} at its YAML field`, () => {
-      assert.throws(() => resolve(edited(change)), (error: unknown) => {
-        assert.ok(error instanceof ConfigValidationError);
-        const issue = error.issues.find((issue) => issue.path === path && message.test(issue.message));
-        assert.ok(issue, error.message);
-        assert.ok(issue.line >= 1);
-        assert.ok(issue.column >= 1);
-        return true;
-      });
-    });
-  }
-}
+test('profile overrides cannot replace required link and tab base mappings', () => {
+  const source = edited(config => {
+    for (const role of ['color.link', 'color.tab-selected']) {
+      delete config.semantic[role];
+      config.profiles.guided.semantic[role] = 'blue';
+      config.profiles.dense.semantic[role] = 'green';
+    }
+  });
+  assert.throws(() => resolve(source), error => {
+    assert.ok(error instanceof ConfigValidationError);
+    for (const role of ['color.link', 'color.tab-selected']) {
+      assert.ok(error.issues.some(issue => issue.path === 'semantic.' + role && /Required role/.test(issue.message)), role);
+    }
+    return true;
+  });
+});
+
+test('a wrong profile type identifies the overridden YAML field', () => {
+  const source = edited(config => { config.profiles.dense.semantic['color.link'] = 'space-16'; });
+  assert.throws(() => resolve(source), error => {
+    assert.ok(error instanceof ConfigValidationError);
+    const issue = error.issues.find(issue => issue.path === 'profiles.dense.semantic.color.link');
+    assert.ok(issue);
+    assert.match(issue.message, /requires color/);
+    assert.match(source.split('\n')[issue.line - 1], /color\.link: space-16/);
+    return true;
+  });
+});
 
 test('source checks are optional and retain explicit settings through resolution', () => {
   const config = parseConfig(example);
@@ -456,9 +438,8 @@ test('optional visual hierarchy roles resolve independently and keep older YAML 
   assert.equal(next.profiles.guided.semantic['text.page-title'].value, '1.75rem');
   assert.equal(next.profiles.guided.semantic['text.section-title'].value, '1.5rem');
   assert.equal(next.profiles.dense.semantic['text.subheading'].value, '1.125rem');
-  for (const profile of ['guided', 'dense']) {
-    assert.notEqual(next.profiles[profile].semantic['space.section'].value, next.profiles[profile].semantic['space.field'].value);
-  }
+  assert.equal(next.profiles.guided.semantic['space.section'].value, '32px');
+  assert.equal(next.profiles.dense.semantic['space.section'].value, '24px');
   const legacy = resolve(edited(config => {
     config.semantic['space.section'] = config.semantic['space.field'];
     config.profiles.dense.semantic['space.section'] = config.profiles.dense.semantic['space.field'];

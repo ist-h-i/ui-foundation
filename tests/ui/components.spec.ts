@@ -177,13 +177,13 @@ for (const profile of ['guided', 'dense'] as const) {
     });
 
     test('削除とUndoは実際のローカル一覧データを更新し復元する', async ({ page }) => {
-      await expect(page.getByTestId('application-row')).toHaveCount(2);
+      const names = page.getByTestId('application-row').locator('span');
+      await expect(names).toHaveText(['会議室の備品購入', '出張旅費の精算']);
       await page.getByRole('button', { name: '申請を削除', exact: true }).click();
-      await expect(page.getByTestId('application-row')).toHaveCount(1);
+      await expect(names).toHaveText(['出張旅費の精算']);
       await expect(page.getByTestId('delete-feedback')).toContainText('会議室の備品購入を一覧から削除しました。');
       await page.getByTestId('delete-feedback').getByRole('button', { name: '元に戻す', exact: false }).click();
-      await expect(page.getByTestId('application-row')).toHaveCount(2);
-      await expect(page.getByTestId('application-row').first()).toContainText('会議室の備品購入');
+      await expect(names).toHaveText(['会議室の備品購入', '出張旅費の精算']);
       await expect(page.getByTestId('delete-feedback')).toContainText('会議室の備品購入を一覧へ戻しました。');
       await expect(page.getByRole('button', { name: '元に戻す', exact: false })).toHaveCount(0);
     });
@@ -195,8 +195,7 @@ for (const profile of ['guided', 'dense'] as const) {
       await expect(page.getByTestId('purge-feedback')).toContainText('出張旅費の精算を完全に削除します。この検証中は元に戻せません。');
       await expect(purge).toBeEnabled();
       await purge.click();
-      await expect(page.getByTestId('application-row')).toHaveCount(1);
-      await expect(page.getByTestId('application-row')).not.toContainText('出張旅費の精算');
+      await expect(page.getByTestId('application-row').locator('span')).toHaveText(['会議室の備品購入']);
       await expect(page.getByTestId('purge-feedback')).toContainText('出張旅費の精算を完全に削除しました。');
       await expect(page.getByTestId('purge-feedback').getByRole('button')).toHaveCount(0);
     });

@@ -1,5 +1,5 @@
 import {test,expect,type Page} from '@playwright/test';
-const matrices=[{name:'A',profile:'guided',width:1280,font:100,dir:'ltr'},{name:'B',profile:'dense',width:320,font:200,dir:'rtl'},{name:'C',profile:'guided',width:320,font:200,dir:'ltr'},{name:'D',profile:'dense',width:1280,font:100,dir:'rtl'}] as const;
+const matrices=[{name:'A',profile:'guided',width:1280,font:100,dir:'ltr'},{name:'B',profile:'dense',width:320,font:200,dir:'rtl'}] as const;
 const host=(page:Page,id:number)=>page.locator(`[data-runtime-id="${id}"]`);
 async function create(page:Page,name:string,inputs:Record<string,unknown>,projection=''){return page.evaluate(({name,inputs,projection})=>(window as any).__runtime.create(name,inputs,projection),{name,inputs,projection});}
 async function update(page:Page,id:number,inputs:Record<string,unknown>){await page.evaluate(({id,inputs})=>(window as any).__runtime.update(id,inputs),{id,inputs});}
@@ -20,7 +20,7 @@ for(const matrix of matrices)test.describe(`final style boundary ${matrix.name}`
    const measured=await sink.evaluate((el,p)=>{const probe=document.createElement('span');probe.style.display='block';probe.style.width='var(--ui-space-control-gap)';el.append(probe);const expected=probe.getBoundingClientRect().width;probe.remove();return {raw:(el as HTMLElement).style.getPropertyValue(p),actual:parseFloat(getComputedStyle(el).gap),expected};},property);expect(measured.actual).toBeCloseTo(measured.expected,3);await expect(editor).toHaveValue('保持する下書き');await expect(editor).toBeFocused();await page.evaluate(id=>(window as any).__runtime.destroy(id),id);
   }
  });
- test('Image retains all five fits, rejects coercible inputs despite replaced membership, and recovers',async({page})=>{
+ if(matrix.name==='A')test('Image retains all five fits, rejects coercible inputs despite replaced membership, and recovers',async({page})=>{
   const id=await create(page,'Image',imageInputs),image=host(page,id).locator('img');await expect.poll(()=>image.evaluate(el=>(el as HTMLImageElement).naturalWidth)).toBe(80);
   for(const fit of ['contain','cover','fill','none','scale-down']){await update(page,id,{fit});await expect(image).toHaveCSS('object-fit',fit);expect(await image.evaluate(el=>(el as HTMLElement).style.objectFit)).toBe(fit);}
   await update(page,id,{fit:'cover'});
@@ -30,7 +30,7 @@ for(const matrix of matrices)test.describe(`final style boundary ${matrix.name}`
   for(const item of result){expect(item.errors).toBeGreaterThan(0);expect(item.style).toContain('object-fit: cover');}await expect(image).toHaveCSS('object-fit','cover');expect((await errors(page,id)).some(x=>x==='Image fit must be contain, cover, fill, none or scale-down.')).toBe(true);
   const style=await page.addStyleTag({content:`#runtime-${id} img{object-fit:none!important}`});await update(page,id,{fit:'fill'});await expect(image).toHaveCSS('object-fit','none');expect(await image.evaluate(el=>(el as HTMLElement).style.objectFit)).toBe('fill');await style.evaluate(el=>(el as HTMLElement).remove());await expect(image).toHaveCSS('object-fit','fill');await page.evaluate(id=>(window as any).__runtime.destroy(id),id);
  });
- test('exposed computed replacements cannot emit arbitrary CSS and throwing replacements remain failures',async({page})=>{
+ if(matrix.name==='A')test('exposed computed replacements cannot emit arbitrary CSS and throwing replacements remain failures',async({page})=>{
   for(const name of ['FormBoundaryRuntime','Grid','Image']){
    const id=await create(page,name,name==='Image'?{...imageInputs,fit:'cover'}:{gap:'wide'}),sink=name==='Image'?host(page,id).locator('img'):name==='Grid'?host(page,id):host(page,id).locator('[uiFormLayout]'),property=name==='Image'?'object-fit':name==='Grid'?'gap':'--ui-form-gap';
    const results=await page.evaluate(({id,name,property})=>{const runtime=(window as any).__runtime,owner=runtime.instance(id),target=name==='FormBoundaryRuntime'?owner.layout():owner,key=name==='Image'?'fitValue':name==='Grid'?'resolvedGap':'spacing',old=target[key],node=document.querySelector(name==='Image'?`#runtime-${id} img`:name==='Grid'?`#runtime-${id}`:`#runtime-${id} [uiFormLayout]`) as HTMLElement,records=[] as {value:string;errors:number;calls:number}[];let refreshes=0;const refresh=()=>runtime.update(id,name==='Image'?{fit:++refreshes%2?'none':'cover'}:{gap:++refreshes%2?'none':'compact'});

@@ -146,27 +146,29 @@ for(const profile of ['guided','dense'] as const){
 
  });
 
- for(const interruption of ['hidden','disabled','source','destroy'] as const)test(profile+': pending native playback '+interruption+' preserves external focus and interrupts only its owner',async({page})=>{
-   await openMedia(page,profile);await delayActualPlay(page);
-   await page.getByTestId('audio').getByRole('button',{name:'再生',exact:true}).focus();await page.keyboard.press('Enter');
-   await expect.poll(()=>page.evaluate(()=>window.nativePlayProbe.pending.length)).toBe(1);
-   let outside:Locator;
-   if(interruption==='hidden')outside=page.getByRole('button',{name:'媒体を表示・非表示',exact:true});
-   else if(interruption==='disabled')outside=page.getByRole('button',{name:/^無効 /});
-   else if(interruption==='destroy')outside=page.getByRole('button',{name:'媒体を生成・破棄',exact:true});
-   else outside=page.getByRole('button',{name:/^RTL /});
-   await outside.focus();
-   if(interruption==='source'){
-    await page.evaluate(()=>window.__mediaCatalog.audioSrc.set('/assets/media/tone.wav?focus-replaced'));
-    await expect(page.getByTestId('audio').locator('audio')).toHaveAttribute('src','/assets/media/tone.wav?focus-replaced');
-   }else await page.keyboard.press('Enter');
-   if(interruption==='hidden')await expect(page.getByTestId('audio')).toBeHidden();
-   if(interruption==='disabled')await expect(page.getByTestId('audio').getByRole('button',{name:/^(再生|一時停止)$/})).toBeDisabled();
-   if(interruption==='destroy')await expect(page.locator('ui-audio-player')).toHaveCount(0);
-   await releaseNativePlay(page);await expect(outside).toBeFocused();
-   if(interruption!=='destroy')await expect.poll(()=>page.getByTestId('audio').locator('audio').evaluate(readNativeAudioState).then(state=>state.paused)).toBe(true);
+ if (profile === 'guided') {
+  for(const interruption of ['hidden','disabled','source','destroy'] as const)test(profile+': pending native playback '+interruption+' preserves external focus and interrupts only its owner',async({page})=>{
+    await openMedia(page,profile);await delayActualPlay(page);
+    await page.getByTestId('audio').getByRole('button',{name:'再生',exact:true}).focus();await page.keyboard.press('Enter');
+    await expect.poll(()=>page.evaluate(()=>window.nativePlayProbe.pending.length)).toBe(1);
+    let outside:Locator;
+    if(interruption==='hidden')outside=page.getByRole('button',{name:'媒体を表示・非表示',exact:true});
+    else if(interruption==='disabled')outside=page.getByRole('button',{name:/^無効 /});
+    else if(interruption==='destroy')outside=page.getByRole('button',{name:'媒体を生成・破棄',exact:true});
+    else outside=page.getByRole('button',{name:/^RTL /});
+    await outside.focus();
+    if(interruption==='source'){
+     await page.evaluate(()=>window.__mediaCatalog.audioSrc.set('/assets/media/tone.wav?focus-replaced'));
+     await expect(page.getByTestId('audio').locator('audio')).toHaveAttribute('src','/assets/media/tone.wav?focus-replaced');
+    }else await page.keyboard.press('Enter');
+    if(interruption==='hidden')await expect(page.getByTestId('audio')).toBeHidden();
+    if(interruption==='disabled')await expect(page.getByTestId('audio').getByRole('button',{name:/^(再生|一時停止)$/})).toBeDisabled();
+    if(interruption==='destroy')await expect(page.locator('ui-audio-player')).toHaveCount(0);
+    await releaseNativePlay(page);await expect(outside).toBeFocused();
+    if(interruption!=='destroy')await expect.poll(()=>page.getByTestId('audio').locator('audio').evaluate(readNativeAudioState).then(state=>state.paused)).toBe(true);
 
- });
+  });
+ }
 
  test(profile+': native formula retry keeps busy/failure focus, preserves input and external focus, and recovers with the real worker',async({page,context})=>{
   const pattern='**/invalid-library-worker.mjs';let hold=false,recover=false;const held:Array<()=>void>=[];

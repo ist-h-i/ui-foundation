@@ -26,9 +26,8 @@ test('init defaults to English and explicitly supports Japanese without changing
   assert.equal(runtime.defaultUiLocale.timeZone,null);
   const skill=await readFile(resolve(root,'.agents/skills/project-ui/SKILL.md'),'utf8');
   assert.match(skill,/# Project UI development/);assert.match(skill,/references\/examples\/locale-adapter.ts/);
-  for(const file of ['SKILL.en.md','SKILL.ja.md'])await assert.rejects(readFile(resolve(root,'.agents/skills/project-ui',file)),{code:'ENOENT'});
-  assert.match(await readFile(resolve(root,'.agents/skills/project-ui/project-context.md'),'utf8'),/# Project UI configuration/);
   const context=await readFile(resolve(root,'.agents/skills/project-ui/project-context.md'),'utf8');
+  assert.match(context,/# Project UI configuration/);
   assert.doesNotMatch(context.split('```json')[0], /[\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Han}]/u, 'AI instruction prose is English; app context in JSON keeps its own language');
   assert.ok(context.includes(config.context.product), 'app-authored context is preserved');
  }
@@ -38,8 +37,8 @@ test('init defaults to English and explicitly supports Japanese without changing
 });
 test('CLI rejects unsupported or misplaced language before creating configuration',async t=>{
  const root=await mkdtemp(resolve(tmpdir(),'ui-language-cli-'));t.after(()=>rm(root,{recursive:true,force:true}));
- for(const args of [['init','--language','fr'],['init','--language'],['sync','--language','en']]){
-  assert.throws(()=>execFileSync(process.execPath,['--import',import.meta.resolve('tsx'),resolve(repository,'src/cli.ts'),...args],{cwd:root,stdio:'pipe'}));
+ for(const [args,stderr] of [[['init','--language','fr'],/--language requires/],[['init','--language'],/--language requires/],[['sync','--language','en'],/Unknown option: --language/]] as const){
+  assert.throws(()=>execFileSync(process.execPath,['--import',import.meta.resolve('tsx'),resolve(repository,'src/cli.ts'),...args],{cwd:root,encoding:'utf8',stdio:'pipe'}),{status:1,stderr});
   await assert.rejects(readFile(resolve(root,'ui.config.yaml')),{code:'ENOENT'});
  }
  execFileSync(process.execPath,['--import',import.meta.resolve('tsx'),resolve(repository,'src/cli.ts'),'init','--language','ja'],{cwd:root});

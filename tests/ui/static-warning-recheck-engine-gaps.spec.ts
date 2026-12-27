@@ -88,7 +88,9 @@ async function pendingSource(page:Page,path:string,status:200|503){
 }
 function sourceStyle(page:Page,path:string,label:string){return {version:8,sources:{external:{type:'geojson',data:new URL(path,page.url()).href}},layers:[{id:label,type:'background',paint:{'background-color':'#ffffff'}},{id:'obsolete-data',type:'circle',source:'external',paint:{'circle-radius':2,'circle-opacity':0}}]};}
 
-for(const c of contexts.filter(context=>context.name==='A'||context.name==='B')){
+// Vary delivery order and outcome independently. No assertion here depends on viewport size.
+test.describe('engine delivery order',()=>{
+ const c=mapContext;
  for(const status of [200,503] as const)for(const order of ['response-first','replacement-first'] as const)test(`engine gaps Map ${c.name}: obsolete ${status} ${order}`,async({page})=>{
   test.setTimeout(120000);await ready(page,c);const path=`/engine-gap-${c.name}-${status}-${order}.geojson`,pending=await pendingSource(page,path,status);
   try{
@@ -160,4 +162,4 @@ for(const c of contexts.filter(context=>context.name==='A'||context.name==='B'))
    await record('native-module-delivery-orders',{context:c,outcome,order,requests,terminal,destroyedState,optionsBeforePostDeliveryUpdate,options,scope:'Real bundled modules and native import completion. Surviving owners receive distinct public inputs before and after delivery; removed-owner final update and destroy share one browser task. Arbitrary backend timing is outside this finite contract.'});await destroy(page,chart);await destroy(page,gantt);await removedInstances.dispose();
   }finally{release();await page.unroute('**/chunks/*.js',handler);}
  });
-}
+});

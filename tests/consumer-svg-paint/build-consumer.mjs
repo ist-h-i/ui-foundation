@@ -7,10 +7,12 @@ import {spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import assert from 'node:assert/strict';
 await mkdir('evidence',{recursive:true});
-const results=[];
-for(const [name,command,args] of [['check','node',['--import','tsx','src/cli.ts','check','--config','examples/ui.config.repository.yaml']],['aot','node',['node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js','-p','tsconfig.consumer.json']]]){
- const result=spawnSync(command,args,{encoding:'utf8'});await writeFile('evidence/'+name+'.log',result.stdout+result.stderr);results.push({name,command:[command,...args],exit:result.status});assert.equal(result.status,0,name);
-}
+// The SVG runner checks this generated project immediately before invoking us.
+const args=['node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js','-p','tsconfig.consumer.json'];
+const aot=spawnSync(process.execPath,args,{encoding:'utf8'});
+await writeFile('evidence/aot.log',aot.stdout+aot.stderr);
+assert.equal(aot.status,0,'aot');
+const results=[{name:'aot',command:[process.execPath,...args],exit:aot.status}];
 await rm('dist',{recursive:true,force:true});await mkdir('dist');
 const result=await build({entryPoints:{main:'compiled/consumer.js'},outdir:'dist',splitting:true,chunkNames:'chunks/[name]-[hash]',bundle:true,format:'esm',target:'es2022',minify:true,sourcemap:true,metafile:true,define:{ngDevMode:'false'},plugins:[{name:'angular-linker',setup(builder){builder.onLoad({filter:/\.mjs$/},async({path})=>{const source=await readFile(path,'utf8');if(!needsLinking(path,source))return;const linked=await transformAsync(source,{filename:path,babelrc:false,configFile:false,plugins:[linkerPlugin]});assert.ok(linked?.code);return{contents:linked.code,loader:'js'};});}}]});
 await writeFile('evidence/bundle-metafile.json',JSON.stringify(result.metafile,null,2)+'\n');

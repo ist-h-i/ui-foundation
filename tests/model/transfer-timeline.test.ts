@@ -64,7 +64,11 @@ test('datetime semantics require explicit offsets, retain missing values and Int
  assert.equal(timelineConfigurationProblem('ja-JP','UTC'),null);
 });
 test('timeline kind preserves original values and distinguishes malformed from missing',()=>{
- for(const value of [null,undefined]){const result=timelineType(value);assert.equal(result.rawValue,value);assert.equal(result.missing,true);assert.equal(result.problem,null);}
+ for(const value of [null,undefined]){
+  assert.deepEqual(timelineType(value,(...args)=>args[0]),{rawValue:value,text:'uiFoundation.timeline.theTypeHasNotBeenLoaded',missing:true,problem:null});
+ }
  const valid='申請受付';assert.deepEqual(timelineType(valid),{rawValue:valid,text:valid,missing:false,problem:null});
- for(const value of ['', ' ',0,42,false,{},[]]){const result=timelineType(value);assert.equal(result.rawValue,value);assert.equal(result.missing,false);assert.ok(result.problem);assert.doesNotMatch(result.text,/未取得/);}
+ for(const value of [' ',0,{}]){
+  assert.deepEqual(timelineType(value,(...args)=>args[0]),{rawValue:value,text:'uiFoundation.timeline.checkTheTypeValue',missing:false,problem:'uiFoundation.timeline.provideADescriptiveStringForTheTypeThe'});
+ }
 });

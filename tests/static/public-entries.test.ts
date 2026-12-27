@@ -141,19 +141,16 @@ test('catalog examples use supported feature imports, reserving the full index f
 });
 
 test('the checker, consumer guides and AI instructions use the same public feature names', async () => {
-  const declared = publicAngularEntries({});
-  assert.equal(new Set(declared).size, declared.length);
-  assert.deepEqual(declared.filter(file => !file.startsWith('icons/') && file !== 'icons.ts'),
-    [...features, 'index'].map(name => name + '.ts'));
+  assert.equal(new Set(modules).size, modules.length);
   for (const name of named.keys()) assert.ok(entries.basic.includes(name), name);
   for (const path of ['docs/ui-library-consumer-guide.en.md', 'docs/ui-library-consumer-guide.ja.md',
     'skills/ui-development/SKILL.md']) {
     const guide = await readFile(resolve(repository, path), 'utf8');
     if (path.startsWith('docs/')) {
       // The basic table uses .ts, the dependency table lists module paths.
-      const rows = guide.split('\n').filter(line => line.startsWith('| `angular/')).map(line => line.split('|')[1]);
+      const rows = guide.split('\n').filter(line => line.startsWith('|')).map(line => line.split('|')[1].trim());
       for (const name of [...entries.basic, 'index']) {
-        assert.ok(rows.includes(' `angular/' + name + '.ts` '), path + ': missing basic/catalog row for ' + name);
+        assert.ok(rows.includes('`angular/' + name + '.ts`'), path + ': missing basic/catalog row for ' + name);
       }
       for (const name of entries.specialist) {
         assert.ok(rows.some(cell => cell.includes('`angular/' + name + '`')), path + ': missing dependency row for ' + name);

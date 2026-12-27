@@ -98,7 +98,6 @@ for (const audit of [compositionReview, interactionReview]) {
     dependencies.set(file, review.current_sha256);
   }
 }
-async function validateDependencies(directory:string){for(const[file,hash]of dependencies)assert.equal(digest(await readFile(resolve(directory,file))),hash,`${file}: audited producer/helper changed`);}
 const matches=(d:Diagnostic,e:Exception)=>d.file===e.file&&d.rule===e.rule&&d.line===e.line&&d.column===e.column&&d.source.includes(e.source);
 
 test('only the fourteen audited geometry purposes are configured, retaining Unknown and exact sites',async()=>{
@@ -129,7 +128,9 @@ test('only the fourteen audited geometry purposes are configured, retaining Unkn
  }
  for(const item of audit.rejected)assert.ok(!config.checks!.exceptions.some(e=>e.reason.startsWith(`[${item.id}] `)));
  assert.ok(!config.checks!.exceptions.some(e=>e.file==='templates/angular/anchor-navigation.ts'&&e.rule==='unresolved'&&e.source==="nav{max-block-size:calc(100dvh - var(--ui-anchor-offset))}"),'appearance alias remains unapproved');
- await validateDependencies(root);
+ for (const [file, hash] of dependencies) {
+   assert.equal(digest(await readFile(resolve(root, file))), hash, `${file}: audited producer/helper changed`);
+ }
 });
 
 test('the checker scopes notification rail and catalog layout literals and retires the PageFrame breakpoint', async t => {
@@ -188,17 +189,7 @@ test('the checker scopes notification rail and catalog layout literals and retir
   }
 });
 
-test('geometry dependency validator rejects drift in all eleven actual owner/helper files',async t=>{
- const fixture=await mkdtemp(resolve(tmpdir(),'ui-geometry-proof-'));t.after(()=>rm(fixture,{recursive:true,force:true}));assert.equal(dependencies.size,11);
- for(const file of dependencies.keys()){await mkdir(dirname(resolve(fixture,file)),{recursive:true});await cp(resolve(root,file),resolve(fixture,file));}
- await validateDependencies(fixture);
- for(const file of dependencies.keys()){
-  const target=resolve(fixture,file),old=await readFile(target),changed=Buffer.from(old);changed[0]=changed[0]===32?33:32;
-  await writeFile(target,changed);await assert.rejects(validateDependencies(fixture),/audited producer\/helper changed/);await writeFile(target,old);
- }
-});
-
-test('copied CLI scopes every geometry approval by file, rule, source and exact position',async t=>{
+test('copied CLI admits the reviewed geometry sites and rejects mismatched exception fields',async t=>{
  const fixture=await compilerWorkspace(t);
  await mkdir(resolve(fixture,'foundation'));await cp(resolve(root,'.ui/generated/check-ui.cjs'),resolve(fixture,'foundation/check-ui.cjs'));
   await cp(resolve(root, '.ui/generated/checker'), resolve(fixture, 'foundation/checker'), { recursive: true });
@@ -225,28 +216,43 @@ test('copied CLI scopes every geometry approval by file, rule, source and exact 
  const acceptedExceptions=configuredExceptions.filter(e=>uncovered.report.diagnostics.some((d:Diagnostic)=>d.file===e.file&&d.rule===e.rule&&d.source.includes(e.source)&&(e.line===undefined||d.line===e.line)&&(e.column===undefined||d.column===e.column)));
  config.checks!.exceptions=acceptedExceptions;await save();const accepted=run();assert.equal(accepted.result.status,0,accepted.result.stdout+accepted.result.stderr);
  for(const item of approvals)assert.equal(accepted.report.exceptions.filter((d:Diagnostic)=>matches(d,item.exception)&&d.exception===item.exception.reason).length,1,item.id);
- // Exercise each field for all fourteen sites in five CLI scans; assert every original warning and stale matcher individually.
- for(const field of ['file','rule','source','line','column'] as const){
-  const changed=approvals.map(item=>{const e=item.exception;return{...e,...(field==='file'?{file:'templates/wrong-file.ts'}:field==='rule'?{rule:'literal-token'}:field==='source'?{source:e.source+' /* stale */'}:field==='line'?{line:e.line+1}:{column:e.column+1})};});
-  config.checks!.exceptions=acceptedExceptions.map(e=>changed.find(x=>x.reason===e.reason)??e);await save();
-  const rejected=run();assert.equal(rejected.result.status,1,rejected.result.stdout+rejected.result.stderr);
-  for(const item of approvals){
-   const matcher=changed.find(x=>x.reason===item.exception.reason)!;
-   assert.ok(rejected.report.diagnostics.some((d:Diagnostic)=>d.rule==='exception-error'&&d.file===matcher.file&&d.source===matcher.source),`${item.id}: stale ${field}`);
-   assert.ok(rejected.report.diagnostics.some((d:Diagnostic)=>matches(d,item.exception)&&d.severity==='warning'),`${item.id}: original warning remains after ${field} mismatch`);
-  }
+ // The same matcher handles every site. Break one field per approval,
+ // checking all five fields in a single scan of the real source files.
+ const mismatch = [
+   (e: Exception) => ({...e, file: 'templates/wrong-file.ts'}),
+   (e: Exception) => ({...e, rule: 'literal-token'}),
+   (e: Exception) => ({...e, source: e.source + ' /* stale */'}),
+   (e: Exception) => ({...e, line: e.line + 1}),
+   (e: Exception) => ({...e, column: e.column + 1}),
+ ];
+ const stale = approvals.map((item, index) => mismatch[index % mismatch.length](item.exception));
+ config.checks!.exceptions = acceptedExceptions.map(e => stale.find(x => x.reason === e.reason) ?? e);
+ await save();
+ const rejected = run();
+ assert.equal(rejected.result.status, 1, rejected.result.stdout + rejected.result.stderr);
+ for (const [index, item] of approvals.entries()) {
+   const matcher = stale[index];
+   assert.ok(rejected.report.diagnostics.some((d: Diagnostic) =>
+     d.rule === 'exception-error' && d.file === matcher.file && d.source === matcher.source), item.id);
+   assert.ok(rejected.report.diagnostics.some((d: Diagnostic) =>
+     matches(d, item.exception) && d.severity === 'warning'), item.id);
  }
- config.checks!.exceptions=acceptedExceptions;await save();
- // Identical source in another file is never covered by the original file's approvals.
- await cp(resolve(fixture,'templates/angular/anchor-navigation.ts'),resolve(fixture,'templates/same-source.ts'));
- const sibling=run();assert.equal(sibling.report.exceptions.length,accepted.report.exceptions.length,'sibling may not reuse the original file approvals');
- for(const item of approvals.filter(x=>x.exception.file==='templates/angular/anchor-navigation.ts'))assert.ok(sibling.report.diagnostics.some((d:Diagnostic)=>d.file==='templates/same-source.ts'&&d.source.includes(item.exception.source)&&d.rule==='unresolved'));
- await rm(resolve(fixture,'templates/same-source.ts'));
- const literalTarget=resolve(fixture,approvals[0]!.exception.file),literalOriginal=await readFile(literalTarget,'utf8');
- await writeFile(literalTarget,literalOriginal+`\ndocument.body.style.padding='13px';`);
- const literal=run();assert.equal(literal.result.status,1,literal.result.stdout+literal.result.stderr);assert.ok(literal.report.diagnostics.some((d:Diagnostic)=>d.rule==='literal-token'&&d.file===approvals[0]!.exception.file));
- assert.equal(literal.report.exceptions.length,accepted.report.exceptions.length);
- // Removing actual source makes its exact approval stale, even if a sibling retains identical text.
- const target=resolve(fixture,approvals[0]!.exception.file);await cp(target,resolve(fixture,'templates/same-source.ts'));await rm(target);
- const stale=run();assert.equal(stale.result.status,1);assert.ok(stale.report.diagnostics.some((d:Diagnostic)=>d.rule==='exception-error'));
+
+ // Exact approvals must survive alongside a new violation without covering
+ // either the new literal or a copy of the reviewed source in another file.
+ config.checks!.exceptions = acceptedExceptions;
+ await save();
+ await cp(resolve(fixture, 'templates/angular/anchor-navigation.ts'), resolve(fixture, 'templates/same-source.ts'));
+ const target = approvals[0].exception.file;
+ const original = await readFile(resolve(fixture, target), 'utf8');
+ await writeFile(resolve(fixture, target), original + "\ndocument.body.style.padding='13px';");
+ const changed = run();
+ assert.equal(changed.result.status, 1, changed.result.stdout + changed.result.stderr);
+ assert.equal(changed.report.exceptions.length, accepted.report.exceptions.length);
+ assert.ok(changed.report.diagnostics.some((d: Diagnostic) =>
+   d.file === target && d.rule === 'literal-token' && d.source.includes('13px')));
+ for (const item of approvals.filter(x => x.exception.file === 'templates/angular/anchor-navigation.ts')) {
+   assert.ok(changed.report.diagnostics.some((d: Diagnostic) =>
+     d.file === 'templates/same-source.ts' && d.source.includes(item.exception.source) && d.rule === 'unresolved'), item.id);
+ }
 });

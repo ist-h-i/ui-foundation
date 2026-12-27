@@ -18,7 +18,11 @@ export default defineConfig({
   },
   projects: [{ name: 'chromium', use: { ...devices['Desktop Chrome'] } }],
   webServer: {
-    command: 'npm run build && node scripts/serve.mjs',
+    // npm test has just checked the project and built this fixture. Standalone
+    // Playwright and npm run test:ui still need their own checked build.
+    command: process.env.npm_lifecycle_event === 'test'
+      ? 'node scripts/serve.mjs'
+      : 'npm run build && node scripts/serve.mjs',
     url: baseURL,
     reuseExistingServer: false,
     // The source check alone can exceed four minutes on this complete fixture.
