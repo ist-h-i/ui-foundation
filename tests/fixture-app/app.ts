@@ -264,31 +264,40 @@ export class FixtureApp {
     const update: Application = { ...current, name: this.name().trim(), category: this.category(), notes: this.notes(), verified: this.verified() };
     this.saving.set(true);
     this.saveCount.update((count) => count + 1);
-    this.saveFeedback.set({ kind: 'idle' });
+    this.showSaveFeedback({ kind: 'idle' });
     window.setTimeout(() => {
       if (outcome === 'error') {
-        this.saveFeedback.set({ kind: 'error', message: '保存できませんでした。入力は保持されています。' });
+        this.showSaveFeedback({ kind: 'error', message: '保存できませんでした。入力は保持されています。' });
       } else {
         this.storedApplications = this.storedApplications.map((application) => application.id === update.id ? update : application);
         if (outcome === 'unknown') {
-          // The save button will be disabled. Follow it to recovery only if it still owns focus.
-          if (submitter?.matches(':focus')) {
-            afterNextRender(() => {
-              const doc = submitter.ownerDocument;
-              if (doc.activeElement === submitter || doc.activeElement === doc.body) {
-                this.saveResult().nativeElement.querySelector('button')?.focus();
-              }
-            }, {injector: this.injector});
-          }
           this.unresolved.set(true);
-          this.saveFeedback.set({ kind: 'unknown', message: '保存の応答を確認できません。重複保存を避けるため、保存先の状態を確認してください。' });
+          this.showSaveFeedback({ kind: 'unknown', message: '保存の応答を確認できません。重複保存を避けるため、保存先の状態を確認してください。' }, submitter);
         } else {
           this.applications.set(structuredClone(this.storedApplications));
-          this.saveFeedback.set({ kind: 'success', message: `${update.name}を保存しました。` });
+          this.showSaveFeedback({ kind: 'success', message: `${update.name}を保存しました。` });
         }
       }
       this.saving.set(false);
     }, 550);
+  }
+
+  private showSaveFeedback(state: ActionFeedbackState, submitter?: HTMLElement | null): void {
+    const active = document.activeElement;
+    const bounds = active?.getBoundingClientRect();
+    const visible = bounds && bounds.bottom > 0 && bounds.top < window.innerHeight;
+    this.saveFeedback.set(state);
+    if (!active || active === document.body) return;
+    afterNextRender(() => {
+      // Only follow a disabled submitter. Another field may own the current draft.
+      if (state.kind === 'unknown' && active === submitter &&
+          (document.activeElement === active || document.activeElement === document.body)) {
+        this.saveResult().nativeElement.querySelector('button')?.focus();
+      } else if (visible && document.activeElement === active) {
+        // A changed title or result above the field can move it outside the viewport.
+        active.scrollIntoView({block: 'nearest', inline: 'nearest'});
+      }
+    }, {injector: this.injector});
   }
 
   confirmSave(): void {
@@ -297,7 +306,7 @@ export class FixtureApp {
     window.setTimeout(() => {
       this.applications.set(structuredClone(this.storedApplications));
       const application = this.selectedApplication();
-      this.saveFeedback.set(application
+      this.showSaveFeedback(application
         ? { kind: 'success', message: `保存先で${application.name}の反映を確認しました。` }
         : { kind: 'error', message: '保存先に対象の申請がありません。' });
       this.unresolved.set(false);

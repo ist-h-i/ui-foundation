@@ -30,10 +30,12 @@ interface ResultRow {id:string; name:string; review:'available'|'locked'|'archiv
       <h1>一覧・添付・編集の構成</h1>
       <section aria-labelledby="composition-list-title">
         <h2 id="composition-list-title">サーバーの一覧</h2>
-        <button uiAction (click)="loading()">初回取得</button>
-        <button uiAction (click)="updating()">一覧を更新</button>
-        <button uiAction (click)="fail()">一時障害</button>
-        <button uiAction (click)="noResults()">検索結果なし</button>
+        <div class="fixture-actions">
+          <button uiAction (click)="loading()">初回取得</button>
+          <button uiAction (click)="updating()">一覧を更新</button>
+          <button uiAction (click)="fail()">一時障害</button>
+          <button uiAction (click)="noResults()">検索結果なし</button>
+        </div>
         <ui-data-view data-testid="server-list" label="受領済みページ" mode="server"
           [items]="listRows()" [totalItems]="total()" keyField="id" labelField="name"
           [dataState]="listStatus()" retryAvailable (retry)="ready()" [state]="listState()" (stateChange)="listState.set($event)" />
@@ -47,8 +49,10 @@ interface ResultRow {id:string; name:string; review:'available'|'locked'|'archiv
       </section>
       <section aria-labelledby="composition-actions-title">
         <h2 id="composition-actions-title">表の行操作</h2>
-        <button uiAction type="button" (click)="showInline.set(!showInline())">行操作の表示を切り替える</button>
-        <button uiAction type="button" (click)="republishReview()">行の審査状態を更新</button>
+        <div class="fixture-actions">
+          <button uiAction type="button" (click)="showInline.set(!showInline())">行操作の表示を切り替える</button>
+          <button uiAction type="button" (click)="republishReview()">行の審査状態を更新</button>
+        </div>
         <ui-data-table tableId="composition-table" caption="審査中の申請" [rows]="tableRows()" [columns]="columns" keyField="id"
           [rowActions]="rowActions" (rowAction)="opened.set($event.action + ':' + $event.key)" [columnControls]="false" />
         <ui-data-table tableId="composition-virtual" caption="仮想表示の申請" [rows]="virtualRows()" [columns]="columns" keyField="id"

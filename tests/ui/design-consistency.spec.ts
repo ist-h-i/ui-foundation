@@ -126,13 +126,55 @@ test('a keyboard save keeps the result and the next action together on narrow sc
   await expect(page.getByTestId('save-count')).toHaveText('保存要求: 2');
 });
 
-test('an uncertain response does not take focus back from another field', async ({page}) => {
+test('an uncertain response keeps the new input focused and in view', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 568});
   await page.goto('/');
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
   await page.locator('#save-outcome').selectOption('unknown');
+  const time = new Date('2026-10-05T00:00:00Z');
+  await page.clock.install({time});
+  await page.clock.pauseAt(time);
   const save = page.getByRole('button', {name: '変更を保存'});
   await save.press('Enter');
+  await page.clock.runFor(20);
   const notes = page.locator('#application-form').getByLabel('補足', {exact: false});
-  await notes.focus();
+  await notes.fill('保存待ちに追記');
+  await expect(notes).toBeInViewport({ratio: 1});
+  await page.clock.runFor(600);
   await expect(page.getByTestId('save-feedback')).toHaveAttribute('data-state', 'unknown');
   await expect(notes).toBeFocused();
+  await expect(notes).toHaveValue('保存待ちに追記');
+  await expect(notes).toBeInViewport({ratio: 1});
+});
+
+test('a long saved title does not push the focused action off screen', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 568});
+  await page.goto('/');
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+  await page.getByLabel('申請名', {exact: false}).fill('本社会議室用モニターの購入計画および修繕の件（第二案に関する中間報告）・社内追加資料と関連部署向け資料を含む予算と発注・設計費の確認');
+  const save = page.getByRole('button', {name: '変更を保存'});
+  await save.press('Enter');
+  await expect(page.getByTestId('save-feedback')).toHaveAttribute('data-state', 'success');
+  await expect(save).toBeFocused();
+  await expect(save).toBeInViewport({ratio: 1});
+});
+
+test('stacked actions and the attachment picker leave room for focus at 200% text', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 568});
+  for (const [path, first, next] of [
+    ['/catalog/content-composition', '初回取得', '一覧を更新'],
+    ['/catalog/foundation', 'input[type=file]', 'button[type=submit]'],
+  ]) {
+    await page.goto(path);
+    await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+    const control = (name: string) => path.endsWith('foundation')
+      ? page.locator('#raw-composer').locator(name) : page.getByRole('button', {name, exact: true});
+    const from = control(first);
+    const to = control(next);
+    await from.focus();
+    const bottom = await from.evaluate(el => el.getBoundingClientRect().bottom);
+    const top = await to.evaluate(el => el.getBoundingClientRect().top);
+    const gap = await from.evaluate(el => parseFloat(getComputedStyle(el).getPropertyValue('--ui-space-control-gap')));
+    expect.soft(top - bottom, path).toBeGreaterThanOrEqual(gap - 0.5);
+  }
 });

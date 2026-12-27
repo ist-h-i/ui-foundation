@@ -22,7 +22,14 @@ export class RegistrationInput {
         <form class="registration" (submit)="$event.preventDefault(); save()">
           <fixture-retry-input [(value)]="name" />
           @if (failed()) { <p role="alert">Could not save. Try again.</p> }
-          <button #submitButton uiAction type="submit" [attr.aria-disabled]="saving() ? 'true' : null">Save</button>
+          <button #submitButton uiAction type="submit" [attr.aria-disabled]="saving() || unconfirmed() !== null ? 'true' : null">Save</button>
+          @if (unconfirmed() !== null) {
+            <p #notice role="alert" tabindex="-1">Check whether “{{ unconfirmed() }}” was saved.</p>
+            <div class="fixture-actions">
+              <button uiAction type="button" (click)="checked(true)">Already saved</button>
+              <button uiAction type="button" (click)="checked(false)">Not saved</button>
+            </div>
+          }
         </form>
       </dialog>
     </main>
@@ -33,6 +40,8 @@ export class DialogRetryExample {
   readonly name = signal('');
   readonly saving = signal(false);
   readonly failed = signal(false);
+  readonly unconfirmed = signal<string | null>(null);
+  private readonly notice = viewChild<ElementRef<HTMLParagraphElement>>('notice');
   protected readonly openerDisabled = signal(false);
   private readonly regression = new URLSearchParams(location.search).get('regression');
 
@@ -40,21 +49,31 @@ export class DialogRetryExample {
 
   constructor() {
     afterRenderEffect(() => {
-      if (!this.failed()) return;
+      const failed = this.failed();
+      const notice = this.notice()?.nativeElement;
       const button = this.submitButton()?.nativeElement;
-      if (button?.matches(':focus')) button.scrollIntoView({block: 'nearest', inline: 'nearest'});
+      if (!button?.matches(':focus')) return;
+      if (notice) notice.focus();
+      else if (failed) button.scrollIntoView({block: 'nearest', inline: 'nearest'});
     });
   }
 
+  checked(saved: boolean) {
+    this.unconfirmed.set(null);
+    if (saved) this.open.set(false);
+    else this.submitButton()?.nativeElement.focus();
+  }
+
   async save() {
-    if (this.saving()) return;
+    if (this.saving() || this.unconfirmed() !== null) return;
+    const name = this.name();
     this.saving.set(true);
     this.failed.set(false);
     try {
       const result = await fetch('/api/registrations', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ name: this.name() }),
+        body: JSON.stringify({ name }),
       });
       if (result.ok) {
         if (this.regression === 'focus') this.openerDisabled.set(true);
@@ -64,7 +83,7 @@ export class DialogRetryExample {
         this.failed.set(true);
       }
     } catch {
-      this.failed.set(true);
+      this.unconfirmed.set(name);
     } finally {
       this.saving.set(false);
     }

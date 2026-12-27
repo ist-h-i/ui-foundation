@@ -41,3 +41,37 @@ test('enlarged text keeps the failed registration and focused retry action in vi
   await expect(opener).toBeFocused();
   expect(names).toEqual(['Demo', 'Demo']);
 });
+
+test('a lost registration response keeps the draft and blocks resubmission until checked', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 568});
+  const attempts: string[] = [];
+  await page.route('**/api/registrations', route => {
+    attempts.push(route.request().postDataJSON().name);
+    return attempts.length === 1 ? route.abort('connectionreset') : route.fulfill({status: 201, json: {}});
+  });
+  await page.goto('/catalog/dialog-retry');
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+  const opener = page.getByRole('button', {name: 'New registration'});
+  await opener.press('Enter');
+  const dialog = page.getByRole('dialog');
+  const name = dialog.getByRole('textbox');
+  await name.fill('Demo');
+  const save = dialog.getByRole('button', {name: 'Save', exact: true});
+  await save.press('Enter');
+  const notice = dialog.getByRole('alert');
+  await expect(notice).toContainText('Check whether “Demo” was saved');
+  await expect(notice).toBeInViewport();
+  await expect(name).toHaveValue('Demo');
+  await expect(save).toBeDisabled();
+  await name.press('Enter');
+  await page.keyboard.press('Escape');
+  await opener.press('Enter');
+  await expect(save).toBeDisabled();
+  await dialog.getByRole('button', {name: 'Not saved', exact: true}).press('Enter');
+  await expect(save).toBeEnabled();
+  await expect(name).toHaveValue('Demo');
+  expect(attempts).toEqual(['Demo']);
+  await save.press('Enter');
+  await expect(opener).toBeFocused();
+  expect(attempts).toEqual(['Demo', 'Demo']);
+});
