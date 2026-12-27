@@ -9676,7 +9676,7 @@
     },
     {
       "path": "templates/angular/chart-options.ts",
-      "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606",
+      "sha256": "f3802bdf9b82e38b2cf46459fc64e736a98dba36fc650cde6ca83fefdb9ad4ae",
       "declarations": [
         {
           "names": [
@@ -9725,7 +9725,7 @@
             "chartPlotLayout"
           ],
           "kind": "function",
-          "declaration": "export function chartPlotLayout(kind:ChartKind,series:readonly ChartSeries[],x:ChartAxis,y:ChartAxis,legend:boolean,compact:boolean,theme:SpecialistTheme,geometry:ChartGeometry,presentation:ChartPresentation):ChartPlotLayout"
+          "declaration": "export function chartPlotLayout(kind:ChartKind,series:readonly ChartSeries[],x:ChartAxis,y:ChartAxis,legend:boolean,compact:boolean,theme:SpecialistTheme,geometry:ChartGeometry,presentation:ChartPresentation,visibleSeries:readonly ChartSeries[]=series):ChartPlotLayout"
         },
         {
           "names": [
@@ -9738,7 +9738,7 @@
     },
     {
       "path": "templates/angular/chart.ts",
-      "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
+      "sha256": "f0202f90170ace40d9c0c817cca7574f4772eb327afb99899d884540f4316f96",
       "declarations": [
         {
           "name": "Chart",

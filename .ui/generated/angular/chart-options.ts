@@ -67,12 +67,15 @@ function timeAxis(axis: ChartAxis, vertical: boolean, kind: ChartKind, series: r
    if (!wrap) return [label];
    const parts = date.formatToParts(value);
    let clock = parts.findIndex(p => p.type === 'hour' || p.type === 'dayPeriod');
-   // Keep a connector such as "at" with the time, and never divide a number.
-   if (clock > 0 && parts[clock-1].type === 'literal' && /\p{L}/u.test(parts[clock-1].value)) clock--;
+   // Move a separate connector (" at ", " à ") with the time. Suffixes
+   // attached to a day ("日 ", "일 ") belong on the calendar row.
+   if (clock > 0 && parts[clock-1].type === 'literal' && /^\s+\p{L}/u.test(parts[clock-1].value)) clock--;
    const calendar = clock > 0 ? parts.slice(0, clock).map(p => p.value).join('').trimEnd() : label;
    const rows:string[] = [];
    let line = '';
-   for (const word of calendar.match(/\s*\S+/gu) ?? []) {
+   // A long Japanese or Chinese date has no spaces. Allow a break
+   // after the year, keeping the month and day together.
+   for (const word of calendar.split(/(?<=\S)(?=\s)|(?<=年)(?=\p{N})/u)) {
      if (line && tooWide(line + word)) { rows.push(line); line = ''; }
      line += line ? word : word.trimStart();
    }
@@ -90,13 +93,15 @@ function timeAxis(axis: ChartAxis, vertical: boolean, kind: ChartKind, series: r
  return {values, format, rowCount};
 }
 /** Reserve real text space; category labels remain complete in a locally scrollable plot. */
-export function chartPlotLayout(kind:ChartKind,series:readonly ChartSeries[],x:ChartAxis,y:ChartAxis,legend:boolean,compact:boolean,theme:SpecialistTheme,geometry:ChartGeometry,presentation:ChartPresentation):ChartPlotLayout {
+export function chartPlotLayout(kind:ChartKind,series:readonly ChartSeries[],x:ChartAxis,y:ChartAxis,legend:boolean,compact:boolean,theme:SpecialistTheme,geometry:ChartGeometry,presentation:ChartPresentation,visibleSeries:readonly ChartSeries[]=series):ChartPlotLayout {
  const number=new Intl.NumberFormat(presentation.locale,presentation.numberOptions);
  if(kind==='gauge'){const min=y.min??0,max=y.max??100,scale=gaugeScaleGeometry(gaugeScaleLabels(min,max,value=>number.format(value)),theme,geometry);return {width:Math.max(geometry.width,(scale.radius+scale.padding)*2),height:0};}
  if(kind==='radar'){const radius=theme.controlSize*2,measure=geometry.measureText??((label:string)=>[...label].length*theme.fontSize),labelWidth=Math.max(theme.fontSize,...series.flatMap(item=>item.points.map(point=>measure(point.label)))),lineHeight=geometry.lineHeight>0?geometry.lineHeight:theme.fontSize*2;return {width:Math.max(geometry.width,2*(radius+labelWidth+theme.gap)),height:Math.max(theme.controlSize*5,2*(radius+lineHeight+theme.gap))};}
  if(compact||!['line','bar','area','scatter','heatmap'].includes(kind))return {width:geometry.width,height:0};
- const timeX = timeAxis(x, false, kind, series, presentation, geometry);
- const timeY = timeAxis(y, true, kind, series, presentation, geometry);
+ // Category labels stay in the plot when a series is hidden. Only the
+ // time domain follows visible coordinates, just as it does in chartOptions.
+ const timeX = timeAxis(x, false, kind, visibleSeries, presentation, geometry);
+ const timeY = timeAxis(y, true, kind, visibleSeries, presentation, geometry);
  const width=(label:string)=>[...label].length*theme.fontSize,longest=(labels:readonly string[])=>Math.max(theme.fontSize,...labels.map(width));
  const points=series.flatMap(item=>item.points),coordinates=(axis:'x'|'y')=>[...new Set(points.map(point=>String(point[axis])))];
  const xLabels = timeX ? timeX.values.map(timeX.format)

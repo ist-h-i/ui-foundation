@@ -65,8 +65,8 @@ export class Chart {
      const kind = this.kind(), x = this.resolvedXAxis(), y = this.resolvedYAxis();
      const series = this.series(), hidden = this.hiddenSeries();
      const visible = series.filter(item => !hidden.includes(item.id));
-     const plotted = x.type === 'time' || y.type === 'time' ? visible : series;
-     const plot = chartPlotLayout(kind, plotted, x, y, this.legend(), this.compact(), theme, available, this.presentation());
+     const plot = chartPlotLayout(kind, series, x, y, this.legend(), this.compact(), theme,
+       available, this.presentation(), visible);
      const geometry = kind === 'gauge' ? {...available, width:plot.width} : available;
      surface.style.minInlineSize = plot.width > available.width ? `${plot.width}px` : '';
      let height = plot.height;
@@ -94,7 +94,7 @@ export class Chart {
    return new Intl.DateTimeFormat(locale, {...dateTimeOptions, timeZone});
  });
  protected timeCell(value: number | null | undefined, field: 'x' | 'y' | 'value') {
-   if (value == null || this.compact()) return null;
+   if (value == null) return null;
    const kind = this.kind();
    if (kind !== 'scatter' && kind !== 'line' && kind !== 'area' && kind !== 'bar') return null;
    // Only scatter plots read the vertical coordinate from y.

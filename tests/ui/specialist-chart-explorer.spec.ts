@@ -32,7 +32,10 @@ test('the chart table uses y for scatter times and value for line times, preserv
   }), id);
   await expect(chart.getByRole('alert')).toBeVisible();
   await expect(cells.nth(1)).toHaveText('1791252000000');
+  await page.evaluate(id => (window as any).__runtime.update(id, {compact:true}), id);
+  await expect.soft(cells.nth(1)).toHaveText('1791252000000');
   await page.evaluate(id => (window as any).__runtime.update(id, {timeZone:'UTC'}), id);
+  await expect.soft(cells.nth(1)).toContainText('1791252000000');
   await expect(cells.nth(1)).toContainText('02:00');
   await expect(chart.getByRole('alert')).toHaveCount(0);
   expect(await page.evaluate(id => (window as any).__runtime.inspect(id).errors, id)).toEqual([]);
@@ -86,6 +89,43 @@ test('time axes preserve irregular endpoints when the calendar suggests a nearby
   await expect(chart.locator('tbody tr')).toHaveCount(2);
   await expect(chart.getByRole('alert')).toHaveCount(0);
   expect(await page.evaluate(id => (window as any).__runtime.inspect(id).errors, id)).toEqual([]);
+});
+
+test('a time axis follows visible series while the category axis retains all of its labels', async ({page}) => {
+  await page.setViewportSize({width:320,height:800});
+  await page.goto('/catalog/static-runtime');
+  const id = await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+    const start = Date.UTC(2026,9,6,1);
+    return (window as any).__runtime.create('Chart', {
+      kind:'line', locale:'ja-JP', timeZone:'Asia/Tokyo', legend:false,
+      xAxis:{type:'category',label:'Group'}, yAxis:{type:'time',label:'Time'},
+      dateTimeOptions:{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'},
+      hiddenSeries:['other'], series:[
+        {id:'visible',label:'Visible',points:[{id:'a',label:'A',value:start},{id:'b',label:'B',value:start+3600000}]},
+        {id:'other',label:'Other',points:Array.from({length:6},(_,i) => ({
+          id:String(i),label:'Group '+i,value:0,
+        }))},
+      ],
+    });
+  });
+  const chart = page.locator(`[data-runtime-id="${id}"]`);
+  const labels = chart.locator('svg text');
+  await expect(labels.filter({hasText:/^Group [0-5]$/})).toHaveCount(6);
+  for (const time of ['10:00','11:00']) await expect(labels.filter({hasText:time})).toHaveCount(1);
+  await expect.soft(labels.filter({hasText:/6日/}).first()).toBeVisible();
+  await expect.soft(labels.filter({hasText:/1970/})).toHaveCount(0);
+  const bounds = await labels.evaluateAll(nodes => {
+    const plot = nodes[0].closest('svg')!.getBoundingClientRect();
+    const boxes = nodes.map(node => node.getBoundingClientRect());
+    return {
+      clipped:boxes.some(r => r.left < plot.left-1 || r.right > plot.right+1 || r.top < plot.top-1 || r.bottom > plot.bottom+1),
+      overlap:boxes.some((a,i) => boxes.slice(i+1).some(b =>
+        a.left < b.right-1 && b.left < a.right-1 && a.top < b.bottom-1 && b.top < a.bottom-1)),
+    };
+  });
+  expect(bounds).toEqual({clipped:false,overlap:false});
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
 for(const profile of profiles){

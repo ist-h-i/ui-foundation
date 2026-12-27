@@ -8,7 +8,7 @@
       "sha256": "c9a347af0a7324bb4f9cdc2961fa1395ffc31c343bcf4516bb3ea70de90e18fa"
     },
     ".agents/skills/project-ui/references/component-checks.md": {
-      "sha256": "010bfde95c37975eb1b89211382515d833230c6e1bbaa1b2df1c4467d20d9500"
+      "sha256": "fb70744d01ed536e8040a7c61a1ecb06a10475e5d60e1d7014298a348af2dd97"
     },
     ".agents/skills/project-ui/references/examples/dialog-retry.ts": {
       "sha256": "8d09a8a1d92106bdb0ca8d31a25045828085a38f9e20113bbbe9313f7d021be9"
@@ -86,10 +86,10 @@
       "sha256": "8070ecd96d0f9d9cec33566dfc0c2e1d52dc4b1075b005ecc31d6f48d0b8d5c2"
     },
     ".ui/generated/angular/chart-options.ts": {
-      "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606"
+      "sha256": "f3802bdf9b82e38b2cf46459fc64e736a98dba36fc650cde6ca83fefdb9ad4ae"
     },
     ".ui/generated/angular/chart.ts": {
-      "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57"
+      "sha256": "f0202f90170ace40d9c0c817cca7574f4772eb327afb99899d884540f4316f96"
     },
     ".ui/generated/angular/chat.ts": {
       "sha256": "0c5d4ef73043a1fca4966d1b34f62e2fc9cec0debab29e4fe5ad22019e7cb830"

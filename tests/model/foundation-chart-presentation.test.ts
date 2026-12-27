@@ -69,3 +69,21 @@ test('time ticks follow visible coordinates and measure the calendar between the
  }
  assert.deepEqual(items,snapshot);
 });
+
+test('long dates keep the day and suffix together on a narrow time axis', () => {
+ const x = Date.UTC(2026,9,6,1);
+ const data = [{id:'s',label:'Series',points:[{id:'p',label:'First',x,value:1}]}];
+ const geometry = {width:225,lineHeight:48,measureText:(text:string)=>[...text].length*25};
+ for (const locale of ['ja-JP','zh-CN','ko-KR']) {
+   const dateTimeOptions = {year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'} as const;
+   const presentation = {locale,timeZone:'Asia/Tokyo',dateTimeOptions,numberOptions:{}};
+   const options = chartOptions('line',data,{label:'Time',type:'time'},{label:'Value',type:'value'},
+     false,null,theme,false,[],presentation,geometry) as any;
+   const rows:string[] = options.xAxis.axisLabel.formatter(x).split('\n');
+   assert.ok(rows.every(s => geometry.measureText(s) <= geometry.width),rows.join(' / '));
+   assert.match(rows.at(-2)!, /6(?:日|일)$/u);
+   assert.equal(rows.at(-1),'10:00');
+   const formatted = new Intl.DateTimeFormat(locale,{...dateTimeOptions,timeZone:presentation.timeZone}).format(x);
+   assert.equal(rows.join('').replace(/\s/g,''),formatted.replace(/\s/g,''));
+ }
+});

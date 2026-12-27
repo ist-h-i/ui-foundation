@@ -3,8 +3,8 @@
   "dependencies": {
     "templates/angular/chart.ts": {
       "prior_sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24",
-      "current_sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
-      "judgment": "R009. The plot sizing and tick selection operate on visible series. Time formatting, including its raw-value fallback, affects later cells. The item cell still binds padding-inline-start to indent(row.depth) at 18:845. chartProblem rejects cycles and depth over 32, chartPointRows supplies the depth, and indent multiplies it by the same semantic control gap on top of table spacing. No change to the accepted rule, matcher or reason."
+      "current_sha256": "f0202f90170ace40d9c0c817cca7574f4772eb327afb99899d884540f4316f96",
+      "judgment": "R009. The time axis uses visible series for ticks and sizing. Its category counterpart measures the full set of labels. Time formatting in both layouts, including the raw-value fallback, affects later cells. The item cell still binds padding-inline-start to indent(row.depth) at 18:845. chartProblem rejects cycles and depth over 32, chartPointRows supplies the depth, and indent multiplies it by the same semantic control gap on top of table spacing. No change to the accepted rule, matcher or reason."
     }
   }
 }

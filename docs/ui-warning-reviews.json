@@ -388,7 +388,7 @@
         {
           "file": "templates/angular/chart.ts",
           "anchor": "style=\"--ui-specialist-columns:5\"",
-          "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
+          "sha256": "f0202f90170ace40d9c0c817cca7574f4772eb327afb99899d884540f4316f96",
           "scope": "グラフの元データを示す表に5列を指定する。"
         },
         {
@@ -600,8 +600,8 @@
       "category": "external-renderer",
       "detail": "external-engine-or-measurement",
       "disposition": "retained-warning",
-      "source_sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
-      "producer": "plot.width > available.width ? plot.width+px : 空文字列。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。 時間軸は表示系列の範囲と指定境界から表示する目盛りを定め、折り返し後の各行を計測して横幅を決める。",
+      "source_sha256": "f0202f90170ace40d9c0c817cca7574f4772eb327afb99899d884540f4316f96",
+      "producer": "plot.width > available.width ? plot.width+px : 空文字列。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。 時間軸は表示系列の範囲と指定境界から表示する目盛りを定め、折り返し後の各行を計測して横幅を決める。カテゴリ軸の計測には非表示の系列を含む全ラベルを使う。",
       "reason": "スクロール可能なplotの最小幅はラベル計測と親幅から作る構造寸法。固定design寸法へ置換できず、測定条件のUnknownが残る。",
       "remaining_scope": "CSS測定、フォント、データ件数・文字長とECharts内部は静的ASTだけで網羅できない。finite test data以外の全series、全engine version、任意CSS供給と全module順序は保証しない。",
       "recheck_when": [
@@ -614,25 +614,25 @@
         {
           "file": "templates/angular/chart.ts",
           "anchor": "surface.style.minInlineSize = plot.width > available.width ?",
-          "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
+          "sha256": "f0202f90170ace40d9c0c817cca7574f4772eb327afb99899d884540f4316f96",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart.ts",
           "anchor": "private paint()",
-          "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
+          "sha256": "f0202f90170ace40d9c0c817cca7574f4772eb327afb99899d884540f4316f96",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function chartPlotLayout",
-          "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606",
+          "sha256": "f3802bdf9b82e38b2cf46459fc64e736a98dba36fc650cde6ca83fefdb9ad4ae",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function gaugeLayout",
-          "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606",
+          "sha256": "f3802bdf9b82e38b2cf46459fc64e736a98dba36fc650cde6ca83fefdb9ad4ae",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -678,7 +678,7 @@
       "category": "external-renderer",
       "detail": "external-engine-or-measurement",
       "disposition": "retained-warning",
-      "source_sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
+      "source_sha256": "f0202f90170ace40d9c0c817cca7574f4772eb327afb99899d884540f4316f96",
       "producer": "gaugeならgaugeLayout.height、それ以外はchartPlotLayout.heightをpxへ変換。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。 時間軸の高さには各目盛りの最大行数を含める。",
       "reason": "gauge数・行高・値の長さ・ラベルによる最小高さ。semantic geometry由来でも未知の文字と実測を全列挙できない。",
       "remaining_scope": "CSS測定、フォント、データ件数・文字長とECharts内部は静的ASTだけで網羅できない。finite test data以外の全series、全engine version、任意CSS供給と全module順序は保証しない。",
@@ -692,25 +692,25 @@
         {
           "file": "templates/angular/chart.ts",
           "anchor": "surface.style.minBlockSize = height ?",
-          "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
+          "sha256": "f0202f90170ace40d9c0c817cca7574f4772eb327afb99899d884540f4316f96",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart.ts",
           "anchor": "private paint()",
-          "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
+          "sha256": "f0202f90170ace40d9c0c817cca7574f4772eb327afb99899d884540f4316f96",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function chartPlotLayout",
-          "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606",
+          "sha256": "f3802bdf9b82e38b2cf46459fc64e736a98dba36fc650cde6ca83fefdb9ad4ae",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function gaugeLayout",
-          "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606",
+          "sha256": "f3802bdf9b82e38b2cf46459fc64e736a98dba36fc650cde6ca83fefdb9ad4ae",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -756,8 +756,8 @@
       "category": "external-renderer",
       "detail": "external-engine-or-measurement",
       "disposition": "retained-warning",
-      "source_sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
-      "producer": "chartOptions の描画寸法には gauge の場合は拡張後の幅、それ以外は親の表示幅を渡す。時間軸の両端と中間を目盛り・ラベルに同じ値で渡す。表示幅に応じて日付と時刻を改行する。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。",
+      "source_sha256": "f0202f90170ace40d9c0c817cca7574f4772eb327afb99899d884540f4316f96",
+      "producer": "chartOptions の描画寸法には gauge の場合は拡張後の幅、それ以外は親の表示幅を渡す。時間軸の両端と、表示が異なる場合は中点も目盛りとラベルの両方に渡す。表示幅に応じて日付と時刻を改行する。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。",
       "reason": "semantic色・書体・線幅とデータ構造を生成するが、実renderer内部の描画は静的検査の対象境界外であり継続警告が妥当。",
       "remaining_scope": "CSS測定、フォント、データ件数・文字長とECharts内部は静的ASTだけで網羅できない。finite test data以外の全series、全engine version、任意CSS供給と全module順序は保証しない。",
       "recheck_when": [
@@ -770,25 +770,25 @@
         {
           "file": "templates/angular/chart.ts",
           "anchor": "this.chart.setOption(chartOptions(",
-          "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
+          "sha256": "f0202f90170ace40d9c0c817cca7574f4772eb327afb99899d884540f4316f96",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart.ts",
           "anchor": "private paint()",
-          "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
+          "sha256": "f0202f90170ace40d9c0c817cca7574f4772eb327afb99899d884540f4316f96",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function chartPlotLayout",
-          "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606",
+          "sha256": "f3802bdf9b82e38b2cf46459fc64e736a98dba36fc650cde6ca83fefdb9ad4ae",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function gaugeLayout",
-          "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606",
+          "sha256": "f3802bdf9b82e38b2cf46459fc64e736a98dba36fc650cde6ca83fefdb9ad4ae",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
