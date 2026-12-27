@@ -4,7 +4,7 @@ import { Dialog } from '../../.ui/generated/angular/dialog';
 
 @Component({
   selector: 'fixture-retry-input',
-  template: `<label>Item name <input autofocus [value]="value()" (input)="value.set($any($event.target).value)"></label>`,
+  template: `<label>Item name <input class="ui-field-control" autofocus [value]="value()" (input)="value.set($any($event.target).value)"></label>`,
 })
 export class RegistrationInput {
   readonly value = model('');
@@ -14,14 +14,17 @@ export class RegistrationInput {
   selector: 'fixture-app',
   imports: [ActionControl, Dialog, RegistrationInput],
   template: `
-    <button uiAction type="button" [disabled]="openerDisabled()" (click)="open.set(true)">New registration</button>
-    <dialog uiDialog label="Register item" [open]="open()" (openChange)="open.set($event)" [busy]="saving()">
-      <form (submit)="$event.preventDefault(); save()">
-        <fixture-retry-input [(value)]="name" />
-        @if (failed()) { <p role="alert">Could not save. Try again.</p> }
-        <button uiAction type="submit" [attr.aria-disabled]="saving() ? 'true' : null">Save</button>
-      </form>
-    </dialog>
+    <main class="fixture-main" lang="en">
+      <h1>Item registration</h1>
+      <button uiAction type="button" [disabled]="openerDisabled()" (click)="open.set(true)">New registration</button>
+      <dialog uiDialog label="Register item" [open]="open()" (openChange)="open.set($event)" [busy]="saving()">
+        <form class="registration" (submit)="$event.preventDefault(); save()">
+          <fixture-retry-input [(value)]="name" />
+          @if (failed()) { <p role="alert">Could not save. Try again.</p> }
+          <button uiAction type="submit" [attr.aria-disabled]="saving() ? 'true' : null">Save</button>
+        </form>
+      </dialog>
+    </main>
   `,
 })
 export class DialogRetryExample {

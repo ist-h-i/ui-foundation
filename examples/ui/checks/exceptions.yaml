@@ -2,6 +2,10 @@
   rule: literal-token
   source: "@media (max-width: 46rem)"
   reason: 図と説明を横に置く幅から一列へ切り替える境界。メディアクエリではCSS変数を参照できないため、画面内の余白と操作寸法は引き続き意味トークンで指定する。
+- file: examples/gallery/gallery.css
+  rule: literal-token
+  source: "@container (max-width: 16em)"
+  reason: 観測表で地点名と2つの測定値の3列が収まらなくなる幅を表の文字サイズで判断し、地点名を上段に移す。コンテナクエリの条件ではCSS変数を参照できず、セルの余白には既存の役割を使う。
 - file: templates/angular/specialist-browser.ts
   rule: token-category
   source: inline-size:var(--ui-text-body)

@@ -44,13 +44,13 @@
     "examples/ui/context/project.yaml": "ed37b9843f837051ee001d0b9869b763de50992d15081cd229568738c2d46301",
     "examples/ui/context/profiles/guided.yaml": "9461d5a1b893659df2dc61cc3c45128136f8ae013bbb0e46fa7f0834c30006c6",
     "examples/ui/context/profiles/dense.yaml": "c0a20dbbfba60182b2dd20b3ddbd1eaebe22124e0392dc2040e2c7d77b535d20",
-    "examples/ui/tokens/primitives.yaml": "0804b3994788cef37c3317d6f49355fe528ef41a3ffbe851efdeed19c318744f",
+    "examples/ui/tokens/primitives.yaml": "539538087cc916720eeeace9bd06152e10bfd42f2d0549854ca0a9e70c079b5b",
     "examples/ui/tokens/semantic.yaml": "42bb7e40321de402da12afb2c53ed30b6fe280630ff812006974127ba2da0a28",
     "examples/ui/tokens/profiles/guided.yaml": "a46ea99e12925929854e0ddf618304aeba4b5696ce68c55b8fd9aad23e921ca7",
     "examples/ui/tokens/profiles/dense.yaml": "e6ec37bbf00dcac0bdf7e174e960ce46511808330790ed9af61a92680f80b66f",
     "examples/ui/checks/policy.yaml": "351be731c6c0a28c7a12ee80673fc5996457f89e8cddaba0f8fc93fa6e8d6449",
     "examples/ui/checks/approved-components.yaml": "d9c8e3f83bbaf262ef3228748c32a9bd69b016f09635adb253cbcd36736e6b6f",
-    "examples/ui/checks/exceptions.yaml": "4efdf6a3fa0d9940d9f34b7f8d273d96354281d4b837f2e7e71430bcad36bb07"
+    "examples/ui/checks/exceptions.yaml": "5388c0a55cffe5993b6e558c5d518c087a70c65e5019823af7e519da8f1259a4"
   },
   "reviews": [
     {
@@ -6994,7 +6994,7 @@
       "category": "fixture-input",
       "detail": "fixture-controlled-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "0505b9487a32283f8b4d217c655ee3d751dc98101d9133ed04d6df577fa129ef",
+      "source_sha256": "40ad89c9eaa39da4768103d9ddf3813997935d9705095836ec4320ad8aee16a4",
       "producer": "1000/280/160のoptionからtoolbarWidth signalを更新しconsumer幅へ設定。ActionsCatalog.toolbarWidth signalは1000で開始し、fixture selectのoption値1000/280/160をvalue($event)からunary+で数値化して直接style.inline-size.pxへ渡す。library Toolbarの公開入力ではなく幅縮小/overflow試験のconsumer設定である。",
       "reason": "fixtureの幅境界を作る構造用途は確認できるが、unary+ DOM入力と書換可能signalの静的値域を閉鎖せずwarningを維持する。",
       "remaining_scope": "select由来の通常操作値は有限でもDOM文字列は実行時入力で、signal.set/イベント改変を含む全callsite閉鎖は未証明。現在fixture用途を根拠に任意px全体を暗黙許可しない。",
@@ -7007,19 +7007,19 @@
         {
           "file": "tests/fixture-app/actions-catalog.ts",
           "anchor": "[style.inline-size.px]=\"toolbarWidth()\"",
-          "sha256": "0505b9487a32283f8b4d217c655ee3d751dc98101d9133ed04d6df577fa129ef",
+          "sha256": "40ad89c9eaa39da4768103d9ddf3813997935d9705095836ec4320ad8aee16a4",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/actions-catalog.ts",
           "anchor": "[style.inline-size.px]=\"toolbarWidth()\"",
-          "sha256": "0505b9487a32283f8b4d217c655ee3d751dc98101d9133ed04d6df577fa129ef",
+          "sha256": "40ad89c9eaa39da4768103d9ddf3813997935d9705095836ec4320ad8aee16a4",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/actions-catalog.ts",
           "anchor": "readonly toolbarWidth=signal(1000)",
-          "sha256": "0505b9487a32283f8b4d217c655ee3d751dc98101d9133ed04d6df577fa129ef",
+          "sha256": "40ad89c9eaa39da4768103d9ddf3813997935d9705095836ec4320ad8aee16a4",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7053,7 +7053,7 @@
       "category": "fixture-input",
       "detail": "fixture-measurement-and-app-style-lease",
       "disposition": "retained-warning",
-      "source_sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+      "source_sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
       "producer": "window.innerHeight+px を測定専用box.heightへ設定。NavigationCatalogはfixed/sticky navの高さをpage自身のscroll-paddingへ予約する。隠した測定boxをviewport高にし、marker.topへ元computed CSSを入れてcalc/%をnative layoutでpxへ解決する。reserveはnav高ceil+paddingを設定し、外部writer変更を検知して元値/priorityを更新する。cleanupはobserver/listener/boxを除去し所有中のlastだけを元値/priorityへ戻す。",
       "reason": "%/calc基準を実viewportへ合わせる非表示測定器の高さ。表示用design寸法ではなく実値のUnknownが残る。",
       "remaining_scope": "viewport/nav実矩形と任意page CSSのcalc/priority・保存値は静的に閉じない。測定/所有権復元を固定tokenへ置換するとpage契約を変えてしまう。",
@@ -7066,25 +7066,25 @@
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "box.style.height=root.ownerDocument.defaultView!.innerHeight+'px'",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const resolvePadding=",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const reserve=",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "onCleanup(()=>{observer.disconnect();",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7124,7 +7124,7 @@
       "category": "fixture-input",
       "detail": "fixture-measurement-and-app-style-lease",
       "disposition": "retained-warning",
-      "source_sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+      "source_sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
       "producer": "computed scrollPaddingBlockStartのCSS文字列を非表示marker.topへ設定。NavigationCatalogはfixed/sticky navの高さをpage自身のscroll-paddingへ予約する。隠した測定boxをviewport高にし、marker.topへ元computed CSSを入れてcalc/%をnative layoutでpxへ解決する。reserveはnav高ceil+paddingを設定し、外部writer変更を検知して元値/priorityを更新する。cleanupはobserver/listener/boxを除去し所有中のlastだけを元値/priorityへ戻す。",
       "reason": "native CSSエンジンで元のcalc/%を解く測定入力。元page CSSを意味tokenに強制変換せず、任意文字列はUnknownとして保持する。",
       "remaining_scope": "viewport/nav実矩形と任意page CSSのcalc/priority・保存値は静的に閉じない。測定/所有権復元を固定tokenへ置換するとpage契約を変えてしまう。",
@@ -7137,25 +7137,25 @@
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "marker.style.top=css",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const resolvePadding=",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const reserve=",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "onCleanup(()=>{observer.disconnect();",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7195,7 +7195,7 @@
       "category": "fixture-input",
       "detail": "fixture-measurement-and-app-style-lease",
       "disposition": "retained-warning",
-      "source_sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+      "source_sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
       "producer": "ceil(anchor.getBoundingClientRect().height)+resolvePadding(base)+px をpage scroll-paddingへ設定。NavigationCatalogはfixed/sticky navの高さをpage自身のscroll-paddingへ予約する。隠した測定boxをviewport高にし、marker.topへ元computed CSSを入れてcalc/%をnative layoutでpxへ解決する。reserveはnav高ceil+paddingを設定し、外部writer変更を検知して元値/priorityを更新する。cleanupはobserver/listener/boxを除去し所有中のlastだけを元値/priorityへ戻す。",
       "reason": "自pageの固定nav実高を予約する寸法。nav/font/CSS/viewportと元paddingに依存し静的に閉じられない。",
       "remaining_scope": "viewport/nav実矩形と任意page CSSのcalc/priority・保存値は静的に閉じない。測定/所有権復元を固定tokenへ置換するとpage契約を変えてしまう。",
@@ -7208,25 +7208,25 @@
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "style.setProperty(key,(Math.ceil(anchor.getBoundingClientRect().height)+resolvePadding(base))+'px')",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const resolvePadding=",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const reserve=",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "onCleanup(()=>{observer.disconnect();",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7266,7 +7266,7 @@
       "category": "fixture-input",
       "detail": "fixture-measurement-and-app-style-lease",
       "disposition": "retained-warning",
-      "source_sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+      "source_sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
       "producer": "現在値/priorityが自分のlastに等しい時だけprevious/priorityを復元。NavigationCatalogはfixed/sticky navの高さをpage自身のscroll-paddingへ予約する。隠した測定boxをviewport高にし、marker.topへ元computed CSSを入れてcalc/%をnative layoutでpxへ解決する。reserveはnav高ceil+paddingを設定し、外部writer変更を検知して元値/priorityを更新する。cleanupはobserver/listener/boxを除去し所有中のlastだけを元値/priorityへ戻す。",
       "reason": "アプリ所有page CSSの復元で、保存値のトークン適合性までこのfixtureが承認しない。外部更新を壊さないため文字列を保持する。",
       "remaining_scope": "viewport/nav実矩形と任意page CSSのcalc/priority・保存値は静的に閉じない。測定/所有権復元を固定tokenへ置換するとpage契約を変えてしまう。",
@@ -7279,25 +7279,25 @@
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "style.setProperty(key,previous,priority)",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const resolvePadding=",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "const reserve=",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/navigation-catalog.ts",
           "anchor": "onCleanup(()=>{observer.disconnect();",
-          "sha256": "c3b4e0f3f67f93acd3aebf899a0468af3d37bd3a96600ee0669b384be8cd57ff",
+          "sha256": "28303178130393fa87a8fc1a41bb4ff9bffaa2883efb78bec85bc5252c181a4f",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -10335,7 +10335,7 @@
       "category": "runtime-input",
       "detail": "playback-zoom",
       "disposition": "retained-warning",
-      "source_sha256": "42c473b2b0c2ef5ab43f3d0e34a464b04d611315e88d18953c8a12ce1d141f4d",
+      "source_sha256": "02fcf44f098674ffe958fd57069fd14e18a058a379d89674c7454a7931cc9adc",
       "producer": "タイムラインの表示倍率を1、2、4、8、16、32から選び、幅を百分率に変換する。",
       "reason": "倍率を上げても同じ時刻を画面に残すため、時間軸の幅を表示領域に対する比率で決める。",
       "verified_scope": "倍率の選択肢、幅への換算とスクロール位置の補正を確認した。",
@@ -10348,7 +10348,7 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "protected readonly factors = [1,2,4,8,16,32]",
-          "sha256": "42c473b2b0c2ef5ab43f3d0e34a464b04d611315e88d18953c8a12ce1d141f4d",
+          "sha256": "02fcf44f098674ffe958fd57069fd14e18a058a379d89674c7454a7931cc9adc",
           "scope": "倍率の選択肢、幅への換算とスクロール位置の補正を確認した。"
         },
         {
@@ -10376,7 +10376,7 @@
       "category": "runtime-input",
       "detail": "playback-tick",
       "disposition": "retained-warning",
-      "source_sha256": "42c473b2b0c2ef5ab43f3d0e34a464b04d611315e88d18953c8a12ce1d141f4d",
+      "source_sha256": "02fcf44f098674ffe958fd57069fd14e18a058a379d89674c7454a7931cc9adc",
       "producer": "シーンの長さから目盛りの数を決め、各時刻を全体の長さで割る。",
       "reason": "目盛りを各シーンに合わせて置く。静的検査の時点では長さが決まらない。",
       "verified_scope": "目盛りの両端と整数への丸め、および正の長さの検査を確認した。",
@@ -10389,7 +10389,7 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "Math.round(length * i / count)",
-          "sha256": "42c473b2b0c2ef5ab43f3d0e34a464b04d611315e88d18953c8a12ce1d141f4d",
+          "sha256": "02fcf44f098674ffe958fd57069fd14e18a058a379d89674c7454a7931cc9adc",
           "scope": "目盛りの両端と整数への丸め、および正の長さの検査を確認した。"
         },
         {
@@ -10417,7 +10417,7 @@
       "category": "runtime-input",
       "detail": "playback-key",
       "disposition": "retained-warning",
-      "source_sha256": "42c473b2b0c2ef5ab43f3d0e34a464b04d611315e88d18953c8a12ce1d141f4d",
+      "source_sha256": "02fcf44f098674ffe958fd57069fd14e18a058a379d89674c7454a7931cc9adc",
       "producer": "キーの時刻とドラッグ中の仮移動量を足し、シーンの長さで割る。",
       "reason": "複数のキーを同時に動かす間も、その相対位置を示す。確定時の衝突検査は独立して行う。",
       "verified_scope": "選択中の時刻の最小・最大で移動量を制限する処理と、取消し時の復帰を確認した。",
@@ -10430,7 +10430,7 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "delta = Math.max(-min,Math.min(drag.scene.durationMs - max,delta))",
-          "sha256": "42c473b2b0c2ef5ab43f3d0e34a464b04d611315e88d18953c8a12ce1d141f4d",
+          "sha256": "02fcf44f098674ffe958fd57069fd14e18a058a379d89674c7454a7931cc9adc",
           "scope": "選択中の時刻の最小・最大で移動量を制限する処理と、取消し時の復帰を確認した。"
         },
         {
@@ -10458,7 +10458,7 @@
       "category": "runtime-input",
       "detail": "playback-playhead",
       "disposition": "retained-warning",
-      "source_sha256": "42c473b2b0c2ef5ab43f3d0e34a464b04d611315e88d18953c8a12ce1d141f4d",
+      "source_sha256": "02fcf44f098674ffe958fd57069fd14e18a058a379d89674c7454a7931cc9adc",
       "producer": "シーン内の現在時刻をシーンの長さで割って再生位置を置く。",
       "reason": "表示位置はシーク、逆再生とシーン境界で変わる。各時刻の値は静的には決まらない。",
       "verified_scope": "シーン内の時刻を入力し、キーフレームと同じ軸で位置を計算する処理を確認した。",
@@ -10471,7 +10471,7 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "[style.left.%]=\"100 * timeMs() / scene().durationMs\"",
-          "sha256": "42c473b2b0c2ef5ab43f3d0e34a464b04d611315e88d18953c8a12ce1d141f4d",
+          "sha256": "02fcf44f098674ffe958fd57069fd14e18a058a379d89674c7454a7931cc9adc",
           "scope": "シーン内の時刻を入力し、キーフレームと同じ軸で位置を計算する処理を確認した。"
         },
         {

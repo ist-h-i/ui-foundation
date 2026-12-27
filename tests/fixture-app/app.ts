@@ -4,6 +4,7 @@ import { ActionControl, ActionLink } from '../../.ui/generated/angular/action-co
 import { ActionFeedback, type ActionFeedbackState } from '../../.ui/generated/angular/action-feedback';
 import { AsyncRegion, type AsyncRegionState } from '../../.ui/generated/angular/async-region';
 import { FieldControl, FormField } from '../../.ui/generated/angular/core';
+import { FormLayout } from '../../.ui/generated/angular/form-workflow';
 import { PageFrame } from '../../.ui/generated/angular/page-frame';
 import { BasicPartsFixture } from './basic-parts';
 import { LayoutRegressionsFixture } from './layout-regressions';
@@ -38,7 +39,7 @@ const REGION_MESSAGES: Record<Exclude<RegionKind, 'ready'>, string> = {
 @Component({
   selector: 'fixture-app',
   host: { '[attr.data-ui-profile]': 'profile()' },
-  imports: [PageFrame, ActionControl, ActionLink, FormField, FieldControl, AsyncRegion, ActionFeedback, BasicPartsFixture, LayoutRegressionsFixture],
+  imports: [PageFrame, ActionControl, ActionLink, FormLayout, FormField, FieldControl, AsyncRegion, ActionFeedback, BasicPartsFixture, LayoutRegressionsFixture],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main id="main-content" class="fixture-main" [attr.data-ui-profile]="profile()">
@@ -59,13 +60,13 @@ const REGION_MESSAGES: Record<Exclude<RegionKind, 'ready'>, string> = {
               }
             </select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></div>
           </div>
-          <p data-testid="profile-utility" class="bg-color-action text-color-on-action px-control-x py-control-y font-family-body text-size-body rounded-control">選んだ設定で編集を続けられます。</p>
+          <p data-testid="profile-utility" class="bg-color-action text-color-on-action px-control-x py-control-y font-family-body text-size-body rounded-control">選択中の表示設定「{{ profileLabel() }}」</p>
         </div>
 
         <div class="fixture-workspace">
           <section class="fixture-editor" aria-labelledby="editor-title">
             <h2 id="editor-title">編集内容</h2>
-            <form id="application-form" novalidate (submit)="save($event)" (reset)="resetForm($event)">
+            <form uiFormLayout id="application-form" novalidate (submit)="save($event)" (reset)="resetForm($event)">
               <ui-form-field controlId="application-name" label="申請名" [required]="true"
                 hint="一覧で内容が分かる名前を付けてください。" [error]="nameError()" describedBy="name-policy">
                 <input uiFieldControl name="applicationName" autocomplete="off" [value]="name()" (input)="name.set(value($event))">
@@ -87,8 +88,8 @@ const REGION_MESSAGES: Record<Exclude<RegionKind, 'ready'>, string> = {
               </ui-form-field>
 
               <div class="fixture-actions">
-                <div class="catalog-actions"><button uiAction type="reset" [disabled]="saving() || unresolved()">入力を戻す</button>
-                <button uiAction variant="danger" [disabled]="saving() || unresolved() || !selectedApplication()" (click)="deleteApplication()">申請を削除</button></div>
+                <button uiAction type="reset" [disabled]="saving() || unresolved()">入力を戻す</button>
+                <button uiAction variant="danger" [disabled]="saving() || unresolved() || !selectedApplication()" (click)="deleteApplication()">申請を削除</button>
               </div>
               <p class="fixture-secondary">削除すると一覧からも消えます。「元に戻す」で削除前のデータを復元できます。</p>
             </form>
@@ -202,6 +203,7 @@ const REGION_MESSAGES: Record<Exclude<RegionKind, 'ready'>, string> = {
 export class FixtureApp {
   readonly displayProfiles = uiProfiles.profiles;
   readonly profile = signal<DisplayProfile>(uiProfiles.defaultProfile);
+  readonly profileLabel = computed(() => this.displayProfiles.find(option => option.id === this.profile())?.label);
   readonly applications = signal<Application[]>(structuredClone(INITIAL_APPLICATIONS));
   readonly name = signal(INITIAL_APPLICATIONS[0]!.name);
   readonly category = signal<Category>(INITIAL_APPLICATIONS[0]!.category);

@@ -37,6 +37,8 @@ Keep the current format during routine work. Version 0.9.0 accepts existing v1 a
 
 ## Design and synchronize
 
+Use [one spacing scale and a content-driven grid](references/token-design.md#apply-a-single-scale-across-pages-and-components) for each page and component. Check the current project roles before adding styles.
+
 Check [text and box size](references/component-checks.md#text-and-box-size) before styling even an empty output. Use `font-size: var(--ui-text-body)` for text. Omit unnecessary minimums or use a size role such as `min-block-size: var(--ui-size-control)` for a control. Check the CSS property against the token category.
 
 When planning a screen, changing a workflow or selecting components, read the [screen design and component selection guide](references/screen-design.md). For a localized implementation fix, read only the relevant existing contracts and checks. Confirm that the installed version exposes the APIs used in the design.

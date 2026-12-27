@@ -20,10 +20,9 @@ function format(ms:number) {
     .time,.actions {display:flex; flex-wrap:wrap; align-items:center; gap:var(--ui-space-control-gap);}
     .time {font-size:var(--ui-text-small); font-variant-numeric:tabular-nums; color:var(--ui-color-muted);}
     .time input {flex:1 1 calc(var(--ui-size-control) * 3); accent-color:var(--ui-color-action); min-inline-size:0; block-size:var(--ui-size-control);}
-    label {display:flex; flex-wrap:wrap; align-items:center; gap:calc(var(--ui-space-control-gap) / 2);}
+    label {display:flex; min-block-size:var(--ui-size-control); flex-wrap:wrap; align-items:center; gap:var(--ui-space-control-gap);}
     .actions > *, input,select {max-inline-size:100%; min-inline-size:0; font-size:var(--ui-text-small);}
     input[type=number] {inline-size:calc(var(--ui-size-control) * 3);}
-    .actions button {padding-inline:var(--ui-space-control-gap);}
     .state {margin-inline-start:auto; color:var(--ui-color-muted);}
     p {margin-block:var(--ui-space-control-gap); color:var(--ui-color-muted);}
     .disabled-reason {overflow-wrap:anywhere; font-weight:var(--ui-weight-control);}

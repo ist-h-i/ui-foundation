@@ -2,7 +2,7 @@
   [uiLocale]="{locale:english()?'en-US':'ja-JP'}" [attr.data-selected]="selected()" [attr.data-count]="page().objects.length"
   [attr.data-revision]="state().revision" [attr.data-zoom]="state().viewport.zoom" [attr.data-dirty]="changed()">
   <header>
-    <h1>{{t('図面編集','Drawing studio')}}</h1>
+    <h1>{{t('図面編集','Drawing studio')}}<span class="document-name">{{examples[active()][english()?1:0]}}</span></h1>
     <span class="ui-select-control"><select id="example" #example class="ui-field-control" [attr.aria-label]="t('図面','Document')" (change)="changeExample(example.value)">
       @for(key of keys;track key){<option [value]="key" [selected]="active()===key">{{examples[key][english()?1:0]}}</option>}
     </select></span>

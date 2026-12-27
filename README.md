@@ -79,7 +79,7 @@ Edit YAML, preview `sync --dry-run`, run `sync`, then `check`. Keep generated fi
 
 - [English CLI reference](docs/commands.en.md) · [日本語CLI](docs/commands.ja.md)
 - [English usage](docs/ui-library-consumer-guide.en.md) · [日本語usage](docs/ui-library-consumer-guide.ja.md)
-- [Token and generation contracts](docs/design.en.md)
+- [Spacing, type, layout and token generation contracts](docs/design.en.md)
 - [Detailed component contracts](docs/ui-components.en.md)
 - [Static-check scope and limits](docs/static-checks.en.md)
 - [Release notes](docs/npm-beta-release-notes.en.md) · [Compatibility and recovery](docs/npm-beta-readiness.en.md)

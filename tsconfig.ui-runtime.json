@@ -11,6 +11,7 @@
     "tests/ui/drawing*.spec.ts",
     "tests/ui/playback*.spec.ts",
     "tests/ui/code-editor-native.spec.ts",
+    "tests/ui/design-consistency.spec.ts",
     "tests/ui/display-catalog.spec.ts",
     "tests/cross-browser/runtime-cross-browser.spec.ts",
     "tests/ui/tree-axe-contract.spec.ts",

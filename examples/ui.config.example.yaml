@@ -49,6 +49,7 @@ primitives:
   dialog: { type: length, value: 640px }
   dialog-min: { type: length, value: 280px }
   disabled-wash: { type: color, value: '#e7ebf0' }
+  display-title: { type: length, value: 3rem }
   drawer-block-dense: { type: length, value: 400px }
   drawer-block-guided: { type: length, value: 480px }
   drawer-inline-dense: { type: length, value: 320px }

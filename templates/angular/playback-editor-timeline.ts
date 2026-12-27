@@ -58,7 +58,7 @@ function sliceAt(track: PlaybackTrack, t: number) {
     .lane::before { position: absolute; content: ""; inset-inline: 0; inset-block-start: 50%;
       border-block-start: var(--ui-border-control) solid var(--ui-color-border); }
     .selected::before { border-color: var(--ui-color-action); }
-    .rails p { padding-block-start: calc(var(--ui-space-control-gap) / 2); }
+    .rails p { padding-block-start: var(--ui-space-control-gap); }
     .playhead { position: absolute; inset-block: 0; pointer-events: none; z-index: 1;
       border-inline-start: var(--ui-border-focus) solid var(--ui-color-action); }
     .ui-action.marker { position: absolute; z-index: 2; inset-block-start: 0; transform: translateX(-50%);

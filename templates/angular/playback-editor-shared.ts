@@ -19,7 +19,7 @@ export interface PlaybackKeySelection {
 export const editorStyles = `
   :host { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr);
     min-inline-size: 0; gap: var(--ui-space-control-gap); color: var(--ui-color-text); overflow-wrap: anywhere; }
-  .row, .bar { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--ui-space-control-gap) / 2); }
+  .row, .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-control-gap); }
   .bar { align-items: end; }
   .row > *, .bar > * { min-inline-size: 0; max-inline-size: 100%; }
   .grow { flex: 1 1 var(--ui-size-grid-item); }
@@ -27,11 +27,11 @@ export const editorStyles = `
   .short:has(> .ui-select-control) { flex-basis: max-content; }
   .ui-action, .ui-field-control {
     min-block-size: var(--ui-size-control); font-size: var(--ui-text-small);
-    padding: calc(var(--ui-space-control-y) / 2) var(--ui-space-control-gap);
   }
   .ui-field-control { inline-size: 100%; min-inline-size: 0; }
+  .ui-action { padding-inline: var(--ui-space-control-gap); }
   .ui-action[aria-pressed="true"]:enabled { border-color: var(--ui-color-action); background: var(--ui-color-action); color: var(--ui-color-on-action); }
-  label { display: grid; gap: calc(var(--ui-space-control-gap) / 4); font-size: var(--ui-text-small); }
+  label { display: grid; gap: var(--ui-space-control-gap); font-size: var(--ui-text-small); }
   p, h3 { margin: 0; }
   h3, summary { font-size: var(--ui-text-body); font-weight: var(--ui-weight-heading); }
   summary { cursor: pointer; align-content: center; min-block-size: var(--ui-size-control); }

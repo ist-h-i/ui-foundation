@@ -60,6 +60,12 @@
         "source": "@media (max-width: 46rem)"
       },
       {
+        "file": "examples/gallery/gallery.css",
+        "reason": "観測表で地点名と2つの測定値の3列が収まらなくなる幅を表の文字サイズで判断し、地点名を上段に移す。コンテナクエリの条件ではCSS変数を参照できず、セルの余白には既存の役割を使う。",
+        "rule": "literal-token",
+        "source": "@container (max-width: 16em)"
+      },
+      {
         "file": "templates/angular/specialist-browser.ts",
         "reason": "描画エンジンへ渡す文字サイズを隠したDOM probeでpxへ変換する測定用途。画面上の配置寸法としてtextトークンを使うものではない。",
         "rule": "token-category",
@@ -1331,6 +1337,10 @@
     "disabled-wash": {
       "type": "color",
       "value": "#e7ebf0"
+    },
+    "display-title": {
+      "type": "length",
+      "value": "3rem"
     },
     "drawer-block-dense": {
       "type": "length",

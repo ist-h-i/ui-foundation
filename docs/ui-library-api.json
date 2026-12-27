@@ -15882,7 +15882,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-controls.ts",
-      "sha256": "641c7e45b7b8f390aada32a9bbb61f727d96035d4c9f36830fce0d2693c63b89",
+      "sha256": "8c9f882a4471958a0c0862ca898c902a34bf1313efffc6f1ff762a26cd446989",
       "declarations": [
         {
           "names": [
@@ -15910,7 +15910,7 @@
             "panelStyles"
           ],
           "kind": "variable",
-          "declaration": "export const panelStyles = `\n  :host, .stack { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--ui-space-control-gap); }\n  :host { min-inline-size: 0; max-inline-size: 100%; color: var(--ui-color-text); overflow-wrap: anywhere; }\n  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--ui-size-control) * 2), 100%), 1fr)); gap: var(--ui-space-control-gap); }\n  .pair:has(> ui-drawing-choice) { display: flex; flex-wrap: wrap; }\n  .pair > ui-drawing-choice { flex: 1 1 max-content; }\n  .row { display: flex; flex-wrap: wrap; gap: calc(var(--ui-space-control-gap) / 2); align-items: center; }\n  .row > * { max-inline-size: 100%; }\n  .row > .grow { flex: 1 1 calc(var(--ui-size-control) * 2); min-inline-size: 0; }\n  .ui-action, .ui-field-control {\n    min-block-size: var(--ui-size-control);\n    font-size: var(--ui-text-small);\n    padding: calc(var(--ui-space-control-y) / 2) var(--ui-space-control-gap);\n  }\n  .ui-action[aria-pressed=\"true\"]:enabled { border-color: var(--ui-color-action); background: var(--ui-color-action); color: var(--ui-color-on-action); }\n  p, h2, h3 { margin: 0; }\n  h2 { font-size: var(--ui-text-body); font-weight: var(--ui-weight-heading); }\n  h3 { font-size: var(--ui-text-small); font-weight: var(--ui-weight-heading); }\n  .section { border-block-start: var(--ui-border-control) solid var(--ui-color-border); padding-block-start: var(--ui-space-control-gap); }\n  label, .muted { font-size: var(--ui-text-small); color: var(--ui-color-muted); }\n  label { display: grid; gap: calc(var(--ui-space-control-gap) / 4); grid-template-columns: minmax(0, 1fr); }\n  input, select, textarea { min-inline-size: 0; }\n  textarea { resize: vertical; }\n`;"
+          "declaration": "export const panelStyles = `\n  :host, .stack { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--ui-space-control-gap); }\n  :host { min-inline-size: 0; max-inline-size: 100%; color: var(--ui-color-text); overflow-wrap: anywhere; }\n  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--ui-size-control) * 3), 100%), 1fr)); gap: var(--ui-space-control-gap); }\n  .pair:has(> ui-drawing-choice) { display: flex; flex-wrap: wrap; }\n  .pair > ui-drawing-choice { flex: 1 1 max-content; }\n  .row { display: flex; flex-wrap: wrap; gap: var(--ui-space-control-gap); align-items: center; }\n  .row > * { max-inline-size: 100%; }\n  .row > .grow { flex: 1 1 calc(var(--ui-size-control) * 2); min-inline-size: 0; }\n  .ui-action, .ui-field-control {\n    min-block-size: var(--ui-size-control);\n    font-size: var(--ui-text-small);\n  }\n  .ui-action, label.compact .ui-field-control { padding-inline: var(--ui-space-control-gap); }\n  .ui-action[aria-pressed=\"true\"]:enabled { border-color: var(--ui-color-action); background: var(--ui-color-action); color: var(--ui-color-on-action); }\n  p, h2, h3 { margin: 0; }\n  h2 { font-size: var(--ui-text-body); font-weight: var(--ui-weight-heading); }\n  h3 { font-size: var(--ui-text-small); font-weight: var(--ui-weight-heading); }\n  .section { border-block-start: var(--ui-border-control) solid var(--ui-color-border); padding-block-start: var(--ui-space-control-gap); }\n  label, .muted { font-size: var(--ui-text-small); color: var(--ui-color-muted); }\n  label { display: grid; gap: var(--ui-space-control-gap); grid-template-columns: minmax(0, 1fr); }\n  input, select, textarea { min-inline-size: 0; }\n  textarea { resize: vertical; }\n`;"
         },
         {
           "names": [
@@ -16206,7 +16206,7 @@
     },
     {
       "path": "templates/angular/drawing-tools.ts",
-      "sha256": "72d7d3b87ec8021c3dd2c542b4a6782a838e9ccab8f80b71c6da1186872e4852",
+      "sha256": "1a994617c5eba356f47bf758b405b9eaa9a40e80e8865d9eab8a7d9a8ea645a7",
       "declarations": [
         {
           "kind": "export",
@@ -25294,7 +25294,7 @@
     },
     {
       "path": "templates/angular/playback-controls.ts",
-      "sha256": "33b6b8c9d2cfa2277d714af97d89b58ab1e50bdd8d5dfd307799fabc97a1082d",
+      "sha256": "9adf1c39fab715172686d8938fe39f55bdea8125302a661c2141fd915c5c4ecf",
       "declarations": [
         {
           "name": "PlaybackControls",
@@ -25671,7 +25671,7 @@
     },
     {
       "path": "templates/angular/playback-editor-shared.ts",
-      "sha256": "573cb30b6b37854be6641b9336f97987dad2d11848e956f0de0d83dec74bcbd0",
+      "sha256": "6a549c7ca76de21861bceb9d5472f9d41bfd18fe9d1244a19c608d0e7c4329f8",
       "declarations": [
         {
           "names": [
@@ -25699,7 +25699,7 @@
             "editorStyles"
           ],
           "kind": "variable",
-          "declaration": "export const editorStyles = `\n  :host { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr);\n    min-inline-size: 0; gap: var(--ui-space-control-gap); color: var(--ui-color-text); overflow-wrap: anywhere; }\n  .row, .bar { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--ui-space-control-gap) / 2); }\n  .bar { align-items: end; }\n  .row > *, .bar > * { min-inline-size: 0; max-inline-size: 100%; }\n  .grow { flex: 1 1 var(--ui-size-grid-item); }\n  .short { flex: 1 1 calc(var(--ui-size-control) * 2); }\n  .short:has(> .ui-select-control) { flex-basis: max-content; }\n  .ui-action, .ui-field-control {\n    min-block-size: var(--ui-size-control); font-size: var(--ui-text-small);\n    padding: calc(var(--ui-space-control-y) / 2) var(--ui-space-control-gap);\n  }\n  .ui-field-control { inline-size: 100%; min-inline-size: 0; }\n  .ui-action[aria-pressed=\"true\"]:enabled { border-color: var(--ui-color-action); background: var(--ui-color-action); color: var(--ui-color-on-action); }\n  label { display: grid; gap: calc(var(--ui-space-control-gap) / 4); font-size: var(--ui-text-small); }\n  p, h3 { margin: 0; }\n  h3, summary { font-size: var(--ui-text-body); font-weight: var(--ui-weight-heading); }\n  summary { cursor: pointer; align-content: center; min-block-size: var(--ui-size-control); }\n  details[open] > summary { margin-block-end: var(--ui-space-control-gap); }\n  .stack { display: grid; gap: var(--ui-space-control-gap); grid-template-columns: minmax(0,1fr); }\n  .note, .error { font-size: var(--ui-text-small); }\n  .note { color: var(--ui-color-muted); }\n  .error { color: var(--ui-color-danger); }\n  [aria-invalid=\"true\"] { border-color: var(--ui-color-danger); }\n`;"
+          "declaration": "export const editorStyles = `\n  :host { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr);\n    min-inline-size: 0; gap: var(--ui-space-control-gap); color: var(--ui-color-text); overflow-wrap: anywhere; }\n  .row, .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-control-gap); }\n  .bar { align-items: end; }\n  .row > *, .bar > * { min-inline-size: 0; max-inline-size: 100%; }\n  .grow { flex: 1 1 var(--ui-size-grid-item); }\n  .short { flex: 1 1 calc(var(--ui-size-control) * 2); }\n  .short:has(> .ui-select-control) { flex-basis: max-content; }\n  .ui-action, .ui-field-control {\n    min-block-size: var(--ui-size-control); font-size: var(--ui-text-small);\n  }\n  .ui-field-control { inline-size: 100%; min-inline-size: 0; }\n  .ui-action { padding-inline: var(--ui-space-control-gap); }\n  .ui-action[aria-pressed=\"true\"]:enabled { border-color: var(--ui-color-action); background: var(--ui-color-action); color: var(--ui-color-on-action); }\n  label { display: grid; gap: var(--ui-space-control-gap); font-size: var(--ui-text-small); }\n  p, h3 { margin: 0; }\n  h3, summary { font-size: var(--ui-text-body); font-weight: var(--ui-weight-heading); }\n  summary { cursor: pointer; align-content: center; min-block-size: var(--ui-size-control); }\n  details[open] > summary { margin-block-end: var(--ui-space-control-gap); }\n  .stack { display: grid; gap: var(--ui-space-control-gap); grid-template-columns: minmax(0,1fr); }\n  .note, .error { font-size: var(--ui-text-small); }\n  .note { color: var(--ui-color-muted); }\n  .error { color: var(--ui-color-danger); }\n  [aria-invalid=\"true\"] { border-color: var(--ui-color-danger); }\n`;"
         },
         {
           "names": [
@@ -25727,7 +25727,7 @@
     },
     {
       "path": "templates/angular/playback-editor-timeline.ts",
-      "sha256": "42c473b2b0c2ef5ab43f3d0e34a464b04d611315e88d18953c8a12ce1d141f4d",
+      "sha256": "02fcf44f098674ffe958fd57069fd14e18a058a379d89674c7454a7931cc9adc",
       "declarations": [
         {
           "name": "PlaybackTimeline",

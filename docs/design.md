@@ -157,3 +157,49 @@ registryなしの従来v1は同じoutputでのsyncで更新する。初回更新
 明示した設定が優先されます。見出しに使う役割は、見出し用の行高と太さを共有します。PageFrameのタイトルは `page-title` を参照します。Container、Card、Dialog、Drawer、フローティングパネル、メガメニュー、フィードバック、通知センター、ツアー、Scheduler、Wizardの段階の組込み見出しは `section-title` を参照します。Statisticの数値は、数値の強調に従来の `heading` を使います。
 
 関連する操作の間には `space.control-gap`、項目間には `space.field`、節の間や節全体の内側余白には `space.section` を使います。新しい設定例では、両プロファイルで項目間と節間の余白を区別します。既存アプリは現在のYAMLを使い続け、余白と見出しのサイズはその設定から決まります。
+
+## 全ページと部品に共通する設計基準
+
+利用者が対象を見分け、判断材料を読み、操作の結果を確認し、必要なら作業を再開できることを優先します。[Apple HIG のレイアウト](https://developer.apple.com/design/human-interface-guidelines/layout)に沿って情報の重要度と整列を先に決め、文字が大きくなったら配置を変えます。装飾や密度の違いは、この順序を崩さない範囲でプロファイルに持たせます。
+
+### 6つの設計体系から採用した考え方
+
+| 体系と公式資料 | 余白・グリッド | 文字・幅の変化 | UI Foundation での判断 |
+| --- | --- | --- | --- |
+| Apple HIG [配置](https://developer.apple.com/design/human-interface-guidelines/layout)・[文字](https://developer.apple.com/design/human-interface-guidelines/typography)・[操作](https://developer.apple.com/design/human-interface-guidelines/accessibility) | 共通の端をそろえ、字下げと近さで関係を示す | Dynamic Type に合わせて横並びを縦積みにし、行を伸ばす | 判断に必要な値を残す。補足だけを段階的に開示する |
+| Google Material 3 [余白](https://m3.material.io/foundations/layout/grids-spacing/spacing)・[グリッド](https://m3.material.io/foundations/layout/grids-spacing/grids)・[文字](https://m3.material.io/styles/typography/type-scale-tokens) | まとまりごとに余白を変える。[Android の基準](https://developer.android.com/design/ui/mobile/guides/layout-and-content/grids-and-units)は配置に8dp、細部に4dp | 見出しやラベルを用途別に定義し、[利用できる幅](https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes)で構成を変える | 操作を対象の近くに置く。端末名で列数を決めない |
+| Microsoft Fluent 2 [配置](https://fluent2.microsoft.design/layout)・[文字](https://fluent2.microsoft.design/typography) | 4px基準とアイコン用の補正。12列は選択肢の一つ | Webの Body 1 は14px／20px。余白や配置は領域に合わせる | 列間と外側を区別する。アイコン固有の補正値を一般の間隔に持ち込まない |
+| IBM Carbon [余白](https://carbondesignsystem.com/elements/spacing/overview/)・[2x Grid](https://carbondesignsystem.com/elements/2x-grid/overview/)・[文字](https://carbondesignsystem.com/elements/typography/overview/) | グリッドは8pxの基本単位。広い領域では16列も使う | 業務と表現重視の文字体系を分け、幅に合わせて列を変える | 同じ尺度の中で、一覧と読み物の密度・見出しを変える |
+| Atlassian [余白](https://atlassian.design/foundations/spacing/)・[グリッド](https://atlassian.design/foundations/grid/)・[文字](https://atlassian.design/foundations/typography/) | 8px基準のトークンと、主領域の2・6・12列 | 見出し・本文・コードを区別。幅で列数と余白を変える | ページの整列は外側の領域で決め、部品内部は用途別の余白で組む |
+| Ant Design [配置](https://ant.design/docs/spec/layout/)・[グリッド](https://ant.design/components/grid/)・[文字](https://ant.design/docs/spec/font/) | 基準単位8、24分割のグリッド | 基本文字14px／行高22px。幅に応じて列の占有範囲を変える | 表では列と数値の桁をそろえる。比較する値を狭幅でも残す |
+
+各社の列数や寸法は比較のための値です。pt・dp・CSS px は別の単位です。以下の数値はこのリポジトリの設定例で採用した Web 向けの設計判断です。
+
+### 余白は一つの尺度から選ぶ
+
+全5プロファイルの余白は **8・12・16・24・32 CSS px** から選びます。余白なしは0です。部品とページのコードでは表の役割を使い、値を直接記述しません。
+
+| 用途 | 役割 | guided・orbit・journal | dense | signal |
+| --- | --- | ---: | ---: | ---: |
+| ラベルと入力、関連操作の間 | `space.control-gap` | 12 | 8 | 8 |
+| 項目間 | `space.field` | 24 | 16 | 16 |
+| 節間 | `space.section` | 32 | 24 | 24 |
+| ページ外周 | `space.page` | 32 | 16 | 32 |
+| 操作の内側、横／縦 | `space.control-x` ／ `space.control-y` | 24／12 | 16／8 | 12／8 |
+| 表のセル、横／縦 | `space.table-x` ／ `space.table-y` | 16／12 | 12／8 | 16／12 |
+
+- 近い操作、項目、節の順に間隔を広げます。Stack の `compact`・`normal`・`wide` も同じ順です。FormLayout などで親が間隔を決めたら子の末尾余白は重ねません。
+- 狭幅の外周や表の左右、編集パネル内の短いボタンは `space.control-gap` まで詰められます。余白を半分にしたり、枠線の太さを余白に流用したりしません。フォーカス枠の逃げ、選択欄の矢印、階層の字下げ、描画座標、仮想行の位置は、それぞれ必要な寸法から計算します。
+- 既存アプリの尺度を保ちます。上表は設定例とギャラリーの回帰条件です。利用アプリの独自尺度や既存の同値設定は引き続き有効です。
+
+### 文字とグリッド
+
+- 文書構造に沿って見出しを付けます。ページ・節・小見出し・本文・補足の順に、guided は 1.75／1.5／1.25／1.125／1rem、dense は 1.5／1.25／1.125／1／0.875rem です。本文行高は順に1.6と1.5、見出しは1.35です。ギャラリーの orbit・journal は広い画面で3remのページ見出しを使い、狭幅では `text.heading` に切り替えます。
+- 一列から始め、内容の最小幅の合計と列間が収まるときだけ横に並べます。標準の本文領域の上限は `size.content`（1120px）、同等の項目の基準幅は `size.grid-item`（256px）です。例えば項目間24pxなら、内幅536pxで2項目、816pxで3項目が入ります。長いラベルや拡大した文字に必要な幅がこれを超えるときは先に折り返します。
+- 比較の要らない情報は読み順を保って縦に並べます。時刻、数値、短い識別子は途中で分割せず、説明との境界で折り返します。表や図で二次元の移動が必要な場合はその領域に限り、キーボードでも内容に到達できるようにします。選択欄の表示が切れる場合は、選択内容の全文を近くで読めるようにします。
+
+### 操作と確認
+
+1. 主操作は縦横44 CSS px以上を確保し、文字に合わせて広げます。AppleのiOS標準44ptと、[WCAG 2.2のターゲット最小サイズ](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html)（例外を伴う24 CSS px）は別の基準です。
+2. [通常文字のコントラスト](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html)は4.5対1以上。選択・エラー・処理中を文字や形でも伝え、[フォーカス位置](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html)を見える状態に保ちます。動きを減らしても同じ情報に到達できること、切り替え後も入力と処理結果が残ることを確認します。
+3. [幅320 CSS pxでの再配置](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html)と[文字200%](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)を個別に確認し、組み合わせても検証します。画面全体の横幅に加え、値の途中改行、操作の重なり、見出し順、選択中の項目と復旧操作を確認します。自動検査の結果と目視・実操作の結果は分けます。

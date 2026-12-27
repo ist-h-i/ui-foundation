@@ -10,7 +10,7 @@ text.small: small-dense
 radius.surface: round-dense
 radius.control: round-dense
 space.field: space-16
-space.section: space-16
+space.section: space-24
 space.control-x: space-12
 space.control-y: space-8
 space.control-gap: space-8

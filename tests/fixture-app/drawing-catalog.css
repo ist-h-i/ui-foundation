@@ -9,7 +9,7 @@ header,ui-drawing-toolbar,aside,footer,details,nav {padding:var(--ui-space-contr
 header,ui-drawing-toolbar,details,nav {border-block-end:var(--ui-border-control) solid var(--ui-color-border)}
 header {gap:var(--ui-space-field);grid-row:1}
 ui-drawing-toolbar {grid-row:2}
-h1 {font-size:var(--ui-text-heading);font-weight:var(--ui-weight-heading);color:var(--ui-color-link)}
+h1 {color:var(--ui-color-link)}
 #save-status,footer {font-size:var(--ui-text-small);color:var(--ui-color-muted)}
 #save-status {margin-inline-end:auto}
 nav {display:none;grid-row:3}
@@ -27,12 +27,12 @@ footer .row {margin-inline-start:auto}
 details {grid-row:6;border-block-start:var(--ui-border-control) solid var(--ui-color-border)}
 summary {cursor:pointer;font-weight:var(--ui-weight-heading)}
 details[open] summary, textarea {margin-block:var(--ui-space-control-gap)}
-#show-tools {display:none}
+#show-tools, .document-name {display:none}
 @media (max-width:64rem){
   #show-tools {display:inline-flex}
+  .document-name {display:block;font-size:var(--ui-text-body);color:var(--ui-color-text)}
   main:not(.expanded) #display-options,main:not(.expanded) ui-drawing-toolbar {display:none}
   header .row {min-inline-size:0}
-  h1 {font-size:var(--ui-text-body)}
   header,nav,footer,aside,ui-drawing-toolbar,details {padding-inline:var(--ui-space-control-gap)}
   nav button {flex:1 1 auto}
   nav {display:flex}

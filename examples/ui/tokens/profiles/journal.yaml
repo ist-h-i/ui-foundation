@@ -9,5 +9,5 @@ font.body: reading-font
 radius.control: round-dense
 radius.surface: round-dense
 space.section: space-32
-text.page-title: heading-guided
+text.page-title: display-title
 weight.heading: semibold

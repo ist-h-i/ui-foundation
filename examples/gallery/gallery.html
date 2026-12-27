@@ -109,7 +109,7 @@
           <div class="bars">
             @for (wind of readings; track $index) {
               <button type="button" [attr.aria-pressed]="hour() === $index" [attr.aria-label]="(8+$index)+':00 · '+wind+' m/s'" (click)="hour.set($index)">
-                <i [style.height.%]="wind*9"></i>{{8+$index}}
+                <span class="plot" aria-hidden="true"><i [style.height.%]="wind*9"></i></span>{{8+$index}}
               </button>
             }
           </div>
@@ -139,19 +139,21 @@
         <section class="dense">
           <small>05 / STATION LOG · 14:00</small>
           <h1>{{t('観測地点','Observation stations')}}</h1>
-          <table>
-            <thead><tr><th scope="col">{{t('地点','Station')}}</th><th scope="col" [attr.aria-sort]="descending() ? 'descending':'ascending'">
-              <button type="button" (click)="descending.set(!descending())">{{t('風速','Wind')}} {{descending() ? '↓' : '↑'}}</button>
-            </th><th scope="col">{{t('気温','Temp')}}</th></tr></thead>
-            <tbody>
-              @for (station of sorted(); track station.name) {
-                <tr [class.current]="selected() === station">
-                  <th scope="row"><button type="button" [attr.aria-pressed]="selected() === station" (click)="selected.set(station)">{{station.name}}</button></th>
-                  <td>{{station.wind}} m/s</td><td>{{station.temp}} °C</td>
-                </tr>
-              }
-            </tbody>
-          </table>
+          <div class="station-table">
+            <table>
+              <thead><tr><th scope="col">{{t('地点','Station')}}</th><th scope="col" [attr.aria-sort]="descending() ? 'descending':'ascending'">
+                <button type="button" (click)="descending.set(!descending())">{{t('風速','Wind')}} {{descending() ? '↓' : '↑'}}</button>
+              </th><th scope="col">{{t('気温','Temp')}}</th></tr></thead>
+              <tbody>
+                @for (station of sorted(); track station.name) {
+                  <tr [class.current]="selected() === station">
+                    <th scope="row"><button type="button" [attr.aria-pressed]="selected() === station" (click)="selected.set(station)">{{station.name}}</button></th>
+                    <td>{{station.wind}} m/s</td><td>{{station.temp}} °C</td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
           <p role="status">{{t('選択中','Selected')}} · {{selected().name}}　{{selected().wind}} m/s　{{selected().temp}} °C</p>
         </section>
       }

@@ -56,6 +56,7 @@ text-guided: { type: length, value: 1.125rem }
 text-dense: { type: length, value: 1rem }
 small-guided: { type: length, value: 1rem }
 small-dense: { type: length, value: 0.875rem }
+display-title: { type: length, value: 3rem }
 heading-guided: { type: length, value: 1.75rem }
 heading-dense: { type: length, value: 1.5rem }
 section-title-guided: { type: length, value: 1.5rem }

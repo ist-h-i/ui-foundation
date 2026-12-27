@@ -9,7 +9,6 @@ import {PlaybackController,PlaybackControls,PlaybackScroll} from '../../.ui/gene
   styles:`
     main {display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-space-field);
       padding:var(--ui-space-page);max-inline-size:var(--ui-size-content);margin-inline:auto}
-    h1 {font-size:var(--ui-text-heading);font-weight:var(--ui-weight-heading)}
     svg {inline-size:100%;color:var(--ui-color-action)}
     button {justify-self:start}
     [data-scroll] {block-size:calc(var(--ui-size-control) * 2);overflow:auto}

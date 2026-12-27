@@ -37,7 +37,7 @@ import { FormLayout } from '../../.ui/generated/angular/form-workflow';
    </section>
   }
   <pre data-testid="date-values">{{snapshot().value}}</pre><p data-testid="date-status">日付: {{snapshot().valid?'有効':'要確認'}}</p>
- </section>`,styles:`:host{display:block;min-inline-size:0;max-inline-size:100%;}form{margin-block:var(--ui-space-section);}h2{font-size:var(--ui-text-heading);}pre{white-space:pre-wrap;overflow-wrap:anywhere;}small{display:block;font-size:var(--ui-text-small);}`})
+ </section>`,styles:`:host{display:block;min-inline-size:0;max-inline-size:100%;}form{margin-block:var(--ui-space-section);}pre{white-space:pre-wrap;overflow-wrap:anywhere;}small{display:block;font-size:var(--ui-text-small);}`})
 export class DateCatalog{
  readonly compactRange=signal(false);
  readonly standaloneDate=signal(false);

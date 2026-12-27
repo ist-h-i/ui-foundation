@@ -95,7 +95,7 @@ CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 
 | 版ごとの変更点を調べる | [リリースノート](docs/npm-beta-release-notes.ja.md) |
 | コマンド、引数、結果、エラー対処を調べる | [CLIコマンド一覧](docs/commands.ja.md) |
 | prop・イベントなどの詳細を調べる | [部品API](docs/ui-components.md) |
-| 設定の構造と生成の契約を調べる | [設計](docs/design.md) |
+| 余白・文字・配置の共通基準と設定・生成の契約を調べる | [設計](docs/design.md) |
 | 静的検査の対象と限界を調べる | [静的検査](docs/static-checks.ja.md) |
 
 ### 設定ファイルの構成

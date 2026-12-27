@@ -26,7 +26,7 @@ interface ResultRow {id:string; name:string; review:'available'|'locked'|'archiv
   ],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template:`
-    <main>
+    <main class="fixture-main">
       <h1>一覧・添付・編集の構成</h1>
       <section aria-label="サーバーの一覧">
         <button uiAction (click)="loading()">初回取得</button>

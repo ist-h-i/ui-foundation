@@ -15,4 +15,4 @@ color.error-surface: red-hover
 color.disabled-surface: ink
 color.shadow: backdrop
 radius.control: surface-guided
-radius.surface: space-24
+text.page-title: display-title
