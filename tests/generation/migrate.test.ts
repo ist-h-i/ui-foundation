@@ -71,7 +71,7 @@ test('profile comments, approvals and exception reasons survive the split', asyn
   assert.deepEqual(parse(await read(checks.policy)), { source_roots: ['src'] });
 });
 
-test('split fills omitted check lists and keeps nested roots distinct from fragment paths', async t => {
+test('[windows] split fills omitted check lists and keeps nested roots distinct from fragment paths', async t => {
   const { root, read, original, options } = await fixture(t);
   const configPath = 'ui/context/project.yml';
   await mkdir(resolve(root, 'ui/context'), { recursive: true });

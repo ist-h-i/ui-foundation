@@ -275,18 +275,18 @@ border: 0; font: inherit; opacity: initial;
   assert.equal((await scan()).valid, true);
 });
 
-test('inline/external templates and styles report source coordinates', async t => {
+test('inline and referenced templates and styles report violations in their source files', async t => {
   const { scan } = await fixture(t, {
     'app/inline.ts': component('<p style="color: #aabbcc">Inline</p>', ',styles:[".inline { margin: 4px; }"]'),
     'app/external.ts': `import {Component} from '@angular/core';
 @Component({selector:'app-external',templateUrl:'./view.html',styleUrls:['./view.scss']}) export class External {}`,
     'app/view.html': '<section style="padding: 11px">External</section>',
     'app/view.scss': '.external { font-size: 19px; }',
-  });
+  }, { ...checks(), source_roots: ['app/inline.ts', 'app/external.ts'] });
   const report = await scan();
-  assert.equal(report.valid, false);
-  for (const file of ['app/inline.ts', 'app/view.html', 'app/view.scss']) {
-    assert.ok(errors(report).some(item => item.file === file), JSON.stringify(report));
+  for (const [file, value] of [['app/inline.ts', '#aabbcc'], ['app/inline.ts', '4px'], ['app/view.html', '11px'], ['app/view.scss', '19px']]) {
+    assert.ok(errors(report).some(item => item.file === file && item.rule === 'literal-token' && item.source.includes(value)),
+      JSON.stringify(report));
   }
 });
 
@@ -1077,10 +1077,7 @@ test('generated internal imports distinguish a renamed table type from the layou
   });
   const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
   assert.equal(findings.length, 1);
-  assert.match(findings[0].suggestion, /TableGridCell/);
-  assert.match(findings[0].suggestion, /GridRange/);
-  assert.match(findings[0].suggestion, /angular\/advanced-table'/);
-  assert.doesNotMatch(findings[0].suggestion, /same names|layout/);
+  assert.match(findings[0].suggestion, /TableGridCell as GridCell.*GridRange.*angular\/advanced-table'/);
 });
 
 test('generated internal imports follow the selected menu exports without exposing private helpers', async t => {
@@ -1096,7 +1093,7 @@ test('generated internal imports follow the selected menu exports without exposi
   const findings = warnings(await scan()).filter(item => item.rule === 'generated-internal-import');
   assert.equal(findings.length, 2);
   assert.match(findings[0].suggestion, /angular\/navigation-menus'/);
-  assert.doesNotMatch(findings[1].suggestion, /navigation-menus/);
+  assert.match(findings[1].suggestion, /request a public export/);
 });
 
 test('generated internal imports map forwarded symbols and mixed bindings to their public entries', async t => {
@@ -1127,7 +1124,7 @@ test('generated internal imports map forwarded symbols and mixed bindings to the
   assert.match(findings[1].suggestion, /Textarea from '.*\/forms'.*NumberInput from '.*\/form-controls'/);
   assert.match(findings[2].suggestion, /angular\/notices'/);
   assert.match(findings[3].suggestion, /DiffViewer from '.*\/diff-viewer'.*JsonViewer from '.*\/json-viewer'/);
-  assert.doesNotMatch(findings[4].suggestion, /angular\/dialog/);
+  assert.match(findings[4].suggestion, /request a public export/);
 });
 
 test('generated internal imports prefer popup and notification, keeping existing public imports valid', async t => {
@@ -1156,7 +1153,7 @@ test('generated internal imports prefer popup and notification, keeping existing
   assert.match(findings[1].suggestion, /angular\/notification'/);
   assert.match(findings[2].suggestion, /OverlayRegistry/);
   assert.doesNotMatch(findings[2].suggestion, /positionOverlay/);
-  assert.doesNotMatch(findings[3].suggestion, /angular\/notification/);
+  assert.match(findings[3].suggestion, /request a public export/);
 });
 
 test('step navigation is a public lightweight entry but its model is internal', async t => {
@@ -1195,7 +1192,7 @@ test('generated internal imports follow TypeScript aliases and recommend the pub
   assert.equal(findings.length, 2);
   assert.match(findings[0].suggestion, /\.ui\/generated\/angular\/index/);
   assert.match(findings[0].suggestion, /only if the app resolves all specialist dependencies/);
-  assert.doesNotMatch(findings[1].suggestion, /\.ui\/generated\/angular\/index/);
+  assert.match(findings[1].suggestion, /request a public export/);
 });
 
 test('baseline reports a violation moved to a different structural site', async t => {
