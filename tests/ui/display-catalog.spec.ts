@@ -131,7 +131,8 @@ for(const profile of ['guided','dense'])test.describe('表示カタログ '+prof
       return {
        offset:(value.left+value.right-host.left-host.right)/2,
        top:value.top-host.top,bottom:value.bottom-host.bottom,
-       inside:value.left>=Math.max(host.left,0)-1&&value.right<=Math.min(host.right,innerWidth)+1,
+       inside:value.left>=Math.max(host.left,0)-1&&value.right<=Math.min(host.right,innerWidth)+1
+        &&value.top>=host.top-1&&value.bottom<=host.bottom+1,
       };
      });
      expect(Math.abs(geometry.offset)).toBeLessThan(1);
