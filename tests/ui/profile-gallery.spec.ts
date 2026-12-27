@@ -177,14 +177,8 @@ test('英語の見出しと目次は幅320px・文字200%でも単語の途中�
   await page.goto('/gallery.html?lang=en');
   await page.evaluate(() => document.documentElement.style.fontSize = '200%');
   const scenes = page.getByRole('navigation', {name:'Scenes'});
-  for (const name of ['Visit', 'Stations', 'Journal']) {
-    await scenes.getByRole('button', {name}).press('Enter');
-    await expect(page.locator('h1')).toBeVisible();
-    if (name === 'Stations') {
-      await page.getByRole('button', {name:'Profile'}).press('Enter');
-      await page.getByRole('combobox', {name:'Profile'}).selectOption('journal');
-    }
-    const split = await page.locator('h1, .chapter-title').evaluateAll(elements => {
+  const checkWords = async (name: string) => {
+    const split = await page.locator('h1, .chapter').evaluateAll(elements => {
       const words: string[] = [];
       for (const element of elements) {
         const text = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
@@ -202,7 +196,25 @@ test('英語の見出しと目次は幅320px・文字200%でも単語の途中�
     });
     expect.soft(split, name).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-  }
+  };
+  const open = async (name: string, title: string) => {
+    await scenes.getByRole('button', {name}).press('Enter');
+    await expect(page.locator('h1')).toHaveText(title);
+    await checkWords(name);
+  };
+  await open('Visit', 'Star party');
+  await open('Stations', 'Station readings');
+  await page.getByRole('button', {name:'Profile'}).press('Enter');
+  await page.getByRole('combobox', {name:'Profile'}).selectOption('journal');
+  await expect(page.locator('main')).toHaveAttribute('data-ui-profile', 'journal');
+  await checkWords('Stations / journal');
+
+  await open('Journal', 'First light');
+  const day = page.getByRole('radio', {name:'Day Sea breeze', exact:true});
+  await day.press('Space');
+  await expect(day).toBeChecked();
+  await expect(page.locator('h1')).toHaveText('Sea breeze');
+  await checkWords('Journal / Day');
 });
 
 test('英語の5画面は幅320pxでページが横にはみ出さず、axeの重大な違反がない', async ({ page }) => {
