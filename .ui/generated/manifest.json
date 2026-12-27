@@ -1,5 +1,5 @@
 {
-  "configuration_hash": "433e7f4562521c17526cee3296403fbb30214633fe83d40f4a6cdc557b72b7c1",
+  "configuration_hash": "1636ff44456f27ed41834cbb2f086d7e48bc64100d2f7e02730d343513c5cb04",
   "files": {
     ".agents/skills/project-ui/ownership.json": {
       "sha256": "76879f87b153948098a69e51a9b2fc0d8f10c3d54f627fc973312d5d62ef8669"
@@ -869,13 +869,13 @@
       "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
     },
     ".ui/generated/policy.json": {
-      "sha256": "0767c5e594ca0ba47583d4075c20e38b0a533487051a89335ffce7154f869f46"
+      "sha256": "6f9e8f8d0ff30cfb78b800bc18468f442e4141ad7956468da482dba497d3b610"
     },
     ".ui/generated/profiles.ts": {
       "sha256": "16792c5a22ad0b58e4de24915de0a8ac9e82481160aa7e3628a21344742b4613"
     },
     ".ui/generated/resolved.json": {
-      "sha256": "433e7f4562521c17526cee3296403fbb30214633fe83d40f4a6cdc557b72b7c1"
+      "sha256": "1636ff44456f27ed41834cbb2f086d7e48bc64100d2f7e02730d343513c5cb04"
     },
     ".ui/generated/tailwind.css": {
       "sha256": "b028d1dac6e378e20989d667adb7ce5896586442b48df8b50669b6ffc5f824c8"

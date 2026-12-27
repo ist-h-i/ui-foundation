@@ -50,7 +50,7 @@
     "examples/ui/tokens/profiles/dense.yaml": "e6ec37bbf00dcac0bdf7e174e960ce46511808330790ed9af61a92680f80b66f",
     "examples/ui/checks/policy.yaml": "351be731c6c0a28c7a12ee80673fc5996457f89e8cddaba0f8fc93fa6e8d6449",
     "examples/ui/checks/approved-components.yaml": "d9c8e3f83bbaf262ef3228748c32a9bd69b016f09635adb253cbcd36736e6b6f",
-    "examples/ui/checks/exceptions.yaml": "499c514c9d79deac0d360a9514055fc4f0cf24d6a619617df769c2c2565fe94b"
+    "examples/ui/checks/exceptions.yaml": "4efdf6a3fa0d9940d9f34b7f8d273d96354281d4b837f2e7e71430bcad36bb07"
   },
   "reviews": [
     {
@@ -488,7 +488,7 @@
       "category": "public-css-override",
       "detail": "css-cascade-consumer",
       "disposition": "retained-warning",
-      "source_sha256": "40ed5afc452946db821adfd65ca60e2d229d4a920bb22414cb476ad787cd0413",
+      "source_sha256": "133cd85169925f39cd72108cabedc7f6883fa3821e2f805a2a52d74b74ac6f7b",
       "producer": "calc(100dvh - var(--ui-anchor-offset))。AnchorNavigation.checkedOffset は offset input を Number.isFinite && >=0 で検証し、hostの --ui-anchor-offset へ px で書く。navの max-block-size は 100dvh からそのaliasを引く。",
       "reason": "navの最大高さは可変viewportと上書き可能aliasの差であり、CSS consumerの完全性を未証明として残す。",
       "remaining_scope": "producerの有限・非負検証は、外部important/custom-property継承の値域や100dvhの実測値を閉じない。正当なCSS上書きを除去して警告だけを消さない。",
@@ -501,13 +501,13 @@
         {
           "file": "templates/angular/anchor-navigation.ts",
           "anchor": "max-block-size:calc(100dvh - var(--ui-anchor-offset))",
-          "sha256": "40ed5afc452946db821adfd65ca60e2d229d4a920bb22414cb476ad787cd0413",
+          "sha256": "133cd85169925f39cd72108cabedc7f6883fa3821e2f805a2a52d74b74ac6f7b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/anchor-navigation.ts",
           "anchor": "protected readonly checkedOffset",
-          "sha256": "40ed5afc452946db821adfd65ca60e2d229d4a920bb22414cb476ad787cd0413",
+          "sha256": "133cd85169925f39cd72108cabedc7f6883fa3821e2f805a2a52d74b74ac6f7b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -541,7 +541,7 @@
       "category": "dom-state",
       "detail": "app-style-restoration",
       "disposition": "retained-warning",
-      "source_sha256": "40ed5afc452946db821adfd65ca60e2d229d4a920bb22414cb476ad787cd0413",
+      "source_sha256": "133cd85169925f39cd72108cabedc7f6883fa3821e2f805a2a52d74b74ac6f7b",
       "producer": "lease.margin と lease.marginPriority を条件付きで元targetに復元。targetごとのleaseが適用前のscroll-margin-block-start文字列とpriorityを保存する。更新時はアプリ変更を取り込み、releaseでは現在値とpriorityが自分のlastに等しい時だけ保存値を復元する。",
       "reason": "正当なアプリ所有CSSを元に戻す経路であり、保存文字列のトークン適合性をこの部品だけでは証明できない。",
       "remaining_scope": "保存元のアプリCSSは意図的に任意文字列であり、復元経路を意味トークンだけへ変えると所有権契約が壊れる。任意外部DOM writerの全interleavingは未保証。",
@@ -554,19 +554,19 @@
         {
           "file": "templates/angular/anchor-navigation.ts",
           "anchor": "target.style.setProperty('scroll-margin-block-start', lease.margin, lease.marginPriority)",
-          "sha256": "40ed5afc452946db821adfd65ca60e2d229d4a920bb22414cb476ad787cd0413",
+          "sha256": "133cd85169925f39cd72108cabedc7f6883fa3821e2f805a2a52d74b74ac6f7b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/anchor-navigation.ts",
           "anchor": "private readonly leases",
-          "sha256": "40ed5afc452946db821adfd65ca60e2d229d4a920bb22414cb476ad787cd0413",
+          "sha256": "133cd85169925f39cd72108cabedc7f6883fa3821e2f805a2a52d74b74ac6f7b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/anchor-navigation.ts",
           "anchor": "private release(",
-          "sha256": "40ed5afc452946db821adfd65ca60e2d229d4a920bb22414cb476ad787cd0413",
+          "sha256": "133cd85169925f39cd72108cabedc7f6883fa3821e2f805a2a52d74b74ac6f7b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {

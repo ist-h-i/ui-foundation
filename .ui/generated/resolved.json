@@ -740,7 +740,7 @@
         "source": "[style.min-inline-size]=\"minimumInline()\""
       },
       {
-        "column": 122,
+        "column": 134,
         "file": "templates/angular/anchor-navigation.ts",
         "line": 12,
         "reason": "[D002] 固定/sticky navigationと移動先のscroll-marginに同じ明示offsetを使い、覆われる領域を避ける構造座標。checkedOffsetはNumber.isFiniteとoffset>=0を検査してからreturnし、marginはその値+pxだけから生成する。任意の非negative pxをsemantic tokenへ閉じる証明ではない。残余リスクは大きなoffsetによる可視領域不足、外部targetへの書込、CSS/scroll-rootとの合成。 用途限定の例外であり、実寸法・描画・操作全体の合格を示さない。",
@@ -748,7 +748,7 @@
         "source": "[style.inset-block-start.px]=\"checkedOffset()\""
       },
       {
-        "column": 122,
+        "column": 134,
         "file": "templates/angular/anchor-navigation.ts",
         "line": 12,
         "reason": "[D003] 固定/sticky navigationと移動先のscroll-marginに同じ明示offsetを使い、覆われる領域を避ける構造座標。checkedOffsetはNumber.isFiniteとoffset>=0を検査してからreturnし、marginはその値+pxだけから生成する。任意の非negative pxをsemantic tokenへ閉じる証明ではない。残余リスクは大きなoffsetによる可視領域不足、外部targetへの書込、CSS/scroll-rootとの合成。 用途限定の例外であり、実寸法・描画・操作全体の合格を示さない。",

@@ -5,13 +5,13 @@
   "dependencies": {
     "templates/angular/anchor-navigation.ts": {
       "prior_sha256": "f9e6436ee07d1fce5b050ff7ab5c4f68676b794b406ab6d68622f9dbe2f3b328",
-      "current_sha256": "40ed5afc452946db821adfd65ca60e2d229d4a920bb22414cb476ad787cd0413",
-      "judgment": "D002/D003/D005. The two host bindings still use the finite, nonnegative checkedOffset at line 49. The scroll-margin write at line 119 still uses that same offset plus px. Nested entries join the existing target set after unique-ID and document checks, and the render effect still checks scroll-root containment. D007/D008. The unchanged scrollPadding method at lines 195–218 measures within an aria-hidden, noninteractive, zero-width box. Only the scrollport height and computed scroll padding reach the two assignments, and only navigation movement and tracking consume the nonnegative computed result. The destroy hook at line 143 still removes the probe. The CSS alias and arbitrary saved-margin restoration remain outside these approvals. Static values and universal runtime behavior remain Unknown."
+      "current_sha256": "133cd85169925f39cd72108cabedc7f6883fa3821e2f805a2a52d74b74ac6f7b",
+      "judgment": "D002/D003/D005. Importing the shared Navigation component moves both host bindings to column 134. They still use the finite, nonnegative checkedOffset at line 49. The scroll-margin write at line 119 still uses that same offset plus px. Nested entries join the existing target set after unique-ID and document checks, and the render effect still checks scroll-root containment. D007/D008. The unchanged scrollPadding method at lines 195–218 measures within an aria-hidden, noninteractive, zero-width box. Only the scrollport height and computed scroll padding reach the two assignments, and only navigation movement and tracking consume the nonnegative computed result. The destroy hook at line 143 still removes the probe. The CSS alias and arbitrary saved-margin restoration remain outside these approvals. Static values and universal runtime behavior remain Unknown."
     }
   },
   "reasoned_positions": {
-    "D002": { "line": 12, "column": 122 },
-    "D003": { "line": 12, "column": 122 },
+    "D002": { "line": 12, "column": 134 },
+    "D003": { "line": 12, "column": 134 },
     "D005": { "line": 119, "column": 25 }
   },
   "geometry_positions": {
