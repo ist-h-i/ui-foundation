@@ -21,7 +21,7 @@ export class Panel {
 }
 @Component({selector:'ui-accordion-item',standalone:true,imports:[ActionControl],changeDetection:ChangeDetectionStrategy.OnPush,
  template:`<div role="heading" [attr.aria-level]="headingLevel()"><button #button uiAction [id]="itemId()+'-trigger'" [disabled]="disabled()" [attr.aria-expanded]="isOpen()" [attr.aria-controls]="itemId()+'-content'" (click)="accordion.toggle(itemId())" (keydown)="accordion.navigate($event,this)"><span aria-hidden="true">{{isOpen()?expandedIcon():collapsedIcon()}}</span>{{title()}}</button></div>
- <div #content [id]="itemId()+'-content'" [attr.role]="region()?'region':null" [attr.aria-labelledby]="itemId()+'-trigger'" [hidden]="!isOpen()"><ng-content /></div>`,
+ <div #content [id]="itemId()+'-content'" [attr.role]="region()?'region':'group'" [attr.aria-labelledby]="itemId()+'-trigger'" [hidden]="!isOpen()"><ng-content /></div>`,
  styles:panelStyles+`[role="heading"]{margin:0;}button{inline-size:100%;justify-content:start;}[aria-labelledby]{padding:var(--ui-space-field);border-block-start:var(--ui-border-control) solid var(--ui-color-border);}:host{border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-surface);}`})
 export class AccordionItem {
  readonly itemId=input.required<string>();readonly title=input.required<string>();readonly disabled=input(false,{transform:booleanAttribute});readonly headingLevel=input<1|2|3|4|5|6>(3);readonly expandedIcon=input('−');readonly collapsedIcon=input('+');readonly region=input(false,{transform:booleanAttribute});readonly accordion=inject<Accordion>(forwardRef(()=>Accordion));readonly isOpen=computed(()=>this.accordion.active().includes(this.itemId()));

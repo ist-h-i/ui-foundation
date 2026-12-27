@@ -191,7 +191,7 @@ const REGION_MESSAGES: Record<Exclude<RegionKind, 'ready'>, string> = {
               <input id="link-busy" type="checkbox" [checked]="linksBusy()" (change)="linksBusy.set(checked($event))">詳細リンクを処理中にする
             </label>
           </div>
-          <div class="fixture-counters" aria-label="実行した操作の回数">
+          <div class="fixture-counters" role="group" aria-label="実行した操作の回数">
             <p data-testid="save-count">保存要求: {{ saveCount() }}</p>
             <p data-testid="retry-count">一覧再取得: {{ retryCount() }}</p>
             <p data-testid="link-count">リンク操作: {{ linkCount() }}</p>

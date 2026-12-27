@@ -71,7 +71,7 @@
       "sha256": "9da2914a4ebc7fac91a05d50d7cf13f77fa26938e46fedfdf2ce45a9fa5cb520"
     },
     ".ui/generated/angular/calendar.ts": {
-      "sha256": "dcd6d24fbb562281cf035f51e47084f132b5a497c302dd0c1aa48268c02536ab"
+      "sha256": "9561c843d40242c81e0a80c6e5d9f61165d03fb8135831e5c415968471f39ad5"
     },
     ".ui/generated/angular/card.ts": {
       "sha256": "f3dbebbdbb0058e1b5bdd27c2c4f23d03f475a37f63b9f49ad7befc6f3740365"
@@ -497,7 +497,7 @@
       "sha256": "0b09b59f684b77d3c8fb745f113f733ce3aa2109c15d3a9dc3275786b2b61960"
     },
     ".ui/generated/angular/menu.ts": {
-      "sha256": "456b2f2e5ad101cc95f83c6d566c428567654ee70822029c2f4b6007547cfca3"
+      "sha256": "bfdac220f873d18d9e00fe4690bd96493e713415ac0f12b665b73d9a661c5f60"
     },
     ".ui/generated/angular/menubar.ts": {
       "sha256": "5ff7af5eea89864a4f0ae2b4ef0103b7fa429a15f26dc73e5168812f73397541"
@@ -566,7 +566,7 @@
       "sha256": "6ee55b17bb47e08e52a6ebb2246a1b06dc946c18f05b298b21401236313a8062"
     },
     ".ui/generated/angular/panels.ts": {
-      "sha256": "72c5dd17322a20bd6e910b515273b5b06a0e39d924067428c568b0c1853d3e03"
+      "sha256": "457a9bfe2b9a148739e8c946fb4bf67b9424c43c724ebcb5cddb6678aaa1304c"
     },
     ".ui/generated/angular/pdf-adapter.ts": {
       "sha256": "b7051aa4bef538071c9bffd353338dcdf9e05b838eb5f436b901434011e39378"

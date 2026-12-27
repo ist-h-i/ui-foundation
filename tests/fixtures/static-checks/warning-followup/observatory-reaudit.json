@@ -1,0 +1,22 @@
+{
+  "label_cap": {
+    "prior_audit_sha256": "29cac8dddc432802a528894dd5326623f6a491320494f3695120a1219432e166",
+    "dependencies": {
+      "templates/angular/styles.css": {
+        "prior_sha256": "e53d1cf2ba52e99cf78bb3496df887f7f96d0d9f501bea3530d9346baf06e67e",
+        "current_sha256": "3422de9efc25d5081294d1bb12f09cc5002ef7815ec8e4e23a9f6f8aeb49130e",
+        "judgment": "The shared scroll margin changes focus clearance. The new choice rules target radio options and their options container. Neither changes the field column alias or the inline checkbox grid. Both still cap label width at 40% and keep the editor track flexible."
+      }
+    }
+  },
+  "geometry": {
+    "prior_audit_sha256": "f2856285690603600dde15e382c6861c0b7d754ebb84944257dc6fc941082140",
+    "dependencies": {
+      "templates/angular/menu.ts": {
+        "prior_sha256": "456b2f2e5ad101cc95f83c6d566c428567654ee70822029c2f4b6007547cfca3",
+        "current_sha256": "bfdac220f873d18d9e00fe4690bd96493e713415ac0f12b665b73d9a661c5f60",
+        "judgment": "Only the role of the focusable context target changed. D124 and D125 still take client coordinates from pointer events or the measured target rectangle for keyboard activation. The shared overlay helper clamps left and top to the viewport at the same two sites."
+      }
+    }
+  }
+}

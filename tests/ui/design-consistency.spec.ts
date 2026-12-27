@@ -1,5 +1,29 @@
 import {expect, test} from './catalog-test';
 
+test('the calendar and context menu expose named groups around their actions', async ({page}) => {
+  await page.goto('/catalog');
+  await page.getByRole('button', {name: '年の月一覧を切替', exact: true}).click();
+  const months = page.getByRole('group', {name: '予定カレンダーの月を選択', exact: true});
+  await expect.soft(months.getByRole('button')).toHaveCount(12, {timeout: 2000});
+  const target = page.getByRole('group', {name: 'ファイル操作の対象', exact: true});
+  await expect(target).toBeVisible();
+  await target.press('Shift+F10');
+  await expect(page.getByRole('menu', {name: 'ファイル操作', exact: true})).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(target).toBeFocused();
+});
+
+test('an accordion names each expanded group and reserves landmarks for opted-in panels', async ({page}) => {
+  await page.goto('/catalog/layout');
+  const draft = page.getByRole('group', {name: '申請内容', exact: true});
+  const history = page.getByRole('region', {name: '履歴', exact: true});
+  await expect.soft(draft.getByRole('textbox', {name: 'Accordionの下書き'})).toBeVisible({timeout: 2000});
+  await expect(history).toHaveCount(0);
+  await page.getByRole('button', {name: '履歴', exact: true}).press('Enter');
+  await expect(draft).toHaveCount(0);
+  await expect(history.getByRole('group', {name: '詳細履歴', exact: true})).toHaveText('内側の領域');
+});
+
 test('headings and the current profile stay legible when the application reflows', async ({page}) => {
   await page.setViewportSize({width: 320, height: 800});
   await page.goto('/');

@@ -208,7 +208,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
+          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -322,7 +322,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
+          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -448,7 +448,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
+          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -7332,12 +7332,12 @@
         "severity": "warning",
         "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
         "suggestion": "Use semantic tokens and review unresolved runtime values.",
-        "source": "<div class=\"scroll-root\" tabindex=\"0\" aria-label=\"計測用スクロール\" [style.block-size.px]=\"height()\"> :: [style.block-size.px]=\"height()\"><ui-page-frame title=\"計測する画面\" [showSidebar]=\"true\" [showHeader]=\"header()\" [showFooter]=\"footer()\" [fixedHeader]=\"true\" [fixedFooter]=\"true\" [fixedSidebar]=\"true\"><p uiPageHeader>保持するヘッダー</p><nav uiPageSidebar><a uiAction href=\"#frame-editor\">保持するサイドリンク</a></nav><div class=\"spacer\"></div><input class=\"ui-field-control\" id=\"frame-editor\" aria-label=\"保持する本文\" value=\"保持する入力\"><p uiPageFooter>保持するフッター</p></ui-page-frame></div>}"
+        "source": "<div class=\"scroll-root\" tabindex=\"0\" aria-label=\"計測用スクロール\" [style.block-size.px]=\"height()\" role=\"region\"> :: [style.block-size.px]=\"height()\" role=\"region\"><ui-page-frame title=\"計測する画面\" [showSidebar]=\"true\" [showHeader]=\"header()\" [showFooter]=\"footer()\" [fixedHeader]=\"true\" [fixedFooter]=\"true\" [fixedSidebar]=\"true\"><p uiPageHeader>保持するヘッダー</p><nav uiPageSidebar><a uiAction href=\"#frame-editor\">保持するサイドリンク</a></nav><div class=\"spacer\"></div><input class=\"ui-field-control\" id=\"frame-editor\" aria-label=\"保持する本文\" value=\"保持する入力\"><p uiPageFooter>保持するフッター</p></ui-page-frame></div>}"
       },
       "category": "fixture-input",
       "detail": "fixture-variable-test-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "ec9025eee0117533f3bf0c3d4c6b0d870a80eeb41e391aa848aaf83dfe3c3d58",
+      "source_sha256": "ed0ba4e1e22a5dcc4f4187a53d63396a8df4dbb95ec2722838ae85adc086ffda",
       "producer": "height inputをframe用.scroll-root block-size.pxへ設定。RuntimeP2Measured.heightは600初期値のinputで、runtime harnessからテストが更新し、frameまたはstickyのscroll-root block-size.pxへ渡す。fixtureは測定/終端用scrollportを作るための資材でlibrary public componentのgeometry入力ではない。",
       "reason": "PageFrameの実測stack/小scrollportを試す可変構造寸法。任意inputをvalidated library値とはせず警告を残す。",
       "remaining_scope": "fixture inputの全値（NaN/Infinity等を含む）をguardしていない。テストが使った有限寸法の妥当性と任意runtime harness入力の保証は別であり、test-only用途を全値の例外へ広げない。",
@@ -7349,14 +7349,14 @@
       "evidence": [
         {
           "file": "tests/fixture-app/runtime-priority2-measured.ts",
-          "anchor": "<div class=\"scroll-root\" tabindex=\"0\" aria-label=\"計測用スクロール\" [style.block-size.px]=\"height()\">",
-          "sha256": "ec9025eee0117533f3bf0c3d4c6b0d870a80eeb41e391aa848aaf83dfe3c3d58",
+          "anchor": "<div class=\"scroll-root\" tabindex=\"0\" aria-label=\"計測用スクロール\" [style.block-size.px]=\"height()\" role=\"region\">",
+          "sha256": "ed0ba4e1e22a5dcc4f4187a53d63396a8df4dbb95ec2722838ae85adc086ffda",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/runtime-priority2-measured.ts",
           "anchor": "readonly mode=input(",
-          "sha256": "ec9025eee0117533f3bf0c3d4c6b0d870a80eeb41e391aa848aaf83dfe3c3d58",
+          "sha256": "ed0ba4e1e22a5dcc4f4187a53d63396a8df4dbb95ec2722838ae85adc086ffda",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7402,7 +7402,7 @@
       "category": "fixture-input",
       "detail": "fixture-variable-test-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "ec9025eee0117533f3bf0c3d4c6b0d870a80eeb41e391aa848aaf83dfe3c3d58",
+      "source_sha256": "ed0ba4e1e22a5dcc4f4187a53d63396a8df4dbb95ec2722838ae85adc086ffda",
       "producer": "height inputをsticky用.scroll-root block-size.pxへ設定。RuntimeP2Measured.heightは600初期値のinputで、runtime harnessからテストが更新し、frameまたはstickyのscroll-root block-size.pxへ渡す。fixtureは測定/終端用scrollportを作るための資材でlibrary public componentのgeometry入力ではない。",
       "reason": "Sticky top/bottom/終端を比較する可変scrollport寸法。finite testsがあるがharnessの全入力値の静的閉鎖はない。",
       "remaining_scope": "fixture inputの全値（NaN/Infinity等を含む）をguardしていない。テストが使った有限寸法の妥当性と任意runtime harness入力の保証は別であり、test-only用途を全値の例外へ広げない。",
@@ -7415,13 +7415,13 @@
         {
           "file": "tests/fixture-app/runtime-priority2-measured.ts",
           "anchor": "<div class=\"scroll-root\" [style.block-size.px]=\"height()\">",
-          "sha256": "ec9025eee0117533f3bf0c3d4c6b0d870a80eeb41e391aa848aaf83dfe3c3d58",
+          "sha256": "ed0ba4e1e22a5dcc4f4187a53d63396a8df4dbb95ec2722838ae85adc086ffda",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
           "file": "tests/fixture-app/runtime-priority2-measured.ts",
           "anchor": "readonly mode=input(",
-          "sha256": "ec9025eee0117533f3bf0c3d4c6b0d870a80eeb41e391aa848aaf83dfe3c3d58",
+          "sha256": "ed0ba4e1e22a5dcc4f4187a53d63396a8df4dbb95ec2722838ae85adc086ffda",
           "scope": "実行可能な回帰ソースの参照。実行結果は最終検証記録で別に確認する。"
         },
         {
@@ -7784,7 +7784,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
+          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -7886,7 +7886,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
+          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -7988,7 +7988,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
+          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8102,7 +8102,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
+          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8216,7 +8216,7 @@
         {
           "file": "tests/static/host-application-context.test.ts",
           "anchor": "separate host applications do not pair an alias with another instance dependency",
-          "sha256": "2d1bf4ae58aca189d3ed31bd230d936b66f9c2f578fbd632658ba6e804b175fb",
+          "sha256": "12d67851d6b5f454a6d694c43c48da6d7af7d01820b02ce62047022e7fbacad1",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -9240,7 +9240,7 @@
       "category": "dom-state",
       "detail": "menu-anchor-aria-write",
       "disposition": "retained-warning",
-      "source_sha256": "456b2f2e5ad101cc95f83c6d566c428567654ee70822029c2f4b6007547cfca3",
+      "source_sha256": "bfdac220f873d18d9e00fe4690bd96493e713415ac0f12b665b73d9a661c5f60",
       "producer": "外部起動ボタンへaria-haspopup、aria-controls、aria-expandedを付ける。privateな更新経路の名前はMenuAnchorAttributeの三つ、値はmenu・popupのid・開閉の文字列。",
       "reason": "DOM属性名はMapの反復・引数を経由するため検査器は静的に確定しない。現行の呼び出しと型はARIAの同期に限られ、class/styleを更新しない。",
       "verified_scope": "呼び出し元・登録・解除と、外部起動ボタンのキーボード操作、Escapeでの復帰、再接続時のaria-controls解除を確認する回帰コードを読んだ。実行結果は別に扱う。",
@@ -9252,19 +9252,19 @@
         {
           "file": "templates/angular/menu.ts",
           "anchor": "type MenuAnchorAttribute =",
-          "sha256": "456b2f2e5ad101cc95f83c6d566c428567654ee70822029c2f4b6007547cfca3",
+          "sha256": "bfdac220f873d18d9e00fe4690bd96493e713415ac0f12b665b73d9a661c5f60",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
           "file": "templates/angular/menu.ts",
           "anchor": "this.anchorAttributes?.set('aria-controls'",
-          "sha256": "456b2f2e5ad101cc95f83c6d566c428567654ee70822029c2f4b6007547cfca3",
+          "sha256": "bfdac220f873d18d9e00fe4690bd96493e713415ac0f12b665b73d9a661c5f60",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
           "file": "templates/angular/menu.ts",
           "anchor": "anchor.setAttribute(name, value);",
-          "sha256": "456b2f2e5ad101cc95f83c6d566c428567654ee70822029c2f4b6007547cfca3",
+          "sha256": "bfdac220f873d18d9e00fe4690bd96493e713415ac0f12b665b73d9a661c5f60",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
@@ -9292,7 +9292,7 @@
       "category": "dom-state",
       "detail": "menu-anchor-aria-restore",
       "disposition": "retained-warning",
-      "source_sha256": "456b2f2e5ad101cc95f83c6d566c428567654ee70822029c2f4b6007547cfca3",
+      "source_sha256": "bfdac220f873d18d9e00fe4690bd96493e713415ac0f12b665b73d9a661c5f60",
       "producer": "MenuAnchorAttributeの三つのARIA属性をleaseに記録し、cleanup時にその値を自分が保持している場合だけ以前の値へ戻す。以前の値がなければ属性を消す。",
       "reason": "DOM属性名はMapの反復・引数を経由するため検査器は静的に確定しない。現行の呼び出しと型はARIAの同期に限られ、class/styleを更新しない。",
       "verified_scope": "呼び出し元・登録・解除と、外部起動ボタンのキーボード操作、Escapeでの復帰、再接続時のaria-controls解除を確認する回帰コードを読んだ。実行結果は別に扱う。",
@@ -9304,19 +9304,19 @@
         {
           "file": "templates/angular/menu.ts",
           "anchor": "type MenuAnchorAttribute =",
-          "sha256": "456b2f2e5ad101cc95f83c6d566c428567654ee70822029c2f4b6007547cfca3",
+          "sha256": "bfdac220f873d18d9e00fe4690bd96493e713415ac0f12b665b73d9a661c5f60",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
           "file": "templates/angular/menu.ts",
           "anchor": "this.anchorAttributes?.set('aria-controls'",
-          "sha256": "456b2f2e5ad101cc95f83c6d566c428567654ee70822029c2f4b6007547cfca3",
+          "sha256": "bfdac220f873d18d9e00fe4690bd96493e713415ac0f12b665b73d9a661c5f60",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {
           "file": "templates/angular/menu.ts",
           "anchor": "anchor.setAttribute(name, lease.before);",
-          "sha256": "456b2f2e5ad101cc95f83c6d566c428567654ee70822029c2f4b6007547cfca3",
+          "sha256": "bfdac220f873d18d9e00fe4690bd96493e713415ac0f12b665b73d9a661c5f60",
           "scope": "現行のproducerとconsumerのソース。"
         },
         {

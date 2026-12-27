@@ -46,13 +46,16 @@ const anchorReview: Pick<GeometryReview, 'dependencies'> & {
   prior_geometry_audit_sha256: string;
   geometry_positions: Record<string, Pick<Diagnostic, 'line' | 'column'>>;
 } = JSON.parse(await readFile(resolve(directory, 'anchor-navigation-reaudit.json'), 'utf8'));
+const compositionReviewBytes = await readFile(resolve(directory, 'component-composition-reaudit.json'));
 const {geometry: compositionReview, layout_literals: layoutReview}: {
   geometry: GeometryReview & {positions: Record<string, Pick<Diagnostic, 'line' | 'column'>>};
   layout_literals: {
     sites: Record<string, {diagnostic: Diagnostic & {exception: string}; judgment: string}>;
     retired: Pick<CheckException, 'file' | 'rule' | 'source'>;
   };
-} = JSON.parse(await readFile(resolve(directory, 'component-composition-reaudit.json'), 'utf8'));
+} = JSON.parse(compositionReviewBytes.toString('utf8'));
+const {geometry: contextTargetReview}: {geometry: GeometryReview} =
+  JSON.parse(await readFile(resolve(directory, 'observatory-reaudit.json'), 'utf8'));
 const {catalog_split: catalogSplit}: {catalog_split: {line: number; judgment: string}} =
   JSON.parse(await readFile(resolve(directory, 'fixture-imports-reaudit.json'), 'utf8'));
 const interactionReview: Pick<GeometryReview, 'dependencies'> = JSON.parse(
@@ -91,7 +94,7 @@ assert.equal(typographyReview.dependencies[dialogFile].current_sha256, mergedDia
 assert.equal(dependencies.get(dialogFile), mergedDialog.prior_sha256);
 assert.ok(mergedDialog.judgment.trim());
 dependencies.set(dialogFile, mergedDialog.current_sha256);
-for (const audit of [compositionReview, interactionReview]) {
+for (const audit of [compositionReview, interactionReview, contextTargetReview]) {
   for (const [file, review] of Object.entries(audit.dependencies)) {
     assert.equal(dependencies.get(file), review.prior_sha256, `${file}: geometry review must start at the last reviewed proof`);
     assert.ok(review.judgment.trim(), `${file}: missing geometry purpose review`);
@@ -113,6 +116,8 @@ test('only the fourteen audited geometry purposes are configured, retaining Unkn
  assert.equal(digest(messageReviewBytes),anchorReview.prior_geometry_audit_sha256,'historical message geometry audit changed');
  assert.equal(digest(messageReviewBytes),palettePaddingReview.prior_audit_sha256,'prior palette geometry audit changed');
  assert.equal(digest(palettePaddingReviewBytes),compositionReview.prior_audit_sha256,'prior palette padding review changed');
+ assert.equal(digest(compositionReviewBytes),contextTargetReview.prior_audit_sha256,'prior composition geometry review changed');
+ assert.deepEqual(Object.keys(contextTargetReview.dependencies),['templates/angular/menu.ts']);
  assert.deepEqual(Object.keys(palettePaddingReview.dependencies),['templates/angular/command-palette.ts']);
  assert.deepEqual(Object.keys(palettePaddingReview.positions).sort(),['D014','D015','D016']);
  assert.deepEqual(Object.keys(anchorReview.dependencies),['templates/angular/anchor-navigation.ts']);
