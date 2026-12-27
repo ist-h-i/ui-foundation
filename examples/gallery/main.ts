@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
+import { provideUiLocale } from '../../.ui/generated/angular/core';
 import { ActionControl } from '../../.ui/generated/angular/action-control';
 import { PlaybackController } from '../../.ui/generated/angular/playback';
 import { Select } from '../../.ui/generated/angular/selection';
@@ -40,8 +41,9 @@ class Gallery {
   });
   readonly pass = computed(() => {
     const f = Number(this.clock.frame().samples[0].value);
+    const seconds = Math.round(720 * f);
     return { x: 50 + 580 * f, y: 289 - 864 * f * (1 - f), elevation: Math.round(62 * 4 * f * (1 - f)),
-      minute: Math.round(12 * f).toString().padStart(2, '0') };
+      minute: String(Math.floor(seconds / 60)).padStart(2, '0'), second: String(seconds % 60).padStart(2, '0') };
   });
   readonly stars = Array.from({ length: 70 }, (_, i) => ({
     x: (i * 93 + i * i * 17) % 680, y: (i * 73 + i * i * 11) % 302, r: i % 5 === 0 ? 1.75 : 0.85,
@@ -95,4 +97,4 @@ class Gallery {
   }
 }
 
-bootstrapApplication(Gallery).catch(error => console.error(error));
+bootstrapApplication(Gallery, { providers: provideUiLocale({locale: english ? 'en-US' : 'ja-JP'}) }).catch(error => console.error(error));

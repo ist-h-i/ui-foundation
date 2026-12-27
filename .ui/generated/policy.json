@@ -938,6 +938,12 @@
       ],
       "exceptions": [
         {
+          "file": "examples/gallery/gallery.css",
+          "reason": "図と説明を横に置く幅から一列へ切り替える境界。メディアクエリではCSS変数を参照できないため、画面内の余白と操作寸法は引き続き意味トークンで指定する。",
+          "rule": "literal-token",
+          "source": "@media (max-width: 46rem)"
+        },
+        {
           "file": "templates/angular/specialist-browser.ts",
           "reason": "描画エンジンへ渡す文字サイズを隠したDOM probeでpxへ変換する測定用途。画面上の配置寸法としてtextトークンを使うものではない。",
           "rule": "token-category",
@@ -2080,11 +2086,12 @@
       ],
       "source_roots": [
         "tests/fixture-app",
-        "templates/angular"
+        "templates/angular",
+        "examples/gallery"
       ],
       "tsconfig": "tsconfig.json"
     },
-    "configuration_hash": "256bec86574d6d0ec2fd5eb178911d6c91be7a7372ea78a66d405067b330e4b1",
+    "configuration_hash": "433e7f4562521c17526cee3296403fbb30214633fe83d40f4a6cdc557b72b7c1",
     "generated_components": [
       {
         "file": ".ui/generated/angular/action-control.ts",

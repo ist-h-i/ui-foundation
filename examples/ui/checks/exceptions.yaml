@@ -1,3 +1,7 @@
+- file: examples/gallery/gallery.css
+  rule: literal-token
+  source: "@media (max-width: 46rem)"
+  reason: 図と説明を横に置く幅から一列へ切り替える境界。メディアクエリではCSS変数を参照できないため、画面内の余白と操作寸法は引き続き意味トークンで指定する。
 - file: templates/angular/specialist-browser.ts
   rule: token-category
   source: inline-size:var(--ui-text-body)

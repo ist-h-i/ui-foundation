@@ -48,9 +48,9 @@
     "examples/ui/tokens/semantic.yaml": "42bb7e40321de402da12afb2c53ed30b6fe280630ff812006974127ba2da0a28",
     "examples/ui/tokens/profiles/guided.yaml": "a46ea99e12925929854e0ddf618304aeba4b5696ce68c55b8fd9aad23e921ca7",
     "examples/ui/tokens/profiles/dense.yaml": "e6ec37bbf00dcac0bdf7e174e960ce46511808330790ed9af61a92680f80b66f",
-    "examples/ui/checks/policy.yaml": "6ddab90bd75a70cbfd0cf14df1bc2569d2fefe7add2a64cb2dabfac2c45f58b4",
+    "examples/ui/checks/policy.yaml": "351be731c6c0a28c7a12ee80673fc5996457f89e8cddaba0f8fc93fa6e8d6449",
     "examples/ui/checks/approved-components.yaml": "d9c8e3f83bbaf262ef3228748c32a9bd69b016f09635adb253cbcd36736e6b6f",
-    "examples/ui/checks/exceptions.yaml": "405c52731c56ff1e818454cae87015475a515a5bc66686003704db48a849442b"
+    "examples/ui/checks/exceptions.yaml": "499c514c9d79deac0d360a9514055fc4f0cf24d6a619617df769c2c2565fe94b"
   },
   "reviews": [
     {

@@ -24,6 +24,7 @@ test('同じ予約フォームの配色と書体を切り替え、画面を移�
       expect(box.arrowInset).toBeGreaterThanOrEqual(id === 'signal' ? 12 : id === 'dense' ? 16 : 24);
       expect(box.padding).toBeGreaterThanOrEqual(box.arrowInset + box.arrowWidth + 4);
     }
+    await expect(profile.locator('option[value=""]')).toHaveText('未選択');
     const style = await review.evaluate(button => {
       const { backgroundColor, fontFamily } = getComputedStyle(button);
       return { backgroundColor, fontFamily };
@@ -56,14 +57,17 @@ test('衛星と観測時刻が再生に合わせて進み、一時停止で止�
   const satellite = page.getByTestId('satellite');
   const play = page.getByRole('button', { name: '再生', exact: true });
   await time.press('Home');
-  await expect(time).toHaveAttribute('aria-valuetext', '21:00');
+  await expect(time).toHaveAttribute('aria-valuetext', '21:00:00, 0°');
+  await time.press('ArrowRight');
+  await expect(time).toHaveAttribute('aria-valuetext', '21:00:06, 2°');
+  await time.press('Home');
   await expect(satellite).toBeVisible();
   const start = await satellite.boundingBox();
   await page.clock.install({ time: new Date('2026-12-01T12:00:00Z') });
   await page.clock.pauseAt(new Date('2026-12-01T12:01:00Z'));
   await play.press('Enter');
   await page.clock.runFor(800);
-  await expect(page.getByText('21:01', { exact: true })).toBeVisible();
+  await expect(page.getByText(/^21:00:4[6-8]$/)).toBeVisible();
   await page.getByRole('button', { name: '一時停止' }).press('Enter');
   await page.clock.runFor(32);
   await expect(play).toBeVisible();
@@ -86,7 +90,7 @@ test('動き低減時もキーボードで時刻を指定し、風速を比較�
   await expect(time).toBeFocused();
   await expect(page.getByRole('button', { name: /^(再生|一時停止)$/ })).toHaveCount(0);
   await page.keyboard.press('End');
-  await expect(time).toHaveAttribute('aria-valuetext', '21:12');
+  await expect(time).toHaveAttribute('aria-valuetext', '21:12:00, 0°');
   await expect(page.getByText('0°', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'データ分析' }).press('Enter');
@@ -111,7 +115,7 @@ test('動き低減時もキーボードで時刻を指定し、風速を比較�
   await page.keyboard.press('Enter');
   await expect(page.getByRole('status')).toContainText('北の入江 4.1 m/s 22.9 °C');
   await page.getByRole('button', { name: '動く図解' }).press('Enter');
-  await expect(time).toHaveAttribute('aria-valuetext', '21:12');
+  await expect(time).toHaveAttribute('aria-valuetext', '21:12:00, 0°');
 });
 
 test('英語の5画面は幅320pxでページが横にはみ出さず、axeの重大な違反がない', async ({ page }) => {
@@ -130,6 +134,9 @@ test('英語の5画面は幅320pxでページが横にはみ出さず、axeの�
       await scenes.getByRole('button', { name }).press('Enter');
       await expect(page.getByRole('heading', { name: title })).toBeVisible();
       await expect(page.getByRole('combobox', { name: 'Profile' })).toHaveValue(profile);
+      for (const placeholder of await page.locator('select option[value=""]').all()) {
+        await expect(placeholder).toHaveText('No selection');
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.filter(v => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
