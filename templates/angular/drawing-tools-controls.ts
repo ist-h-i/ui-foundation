@@ -22,6 +22,8 @@ export const panelStyles = `
   :host, .stack { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--ui-space-control-gap); }
   :host { min-inline-size: 0; max-inline-size: 100%; color: var(--ui-color-text); overflow-wrap: anywhere; }
   .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--ui-size-control) * 2), 100%), 1fr)); gap: var(--ui-space-control-gap); }
+  .pair:has(> ui-drawing-choice) { display: flex; flex-wrap: wrap; }
+  .pair > ui-drawing-choice { flex: 1 1 max-content; }
   .row { display: flex; flex-wrap: wrap; gap: calc(var(--ui-space-control-gap) / 2); align-items: center; }
   .row > * { max-inline-size: 100%; }
   .row > .grow { flex: 1 1 calc(var(--ui-size-control) * 2); min-inline-size: 0; }
@@ -53,14 +55,14 @@ export interface DrawingOption {
   template: `
     <label>
       {{ label() }}
-      <select #select class="ui-field-control" [attr.data-field]="field()" [disabled]="disabled()"
+      <span class="ui-select-control"><select #select class="ui-field-control" [attr.data-field]="field()" [disabled]="disabled()"
               (change)="pick(select)">
         @for (option of options(); track option.value) {
           <option [value]="option.value" [disabled]="option.disabled" [selected]="option.value === value()">
             {{ option.label }}
           </option>
         }
-      </select>
+      </select></span>
     </label>
   `,
 })

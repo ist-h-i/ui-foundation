@@ -6,30 +6,36 @@ Angular UI components and a configurable design foundation, generated from YAML 
 
 Define colors, typography, spacing, dimensions and shapes once. Generate Angular source, two-layer design tokens, a Tailwind theme, AI development guidance and a source checker together.
 
+## Try five interactive designs
+
+[![Orbit playback in the Island Observatory demo](https://raw.githubusercontent.com/ist-h-i/ui-foundation/v0.9.0/examples/gallery/orbit.png)](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery)
+
+Play or scrub a satellite pass, turn the pages of a field journal, compare hourly observations, review a visit and sort a station table. Change **Profile** on the same screen to compare type, surfaces and spacing while keeping your input. Angular and `PlaybackController` implement the interactions.
+
+In the [source checkout](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery) run `npm ci` and `npm start`, then open `http://127.0.0.1:4183/gallery.html?lang=en`. The gallery uses five profiles from `examples/ui.config.gallery.yaml`. New apps start with the two smaller examples, `guided` and `dense`.
+
 ## Get started
 
-From the root of your Angular app, install `0.8.0`, initialize the configuration, and generate the files. [Installation guide](docs/ui-library-consumer-guide.en.md#install-and-generate)
+For a new setup, run these commands from the root of your Angular app. If you already use UI Foundation, skip `init` and follow the [upgrade guide for 0.8.0 users](docs/ui-library-consumer-guide.en.md#upgrade-from-npm-080).
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.8.0
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.9.0
 ./node_modules/.bin/ui-foundation init
 ./node_modules/.bin/ui-foundation sync --dry-run
 ./node_modules/.bin/ui-foundation sync
 ```
 
-`init` writes an English configuration with `default_language: en`, so generated built-in UI text and default formatting start in English without a locale provider. Use `init --language ja` to start with Japanese prose and `default_language: ja`. Edit the configuration and point `checks.source_roots` at your app's actual source before checking it. The CLI runs from the current app root and preserves existing configuration and manually edited generated files.
+`init` writes an English configuration with `default_language: en`, so generated built-in UI text and default formatting start in English without a locale provider. Use `init --language ja` to start with Japanese prose and `default_language: ja`. If your sources are outside `src`, update `source_roots` in `ui/checks/policy.yaml` and run `sync` again before `check`. The CLI runs from the current app root and preserves existing configuration and manually edited generated files.
 
 Follow the [English installation and integration guide](docs/ui-library-consumer-guide.en.md) for Angular dependencies, styles, workers, assets, updates and recovery. [日本語の導入ガイド](docs/ui-library-consumer-guide.ja.md)
 
-The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.8.0` is Node.js 26.14.0, Angular/CDK 22.3.2, and TypeScript 6.0.3 on macOS arm64. The package distributes a CLI and source templates. Your app compiles the generated Angular code and installs its dependencies.
+The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.9.0` is Node.js 26.14.0, Angular/CDK 22.3.2, and TypeScript 6.0.3 on macOS arm64. The package distributes a CLI and source templates. Your app compiles the generated Angular code and installs its dependencies.
 
 When source checks are enabled, the CLI and generated checker load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Install the app’s development dependencies in CI before checking sources.
 
 ### Configuration files
 
-The split setup described here requires a CLI whose `--help` lists `--context-only`. With earlier versions, follow the guide bundled with the installed package.
-
-`init` creates `ui.config.yaml` and separates design guidance, token settings and checks under `ui/`. Track the root and its referenced files together. Existing apps keep their configuration. To migrate a single file, save a Git checkpoint, sync and check the installed version, then preview `migrate --split --dry-run`. [Migration and recovery](docs/ui-library-consumer-guide.en.md#split-or-restore-yaml)
+`init` creates `ui.config.yaml` and separates design guidance, token settings and checks under `ui/`. Track the root and its referenced files together. Existing apps can keep their YAML. To split a single file, save a Git checkpoint, run `sync` and `check` with 0.9.0, then preview the one-way migration with `migrate --split --dry-run`. [Migration and recovery](docs/ui-library-consumer-guide.en.md#split-or-restore-yaml)
 
 ## Build with components
 
@@ -76,7 +82,7 @@ Edit YAML, preview `sync --dry-run`, run `sync`, then `check`. Keep generated fi
 - [Token and generation contracts](docs/design.en.md)
 - [Detailed component contracts](docs/ui-components.en.md)
 - [Static-check scope and limits](docs/static-checks.en.md)
-- [Compatibility and recovery](docs/npm-beta-readiness.en.md)
+- [Release notes](docs/npm-beta-release-notes.en.md) · [Compatibility and recovery](docs/npm-beta-readiness.en.md)
 
 ## 日本語の概要
 

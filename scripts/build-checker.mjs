@@ -74,7 +74,8 @@ export async function buildChecker(root) {
       } } : { entryPoints: [source] }),
       platform: 'node', target: 'node22', format: 'cjs', minify: !entry, lineLimit: 160,
       banner: entry ? { js: overview } : undefined,
-      write: false, metafile: true, legalComments: 'none', logLevel: 'silent',
+      // Some dependencies include third-party notices only in the bundled source.
+      write: false, metafile: true, legalComments: 'inline', logLevel: 'silent',
     });
     if (result.warnings.length) throw new Error(result.warnings.map(warning => warning.text).join('\n'));
     for (const item of Object.values(result.metafile.outputs)[0].imports) {

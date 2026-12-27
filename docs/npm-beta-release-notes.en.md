@@ -2,7 +2,20 @@
 
 [Japanese](npm-beta-release-notes.ja.md)
 
-Consumer changes through `@hiroshi.inoue/ui-foundation@0.8.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+Consumer changes through `@hiroshi.inoue/ui-foundation@0.9.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+
+## 0.9.0
+
+- The starter now distinguishes a spacious blue `guided` profile from compact green `dense` screens. Existing YAML keeps its settings. The [gallery](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery) adds animated, editorial and analytical examples. Drawing, playback and board controls use the same dropdown indicator spacing.
+
+- **CLI changes for new projects.** `init` now creates only a v2 root and files under `ui/`. Each profile has separate guidance and token overrides. Replace `init --split` in setup scripts with `init` and track the root and all referenced files together.
+- **Existing projects.** Keep your v1 file or existing v2 layout. The optional [migration](ui-library-consumer-guide.en.md#split-or-restore-yaml) goes from v1 to v2 only. The CLI no longer accepts `migrate --flatten`. Restore your Git checkpoint to undo a split.
+- The synced `project-context.md` focuses on design guidance. It omits token values, overrides, approvals and exceptions. Use `inspect overview` and `inspect profile <id> --context-only` for screen design. Omit the flag to include explicit overrides.
+- For new screens, import Tooltip and Popover from `angular/popup` and Snackbar and notification services from `angular/notification`. Other new public entries include `angular/overlay`, `angular/drawer`, `angular/action-feedback`, `angular/notification-center` and `angular/tour`. Import `queryTable` from `angular/data-table`.
+- Look up the recommended and alternative entries for each type or value in `public_exports` in the [API catalog](ui-library-api.json). Existing imports from `angular/index`, `angular/overlays` and `angular/notices` remain supported, so you can migrate one screen at a time.
+- When copying from CodeBlock fails, the feedback message leaves the copy button in place for a retry.
+- The checker now bundles `postcss-selector-parser` 7.1.8. If your app uses Angular CDK, check that its lockfile resolves `parse5` to 8.1.1 or later. Updating UI Foundation alone does not update the app’s dependencies.
+- Back up the configuration, generated files, Skill and lockfile before upgrading. Follow the [upgrade guide](ui-library-consumer-guide.en.md#upgrade-from-npm-080) to update the CLI and any local formula, QR and barcode archives you use to 0.9.0. Review `sync --dry-run`, then run `sync`, `check` and the app build.
 
 ## 0.8.0
 

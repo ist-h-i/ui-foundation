@@ -15,6 +15,8 @@ Identify the decision, action or information the user needs; identify the affect
 
 ## Choose controls from value and commitment
 
+For a single-choice dropdown, use `Select` from `angular/selection` with `controlId`, an accessible label and `options`. For a toolbar, use `presentation="standalone"` with `label` or `labelledBy`. The shared field owns the indicator, end padding and forced-colors fallback. When a native select must keep its current bindings, put `select.ui-field-control` directly inside `.ui-select-control`. Check that the selected text, indicator and edge stay separate at narrow widths, in both directions and with enlarged text. Keep native listboxes and multi-selects out of that wrapper.
+
 | Decision | Prefer | Avoid or consider |
 | --- | --- | --- |
 | Independent staged boolean or consent | Checkbox | Switch when later Save or Submit determines commitment |

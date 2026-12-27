@@ -3,9 +3,9 @@
   [attr.data-revision]="state().revision" [attr.data-zoom]="state().viewport.zoom" [attr.data-dirty]="changed()">
   <header>
     <h1>{{t('図面編集','Drawing studio')}}</h1>
-    <select id="example" #example class="ui-field-control" [attr.aria-label]="t('図面','Document')" (change)="changeExample(example.value)">
+    <span class="ui-select-control"><select id="example" #example class="ui-field-control" [attr.aria-label]="t('図面','Document')" (change)="changeExample(example.value)">
       @for(key of keys;track key){<option [value]="key" [selected]="active()===key">{{examples[key][english()?1:0]}}</option>}
-    </select>
+    </select></span>
     <span role="status" id="save-status" [attr.data-phase]="phase()">{{status()}}</span>
     <div class="row">
       @if(session().blockedReason(); as blockedBy){
@@ -65,9 +65,9 @@
       <label><input type="checkbox" id="disabled" (change)="disabled.set(!disabled())"> {{t('無効','Disabled')}}</label>
       <label><input type="checkbox" id="busy" (change)="busy.set(!busy())"> {{t('処理中','Busy')}}</label>
       @if(probe){
-        <select class="ui-field-control" #mode id="fault" aria-label="Save scenario" [value]="fault()" (change)="fault.set(mode.value)">
+        <span class="ui-select-control"><select class="ui-field-control" #mode id="fault" aria-label="Save scenario" [value]="fault()" (change)="fault.set(mode.value)">
           @for(value of ['ok','slow','fail','lost','conflict'];track value){<option>{{value}}</option>}
-        </select>
+        </select></span>
       }
     </div>
     <textarea id="json" class="ui-field-control" #json [attr.aria-label]="t('図面データ','Drawing data')" rows="4"

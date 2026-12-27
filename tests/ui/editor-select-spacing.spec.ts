@@ -1,0 +1,63 @@
+import type { Locator } from '@playwright/test';
+import { expect, test } from './catalog-test';
+import { readSelectGeometry } from './select-geometry';
+
+async function checkFit(select: Locator) {
+  const metrics = await select.evaluate(node => {
+    if (!(node instanceof HTMLSelectElement)) throw new Error('Expected select');
+    const css = getComputedStyle(node);
+    const sample = document.createElement('span');
+    Object.assign(sample.style, { position: 'absolute', visibility: 'hidden', whiteSpace: 'pre',
+      fontSize: css.fontSize, fontFamily: css.fontFamily, fontWeight: css.fontWeight, letterSpacing: css.letterSpacing });
+    document.body.append(sample);
+    const longest = Math.max(...Array.from(node.options, option => {
+      sample.textContent = option.label;
+      return sample.getBoundingClientRect().width;
+    }));
+    sample.remove();
+    return { direction: css.direction === 'rtl' ? 'rtl' as const : 'ltr' as const, longest,
+      available: node.clientWidth - parseFloat(css.paddingInlineStart) - parseFloat(css.paddingInlineEnd) };
+  });
+  const geometry = await select.evaluate(readSelectGeometry, metrics.direction);
+  expect(geometry.arrowInset).toBeGreaterThanOrEqual(15);
+  expect(geometry.padding).toBeGreaterThanOrEqual(geometry.arrowInset + geometry.arrowWidth);
+  expect.soft(metrics.available + 1, select.toString()).toBeGreaterThanOrEqual(metrics.longest);
+}
+
+test('connection markers and port names fit beside the common indicator', async ({page}) => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.goto('/catalog/drawing?probe=1');
+  const objects = page.locator('ui-drawing-object-list');
+  await objects.locator('button[data-object-id="router"]').press('Enter');
+  await objects.locator('button[data-object-id="switch"]').press('Shift+Enter');
+  const toolbar = page.locator('ui-drawing-toolbar');
+  await toolbar.locator('[data-drawing-edit]').selectOption('connect');
+  await toolbar.locator('[data-action="apply"]').press('Enter');
+  const state = JSON.parse((await page.locator('#drawing-state').getAttribute('data-value'))!);
+  const id = state.pages[0].connections.at(-1).id;
+  await objects.locator('button[data-object-id="' + id + '"]').click();
+  for (const english of [false, true]) {
+    if (english) {
+      await page.locator('#lang').click();
+      await page.locator('#rtl').click();
+    }
+    for (const field of ['start', 'end', 'startMarker', 'endMarker']) {
+      await checkFit(page.locator('ui-drawing-inspector select[data-field="' + field + '"]'));
+    }
+  }
+});
+
+test('timeline zoom and snapping preserve complete numeric choices when wrapping', async ({page}) => {
+  await page.goto('/catalog/playback?example=product&probe=1');
+  const timeline = page.locator('ui-playback-timeline');
+  const snap = timeline.locator('select[data-snap]');
+  await snap.selectOption('1000');
+  for (const width of [320, 360, 480]) {
+    await page.setViewportSize({ width, height: 820 });
+    for (const size of ['100%', '200%']) {
+      await page.evaluate(v => document.documentElement.style.fontSize = v, size);
+      await checkFit(snap);
+      await checkFit(timeline.locator('select[data-zoom]'));
+    }
+  }
+});

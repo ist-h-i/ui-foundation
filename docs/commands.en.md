@@ -136,7 +136,7 @@ Diagnostics include location, rule, severity, message, suggestion and source. Ar
 | Generation mismatch, source errors, invalid config, missing sources or parse/read failure | 1 |
 | Invalid command/options or another exception | 1 |
 
-`NOT_CONFIGURED` means source checking was not performed. Empty or nonexistent configured roots fail. Inspect uncovered projects, internal imports and uncertain runtime findings individually. A reviewed full JSON report can be used via `--baseline <project-relative-path>` to enforce new violations while tracking existing ones. Static success does not certify runtime behavior, business correctness, visual quality, accessibility as a whole or user understanding. [Detailed check contract](static-checks.en.md)
+`NOT_CONFIGURED` means source checking was not performed. For split checks, set `source_roots` in the file referenced by `sources.checks.policy` (initially `ui/checks/policy.yaml`). In a single file, set `checks.source_roots`. Run `sync` and `check` after editing. Empty or nonexistent configured roots fail. Inspect uncovered projects, internal imports and uncertain runtime findings individually. A reviewed full JSON report can be used via `--baseline <project-relative-path>` to enforce new violations while tracking existing ones. Static success does not certify runtime behavior, business correctness, visual quality, accessibility as a whole or user understanding. [Detailed check contract](static-checks.en.md)
 
 ## Standalone generated checker
 

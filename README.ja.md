@@ -6,6 +6,14 @@
 
 色・文字・余白・寸法・角丸などをYAMLで定義し、UI部品、Tailwindテーマ、AIの開発指針、検査設定へまとめて反映できます。
 
+## 5つの画面で違いを試す
+
+[![島の観測所で衛星の軌道を再生する画面](https://raw.githubusercontent.com/ist-h-i/ui-foundation/v0.9.0/examples/gallery/orbit.png)](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery)
+
+衛星の軌道を再生する、島の手帖を読む、風速を比べる、見学内容を確認する、観測一覧を並べ替える。5つの画面で、同じ部品を異なる目的に合わせて使っています。「表示設定」を切り替えると、入力や再生位置を保ったまま書体、配色、余白を比較できます。
+
+[ソースと操作例](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery)を取得し、リポジトリ直下で `npm ci` と `npm start` を実行して `http://127.0.0.1:4183/gallery.html` を開いてください。ギャラリーの設定は `examples/ui.config.gallery.yaml` で、画面構成や再生操作は Angular と `PlaybackController` で実装しています。
+
 ## できること
 
 - **部品を組み合わせて画面を作る**：入力、選択、開閉、キーボード操作、処理中・エラーなどの表示や操作を備えたAngular部品を使えます。表示だけのモックではなく、アプリの状態やイベントにつないで利用する部品です。
@@ -33,11 +41,14 @@
 
 具体値を定義する「プリミティブ」と、その値をどこで使うかを定義する「セマンティック」を分けています。「プロファイル」は、この対応関係を名前付きでまとめた設定集です。独自の値とプロファイルを定義でき、決まったテーマから選ぶ方式には限定されません。
 
-設定例の`guided`と`dense`は、同じ画面・部品へ異なる設定を適用するためのサンプルです。機能が組み込まれた特別な名前ではありません。
+新規アプリの `guided` は一件ずつ内容を確認する画面、`dense` は繰り返し比較する一覧を想定した設定例です。ギャラリーには夜間の動く図解 `orbit`、読み物 `journal`、分析画面 `signal` もあります。いずれも任意の名前で定義した設定です。
 
 | 設定例の違い | `guided` | `dense` |
 | --- | --- | --- |
 | 主操作色 | 青 | 緑 |
+| 背景と面 | 淡い青に白い面 | 緑に薄い緑の面 |
+| 書体 | 丸ゴシック系 | 角ゴシック系 |
+| 面の角丸 | 24px | 4px |
 | 本文サイズ | 1.125rem | 1rem |
 | ページ余白 | 32px | 16px |
 | 操作部品の角丸 | 12px | 4px |
@@ -64,20 +75,24 @@ README、利用ガイド、設計・API資料は日英で用意します。AI向
 
 ## 使い始める
 
-Angular アプリのルートで `0.8.0` を導入します。設定の初期化、部品の生成、依存関係の設定は導入ガイドに従ってください。 [導入ガイド](docs/ui-library-consumer-guide.ja.md)
+新規導入では Angular アプリのルートで次のコマンドを実行します。既存アプリでは `init` を省き、[0.8.0 からの更新手順](docs/ui-library-consumer-guide.ja.md#npm-080-からの移行)に従ってください。
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.8.0
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.9.0
+./node_modules/.bin/ui-foundation init --language ja
+./node_modules/.bin/ui-foundation sync --dry-run
+./node_modules/.bin/ui-foundation sync
 ```
 
-CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.8.0` の検証環境は Node.js 26.14.0、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。対応範囲と更新・復旧の手順は利用契約を参照してください。 [利用契約](docs/npm-beta-readiness.ja.md)
+CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.9.0` の検証環境は Node.js 26.14.0、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。対応範囲と更新・復旧の手順は利用契約を参照してください。 [利用契約](docs/npm-beta-readiness.ja.md)
 
 ソース検査を有効にすると、CLI と生成した検査ツールはアプリまたは上位ワークスペースの `@angular/compiler` 22 系と `typescript` 6.0 系（または 21 系と 5.9 系）を読み込みます。CI でも検査前にアプリの開発用依存関係をインストールしてください。
 
 | 知りたいこと | ドキュメント |
 | --- | --- |
 | 使える部品と機能を探す | [コンポーネント一覧](docs/components.ja.md) |
-| 導入・設定・生成・組み込み・更新を進める | [usage](docs/ui-library-consumer-guide.ja.md) |
+| 導入・設定・生成・組み込み・更新を進める | [導入ガイド](docs/ui-library-consumer-guide.ja.md) |
+| 版ごとの変更点を調べる | [リリースノート](docs/npm-beta-release-notes.ja.md) |
 | コマンド、引数、結果、エラー対処を調べる | [CLIコマンド一覧](docs/commands.ja.md) |
 | prop・イベントなどの詳細を調べる | [部品API](docs/ui-components.md) |
 | 設定の構造と生成の契約を調べる | [設計](docs/design.md) |
@@ -85,9 +100,9 @@ CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 
 
 ### 設定ファイルの構成
 
-以下の手順は `--help` に `--context-only` が表示される CLI 向けです。以前の版ではインストール済みパッケージの導入ガイドを参照してください。
+新規導入時は `init` が `ui.config.yaml` と、設計指針・トークン・検査設定を分けた `ui/` 配下の各ファイルを作ります。設定本体と参照先をまとめて Git で管理します。ソースが `src` 以外にある場合は `ui/checks/policy.yaml` の `source_roots` を変更し、再度 `sync` してから `check` してください。
 
-新規導入時は `init` が `ui.config.yaml` と、設計指針・トークン・検査設定を分けた `ui/` 配下の各ファイルを作ります。設定本体と参照先をまとめて Git で管理します。既存アプリは従来の設定を使えます。単一ファイルから移行するには、Git に現状を保存し、更新版で同期・検査してから `migrate --split --dry-run` で予定を確認します。[移行と復元の手順](docs/ui-library-consumer-guide.ja.md#設定の分割と復元)
+既存アプリは従来の設定を使えます。単一ファイルを分割する場合は、Git に現状を保存し、0.9.0 で同期・検査してから `migrate --split --dry-run` で予定を確認します。元に戻すには Git で保存した一式を復元します。[移行と復元の手順](docs/ui-library-consumer-guide.ja.md#設定の分割と復元)
 
 ## 生成物をGitで管理する場合
 

@@ -9,6 +9,11 @@
       "prior_sha256": "6c9f8619b5ce2122e07daa864dae620b1a5da352ff78fb9060aeae6134286f5a",
       "current_sha256": "6ee55b17bb47e08e52a6ebb2246a1b06dc946c18f05b298b21401236313a8062",
       "judgment": "N004 measures the target on entry and uses computed size bounds including border and padding, viewport and pointer or keyboard deltas for adjustment. Session and layout replacement checks reject stale values before commit. No appearance input is accepted as a CSS length."
+    },
+    "templates/angular/command-palette.ts": {
+      "prior_sha256": "946512a2b7c54832e3cd12bd974ff0b89d42dcdfaf112bf52ad2a0afddfa5e47",
+      "current_sha256": "87677a822f42a4b6d1e902980268de98597256f9b701deb291619d3ede3b4493",
+      "judgment": "D014/D015/D016 still measure the sticky recovery offset, recovery height and visible result area from the dialog viewport, controls and command name. Symmetric control padding gives the count more room to wrap without changing the three writers. The 320px keyboard checks cover long errors at 200% text and native retry focus."
     }
   }
 }

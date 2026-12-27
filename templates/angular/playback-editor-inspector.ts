@@ -53,10 +53,10 @@ function validDelta(text:string) {
               </label>
               <label class="short">{{t(item.kind === 'color' ? 'color' : 'value')}}
                 @if (item.kind === 'boolean') {
-                  <select class="ui-field-control" data-key-value [disabled]="disabled()" (change)="change('value',$event)">
+                  <span class="ui-select-control"><select class="ui-field-control" data-key-value [disabled]="disabled()" (change)="change('value',$event)">
                     <option value="true" [selected]="field.value === 'true'">{{t('yes')}}</option>
                     <option value="false" [selected]="field.value === 'false'">{{t('no')}}</option>
-                  </select>
+                  </select></span>
                 } @else if (item.kind === 'text') {
                   <textarea class="ui-field-control" data-key-value [disabled]="disabled()"
                     [value]="field.value" (input)="change('value',$event)" (compositionstart)="change('value',$event)" (compositionend)="change('value',$event)"></textarea>
@@ -69,11 +69,11 @@ function validDelta(text:string) {
             </div>
             @if (item.kind === 'number' || item.kind === 'color') {
               <label>{{t('curve')}}
-                <select class="ui-field-control" data-curve [disabled]="disabled()" (change)="change('curve',$event)">
+                <span class="ui-select-control"><select class="ui-field-control" data-curve [disabled]="disabled()" (change)="change('curve',$event)">
                   @for (curve of curves; track curve) {
                     <option [value]="curve" [selected]="field.curve === curve">{{t(curve)}}</option>
                   }
-                </select>
+                </select></span>
               </label>
             }
             @if (draft()) {

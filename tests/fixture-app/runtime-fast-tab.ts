@@ -18,7 +18,7 @@ interface FastTabRow{id:number;name:string;amount:number;}
     }
     @if(mixed()){
      <input data-fast-control="hidden" hidden aria-label="非表示入力"><button data-fast-control="disabled" disabled>無効操作</button><input data-fast-control="negative" tabindex="-1" aria-label="Tab対象外">
-     <select class="ui-field-control" data-fast-control="tail" [attr.aria-label]="'選択 '+row.id" [disabled]="disabled()"><option value="one">候補1</option><option value="two">候補2</option></select>
+     <span class="ui-select-control"><select class="ui-field-control" data-fast-control="tail" [attr.aria-label]="'選択 '+row.id" [disabled]="disabled()"><option value="one">候補1</option><option value="two">候補2</option></select></span>
     }
    </span></ng-template>
   </ui-virtual-list>
@@ -32,13 +32,13 @@ interface FastTabRow{id:number;name:string;amount:number;}
    }
    @if(mixed()){
     <input data-fast-control="hidden" hidden aria-label="非表示入力"><button data-fast-control="disabled" disabled>無効操作</button><input data-fast-control="negative" tabindex="-1" aria-label="Tab対象外">
-    <select class="ui-field-control" data-fast-control="tail" [attr.aria-label]="'選択 '+row.id" [disabled]="disabled()"><option value="one">候補1</option><option value="two">候補2</option></select>
+    <span class="ui-select-control"><select class="ui-field-control" data-fast-control="tail" [attr.aria-label]="'選択 '+row.id" [disabled]="disabled()"><option value="one">候補1</option><option value="two">候補2</option></select></span>
    }
   </span></ng-template>
   <ui-virtual-data-table caption="連続キーの編集表" tableId="fast-tab-table" [rows]="rows()" [columns]="columns" keyField="id" [height]="360" [itemHeight]="itemHeight()" [overscan]="overscan()" [sortable]="false" [disabled]="disabled()" [cellTemplates]="{name:editor}" />
  }
  <button type="button" data-fast-boundary="after">一覧の後</button>
- `,styles:`:host{display:block;min-inline-size:0;max-inline-size:100%;}.fast-tab-controls{display:flex;gap:var(--ui-space-control-gap);min-inline-size:0;}.fast-tab-controls>.ui-field-control{flex:1;min-inline-size:0;max-inline-size:100%;}.fast-tab-controls>[data-fast-control=negative]{max-inline-size:var(--ui-size-icon);min-inline-size:0;}`})
+ `,styles:`:host{display:block;min-inline-size:0;max-inline-size:100%;}.fast-tab-controls{display:flex;gap:var(--ui-space-control-gap);min-inline-size:0;}.fast-tab-controls>.ui-field-control,.fast-tab-controls>.ui-select-control{flex:1;min-inline-size:0;max-inline-size:100%;}.fast-tab-controls>[data-fast-control=negative]{max-inline-size:var(--ui-size-icon);min-inline-size:0;}`})
 export class RuntimeFastTab{
  readonly kind=input<'list'|'table'>('list');
  readonly rows=input<readonly FastTabRow[]>([]);

@@ -24,6 +24,7 @@ export const editorStyles = `
   .row > *, .bar > * { min-inline-size: 0; max-inline-size: 100%; }
   .grow { flex: 1 1 var(--ui-size-grid-item); }
   .short { flex: 1 1 calc(var(--ui-size-control) * 2); }
+  .short:has(> .ui-select-control) { flex-basis: max-content; }
   .ui-action, .ui-field-control {
     min-block-size: var(--ui-size-control); font-size: var(--ui-text-small);
     padding: calc(var(--ui-space-control-y) / 2) var(--ui-space-control-gap);

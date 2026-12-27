@@ -11,6 +11,11 @@ body { margin: 0; }
 h2 { font-size: var(--ui-text-body); font-weight: var(--ui-weight-heading); line-height: var(--ui-leading-heading); margin-block: 0 var(--ui-space-field); }
 h3 { font-size: var(--ui-text-body); font-weight: var(--ui-weight-heading); line-height: var(--ui-leading-heading); margin-block: 0 var(--ui-space-control-gap); }
 p { margin-block: 0 var(--ui-space-field); }
+fixture-app:has(> .fixture-main) {
+  display: block;
+  min-block-size: 100dvh;
+  background: var(--ui-color-background);
+}
 .fixture-main {
   max-inline-size: var(--ui-size-content);
   margin-inline: auto;

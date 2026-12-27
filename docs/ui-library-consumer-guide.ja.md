@@ -8,7 +8,7 @@
 
 ## 導入から画面を作るまで
 
-このガイドは、公開npmパッケージを自分のAngularアプリへ導入する開発者向けです。開発元のcheckoutは不要です。部品選びは[コンポーネント一覧](components.ja.md)、引数やエラー対処は[CLIコマンド一覧](commands.ja.md)を参照してください。
+このガイドは、公開npmパッケージを自分のAngularアプリへ導入する開発者向けです。基本部品の導入に開発元のチェックアウトは不要です。[数式・QR・バーコードのローカルアーカイブ](#専門機能ごとの追加依存)を作る場合は、CLI と同じ版のソースが必要です。部品選びは[コンポーネント一覧](components.ja.md)、引数やエラー対処は[CLIコマンド一覧](commands.ja.md)を参照してください。
 
 1. パッケージと、生成コードを使うアプリの依存関係を導入する。
 2. `init`で設定を作り、アプリの目的と見た目をYAMLへ設定する。
@@ -18,21 +18,19 @@
 
 ### パッケージを導入する
 
-アプリのルートでパッケージの版を指定してインストールし、設定を初期化します。`package.json` と `package-lock.json` を一緒に Git へ登録すると、開発環境や CI で `npm ci` を使って同じ版を導入できます。
+新規導入ではアプリのルートで次のコマンドを実行します。既存アプリでは[初期化を省いて更新](#npm-080-からの移行)します。`package.json` と `package-lock.json` を一緒に Git へ登録すると、開発環境や CI で `npm ci` を使って同じ版を導入できます。
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.8.0
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.9.0
 ./node_modules/.bin/ui-foundation --help
 ./node_modules/.bin/ui-foundation init --language ja
 ```
 
-CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.8.0` の検証環境は Node.js 26.14.0、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。**生成 UI に必要な依存関係は、アプリ側で導入します。** 全件入口を使う場合は、画面で使う部品の数にかかわらず、専門部品のエンジンまで型解決できる必要があります。 [依存関係](#依存関係) · [利用契約](npm-beta-readiness.ja.md)
+CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.9.0` の検証環境は Node.js 26.14.0、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。**生成 UI に必要な依存関係は、アプリ側で導入します。** 全件入口を使う場合は、画面で使う部品の数にかかわらず、専門部品のエンジンまで型解決できる必要があります。 [依存関係](#依存関係) · [利用契約](npm-beta-readiness.ja.md)
 
-npm install後は`node_modules/@hiroshi.inoue/ui-foundation/docs/`で、導入した版の利用者文書を読めます。`sync`すると同じ文書が`.agents/skills/project-ui/references/docs/`へコピーされ、アプリ用のSkillと`project-context.md`も生成されます。開発元の計画・ADR・要求マトリクス・監査・検証履歴は配布せず、導入時の必須入力にはしません。
+npm install後は`node_modules/@hiroshi.inoue/ui-foundation/docs/`で、導入した版の利用者文書を読めます。`sync` するとリリースノートを除く利用者文書が `.agents/skills/project-ui/references/docs/` へコピーされ、アプリ用のSkillと`project-context.md`も生成されます。開発元の計画・ADR・要求マトリクス・監査・検証履歴は配布せず、導入時の必須入力にはしません。
 
-以下の分割設定とプロファイル確認の手順は、`--help` に `--context-only` が表示される CLI 向けです。以前の版では、導入したパッケージの利用ガイドを参照してください。
-
-`init` は設定本体の `ui.config.yaml` と、その隣の `ui/` 配下に各ファイルを作ります。既存の設定がある場合は初期化を省きます。以下のコマンドはすべてアプリのルートから実行します。
+`init` は設定本体の `ui.config.yaml` と、その隣の `ui/` 配下に各ファイルを作ります。以下のコマンドはすべてアプリのルートから実行します。
 
 ### 目的と見た目を設定する
 
@@ -60,7 +58,7 @@ round-guided: { type: length, value: 8px }
 
 ## 設定の分割と復元
 
-既存のバージョン1の設定も使えます。`sync` と `check` は設定を自動分割しません。単一ファイルから分割する場合は、まず設定、パッケージとロックファイル、生成物、Skill を Git に保存してください。デザインの変更は移行と分けます。バージョン2の設定に同じ移行コマンドを実行しても構成は変わりません。
+設定の移行は任意で、バージョン1から2への一方向です。バージョン1の単一ファイルも、プロファイルごとに1ファイルを使う従来のバージョン2の設定も引き続き使えます。`sync` と `check` は設定を自動分割しません。単一ファイルから分割する場合は、まず設定、パッケージとロックファイル、生成物、Skill を Git に保存してください。デザインの変更は移行と分けます。バージョン2の設定に同じ移行コマンドを実行しても構成は変わりません。
 
 更新した CLI を使い、以下の `ui.config.yml` を実際の設定パスに置き換えます。既定のファイル名は `ui.config.yaml` です。
 
@@ -252,22 +250,25 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 
 ## 公開入口と Angular のビルド
 
-新規開発では部品・サービス・型を用途別の公開入口から読み込みます。次の例は **開発版** で生成先が既定の場合の `src/app.ts` です。**npm 0.8.0** では `Tooltip` は `angular/overlays`、`Snackbar` は `angular/notices` から読み込みます。
+新規開発では部品・サービス・型を用途別の公開入口から読み込みます。次の例は **0.9.0** で生成先が既定の場合の `src/app.ts` です。
 
 ```ts
 import { Tooltip, type PopupTrigger } from '../.ui/generated/angular/popup';
 import { Snackbar, NotificationHost, NotificationService, type NotificationOptions } from '../.ui/generated/angular/notification';
 ```
 
-`inspect` に対応した CLI では `ui-foundation inspect component Tooltip` や `ui-foundation inspect component Snackbar` で入口を確認できます。開発版の全公開 API は [API 目録](ui-library-api.json) の `public_exports` で `name` を検索してください。推奨パスは `angular/<entry>` です。`kind: "type"` は `import type` で読み込みます。`also_from` は同じ定義を公開する他の入口です。アイコンの `shape` や `provideUiIcons` のように同名で定義が異なる場合は `entry` も確認します。`files` には内部実装も含まれます。
+`ui-foundation inspect component Tooltip` や `ui-foundation inspect component Snackbar` で入口を確認できます。0.9.0 の全公開 API は [API 目録](ui-library-api.json) の `public_exports` で `name` を検索してください。推奨パスは `angular/<entry>` です。`kind: "type"` は `import type` で読み込みます。`also_from` は同じ定義を公開する他の入口です。アイコンの `shape` や `provideUiIcons` のように同名で定義が異なる場合は `entry` も確認します。`files` には内部実装も含まれます。
 
 ### npm 0.8.0 からの移行
 
-下表の「開発版」の入口は生成ツールの更新が必要です。`angular/overlays`（ポップアップ・オーバーレイ・ドロワー）、`angular/notices`（通知・操作結果・ツアー）、`angular/index` の既存の import はそのまま利用できます。
+下表で「0.9.0」と記した入口と `queryTable` を使うには、生成ツールを 0.9.0 に更新して再同期します。`angular/overlays`（ポップアップ・オーバーレイ・ドロワー）、`angular/notices`（通知・操作結果・ツアー）、`angular/index` の既存の import はそのまま利用できます。
 
-1. 生成ツールを更新し、`sync --dry-run` で差分を確認してから `sync` します。導入した版のガイドで使える入口を確認します。
-2. 画面ごとに型の読み込みや再エクスポートも含めて移行します。ローカルの別名は維持し、公開された参照に対する検査の例外だけを外します。
-3. `check`、Angular の厳密な型検査、アプリのビルドを実行し、フォーカス、Escape、通知を閉じる操作を確認します。型検査に必要な依存でも、ツリーシェイキングで未使用コードが除去されることがあります。依存関係と配信サイズは開発・本番の両ビルドで確認します。
+1. `package.json`、ロックファイル、利用中のローカルアーカイブ、設定本体と参照先、生成物、Skill をまとめて Git に保存します。[CLI と依存関係の変更点](npm-beta-release-notes.ja.md#090)も確認してください。
+2. `npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.9.0` を実行し、利用中の[数式・QR・バーコードのローカルアーカイブ](#専門機能ごとの追加依存)も 0.9.0 にそろえます。`init` は省き、既存の設定を使います。
+3. 今回公開された参照に対する `generated-internal-import` の例外だけを外します。`sync --dry-run` で差分を確認してから `sync` と `check` を実行します。`--config` には同じ設定本体のパスを指定してください。[単一ファイルの分割](#設定の分割と復元)は更新後に別途行えます。
+4. ローカルの別名を維持し、型の読み込みや再エクスポートも含めて画面ごとに移行します。`check`、Angular の厳密な型検査、アプリのビルドを実行し、フォーカス、Escape、通知を閉じる操作を確認します。型検査に必要な依存でも、ツリーシェイキングで未使用コードが除去されることがあります。依存関係と配信サイズは開発・本番の両ビルドで確認します。
+
+0.8.0 に戻すときは、0.9.0 で追加した入口を使うアプリの import を元に戻し、Git に保存したパッケージ、ロックファイル、追加アーカイブ、設定、生成物、Skill をまとめて復元します。[復旧手順](npm-beta-readiness.ja.md#更新と復旧)
 
 0.7.0 では `SortableList` を `angular/collections` から読み込みます。0.6.0 と 0.7.0 では `angular/sortable-list` は内部実装で、`angular/motion` は含まれません。`angular/dialog` と `angular/dialog-variants` は 0.7.0 から公開しています。
 
@@ -299,7 +300,7 @@ import { Snackbar, NotificationHost, NotificationService, type NotificationOptio
 | `angular/page-frame.ts` | PageFrame |
 | `angular/navigation.ts` | Navigation, NavigationItem, Breadcrumb |
 | `angular/feedback.ts` | Alert, EmptyState, ResultState, ProgressBar, Spinner, Skeleton, LoadingOverlay |
-| `angular/data-table.ts` | DataTable, TableContainer, TableColumn, createTableState, `queryTable` (開発版) |
+| `angular/data-table.ts` | DataTable, TableContainer, TableColumn, createTableState, `queryTable` (0.9.0) |
 | `angular/selection.ts` | Select, MultiSelect, Listbox, ListChoiceTemplate, Combobox, Checkbox, Switch |
 | `angular/display.ts` | Descriptions, DescriptionTemplate, Typography, Badge, Tag, Avatar, Statistic, Meter |
 | `angular/file-upload.ts` | FileUpload, UploadList, selectFiles, uploadProgress |
@@ -308,13 +309,13 @@ import { Snackbar, NotificationHost, NotificationService, type NotificationOptio
 | `angular/action-tools.ts` | IconButton, SplitButton, CopyButton, Toolbar |
 | `angular/navigation-menus.ts` | SideNav, AnchorNavigation, Menu, Menubar, MegaMenu, CommandPalette |
 | `angular/containers.ts` | Tabs, TabPanel, Panel, Accordion |
-| `angular/popup.ts` | 開発版 · Tooltip, Popover, HoverCard, ConfirmPopover, PopupTemplate, PopupCloseRequest, PopupTrigger, PopupArea, PopupContext, PopupCloseReason, PopupResult |
-| `angular/notification.ts` | 開発版 · Snackbar, NotificationHost, NotificationService, NotificationScope, NotificationOptions, ScopedNotificationRecord, NotificationRequest, NotificationRecord, NotificationSeverity, NotificationPosition, NotificationDismissReason, NotificationDedup |
-| `angular/overlay.ts` | 開発版 · OverlayHost, OverlayRegistry, OverlayPlacement, OverlayCloseReason |
-| `angular/drawer.ts` | 開発版 · Drawer, BottomSheet |
-| `angular/action-feedback.ts` | 開発版 · ActionFeedback, ActionFeedbackState |
-| `angular/notification-center.ts` | 開発版 · NotificationCenter, CenterNotification, NotificationReadChange |
-| `angular/tour.ts` | 開発版 · Tour, TourStep, TourCloseReason |
+| `angular/popup.ts` | 0.9.0 · Tooltip, Popover, HoverCard, ConfirmPopover, PopupTemplate, PopupCloseRequest, PopupTrigger, PopupArea, PopupContext, PopupCloseReason, PopupResult |
+| `angular/notification.ts` | 0.9.0 · Snackbar, NotificationHost, NotificationService, NotificationScope, NotificationOptions, ScopedNotificationRecord, NotificationRequest, NotificationRecord, NotificationSeverity, NotificationPosition, NotificationDismissReason, NotificationDedup |
+| `angular/overlay.ts` | 0.9.0 · OverlayHost, OverlayRegistry, OverlayPlacement, OverlayCloseReason |
+| `angular/drawer.ts` | 0.9.0 · Drawer, BottomSheet |
+| `angular/action-feedback.ts` | 0.9.0 · ActionFeedback, ActionFeedbackState |
+| `angular/notification-center.ts` | 0.9.0 · NotificationCenter, CenterNotification, NotificationReadChange |
+| `angular/tour.ts` | 0.9.0 · Tour, TourStep, TourCloseReason |
 | `angular/overlays.ts` | 互換 · `popup`, `overlay`, `drawer`, MoveHandle, ResizeHandle, PanelRect |
 | `angular/notices.ts` | 互換 · `notification`, `notification-center`, `action-feedback`, `tour`, AsyncRegion, AsyncRegionState |
 | `angular/content.ts` | ReadMore, CodeBlock, InlineCode, Watermark, Timeline |
@@ -459,7 +460,7 @@ export class DepartmentScreen {
 
 ### 配置を確定する、処理の結果を照会する
 
-0.8.0 で使える入口です。0.7.0 では `Splitter` は `angular/containers`、`MoveHandle` と `ResizeHandle` は `angular/overlays`、`AsyncRegion` は `angular/notices` から読み込みます。ここで紹介する確定通知と実行状態は、生成した版が対応している場合に使ってください。
+`angular/interaction`、`angular/async-region`、`angular/execution` は 0.8.0 から使えます。0.7.0 では `Splitter` は `angular/containers`、`MoveHandle` と `ResizeHandle` は `angular/overlays`、`AsyncRegion` は `angular/notices` から読み込みます。ここで紹介する確定通知と実行状態は、生成した版が対応している場合に使ってください。
 
 分割領域では、親が確定済みの比率を持ち、変更を確定したときだけ更新します。操作中の比率は部品が表示します。矢印キーで一段階ずつ変更できます。Space の後は Enter で確定、Escape で取消しです。[移動とサイズ変更の契約](ui-components.md#interactionsession) も同じです。
 
@@ -560,7 +561,7 @@ export class Player {
 
 ### 図形編集
 
-ネットワーク図、付箋ボード、帳票、画面レイアウト、承認フローは同じ編集領域で扱えます。次の例は0.8.0 の生成先が `.ui/generated` の場合です。空のページから始め、ツールでノードを選んで「追加」を2回押してください。対象一覧で複数選択を有効にしてもう一方を選び、「接続線を追加」を実行します。左から右に配置した後に「元に戻す」を押すと、配置だけを取り消せます。
+ネットワーク図、付箋ボード、帳票、画面レイアウト、承認フローは同じ編集領域で扱えます。次の例は 0.8.0 から使える描画用の入口を利用し、生成先を `.ui/generated` としています。空のページから始め、ツールでノードを選んで「追加」を2回押してください。対象一覧で複数選択を有効にしてもう一方を選び、「接続線を追加」を実行します。左から右に配置した後に「元に戻す」を押すと、配置だけを取り消せます。
 
 編集領域と各パネルは親の `DrawingState` を共有します。各部品は確定した操作を `intent` で通知します。親で権限や業務条件を確認し、`applyDrawingIntent` が受け付けた状態を渡し直します。この例では編集を許可した文書を開いています。
 
@@ -625,7 +626,7 @@ export class AppDrawing {
 
 ### 開閉と並べ替えに動きを付ける
 
-この例は `angular/motion` と `angular/sortable-list` を公開する 0.8.0 で使えます。必要な画面だけでディレクティブを読み込みます。次の例では、メモを閉じても入力を保持し、確認順の変更を画面内に反映します。
+この例で使う `angular/motion` と `angular/sortable-list` は 0.8.0 から公開しています。必要な画面だけでディレクティブを読み込みます。次の例では、メモを閉じても入力を保持し、確認順の変更を画面内に反映します。
 
 ```ts
 import { Component, signal } from '@angular/core';
@@ -687,7 +688,7 @@ import { shape as search } from '../.ui/generated/angular/icons/search';
 
 ## 依存関係
 
-`0.8.0` の検証構成は Angular/CDK `22.3.2`、RxJS `7.8.2`、TypeScript `6.0.3` を使用します。Node の要求版は `package.json` の `engines` に従います。Tailwindを使う場合の検証版は`tailwindcss@4.3.0`です。リポジトリ上の `devDependencies` 分類だけを見て生成部品の runtime engine を省かないでください。利用する生成ソースをアプリで解決できる依存と、再現可能な lockfile が必要です。
+`0.9.0` の検証構成は Angular/CDK `22.3.2`、RxJS `7.8.2`、`@lucide/angular@1.52.0`、TypeScript `6.0.3` を使用します。Node の要求版は `package.json` の `engines` に従います。Tailwindを使う場合の検証版は`tailwindcss@4.3.0`です。リポジトリ上の `devDependencies` 分類だけを見て生成部品の runtime engine を省かないでください。利用する生成ソースをアプリで解決できる依存と、再現可能な lockfile が必要です。
 
 ### 専門機能ごとの追加依存
 
@@ -708,7 +709,7 @@ import { shape as search } from '../.ui/generated/angular/icons/search';
 | `angular/qr-code` | `@hiroshi.inoue/ui-foundation-qr-code` (`qrcode`) |
 | `angular/barcode` | `@hiroshi.inoue/ui-foundation-barcode` (`jsbarcode`) |
 
-0.8.0 では機能ごとにローカルの npm アーカイブを選べます。CLI をビルドしたチェックアウトで `node --import tsx scripts/pack-engines.ts` を実行し、`dist/optional` から必要なものだけを利用先の `vendor` にコピーしてください。例えば手元でビルドした 0.8.0 の QR 用なら `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.8.0.tgz` を実行し、選んだアーカイブと lockfile を一緒に管理します。0.8.0 の追加パッケージは npm 未公開です。
+数式・QR・バーコードには、CLI と同じ版のローカル npm アーカイブを使います。CLI をビルドしたチェックアウトで `node --import tsx scripts/pack-engines.ts` を実行し、`dist/optional` から必要なものだけを利用先の `vendor` にコピーしてください。例えば 0.9.0 の QR 用なら `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.9.0.tgz` を実行し、選んだアーカイブと lockfile を一緒に管理します。これらの追加パッケージは `private: true` で作成されます。
 
 上表の用途別入口を使います。全件入口は未使用機能の依存解決も必要になる場合があります。`angular/engines` には型宣言と、同じ版を指定する短い ESM ファイルを生成します。欠落や版違いはバンドル時に失敗します。型検査だけでは導入を確認できません。`ngc` の出力を別途バンドルする場合は `angular/engines` をコンパイル先の同じ相対位置にコピーします。撤去時は利用箇所・ワーカー・配布資産を先に外します。配布する各アーカイブの原文と生成先の通知を保持してください。リポジトリ内の検証アプリでは同じエンジン本体を直接使います。
 

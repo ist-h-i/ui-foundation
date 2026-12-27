@@ -34,6 +34,7 @@ function isSelectChevron(node: unknown): boolean {
   return staticElement(path, ':svg:path', { d: 'm6 9 6 6 6-6' }) && !path.children.length;
 }
 
+const splitPolicyHint = 'For split checks, edit source_roots in the file referenced by sources.checks.policy.';
 const forbidden = new Set(['node_modules', '.git', '.agents', 'dist', 'build', 'coverage', 'artifacts']);
 const extensions = new Set(['.ts', '.html', '.css', '.scss']);
 const unknown = Symbol('unknown');
@@ -1141,7 +1142,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
               : 'Declare an inspectable application sourceRoot and add it to checks.source_roots.';
             emit(diagnostic(loc(workspace, text), 'uncovered-project', 'warning',
               `Angular project ${name} is outside the inspected source roots: ${sourceRoot}.`,
-              `${remedy} For an intentional exclusion, record ${JSON.stringify(name)} with a reason in checks.excluded_projects.`, name));
+              `${remedy} ${splitPolicyHint} For an intentional exclusion, record ${JSON.stringify(name)} with a reason in checks.excluded_projects.`, name));
           }
         }
       } catch (error) { problem(workspace, 'parse-error', (error as Error).message, text); }
@@ -2192,7 +2193,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
               emitAtNode({
                 ...diagnostic(at(node), 'unchecked-local-component', severity,
                   `Angular ${declaration.kind} ${declaration.name} in ${declarationFile} matches ${declaration.selector}. Its declaration is outside checks.source_roots, so its body was not inspected.`,
-                  `Add ${JSON.stringify(declarationFile)} or its directory to checks.source_roots to inspect the component body.`, source),
+                  `Add ${JSON.stringify(declarationFile)} or its directory to checks.source_roots to inspect the component body. ${splitPolicyHint}`, source),
                 component: { name: declaration.name, declaration: declarationFile, selector: declaration.selector, ownership: 'application', inspection: 'outside', usage: severity },
               });
             } else if (declaration.usage === 'error') {
@@ -3156,7 +3157,7 @@ export async function checkSources(options: CheckSourcesOptions): Promise<Source
       if (m.kind === 'component' && scope.incompleteModule) {
         emit(diagnostic(loc(file, text, (imports ?? properties.get('standalone') ?? m.expression).getStart()),
           'source-error', 'error', 'Angular NgModule scope is incomplete, so directive coverage cannot be established.',
-          'Include the declaring module in checks.source_roots and use statically resolvable NgModule imports and exports.'));
+          'Include the declaring module in checks.source_roots and use statically resolvable NgModule imports and exports. ' + splitPolicyHint));
       }
       const selectorExpr = properties.get('selector'); if (selectorExpr && evaluator.evaluate(selectorExpr).dynamic) unresolved(file, text, selectorExpr.getStart(), 'Angular selector cannot be fully resolved.');
       for (const key of ['template', 'styles', 'templateUrl', 'styleUrl', 'styleUrls']) {

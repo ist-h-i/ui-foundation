@@ -32,8 +32,8 @@ for (const [name, language] of [
     for (const { value } of primitives.items) if (isMap(value)) value.flow = true;
   }
   example.commentBefore = language === 'ja'
-    ? ' 利用アプリ向けの設定例。自分のアプリの ui.config.yaml を編集してください。\n context/guidance は画面設計の判断材料です。CLI は文章から値を推測しません。'
-    : ' Starter configuration. Edit your app’s ui.config.yaml.\n Context and guidance inform screen design. The CLI does not infer token values from prose.';
+    ? ' 利用アプリ向けの設定例。init 後は設定の入口にある sources で編集先を確認してください。\n context/guidance は画面設計の判断材料です。CLI は文章から値を推測しません。'
+    : ' Starter configuration. After init, follow the sources in your root configuration to edit each section.\n Context and guidance inform screen design. The CLI does not infer token values from prose.';
   if (language === 'en') {
     example.set('context', translation.context);
     for (const id of profileIds) {

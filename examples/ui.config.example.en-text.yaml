@@ -1,4 +1,4 @@
-# English text for the consumer starter. Update shared tokens in ui.config.repository.yaml.
+# English text for the consumer starter. Update shared tokens under ui/tokens/.
 
 context:
   product: Application management

@@ -327,7 +327,7 @@ test('defined text/background pairs are checked for each profile, including hove
   rejects(edited((c) => { c.profiles.dense.semantic['color.on-action'] = 'green'; }), /dense.*contrast|dense.*コントラスト/);
   rejects(edited((c) => { c.primitives['green-hover'].value = '#ffffff'; }), /action-hover.*4\.5/);
   rejects(edited((c) => { c.semantic['color.warning'] = 'warning-wash'; }), /warning-surface.*4\.5/);
-  const safeBorderEdit = resolve(edited((c) => { c.primitives.outline.value = '#ffffff'; }));
+  const safeBorderEdit = resolve(edited((c) => { c.profiles.guided.semantic['color.border'] = 'white'; }));
   assert.equal(safeBorderEdit.profiles.guided.semantic['color.border'].value, '#ffffff');
 });
 

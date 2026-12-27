@@ -5,17 +5,30 @@ import { uiProfiles } from '../../.ui/generated/profiles';
 type DisplayProfile = 'guided' | 'dense';
 const pageErrors = new WeakMap<Page, string[]>();
 const profileStyles = {
-  guided: { backgroundColor: 'rgb(24, 86, 166)', fontSize: '18px', paddingX: '24px', paddingY: '12px', radius: '12px', tableX: '16px', tableY: '12px' },
-  dense: { backgroundColor: 'rgb(23, 92, 58)', fontSize: '16px', paddingX: '16px', paddingY: '8px', radius: '4px', tableX: '12px', tableY: '8px' },
+  guided: {
+    backgroundColor: 'rgb(24, 86, 166)', fontSize: '18px', paddingX: '24px', paddingY: '12px', radius: '12px',
+    canvas: 'rgb(232, 242, 255)', surface: 'rgb(255, 255, 255)', surfaceRadius: '24px',
+    text: 'rgb(20, 47, 87)', muted: 'rgb(56, 84, 119)', border: 'rgb(98, 126, 168)',
+    font: 'ui-rounded, "Hiragino Maru Gothic ProN", "Yu Gothic UI", Meiryo, system-ui, sans-serif',
+    tableX: '16px', tableY: '12px', lineHeight: '28.8px',
+  },
+  dense: {
+    backgroundColor: 'rgb(23, 92, 58)', fontSize: '16px', paddingX: '16px', paddingY: '8px', radius: '4px',
+    canvas: 'rgb(219, 236, 225)', surface: 'rgb(244, 250, 246)', surfaceRadius: '4px',
+    text: 'rgb(16, 47, 37)', muted: 'rgb(53, 87, 73)', border: 'rgb(83, 114, 99)',
+    font: 'Arial, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", system-ui, sans-serif',
+    tableX: '12px', tableY: '8px', lineHeight: '24px',
+  },
 } satisfies Record<DisplayProfile, object>;
 
-// These are the required roles in docs/design.md. Compare every role, including
-// those omitted from a profile override, to catch inheritance from its parent.
+// Compare visual roles including the optional surfaces inherited from each
+// profile's own palette to catch leakage from the enclosing profile.
 const semanticVariables = [
   'color-text', 'color-muted', 'color-surface', 'color-background', 'color-border',
   'color-action', 'color-action-hover', 'color-on-action', 'color-danger', 'color-danger-hover',
   'color-on-danger', 'color-success', 'color-success-surface', 'color-warning', 'color-warning-surface',
-  'color-error-surface', 'color-focus', 'color-disabled-surface', 'color-backdrop',
+  'color-error-surface', 'color-focus', 'color-disabled-surface', 'color-backdrop', 'color-shadow',
+  'color-card-surface', 'color-field-surface', 'color-secondary-action-surface', 'color-popup-surface', 'color-indicator-surface',
   'color-link', 'color-tab-selected',
   'font-body', 'text-body', 'text-small', 'text-heading', 'leading-body', 'leading-heading',
   'leading-control', 'weight-body', 'weight-heading', 'weight-control', 'space-page', 'space-section',
@@ -102,19 +115,18 @@ test('初期profileと表示設定の選択肢を生成metadataから読み、�
 test('guidedとdenseの切替を部品とTailwind utilityの実際の色・書体・文字・余白・角丸へ反映する', async ({ page }) => {
   const save = page.getByRole('button', { name: '変更を保存', exact: false });
   const utility = page.getByTestId('profile-utility');
-  // Chromium can serialize BlinkMacSystemFont as "system-ui" on macOS.
-  // Normalize the independently specified expected font with the same browser.
-  const expectedFontFamily = await page.evaluate(() => {
-    const probe = document.createElement('span');
-    probe.style.fontFamily = 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
-    document.body.append(probe);
-    const normalized = getComputedStyle(probe).fontFamily;
-    probe.remove();
-    return normalized;
-  });
   for (const profile of ['guided', 'dense', 'guided'] as const) {
     await setProfile(page, profile);
     const values = profileStyles[profile];
+    // Normalize quotes and platform aliases in the browser under test.
+    const expectedFontFamily = await page.evaluate(font => {
+      const probe = document.createElement('span');
+      probe.style.fontFamily = font;
+      document.body.append(probe);
+      const normalized = getComputedStyle(probe).fontFamily;
+      probe.remove();
+      return normalized;
+    }, values.font);
     const expected = {
       backgroundColor: values.backgroundColor,
       color: 'rgb(255, 255, 255)',
@@ -128,10 +140,20 @@ test('guidedとdenseの切替を部品とTailwind utilityの実際の色・書�
     };
     await expect.poll(() => appearance(save)).toEqual(expected);
     expect(await appearance(utility)).toEqual(expected);
+    await expect(page.locator('#main-content')).toHaveCSS('background-color', values.canvas);
+    const field = page.getByLabel('申請名', { exact: false });
+    await expect(field).toHaveCSS('background-color', values.surface);
+    await expect(field).toHaveCSS('color', values.text);
+    await expect(field).toHaveCSS('border-color', values.border);
+    await expect(page.locator('#name-policy')).toHaveCSS('color', values.muted);
+    await expect(page.getByTestId(`nested-${profile}-inner`)).toHaveCSS('border-radius', values.surfaceRadius);
     const checkbox = page.getByLabel('内容を確認しました', { exact: false });
     expect(await checkbox.evaluate((element) => ({ width: getComputedStyle(element).width, height: getComputedStyle(element).height })))
       .toEqual({ width: '20px', height: '20px' });
     const cell = page.getByTestId('basic-table-row').first().getByRole('cell').first();
+    await expect(cell).toHaveCSS('font-family', expectedFontFamily);
+    await expect(cell).toHaveCSS('line-height', values.lineHeight);
+    await expect(cell).toHaveCSS('border-bottom-color', values.border);
     expect(await cell.evaluate((element) => ({ x: getComputedStyle(element).paddingLeft, y: getComputedStyle(element).paddingTop })))
       .toEqual({ x: values.tableX, y: values.tableY });
   }

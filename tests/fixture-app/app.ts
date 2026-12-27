@@ -37,6 +37,7 @@ const REGION_MESSAGES: Record<Exclude<RegionKind, 'ready'>, string> = {
 
 @Component({
   selector: 'fixture-app',
+  host: { '[attr.data-ui-profile]': 'profile()' },
   imports: [PageFrame, ActionControl, ActionLink, FormField, FieldControl, AsyncRegion, ActionFeedback, BasicPartsFixture, LayoutRegressionsFixture],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `

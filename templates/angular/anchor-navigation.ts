@@ -1,6 +1,6 @@
 import { afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, input, output, signal, untracked, booleanAttribute } from '@angular/core';
 import { NgTemplateOutlet } from '@angular/common';
-import { NavigationItem } from './navigation';
+import { Navigation, NavigationItem } from './navigation';
 import { validNavigationId } from './navigation-model';
 import { canFocus } from './focus';
 export interface AnchorNavigationItem {
@@ -9,9 +9,9 @@ export interface AnchorNavigationItem {
     target: HTMLElement | null;
     children?: readonly AnchorNavigationItem[];
 }
-@Component({ selector: 'ui-anchor-navigation', standalone: true, imports: [NavigationItem, NgTemplateOutlet], host: { '[attr.data-position]': 'position()', '[style.inset-block-start.px]': 'checkedOffset()', '[style.--ui-anchor-offset]': "checkedOffset()+'px'" }, changeDetection: ChangeDetectionStrategy.OnPush,
+@Component({ selector: 'ui-anchor-navigation', standalone: true, imports: [Navigation, NavigationItem, NgTemplateOutlet], host: { '[attr.data-position]': 'position()', '[style.inset-block-start.px]': 'checkedOffset()', '[style.--ui-anchor-offset]': "checkedOffset()+'px'" }, changeDetection: ChangeDetectionStrategy.OnPush,
     template: `
-      <nav [attr.aria-label]="label()" [attr.aria-labelledby]="labelledBy()" [attr.data-hierarchical]="entries().hierarchical || null">
+      <nav uiNavigation [label]="label()" [attr.aria-labelledby]="labelledBy()" [attr.data-hierarchical]="entries().hierarchical || null">
         <ng-container [ngTemplateOutlet]="branch" [ngTemplateOutletContext]="{$implicit: items()}" />
       </nav>
       <ng-template #branch let-items>

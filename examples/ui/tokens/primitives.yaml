@@ -15,9 +15,34 @@ warning-wash: { type: color, value: '#fff4d6' }
 error-wash: { type: color, value: '#fff0ef' }
 disabled-wash: { type: color, value: '#e7ebf0' }
 backdrop: { type: color, value: '#172033' }
+aurora: { type: color, value: '#7ef5db' }
+paper: { type: color, value: '#fff4de' }
+sunlight: { type: color, value: '#ffdf56' }
+reading-font:
+  type: fontFamily
+  value: 'Georgia, "Hiragino Mincho ProN", "Yu Mincho", serif'
+guided-ink: { type: color, value: '#142f57' }
+guided-muted: { type: color, value: '#385477' }
+guided-canvas: { type: color, value: '#e8f2ff' }
+guided-outline: { type: color, value: '#627ea8' }
+guided-disabled: { type: color, value: '#d7e3f4' }
+guided-shadow: { type: color, value: '#b4cdf0' }
+dense-ink: { type: color, value: '#102f25' }
+dense-muted: { type: color, value: '#355749' }
+dense-canvas: { type: color, value: '#dbece1' }
+dense-surface: { type: color, value: '#f4faf6' }
+dense-outline: { type: color, value: '#537263' }
+dense-disabled: { type: color, value: '#cbdad1' }
+dense-shadow: { type: color, value: '#8aa698' }
 system-font:
   type: fontFamily
   value: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+guided-font:
+  type: fontFamily
+  value: 'ui-rounded, "Hiragino Maru Gothic ProN", "Yu Gothic UI", Meiryo, system-ui, sans-serif'
+dense-font:
+  type: fontFamily
+  value: 'Arial, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", system-ui, sans-serif'
 code-font:
   {
     type: fontFamily,
@@ -38,6 +63,7 @@ section-title-dense: { type: length, value: 1.25rem }
 subheading-guided: { type: length, value: 1.25rem }
 subheading-dense: { type: length, value: 1.125rem }
 leading-body: { type: number, value: 1.6 }
+dense-leading: { type: number, value: 1.5 }
 leading-heading: { type: number, value: 1.35 }
 leading-control: { type: number, value: 1.5 }
 regular: { type: number, value: 400 }
@@ -50,8 +76,8 @@ space-24: { type: length, value: 24px }
 space-32: { type: length, value: 32px }
 round-guided: { type: length, value: 12px }
 round-dense: { type: length, value: 4px }
-surface-guided: { type: length, value: 16px }
-surface-dense: { type: length, value: 6px }
+surface-guided: { type: length, value: 24px }
+surface-dense: { type: length, value: 4px }
 control-minimum: { type: length, value: 44px }
 icon: { type: length, value: 20px }
 dialog: { type: length, value: 640px }
