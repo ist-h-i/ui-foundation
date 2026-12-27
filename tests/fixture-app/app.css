@@ -38,6 +38,7 @@ fixture-app:has(> .fixture-main) {
 fixture-app button.ui-action[aria-pressed="true"]:not([data-emphasis]) { text-decoration: underline; }
 .fixture-context { margin-block-end: 0; max-width: 54ch; color: var(--ui-color-muted); }
 .fixture-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ui-space-control-gap); }
+.fixture-save-result[data-state="idle"] { display: contents; }
 .fixture-display-settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: end; gap: var(--ui-space-field); }
 .fixture-display-settings > p, .fixture-display-settings .catalog-setting { margin: 0; }
 .fixture-workspace { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: var(--ui-space-section); }

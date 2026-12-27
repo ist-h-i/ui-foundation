@@ -104,3 +104,35 @@ test('the selected key time and offset remain readable beside their actions', as
     expect(await input.evaluate(el => el.scrollWidth <= el.clientWidth), selector).toBe(true);
   }
 });
+
+test('a keyboard save keeps the result and the next action together on narrow screens', async ({page}) => {
+  await page.setViewportSize({width: 340, height: 720});
+  await page.goto('/');
+  const save = page.getByRole('button', {name: '変更を保存'});
+  const feedback = page.getByTestId('save-feedback');
+  const check = feedback.getByRole('button', {name: '保存先を確認'});
+  for (const outcome of ['error', 'unknown']) {
+    await page.locator('#save-outcome').selectOption(outcome);
+    await page.getByLabel('申請名', {exact: false}).fill('編集中の申請');
+    await save.focus();
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.keyboard.press('Enter');
+    await expect(feedback).toHaveAttribute('data-state', outcome);
+    await expect(feedback).toBeInViewport({ratio: 1});
+    await expect(outcome === 'unknown' ? check : save).toBeFocused();
+  }
+  await page.keyboard.press('Enter');
+  await expect(feedback).toHaveAttribute('data-state', 'success');
+  await expect(page.getByTestId('save-count')).toHaveText('保存要求: 2');
+});
+
+test('an uncertain response does not take focus back from another field', async ({page}) => {
+  await page.goto('/');
+  await page.locator('#save-outcome').selectOption('unknown');
+  const save = page.getByRole('button', {name: '変更を保存'});
+  await save.press('Enter');
+  const notes = page.locator('#application-form').getByLabel('補足', {exact: false});
+  await notes.focus();
+  await expect(page.getByTestId('save-feedback')).toHaveAttribute('data-state', 'unknown');
+  await expect(notes).toBeFocused();
+});

@@ -71,6 +71,9 @@ footer { padding-block: var(--ui-space-field); border-block-start: var(--ui-bord
   .station-table th:first-child { grid-column: 1 / -1; border-block-end: 0; padding-block-end: 0; }
   .station-table th:nth-child(2), .station-table td:first-of-type { text-align: start; }
 }
+@media (forced-colors: active) {
+  .bars i { border: var(--ui-border-control) solid currentColor; }
+}
 @media (prefers-reduced-motion: no-preference) {
   .journal circle { transition: transform var(--ui-motion-duration) var(--ui-motion-easing); }
 }

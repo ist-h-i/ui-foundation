@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
 import { uiProfiles } from '../../.ui/generated/profiles';
 import { ActionControl, ActionLink } from '../../.ui/generated/angular/action-control';
 import { ActionFeedback, type ActionFeedbackState } from '../../.ui/generated/angular/action-feedback';
@@ -47,10 +47,13 @@ const REGION_MESSAGES: Record<Exclude<RegionKind, 'ready'>, string> = {
         <p uiPageContext class="fixture-context">{{ selectedApplication()?.name || '削除済みの申請' }} · {{ selectedApplication()?.approved ? '承認済み' : '下書き' }}の内容を確認して保存します。</p>
         <div uiPageActions class="fixture-actions">
           <button uiAction variant="primary" type="submit" form="application-form"
-            [busy]="saving()" [disabled]="saveDisabled()">変更を保存</button>
+            retainFocusWhileBusy [busy]="saving()" [disabled]="saveDisabled()">変更を保存</button>
           <a uiAction href="#application-details" [disabled]="linksDisabled()" [busy]="linksBusy()"
             (click)="countLink()" (auxclick)="countLink()">申請の詳細</a>
         </div>
+
+        <ui-action-feedback #saveResult class="fixture-save-result" data-testid="save-feedback" [state]="saveFeedback()"
+          [recoveryLabel]="unresolved() ? '保存先を確認' : ''" [recoveryBusy]="confirming()" (recover)="confirmSave()" />
 
         <div class="fixture-display-settings">
           <div class="fixture-control-label">
@@ -94,8 +97,6 @@ const REGION_MESSAGES: Record<Exclude<RegionKind, 'ready'>, string> = {
               <p class="fixture-secondary">削除すると一覧からも消えます。「元に戻す」で削除前のデータを復元できます。</p>
             </form>
 
-            <ui-action-feedback data-testid="save-feedback" [state]="saveFeedback()"
-              [recoveryLabel]="unresolved() ? '保存先を確認' : ''" [recoveryBusy]="confirming()" (recover)="confirmSave()" />
             <ui-action-feedback data-testid="delete-feedback" [state]="deleteFeedback()"
               [recoveryLabel]="deleted() ? '元に戻す' : ''" (recover)="undoDelete()" />
 
@@ -223,6 +224,8 @@ export class FixtureApp {
   readonly retrying = signal(false);
   readonly deleted = signal<{ application: Application; index: number } | null>(null);
   readonly purgeAcknowledged = signal(false);
+  private readonly injector = inject(Injector);
+  private readonly saveResult = viewChild.required('saveResult', {read: ElementRef<HTMLElement>});
   readonly saveFeedback = signal<ActionFeedbackState>({ kind: 'idle' });
   readonly deleteFeedback = signal<ActionFeedbackState>({ kind: 'idle' });
   readonly purgeFeedback = signal<ActionFeedbackState>({ kind: 'idle' });
@@ -255,6 +258,7 @@ export class FixtureApp {
   save(event: Event): void {
     event.preventDefault();
     if (this.saving() || this.saveDisabled()) return;
+    const submitter = (event as SubmitEvent).submitter;
     const outcome = this.saveOutcome();
     const current = this.selectedApplication()!;
     const update: Application = { ...current, name: this.name().trim(), category: this.category(), notes: this.notes(), verified: this.verified() };
@@ -267,6 +271,15 @@ export class FixtureApp {
       } else {
         this.storedApplications = this.storedApplications.map((application) => application.id === update.id ? update : application);
         if (outcome === 'unknown') {
+          // The save button will be disabled. Follow it to recovery only if it still owns focus.
+          if (submitter?.matches(':focus')) {
+            afterNextRender(() => {
+              const doc = submitter.ownerDocument;
+              if (doc.activeElement === submitter || doc.activeElement === doc.body) {
+                this.saveResult().nativeElement.querySelector('button')?.focus();
+              }
+            }, {injector: this.injector});
+          }
           this.unresolved.set(true);
           this.saveFeedback.set({ kind: 'unknown', message: '保存の応答を確認できません。重複保存を避けるため、保存先の状態を確認してください。' });
         } else {

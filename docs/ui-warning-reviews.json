@@ -5417,7 +5417,7 @@
       "category": "layout-measurement",
       "detail": "runtime-measured-frozen-offset",
       "disposition": "retained-warning",
-      "source_sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+      "source_sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
       "producer": "col<fixedColumns() ? columnOffset(col) : null をcolumnheader inset-inline-startへ設定。Spreadsheet.geometryはviewport幅高、thead高、row header幅、実各列幅/各行高をDOMから読む。frozenRows/Columnsは非負整数で、fitFrozenが次セル分の余地を残す数まで固定を制限する。offsetは実leading+先行size累積のpx、未測定時のみsemantic calc fallback。observer/workerをdestroyで解放する。",
       "reason": "固定header列の開始offsetは先行実列幅とrow header幅の累積。任意render寸法/列数は未確認。",
       "remaining_scope": "任意sheet件数/内容、CSSによる列/行サイズやborder/transform、全ResizeObserver/worker順序は未網羅。sticky offsetは実サイズの和で固定tokenへ置換できない。",
@@ -5430,31 +5430,31 @@
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "[style.inset-inline-start]=\"col<fixedColumns()?columnOffset(col):null\"",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "rowOffset(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "columnOffset(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private fitFrozen(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private measureGeometry(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5494,7 +5494,7 @@
       "category": "layout-measurement",
       "detail": "runtime-measured-frozen-offset",
       "disposition": "retained-warning",
-      "source_sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+      "source_sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
       "producer": "r<fixedRows() ? rowOffset(r) : null をrowheader inset-block-startへ設定。Spreadsheet.geometryはviewport幅高、thead高、row header幅、実各列幅/各行高をDOMから読む。frozenRows/Columnsは非負整数で、fitFrozenが次セル分の余地を残す数まで固定を制限する。offsetは実leading+先行size累積のpx、未測定時のみsemantic calc fallback。observer/workerをdestroyで解放する。",
       "reason": "固定row headerのoffsetは実thead高と先行行高の和。実測値でありstatic token値とは断定できない。",
       "remaining_scope": "任意sheet件数/内容、CSSによる列/行サイズやborder/transform、全ResizeObserver/worker順序は未網羅。sticky offsetは実サイズの和で固定tokenへ置換できない。",
@@ -5507,31 +5507,31 @@
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "[class.ui-sheet-freeze-column]=\"fixedRowHeader()\" [style.inset-block-start]=\"r<fixedRows()?rowOffset(r):null\"",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "rowOffset(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "columnOffset(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private fitFrozen(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private measureGeometry(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5571,7 +5571,7 @@
       "category": "layout-measurement",
       "detail": "runtime-measured-frozen-offset",
       "disposition": "retained-warning",
-      "source_sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+      "source_sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
       "producer": "r<fixedRows() ? rowOffset(r) : null をdata cell inset-block-startへ設定。Spreadsheet.geometryはviewport幅高、thead高、row header幅、実各列幅/各行高をDOMから読む。frozenRows/Columnsは非負整数で、fitFrozenが次セル分の余地を残す数まで固定を制限する。offsetは実leading+先行size累積のpx、未測定時のみsemantic calc fallback。observer/workerをdestroyで解放する。",
       "reason": "固定data行のoffsetは同じ測定geometryに依存する。全sheet・native layout条件を網羅せず警告を保持する。",
       "remaining_scope": "任意sheet件数/内容、CSSによる列/行サイズやborder/transform、全ResizeObserver/worker順序は未網羅。sticky offsetは実サイズの和で固定tokenへ置換できない。",
@@ -5584,31 +5584,31 @@
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "[style.inset-block-start]=\"r<fixedRows()?rowOffset(r):null\" [style.inset-inline-start]=\"c<fixedColumns()?columnOffset(c):null\"",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "rowOffset(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "columnOffset(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private fitFrozen(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private measureGeometry(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -5648,7 +5648,7 @@
       "category": "layout-measurement",
       "detail": "runtime-measured-frozen-offset",
       "disposition": "retained-warning",
-      "source_sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+      "source_sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
       "producer": "c<fixedColumns() ? columnOffset(c) : null をdata cell inset-inline-startへ設定。Spreadsheet.geometryはviewport幅高、thead高、row header幅、実各列幅/各行高をDOMから読む。frozenRows/Columnsは非負整数で、fitFrozenが次セル分の余地を残す数まで固定を制限する。offsetは実leading+先行size累積のpx、未測定時のみsemantic calc fallback。observer/workerをdestroyで解放する。",
       "reason": "固定data列のoffsetは実列幅の累積。RTL logical insetと有限再測定試験はあっても任意CSS上書きまで静的証明しない。",
       "remaining_scope": "任意sheet件数/内容、CSSによる列/行サイズやborder/transform、全ResizeObserver/worker順序は未網羅。sticky offsetは実サイズの和で固定tokenへ置換できない。",
@@ -5661,31 +5661,31 @@
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "[style.inset-inline-start]=\"c<fixedColumns()?columnOffset(c):null\"",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "rowOffset(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "columnOffset(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private fitFrozen(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "private measureGeometry(",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -8256,7 +8256,7 @@
       "category": "public-css-override",
       "detail": "open-spreadsheet-row-size-alias",
       "disposition": "retained-warning",
-      "source_sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+      "source_sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
       "producer": "Spreadsheet .ui-sheet defines --ui-sheet-row-height as calc(var(--ui-size-control) + var(--ui-space-table-y)*2 + var(--ui-border-control)); td/th inherit it for block-size.",
       "reason": "block-sizeは既知のcontrol寸法・table上下padding・border幅の合成で、初期式自体は許可される長さ算術。aliasはtableからtd/thへ継承し、table/セルのCSS上書き・resetと実表layoutを経る。既定式が安全でも、検査対象の未知style writerを各table/td/thから排除した証明はなく、任意上書き後の全セル寸法を閉じない。rowOffsetの実測値に対する別の構造例外をこの通常の寸法aliasへ広げずwarningを残す。",
       "remaining_scope": "table/セル別の未知alias上書き、reset/conditional cascade、font/content/intrinsic row layoutとmeasureGeometryの実測値、全frozen組合せと任意非同期更新順序。",
@@ -8270,7 +8270,7 @@
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "--ui-sheet-row-height:calc(var(--ui-size-control) + var(--ui-space-table-y)*2 + var(--ui-border-control))",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8340,7 +8340,7 @@
       "category": "public-css-override",
       "detail": "open-spreadsheet-row-size-alias",
       "disposition": "retained-warning",
-      "source_sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+      "source_sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
       "producer": "Spreadsheet .ui-sheet defines --ui-sheet-row-height as calc(var(--ui-size-control) + var(--ui-space-table-y)*2 + var(--ui-border-control)); td/th inherit it for height.",
       "reason": "heightは既知のcontrol寸法・table上下padding・border幅の合成で、初期式自体は許可される長さ算術。aliasはtableからtd/thへ継承し、table/セルのCSS上書き・resetと実表layoutを経る。既定式が安全でも、検査対象の未知style writerを各table/td/thから排除した証明はなく、任意上書き後の全セル寸法を閉じない。rowOffsetの実測値に対する別の構造例外をこの通常の寸法aliasへ広げずwarningを残す。",
       "remaining_scope": "table/セル別の未知alias上書き、reset/conditional cascade、font/content/intrinsic row layoutとmeasureGeometryの実測値、全frozen組合せと任意非同期更新順序。",
@@ -8354,7 +8354,7 @@
         {
           "file": "templates/angular/spreadsheet.ts",
           "anchor": "--ui-sheet-row-height:calc(var(--ui-size-control) + var(--ui-space-table-y)*2 + var(--ui-border-control))",
-          "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+          "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
           "scope": "Read source at audited snapshot."
         },
         {
