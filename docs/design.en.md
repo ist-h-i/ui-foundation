@@ -190,7 +190,7 @@ All five example profiles use **8, 12, 16, 24 and 32 CSS pixels** for spacing. U
 
 - Increase the gap from related controls to items to sections. Stack uses the same progression for `compact`, `normal` and `wide`. When a parent such as FormLayout sets a gap, remove the child's standalone end margin.
 - Narrow page edges, inline cell insets and short editor buttons can use `space.control-gap`. Avoid dividing a token or using a border width for spacing. Reserve space for focus rings, select indicators, tree indentation, drawing coordinates and virtual rows according to their geometry.
-- Preserve the scale in an existing app. Regression tests enforce this table for the starters and gallery. Custom scales and equal role values in existing apps remain valid.
+- Preserve the scale in an existing app. Regression tests check scale membership and the increasing gaps between controls, items and sections in the starters and gallery. Custom scales and equal role values in existing apps remain valid.
 
 ### Type and grids
 

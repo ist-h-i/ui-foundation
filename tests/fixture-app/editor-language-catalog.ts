@@ -12,7 +12,8 @@ import { type CodeLanguage } from '../../.ui/generated/angular/feature-models';
       <h1>Editor languages</h1>
       <div class="catalog-actions">
         @for (option of languages; track option) {
-          <button uiAction type="button" [attr.aria-pressed]="language() === option" (click)="language.set(option)">{{ option }}</button>
+          <button uiAction type="button" [attr.aria-pressed]="language() === option"
+            [emphasis]="language() === option ? 'primary' : 'secondary'" (click)="language.set(option)">{{ option }}</button>
         }
       </div>
       <ui-code-editor label="Code" [language]="language()" [value]="draft()" (valueChange)="draft.set($event)" />

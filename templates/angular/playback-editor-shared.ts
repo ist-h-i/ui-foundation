@@ -23,14 +23,14 @@ export const editorStyles = `
   .bar { align-items: end; }
   .row > *, .bar > * { min-inline-size: 0; max-inline-size: 100%; }
   .grow { flex: 1 1 var(--ui-size-grid-item); }
-  .short { flex: 1 1 calc(var(--ui-size-control) * 2); }
+  .short { flex: 1 1 calc(var(--ui-text-small) * 5 + 2 * var(--ui-space-control-x) + 2 * var(--ui-border-control)); }
   .short:has(> .ui-select-control) { flex-basis: max-content; }
   .ui-action, .ui-field-control {
     min-block-size: var(--ui-size-control); font-size: var(--ui-text-small);
   }
   .ui-field-control { inline-size: 100%; min-inline-size: 0; }
   .ui-action { padding-inline: var(--ui-space-control-gap); }
-  .ui-action[aria-pressed="true"]:enabled { border-color: var(--ui-color-action); background: var(--ui-color-action); color: var(--ui-color-on-action); }
+  .ui-action[aria-pressed="true"]:enabled { text-decoration: underline; border-color: var(--ui-color-action); background: var(--ui-color-action); color: var(--ui-color-on-action); }
   label { display: grid; gap: var(--ui-space-control-gap); font-size: var(--ui-text-small); }
   p, h3 { margin: 0; }
   h3, summary { font-size: var(--ui-text-body); font-weight: var(--ui-weight-heading); }

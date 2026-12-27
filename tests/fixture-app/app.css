@@ -33,8 +33,9 @@ fixture-app:has(> .fixture-main) {
 .fixture-main > h1 { margin-block-end: var(--ui-space-field); }
 .fixture-main > section + section { margin-block-start: var(--ui-space-section); }
 .fixture-main .registration { display: grid; gap: var(--ui-space-field); grid-template-columns: minmax(0, 1fr); }
+.fixture-main .registration > p { margin-block: 0; }
 .fixture-main .registration label { display: grid; gap: var(--ui-space-control-gap); }
-.fixture-main .catalog-actions > button[aria-pressed="true"] { background: var(--ui-color-action); color: var(--ui-color-on-action); }
+fixture-app button.ui-action[aria-pressed="true"]:not([data-emphasis]) { text-decoration: underline; }
 .fixture-context { margin-block-end: 0; max-width: 54ch; color: var(--ui-color-muted); }
 .fixture-actions { display: flex; align-items: center; flex-wrap: wrap; gap: var(--ui-space-control-gap); }
 .fixture-display-settings { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr); align-items: end; gap: var(--ui-space-field); }

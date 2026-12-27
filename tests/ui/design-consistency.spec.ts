@@ -75,3 +75,32 @@ for (const lang of ['ja', 'en']) {
     }
   });
 }
+
+test('orbit keeps the clock inside the text column as the diagram moves alongside it', async ({page}) => {
+  await page.goto('/gallery.html?scene=orbit&lang=en');
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+  for (const width of [736, 737, 768, 1024]) {
+    await page.setViewportSize({width, height: 850});
+    const clock = await page.locator('.metrics strong').first().evaluate(el => {
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const column = el.closest('.intro')!.getBoundingClientRect();
+      const text = range.getBoundingClientRect();
+      return {lines: range.getClientRects().length, fits: text.left >= column.left && text.right <= column.right};
+    });
+    expect.soft(clock, `width ${width}`).toEqual({lines: 1, fits: true});
+  }
+});
+
+test('the selected key time and offset remain readable beside their actions', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 850});
+  await page.goto('/catalog/playback?example=product&probe=1');
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+  await page.locator('[data-mode=keys]').press('Enter');
+  await page.locator('button[data-key="4000"]').first().press('Enter');
+  for (const selector of ['input[data-key-time]', 'input[data-delta]']) {
+    const input = page.locator(selector);
+    await expect(input).toBeVisible();
+    expect(await input.evaluate(el => el.scrollWidth <= el.clientWidth), selector).toBe(true);
+  }
+});

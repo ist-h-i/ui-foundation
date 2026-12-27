@@ -32,7 +32,7 @@ export const panelStyles = `
     font-size: var(--ui-text-small);
   }
   .ui-action, label.compact .ui-field-control { padding-inline: var(--ui-space-control-gap); }
-  .ui-action[aria-pressed="true"]:enabled { border-color: var(--ui-color-action); background: var(--ui-color-action); color: var(--ui-color-on-action); }
+  .ui-action[aria-pressed="true"]:enabled { text-decoration: underline; border-color: var(--ui-color-action); background: var(--ui-color-action); color: var(--ui-color-on-action); }
   p, h2, h3 { margin: 0; }
   h2 { font-size: var(--ui-text-body); font-weight: var(--ui-weight-heading); }
   h3 { font-size: var(--ui-text-small); font-weight: var(--ui-weight-heading); }

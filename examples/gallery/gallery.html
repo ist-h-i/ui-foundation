@@ -82,7 +82,7 @@
             <p>{{chapters[chapter()].body}}</p>
             <div class="choices" [attr.aria-label]="t('章','Chapter')" role="group">
               @for (name of [t('朝','Dawn'), t('昼','Noon'), t('夕','Dusk')]; track name) {
-                <button uiAction [attr.aria-pressed]="chapter() === $index" [variant]="chapter() === $index ? 'primary' : 'secondary'" (click)="chapter.set($index)">{{name}}</button>
+                <button uiAction [attr.aria-pressed]="chapter() === $index" [emphasis]="chapter() === $index ? 'primary' : 'secondary'" (click)="chapter.set($index)">{{name}}</button>
               }
             </div>
           </div>
