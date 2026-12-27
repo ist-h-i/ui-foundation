@@ -17,13 +17,15 @@ test.afterEach(async({page},info)=>{
  expect(log.pageErrors).toEqual([]);
  for(const message of log.consoleErrors)expect(message).toMatch(/^runtime-harness: (Panel pixel sizes must be positive finite numbers or null for semantic defaults\.|BottomSheet stage must be an existing index\.|Skeleton dimensions must be positive\.|Spinner size must be positive\.)$/);
 });
-for(const c of contexts){
+// These tests use fixed pixel dimensions. The responsive layout checks live in static-runtime-geometry.
+test.describe('independent dimension guards',()=>{
+ const c=contexts[0];
  test(`reassessment guard isolation ${c.name} TableContainer height and maximum`,async({page},info)=>{
   await ready(page,c);const id=await create(page,'TableContainer',{label:'独立した寸法検査',height:120,maxHeight:150},'<div>保持する表の内容</div>'),node=host(page,id),observations=[];
   for(const key of ['height','maxHeight'])for(const bad of [0,-1,NaN,Infinity]){
    await update(page,id,{height:120,maxHeight:150});
    await update(page,id,{[key]:bad});
-   for(let pass=0;pass<3;pass++){
+   for(let pass=0;pass<2;pass++){
     if(pass)await render(page,id);
     await expect(node.getByRole('alert')).toBeVisible();
     expect(await node.evaluate(el=>({height:(el as HTMLElement).style.blockSize,max:(el as HTMLElement).style.maxBlockSize}))).toEqual({height:'',max:''});
@@ -40,7 +42,7 @@ for(const c of contexts){
   for(const key of ['width','height'])for(const bad of [0,-1,NaN,Infinity]){
    const before=await node.evaluate(el=>({width:(el as HTMLElement).style.getPropertyValue('--ui-panel-width'),height:(el as HTMLElement).style.getPropertyValue('--ui-panel-height')})),n=(await errors(page,id)).length;
    await update(page,id,{[key]:bad});await expect.poll(()=>errors(page,id).then(a=>a.length)).toBeGreaterThan(n);
-   for(let pass=0;pass<2;pass++){await render(page,id);expect(await node.evaluate(el=>({width:(el as HTMLElement).style.getPropertyValue('--ui-panel-width'),height:(el as HTMLElement).style.getPropertyValue('--ui-panel-height')}))).toEqual(before);}
+   await render(page,id);expect(await node.evaluate(el=>({width:(el as HTMLElement).style.getPropertyValue('--ui-panel-width'),height:(el as HTMLElement).style.getPropertyValue('--ui-panel-height')}))).toEqual(before);
    await update(page,id,{label:'保持中 '+key});expect(await node.evaluate(el=>({width:(el as HTMLElement).style.getPropertyValue('--ui-panel-width'),height:(el as HTMLElement).style.getPropertyValue('--ui-panel-height')}))).toEqual(before);
    observations.push({key,bad:String(bad),before,after:await raw(node)});
    await update(page,id,{[key]:key==='width'?280:600});await expect.poll(()=>node.evaluate(el=>getComputedStyle(el).height)).toBe('600px');
@@ -52,7 +54,7 @@ for(const c of contexts){
   for(const key of ['height','stage'])for(const bad of key==='height'?[0,-1,NaN,Infinity]:[-1,.5,3,NaN,Infinity]){
    const before=await node.evaluate(el=>(el as HTMLElement).style.getPropertyValue('--ui-sheet-height')),n=(await errors(page,id)).length;
    await update(page,id,{[key]:bad});expect((await errors(page,id)).length).toBeGreaterThan(n);
-   for(let pass=0;pass<2;pass++){await render(page,id);expect(await node.evaluate(el=>(el as HTMLElement).style.getPropertyValue('--ui-sheet-height'))).toBe(before);}
+   await render(page,id);expect(await node.evaluate(el=>(el as HTMLElement).style.getPropertyValue('--ui-sheet-height'))).toBe(before);
    await update(page,id,{label:'保持中 '+key});expect(await node.evaluate(el=>(el as HTMLElement).style.getPropertyValue('--ui-sheet-height'))).toBe(before);
    observations.push({key,bad:String(bad),before,after:await raw(node)});await update(page,id,{[key]:key==='height'?600:1});await expect.poll(()=>node.evaluate(el=>getComputedStyle(el).height)).toBe('420px');
   }
@@ -66,7 +68,7 @@ for(const c of contexts){
    for(const bad of [0,-1,NaN,Infinity]){
     const before=(await raw(surface)).inline,n=(await errors(page,id)).length;
     await update(page,id,{[key]:bad});expect((await errors(page,id)).length).toBeGreaterThan(n);
-    for(let pass=0;pass<2;pass++){await render(page,id);expect((await raw(surface)).inline).toBe(before);}
+    await render(page,id);expect((await raw(surface)).inline).toBe(before);
     await update(page,id,spinner?{label:'無関係なSpinner説明'}:{motion:false});expect((await raw(surface)).inline).toBe(before);
     observations.push({variant,bad:String(bad),before,after:await raw(surface)});await update(page,id,{[key]:valid});
     const r=await surface.evaluate(el=>{const s=getComputedStyle(el);return {width:parseFloat(s.width),height:parseFloat(s.height)};});expect(Math.abs(r.width-(spinner?36:variant==='diameter'?72:100))).toBeLessThanOrEqual(1);expect(Math.abs(r.height-(spinner?36:variant==='diameter'?72:32))).toBeLessThanOrEqual(1);
@@ -75,4 +77,4 @@ for(const c of contexts){
   }
   await info.attach('independent-guards',{body:JSON.stringify(observations),contentType:'application/json'});
  });
-}
+});

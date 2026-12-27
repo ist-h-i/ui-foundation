@@ -104,7 +104,10 @@ test('init creates a nested split starter and refuses to replace it', async t =>
   const settings = await readProjectSettings(options);
   assert.equal(settings.input.default_language, 'ja');
   assert.deepEqual(settings.config.checks?.source_roots, ['src']);
+  const path = resolve(root, options.configPath);
+  const original = await readFile(path);
   await assert.rejects(migrateProject(options), /already exists/);
+  assert.deepEqual(await readFile(path), original);
 });
 
 test('split preserves the exact YAML extension used by the application', async t => {

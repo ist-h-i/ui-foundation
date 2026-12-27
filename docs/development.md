@@ -89,6 +89,7 @@ http://127.0.0.1:4183 の検証アプリで「表示設定」を切り替える�
 | `npm run typecheck` | 設定/CLIのTypeScript、生成Angular部品のstrictTemplates、下記のMedia/Tree/図形編集の回帰の型検査。 |
 | `npm run test:config` | 型、参照、必須役割、プロファイル、色ペアの検査。 |
 | `npm run test:generation` | 冪等性、dry-run、衝突、パス境界、CLIの失敗状態。 |
+| `npm run test:package` | 同じ候補を各試験の隔離先にコピーし、インストール・更新・復旧と実際の利用アプリを検証する。候補の指定がない場合は一度だけビルドして梱包する。 |
 | `npm run test:static` | 全トークン用途、部品承認、例外、未確認警告、取り込み先での同梱検査器の実行。 |
 | `npm run typecheck:ui:media` | Mediaの3件のspecと、それらが直接使うヘルパーのstrict型検査。通常のtypecheckにも含める。UIの全specをstrict検査するものではない。 |
 | `npm run typecheck:ui:runtime` | 図形編集、Tree、Menuなど`tsconfig.ui-runtime.json`で指定したspecと、それらが直接使うヘルパー・利用アプリのstrict型検査。通常のtypecheckにも含める。 |
@@ -96,7 +97,7 @@ http://127.0.0.1:4183 の検証アプリで「表示設定」を切り替える�
 | `npm run test:svg-paint` | 新規の公開API利用アプリの生成・AOTと34ケースのSVG実描画検査。通常のtestにも含める。 |
 | `npm run test:cross-browser` | 2プロファイル×重点6操作×Chromium/Firefox/WebKitの36件。追加実行の詳細は[検証ガイド](cross-browser-runtime-verification.ja.md)。 |
 
-ビルド時には`ui:check`を実行し、未同期の生成物を黙って使いません。設定変更後は`ui:sync`を実行してください。通常の`npm test`は警告の分類確認も行います。
+単独の `npm run build` と `npm run test:ui` は `ui:check` を実行してからビルドします。`npm test` では同じ検査に警告の分類確認を加えた `ui:check:warnings` を実行し、Angular の型検査を兼ねてビルドした直後のアプリで Playwright を動かします。設定変更後は `ui:sync` を実行してください。
 
 </details>
 

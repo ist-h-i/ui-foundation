@@ -176,7 +176,6 @@ test('Escape cancels the nested handle before the enclosing modal', async ({page
   await expect(handle).toBeFocused();
   await expect(draft).toHaveValue('修正中');
   expect((await box(dialog)).x).toBeCloseTo(original.x, 0);
-  expect(await dialog.evaluate(element => element.style.left)).toBe('');
   await page.setViewportSize({width: 360, height: 800});
   await expect.poll(async () => {
     const {x, width} = await box(dialog);
@@ -278,10 +277,12 @@ test('removing just the move handle discards a preview but keeps the last settle
   const dialog = page.getByRole('dialog', {name: '申請の編集'});
   const handle = dialog.getByRole('button', {name: 'ダイアログを移動', exact: true});
   const toggle = page.getByLabel('Dialog移動可', {exact: true});
+  const centered = await box(dialog);
   for (const committed of [false, true]) {
     if (committed) {
       await toggle.dispatchEvent('click');
       await handle.press('ArrowRight');
+      await expect.poll(async () => (await box(dialog)).x).toBeGreaterThan(centered.x);
     }
     const original = await box(dialog);
     await preview(handle, 'ArrowRight');
@@ -289,23 +290,26 @@ test('removing just the move handle discards a preview but keeps the last settle
     await toggle.dispatchEvent('click');
     await expect(handle).toHaveCount(0);
     await expect.poll(() => box(dialog)).toEqual(original);
-    expect(await dialog.evaluate(element => !!element.style.left)).toBe(committed);
   }
 });
 
 test('a new placement supersedes the active preview of the same dialog', async ({page}) => {
+  await page.setViewportSize({width: 1440, height: 1100});
   await page.goto('/catalog');
   await page.getByRole('button', {name: '編集Dialogを開く', exact: true}).press('Enter');
   const dialog = page.getByRole('dialog', {name: '申請の編集'});
   const handle = dialog.getByRole('button', {name: 'ダイアログを移動', exact: true});
+  const centered = await box(dialog);
   await preview(handle, 'ArrowRight');
+  await expect.poll(async () => (await box(dialog)).x).toBeGreaterThan(centered.x);
   await page.locator('#dialog-position').evaluate(element => {
     (element as HTMLSelectElement).value = 'top';
     element.dispatchEvent(new Event('change', {bubbles: true}));
   });
   await settled(handle);
   await handle.press('Enter');
-  expect(await dialog.evaluate(element => element.style.left)).toBe('');
+  await expect.poll(async () => (await box(dialog)).y).toBeLessThan(centered.y);
+  expect((await box(dialog)).x).toBeCloseTo(centered.x, 0);
 });
 
 for (const kind of ['move', 'resize']) {

@@ -70,7 +70,7 @@ async function everyAction(page:Page,popup:Locator,label:string){
  await record('tour-all-enabled-native-tab-'+label,{count,observations});for(const target of targets)await target.dispose();return count;
 }
 
-for(const context of contexts)test(`tour reassessment ${context.name}: same-instance highlight, every message line, all native actions and retained target editor`,async({page})=>{
+for(const [context,changed] of [[contexts[0],contexts[1]],[contexts[2],contexts[3]]] as const)test(`tour reassessment ${context.name}: same-instance highlight, every message line, all native actions and retained target editor`,async({page})=>{
  test.setTimeout(120000);await ready(page,context);
  const message=Array.from({length:20},(_,i)=>`${i+1}番目の確認事項：申請内容と保存先を確認してください。入力した内容は案内を移動しても保持されます。Review the complete request before continuing.`).join(' ');
  const id=await page.evaluate(message=>{
@@ -86,7 +86,6 @@ for(const context of contexts)test(`tour reassessment ${context.name}: same-inst
  await everyTextLine(page,popup,context.name+'-draft');expect(await everyAction(page,popup,context.name+'-draft')).toBe(2);
  // Tour is nonmodal. Establish native keyboard focus on its business target before changing the environment.
  let focused=false;for(let tries=0;tries<12;tries++){await page.keyboard.press('Tab');if(await editor.evaluate(el=>el===document.activeElement)){focused=true;break;}}expect(focused,'native Tab can return to the nonmodal business editor').toBe(true);
- const changed=contexts.find(candidate=>candidate.profile!==context.profile&&candidate.font!==context.font&&candidate.dir!==context.dir)!;expect(changed).toBeTruthy();
  await environment(page,changed);await expect(editor).toBeFocused();await expect(editor).toHaveValue('案内中も保持する下書き');expect(await original!.evaluate(el=>el===document.querySelector('#tour-retained-draft'))).toBe(true);
  geometry.push({phase:'same-instance-environment',...await targetMatches(highlight,editor)});
  await page.evaluate(()=>scrollBy({top:60,behavior:'instant'}));await expect.poll(()=>page.evaluate(()=>scrollY)).toBeGreaterThan(0);geometry.push({phase:'window-scroll',...await targetMatches(highlight,editor)});

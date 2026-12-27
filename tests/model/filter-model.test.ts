@@ -10,7 +10,7 @@ test('decimal drafts distinguish empty, false, radix, infinity and valid exponen
  for (const value of ['', ' ', false, '0x10', 'Infinity', NaN, '1,,2']) assert.equal(decimalFilterValue(value), null); assert.equal(decimalFilterValue('0'), 0); assert.equal(decimalFilterValue(' -1.5e2 '), -150);
 });
 test('calendar date operands reject rollover and use explicit UTC days', () => {
- assert.equal(dateFilterValue('2026-02-29'), null); assert.notEqual(dateFilterValue('2024-02-29'), null); assert.equal(dateFilterValue('2026-02-30'), null); assert.equal(dateFilterValue(new Date('2026-03-01T23:59:00Z')), dateFilterValue('2026-03-01')); assert.equal(dateFilterValue('0001-01-01'), new Date('0001-01-01T00:00:00Z').valueOf());
+ assert.equal(dateFilterValue('2026-02-29'), null); assert.equal(dateFilterValue('2024-02-29'), Date.UTC(2024,1,29)); assert.equal(dateFilterValue(new Date('2026-03-01T23:59:00Z')), Date.UTC(2026,2,1)); assert.equal(dateFilterValue('0001-01-01'), new Date('0001-01-01T00:00:00Z').valueOf());
 });
 test('missing comparisons do not accidentally match zero, false or empty strings', () => {
  const node = emptyFilter(); node.children = [{ type: 'rule', id: 'missing', field: 'amount', operator: 'missing' }]; const match = compileFilter(node, fields); assert.equal(match({}), true); assert.equal(match({ amount: NaN }), true); assert.equal(match({ amount: 0 }), false); node.children = [{ type: 'rule', id: 'missing', field: 'title', operator: 'missing' }]; assert.equal(compileFilter(node, fields)({ title: '' }), false);

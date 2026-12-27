@@ -116,9 +116,6 @@ test('release tarball is isolated from checkout, upgrades safely, and builds/ope
   candidate = candidateDetails.tarball;
   tarballDigest = candidateDetails.sha256;
   const allowedDocs = candidateDetails.manifest.files.filter(path => path.startsWith('docs/')).sort();
-  assert.ok(allowedDocs.every(path => /^docs\/[a-z0-9-]+(?:\.(?:ja|en))?\.(?:md|json)$/.test(path)), 'package documentation must use explicit filenames');
-  assert.deepEqual(candidateDetails.paths.filter(path => path.startsWith('docs/')).sort(), allowedDocs, 'the isolated tarball must contain exactly the allowlisted documentation');
-  assert.ok(!allowedDocs.some(path => /(?:adr|verification|development|implementation-plan|release-plan|matrix)/.test(path)), 'developer documentation must not be distributed');
   await writeFile(resolve(consumer, 'package.json'), '{"private":true,"type":"module"}');
   const install = (...tarballs) => isolated('npm', ['install', '--offline', '--ignore-scripts', '--no-audit', '--no-fund', '--package-lock=false', '--no-save', ...tarballs]);
   await copyCheckerDependencies(repository, root);

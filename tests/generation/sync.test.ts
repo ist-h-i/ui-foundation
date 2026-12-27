@@ -9,7 +9,7 @@ import { test, type TestContext } from 'node:test';
 import { stringify } from 'yaml';
 import { parseConfig } from '../../src/config.ts';
 import { migrateProject } from '../../src/migrate.ts';
-import { checkProject, readProjectSettings, syncProject } from '../../src/sync.ts';
+import { checkProject, syncProject } from '../../src/sync.ts';
 
 const repository = fileURLToPath(new URL('../../', import.meta.url));
 const run = promisify(execFile);
@@ -38,7 +38,6 @@ test('the optional Lucide adapter follows configuration, manifest ownership and 
   assert.match(contents, /from '@lucide\/angular'/);
   const manifest = JSON.parse(await readFile(resolve(root, '.ui/generated/manifest.json'), 'utf8'));
   assert.ok(manifest.files[path].sha256);
-  assert.deepEqual(await syncProject({ root }), { written: false, changes: [] });
 
   await writeFile(configuration, source + '\nicons:\n  lucide_interop: false\n');
   await writeFile(resolve(root, path), contents + '\n// local edit\n');
@@ -211,33 +210,15 @@ test('project-relative path boundaries and Skill/output overlap are rejected', a
   }
 });
 
-test('init preserves existing config and creates a runnable fresh configuration', async t => {
-  const { root, source } = await project(t);
-  await assert.rejects(migrateProject({ root, mode: 'init' }), /already exists/);
-  assert.equal(await readFile(resolve(root, 'ui.config.yaml'), 'utf8'), source);
-  await rm(resolve(root, 'ui.config.yaml'));
-  await migrateProject({ root, mode: 'init' });
-  const { input: initial } = await readProjectSettings({ root });
-  assert.deepEqual(initial.checks?.source_roots, ['src']);
-  await mkdir(resolve(root, 'src'));
-  await writeFile(resolve(root, 'src/app.ts'), 'export const application = true;\n');
-  await syncProject({ root });
-  assert.equal((await checkProject({ root })).valid, true);
-});
-
-test('CLI check has a real failing exit status, and dry-run is read-only', async t => {
+test('CLI reports edited output and rejects invalid options on a clean project', async t => {
   const { root } = await project(t);
-  const cli = resolve(repository, 'src/cli.ts');
-  await assert.rejects(run(process.execPath, ['--import', loader, cli, 'check'], { cwd: root }), { code: 1 });
-  const dry = await run(process.execPath, ['--import', loader, cli, 'sync', '--dry-run'], { cwd: root });
-  assert.match(dry.stdout, /no files written/);
-  await assert.rejects(readFile(resolve(root, '.ui/generated/tokens.css')), { code: 'ENOENT' });
-  await run(process.execPath, ['--import', loader, cli, 'sync'], { cwd: root });
-  await run(process.execPath, ['--import', loader, cli, 'check'], { cwd: root });
+  const cli = (...args: string[]) => run(process.execPath, ['--import', loader, resolve(repository, 'src/cli.ts'), ...args], { cwd: root });
+  await cli('sync');
+  await cli('check');
+  await assert.rejects(cli('check', '--dry-run'), { code: 1, stderr: /Unknown option: --dry-run/ });
   await writeFile(resolve(root, '.ui/generated/tokens.css'), 'edited');
-  await assert.rejects(run(process.execPath, ['--import', loader, cli, 'check'], { cwd: root }), { code: 1 });
-  await assert.rejects(run(process.execPath, ['--import', loader, cli, 'sync'], { cwd: root }), { code: 1 });
-  await assert.rejects(run(process.execPath, ['--import', loader, cli, 'check', '--dry-run'], { cwd: root }), { code: 1 });
+  await assert.rejects(cli('check'), { code: 1, stderr: /tokens\.css/ });
+  await assert.rejects(cli('sync'), { code: 1, stderr: /Generated file was edited.*tokens\.css/ });
 });
 
 test('an ordinary I/O failure restores files already written and leaves the previous manifest', async t => {

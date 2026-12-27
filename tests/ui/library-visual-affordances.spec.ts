@@ -8,17 +8,17 @@ test('表示設定の初期選択と適用中のprofileが一致し、切替で�
     const main = page.locator('main'), setting = page.locator('select').filter({has:page.locator('option[value=guided]')}).filter({has:page.locator('option[value=dense]')}).first();
     await expect(main).toHaveAttribute('data-ui-profile', uiProfiles.defaultProfile);
     await expect(setting).toHaveValue(uiProfiles.defaultProfile);
+    const title = page.getByRole('textbox', { name: '件名 必須', exact: true });
+    if (route === '/catalog') await title.fill('表示を切り替えても保持する申請');
+    const native = route === '/catalog' ? await title.elementHandle() : null;
     await setting.selectOption('dense');
     await expect(main).toHaveAttribute('data-ui-profile', 'dense');
     await expect(setting).toHaveValue('dense');
+    if (native) {
+      await expect(title).toHaveValue('表示を切り替えても保持する申請');
+      expect(await title.evaluate((element, previous) => element === previous, native)).toBe(true);
+    }
   }
-  await page.goto('/catalog');
-  const title = page.getByRole('textbox', { name: '件名 必須', exact: true });
-  await title.fill('表示を切り替えても保持する申請');
-  const native = await title.elementHandle();
-  await page.getByLabel('表示設定', { exact: true }).selectOption('dense');
-  await expect(title).toHaveValue('表示を切り替えても保持する申請');
-  expect(await title.evaluate((element, previous) => element === previous, native)).toBe(true);
 });
 
 test('空のCard領域は比較面を圧迫せず、狭幅の文字拡大でも入力を保持する', async ({ page }) => {

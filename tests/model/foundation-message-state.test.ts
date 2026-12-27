@@ -5,16 +5,16 @@ import {test} from 'node:test';
 import {injectUiMessage,provideUiLocale,uiMessageState,type UiMessagePart} from '../../.ui/generated/angular/locale';
 import type {UiLocaleOptions} from '../../.ui/generated/angular/locale-model';
 
-test('held library messages follow the dictionary while captured values and operation count stay fixed',()=>{
+test('held library messages follow the dictionary without re-reading the caller’s message parts',()=>{
  const options=signal<UiLocaleOptions>({locale:'en-US',translate:request=>request.id==='uiFoundation.listbox.selectedCount'?'Count: '+request.parameters.count:undefined});
  const injector=createEnvironmentInjector(provideUiLocale(options),null as unknown as EnvironmentInjector);
  try{
-  const text=runInInjectionContext(injector,injectUiMessage);let count=3,operations=0;
-  const request={id:'uiFoundation.listbox.selectedCount',parameters:{count}} as const;
+  const text=runInInjectionContext(injector,injectUiMessage);
+  const request={id:'uiFoundation.listbox.selectedCount',parameters:{count:3}} as const;
   const message=uiMessageState<string|null>(null);const parts:UiMessagePart[]=[()=>text(request)];
-  operations++;message.setMessage(parts);count=9;parts.push(' changed');
+  message.setMessage(parts);parts.push(' changed');
   assert.equal(message(),'Count: 3');options.set({locale:'de-DE',translate:request=>request.id==='uiFoundation.listbox.selectedCount'?'Anzahl: '+request.parameters.count:undefined});
-  assert.equal(message(),'Anzahl: 3');assert.equal(operations,1);assert.equal(count,9);
+  assert.equal(message(),'Anzahl: 3');
   const readonly=message.asReadonly();assert.equal(readonly(),'Anzahl: 3');assert.equal('set' in readonly,false);assert.equal('setMessage' in readonly,false);
   message.set(null);assert.equal(message(),null);assert.equal(readonly(),null);
  }finally{injector.destroy();}

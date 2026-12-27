@@ -59,7 +59,9 @@ async function everyPopupFocusable(page:Page,popup:Locator,kind:string,contextNa
  await record('popup-all-native-focusables-'+kind+'-'+contextName,{expected:names,controls:evidence});
 }
 
-for(const c of contexts){
+// Each scenario checks both sides of a live resize. A → B and C → D exercise all
+// four layouts, with both shrinking and growing viewports, once per scenario.
+for(const [c,changed] of [[contexts[0],contexts[1]],[contexts[2],contexts[3]]] as const){
  test(`residual anchor manual scroll ${c.name}: window/local current threshold, end, hidden targets and same-instance environment`,async({page})=>{
   await ready(page,c);
   for(const local of [false,true]){
@@ -72,7 +74,7 @@ for(const c of contexts){
    }
    const before=await page.evaluate(id=>(window as any).__runtime.inspect(id).events.filter((e:any)=>e.name==='selected').length,id);
    await page.evaluate(local=>{const r=document.querySelector<HTMLElement>('#residual-scroll-root')!;if(local)r.scrollTop=r.scrollHeight;else scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});},local);await current(nav,'見出し 2');
-   await environment(page,contexts[(contexts.indexOf(c)+1)%4]!);
+   await environment(page,changed);
    const changedGeometry=await page.evaluate(local=>{const root=document.querySelector<HTMLElement>('#residual-scroll-root')!,height=local?root.clientHeight:document.documentElement.clientHeight,line=(local?root.getBoundingClientRect().top+root.clientTop:0)+height*.1+12+17,positions=[0,1,2].map(i=>document.querySelector('#residual-target-'+i)!.getBoundingClientRect().top),atEnd=local?root.scrollTop+root.clientHeight>=root.scrollHeight-1:scrollY+innerHeight>=document.documentElement.scrollHeight-1;const passed=positions.map((top,i)=>({top,i})).filter(x=>x.top<=line+1);return {line,positions,atEnd,expected:atEnd?2:passed.at(-1)?.i??0};},local);
    await current(nav,'見出し '+changedGeometry.expected);await record('stationary-current-after-environment',{local,context:c,...changedGeometry});
    await page.evaluate(local=>{const r=document.querySelector<HTMLElement>('#residual-scroll-root')!;if(local)r.scrollTop=r.scrollHeight;else scrollTo({top:document.documentElement.scrollHeight,behavior:'instant'});},local);await current(nav,'見出し 2');
@@ -92,7 +94,7 @@ for(const c of contexts){
    await update(page,id,{edge,offset:17});await reference.evaluate((e,edge)=>{const n=e as HTMLElement;n.style.top=edge==='top'?'17px':'';n.style.bottom=edge==='bottom'?'17px':'';},edge);
    // Independent flow space permits the native bottom-sticky pinned interval.
    await page.locator('.residual-sticky-before').evaluateAll((nodes,edge)=>nodes.forEach(e=>(e as HTMLElement).style.blockSize=edge==='bottom'?'900px':'0px'),edge);
-   for(const context of [c,contexts[(contexts.indexOf(c)+1)%4]!]){
+   for(const context of [c,changed]){
     await environment(page,context);await settle(page);const origin=await measure(),scopeStart=origin.scopeInnerTop+origin.scrollY,scopeEnd=origin.scopeInnerBottom+origin.scrollY,stickyHeight=origin.actual.height,offset=17;
     const terminal=edge==='top'?scopeEnd-stickyHeight-offset:scopeStart+stickyHeight-origin.viewport+offset;
     const samples=edge==='top'?[{phase:'pinned',top:scopeStart+Math.min(300,(scopeEnd-scopeStart-stickyHeight)/2)},{phase:'before-end',top:terminal-24},{phase:'at-end',top:terminal},{phase:'after-end',top:terminal+24}]:[{phase:'pinned',top:terminal+450},{phase:'before-end',top:terminal+24},{phase:'at-end',top:terminal},{phase:'after-end',top:terminal-24},{phase:'after-natural-end',top:terminal+924}];
@@ -121,7 +123,7 @@ for(const c of contexts){
    await editor.evaluate(e=>{const n=e as HTMLElement;n.style.setProperty('position','fixed');n.style.setProperty('left','16px');n.style.setProperty('top','180px');n.style.setProperty('inline-size',(innerWidth+120)+'px','important');n.style.setProperty('max-inline-size','none','important');});
    await editor.press('ArrowDown');await expect(popup).toBeVisible();
    const observations=[];
-   for(const context of [c,contexts[(contexts.indexOf(c)+1)%4]!]){
+   for(const context of [c,changed]){
     await environment(page,context);await editor.evaluate(e=>(e as HTMLElement).style.setProperty('inline-size',(innerWidth+120)+'px','important'));await settle(page);expect((await editor.boundingBox())!.width).toBeGreaterThan(context.width);
     observations.push(await popupBounds(popup));
     if(kind==='Combobox'){
@@ -161,7 +163,7 @@ for(const c of contexts){
   const editor=kind==='Tooltip'?null:wrapper.getByRole('textbox',{name:'保持するpopup入力'}),draft='更新後も保持する下書き';
   if(editor){await editor.fill(draft);await editor.evaluate(e=>(e as HTMLElement).dataset['retained']='same');}
   const retainedEditor=editor?await editor.elementHandle():null;
-  for(const context of [c,contexts[(contexts.indexOf(c)+1)%4]!]){
+  for(const context of [c,changed]){
    if(editor)await editor.focus();else await wrapper.locator('.anchor').focus();
    await environment(page,context);
    if(editor){expect(await editor.evaluate((e,retained)=>e===retained,retainedEditor)).toBe(true);await expect(editor).toHaveValue(draft);await expect(editor).toBeFocused();await expect(editor).toHaveAttribute('data-retained','same');}else await expect(wrapper.locator('.anchor')).toBeFocused();
