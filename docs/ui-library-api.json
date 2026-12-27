@@ -23718,7 +23718,7 @@
     },
     {
       "path": "templates/angular/navigation-tree.ts",
-      "sha256": "b4d6701b9fe9ddffe6f1d08f4a61160a59d08625b203698b9e1f0db76e56cd16",
+      "sha256": "4bb41146c2ae482b4ad182e21d6efcff4d42a2f3d4bb7f26a60d8b6276583351",
       "declarations": [
         {
           "name": "SideNav",

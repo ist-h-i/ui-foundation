@@ -271,7 +271,7 @@ for (const {modal, width, height} of [
     await page.goto('/catalog');
     await page.evaluate(() => document.documentElement.style.fontSize = '200%');
     const button = (name: string) => page.getByRole('button', {name, exact:true});
-    if (modal) await button('DynamicDialogを開く').click();
+    if (modal) await button('DynamicDialogを開く').press('Enter');
     const trigger = button(modal ? 'Dialog内通知を表示' : '同じ通知を追加');
     await trigger.evaluate(node => node.scrollIntoView({block:'end'}));
     await trigger.press('Enter');
@@ -284,6 +284,7 @@ for (const {modal, width, height} of [
       const edge = dialog?.getBoundingClientRect();
       const css = getComputedStyle(element);
       const ring = (parseFloat(css.outlineWidth) || 0) + (parseFloat(css.outlineOffset) || 0);
+      if (!element.matches(':focus-visible') || css.outlineStyle === 'none' || !(parseFloat(css.outlineWidth) > 0)) return false;
       const top = (edge?.top ?? 0) + (dialog?.clientTop ?? 0);
       const bottom = top + (dialog?.clientHeight ?? innerHeight);
       if (box.top - ring < top - 1 || box.bottom + ring > bottom + 1) return false;
@@ -370,7 +371,13 @@ test('catalog commands keep a visible boundary, target size and readable label',
         const css = getComputedStyle(node);
         const minimum = parseFloat(css.getPropertyValue('--ui-size-control'));
         const size = minimum >= 44 && rect.width >= minimum && rect.height >= minimum;
-        const boundary = parseFloat(css.borderTopWidth) > 0 && css.borderTopStyle !== 'none';
+        const sample = document.createElement('span');
+        sample.style.color = 'var(--ui-color-border)';
+        node.append(sample);
+        const expected = getComputedStyle(sample).color;
+        sample.remove();
+        const boundary = parseFloat(css.borderTopWidth) > 0 && css.borderTopStyle !== 'none' &&
+          css.borderTopColor === expected && expected !== 'rgba(0, 0, 0, 0)';
         const fits = node.scrollWidth <= node.clientWidth + 1 && rect.left >= -1 && rect.right <= innerWidth + 1;
         return size && boundary && fits ? [] : [{label:node.textContent?.trim(), height:rect.height, boundary, fits}];
       }));
