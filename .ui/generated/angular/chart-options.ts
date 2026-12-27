@@ -92,6 +92,30 @@ function timeAxis(axis: ChartAxis, vertical: boolean, kind: ChartKind, series: r
  };
  return {values, format, rowCount};
 }
+// Keep the source category as the lookup key. Only break its displayed text.
+// An indivisible name may be wider than the scroll viewport even on a wide plot.
+function categoryLabel(label: string, theme: SpecialistTheme, geometry?: ChartGeometry): string {
+ const measure = geometry?.measureText;
+ if (!measure || !geometry.width) return label;
+ const limit = Math.max(theme.fontSize, geometry.width - theme.gap * 2);
+ const rows: string[] = [];
+ for (const part of label.split('\n')) {
+   if (measure(part) <= limit) { rows.push(part); continue; }
+   let line = '';
+   for (const word of part.split(/(?<=\S)(?=\s)/u)) {
+     if (line && measure(line + word) > limit) { rows.push(line); line = ''; }
+     const text = line ? word : word.trimStart();
+     if (measure(text) <= limit) { line += text; continue; }
+     const graphemes = new Intl.Segmenter(undefined,{granularity:'grapheme'});
+     for (const {segment} of graphemes.segment(text)) {
+       if (line && measure(line + segment) > limit) { rows.push(line); line = ''; }
+       line += segment;
+     }
+   }
+   rows.push(line);
+ }
+ return rows.join('\n');
+}
 /** Reserve real text space; category labels remain complete in a locally scrollable plot. */
 export function chartPlotLayout(kind:ChartKind,series:readonly ChartSeries[],x:ChartAxis,y:ChartAxis,legend:boolean,compact:boolean,theme:SpecialistTheme,geometry:ChartGeometry,presentation:ChartPresentation,visibleSeries:readonly ChartSeries[]=series):ChartPlotLayout {
  const number=new Intl.NumberFormat(presentation.locale,presentation.numberOptions);
@@ -112,20 +136,26 @@ export function chartPlotLayout(kind:ChartKind,series:readonly ChartSeries[],x:C
    : [...points.filter(point=>point.value!==null).map(point=>number.format(kind==='scatter'?(point.y??point.value!):point.value!)),
       ...[y.min,y.max,0].filter((v):v is number=>v!==undefined).map(v=>number.format(v))];
  const lineHeight=geometry.lineHeight>0?geometry.lineHeight:theme.fontSize*2;
- const timeWidth = (labels: readonly string[]) => {
-   const measure = geometry.measureText ?? width;
+ const measure = geometry.measureText ?? width;
+ const labelWidth = (label: string) => {
    let widest = theme.fontSize;
-   for (const label of labels) {
-     for (const line of label.split('\n')) widest = Math.max(widest, measure(line));
-   }
+   for (const line of label.split('\n')) widest = Math.max(widest, measure(line));
    return widest;
  };
- const ySpace = timeY ? timeWidth(yLabels) : longest(yLabels);
- const xSpace=x.type==='category'?xLabels.reduce((total,label)=>total+width(label)+theme.gap,theme.gap)
-   :x.type==='time'?timeWidth(xLabels)*3+theme.gap*2
-   :longest(xLabels)*4;
+ const widest = (labels: readonly string[]) => labels.reduce((max,label) => Math.max(max,labelWidth(label)),theme.fontSize);
+ const ySpace = timeY ? widest(yLabels) : longest(yLabels);
+ // Category centers are equidistant. Each gap needs the two neighboring
+ // half-widths. The first and last bands also need room at the plot edges.
+ const categories = x.type === 'category' ? xLabels.map(label => categoryLabel(label,theme,geometry)) : [];
+ const bands = categories.map(labelWidth);
+ let band = Math.max(bands[0] ?? 0, bands.at(-1) ?? 0);
+ for (let i = 1; i < bands.length; i++) band = Math.max(band, (bands[i-1]+bands[i])/2);
+ const xSpace = x.type === 'category' ? (band+theme.gap)*bands.length+theme.gap
+   : x.type === 'time' ? widest(xLabels)*3+theme.gap*2
+   : longest(xLabels)*4;
  const verticalRows = y.type === 'category' ? Math.max(1,yLabels.length) : Math.max(8, (timeY?.rowCount ?? 1)*3+2);
- const horizontalRows = Math.max(2,timeX?.rowCount ?? 1);
+ const horizontalRows = categories.reduce((count,label) => Math.max(count,label.split('\n').length),
+   Math.max(2,timeX?.rowCount ?? 1));
  const visualSpace=kind==='heatmap'?longest(points.map(point=>number.format(point.value??0)))+theme.gap*3:0;
  return {width:Math.max(geometry.width,Math.max(xSpace,width(x.label))+ySpace+theme.fontSize+lineHeight+theme.gap*6+visualSpace),height:Math.max(width(y.label),lineHeight*verticalRows)+lineHeight*horizontalRows+theme.gap*4+(legend?lineHeight+theme.gap*3:0)};
 }
@@ -153,12 +183,18 @@ export function chartOptions(kind:ChartKind,series:readonly ChartSeries[],x:Char
     if (vertical && x.type === 'time' && configuration.type === 'value') {
       return {...common, type:'value' as const, axisLabel:{...common.axisLabel, verticalAlignMinLabel:'bottom' as const}};
     }
-    return configuration.type==='category'?{...common,type:'category' as const,data:[...data],axisLabel:{...common.axisLabel,interval:0},...(kind==='heatmap'?{boundaryGap:true}:{})}:{...common,type:configuration.type};
+    if (configuration.type === 'category') {
+      const formatter = !vertical && !compact && geometry?.measureText
+        ? (label:string) => categoryLabel(label,theme,geometry) : undefined;
+      return {...common,type:'category' as const,data:[...data],axisLabel:{...common.axisLabel,interval:0,formatter},
+        ...(kind==='heatmap'?{boundaryGap:true}:{})};
+    }
+    return {...common,type:configuration.type};
   };
   const axes={xAxis:axis(x,kind==='heatmap'?heatX:labels),yAxis:axis(y,heatY,true)};
   const normalized:unknown[]=series.map<unknown>((s,index)=>{
     const base={id:s.id,name:s.id,selectedMode:'single',animation:!theme.reducedMotion,itemStyle:{color:colors[index%colors.length]},emphasis:{focus:'series'}};
-    if(['line','bar','area'].includes(kind))return {...base,type:kind==='bar'?'bar':'line',data:x.type==='category'||compact?labels.map(label=>{const p=s.points.find(p=>p.label===label);return p?point(s.id,p):{name:label,value:null};}):s.points.map((p,index)=>({...point(s.id,p),value:[p.x??index,p.value]})),connectNulls:false,areaStyle:kind==='area'?{}:undefined};
+    if(['line','bar','area'].includes(kind))return {...base,type:kind==='bar'?'bar':'line',data:x.type==='category'?labels.map(label=>{const p=s.points.find(p=>p.label===label);return p?point(s.id,p):{name:label,value:null};}):s.points.map((p,index)=>({...point(s.id,p),value:[p.x??index,p.value]})),connectNulls:false,areaStyle:kind==='area'?{}:undefined};
     if(kind==='pie'||kind==='doughnut')return {...base,type:'pie',radius:kind==='doughnut'?[`${Math.min(60,90/Math.max(series.length,1))*.5}%`,`${Math.min(60,90/Math.max(series.length,1))}%`]:`${Math.min(60,90/Math.max(series.length,1))}%`,center:[`${(index+.5)*100/Math.max(series.length,1)}%`,'50%'],label:{color:theme.text},data:s.points.filter(p=>p.value!==null).map(p=>point(s.id,p))};
     if(kind==='scatter'||kind==='heatmap')return {...base,type:kind,data:s.points.filter(p=>p.value!==null).map(p=>({...point(s.id,p),value:kind==='heatmap'?[String(p.x),String(p.y),p.value]:[p.x,p.y,p.value]}))};
     if(kind==='radar')return {...base,type:'radar',data:labels.every(label=>s.points.some(p=>p.label===label&&p.value!==null))?[{name:s.id,value:labels.map(label=>s.points.find(p=>p.label===label)!.value)}]:[],lineStyle:{type:index%2?'dashed':'solid'}};
@@ -169,5 +205,5 @@ export function chartOptions(kind:ChartKind,series:readonly ChartSeries[],x:Char
     return {...base,type:'treemap',left:`${index*100/Math.max(series.length,1)}%`,width:`${100/Math.max(series.length,1)}%`,roam:false,breadcrumb:{show:false},leafDepth:undefined,label:{color:theme.onAction},data:s.points.filter(p=>p.value!==null).map(p=>point(s.id,p))};
   }).filter((_item,index)=>graphicLegend||!hiddenSeries.includes(series[index].id)).flatMap(item=>Array.isArray(item)?item:[item]);
   const axisKind=['line','bar','area','scatter','heatmap'].includes(kind);
-  return {animation:!theme.reducedMotion,backgroundColor:theme.surface,color:colors,textStyle:{fontFamily:theme.font,fontSize:theme.fontSize,color:theme.text},aria:{enabled:true,decal:{show:true}},tooltip:{show:false},legend:{show:graphicLegend&&legend&&!compact,top:0,textStyle:{color:theme.text,fontSize:theme.fontSize,lineHeight},type:'scroll',data:series.map(item=>item.id),formatter:(id:string)=>series.find(item=>item.id===id)?.label??id,selected:Object.fromEntries(series.map(item=>[item.id,!hiddenSeries.includes(item.id)]))},grid:axisKind?{left:theme.gap,right:kind==='heatmap'&&!compact?Math.max(theme.fontSize,...series.flatMap(item=>item.points.map(point=>[...numberLabel(point.value??0)].length*theme.fontSize)))+theme.gap*3:theme.gap,top:legend&&!compact?lineHeight+theme.gap*3:theme.gap,bottom:theme.gap,outerBoundsMode:compact?'none':'same',outerBoundsContain:'all'}:undefined,...(kind==='heatmap'?{xAxis:{...axes.xAxis,show:!compact},yAxis:{...axes.yAxis,show:!compact}}:axisKind&&!compact?axes:axisKind?{xAxis:{type:'category',show:false,data:labels},yAxis:{type:'value',show:false}}:{}),radar:kind==='radar'?{radius:theme.controlSize*2,center:['50%','50%'],indicator:labels.map(name=>({name,max:y.max??Math.max(1,...series.flatMap(s=>s.points.map(p=>p.value??0)))})),axisName:{color:theme.text,fontSize:theme.fontSize,fontFamily:theme.font},axisLine:{lineStyle:{color:theme.border}},splitLine:{lineStyle:{color:theme.border}}}:undefined,visualMap:kind==='heatmap'?{right:theme.gap,top:legend?lineHeight+theme.gap*3:theme.gap,itemWidth:theme.gap,itemHeight:theme.fontSize*6,min:Math.min(0,...series.flatMap(s=>s.points.map(p=>p.value??0))),max:Math.max(1,...series.flatMap(s=>s.points.map(p=>p.value??0))),show:!compact,calculable:false,formatter:numberLabel,inRange:{color:[theme.surface,theme.action]},textStyle:{color:theme.text,fontSize:theme.fontSize,lineHeight}}:undefined,series:normalized as SeriesOption[]};
+  return {animation:!theme.reducedMotion,backgroundColor:theme.surface,color:colors,textStyle:{fontFamily:theme.font,fontSize:theme.fontSize,color:theme.text},aria:{enabled:true,decal:{show:true}},tooltip:{show:false},legend:{show:graphicLegend&&legend&&!compact,top:0,textStyle:{color:theme.text,fontSize:theme.fontSize,lineHeight},type:'scroll',data:series.map(item=>item.id),formatter:(id:string)=>series.find(item=>item.id===id)?.label??id,selected:Object.fromEntries(series.map(item=>[item.id,!hiddenSeries.includes(item.id)]))},grid:axisKind?{left:theme.gap,right:kind==='heatmap'&&!compact?Math.max(theme.fontSize,...series.flatMap(item=>item.points.map(point=>[...numberLabel(point.value??0)].length*theme.fontSize)))+theme.gap*3:theme.gap,top:legend&&!compact?lineHeight+theme.gap*3:theme.gap,bottom:theme.gap,outerBoundsMode:compact?'none':'same',outerBoundsContain:'all'}:undefined,...(axisKind?{xAxis:{...axes.xAxis,show:!compact},yAxis:{...axes.yAxis,show:!compact}}:{}),radar:kind==='radar'?{radius:theme.controlSize*2,center:['50%','50%'],indicator:labels.map(name=>({name,max:y.max??Math.max(1,...series.flatMap(s=>s.points.map(p=>p.value??0)))})),axisName:{color:theme.text,fontSize:theme.fontSize,fontFamily:theme.font},axisLine:{lineStyle:{color:theme.border}},splitLine:{lineStyle:{color:theme.border}}}:undefined,visualMap:kind==='heatmap'?{right:theme.gap,top:legend?lineHeight+theme.gap*3:theme.gap,itemWidth:theme.gap,itemHeight:theme.fontSize*6,min:Math.min(0,...series.flatMap(s=>s.points.map(p=>p.value??0))),max:Math.max(1,...series.flatMap(s=>s.points.map(p=>p.value??0))),show:!compact,calculable:false,formatter:numberLabel,inRange:{color:[theme.surface,theme.action]},textStyle:{color:theme.text,fontSize:theme.fontSize,lineHeight}}:undefined,series:normalized as SeriesOption[]};
 }

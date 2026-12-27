@@ -87,3 +87,40 @@ test('long dates keep the day and suffix together on a narrow time axis', () => 
    assert.equal(rows.join('').replace(/\s/g,''),formatted.replace(/\s/g,''));
  }
 });
+test('compact Cartesian charts hide guides and retain coordinates, domains and missing readings', () => {
+  const start = Date.UTC(2026, 9, 6, 1);
+  const x = {label:'Time', type:'time' as const, min:start-600000, max:start+250*60000};
+  const y = {label:'Reading', type:'value' as const, min:0, max:10};
+  const presentation = {locale:'ja-JP',timeZone:'Asia/Tokyo',numberOptions:{},dateTimeOptions:{}};
+  const points = [0, 1, 120, 240].map((minute, i) => ({
+    id:String(i), label:'Reading '+i, x:start+minute*60000, y:i+2, value:i === 2 ? null : i+3,
+  }));
+  for (const kind of ['line','area','bar','scatter'] as const) {
+    const compact = chartOptions(kind, [{id:'s',label:'Series',points}], x, y, true, null, theme,
+      true, [], presentation) as any;
+    assert.equal(compact.legend.show, false);
+    for (const [axis, spec] of [[compact.xAxis, x], [compact.yAxis, y]]) {
+      assert.equal(axis.show, false);
+      assert.deepEqual([axis.type, axis.min, axis.max], [spec.type, spec.min, spec.max], kind);
+    }
+    const values = kind === 'scatter'
+      ? points.filter(p => p.value !== null).map(p => [p.x, p.y, p.value])
+      : points.map(p => [p.x, p.value]);
+    assert.deepEqual(compact.series[0].data.map((d: {value:unknown}) => d.value), values, kind);
+  }
+});
+
+test('wrapping long categories preserves graphemes and the original selection keys', () => {
+  const name = '島のか\u3099け👩‍🔬観測地点';
+  const data = [{id:'s',label:'Stations',points:[{id:'p',label:name,value:1}]}];
+  const geometry = {width:80,lineHeight:24,measureText:(text:string) => [...text].length*16};
+  const options = chartOptions('bar',data,{type:'category',label:'Name'},{type:'value',label:'Value'},
+    false,{seriesId:'s',pointId:'p'},theme,false,[],undefined,geometry) as any;
+  const lines = options.xAxis.axisLabel.formatter(name).split('\n') as string[];
+  assert.ok(lines.length > 1 && lines.every(line => geometry.measureText(line) <= geometry.width));
+  assert.equal(lines.join(''),name);
+  assert.ok(lines.some(line => line.includes('か\u3099')) && lines.some(line => line.includes('👩‍🔬')));
+  assert.deepEqual(options.xAxis.data,[name]);
+  const datum = options.series[0].data[0];
+  assert.deepEqual([datum.name,datum.id,datum.selected],[name,'p',true]);
+});

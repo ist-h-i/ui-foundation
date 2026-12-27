@@ -78,6 +78,8 @@ git ls-tree -r --name-only 2a3c554601c4d5839e759752ff04da3cdfeed671 research/dyn
 
 [時間軸](../../templates/angular/chart-options.ts)は、日付と時刻を一緒に置くと表示枠に収まらない場合に、同じ軸の時刻をそろえて改行する。明示した範囲または表示中の系列の両端を優先し、表示が重複しないときだけ中点も候補にする。目盛りは時間の尺度で、観測があったことを意味しない。[併設の表](../../templates/angular/chart.ts)には全件の値を残す。指定タイムゾーンでの日時とミリ秒の原値を照合できる。タイムゾーンの指定に不備があっても、原値は百分率などに変換せず残す。[文字拡大とタイムゾーンの試験](../../tests/ui/foundation.spec.ts)と[系列の種類を変える試験](../../tests/ui/specialist-chart-explorer.spec.ts)で確かめる。
 
+小型のグラフで目盛りを隠しても、軸の種類・範囲・観測点の座標を保つ。例えば10時、10時1分、14時の3点を同じ間隔で描くと、最初の1分間の変化を緩やかに見せてしまう。先頭から2点目の距離が全区間の1/240になることを確かめる。横のカテゴリ名は表示用の文字だけを折り返し、非表示系列の名前も含めて隣り合うラベルと両端が収まる幅を取る。[元データと選択の試験](../../tests/model/foundation-chart-presentation.test.ts)で改行が選択キーに混ざらないことを確かめる。
+
 [月の選択](../../templates/angular/calendar.ts)、[メニューの操作対象](../../templates/angular/menu.ts)、[展開した本文](../../templates/angular/panels.ts)には、名前と操作の範囲が一緒に伝わる役割を持たせる。[操作の試験](../../tests/ui/design-consistency.spec.ts)は名前で対象を探し、キーボードでの開閉とフォーカスの戻り先も確認する。
 
 [通知](../../templates/angular/notifications.ts)を画面の端に固定すると、狭いダイアログでは押したボタン自体を覆う場合がある。[通知の例](../../tests/fixture-app/dialog-variants-catalog.ts)では、利用者が求めた通知を本文中のボタンの直後に表示する。キーボードで通知の操作へ進み、閉じた後に元のボタンが見えるところまでを確かめる。背景の通知で別の入力からフォーカスを奪わない。

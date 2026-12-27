@@ -91,6 +91,35 @@ test('time axes preserve irregular endpoints when the calendar suggests a nearby
   expect(await page.evaluate(id => (window as any).__runtime.inspect(id).errors, id)).toEqual([]);
 });
 
+test('a compact time plot keeps one minute much shorter than four hours', async ({page}) => {
+  await page.setViewportSize({width:1280, height:720});
+  await page.goto('/catalog/static-runtime');
+  const id = await page.evaluate(() => {
+    const start = Date.UTC(2026,9,6,1);
+    return (window as any).__runtime.create('Chart', {
+      kind:'line', compact:true, locale:'ja-JP', timeZone:'Asia/Tokyo',
+      dateTimeOptions:{hour:'2-digit',minute:'2-digit',hourCycle:'h23'},
+      xAxis:{type:'time',label:'Time',min:start-600000,max:start+250*60000},
+      yAxis:{type:'value',label:'Value',min:0,max:10},
+      series:[{id:'s',label:'Readings',points:[0,1,240].map((minutes,i) => ({
+        id:String(i),label:'Reading '+i,x:start+minutes*60000,value:[2,8,5][i],
+      }))}],
+    });
+  });
+  const chart = page.locator(`[data-runtime-id="${id}"]`);
+  for (const time of ['10:00','10:01','14:00']) await expect(chart.locator('tbody')).toContainText(time);
+  await expect(chart.locator('svg')).toBeVisible();
+  await expect(chart.locator('svg text')).toHaveCount(0);
+  const centers = await chart.locator('svg path').evaluateAll(paths => paths
+    .map(p => p.getBoundingClientRect())
+    .filter(box => box.width > 0 && box.height > 0 && Math.abs(box.width-box.height) < 0.1)
+    .map(box => box.left+box.width/2).sort((a,b) => a-b));
+  expect(centers).toHaveLength(3);
+  const [first, next, last] = centers;
+  expect(last-first).toBeGreaterThan(240);
+  expect((next-first)/(last-first)).toBeCloseTo(1/240, 3);
+});
+
 test('a time axis follows visible series while the category axis retains all of its labels', async ({page}) => {
   await page.setViewportSize({width:320,height:800});
   await page.goto('/catalog/static-runtime');
@@ -102,24 +131,27 @@ test('a time axis follows visible series while the category axis retains all of 
       xAxis:{type:'category',label:'Group'}, yAxis:{type:'time',label:'Time'},
       dateTimeOptions:{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'},
       hiddenSeries:['other'], series:[
-        {id:'visible',label:'Visible',points:[{id:'a',label:'A',value:start},{id:'b',label:'B',value:start+3600000}]},
-        {id:'other',label:'Other',points:Array.from({length:6},(_,i) => ({
-          id:String(i),label:'Group '+i,value:0,
+        {id:'visible',label:'Visible',points:Array.from('ABCDEFGH', (label,i) => ({id:label,label,value:start+i*3600000/7}))},
+        {id:'other',label:'Other',points:Array.from({length:2},(_,i) => ({
+          id:String(i),label:'Hidden category #'+i,value:0,
         }))},
       ],
     });
   });
   const chart = page.locator(`[data-runtime-id="${id}"]`);
   const labels = chart.locator('svg text');
-  await expect(labels.filter({hasText:/^Group [0-5]$/})).toHaveCount(6);
+  await expect(labels.filter({hasText:/^[A-H]$/})).toHaveCount(8);
+  const words = await labels.allTextContents();
+  for (const i of [0,1]) expect(words.join(' ').replace(/\s+/g,' ')).toContain('Hidden category #'+i);
   for (const time of ['10:00','11:00']) await expect(labels.filter({hasText:time})).toHaveCount(1);
   await expect.soft(labels.filter({hasText:/6日/}).first()).toBeVisible();
   await expect.soft(labels.filter({hasText:/1970/})).toHaveCount(0);
   const bounds = await labels.evaluateAll(nodes => {
     const plot = nodes[0].closest('svg')!.getBoundingClientRect();
+    const frame = nodes[0].closest('.ui-specialist-plot-scroll')!.clientWidth;
     const boxes = nodes.map(node => node.getBoundingClientRect());
     return {
-      clipped:boxes.some(r => r.left < plot.left-1 || r.right > plot.right+1 || r.top < plot.top-1 || r.bottom > plot.bottom+1),
+      clipped:boxes.some(r => r.width > frame+1 || r.left < plot.left-1 || r.right > plot.right+1 || r.top < plot.top-1 || r.bottom > plot.bottom+1),
       overlap:boxes.some((a,i) => boxes.slice(i+1).some(b =>
         a.left < b.right-1 && b.left < a.right-1 && a.top < b.bottom-1 && b.top < a.bottom-1)),
     };
