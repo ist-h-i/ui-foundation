@@ -38,7 +38,9 @@ for(const profile of ['guided','dense'])test.describe(`collection catalog ${prof
    const view=page.locator('ui-data-view'), labels=view.locator('li label');
    const editor=view.getByRole('textbox',{name:'記録10のメモ'}),handle=await editor.elementHandle();
    await editor.fill('保持した入力');
+   await expect(view.locator('ul')).toHaveAttribute('data-layout','list');
    await view.getByRole('button',{name:'グリッド表示',exact:true}).click();
+   await expect(view.locator('ul')).toHaveAttribute('data-layout','grid');
    await expect(editor).toHaveValue('保持した入力');
    expect(await editor.evaluate((node,old)=>node===old,handle)).toBe(true);
    await view.getByRole('combobox',{name:'並び順',exact:true}).selectOption('asc');

@@ -106,13 +106,16 @@ test('actual source, checker, configuration and test dependency drift invalidate
 
 test('each reference to one evidence file must match both the digest and the anchor', async t => {
   const { root, writeRegistry } = await fixture(t);
-  const input = registryInput();
-  const proofs = input.reviews[0].evidence;
-  proofs.push({ ...proofs[0], sha256: digest('different bytes') }, { ...proofs[0], anchor: 'absent assertion' });
-  await writeRegistry(input);
-  const result = await checkWarningReviews(root, report());
-  assert.equal(result.valid, false);
-  for (const code of ['missing-anchor', 'proof-drift']) {
+  for (const [code, change] of [
+    ['missing-anchor', { anchor: 'absent assertion' }],
+    ['proof-drift', { sha256: digest('different bytes') }],
+  ] as const) {
+    const input = registryInput();
+    const proofs = input.reviews[0].evidence;
+    proofs.push({ ...proofs[0], ...change });
+    await writeRegistry(input);
+    const result = await checkWarningReviews(root, report());
+    assert.equal(result.valid, false, code);
     assert.ok(result.issues.some(issue => issue.code === code && issue.file === evidence), code);
   }
 });

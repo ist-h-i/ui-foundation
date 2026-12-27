@@ -23,7 +23,7 @@
     "src/check/types.ts": "99dfc828f2a1b8e4428457f4121f406942ffac375e933fee87da9f3f802e2016",
     "src/warning-review.ts": "f71c49f952cfdf32ad5857ace57f5352d7b9960b443dc84ee260e1ace2eb55b6",
     "src/warning-review-cli.ts": "9751597d24dadd07f0db8a59dad2421044f1ab345794e00b271ddf32ee7a24a5",
-    "tests/static/warning-review.test.ts": "f669dfbf16fd57091e0de4baf1d1ee6a2dd289363ee75ca37ea6c7071be0d444",
+    "tests/static/warning-review.test.ts": "ff993727620dcb710655163ef7fa6559e205a94f790e123fdc0414459ff21504",
     "tests/static/write-sinks.test.ts": "8ec17aad28c151b6e22522fad1aabfc2a551ef7000a93df4e548af57c4bfd610",
     "tests/static/write-sinks-portable.test.ts": "92c4d1beeca78d12bb9da1b0038d666013f3143958ee23aa5a7eea96b0ef07a4",
     "src/sync-lock.ts": "6145864d21dc441d7477284c46d69b944679382fe04e1fec10d65882a885b3f0",

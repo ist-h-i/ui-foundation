@@ -8,7 +8,20 @@ for(const profile of profiles){
  test.describe(profile+': specialist functional',()=>{
   test.beforeEach(async({page})=>{await openSpecialistCatalog(page,profile);});
   test('Chart: numeric axis, selection, explicit missing and comparison',async({page})=>{
- await page.getByLabel('グラフの種別').selectOption('line');await page.getByLabel('数値軸',{exact:true}).check();await expect(page.locator('#chart > ui-chart [role=alert]')).toHaveCount(0);await page.getByLabel('数値軸',{exact:true}).uncheck();await page.getByRole('button',{name:'承認を選択',exact:true}).press('Space');await expect(page.locator('[data-chart-selection]')).toHaveText('two');await expect(page.getByRole('button',{name:'承認を選択',exact:true})).toHaveAttribute('aria-pressed','true');await expect(page.locator('ui-sparkline')).toContainText('未取得 1件');await expect(page.locator('ui-sparkline')).toContainText('変化 2');
+   const numeric=page.getByLabel('数値軸',{exact:true});
+   const ticks=page.locator('#chart > ui-chart svg text');
+   await numeric.check();
+   // The y axis is numeric in either mode. Read the horizontal scale from the
+   // aligned endpoint labels of the three application points at x=0,1,2.
+   await expect.poll(()=>ticks.evaluateAll(nodes=>{
+    const ends=nodes.filter(n=>n.textContent==='0'||n.textContent==='2');
+    return ends.some(a=>a.textContent==='0'&&ends.some(b=>b.textContent==='2'
+     && Math.abs(a.getBoundingClientRect().y-b.getBoundingClientRect().y)<1
+     && a.getBoundingClientRect().x<b.getBoundingClientRect().x));
+   })).toBe(true);
+   await numeric.uncheck();
+   await expect(ticks).toContainText(['受付','承認','差戻し']);
+   await page.getByRole('button',{name:'承認を選択',exact:true}).press('Space');await expect(page.locator('[data-chart-selection]')).toHaveText('two');await expect(page.getByRole('button',{name:'承認を選択',exact:true})).toHaveAttribute('aria-pressed','true');await expect(page.locator('ui-sparkline')).toContainText('未取得 1件');await expect(page.locator('ui-sparkline')).toContainText('変化 2');
   });
   test('Gantt: periods, dependency, missing progress, scale and editing',async({page})=>{
  await openSpecialistSurface(page,'Gantt');await expect(page.locator('#gantt .ui-specialist-surface svg')).toBeVisible();await expect(page.locator('#gantt')).toContainText('未取得');await expect(page.locator('#gantt table')).toContainText('提出');await page.getByLabel('時間軸').selectOption('week');await page.getByLabel('承認 進捗を編集',{exact:true}).fill('40');await page.getByLabel('承認 進捗を編集',{exact:true}).press('Tab');await expect(page.locator('#gantt progress').last()).toHaveAttribute('value','40');await page.getByLabel('承認 開始',{exact:true}).fill('2026-10-09');await page.getByLabel('承認 開始',{exact:true}).press('Tab');await expect(page.locator('#gantt [role=alert]')).toHaveCount(0);
