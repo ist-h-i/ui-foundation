@@ -177,7 +177,8 @@ test('英語の見出しと目次は幅320px・文字200%でも単語の途中�
   await page.goto('/gallery.html?lang=en');
   await page.evaluate(() => document.documentElement.style.fontSize = '200%');
   const scenes = page.getByRole('navigation', {name:'Scenes'});
-  const checkWords = async (name: string) => {
+  const checkWords = async (title: string) => {
+    await expect(page.getByRole('heading', {level:1, name:title, exact:true})).toBeVisible();
     const split = await page.locator('h1, .chapter').evaluateAll(elements => {
       const words: string[] = [];
       for (const element of elements) {
@@ -188,33 +189,31 @@ test('英語の見出しと目次は幅320px・文字200%でも単語の途中�
           for (const match of (node.textContent ?? '').matchAll(/[a-z]+/gi)) {
             range.setStart(node, match.index);
             range.setEnd(node, match.index + match[0].length);
-            if (range.getClientRects().length > 1) words.push(match[0]);
+            if (range.getClientRects().length !== 1) words.push(match[0]);
           }
         }
       }
       return words;
     });
-    expect.soft(split, name).toEqual([]);
+    expect.soft(split, title).toEqual([]);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   };
   const open = async (name: string, title: string) => {
     await scenes.getByRole('button', {name}).press('Enter');
-    await expect(page.locator('h1')).toHaveText(title);
-    await checkWords(name);
+    await checkWords(title);
   };
   await open('Visit', 'Star party');
   await open('Stations', 'Station readings');
   await page.getByRole('button', {name:'Profile'}).press('Enter');
   await page.getByRole('combobox', {name:'Profile'}).selectOption('journal');
   await expect(page.locator('main')).toHaveAttribute('data-ui-profile', 'journal');
-  await checkWords('Stations / journal');
+  await checkWords('Station readings');
 
   await open('Journal', 'First light');
   const day = page.getByRole('radio', {name:'Day Sea breeze', exact:true});
   await day.press('Space');
   await expect(day).toBeChecked();
-  await expect(page.locator('h1')).toHaveText('Sea breeze');
-  await checkWords('Journal / Day');
+  await checkWords('Sea breeze');
 });
 
 test('英語の5画面は幅320pxでページが横にはみ出さず、axeの重大な違反がない', async ({ page }) => {
