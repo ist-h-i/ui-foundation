@@ -115,7 +115,31 @@ for(const profile of ['guided','dense'])test.describe('表示カタログ '+prof
  });
 
  test('Badge中心はRTL/LTRの入れ子で祖先方向に引きずられず枠内に収まる',async({page})=>{
-  await page.setViewportSize({width:320,height:800});await page.evaluate(()=>document.documentElement.style.fontSize='200%');const badge=page.locator('ui-badge');for(const parentRTL of [true,false]){await page.getByLabel('RTL',{exact:true}).setChecked(parentRTL);for(const direction of ['ltr','rtl']){await badge.evaluate((el,dir)=>el.setAttribute('dir',dir),direction);for(const position of ['top-center','bottom-center']){await page.getByLabel('Badge位置',{exact:true}).selectOption(position);const geometry=await badge.locator('.ui-badge-value').evaluate(el=>{const a=el.getBoundingClientRect(),b=el.parentElement!.getBoundingClientRect();return {offset:(a.left+a.right-b.left-b.right)/2,inside:a.left>=b.left-1&&a.right<=b.right+1};});expect(Math.abs(geometry.offset)).toBeLessThan(1);expect(geometry.inside).toBe(true);}}}expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+  await page.setViewportSize({width:320,height:800});
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  const badge=page.locator('ui-badge');
+  for(const parentRTL of [true,false]){
+   await page.getByLabel('RTL',{exact:true}).setChecked(parentRTL);
+   await expect(page.locator('main')).toHaveAttribute('dir',parentRTL?'rtl':'ltr');
+   for(const direction of ['ltr','rtl']){
+    await badge.evaluate((el,dir)=>el.setAttribute('dir',dir),direction);
+    for(const position of ['top-center','bottom-center']){
+     await page.getByLabel('Badge位置',{exact:true}).selectOption(position);
+     await expect(badge).toHaveAttribute('data-position',position);
+     const geometry=await badge.locator('.ui-badge-value').evaluate(el=>{
+      const value=el.getBoundingClientRect(),host=el.parentElement!.getBoundingClientRect();
+      return {
+       offset:(value.left+value.right-host.left-host.right)/2,
+       top:value.top-host.top,bottom:value.bottom-host.bottom,
+       inside:value.left>=Math.max(host.left,0)-1&&value.right<=Math.min(host.right,innerWidth)+1,
+      };
+     });
+     expect(Math.abs(geometry.offset)).toBeLessThan(1);
+     expect(Math.abs(position==='top-center'?geometry.top:geometry.bottom)).toBeLessThan(1);
+     expect(geometry.inside).toBe(true);
+    }
+   }
+  }
  });
 
  if (profile === 'guided') test('Tagは別々の選択/削除操作、無効/処理中、削除先のfocusを保つ',async({page})=>{
@@ -204,7 +228,13 @@ for(const profile of ['guided','dense'])test.describe('表示カタログ '+prof
  });
 
  test('320px/200%/RTL/reduced-motionでも全情報と操作を保持しaxe違反なし',async({page})=>{
-  await page.setViewportSize({width:320,height:800});await page.evaluate(()=>document.documentElement.style.fontSize='200%');await page.emulateMedia({reducedMotion:'reduce'});await page.getByLabel('RTL',{exact:true}).check();await page.getByLabel('項目列数',{exact:true}).selectOption('3');await page.getByLabel('項目を横に配置',{exact:true}).check();await page.getByLabel('意味色',{exact:true}).selectOption('warning');await expect(page.locator('main')).toHaveAttribute('dir','rtl');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);await expect(page.getByRole('button',{name:'全文を表示',exact:true})).toBeVisible();await page.getByRole('button',{name:'全文を表示',exact:true}).click();await expect(page.getByTestId('read-result')).toHaveText('全文 true');expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
+  await page.setViewportSize({width:320,height:800});
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  await expect(page.locator('main')).toHaveAttribute('dir','ltr');
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),'LTR overflow').toBeLessThanOrEqual(1);
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await page.getByLabel('RTL',{exact:true}).check();
+  await page.getByLabel('項目列数',{exact:true}).selectOption('3');await page.getByLabel('項目を横に配置',{exact:true}).check();await page.getByLabel('意味色',{exact:true}).selectOption('warning');await expect(page.locator('main')).toHaveAttribute('dir','rtl');expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);await expect(page.getByRole('button',{name:'全文を表示',exact:true})).toBeVisible();await page.getByRole('button',{name:'全文を表示',exact:true}).click();await expect(page.getByTestId('read-result')).toHaveText('全文 true');expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
   const summary=page.locator('ui-avatar-group summary');await summary.focus();await summary.press('Enter');await expect(page.getByText('森 あきら',{exact:true})).toBeVisible();await page.getByRole('button',{name:'透かし内の操作',exact:true}).click();await expect(page.getByTestId('watermark-result')).toHaveText('操作 1');expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
  });
 });
