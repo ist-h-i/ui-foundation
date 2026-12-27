@@ -9676,7 +9676,7 @@
     },
     {
       "path": "templates/angular/chart-options.ts",
-      "sha256": "4a1b097c10d9f0f0207a1e27cb9e7499396d5d98a9e73313de687d4038b3e94c",
+      "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606",
       "declarations": [
         {
           "names": [
@@ -9738,7 +9738,7 @@
     },
     {
       "path": "templates/angular/chart.ts",
-      "sha256": "40a5b779b8d60675e3fad3d79ac0946a858b7207f4d173f1752747e6aa652a4a",
+      "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
       "declarations": [
         {
           "name": "Chart",

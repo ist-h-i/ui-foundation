@@ -26,30 +26,68 @@ export function gaugeLayout(count:number,theme:SpecialistTheme,geometry?:ChartGe
  return {columns,rows,radius,labelWidth,lineHeight,detailHeight,titleOffset,detailOffset,height:count?rows*cellHeight:0,center:index=>[(index%columns+.5)*cellWidth,Math.floor(index/columns)*cellHeight+scale.padding+radius]};
 }
 export interface ChartPlotLayout {readonly width:number;readonly height:number;}
-// Keep the requested calendar and zone. A single long tick should not force
-// a second pan just to read its clock, even inside a scrollable plot.
-function timeTick(axis: ChartAxis, vertical: boolean, kind: ChartKind, series: readonly ChartSeries[],
+// Use the same measured labels for geometry and rendering. Automatic calendar
+// ticks close to an endpoint can hide that endpoint even with showMaxLabel.
+function timeAxis(axis: ChartAxis, vertical: boolean, kind: ChartKind, series: readonly ChartSeries[],
                   presentation: ChartPresentation, geometry?: ChartGeometry) {
  if (axis.type !== 'time') return undefined;
+ let first = Infinity, last = -Infinity;
+ for (const item of series) {
+   item.points.forEach((point, index) => {
+     if (kind === 'scatter' && point.value === null) return;
+     const coordinate = vertical ? (kind === 'scatter' ? point.y : point.value) : point.x ?? index;
+     if (coordinate == null) return;
+     first = Math.min(first, coordinate);
+     last = Math.max(last, coordinate);
+   });
+ }
+ const start = axis.min ?? first, end = axis.max ?? last;
  const {locale, timeZone, dateTimeOptions} = presentation;
  const date = timeZone === null ? null : new Intl.DateTimeFormat(locale, {...dateTimeOptions, timeZone});
- // Measure once for the axis. Proportional digits can otherwise put 10:00
- // and 11:00 on different baselines in adjacent ticks.
- const exceeds = (value: number | null | undefined) => value != null && date &&
-   geometry?.measureText && geometry.width > 0 && geometry.measureText(date.format(value)) > geometry.width;
- const wrap = exceeds(axis.min) || exceeds(axis.max) || series.some(item => item.points.some((point, index) =>
-   exceeds(vertical ? (kind === 'scatter' ? point.y : point.value) : point.x ?? index)));
- return (value: unknown): string => {
-   if (typeof value !== 'number' || !Number.isFinite(value)) return String(value ?? '');
+ const values: number[] = [];
+ if (Number.isFinite(start) && Number.isFinite(end) && start <= end) {
+   values.push(start);
+   if (start < end) {
+     if (date) {
+       const mid = (start + end) / 2;
+       const middle = date.format(mid);
+       if (middle !== date.format(start) && middle !== date.format(end)) values.push(mid);
+     }
+     values.push(end);
+   }
+ }
+ // Decide once for the entire axis. Proportional digits and month names differ
+ // in width, including dates between the first and last observations.
+ const {width = 0, measureText} = geometry ?? {};
+ const tooWide = (text:string) => width > 0 && !!measureText && measureText(text) > width;
+ const wrap = date && values.some(value => tooWide(date.format(value)));
+ const lines = (value:number):string[] => {
    if (!date) throw new RangeError('Chart time axis needs an explicit timezone.');
    const label = date.format(value);
-   if (!wrap) return label;
+   if (!wrap) return [label];
    const parts = date.formatToParts(value);
-   const clock = parts.findIndex(p => p.type === 'hour' || p.type === 'dayPeriod');
-   if (clock <= 0 || !parts.slice(0, clock).some(p => p.type !== 'literal')) return label;
-   const before = parts.slice(0, clock).map(p => p.value).join('').trimEnd();
-   return before + '\n' + parts.slice(clock).map(p => p.value).join('');
+   let clock = parts.findIndex(p => p.type === 'hour' || p.type === 'dayPeriod');
+   // Keep a connector such as "at" with the time, and never divide a number.
+   if (clock > 0 && parts[clock-1].type === 'literal' && /\p{L}/u.test(parts[clock-1].value)) clock--;
+   const calendar = clock > 0 ? parts.slice(0, clock).map(p => p.value).join('').trimEnd() : label;
+   const rows:string[] = [];
+   let line = '';
+   for (const word of calendar.match(/\s*\S+/gu) ?? []) {
+     if (line && tooWide(line + word)) { rows.push(line); line = ''; }
+     line += line ? word : word.trimStart();
+   }
+   if (line) rows.push(line);
+   if (clock > 0) rows.push(parts.slice(clock).map(p => p.value).join('').trimStart());
+   return rows;
  };
+ const labels = new Map<number,string[]>(date ? values.map(value => [value, lines(value)]) : []);
+ const rowCount = Math.max(1, ...Array.from(labels.values(), rows => rows.length));
+ const format = (value: unknown): string => {
+   if (typeof value !== 'number' || !Number.isFinite(value)) return String(value ?? '');
+   const rows = labels.get(value) ?? lines(value);
+   return '\n'.repeat(Math.max(0, rowCount-rows.length)) + rows.join('\n');
+ };
+ return {values, format, rowCount};
 }
 /** Reserve real text space; category labels remain complete in a locally scrollable plot. */
 export function chartPlotLayout(kind:ChartKind,series:readonly ChartSeries[],x:ChartAxis,y:ChartAxis,legend:boolean,compact:boolean,theme:SpecialistTheme,geometry:ChartGeometry,presentation:ChartPresentation):ChartPlotLayout {
@@ -57,15 +95,18 @@ export function chartPlotLayout(kind:ChartKind,series:readonly ChartSeries[],x:C
  if(kind==='gauge'){const min=y.min??0,max=y.max??100,scale=gaugeScaleGeometry(gaugeScaleLabels(min,max,value=>number.format(value)),theme,geometry);return {width:Math.max(geometry.width,(scale.radius+scale.padding)*2),height:0};}
  if(kind==='radar'){const radius=theme.controlSize*2,measure=geometry.measureText??((label:string)=>[...label].length*theme.fontSize),labelWidth=Math.max(theme.fontSize,...series.flatMap(item=>item.points.map(point=>measure(point.label)))),lineHeight=geometry.lineHeight>0?geometry.lineHeight:theme.fontSize*2;return {width:Math.max(geometry.width,2*(radius+labelWidth+theme.gap)),height:Math.max(theme.controlSize*5,2*(radius+lineHeight+theme.gap))};}
  if(compact||!['line','bar','area','scatter','heatmap'].includes(kind))return {width:geometry.width,height:0};
- const formatX = timeTick(x, false, kind, series, presentation, geometry) ?? number.format;
- const formatY = timeTick(y, true, kind, series, presentation, geometry) ?? number.format;
+ const timeX = timeAxis(x, false, kind, series, presentation, geometry);
+ const timeY = timeAxis(y, true, kind, series, presentation, geometry);
  const width=(label:string)=>[...label].length*theme.fontSize,longest=(labels:readonly string[])=>Math.max(theme.fontSize,...labels.map(width));
  const points=series.flatMap(item=>item.points),coordinates=(axis:'x'|'y')=>[...new Set(points.map(point=>String(point[axis])))];
- const xLabels=x.type==='category'?(kind==='heatmap'?coordinates('x'):[...new Set(points.map(point=>point.label))]):points.map((point,index)=>formatX(point.x??index));
- const yLabels=y.type==='category'?coordinates('y'):[...points.filter(point=>point.value!==null).map(point=>formatY(kind==='scatter'?(point.y??point.value!):point.value!)),...([y.min,y.max,0].filter((value):value is number=>value!==undefined).map(value=>formatY(value)))];
+ const xLabels = timeX ? timeX.values.map(timeX.format)
+   : x.type==='category' ? (kind==='heatmap'?coordinates('x'):[...new Set(points.map(point=>point.label))])
+   : points.map((point,index)=>number.format(point.x??index));
+ const yLabels = timeY ? timeY.values.map(timeY.format)
+   : y.type==='category'?coordinates('y')
+   : [...points.filter(point=>point.value!==null).map(point=>number.format(kind==='scatter'?(point.y??point.value!):point.value!)),
+      ...[y.min,y.max,0].filter((v):v is number=>v!==undefined).map(v=>number.format(v))];
  const lineHeight=geometry.lineHeight>0?geometry.lineHeight:theme.fontSize*2;
- // Reserve space for the two ends and a middle tick. Time ticks come from
- // the engine, so their count can exceed the requested number of intervals.
  const timeWidth = (labels: readonly string[]) => {
    const measure = geometry.measureText ?? width;
    let widest = theme.fontSize;
@@ -74,35 +115,39 @@ export function chartPlotLayout(kind:ChartKind,series:readonly ChartSeries[],x:C
    }
    return widest;
  };
- if (x.type === 'time') {
-   if (x.min !== undefined) xLabels.push(formatX(x.min));
-   if (x.max !== undefined) xLabels.push(formatX(x.max));
- }
- const ySpace = y.type === 'time' ? timeWidth(yLabels) : longest(yLabels);
+ const ySpace = timeY ? timeWidth(yLabels) : longest(yLabels);
  const xSpace=x.type==='category'?xLabels.reduce((total,label)=>total+width(label)+theme.gap,theme.gap)
    :x.type==='time'?timeWidth(xLabels)*3+theme.gap*2
    :longest(xLabels)*4;
+ const verticalRows = y.type === 'category' ? Math.max(1,yLabels.length) : Math.max(8, (timeY?.rowCount ?? 1)*3+2);
+ const horizontalRows = Math.max(2,timeX?.rowCount ?? 1);
  const visualSpace=kind==='heatmap'?longest(points.map(point=>number.format(point.value??0)))+theme.gap*3:0;
- return {width:Math.max(geometry.width,Math.max(xSpace,width(x.label))+ySpace+theme.fontSize+lineHeight+theme.gap*6+visualSpace),height:Math.max(width(y.label),lineHeight*(y.type==='category'?Math.max(1,yLabels.length):8))+lineHeight*2+theme.gap*4+(legend?lineHeight+theme.gap*3:0)};
+ return {width:Math.max(geometry.width,Math.max(xSpace,width(x.label))+ySpace+theme.fontSize+lineHeight+theme.gap*6+visualSpace),height:Math.max(width(y.label),lineHeight*verticalRows)+lineHeight*horizontalRows+theme.gap*4+(legend?lineHeight+theme.gap*3:0)};
 }
 export function chartOptions(kind:ChartKind,series:readonly ChartSeries[],x:ChartAxis,y:ChartAxis,legend:boolean,selected:ChartSelection|null,theme:SpecialistTheme,compact=false,hiddenSeries:readonly string[]=[],presentation:ChartPresentation={locale:'ja-JP',timeZone:null,numberOptions:{},dateTimeOptions:{dateStyle:'medium',timeStyle:'short'}},geometry?:ChartGeometry):EChartsOption {
  const number=new Intl.NumberFormat(presentation.locale,presentation.numberOptions),numberLabel=(value:unknown)=>typeof value==='number'&&Number.isFinite(value)?number.format(value):String(value??'');
- const axisLabel = (axis: ChartAxis, vertical: boolean) =>
-   axis.type === 'value' ? numberLabel : timeTick(axis, vertical, kind, series, presentation, geometry);
+ const visibleSeries = series.filter(item=>!hiddenSeries.includes(item.id));
   const point=(seriesId:string,p:ChartPoint):Record<string,unknown>=>({id:p.id,name:p.label,value:p.value,applicationSeriesId:seriesId,selected:selected?.seriesId===seriesId&&selected.pointId===p.id,...(p.children?{children:p.children.map(child=>point(seriesId,child))}:{})});
   const labels=[...new Set(series.flatMap(s=>s.points.map(p=>p.label)))],colors=[theme.action,theme.success,theme.danger,theme.muted];
   const graphicLegend=!['pie','doughnut','gauge','treemap'].includes(kind);
-  const gauges=series.filter(item=>!hiddenSeries.includes(item.id)).flatMap(item=>item.points.filter(point=>point.value!==null).map(point=>({seriesId:item.id,pointId:point.id})));
-  const gaugeValues=series.filter(item=>!hiddenSeries.includes(item.id)).flatMap(item=>item.points.filter(point=>point.value!==null).map(point=>numberLabel(point.value)));
+  const gauges=visibleSeries.flatMap(item=>item.points.filter(point=>point.value!==null).map(point=>({seriesId:item.id,pointId:point.id})));
+  const gaugeValues=visibleSeries.flatMap(item=>item.points.filter(point=>point.value!==null).map(point=>numberLabel(point.value)));
   const scaleLabels=gaugeScaleLabels(y.min??0,y.max??100,numberLabel),scale=gaugeScaleGeometry(scaleLabels,theme,geometry);
   const gauge=gaugeLayout(gauges.length,theme,geometry,Math.max(0,...gaugeValues.map(value=>[...value].length)),scaleLabels);
   const coordinates=(axis:'x'|'y')=>[...new Set(series.flatMap(item=>item.points.map(point=>point[axis]!)))].sort((a,b)=>a-b).map(String);
   const heatX=kind==='heatmap'?coordinates('x'):[],heatY=kind==='heatmap'?coordinates('y'):[];
   const lineHeight=geometry?.lineHeight&&geometry.lineHeight>0?geometry.lineHeight:theme.fontSize*2;
   const axis=(configuration:ChartAxis,data:readonly string[],vertical=false)=>{
-    const common={name:configuration.label,nameLocation:'middle' as const,nameRotate:vertical?90:0,nameGap:theme.gap,nameMoveOverlap:true,nameTextStyle:{color:theme.text,fontSize:theme.fontSize,lineHeight},min:configuration.min,max:configuration.max,axisLabel:{color:theme.text,fontSize:theme.fontSize,lineHeight,formatter:axisLabel(configuration, vertical)},axisLine:{lineStyle:{color:theme.border}},...(vertical?{splitLine:{lineStyle:{color:theme.border}}}:{})};
-    if(configuration.type==='time')return {...common,type:'time' as const,splitNumber:3,
-      axisLabel:{...common.axisLabel,showMinLabel:true,showMaxLabel:true,hideOverlap:true}};
+    const time = timeAxis(configuration, vertical, kind, visibleSeries, presentation, geometry);
+    const common={name:configuration.label,nameLocation:'middle' as const,nameRotate:vertical?90:0,nameGap:theme.gap,nameMoveOverlap:true,nameTextStyle:{color:theme.text,fontSize:theme.fontSize,lineHeight},min:configuration.min,max:configuration.max,axisLabel:{color:theme.text,fontSize:theme.fontSize,lineHeight,formatter:configuration.type==='value'?numberLabel:time?.format},axisLine:{lineStyle:{color:theme.border}},...(vertical?{splitLine:{lineStyle:{color:theme.border}}}:{})};
+    // Lift the lowest y label clear of the x labels. Center horizontal tick
+    // labels on their positions, including where bars inset the time range.
+    if (time) return {...common, type:'time' as const, axisTick:{customValues:time.values},
+      axisLabel:{...common.axisLabel, customValues:time.values, showMinLabel:true, showMaxLabel:true, hideOverlap:true,
+        ...(vertical ? {verticalAlignMinLabel:'bottom' as const, verticalAlignMaxLabel:'top' as const} : {})}};
+    if (vertical && x.type === 'time' && configuration.type === 'value') {
+      return {...common, type:'value' as const, axisLabel:{...common.axisLabel, verticalAlignMinLabel:'bottom' as const}};
+    }
     return configuration.type==='category'?{...common,type:'category' as const,data:[...data],axisLabel:{...common.axisLabel,interval:0},...(kind==='heatmap'?{boundaryGap:true}:{})}:{...common,type:configuration.type};
   };
   const axes={xAxis:axis(x,kind==='heatmap'?heatX:labels),yAxis:axis(y,heatY,true)};

@@ -1,5 +1,5 @@
 {
-  "configuration_hash": "e27b762dccd7a06e4c1b8089f3ec4c976849bc5384c1fb0184083a57a3fe24a4",
+  "configuration_hash": "7581ed83876fd295ab0e4c90497c8965e92960f1c80822d5d0715e8f84683e47",
   "files": {
     ".agents/skills/project-ui/ownership.json": {
       "sha256": "76879f87b153948098a69e51a9b2fc0d8f10c3d54f627fc973312d5d62ef8669"
@@ -86,10 +86,10 @@
       "sha256": "8070ecd96d0f9d9cec33566dfc0c2e1d52dc4b1075b005ecc31d6f48d0b8d5c2"
     },
     ".ui/generated/angular/chart-options.ts": {
-      "sha256": "4a1b097c10d9f0f0207a1e27cb9e7499396d5d98a9e73313de687d4038b3e94c"
+      "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606"
     },
     ".ui/generated/angular/chart.ts": {
-      "sha256": "40a5b779b8d60675e3fad3d79ac0946a858b7207f4d173f1752747e6aa652a4a"
+      "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57"
     },
     ".ui/generated/angular/chat.ts": {
       "sha256": "0c5d4ef73043a1fca4966d1b34f62e2fc9cec0debab29e4fe5ad22019e7cb830"
@@ -869,13 +869,13 @@
       "sha256": "b495047bd93a9b06913511076f504daba17d5bbeb3e0650f3bb53a4220329c57"
     },
     ".ui/generated/policy.json": {
-      "sha256": "9fff3db08bfe0896ad18a565d91416200831149f17e7fe7e70d917d30af1ed0f"
+      "sha256": "6e4f6d894608d43a81b55e6380fb2020b3b69244812e7337d25d07aa8c4c2e18"
     },
     ".ui/generated/profiles.ts": {
       "sha256": "16792c5a22ad0b58e4de24915de0a8ac9e82481160aa7e3628a21344742b4613"
     },
     ".ui/generated/resolved.json": {
-      "sha256": "e27b762dccd7a06e4c1b8089f3ec4c976849bc5384c1fb0184083a57a3fe24a4"
+      "sha256": "7581ed83876fd295ab0e4c90497c8965e92960f1c80822d5d0715e8f84683e47"
     },
     ".ui/generated/tailwind.css": {
       "sha256": "f4dbb7f6d9883811d542eab4f9dafb015c3188edefa8fe62938d9f2dbb9b8d68"

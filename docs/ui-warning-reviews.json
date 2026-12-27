@@ -50,7 +50,7 @@
     "examples/ui/tokens/profiles/dense.yaml": "3d618d45cc4fa6f9412ace1f9c4c2c3164c757c3d384873e82bf9754b996b49d",
     "examples/ui/checks/policy.yaml": "351be731c6c0a28c7a12ee80673fc5996457f89e8cddaba0f8fc93fa6e8d6449",
     "examples/ui/checks/approved-components.yaml": "d9c8e3f83bbaf262ef3228748c32a9bd69b016f09635adb253cbcd36736e6b6f",
-    "examples/ui/checks/exceptions.yaml": "03d3c983db16373d5797d3198ab3678e20e01619fcd17de57c66b86e2cb6a0ab"
+    "examples/ui/checks/exceptions.yaml": "eb8bf3da399182a6019a722a090fd007e29f1ffc097644533ccebda9b5aeb591"
   },
   "reviews": [
     {
@@ -388,7 +388,7 @@
         {
           "file": "templates/angular/chart.ts",
           "anchor": "style=\"--ui-specialist-columns:5\"",
-          "sha256": "40a5b779b8d60675e3fad3d79ac0946a858b7207f4d173f1752747e6aa652a4a",
+          "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
           "scope": "グラフの元データを示す表に5列を指定する。"
         },
         {
@@ -589,19 +589,19 @@
       "id": "D009",
       "diagnostic": {
         "file": "templates/angular/chart.ts",
-        "line": 42,
-        "column": 871,
+        "line": 71,
+        "column": 6,
         "rule": "unresolved",
         "severity": "warning",
         "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
         "suggestion": "Use semantic tokens and review unresolved runtime values.",
-        "source": "surface.style.minInlineSize=plot.width>available.width?`${plot.width}px`:'';const visible=this.series().filter(item=>!this.hiddenSeries().includes(item.id)).flatMap(item=>item.points.filter(point=>point.value!==null));const layout=gaugeLayout(visible.length,theme,geometry,Math.max(0,...visible.map(point=>[...this.numberText(point.value!)].length)),gaugeScaleLabels(this.resolvedYAxis().min??0,this.resolvedYAxis().max??100,value=>this.numberText(value)));const height=this.kind()==='gauge'&&visible.length?layout.height:plot.height;surface.style.minBlockSize=height?`${height}px`:'';this.chart.resize();this.chart.setOption(chartOptions(this.kind(),this.series(),this.resolvedXAxis(),this.resolvedYAxis(),this.legend(),this.selected(),theme,this.compact(),this.hiddenSeries(),this.presentation(),this.kind()==='gauge'?geometry:available),{notMerge:true});this.renderError.set(null);}catch{this.renderError.setMessage([() => this.uiRuntimeText_Chart(\"uiFoundation.chart.unableToRenderTheChartCheckTheDataTable\")]);}}"
+        "source": "surface.style.minInlineSize = plot.width > available.width ? `${plot.width}px` : '';"
       },
       "category": "external-renderer",
       "detail": "external-engine-or-measurement",
       "disposition": "retained-warning",
-      "source_sha256": "40a5b779b8d60675e3fad3d79ac0946a858b7207f4d173f1752747e6aa652a4a",
-      "producer": "plot.width > available.width ? plot.width+px : 空文字列。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。 時間軸の横幅は表示枠での折り返し後の実測幅を基に、両端と中間の目盛りを置く余地を確保する。",
+      "source_sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
+      "producer": "plot.width > available.width ? plot.width+px : 空文字列。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。 時間軸は表示系列の範囲と指定境界から表示する目盛りを定め、折り返し後の各行を計測して横幅を決める。",
       "reason": "スクロール可能なplotの最小幅はラベル計測と親幅から作る構造寸法。固定design寸法へ置換できず、測定条件のUnknownが残る。",
       "remaining_scope": "CSS測定、フォント、データ件数・文字長とECharts内部は静的ASTだけで網羅できない。finite test data以外の全series、全engine version、任意CSS供給と全module順序は保証しない。",
       "recheck_when": [
@@ -613,26 +613,26 @@
       "evidence": [
         {
           "file": "templates/angular/chart.ts",
-          "anchor": "surface.style.minInlineSize=plot.width>available.width?",
-          "sha256": "40a5b779b8d60675e3fad3d79ac0946a858b7207f4d173f1752747e6aa652a4a",
+          "anchor": "surface.style.minInlineSize = plot.width > available.width ?",
+          "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart.ts",
           "anchor": "private paint()",
-          "sha256": "40a5b779b8d60675e3fad3d79ac0946a858b7207f4d173f1752747e6aa652a4a",
+          "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function chartPlotLayout",
-          "sha256": "4a1b097c10d9f0f0207a1e27cb9e7499396d5d98a9e73313de687d4038b3e94c",
+          "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function gaugeLayout",
-          "sha256": "4a1b097c10d9f0f0207a1e27cb9e7499396d5d98a9e73313de687d4038b3e94c",
+          "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -667,19 +667,19 @@
       "id": "D010",
       "diagnostic": {
         "file": "templates/angular/chart.ts",
-        "line": 42,
-        "column": 1405,
+        "line": 81,
+        "column": 6,
         "rule": "unresolved",
         "severity": "warning",
         "message": "Cannot fully resolve style value statically. Known literal branches were inspected.",
         "suggestion": "Use semantic tokens and review unresolved runtime values.",
-        "source": "surface.style.minBlockSize=height?`${height}px`:'';this.chart.resize();this.chart.setOption(chartOptions(this.kind(),this.series(),this.resolvedXAxis(),this.resolvedYAxis(),this.legend(),this.selected(),theme,this.compact(),this.hiddenSeries(),this.presentation(),this.kind()==='gauge'?geometry:available),{notMerge:true});this.renderError.set(null);}catch{this.renderError.setMessage([() => this.uiRuntimeText_Chart(\"uiFoundation.chart.unableToRenderTheChartCheckTheDataTable\")]);}}"
+        "source": "surface.style.minBlockSize = height ? `${height}px` : '';"
       },
       "category": "external-renderer",
       "detail": "external-engine-or-measurement",
       "disposition": "retained-warning",
-      "source_sha256": "40a5b779b8d60675e3fad3d79ac0946a858b7207f4d173f1752747e6aa652a4a",
-      "producer": "gaugeならgaugeLayout.height、それ以外はchartPlotLayout.heightをpxへ変換。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。",
+      "source_sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
+      "producer": "gaugeならgaugeLayout.height、それ以外はchartPlotLayout.heightをpxへ変換。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。 時間軸の高さには各目盛りの最大行数を含める。",
       "reason": "gauge数・行高・値の長さ・ラベルによる最小高さ。semantic geometry由来でも未知の文字と実測を全列挙できない。",
       "remaining_scope": "CSS測定、フォント、データ件数・文字長とECharts内部は静的ASTだけで網羅できない。finite test data以外の全series、全engine version、任意CSS供給と全module順序は保証しない。",
       "recheck_when": [
@@ -691,26 +691,26 @@
       "evidence": [
         {
           "file": "templates/angular/chart.ts",
-          "anchor": "surface.style.minBlockSize=height?",
-          "sha256": "40a5b779b8d60675e3fad3d79ac0946a858b7207f4d173f1752747e6aa652a4a",
+          "anchor": "surface.style.minBlockSize = height ?",
+          "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart.ts",
           "anchor": "private paint()",
-          "sha256": "40a5b779b8d60675e3fad3d79ac0946a858b7207f4d173f1752747e6aa652a4a",
+          "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function chartPlotLayout",
-          "sha256": "4a1b097c10d9f0f0207a1e27cb9e7499396d5d98a9e73313de687d4038b3e94c",
+          "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function gaugeLayout",
-          "sha256": "4a1b097c10d9f0f0207a1e27cb9e7499396d5d98a9e73313de687d4038b3e94c",
+          "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -745,19 +745,19 @@
       "id": "D011",
       "diagnostic": {
         "file": "templates/angular/chart.ts",
-        "line": 42,
-        "column": 1476,
+        "line": 83,
+        "column": 6,
         "rule": "unresolved",
         "severity": "warning",
         "message": "Styling inside an external rendering engine requires manual review.",
         "suggestion": "Use a finite literal or review this unresolved source manually.",
-        "source": "this.chart.setOption(chartOptions(this.kind(),this.series(),this.resolvedXAxis(),this.resolvedYAxis(),this.legend(),this.selected(),theme,this.compact(),this.hiddenSeries(),this.presentation(),this.kind()==='gauge'?geometry:available),{notMerge:true});this.renderError.set(null);}catch{this.renderError.setMessage([() => this.uiRuntimeText_Chart(\"uiFoundation.chart.unableToRenderTheChartCheckTheDataTable\")]);}}"
+        "source": "this.chart.setOption(chartOptions(kind, series, x, y, this.legend(), this.selected(), theme,"
       },
       "category": "external-renderer",
       "detail": "external-engine-or-measurement",
       "disposition": "retained-warning",
-      "source_sha256": "40a5b779b8d60675e3fad3d79ac0946a858b7207f4d173f1752747e6aa652a4a",
-      "producer": "chartOptions の描画寸法には gauge の場合は拡張後の幅、それ以外は親の表示幅を渡す。時間軸では両端を優先し、表示幅に応じて日付と時刻を改行する。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。",
+      "source_sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
+      "producer": "chartOptions の描画寸法には gauge の場合は拡張後の幅、それ以外は親の表示幅を渡す。時間軸の両端と中間を目盛り・ラベルに同じ値で渡す。表示幅に応じて日付と時刻を改行する。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。",
       "reason": "semantic色・書体・線幅とデータ構造を生成するが、実renderer内部の描画は静的検査の対象境界外であり継続警告が妥当。",
       "remaining_scope": "CSS測定、フォント、データ件数・文字長とECharts内部は静的ASTだけで網羅できない。finite test data以外の全series、全engine version、任意CSS供給と全module順序は保証しない。",
       "recheck_when": [
@@ -770,25 +770,25 @@
         {
           "file": "templates/angular/chart.ts",
           "anchor": "this.chart.setOption(chartOptions(",
-          "sha256": "40a5b779b8d60675e3fad3d79ac0946a858b7207f4d173f1752747e6aa652a4a",
+          "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart.ts",
           "anchor": "private paint()",
-          "sha256": "40a5b779b8d60675e3fad3d79ac0946a858b7207f4d173f1752747e6aa652a4a",
+          "sha256": "25aec3e4a24909815910ec6dbb51070212d22e2422fd4e6b4ab350650c47bc57",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function chartPlotLayout",
-          "sha256": "4a1b097c10d9f0f0207a1e27cb9e7499396d5d98a9e73313de687d4038b3e94c",
+          "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function gaugeLayout",
-          "sha256": "4a1b097c10d9f0f0207a1e27cb9e7499396d5d98a9e73313de687d4038b3e94c",
+          "sha256": "fe3da950c6c126decafe0b4a14a8bc59347a0c387c89ff66a24fece308b9b606",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {

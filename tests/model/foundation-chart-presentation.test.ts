@@ -41,3 +41,31 @@ test('time labels switch rows as an axis even when adjacent clock digits have di
  assert.deepEqual(small.map(label=>label.split('\n').at(-1)), ['10:00','11:00']);
  assert.deepEqual(small.map(label=>label.replace('\n',' ')),render(301));
 });
+
+test('time ticks follow visible coordinates and measure the calendar between the endpoints', () => {
+ const from = Date.UTC(2026,4,1), to = Date.UTC(2027,4,1), mid = (from + to) / 2;
+ const presentation = {locale:'en-US', timeZone:'UTC', numberOptions:{}, dateTimeOptions:{
+   year:'numeric', month:'long', day:'numeric', hour:'2-digit', minute:'2-digit', hourCycle:'h23',
+ } as const};
+ const items = [
+   {id:'hidden',label:'Other',points:[{id:'z',label:'Outside',x:0,y:0,value:1}]},
+   {id:'shown',label:'Selected',points:[
+     {id:'a',label:'First',x:to,y:from,value:3},{id:'b',label:'Last',x:from,y:to,value:0},
+     {id:'c',label:'No marker',x:0,y:0,value:null},
+   ]},
+ ];
+ const snapshot = structuredClone(items);
+ const axis = {label:'Time', type:'time' as const};
+ const geometry = {width:300, lineHeight:48, measureText:(s:string)=>s.length*13};
+ const options = chartOptions('scatter',items,axis,axis,true,null,theme,false,['hidden'],presentation,geometry) as any;
+ for (const {axisLabel,axisTick} of [options.xAxis,options.yAxis]) {
+   assert.deepEqual(axisLabel.customValues,[from,mid,to]);
+   assert.deepEqual(axisTick.customValues,axisLabel.customValues);
+   for (const instant of [from,mid,to]) {
+     const label = axisLabel.formatter(instant);
+     assert.match(label,/\n/);
+     assert.equal(label.replace(/\s+/g,' ').trim(),new Intl.DateTimeFormat('en-US',{...presentation.dateTimeOptions,timeZone:'UTC'}).format(instant));
+   }
+ }
+ assert.deepEqual(items,snapshot);
+});

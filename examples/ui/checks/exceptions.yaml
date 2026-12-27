@@ -317,6 +317,12 @@
   rule: literal-token
   source: "@media (max-width: 760px)"
   reason: レスポンシブ配置の切替境界。CSSのmedia queryでは意味CSS変数を参照できないため、この境界を個別に固定する。
+- file: tests/fixture-app/catalog.css
+  rule: literal-token
+  source: "@media (max-width: 46rem)"
+  line: 62
+  column: 1
+  reason: カタログの左右の余白をギャラリーと同じ幅で space.frame-narrow に切り替える。CSS変数を使えないメディアクエリの境界だけを固定し、余白自体は意味トークンで指定する。
 - file: tests/fixture-app/layout-catalog.ts
   rule: literal-token
   source: .shell-viewport--short{block-size:80px}

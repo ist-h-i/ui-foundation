@@ -17,12 +17,21 @@ const loadChartEngine = new InjectionToken<() => Promise<Pick<typeof import('ech
 @if(legend()&&!compact()){<fieldset [disabled]="disabled()||busy()||!!problem()"><legend>{{'uiFoundation.chart.legend' | uiStableMessage}}</legend>@for(item of series();track item.id){<label><input type="checkbox" [attr.aria-label]="('uiFoundation.chart.showSeriesForLabel' | uiStableMessage:{label:item.label})" [checked]="!hiddenSeries().includes(item.id)" (change)="toggleSeries(item.id,$event)">{{item.label}}</label>}</fieldset>}
 <div class="ui-specialist-scroll" role="region" [attr.aria-label]="('uiFoundation.chart.dataForLabel' | uiStableMessage:{label:uiEffective_label()})" tabindex="0"><table class="ui-specialist-data-table" style="--ui-specialist-columns:5"><caption>{{'uiFoundation.chart.valuesAndSelectionForLabel' | uiStableMessage:{label:uiEffective_label()} }}</caption><thead><tr><th scope="col">{{'uiFoundation.chart.series' | uiStableMessage}}</th><th scope="col">{{'uiFoundation.chart.item' | uiStableMessage}}</th><th scope="col">{{'uiFoundation.chart.value' | uiStableMessage}}</th><th scope="col">{{'uiFoundation.chart.coordinates' | uiStableMessage}}</th><th scope="col">{{'uiFoundation.chart.selection' | uiStableMessage}}</th></tr></thead><tbody>@for(row of rows();track row.seriesId+'/'+row.point.id){<tr><th scope="row">{{row.seriesLabel}}</th><td [style.padding-inline-start]="indent(row.depth)">{{row.point.label}}</td>
  <td>
-   @if(timeText(row.point.value, 'value'); as valueTime){<bdi>{{valueTime}}</bdi><br><code dir="ltr" class="ui-specialist-hint">{{row.point.value}}</code>}
+   @if(timeCell(row.point.value, 'value'); as valueTime){
+     @if(valueTime.local){<bdi>{{valueTime.local}}</bdi><br>}
+     <code dir="ltr" class="ui-specialist-hint">{{valueTime.raw}}</code>
+   }
    @else{<ng-container>{{row.point.value===null?('uiFoundation.chart.unavailable' | uiStableMessage):numberText(row.point.value)}}</ng-container>}
  </td>
  <td>
-   @if(timeText(row.point.x, 'x'); as timeX){<bdi>{{timeX}}</bdi><br><code dir="ltr" class="ui-specialist-hint">{{row.point.x}}</code>}@else{<bdi>{{row.point.x??'—'}}</bdi>},
-   @if(timeText(row.point.y, 'y'); as timeY){<bdi>{{timeY}}</bdi><br><code dir="ltr" class="ui-specialist-hint">{{row.point.y}}</code>}@else{<bdi>{{row.point.y??'—'}}</bdi>}
+   @if(timeCell(row.point.x, 'x'); as timeX){
+     @if(timeX.local){<bdi>{{timeX.local}}</bdi><br>}
+     <code dir="ltr" class="ui-specialist-hint">{{timeX.raw}}</code>
+   }@else{<bdi>{{row.point.x??'—'}}</bdi>},
+   @if(timeCell(row.point.y, 'y'); as timeY){
+     @if(timeY.local){<bdi>{{timeY.local}}</bdi><br>}
+     <code dir="ltr" class="ui-specialist-hint">{{timeY.raw}}</code>
+   }@else{<bdi>{{row.point.y??'—'}}</bdi>}
  </td>
  <td><button type="button" [disabled]="disabled()||busy()||!!problem()" [attr.aria-pressed]="selected()?.seriesId===row.seriesId&&selected()?.pointId===row.point.id" (click)="select(row.seriesId,row.point.id)">{{'uiFoundation.chart.selectForLabel' | uiStableMessage:{label:row.point.label} }}</button></td></tr>}</tbody></table></div></figure>`})
 export class Chart {
@@ -39,22 +48,61 @@ export class Chart {
  readonly problem=computed(()=>chartProblem(this.kind(),this.series(), this.uiDiagnostic_Chart)??chartAxisProblem(this.resolvedXAxis(),this.resolvedYAxis(),this.kind(), this.uiDiagnostic_Chart)??chartLocaleProblem(this.effectiveLocale(),this.presentation().timeZone,this.effectiveNumberOptions(),this.presentation().dateTimeOptions,this.resolvedXAxis().type==='time'||this.resolvedYAxis().type==='time', this.uiDiagnostic_Chart));readonly rows=computed(()=>chartProblem(this.kind(),this.series(), this.uiDiagnostic_Chart)?[]:chartPointRows(this.series()));readonly loading=signal(true);readonly renderError=uiMessageState<string | null>(null);private readonly loadEngine=inject(loadChartEngine);private readonly surface=viewChild.required<ElementRef<HTMLElement>>('surface');private readonly host=inject<ElementRef<HTMLElement>>(ElementRef);private readonly destroyRef=inject(DestroyRef);private chart:EChartsType|null=null;private destroyed=false;private stopScope:(()=>void)|null=null;
  constructor(){effect(()=>{this.kind();this.series();this.resolvedXAxis();this.resolvedYAxis();this.legend();this.hiddenSeries();this.selected();this.compact();this.disabled();this.busy();this.presentation();this.paint();});afterNextRender(()=>{void this.mount();});this.destroyRef.onDestroy(()=>{this.destroyed=true;this.stopScope?.();this.chart?.dispose();this.chart=null;});}
  private async mount():Promise<void>{try{const engine=await this.loadEngine();if(this.destroyed)return;this.chart=engine.init(this.surface().nativeElement,undefined,{renderer:'svg'});this.chart.on('legendselectchanged',(event:unknown)=>{if(this.disabled()||this.busy())return;const values=(event as {selected?:Record<string,boolean>}).selected;if(values)this.hiddenSeriesChange.emit(this.series().filter(item=>values[item.id]===false).map(item=>item.id));});this.chart.on('click',(event:unknown)=>{const data=event as {seriesId?:string;data?:{id?:string;applicationSeriesId?:string}};const seriesId=data.data?.applicationSeriesId??data.seriesId;if(seriesId&&data.data?.id)this.select(seriesId,data.data.id);});this.stopScope=observeSpecialistScope(this.host.nativeElement,()=>this.paint());this.paint();this.loading.set(false);}catch{if(!this.destroyed){this.loading.set(false);this.renderError.setMessage([() => this.uiRuntimeText_Chart("uiFoundation.chart.unableToRenderTheChartCheckTheDataTable")]);}}}
- private paint():void{if(!this.chart||this.destroyed)return;if(this.problem()){this.chart.clear();return;}try{const surface=this.surface().nativeElement,theme=readSpecialistTheme(this.host.nativeElement),canvas=surface.ownerDocument.createElement('canvas'),context=canvas.getContext('2d');if(context)context.font=`${theme.fontSize}px ${theme.font}`;const metrics=context?.measureText('Mg'),available={width:surface.parentElement!.clientWidth,lineHeight:parseFloat(getComputedStyle(surface).lineHeight),measureText:context?((label:string)=>context.measureText(label).width):undefined,textHeight:metrics?metrics.fontBoundingBoxAscent+metrics.fontBoundingBoxDescent:undefined},plot=chartPlotLayout(this.kind(),this.series(),this.resolvedXAxis(),this.resolvedYAxis(),this.legend(),this.compact(),theme,available,this.presentation()),geometry={...available,width:plot.width};surface.style.minInlineSize=plot.width>available.width?`${plot.width}px`:'';const visible=this.series().filter(item=>!this.hiddenSeries().includes(item.id)).flatMap(item=>item.points.filter(point=>point.value!==null));const layout=gaugeLayout(visible.length,theme,geometry,Math.max(0,...visible.map(point=>[...this.numberText(point.value!)].length)),gaugeScaleLabels(this.resolvedYAxis().min??0,this.resolvedYAxis().max??100,value=>this.numberText(value)));const height=this.kind()==='gauge'&&visible.length?layout.height:plot.height;surface.style.minBlockSize=height?`${height}px`:'';this.chart.resize();this.chart.setOption(chartOptions(this.kind(),this.series(),this.resolvedXAxis(),this.resolvedYAxis(),this.legend(),this.selected(),theme,this.compact(),this.hiddenSeries(),this.presentation(),this.kind()==='gauge'?geometry:available),{notMerge:true});this.renderError.set(null);}catch{this.renderError.setMessage([() => this.uiRuntimeText_Chart("uiFoundation.chart.unableToRenderTheChartCheckTheDataTable")]);}}
+ private paint(): void {
+   if (!this.chart || this.destroyed) return;
+   if (this.problem()) { this.chart.clear(); return; }
+   try {
+     const surface = this.surface().nativeElement;
+     const theme = readSpecialistTheme(this.host.nativeElement);
+     const context = surface.ownerDocument.createElement('canvas').getContext('2d');
+     if (context) context.font = `${theme.fontSize}px ${theme.font}`;
+     const metrics = context?.measureText('Mg');
+     const available = {
+       width:surface.parentElement!.clientWidth, lineHeight:parseFloat(getComputedStyle(surface).lineHeight),
+       measureText:context ? (label:string) => context.measureText(label).width : undefined,
+       textHeight:metrics ? metrics.fontBoundingBoxAscent + metrics.fontBoundingBoxDescent : undefined,
+     };
+     const kind = this.kind(), x = this.resolvedXAxis(), y = this.resolvedYAxis();
+     const series = this.series(), hidden = this.hiddenSeries();
+     const visible = series.filter(item => !hidden.includes(item.id));
+     const plotted = x.type === 'time' || y.type === 'time' ? visible : series;
+     const plot = chartPlotLayout(kind, plotted, x, y, this.legend(), this.compact(), theme, available, this.presentation());
+     const geometry = kind === 'gauge' ? {...available, width:plot.width} : available;
+     surface.style.minInlineSize = plot.width > available.width ? `${plot.width}px` : '';
+     let height = plot.height;
+     if (kind === 'gauge') {
+       const points = visible.flatMap(item => item.points.filter(point => point.value !== null));
+       if (points.length) {
+         const digits = Math.max(...points.map(point => [...this.numberText(point.value!)].length));
+         const labels = gaugeScaleLabels(y.min ?? 0, y.max ?? 100, value => this.numberText(value));
+         height = gaugeLayout(points.length, theme, geometry, digits, labels).height;
+       }
+     }
+     surface.style.minBlockSize = height ? `${height}px` : '';
+     this.chart.resize();
+     this.chart.setOption(chartOptions(kind, series, x, y, this.legend(), this.selected(), theme,
+       this.compact(), hidden, this.presentation(), geometry), {notMerge:true});
+     this.renderError.set(null);
+   } catch {
+     this.renderError.setMessage([() => this.uiRuntimeText_Chart("uiFoundation.chart.unableToRenderTheChartCheckTheDataTable")]);
+   }
+ }
  numberText(value:number):string{try{return new Intl.NumberFormat(this.effectiveLocale(),this.effectiveNumberOptions()).format(value);}catch{return String(value);} }
  private readonly tableTime = computed(() => {
    const {locale, dateTimeOptions, timeZone} = this.presentation();
    if (!timeZone || this.problem()) return null;
    return new Intl.DateTimeFormat(locale, {...dateTimeOptions, timeZone});
  });
- protected timeText(value: number | null | undefined, field: 'x' | 'y' | 'value'): string | null {
+ protected timeCell(value: number | null | undefined, field: 'x' | 'y' | 'value') {
    if (value == null || this.compact()) return null;
    const kind = this.kind();
    if (kind !== 'scatter' && kind !== 'line' && kind !== 'area' && kind !== 'bar') return null;
    // Only scatter plots read the vertical coordinate from y.
    const axis = field === 'x' ? this.resolvedXAxis()
      : field === (kind === 'scatter' ? 'y' : 'value') ? this.resolvedYAxis() : null;
-   if (axis?.type !== 'time' || !Number.isFinite(new Date(value).getTime())) return null;
-   return this.tableTime()?.format(value) ?? null;
+   if (axis?.type !== 'time') return null;
+   const local = Number.isFinite(new Date(value).getTime()) ? this.tableTime()?.format(value) : undefined;
+   return {raw:value, local};
  }
  indent(depth:number):string{return `calc(var(--ui-space-table-x) + var(--ui-space-control-gap) * ${depth})`;}
  toggleSeries(id:string,event:Event):void{if(this.disabled()||this.busy()||this.problem())return;const checked=(event.target as HTMLInputElement).checked;this.hiddenSeriesChange.emit(checked?this.hiddenSeries().filter(value=>value!==id):[...new Set([...this.hiddenSeries(),id])]);}

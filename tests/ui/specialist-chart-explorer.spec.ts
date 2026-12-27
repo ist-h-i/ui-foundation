@@ -27,6 +27,64 @@ test('the chart table uses y for scatter times and value for line times, preserv
   await expect(chart.locator('tbody tr').nth(1)).not.toContainText(/\d:\d\d/);
   await expect(chart.locator('svg')).toBeVisible();
   await expect(chart.getByRole('alert')).toHaveCount(0);
+  await page.evaluate(id => (window as any).__runtime.update(id, {
+    timeZone:'', numberOptions:{style:'percent'},
+  }), id);
+  await expect(chart.getByRole('alert')).toBeVisible();
+  await expect(cells.nth(1)).toHaveText('1791252000000');
+  await page.evaluate(id => (window as any).__runtime.update(id, {timeZone:'UTC'}), id);
+  await expect(cells.nth(1)).toContainText('02:00');
+  await expect(chart.getByRole('alert')).toHaveCount(0);
+  expect(await page.evaluate(id => (window as any).__runtime.inspect(id).errors, id)).toEqual([]);
+});
+
+test('time axes preserve irregular endpoints when the calendar suggests a nearby tick', async ({page}) => {
+  await page.setViewportSize({width:320, height:800});
+  await page.goto('/catalog/static-runtime');
+  const id = await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+    const start = Date.UTC(2026,9,6,1), end = Date.UTC(2026,9,6,5,20);
+    return (window as any).__runtime.create('Chart', {
+      kind:'line', locale:'ja-JP', timeZone:'Asia/Tokyo', legend:false,
+      dateTimeOptions:{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'},
+      xAxis:{type:'time',label:'X',min:start,max:end}, yAxis:{type:'value',label:'Y'},
+      series:[{id:'s',label:'Series',points:[
+        {id:'a',label:'First',x:start,value:1},{id:'b',label:'Last',x:end,value:2},
+      ]}],
+    });
+  });
+  const chart = page.locator(`[data-runtime-id="${id}"]`);
+  await expect(chart.locator('svg')).toBeVisible();
+  const labels = chart.locator('svg text').filter({hasText:/\d:\d\d/});
+  for (const kind of ['line','bar']) {
+    await page.evaluate(({id,kind}) => (window as any).__runtime.update(id,{kind}), {id,kind});
+    for (const time of ['10:00','14:20']) await expect.soft(labels.filter({hasText:time}),kind).toHaveCount(1);
+  }
+  await page.evaluate(id => {
+    const start = Date.UTC(2026,4,1), end = Date.UTC(2026,9,1);
+    (window as any).__runtime.update(id, {
+      kind:'line', locale:'en-US', timeZone:'UTC', xAxis:{type:'time',label:'X'},
+      dateTimeOptions:{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'},
+      series:[{id:'s',label:'Months',points:[
+        {id:'a',label:'First',x:start,value:1},{id:'b',label:'Last',x:end,value:2},
+      ]}],
+    });
+  }, id);
+  const text = chart.locator('svg text');
+  const words = () => text.evaluateAll(nodes => nodes.map(node => node.textContent).join(' '));
+  for (const day of ['May 1, 2026','October 1, 2026']) await expect.poll(words).toContain(day);
+  const report = await text.evaluateAll(nodes => {
+    const frame = nodes[0].closest('.ui-specialist-plot-scroll')!.clientWidth;
+    const bounds = nodes.map(node => node.getBoundingClientRect());
+    return {
+      oversized: bounds.filter(box => box.width > frame + 1).length,
+      overlap: bounds.some((a, index) => bounds.slice(index+1).some(b =>
+        a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)),
+    };
+  });
+  expect(report).toEqual({oversized:0, overlap:false});
+  await expect(chart.locator('tbody tr')).toHaveCount(2);
+  await expect(chart.getByRole('alert')).toHaveCount(0);
   expect(await page.evaluate(id => (window as any).__runtime.inspect(id).errors, id)).toEqual([]);
 });
 
