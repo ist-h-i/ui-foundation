@@ -7,6 +7,7 @@ import { resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { test, type TestContext } from 'node:test';
+import { ConfigValidationError } from '../../src/config.ts';
 import { syncProject } from '../../src/sync.ts';
 import { acquireSyncLock } from '../../src/sync-lock.ts';
 
@@ -63,7 +64,7 @@ async function lockMissing(root: string) {
   await assert.rejects(readFile(resolve(root, marker)), { code: 'ENOENT' });
 }
 
-test('same-root CLI sync and dry-run are excluded before preflight until the owning sync finishes', { timeout: 60_000 }, async t => {
+test('[windows] same-root CLI sync and dry-run are excluded before preflight until the owning sync finishes', { timeout: 60_000 }, async t => {
   const root = await project(t);
   const first = pausedSync(t, root, 'preflight');
   await first.ready;
@@ -83,6 +84,7 @@ test('same-root CLI sync and dry-run are excluded before preflight until the own
   assert.deepEqual(await first.exited, [0, null]);
   await lockMissing(root);
   assert.deepEqual(await syncProject({ root }), { changes: [], written: false });
+  await lockMissing(root);
 });
 
 test('SIGKILL after an actual managed write leaves a journal and blocks subsequent sync and dry-run', { timeout: 60_000 }, async t => {
@@ -101,19 +103,16 @@ test('SIGKILL after an actual managed write leaves a journal and blocks subseque
   assert.ok((await readdir(resolve(root, '.agents/skills/project-ui'))).length > 0, 'child completed an actual managed write');
 });
 
-test('ordinary success, dry-run, no changes, invalid config and ownership conflicts release their receipt', async t => {
+test('dry-run, invalid config and ownership conflicts release their receipt', async t => {
   const root = await project(t);
   await syncProject({ root, dryRun: true });
   await lockMissing(root);
   await syncProject({ root });
-  await lockMissing(root);
-  await syncProject({ root });
-  await lockMissing(root);
   await writeFile(resolve(root, '.ui/generated/tokens.css'), 'manual edit\n');
   await assert.rejects(syncProject({ root }), /Generated file was edited/);
   await lockMissing(root);
   await writeFile(resolve(root, 'ui.config.yaml'), 'invalid: config\n');
-  await assert.rejects(syncProject({ root }));
+  await assert.rejects(syncProject({ root }), ConfigValidationError);
   await lockMissing(root);
 });
 

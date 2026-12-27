@@ -3,20 +3,30 @@ on:
   pull_request:
     paths:
       - '.github/workflows/windows-checker.yml'
-      - '.ui/generated/**'
-      - 'src/**'
-      - 'scripts/package-verification/**'
-      - 'scripts/audit-package.mjs'
-      - 'tests/generation/**'
-      - 'tests/package/**'
-      - 'tests/package-audit/**'
-      - 'tests/static/scanner.test.ts'
-      - 'templates/angular/**'
-      - 'package*.json'
+      - 'src/**/*.ts'
+      - '!src/warning-review*.ts'
+      - 'src/angular-entries.json'
+      - 'scripts/build-checker.mjs'
+      - 'scripts/compiler-plugin.mjs'
+      - '.ui/generated/check-ui.cjs'
+      - '.ui/generated/checker/**'
+      - 'tests/static/compiler-workspace.ts'
       - 'tests/static/portable.test.ts'
-      - 'examples/ui.config*.yaml'
-      - 'examples/ui/**'
-      - 'scripts/render-config-examples.ts'
+      - 'tests/generation/sync-lock.test.ts'
+      - 'tests/generation/migrate.test.ts'
+      - 'tests/generation/inspect.test.ts'
+      - 'tests/generation/project-path.test.ts'
+      - 'scripts/package-verification/package-paths.mjs'
+      - 'tests/package-audit/package-paths.test.mjs'
+      - 'templates/angular/card.ts'
+      - 'templates/angular/core.ts'
+      - 'templates/angular/dialog.ts'
+      - 'examples/ui.config.example.yaml'
+      - 'examples/ui.config.example.en.yaml'
+      - 'package*.json'
+concurrency:
+  group: windows-checker-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
@@ -33,13 +43,22 @@ jobs:
           GIT_CONFIG_VALUE_1: false
         with:
           persist-credentials: false
+          # sync reads the packaged guides, but never the archived verification runs.
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /*
+            !/docs/verification/
       - uses: actions/setup-node@v4
         with:
           node-version: 24
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node --import tsx --test --test-name-pattern="distributed checker distinguishes" tests/static/portable.test.ts
-      - run: node --import tsx --test --test-name-pattern="inline/external templates|Angular workspace reports|icon entries are public|step navigation is a public|generated internal imports|reports a used app component" tests/static/scanner.test.ts
-      - run: node --import tsx --test --test-name-pattern="same-root CLI sync|ordinary success" tests/generation/sync-lock.test.ts
-      - run: node --import tsx --test tests/generation/project-path.test.ts
-      - run: node --import tsx --test --test-name-pattern="split separates profile intent|init creates a nested split starter|split lists report" tests/generation/migrate.test.ts tests/generation/inspect.test.ts
-      - run: node --test tests/package-audit/package-paths.test.mjs
+      # Opt in only when native paths or filesystem operations affect the result.
+      - name: Check the distributed scanner, config paths and sync contention
+        run: >-
+          node --import tsx --test --test-name-pattern="^\[windows\] "
+          tests/static/portable.test.ts
+          tests/generation/sync-lock.test.ts
+          tests/generation/migrate.test.ts
+          tests/generation/inspect.test.ts
+      - name: Check drive and UNC boundaries
+        run: node --import tsx --test tests/generation/project-path.test.ts tests/package-audit/package-paths.test.mjs

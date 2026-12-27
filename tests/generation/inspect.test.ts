@@ -187,13 +187,13 @@ test('invalid sources never silently replace settings or read outside the config
   assert.deepEqual(await readdir(root), ['config']);
 });
 
-test('split lists report the offending key in the original file in both checkers', async t => {
+test('[windows] split lists report the offending key in the original file in both checkers', async t => {
   const { options, root, config, save } = await fixture(t);
   await save('main.yaml', { ...config, schema_version: 2, checks: { source_roots: ['src'] },
     sources: { checks: { exceptions: 'ui/exceptions.yaml' } } });
   const entry = { file: 'src/main.ts', rule: 'literal-token', source: 'red', reason: 'Chart annotation' };
   await save('ui/exceptions.yaml', [entry, { ...entry, rule: 'unknown' }]);
-  const location = /config\/ui\/exceptions.yaml:6:3 checks.exceptions.1.rule/;
+  const location = /config\/ui\/exceptions\.yaml:6:3 checks\.exceptions\.1\.rule/;
   await assert.rejects(readProjectSettings(options), location);
   await assert.rejects(run(process.execPath, [resolve('.ui/generated/check-ui.cjs'), '--config', options.configPath,
     '--format', 'json'], { cwd: root }), (error: { stdout: string }) => location.test(JSON.parse(error.stdout).error));
