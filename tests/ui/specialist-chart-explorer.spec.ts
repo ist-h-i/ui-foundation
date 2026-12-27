@@ -73,19 +73,22 @@ test('time axes preserve irregular endpoints when the calendar suggests a nearby
       ]}],
     });
   }, id);
-  const text = chart.locator('svg text');
-  const words = () => text.evaluateAll(nodes => nodes.map(node => node.textContent).join(' '));
-  for (const day of ['May 1, 2026','October 1, 2026']) await expect.poll(words).toContain(day);
-  const report = await text.evaluateAll(nodes => {
-    const frame = nodes[0].closest('.ui-specialist-plot-scroll')!.clientWidth;
+  const days = ['May 1, 2026','October 1, 2026'];
+  const words = async () => (await chart.locator('svg text').allTextContents()).join(' ');
+  for (const day of days) await expect.poll(words).toContain(day);
+  const report = await chart.evaluate(host => {
+    const nodes = Array.from(host.querySelectorAll('svg text'));
+    const frame = host.querySelector('.ui-specialist-plot-scroll')!.clientWidth;
     const bounds = nodes.map(node => node.getBoundingClientRect());
     return {
+      words: nodes.map(node => node.textContent).join(' '),
       oversized: bounds.filter(box => box.width > frame + 1).length,
       overlap: bounds.some((a, index) => bounds.slice(index+1).some(b =>
         a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)),
     };
   });
-  expect(report).toEqual({oversized:0, overlap:false});
+  for (const day of days) expect(report.words).toContain(day);
+  expect(report).toMatchObject({oversized:0, overlap:false});
   await expect(chart.locator('tbody tr')).toHaveCount(2);
   await expect(chart.getByRole('alert')).toHaveCount(0);
   expect(await page.evaluate(id => (window as any).__runtime.inspect(id).errors, id)).toEqual([]);
@@ -110,7 +113,7 @@ test('a compact time plot keeps one minute much shorter than four hours', async 
   for (const time of ['10:00','10:01','14:00']) await expect(chart.locator('tbody')).toContainText(time);
   await expect(chart.locator('svg')).toBeVisible();
   await expect(chart.locator('svg text')).toHaveCount(0);
-  const centers = await chart.locator('svg path').evaluateAll(paths => paths
+  const centers = await chart.evaluate(host => Array.from(host.querySelectorAll('svg path'))
     .map(p => p.getBoundingClientRect())
     .filter(box => box.width > 0 && box.height > 0 && Math.abs(box.width-box.height) < 0.1)
     .map(box => box.left+box.width/2).sort((a,b) => a-b));
@@ -146,17 +149,20 @@ test('a time axis follows visible series while the category axis retains all of 
   for (const time of ['10:00','11:00']) await expect(labels.filter({hasText:time})).toHaveCount(1);
   await expect.soft(labels.filter({hasText:/6日/}).first()).toBeVisible();
   await expect.soft(labels.filter({hasText:/1970/})).toHaveCount(0);
-  const bounds = await labels.evaluateAll(nodes => {
-    const plot = nodes[0].closest('svg')!.getBoundingClientRect();
-    const frame = nodes[0].closest('.ui-specialist-plot-scroll')!.clientWidth;
+  const bounds = await chart.evaluate(host => {
+    const svg = host.querySelector('svg')!;
+    const plot = svg.getBoundingClientRect();
+    const frame = svg.closest('.ui-specialist-plot-scroll')!.clientWidth;
+    const nodes = Array.from(svg.querySelectorAll('text'));
     const boxes = nodes.map(node => node.getBoundingClientRect());
     return {
+      categories:nodes.filter(node => /^[A-H]$/.test(node.textContent ?? '')).length,
       clipped:boxes.some(r => r.width > frame+1 || r.left < plot.left-1 || r.right > plot.right+1 || r.top < plot.top-1 || r.bottom > plot.bottom+1),
       overlap:boxes.some((a,i) => boxes.slice(i+1).some(b =>
         a.left < b.right-1 && b.left < a.right-1 && a.top < b.bottom-1 && b.top < a.bottom-1)),
     };
   });
-  expect(bounds).toEqual({clipped:false,overlap:false});
+  expect(bounds).toEqual({categories:8,clipped:false,overlap:false});
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
@@ -173,21 +179,25 @@ test('heatmap labels fit in numeric order regardless of point insertion order', 
         series:[{id:'s',label:'Readings',points:xs.map(x => ({id:String(x),label:'Group '+x,x,y:21,value:x%3+1}))}],
       });
     }, sorted);
-    const plot = page.locator(`[data-runtime-id="${id}"] svg`);
-    const end = plot.locator('text').filter({hasText:/^100000000[01]$/});
-    await expect(end).toHaveCount(2);
-    const result = await end.evaluateAll(nodes => {
-      const [a,b] = nodes.map(e => e.getBoundingClientRect());
-      return {gap:b.left-a.right,width:nodes[0].closest('svg')!.getBoundingClientRect().width};
-    });
+    const chart = page.locator(`[data-runtime-id="${id}"]`);
+    const ticks = ['1000000000','1000000001'];
+    for (const tick of ticks) await expect(chart.locator('svg').getByText(tick,{exact:true})).toHaveCount(1);
+    // A resize can replace individual SVG labels. Query and measure in the same browser task.
+    const result = await chart.evaluate((host, ticks) => {
+      const svg = host.querySelector('svg')!;
+      const nodes = Array.from(svg.querySelectorAll('text'));
+      const [a,b] = ticks.map(tick => nodes.find(n => n.textContent === tick)!.getBoundingClientRect());
+      return {width:svg.getBoundingClientRect().width, gap:b.left-a.right, minTick:Math.min(a.width,b.width)};
+    }, ticks);
+    expect(result.minTick).toBeGreaterThan(0);
+    expect(result.gap).toBeGreaterThan(0);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await page.evaluate(id => (window as any).__runtime.destroy(id),id);
-    return result;
+    return result.width;
   };
   const mixed = await render(false);
   const ordered = await render(true);
-  expect(mixed.width).toEqual(ordered.width);
-  expect(Math.min(mixed.gap,ordered.gap)).toBeGreaterThan(0);
+  expect(mixed).toEqual(ordered);
 });
 
 for(const profile of profiles){
