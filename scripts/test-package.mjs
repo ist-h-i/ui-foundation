@@ -17,7 +17,12 @@ try {
   console.log(`Package suite: ${candidate.origin} sha256=${candidate.sha256}`);
   const result = spawnSync(process.execPath, ['--test', '--test-concurrency=1', ...process.argv.slice(2)], {
     stdio: 'inherit',
-    env: { ...process.env, UI_FOUNDATION_PACKAGE_TARBALL: candidate.tarball, UI_FOUNDATION_PACKAGE_SHA256: candidate.sha256 },
+    env: {
+      ...process.env,
+      UI_FOUNDATION_PACKAGE_TARBALL: candidate.tarball,
+      UI_FOUNDATION_PACKAGE_SHA256: candidate.sha256,
+      UI_FOUNDATION_SUITE_BUILD: candidate.origin === 'source-build' ? candidate.sha256 : '',
+    },
   });
   if (result.error) throw result.error;
   process.exitCode = result.status ?? 1;

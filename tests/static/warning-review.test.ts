@@ -104,13 +104,17 @@ test('actual source, checker, configuration and test dependency drift invalidate
   assert.equal((await checkWarningReviews(root, report())).valid, true);
 });
 
-test('a matching file hash cannot make a missing evidence anchor or conflicting proof valid', async t => {
+test('each reference to one evidence file must match both the digest and the anchor', async t => {
   const { root, writeRegistry } = await fixture(t);
-  const input = registryInput(); input.reviews[0].evidence[0].anchor = 'absent assertion'; await writeRegistry(input);
-  const missing = await checkWarningReviews(root, report()); assert.equal(missing.valid, false);
-  assert.ok(missing.issues.some(issue => issue.code === 'missing-anchor'));
-  input.reviews[0].evidence.push({ ...input.reviews[0].evidence[0], sha256: digest('different bytes') }); await writeRegistry(input);
-  assert.equal((await checkWarningReviews(root, report())).valid, false);
+  const input = registryInput();
+  const proofs = input.reviews[0].evidence;
+  proofs.push({ ...proofs[0], sha256: digest('different bytes') }, { ...proofs[0], anchor: 'absent assertion' });
+  await writeRegistry(input);
+  const result = await checkWarningReviews(root, report());
+  assert.equal(result.valid, false);
+  for (const code of ['missing-anchor', 'proof-drift']) {
+    assert.ok(result.issues.some(issue => issue.code === code && issue.file === evidence), code);
+  }
 });
 
 test('missing evidence and symlink files fail without reading an outside target', async t => {

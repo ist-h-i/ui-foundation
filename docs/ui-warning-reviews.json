@@ -2,7 +2,7 @@
   "schema_version": 1,
   "inputs": {
     "examples/ui.config.repository.yaml": "bef4dbf49699dafa75c50cfc02030fc1a2f3f2f76e8a8fa166a5397e5bb384d9",
-    "package.json": "c881c14d09a36265862a6c7342a919e7db0fab0e18060e8535fd2ff9ac6a548d",
+    "package.json": "bdc26e920efd27417284ae35a3cd4a3af51193d967ba0764b2fbe89043b9d942",
     "package-lock.json": "ffd5d51db0996755d6819adde6fb95dffe85345cefee55925d968f9d15812a3b",
     "src/config.ts": "919c4c02cccf061e711983dd427c72b61e097c022993d95fa763208f72bba644",
     "src/roles.ts": "14c9e255cb95b779b72d0768f3b32bbe44219fa20769eae006457eb8e98d5d4d",
@@ -23,7 +23,7 @@
     "src/check/types.ts": "99dfc828f2a1b8e4428457f4121f406942ffac375e933fee87da9f3f802e2016",
     "src/warning-review.ts": "f71c49f952cfdf32ad5857ace57f5352d7b9960b443dc84ee260e1ace2eb55b6",
     "src/warning-review-cli.ts": "9751597d24dadd07f0db8a59dad2421044f1ab345794e00b271ddf32ee7a24a5",
-    "tests/static/warning-review.test.ts": "aa1e8c5e5b085b3fda49fbe5788034b7b6f5e6e98ac69cad49a030505cb56e34",
+    "tests/static/warning-review.test.ts": "f669dfbf16fd57091e0de4baf1d1ee6a2dd289363ee75ca37ea6c7071be0d444",
     "tests/static/write-sinks.test.ts": "8ec17aad28c151b6e22522fad1aabfc2a551ef7000a93df4e548af57c4bfd610",
     "tests/static/write-sinks-portable.test.ts": "bf40e62a71baad7ca469b8d668720e3ddaa3d4f6e84f3943be75e75b1a427093",
     "src/sync-lock.ts": "6145864d21dc441d7477284c46d69b944679382fe04e1fec10d65882a885b3f0",
