@@ -8935,7 +8935,7 @@
     },
     {
       "path": "templates/angular/anchor-navigation.ts",
-      "sha256": "40ed5afc452946db821adfd65ca60e2d229d4a920bb22414cb476ad787cd0413",
+      "sha256": "133cd85169925f39cd72108cabedc7f6883fa3821e2f805a2a52d74b74ac6f7b",
       "declarations": [
         {
           "names": [
@@ -11438,7 +11438,7 @@
     },
     {
       "path": "templates/angular/command-palette.ts",
-      "sha256": "946512a2b7c54832e3cd12bd974ff0b89d42dcdfaf112bf52ad2a0afddfa5e47",
+      "sha256": "87677a822f42a4b6d1e902980268de98597256f9b701deb291619d3ede3b4493",
       "declarations": [
         {
           "name": "CommandPalette",

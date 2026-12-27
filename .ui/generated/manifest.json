@@ -59,7 +59,7 @@
       "sha256": "db58a5dcb675be076527d356d0d5a1080bf678db2090ad57fa816bf703748032"
     },
     ".ui/generated/angular/anchor-navigation.ts": {
-      "sha256": "40ed5afc452946db821adfd65ca60e2d229d4a920bb22414cb476ad787cd0413"
+      "sha256": "133cd85169925f39cd72108cabedc7f6883fa3821e2f805a2a52d74b74ac6f7b"
     },
     ".ui/generated/angular/async-region.ts": {
       "sha256": "7962a9048854abefbffda0909e1495486441e2f59b383d13f056334c61a466df"
@@ -122,7 +122,7 @@
       "sha256": "d14edb8aca7e1027bb299cdf0c39a96a760dfefbab9bdb74b3a20ae4c1c2a905"
     },
     ".ui/generated/angular/command-palette.ts": {
-      "sha256": "946512a2b7c54832e3cd12bd974ff0b89d42dcdfaf112bf52ad2a0afddfa5e47"
+      "sha256": "87677a822f42a4b6d1e902980268de98597256f9b701deb291619d3ede3b4493"
     },
     ".ui/generated/angular/component-message-text.ts": {
       "sha256": "dd9e390c617c284994ccca7d029049fc37753cd72c0926a87fd6e5a2c745b219"
