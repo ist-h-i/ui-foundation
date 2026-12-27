@@ -180,6 +180,7 @@ test('heatmap labels fit in numeric order regardless of point insertion order', 
       const [a,b] = nodes.map(e => e.getBoundingClientRect());
       return {gap:b.left-a.right,width:nodes[0].closest('svg')!.getBoundingClientRect().width};
     });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
     await page.evaluate(id => (window as any).__runtime.destroy(id),id);
     return result;
   };
@@ -187,7 +188,6 @@ test('heatmap labels fit in numeric order regardless of point insertion order', 
   const ordered = await render(true);
   expect(mixed.width).toEqual(ordered.width);
   expect(Math.min(mixed.gap,ordered.gap)).toBeGreaterThan(0);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
 for(const profile of profiles){
