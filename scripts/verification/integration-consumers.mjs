@@ -47,7 +47,10 @@ async function unpack(tarball,folder){
 async function sync(app,pkg,initial){
   const command=(...args)=>execute(process.execPath,[pkg.cli,...args],app);
   if(initial)await command('init');
-  const owned=async()=>hash(JSON.stringify([await fingerprint(resolve(app,'tests')),await readFile(resolve(app,'ui.config.yaml'),'utf8')]));
+  const owned=async()=>hash(JSON.stringify([
+    await fingerprint(resolve(app,'tests')),await readFile(resolve(app,'ui.config.yaml'),'utf8'),
+    (await readdir(app)).includes('ui')?await fingerprint(resolve(app,'ui')):null,
+  ]));
   const before=await owned();
   const all=await fingerprint(app);
   await command('sync','--dry-run');

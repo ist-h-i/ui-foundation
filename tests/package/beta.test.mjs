@@ -72,7 +72,7 @@ test('release tarball is isolated from checkout, upgrades safely, and builds/ope
         await mkdir(evidence, { recursive: true });
         await cp(candidate, resolve(evidence, 'candidate.tgz'));
         await run('tar', ['-xzf', candidate, '-C', evidence], { cwd: root, timeout: 15_000 });
-        for (const [source, target] of [['public', 'dist'], ['bundle-metafile.json', 'bundle-metafile.json'], ['.ui', '.ui'], ['.agents', '.agents'], ['ui.config.yaml', 'ui.config.yaml'], ['consumer.ts', 'consumer.ts'], ['locale-adapter.ts', 'locale-adapter.ts'], ['tsconfig.json', 'tsconfig.json']]) {
+        for (const [source, target] of [['public', 'dist'], ['bundle-metafile.json', 'bundle-metafile.json'], ['.ui', '.ui'], ['.agents', '.agents'], ['ui.config.yaml', 'ui.config.yaml'], ['ui', 'ui'], ['consumer.ts', 'consumer.ts'], ['locale-adapter.ts', 'locale-adapter.ts'], ['tsconfig.json', 'tsconfig.json']]) {
           const path = resolve(consumer, source);
           try { await lstat(path); }
           catch (error) { if (error.code === 'ENOENT') continue; throw error; }
@@ -153,6 +153,12 @@ test('release tarball is isolated from checkout, upgrades safely, and builds/ope
 
   const predecessor = '0.1.0-beta.4';
   const previousTarball = await publicTarball(predecessor, 'sha512-7UbBKngs68d6qsf2q8jHFT+I4oauJ/cu7mHeJFDQ6+KTv6BOeAtvrzOVmfRMgtPwH09DvIbcelMeFcHFrMixUQ==');
+  // Both historical CLIs require v1. Verify the packed v1 starter produces
+  // the exact same generation as the new split default before exercising rollback.
+  const rootConfig = resolve(consumer, 'ui.config.yaml');
+  const splitConfig = await readFile(rootConfig);
+  await cp(resolve(installed, 'examples/ui.config.example.en.yaml'), rootConfig);
+  assert.match(await cli('sync', '--dry-run'), /is current/i);
   await install(previousTarball);
   await cli('sync');
   await cli('check');
@@ -206,7 +212,9 @@ test('release tarball is isolated from checkout, upgrades safely, and builds/ope
   assertSnapshot(await snapshot(consumer), beta5State, 'rolling back the Angular upgrade must restore beta.5');
   assert.deepEqual(await readFile(resolve(consumer, 'ui.config.yaml')), previousConfig);
   await install(candidate);
+  await writeFile(rootConfig, splitConfig);
   await cli('sync');
+  assertSnapshot(await snapshot(consumer), candidateState, 'returning to split configuration preserves the candidate output');
   t.diagnostic('public beta.5 → candidate → beta.5: new forms entry, config preservation and rollback passed');
 
   // These private, unpublished tarballs model a real differing-version upgrade.

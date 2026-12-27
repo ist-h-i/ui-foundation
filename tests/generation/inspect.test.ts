@@ -57,6 +57,90 @@ test('v2 whole sections and a v1 project yield identical config, generated files
   await assert.rejects(readProjectSettings(options), /config\/ui\/dense.yaml:\d+:\d+ profiles.dense.semantic.color.action: Unknown primitive/);
 });
 
+test('separate profile guidance and overrides preserve behavior, source positions and compact CLI output', async t => {
+  const { options, root, config, save } = await fixture(t);
+  const before = await readProjectSettings(options);
+  await syncProject(options);
+  const { semantic, ...context } = config.profiles.dense;
+  const files = { context: 'ui/guidance.yaml', semantic: 'ui/overrides.yaml' };
+  await save(files.context, context);
+  await save(files.semantic, semantic);
+  delete config.profiles.dense;
+  await save('main.yaml', { ...config, schema_version: 2, sources: { profiles: { dense: files } } });
+  assert.deepEqual((await readProjectSettings(options)).input, before.input);
+  assert.deepEqual((await syncProject(options)).changes, []);
+  const ai = JSON.parse((await readFile(resolve(root, '.agents/skills/project-ui/project-context.md'), 'utf8')).split('```json')[1].split('```')[0]);
+  assert.equal(ai.config_path, options.configPath);
+  assert.deepEqual(ai.profiles.dense, context);
+  assert.deepEqual(Object.keys(ai).sort(), ['config_path', 'context', 'default_language', 'default_profile', 'output', 'profiles']);
+  const cli = (...args: string[]) => run(process.execPath, ['--import', import.meta.resolve('tsx'), resolve('src/cli.ts'),
+    'inspect', ...args, '--config', options.configPath, '--format', 'json'], { cwd: root });
+  const compact = JSON.parse((await cli('profile', 'dense', '--context-only')).stdout);
+  const { overrides, ...full } = JSON.parse((await cli('profile', 'dense')).stdout);
+  assert.deepEqual(compact, full);
+  assert.deepEqual(compact, { ...context, default: false, id: 'dense', source: { file: 'config/ui/guidance.yaml', line: 1, column: 1 } });
+  assert.equal(overrides.find((item: { role: string }) => item.role === 'color.action').source.file, 'config/ui/overrides.yaml');
+  await assert.rejects(cli('overview', '--context-only'), (error: { stdout: string }) => /Unknown option/.test(JSON.parse(error.stdout).error));
+  await assert.rejects(cli('profile', 'missing', '--context-only'), (error: { stdout: string }) => /Unknown profile/.test(JSON.parse(error.stdout).error));
+  const check = () => run(process.execPath, ['.ui/generated/check-ui.cjs', '--config', options.configPath, '--format', 'json'], { cwd: root });
+  assert.equal(JSON.parse((await check()).stdout).valid, true);
+  await save(files.semantic, 'color.action: missing\n');
+  const location = /config\/ui\/overrides.yaml:1:1 profiles.dense.semantic.color.action: Unknown primitive/;
+  await assert.rejects(readProjectSettings(options), location);
+  await assert.rejects(check(), (error: { stdout: string }) => location.test(JSON.parse(error.stdout).error));
+  await save(files.semantic, {});
+  await save(files.context, { ...context, guidance: '' });
+  await assert.rejects(readProjectSettings(options), /config\/ui\/guidance.yaml:\d+:1 profiles.dense.guidance/);
+});
+
+test('profile-only variable collisions point to the override in both CLI and standalone diagnostics', async t => {
+  const { options, root, config, save } = await fixture(t);
+  await syncProject(options);
+  const { profiles, ...settings } = config;
+  const sources = { profiles: {
+    dense: { context: 'ui/dense.yaml', semantic: 'ui/dense-tokens.yaml' },
+    guided: { context: 'ui/guided.yaml', semantic: 'ui/guided-tokens.yaml' },
+  } };
+  for (const [id, files] of Object.entries(sources.profiles)) {
+    const { semantic, ...context } = profiles[id];
+    await save(files.context, context);
+    await save(files.semantic, '# Additional spacing\n' + stringify({ 'space.size-control': 'space-8', ...semantic }));
+  }
+  await save('main.yaml', { ...settings, schema_version: 2, sources });
+  const location = /config\/ui\/(dense|guided)-tokens\.yaml:2:1 profiles\.\1\.semantic\.space\.size-control: Variable name collision/;
+  for (const args of [
+    ['--import', import.meta.resolve('tsx'), resolve('src/cli.ts'), 'inspect', 'overview'],
+    ['.ui/generated/check-ui.cjs'],
+  ]) {
+    await assert.rejects(run(process.execPath, [...args, '--config', options.configPath, '--format', 'json'], { cwd: root }),
+      (error: { stdout: string }) => {
+        assert.match(JSON.parse(error.stdout).error, location);
+        return true;
+      });
+  }
+});
+
+test('profile source mappings require distinct, complete files and reject duplicate definitions', async t => {
+  const { options, config, save } = await fixture(t);
+  const { semantic, ...context } = config.profiles.dense;
+  const files = { context: 'ui/guidance.yaml', semantic: 'ui/overrides.yaml' };
+  const read = async (dense: object) => {
+    await save('main.yaml', { ...config, schema_version: 2, sources: { profiles: { dense } } });
+    return readProjectSettings(options);
+  };
+  await save(files.context, context);
+  await save(files.semantic, semantic);
+  await assert.rejects(read(files), /Duplicate definition/);
+  delete config.profiles.dense;
+  await assert.rejects(read({ context: files.context }), /semantic/);
+  await assert.rejects(read({ semantic: files.semantic }), /context/);
+  await assert.rejects(read({ ...files, extra: 'unknown.yaml' }), /extra/);
+  await assert.rejects(read({ ...files, semantic: files.context }), /Duplicate configuration source/);
+  await assert.rejects(read({ ...files, context: '../other.yaml' }), /normalized YAML path/);
+  await save(files.context, { ...context, semantic });
+  await assert.rejects(read(files), /guidance.yaml:.*semantic/);
+});
+
 test('check policy, approvals and exceptions retain their boundaries and diagnostics', async t => {
   const { options, config, save } = await fixture(t);
   const checks = { source_roots: ['src'], approved_components: [], exceptions: [] };

@@ -5,12 +5,13 @@
 Run the installed CLI from the consuming app's root, where its YAML and source directories live. It uses the current directory and does not search parent directories. See the [integration guide](ui-library-consumer-guide.en.md) for dependencies and assets.
 
 ```text
-ui-foundation init [--split] [--config ui.config.yaml] [--language en|ja]
-ui-foundation migrate (--split | --flatten) [--dry-run] [--config ui.config.yaml]
+ui-foundation init [--config ui.config.yaml] [--language en|ja]
+ui-foundation migrate --split [--dry-run] [--config ui.config.yaml]
 ui-foundation sync [--config ui.config.yaml] [--dry-run] [--from-output previous/path]
 ui-foundation check [--config ui.config.yaml] [--format text|json] [--require-source-checks] [--baseline PATH]
 ui-foundation inspect overview [--config ui.config.yaml] [--format text|json]
-ui-foundation inspect <component|profile|token|primitive> <name> [--config ui.config.yaml] [--format text|json]
+ui-foundation inspect profile <id> [--context-only] [--config ui.config.yaml] [--format text|json]
+ui-foundation inspect <component|token|primitive> <name> [--config ui.config.yaml] [--format text|json]
 ui-foundation diff [--config ui.config.yaml] [--format text|json]
 ui-foundation explain generated-internal-import [--format text|json]
 ui-foundation --help
@@ -23,8 +24,8 @@ Use `./node_modules/.bin/ui-foundation` to select the installed version. With no
 | --- | --- | --- |
 | `--config PATH` | All except `explain` | Project-relative YAML path; defaults to `ui.config.yaml` |
 | `--language en\|ja` | `init` | Starter prose and generated default language; defaults to English. Writes YAML `default_language` |
-| `--split` | `init`, `migrate` | Create a split configuration |
-| `--flatten` | `migrate` | Inline sections into the root |
+| `--split` | `migrate` | Required. Split an existing v1 file |
+| `--context-only` | `inspect profile` | Omit role overrides from the result |
 | `--dry-run` | `sync`, `migrate` | Validate and print planned changes without writing generated files; still acquires the sync lock |
 | `--from-output PATH` | `sync` | Explicit previous output for legacy v1 migration without an ownership registry |
 | `--format text\|json` | `check`, `inspect`, `diff`, `explain` | Output format; defaults to text |
@@ -41,6 +42,7 @@ These commands are read-only. Put options after the subject and name. Use `--for
 | Command | Result |
 | --- | --- |
 | `ui-foundation inspect overview` | Product goals, constraints, output path, profile choices and check counts |
+| `ui-foundation inspect profile dense --context-only` | Profile ID, label, audience, usage, goals, constraints, guidance, default status and source location |
 | `ui-foundation inspect profile dense` | Audience, guidance and explicit overrides for this profile |
 | `ui-foundation inspect token color.action` | CSS and Tailwind variables, primitive name, value and source location in each profile |
 | `ui-foundation inspect primitive blue` | Effective roles per profile, including optional role fallbacks |
@@ -50,24 +52,25 @@ These commands are read-only. Put options after the subject and name. Use `--for
 
 Run `diff` after editing YAML and before `sync`. It compares the validated result against the previous owned `resolved.json` and verifies that snapshot against the manifest. It reports a reference change even if the value is identical. Missing or modified snapshots cause an error. A move between source files with identical effective settings produces no configuration differences. Review the source diff for comments, approvals and exception reasons. Run `check` separately for generated drift and configured application sources.
 
-The component query reads the installed template inventory. Adjust the entry to the importing file and sync the same version. Check inherited inputs, aliases and runtime dependencies with the [component guide](ui-components.en.md) and an application build. For optional YAML sources, see the [design contract](design.en.md).
+The component query reads the installed template inventory. Adjust the entry to the importing file and sync the same version. Check inherited inputs, aliases and runtime dependencies with the [component guide](ui-components.en.md) and an application build. See the [file layout](design.en.md#split-configuration) for the paths used by `init`.
 
-## Split or flatten an existing configuration
+## Split an existing configuration
 
-After upgrading, sync the existing project once to refresh its checker. For a root named `ui.config.yml`, run:
+Save the current version in Git. After upgrading, sync the original v1 file to refresh the checker. Review each dry run and resolve errors before continuing. For a root named `ui.config.yml`, use the following commands.
 
 ```sh
+ui-foundation sync --dry-run --config ui.config.yml
+ui-foundation sync --config ui.config.yml
+ui-foundation check --config ui.config.yml
 ui-foundation migrate --split --dry-run --config ui.config.yml
 ui-foundation migrate --split --config ui.config.yml
 ui-foundation diff --config ui.config.yml --format json
 ui-foundation check --config ui.config.yml
 ```
 
-`--split` converts v1 to v2. It stores context, primitives, semantic references, individual profiles and any check policy, approvals and exceptions under `ui/` beside the root, matching its extension. For a new app use `ui-foundation init --split`. Plain `init` still creates one file.
+Migration writes v2 files under `ui/` beside the root, matching its extension. It leaves existing v2 inputs and generated files untouched. It uses the sync lock, compares the validated input and every resolved profile in a temporary workspace, and writes the root last. Conflicting destination files stop migration. Comments are retained, but formatting and comment positions may change.
 
-`ui-foundation migrate --flatten --config ui.config.yml` converts v2 to a single v1 file. It keeps the former sources. Check for other references before removing them. Converting to the current version does nothing. Partially split configurations count as v2.
-
-Both directions support `--dry-run`. Migration uses the sync lock and compares the validated settings and every resolved profile in a temporary workspace before publishing the root last. Conflicting destination files stop migration. Comments are retained, but formatting and comment positions may change. Generated files stay untouched. If the project was in sync, expect `changed: false` from `diff`.
+Expect `changed: false` from `diff` and unchanged check results. Investigate differences before another sync. Track all referenced files with the root. To roll back, restore the matching configuration, package and lockfile, generated files and Skill from Git.
 
 Avoid editing settings during migration. The command briefly moves the root to `.ui-migrate-<id>.previous` in the same directory, verifies its contents again and installs the new root. The root path is briefly absent. If another save prevents restoration, the command keeps both files and the lock. Confirm the writer has stopped, preserve the backup, current settings, source files and lock, then restore a consistent set of files.
 
@@ -79,7 +82,7 @@ Avoid editing settings during migration. The command briefly moves the root to `
 ./node_modules/.bin/ui-foundation init --language ja --config config/ui.config.yaml
 ```
 
-Creates a configuration from the bundled English or Japanese example, recording `default_language: en` or `ja`, replacing repository-specific checks with `source_roots: [src]`, no approved external components and no exceptions. It refuses to overwrite an existing file. Edit context, profiles, tokens and check roots for your app before sync. Existing YAML prose is preserved during sync; it is not machine-translated. Older configurations without `default_language` retain Japanese component defaults. Set the field explicitly and resync to migrate; app-owned translations and formatting still need verification.
+`init` creates a v2 root and the referenced files under `ui/` next to it. It prints each created path and refuses to overwrite the root or conflicting files. The starter sets `default_language: en` or `ja`, selects `src` for checking, and starts with empty approval and exception lists. Edit context, profiles, tokens and check roots for your app before sync. Existing YAML prose is preserved during sync; it is not machine-translated. Older configurations without `default_language` retain Japanese component defaults. Set the field explicitly and resync to migrate; app-owned translations and formatting still need verification.
 
 ## Synchronize
 

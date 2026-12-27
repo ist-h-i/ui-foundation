@@ -25,11 +25,11 @@ The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within
 
 When source checks are enabled, the CLI and generated checker load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Install the app’s development dependencies in CI before checking sources.
 
-### Keep or split the configuration
+### Configuration files
 
-Keep a single YAML file when the same people review settings together. Consider splitting if long exception lists obscure token changes or separate teams own profiles. Existing apps can keep their file and skip initialization.
+The split setup described here requires a CLI whose `--help` lists `--context-only`. With earlier versions, follow the guide bundled with the installed package.
 
-Migration commands are available from 0.7.0. Check `./node_modules/.bin/ui-foundation --help` after upgrading. Use `init --split` for a new app or preview an existing file with `migrate --split --dry-run --config ui.config.yml`. Use `migrate --flatten` to return to one file. [Migration and verification](docs/ui-library-consumer-guide.en.md#split-or-restore-yaml)
+`init` creates `ui.config.yaml` and separates design guidance, token settings and checks under `ui/`. Track the root and its referenced files together. Existing apps keep their configuration. To migrate a single file, save a Git checkpoint, sync and check the installed version, then preview `migrate --split --dry-run`. [Migration and recovery](docs/ui-library-consumer-guide.en.md#split-or-restore-yaml)
 
 ## Build with components
 
@@ -48,7 +48,7 @@ See the [English component overview](docs/components.en.md), [日本語の部品
 
 ## English and Japanese
 
-Human-facing documentation is available in English and Japanese. After sync, read the English `.agents/skills/project-ui/SKILL.md` with its adjacent `project-context.md` and source YAML.
+Human-facing documentation is available in English and Japanese. After sync, start with the English `.agents/skills/project-ui/SKILL.md`. For screen design, use `inspect overview` and `inspect profile <id> --context-only` or the adjacent `project-context.md`. Look up token values and exceptions only when needed.
 
 New English configurations start with English UI text. Existing configurations that omit `default_language` retain Japanese defaults. Pass the app's locale signal to `provideUiLocale` for live switches. UI Foundation selects its built-in text by locale and accepts app overrides through stable message IDs and named arguments. The app translates its labels, content and backend errors. [Language switching and external translations](docs/ui-library-consumer-guide.en.md#select-english-component-messages) · [Upgrade from beta.4](docs/ui-message-migration.en.md)
 

@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { mkdtemp, mkdir, readFile, readdir, writeFile, rm, cp } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
 import { parse, stringify } from 'yaml';
@@ -14,6 +14,16 @@ import { verifyInstalledApiCatalog } from '../../scripts/package-verification/re
 const repository = fileURLToPath(new URL('../../', import.meta.url));
 const run = (file, args, cwd) => execFileSync(file, args, { cwd, encoding: 'utf8', timeout: 120_000, maxBuffer: 16 * 1024 * 1024,
   env: { ...process.env, NODE_PATH: '', NODE_OPTIONS: '' } });
+const yaml = async path => parse(await readFile(path, 'utf8'));
+
+async function splitTokens(path) {
+  const { schema_version, sources, default_profile } = await yaml(path);
+  assert.equal(schema_version, 2);
+  const read = file => yaml(resolve(dirname(path), file));
+  const profiles = {};
+  for (const [id, profile] of Object.entries(sources.profiles)) profiles[id] = await read(profile.semantic);
+  return { primitives: await read(sources.primitives), semantic: await read(sources.semantic), profiles, default_profile };
+}
 
 test('packed CLI works offline without checkout dependencies and preserves generation/check boundaries', async t => {
   const root = await mkdtemp(resolve(tmpdir(), 'ui-foundation-package-'));
@@ -77,21 +87,12 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   assert.match(await readFile(resolve(installed, 'README.md'), 'utf8'), /日本語の概要/);
   assert.doesNotMatch(await readFile(resolve(installed, 'README.md'), 'utf8'), /has not been published/);
   assert.match(installedMetadata.description, /English and Japanese/);
-  cli('init', '--split', '--config', 'settings/app.yml', '--language', 'ja');
-  const settings = ['--config', 'settings/app.yml'];
-  const starter = cli('inspect', 'overview', ...settings);
-  assert.match(starter, /申請管理/);
-  assert.match(cli('migrate', '--flatten', '--dry-run', ...settings), /Dry run/);
-  assert.equal(parse(await readFile(resolve(consumer, 'settings/app.yml'), 'utf8')).schema_version, 2);
-  cli('migrate', '--flatten', ...settings);
-  assert.equal(parse(await readFile(resolve(consumer, 'settings/app.yml'), 'utf8')).schema_version, 1);
-  assert.match(cli('migrate', '--split', '--dry-run', ...settings), /Dry run/);
-  cli('migrate', '--split', ...settings);
-  assert.equal(cli('inspect', 'overview', ...settings), starter);
-  assert.throws(() => cli('migrate', '--split', '--flatten', ...settings));
-  assert.throws(() => cli('migrate', ...settings));
+  for (const [command, flag] of [['init', '--split'], ['init', '--single'], ['migrate', '--flatten']]) {
+    assert.throws(() => cli(command, flag), /Unknown option/);
+  }
+  assert.throws(() => cli('migrate'), /requires --split/);
   cli('init');
-  cli('init', '--language', 'ja', '--config', 'japanese.yaml');
+  cli('init', '--language', 'ja', '--config', 'japanese/app.yml');
   await assert.rejects(async () => cli('init'), /already exists/i);
   await mkdir(resolve(consumer, 'src'));
   await writeFile(resolve(consumer, 'src/app.ts'), 'export const title: string = "Example";\n');
@@ -104,22 +105,37 @@ test('packed CLI works offline without checkout dependencies and preserves gener
     profiles: Object.fromEntries(Object.entries(profiles).map(([id, profile]) => [id, profile.semantic])),
     default_profile,
   });
-  const expectedTokens = tokenSettings(parse(await readFile(resolve(repository, 'examples/ui.config.repository.yaml'), 'utf8')));
+  const expectedTokens = await splitTokens(resolve(repository, 'examples/ui.config.repository.yaml'));
   const expectedChecks = { source_roots: ['src'], approved_components: [], exceptions: [] };
   for (const [language, filename, examplePath, product] of [
-    ['ja', 'japanese.yaml', 'examples/ui.config.example.yaml', '申請管理'],
+    ['ja', 'japanese/app.yml', 'examples/ui.config.example.yaml', '申請管理'],
     ['en', 'ui.config.yaml', 'examples/ui.config.example.en.yaml', 'Application management'],
   ]) {
-    const initialized = parse(await readFile(resolve(consumer, filename), 'utf8'));
+    const path = resolve(consumer, filename);
+    const initialized = await yaml(path);
+    const { sources } = initialized;
+    const read = file => yaml(resolve(dirname(path), file));
     const packedExample = await readFile(resolve(installed, examplePath), 'utf8');
     const example = parse(packedExample);
     assert.deepEqual(example.checks, expectedChecks);
-    assert.deepEqual(initialized.checks, expectedChecks);
+    assert.deepEqual(await read(sources.checks.policy), { source_roots: ['src'] });
+    assert.deepEqual(await read(sources.checks.approved_components), []);
+    assert.deepEqual(await read(sources.checks.exceptions), []);
     assert.deepEqual(tokenSettings(example), expectedTokens);
-    assert.deepEqual(tokenSettings(initialized), expectedTokens);
-    assert.equal(initialized.context.product, product);
+    assert.deepEqual(await splitTokens(path), expectedTokens);
+    assert.deepEqual(await read(sources.context), example.context);
+    assert.equal(example.context.product, product);
     assert.equal(initialized.default_language, language);
     cli('sync', '--config', filename);
+    const contextText = await readFile(resolve(consumer, '.agents/skills/project-ui/project-context.md'), 'utf8');
+    const context = JSON.parse(contextText.split('```json')[1].split('```')[0]);
+    assert.equal(context.config_path, filename);
+    assert.deepEqual(context.context, example.context);
+    for (const [id, { label, context: profileContext, guidance }] of Object.entries(example.profiles)) {
+      const expected = { label, context: profileContext, guidance };
+      assert.deepEqual(await read(sources.profiles[id].context), expected);
+      assert.deepEqual(context.profiles[id], expected);
+    }
     assert.deepEqual(await readFile(resolve(consumer, '.agents/skills/project-ui/references', examplePath), 'utf8'), packedExample);
     const defaults = await readFile(resolve(consumer, '.ui/generated/angular/locale-defaults.ts'), 'utf8');
     assert.ok(defaults.includes(`= "${language}";`));
@@ -187,17 +203,31 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   assert.equal(inspect('overview').default_profile, 'guided');
   assert.equal(inspect('token', 'color.action').profiles.find(item => item.id === 'dense').reference, 'green');
   assert.ok(inspect('primitive', 'blue').profiles.find(item => item.id === 'guided').roles.includes('color.action'));
-  assert.equal(inspect('profile', 'dense').id, 'dense');
+  const { overrides, ...detail } = inspect('profile', 'dense');
+  assert.equal(detail.id, 'dense');
+  assert.ok(overrides.some(item => item.role === 'color.action'));
+  assert.deepEqual(inspect('profile', 'dense', '--context-only'), detail);
   assert.equal(JSON.parse(cli('explain', 'generated-internal-import', '--format', 'json')).rule, 'generated-internal-import');
-  const { checks, ...base } = parse(await readFile(resolve(consumer, 'ui.config.yaml'), 'utf8'));
-  await writeFile(resolve(consumer, 'exceptions.yaml'), stringify(checks.exceptions));
-  delete checks.exceptions;
-  await writeFile(resolve(consumer, 'split.yaml'), stringify({ ...base, schema_version: 2, checks,
-    sources: { checks: { exceptions: 'exceptions.yaml' } } }));
-  const split = ['--config', 'split.yaml', '--format', 'json'];
-  assert.equal(JSON.parse(cli('diff', ...split)).changed, false);
-  assert.deepEqual(JSON.parse(cli('check', ...split)), valid);
-  assert.deepEqual(JSON.parse(run(process.execPath, ['.ui/generated/check-ui.cjs', ...split], consumer)), valid.source);
+  // Migrate a pre-existing single-file app without resyncing afterward. Both
+  // installed and generated checkers must accept its original generation.
+  const legacy = resolve(consumer, 'settings/app.yml');
+  await mkdir(dirname(legacy));
+  await cp(resolve(installed, 'examples/ui.config.example.en.yaml'), legacy);
+  const settings = ['--config', 'settings/app.yml'];
+  const reportArgs = [...settings, '--format', 'json'];
+  cli('sync', ...settings);
+  assert.deepEqual(JSON.parse(cli('check', ...reportArgs)), valid);
+  const originalYaml = await readFile(legacy);
+  assert.equal(parse(originalYaml.toString()).schema_version, 1);
+  assert.match(cli('migrate', '--split', '--dry-run', ...settings), /Dry run/);
+  assert.deepEqual(await readFile(legacy), originalYaml);
+  assert.deepEqual(await readdir(dirname(legacy)), ['app.yml']);
+  cli('migrate', '--split', ...settings);
+  assert.deepEqual(await splitTokens(legacy), expectedTokens);
+  assert.equal(JSON.parse(cli('diff', ...reportArgs)).changed, false);
+  assert.deepEqual(JSON.parse(cli('check', ...reportArgs)), valid);
+  assert.deepEqual(JSON.parse(run(process.execPath, ['.ui/generated/check-ui.cjs', ...reportArgs], consumer)), valid.source);
+  cli('sync');
 
   assert.ok(!valid.source.diagnostics.some(item => /standard libraries are unavailable/.test(item.message)));
   const generated = resolve(consumer, '.ui/generated');
@@ -222,26 +252,32 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   }
   assert.equal(await readFile(resolve(generated, 'CHECKER-NOTICE.txt'), 'utf8'), await readFile(resolve(installed, 'dist/CHECKER-NOTICE.txt'), 'utf8'));
   const sourceConsumer = resolve(root, 'source-consumer'); await mkdir(sourceConsumer);
-  await cp(resolve(consumer, 'ui.config.yaml'), resolve(sourceConsumer, 'ui.config.yaml'));
+  const copySettings = async destination => {
+    await cp(resolve(consumer, 'ui.config.yaml'), resolve(destination, 'ui.config.yaml'));
+    await cp(resolve(consumer, 'ui'), resolve(destination, 'ui'), { recursive: true });
+  };
+  await copySettings(sourceConsumer);
   run(process.execPath, ['--import', resolve(repository, 'node_modules/tsx/dist/loader.mjs'), resolve(repository, 'src/cli.ts'), 'sync'], sourceConsumer);
   assert.equal(await readFile(resolve(generated, 'manifest.json'), 'utf8'), await readFile(resolve(sourceConsumer, '.ui/generated/manifest.json'), 'utf8'), 'packaged generation must match source generation byte for byte');
-  const original = await readFile(resolve(consumer, 'ui.config.yaml'), 'utf8');
-  const changed = parse(original); changed.context.product = 'Changed application';
-  await writeFile(resolve(consumer, 'ui.config.yaml'), stringify(changed));
+  const { sources } = await yaml(resolve(consumer, 'ui.config.yaml'));
+  const contextFile = resolve(consumer, sources.context);
+  const original = await readFile(contextFile, 'utf8');
+  const changed = parse(original); changed.product = 'Changed application';
+  await writeFile(contextFile, stringify(changed));
   assert.throws(() => cli('check', '--format', 'json'));
   cli('sync');
   assert.equal(JSON.parse(cli('check', '--format', 'json')).valid, true);
-  await writeFile(resolve(consumer, 'ui.config.yaml'), original);
+  await writeFile(contextFile, original);
   cli('sync');
   const tokens = await readFile(resolve(generated, 'tokens.css'), 'utf8');
   await writeFile(resolve(generated, 'tokens.css'), tokens + '\n/* manual edit */\n');
   assert.throws(() => cli('check'));
   assert.throws(() => cli('sync'));
   await writeFile(resolve(generated, 'tokens.css'), tokens);
-  // Copy only generated output to a sibling that shares compilers but has no UI Foundation installation.
+  // Copy generated output and settings to a sibling with shared compilers but no UI Foundation installation.
   const standalone = resolve(root, 'standalone'); await mkdir(standalone);
   await cp(generated, resolve(standalone, '.ui/generated'), { recursive: true });
-  await cp(resolve(consumer, 'ui.config.yaml'), resolve(standalone, 'ui.config.yaml'));
+  await copySettings(standalone);
   await mkdir(resolve(standalone, 'src'));
   await writeFile(resolve(standalone, 'src/app.ts'), 'document.body.style.color = "#123456";\n');
   const checker = resolve(standalone, '.ui/generated/check-ui.cjs');
@@ -251,16 +287,17 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   assert.ok(warning.diagnostics.some(item => item.severity === 'warning'));
   assert.equal(warning.diagnostics.filter(item => item.severity === 'error').length, 0);
   // Exercise Issue #86 through the installed tarball and its generated checker.
-  const adoption = parse(original);
-  adoption.checks.source_roots = ['src/app.ts'];
+  const policy = resolve(consumer, sources.checks.policy);
+  const adoption = await yaml(policy);
+  adoption.source_roots = ['src/app.ts'];
   await writeFile(resolve(consumer, 'src/child.ts'), `import {Component} from '@angular/core';
 @Component({selector:'app-check-child',template:'Child'}) export class CheckChild {}`);
   await writeFile(resolve(consumer, 'src/app.ts'), `import {Component} from '@angular/core';
 import {CheckChild} from './child';
 @Component({selector:'app-check-screen',imports:[CheckChild],template:'<app-check-child />'}) export class CheckScreen {}`);
   for (const [mode, status] of [['warning', 0], ['error', 1]]) {
-    adoption.checks.unchecked_local_components = mode;
-    await writeFile(resolve(consumer, 'ui.config.yaml'), stringify(adoption));
+    adoption.unchecked_local_components = mode;
+    await writeFile(policy, stringify(adoption));
     cli('sync');
     const compare = args => spawnSync(process.execPath, args, { cwd: consumer, encoding: 'utf8', timeout: 60_000 });
     const full = compare([resolve(installed, 'dist/cli.js'), 'check', '--format', 'json']);

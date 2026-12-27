@@ -3,9 +3,8 @@ import { createHash, randomUUID } from 'node:crypto';
 import { lstat, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { stringify } from 'yaml';
 import { isProjectChild } from './project-path.ts';
-import { parseConfig, readConfigFile, resolveConfig, type ResolvedConfig } from './config.ts';
+import { readConfigFile, resolveConfig, type ResolvedConfig } from './config.ts';
 import { lucideInteropEntry } from './icon-catalog.ts';
 import { renderTailwind, renderTokens } from './tokens.ts';
 import { stableJSON } from './check/canonical.ts';
@@ -120,12 +119,14 @@ export async function sourceFiles(directory: string): Promise<Map<string, string
   return files;
 }
 
-function projectContext(config: ResolvedConfig): string {
-  return '# Project UI configuration\n\nResolved YAML settings for screen design. Edit the source YAML to change configuration. The CLI does not infer visual values from context prose. App-authored context and labels below are preserved in their original language.\n\n'
-    + '```json\n' + stableJSON({ context: config.context, default_profile: config.default_profile, default_language: config.default_language ?? 'ja', output: config.output, profiles: config.profiles }) + '```\n';
+function projectContext(config: ResolvedConfig, configPath: string): string {
+  const profiles = Object.fromEntries(Object.entries(config.profiles)
+    .map(([id, { label, context, guidance }]) => [id, { label, context, guidance }]));
+  return '# Project UI configuration\n\nScreen design goals and guidance. Edit the source YAML to change configuration. Use inspect token or inspect primitive for specific values. The CLI does not infer visual values from context prose. App-authored context and labels below are preserved in their original language.\n\n'
+    + '```json\n' + stableJSON({ config_path: configPath, context: config.context, default_profile: config.default_profile, default_language: config.default_language ?? 'ja', output: config.output, profiles }) + '```\n';
 }
 
-export async function generatedFiles(config: ResolvedConfig, repository = false): Promise<Map<string, string>> {
+async function generatedFiles(config: ResolvedConfig, configPath: string, repository: boolean): Promise<Map<string, string>> {
   const version = JSON.parse(await readFile(resolve(toolRoot, 'package.json'), 'utf8')).version as string;
   const license = await readFile(resolve(toolRoot, 'LICENSE'), 'utf8');
   const files = new Map<string, string>([
@@ -139,7 +140,7 @@ export async function generatedFiles(config: ResolvedConfig, repository = false)
     [`${config.output}/profiles.ts`, '/* Generated profile choices; edit the YAML configuration. */\n'
       + 'export const uiProfiles = ' + stableJSON({ defaultProfile: config.default_profile,
         profiles: Object.entries(config.profiles).map(([id, profile]) => ({ id, label: profile.label })) }).trimEnd() + ' as const;\n'],
-    [`${skillDirectory}/project-context.md`, projectContext(config)],
+    [`${skillDirectory}/project-context.md`, projectContext(config, configPath)],
     [ownershipPath, stableJSON(ownership(config.output))],
   ]);
   for (const [path, content] of await sourceFiles(resolve(toolRoot, 'templates/angular'))) {
@@ -177,7 +178,7 @@ export async function readProjectSettings(options: ProjectOptions) {
 
 async function loadProject(options: ProjectOptions) {
   const { root, config } = await readProjectSettings(options);
-  return { root, config, files: await generatedFiles(config, root === resolve(toolRoot)), manifestPath: `${config.output}/manifest.json` };
+  return { root, config, files: await generatedFiles(config, options.configPath ?? 'ui.config.yaml', root === resolve(toolRoot)), manifestPath: `${config.output}/manifest.json` };
 }
 
 export async function validateOutput(root: string, name: string): Promise<void> {
@@ -402,20 +403,7 @@ export async function checkProject(options: ProjectOptions & SourceCheckMode): P
   return { valid: differences.length === 0 && source.valid, differences: differences.sort(), source };
 }
 
-export async function initProject(options: InitOptions): Promise<string> {
-  const root = resolve(options.root);
-  const name = options.configPath ?? 'ui.config.yaml';
-  const path = containedPath(root, name);
-  await rejectSymlinks(root, path);
-  const language = options.language ?? 'en';
-  if (language !== 'en' && language !== 'ja') throw new Error('Unsupported configuration language: use en or ja.');
-  const example = await readFile(resolve(toolRoot, language === 'en' ? 'examples/ui.config.example.en.yaml' : 'examples/ui.config.example.yaml'), 'utf8');
-  // Repository fixture roots are not valid application defaults.
-  const initialConfig = parseConfig(example);
-  initialConfig.default_language = language;
-  initialConfig.checks = { source_roots: ['src'], approved_components: [], exceptions: [] };
-  const initial = stringify(initialConfig);
-  await mkdir(dirname(path), { recursive: true });
-  await writeFile(path, initial, { flag: 'wx' });
-  return name;
+export function starterConfiguration(language: 'en' | 'ja' = 'en'): Promise<string> {
+  const file = language === 'en' ? 'ui.config.example.en.yaml' : 'ui.config.example.yaml';
+  return readFile(resolve(toolRoot, 'examples', file), 'utf8');
 }

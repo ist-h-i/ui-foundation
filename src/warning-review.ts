@@ -7,7 +7,13 @@ import type { SourceDiagnostic, SourceReport } from './check/types.ts';
 export const warningReviewCategories = ['public-css-override', 'callable-replacement', 'layout-measurement', 'virtual-scroll',
   'print-document', 'external-renderer', 'dom-state', 'async-resource', 'projected-template', 'fixture-input', 'runtime-input'] as const;
 export type WarningReviewCategory = typeof warningReviewCategories[number];
-export const warningReviewInputs = ['examples/ui.config.repository.yaml', 'examples/checks/exceptions.yaml', 'package.json', 'package-lock.json', 'src/config.ts', 'src/config-sources.ts', 'src/roles.ts', 'src/sync.ts', 'src/project-path.ts',
+export const warningReviewInputs = [
+  'examples/ui.config.repository.yaml', 'examples/ui/context/project.yaml',
+  'examples/ui/context/profiles/guided.yaml', 'examples/ui/context/profiles/dense.yaml',
+  'examples/ui/tokens/primitives.yaml', 'examples/ui/tokens/semantic.yaml',
+  'examples/ui/tokens/profiles/guided.yaml', 'examples/ui/tokens/profiles/dense.yaml',
+  'examples/ui/checks/policy.yaml', 'examples/ui/checks/approved-components.yaml', 'examples/ui/checks/exceptions.yaml',
+  'package.json', 'package-lock.json', 'src/config.ts', 'src/config-sources.ts', 'src/roles.ts', 'src/sync.ts', 'src/project-path.ts',
   'src/angular-entries.json', 'src/angular-entries.ts', 'src/check/generated-imports.ts',
   'src/check/application.ts', 'src/check/bounded-search.ts', 'src/check/bundle.ts', 'src/check/canonical.ts', 'src/check/class-domain.ts', 'src/check/entry.ts', 'src/check/document-root.ts',
   'src/check/policy.ts', 'src/check/report.ts', 'src/check/scanner.ts', 'src/check/styles.ts', 'src/check/tailwind.ts', 'src/check/types.ts'] as const;

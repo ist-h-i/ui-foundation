@@ -6,15 +6,16 @@ import {resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {test} from 'node:test';
 import {parseConfig} from '../../src/config.ts';
-import {initProject,syncProject} from '../../src/sync.ts';
+import {migrateProject} from '../../src/migrate.ts';
+import {readProjectSettings,syncProject} from '../../src/sync.ts';
 const repository=fileURLToPath(new URL('../../',import.meta.url));
 const generatedModule=(root:string,file:string)=>pathToFileURL(resolve(root,'.ui/generated/angular',file)).href;
 test('init defaults to English and explicitly supports Japanese without changing token values',async t=>{
  const configs=[];
  for(const language of [undefined,'ja'] as const){
   const root=await mkdtemp(resolve(tmpdir(),'ui-language-'));t.after(()=>rm(root,{recursive:true,force:true}));
-  await initProject({root,...(language?{language}:{})});
-  const config=parseConfig(await readFile(resolve(root,'ui.config.yaml'),'utf8'));configs.push(config);
+  await migrateProject({root,mode:'init',...(language?{language}:{})});
+  const {input:config}=await readProjectSettings({root});configs.push(config);
   assert.match(config.context.product,language?/申請/:/Application/);
   assert.equal(config.default_language,language??'en');
   await syncProject({root});
@@ -42,7 +43,7 @@ test('CLI rejects unsupported or misplaced language before creating configuratio
   await assert.rejects(readFile(resolve(root,'ui.config.yaml')),{code:'ENOENT'});
  }
  execFileSync(process.execPath,['--import',import.meta.resolve('tsx'),resolve(repository,'src/cli.ts'),'init','--language','ja'],{cwd:root});
- assert.match(await readFile(resolve(root,'ui.config.yaml'),'utf8'),/申請管理/);
+ assert.match(await readFile(resolve(root,'ui/context/project.yaml'),'utf8'),/申請管理/);
 });
 
 test('existing YAML without a language retains Japanese across sync and explicit changes leave tokens untouched',async t=>{

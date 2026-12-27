@@ -9,12 +9,15 @@ Use these English instructions and English references for AI-assisted UI design,
 
 ## Read the app context
 
-Start with the installed CLI's `ui-foundation inspect overview` and `ui-foundation inspect profile <id>`. Pass the app's `--config` path if needed. Identify the user goal, constraints, active profile, guidance and output path. With no CLI, read the adjacent `project-context.md` after sync. Confirm the active profile in the app.
+For screen design, run `ui-foundation inspect overview`, confirm the active profile in the app, then run `ui-foundation inspect profile <id> --context-only`. Pass the root YAML path via `--config` when needed. Identify the goal, audience, constraints, guidance and output path. If the CLI is unavailable, use the adjacent `project-context.md` from the last sync. It records the design context and `config_path`. Check for newer edits before relying on it.
+
+Read additional material only as needed. Skip full YAML, `resolved.json`, approval lists and exception lists during routine screen design.
 
 - Use `inspect component Dialog` (or another component or directive name) for the feature entry, selector and declared bindings. Check the installed version and sync before relying on the generated path.
 - For new code, look up components, services, helpers and types by `name` in the installed API catalog's `public_exports`. Import from `angular/<entry>` using `import type` for types. Other supported paths appear in `also_from`. Distinguish names like `shape` and `provideUiIcons` by entry. The `files` list includes internal declarations. With older versions, check the shipped guide for supported entries.
-- For token work, use `inspect token color.action` and `inspect primitive blue` to trace roles, references and affected profiles. Read the indicated YAML sections before editing. Keep literal values in primitives and role overrides in profile semantics.
-- Review `diff --format json` before sync. Check changes to source files separately, including exception reasons and approvals. Never accept new exceptions automatically.
+- For styling, look up only the roles in use with `inspect token color.action` or another role. For design changes, trace affected roles with `inspect primitive blue` or another primitive. Use `inspect profile <id>` without the flag when you need all explicit overrides. Edit the indicated YAML sections. Keep literal values in primitives and role overrides in profile semantics.
+- For diagnostic work, read the reported rule, affected code and relevant check settings. Look up only matching approvals or exceptions. Never accept new exceptions automatically.
+- For changes to a previously synced configuration, review `diff --format json` before sync. Check source edits, including exception reasons and approvals, separately.
 
 - Follow the integration steps for dependencies, assets, translations, and updates. [English consumer guide](../../../docs/ui-library-consumer-guide.en.md)
 - Check token roles and generated-file ownership before changing configuration. [Design contract](../../../docs/design.en.md)
@@ -26,11 +29,11 @@ After sync, the generated Skill and its references are available under `.agents/
 
 ## Migrate configuration only when requested
 
-Keep the existing layout during UI work. A single v1 file suits settings reviewed together. Split when long exception lists obscure token changes or profiles have separate owners. Read the relevant v2 `sources` relative to the root YAML directory. Pass the root YAML path to the CLI.
+Keep the current format during routine work. New projects use `init` to create a v2 root with separate context, token and check files. Each profile pairs `context` (label, audience, goals, constraints, usage and guidance) with `semantic` (role overrides). Resolve `sources` relative to the root YAML directory.
 
-1. Check the installed CLI's `--help` for `migrate`. Use `init --split` only for a new project. For existing projects, save a recovery point, preview sync, sync the checker and run `check` before migration.
-2. Run `migrate --split --dry-run` or `migrate --flatten --dry-run`. Use the same `--config` path throughout. Review planned paths and conflicts, then repeat without `--dry-run`. Splitting a v2 project is a no-op. For just one section use the [design contract](../../../docs/design.en.md).
-3. Expect `diff --format json` to report `changed: false` and `check` to match the baseline. If either differs, stop before another sync. Review the root, referenced files, comments and exception reasons together. Keep former sources after flattening until other references are ruled out. [Migration guide](../../../docs/ui-library-consumer-guide.en.md#split-or-restore-yaml)
+1. For an existing v1 file, save a Git recovery point, run `sync --dry-run`, update the checker with `sync` and run `check`. Keep the same root `--config` path throughout.
+2. Run `migrate --split --dry-run`, review paths and conflicts, then run `migrate --split`. V2 inputs stay unchanged.
+3. Expect `diff --format json` to report `changed: false` and `check` to match the baseline. If either differs, stop before another sync and inspect the changes. Review and commit the root and all referenced files together. Use the Git recovery point for rollback. [Migration guide](../../../docs/ui-library-consumer-guide.en.md#split-or-restore-yaml)
 
 ## Design and synchronize
 
@@ -50,7 +53,7 @@ For a review queue, parallel work, editing during playback, measurements or chap
 
 Start with a wrapping layout, `min-inline-size: 0` and role-based sizes. For a scrollable reading panel use `block-size: var(--ui-size-collection-viewport)` and `max-block-size: 100dvh`. Avoid fractional viewport heights even inside `clamp()`. Scale an SVG plot with a viewBox and put long numbers in adjacent wrapping text. Give the optional chart its own bounded region.
 
-Before adding a screen or shared component, compare its path with `checks.source_roots` in the app YAML. Use the generated public entry points and app-owned components or wrappers.
+Before adding a screen or shared component, compare its path with `checks.source_roots` from `inspect overview`. Use the generated public entry points and app-owned components or wrappers.
 
 For staged adoption, `checks.local_component_roots` identifies app-owned source and `checks.source_roots` selects files for quality inspection. A used component outside the inspection roots produces `unchecked-local-component`. Use the default error for full coverage of local components used by inspected screens, or set `checks.unchecked_local_components: warning` during migration and add the child sources as they are ready. Approval of an external component requires its installed package module and public export. For app-wide inspection with known quality violations, use a reviewed baseline. [Source coverage and staged adoption](../../../docs/static-checks.en.md#adopt-checks-screen-by-screen)
 
@@ -115,7 +118,7 @@ Use the relevant component contracts to guide implementation and choose the chec
 
 ## Verify and report
 
-For routine UI work, use the app YAML and check results. Skip reading the generated `checker/` modules and bundled libraries in `checker/vendor/`. For an overview, read the header of `check-ui.cjs` in the configured output directory. Keep it together with `checker/` when copying generated output.
+For routine UI work, use the project context and check results. Skip reading the generated `checker/` modules and bundled libraries in `checker/vendor/`. For an overview, read the header of `check-ui.cjs` in the configured output directory. Keep it together with `checker/` when copying generated output.
 
 When changing save, retry, or dialog focus, adapt the [optional registration retry test](../../../docs/ui-library-consumer-guide.en.md#optional-browser-test-for-retrying-a-save) to the app.
 

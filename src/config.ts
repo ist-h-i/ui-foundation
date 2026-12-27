@@ -341,7 +341,11 @@ export function resolveConfig(input: FoundationConfig): ResolvedConfig {
     for (const [name, variables] of [[semanticVariable(role), cssVariables], [tailwindVariable(role), tailwindVariables]] as const) {
       if (!name) continue;
       const previous = variables.get(name);
-      if (previous && previous !== role) validator.issue(`semantic.${role}`, `Variable name collision: "${role}" and "${previous}" both generate ${name}`);
+      if (previous && previous !== role) {
+        const id = own(config.semantic, role) ? undefined : Object.keys(config.profiles).find(id => own(config.profiles[id].semantic, role));
+        const path = id ? `profiles.${id}.semantic.${role}` : `semantic.${role}`;
+        validator.issue(path, `Variable name collision: "${role}" and "${previous}" both generate ${name}`);
+      }
       variables.set(name, role);
     }
   }

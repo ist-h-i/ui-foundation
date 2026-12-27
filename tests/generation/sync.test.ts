@@ -8,7 +8,8 @@ import { promisify } from 'node:util';
 import { test, type TestContext } from 'node:test';
 import { stringify } from 'yaml';
 import { parseConfig } from '../../src/config.ts';
-import { checkProject, initProject, syncProject } from '../../src/sync.ts';
+import { migrateProject } from '../../src/migrate.ts';
+import { checkProject, readProjectSettings, syncProject } from '../../src/sync.ts';
 
 const repository = fileURLToPath(new URL('../../', import.meta.url));
 const run = promisify(execFile);
@@ -70,16 +71,19 @@ test('dry-run writes nothing; repeated generation is stable and check observes t
   assert.equal(report.source.status, 'not_configured');
 });
 
-test('a changed primitive reaches CSS, resolved policy and AI context; stale output fails check', async t => {
+test('a changed primitive reaches CSS and resolved policy without changing the AI design context', async t => {
   const { root, config } = await project(t);
   await syncProject({ root });
+  const contextPath = resolve(root, '.agents/skills/project-ui/project-context.md');
+  const originalContext = await readFile(contextPath, 'utf8');
   config.primitives[config.semantic['color.action']].value = '#273899';
   await writeFile(resolve(root, 'ui.config.yaml'), stringify(config));
   const stale = await checkProject({ root });
   assert.equal(stale.valid, false);
   assert.ok(stale.differences.some(path => path.includes('tokens.css')));
   await syncProject({ root });
-  for (const path of ['.ui/generated/tokens.css', '.ui/generated/resolved.json', '.ui/generated/policy.json', '.agents/skills/project-ui/project-context.md']) {
+  assert.equal(await readFile(contextPath, 'utf8'), originalContext);
+  for (const path of ['.ui/generated/tokens.css', '.ui/generated/resolved.json', '.ui/generated/policy.json']) {
     assert.match(await readFile(resolve(root, path), 'utf8'), /#273899/);
   }
   assert.equal((await checkProject({ root })).valid, true);
@@ -198,8 +202,8 @@ async function renameConfig(root: string) {
 
 test('project-relative path boundaries and Skill/output overlap are rejected', async t => {
   const { root, config } = await project(t);
-  await assert.rejects(initProject({ root, configPath: '../elsewhere.yaml' }), /Unsafe/);
-  await assert.rejects(initProject({ root, configPath: '/tmp/elsewhere.yaml' }), /Unsafe/);
+  await assert.rejects(migrateProject({ mode: 'init', root, configPath: '../elsewhere.yaml' }), /Unsafe/);
+  await assert.rejects(migrateProject({ mode: 'init', root, configPath: '/tmp/elsewhere.yaml' }), /Unsafe/);
   for (const output of ['.agents', '.AGENTS']) {
     config.output = output;
     await writeFile(resolve(root, 'ui.config.yaml'), stringify(config));
@@ -209,11 +213,11 @@ test('project-relative path boundaries and Skill/output overlap are rejected', a
 
 test('init preserves existing config and creates a runnable fresh configuration', async t => {
   const { root, source } = await project(t);
-  await assert.rejects(initProject({ root }), { code: 'EEXIST' });
+  await assert.rejects(migrateProject({ root, mode: 'init' }), /already exists/);
   assert.equal(await readFile(resolve(root, 'ui.config.yaml'), 'utf8'), source);
   await rm(resolve(root, 'ui.config.yaml'));
-  assert.equal(await initProject({ root }), 'ui.config.yaml');
-  const initial = parseConfig(await readFile(resolve(root, 'ui.config.yaml'), 'utf8'));
+  await migrateProject({ root, mode: 'init' });
+  const { input: initial } = await readProjectSettings({ root });
   assert.deepEqual(initial.checks?.source_roots, ['src']);
   await mkdir(resolve(root, 'src'));
   await writeFile(resolve(root, 'src/app.ts'), 'export const application = true;\n');

@@ -4,7 +4,7 @@
 
 生成した Angular の公開入口を利用アプリへ組み込み、必要な画面だけで部品を使うためのガイドです。要求カタログの全部品を一つの業務画面に配置する必要はありません。ツリーの選択、予定、一覧編集、添付、専門エディターなどを用途ごとの画面に分け、利用者の目的、欠損の影響、失敗時に保持する入力、復旧経路を先に決めます。
 
-設定項目は [日本語の設定例](../examples/ui.config.example.yaml) を参照してください。設定の正本はアプリの設定本体と、そこから明示的に参照するYAMLです。[部品契約](ui-components.md)、[トークンと生成契約](design.md)、[CLIコマンド](commands.ja.md)と併せて読みます。生成した `.ui/generated/` は手編集せず、設定やパッケージ版を変更してCLIで同期・検査します。
+設定項目をまとめて確認するには [日本語の単一ファイル例](../examples/ui.config.example.yaml) を参照してください。設定の正本はアプリの設定本体と、そこから明示的に参照するYAMLです。[部品契約](ui-components.md)、[トークンと生成契約](design.md)、[CLIコマンド](commands.ja.md)と併せて読みます。生成した `.ui/generated/` は手編集せず、設定やパッケージ版を変更してCLIで同期・検査します。
 
 ## 導入から画面を作るまで
 
@@ -30,45 +30,39 @@ CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 
 
 npm install後は`node_modules/@hiroshi.inoue/ui-foundation/docs/`で、導入した版の利用者文書を読めます。`sync`すると同じ文書が`.agents/skills/project-ui/references/docs/`へコピーされ、アプリ用のSkillと`project-context.md`も生成されます。開発元の計画・ADR・要求マトリクス・監査・検証履歴は配布せず、導入時の必須入力にはしません。
 
-通常の `init` は `ui.config.yaml` のひな形を作ります。既存設定は上書きしないので、導入済みなら`init`を繰り返さず既存YAMLを編集します。以下のCLIコマンドはすべてアプリのルートから実行します。
+以下の分割設定とプロファイル確認の手順は、`--help` に `--context-only` が表示される CLI 向けです。以前の版では、導入したパッケージの利用ガイドを参照してください。
+
+`init` は設定本体の `ui.config.yaml` と、その隣の `ui/` 配下に各ファイルを作ります。既存の設定がある場合は初期化を省きます。以下のコマンドはすべてアプリのルートから実行します。
 
 ### 目的と見た目を設定する
 
-最初の画面を作る前に、生成された`ui.config.yaml`を編集します。分割した場合は、設定本体の `sources` から該当するファイルをたどって編集します。
+設定本体の `sources` から[編集対象のファイル](design.md#分割設定の構成)をたどります。設定本体とすべての参照先をまとめて Git で管理します。
 
 | 項目 | 設定する内容 |
 | --- | --- |
 | `context` | 作るアプリの目的・目標・制約。開発者やAIの判断材料 |
 | `primitives` | 色、長さ、書体などの具体値 |
 | `semantic` | 本文、主操作、ページ余白など、用途と具体値の対応 |
-| `profiles` | 名前付きの設定集。共通の`semantic`に対する差分と、画面設計の指針 |
+| `profiles` | ID ごとに設計指針を `ui/context/profiles/`、用途別の上書きを `ui/tokens/profiles/` に置く |
 | `default_profile` | 既定として使うプロファイルID |
 | `output` | 生成専用ディレクトリ。ひな形は`.ui/generated` |
 | `checks` | 静的検査するアプリソースや、理由付きの例外 |
 
 `guided`／`dense`は設定例のIDです。名前自体に特別な機能はなく、2種類に限定されません。`guided`を選んでも手順画面が自動生成されるわけではありません。画面構成は開発者やAIが実装し、`context`や`guidance`の文章からCLIが色や寸法を推測することもありません。
 
-最初は、ひな形の既存項目を変更して違いを確認できます。次は既存の同名キーを編集する例で、YAML全体ではありません。末尾へ同じキーを追加すると重複になるため、元の定義を置き換えます。
+例えば `guided` の角丸を変えるには、`ui/tokens/primitives.yaml` の既存の定義を次のように変更します。
 
 ```yaml
-# 既存のprimitives内にある値を変更する
-primitives:
-  round-guided: { type: length, value: 8px }
-
-# 既存のdefault_profileを変更する場合
-# ここでは変更したguidedの角丸を確認する
-default_profile: guided
+round-guided: { type: length, value: 8px }
 ```
 
-`default_profile`はルート直下へ置く項目です。`dense`の設定を使うならこの値を`dense`に変更します。完全な構造と参照の条件は[設定例](../examples/ui.config.example.yaml)と[設計](design.md#設定の正本)を参照してください。
+既定で適用する ID は `ui.config.yaml` 直下の `default_profile` で選びます。変更した角丸を確認するには `guided` を指定して同期します。
 
 ## 設定の分割と復元
 
-設定を一緒にレビューできる場合は、バージョン1の単一ファイルを使い続けられます。例外一覧が長くてトークンの変更を追いにくい場合や、プロファイルごとに担当者が違う場合は分割を検討してください。自動分割は対象項目をすべて移します。例外だけを移す場合は[一部を別ファイルに移す手順](design.md#設定の一部を別ファイルに移す)を参照してください。
+既存のバージョン1の設定も使えます。`sync` と `check` は設定を自動分割しません。単一ファイルから分割する場合は、まず設定、パッケージとロックファイル、生成物、Skill を Git に保存してください。デザインの変更は移行と分けます。バージョン2の設定に同じ移行コマンドを実行しても構成は変わりません。
 
-移行コマンドは 0.7.0 から使えます。更新後に `./node_modules/.bin/ui-foundation --help` で `migrate` が表示されることを確認します。新規導入で最初から分割する場合は、通常の初期化の代わりに `init --split --language ja` を使います。
-
-既存アプリでは初期化を省き、移行前の状態をGitに保存します。デザインの変更は別の作業に分けます。以下の `ui.config.yml` は実際の設定パスに置き換えてください。既定のファイル名は `ui.config.yaml` です。
+更新した CLI を使い、以下の `ui.config.yml` を実際の設定パスに置き換えます。既定のファイル名は `ui.config.yaml` です。
 
 最初に同期予定を確認し、検査器を更新します。検査でエラーが出たら移行前に解消します。次に分割予定を確認し、問題がなければ設定を分割します。
 
@@ -86,25 +80,15 @@ default_profile: guided
 
 移行だけなら `diff` は `changed: false` となり、検査結果も移行前と一致します。違いがあれば再同期する前にGitの差分を調べてください。コメント、承認内容、例外の理由を確認し、設定本体と参照先をまとめてコミットします。CIには引き続き設定本体のパスを指定します。
 
-単一ファイルに戻す場合も、最初のコマンドで変更予定を確認してから復元します。
-
-```sh
-./node_modules/.bin/ui-foundation migrate --flatten --dry-run --config ui.config.yml
-./node_modules/.bin/ui-foundation migrate --flatten --config ui.config.yml
-./node_modules/.bin/ui-foundation diff --config ui.config.yml --format json
-./node_modules/.bin/ui-foundation check --config ui.config.yml
-```
-
-元の分割ファイルは残ります。他の設定から参照されていないか確認してから整理してください。バージョン1だけに対応する旧版へ戻す場合は、先に設定を復元します。
+元に戻す場合は、移行前に保存した一式を Git から復元します。移行と無関係の変更は残してください。
 
 ## 静的検査の導入と更新
 
-`checks.source_roots` に検査するソースを指定します。新規の `init` は `src` を設定します。対象ディレクトリには、実際のTypeScript・Angular template・CSS/SCSS等の対象ファイルが必要です。アプリの配置が異なる場合は変更してください。`tsconfig` は省略できます。指定する場合は、アプリに存在する設定ファイルへのプロジェクト相対パスを使います。
+検査対象は `sources.checks.policy` の参照先で指定します。新規の `init` は `ui/checks/policy.yaml` に `src` を設定します。対象ディレクトリには、実際のTypeScript・Angular template・CSS/SCSS等の対象ファイルが必要です。アプリの配置が異なる場合は変更してください。`tsconfig` は省略できます。指定する場合は、アプリに存在する設定ファイルへのプロジェクト相対パスを使います。
 
 ```yaml
-checks:
-  source_roots: [src]
-  # tsconfig: tsconfig.app.json
+source_roots: [src]
+# tsconfig: tsconfig.app.json
 ```
 
 利用アプリのルートで、設定から部品・スタイル・Skill・検査器を一緒に生成します。設定変更や生成元の更新後も同じ手順で同期します。
@@ -160,33 +144,34 @@ node .ui/generated/check-ui.cjs --config ui.config.yaml --format json
 
 標準のAI向けSkill・参照手順・生成contextの説明は英語です。人間向けのこのガイドやAPI・設計資料には日英版を用意し、標準Skillは英語版を参照します。アプリに同期される入口は `SKILL.md` です。アプリがYAMLに記述した文脈やラベルは原文を保持します。
 
-ファイルを参照できる開発AIに、生成したSkillと設定を読み込ませて画面の作成・修正を依頼できます。ui-foundationは、AIが提供部品と採用したデザイン設定を使うための開発指針を生成します。AIモデルの起動・選択やAPIへの接続は行いません。
+ファイルを参照できる開発AIに、生成したSkillと設計指針を渡して画面の作成・修正を依頼できます。ui-foundationは、AIが提供部品と採用したデザイン設定を使うための開発指針を生成します。AIモデルの起動・選択やAPIへの接続は行いません。
 
 ### 1. 初回のsyncを終えて、参照するファイルを確認する
 
 パッケージ導入、YAMLの編集、最初の`sync`を終えてから、AIの作業対象を**利用先アプリのルート**にします。`init`だけではSkillはまだ生成されません。
 
-| アプリrootからのパス | AIが読む内容 |
-| --- | --- |
-| `.agents/skills/project-ui/SKILL.md` | UI設計・部品利用・設定変更・検証の手順 |
-| `.agents/skills/project-ui/project-context.md` | アプリの目的・制約・プロファイル・解決済みのデザイン設定 |
-| `ui.config.yaml` | アプリが管理する設定の正本。実際の設定パスと、必要な項目の参照先を確認します。 |
-| `.agents/skills/project-ui/references/docs/` | 部品API、利用ガイド、設計・依存の資料。収録文書は導入したパッケージ版に従う |
+入口は `.agents/skills/project-ui/SKILL.md` です。隣の `project-context.md` には、アプリの目的・制約、プロファイルごとの設計指針、既定値、生成先 `output`、設定本体のパス `config_path` が入ります。解決済みのトークン値、用途別の上書き、承認一覧、例外一覧は含みません。
 
-Skillの生成先は固定です。YAMLの`output`を変更しても`.agents/skills/project-ui/`は変わりません。部品とCSSは、`project-context.md`と正本YAMLにある実際の`output`を参照します。利用先アプリのルートに開発元の`docs/`があるとは仮定せず、同梱された`references/docs/`を使います。
+| 作業 | 必要に応じて確認する内容 |
+| --- | --- |
+| 画面設計 | `ui-foundation inspect overview` で全体を確認し、適用中の ID で `ui-foundation inspect profile <id> --context-only` を実行。CLI が使えないときは同期済みの `project-context.md` |
+| 部品実装 | `inspect component <name>` と Skill の `references/docs/` 内の該当する API・依存条件 |
+| デザイン変更 | `inspect token <role>`、`inspect primitive <name>` と該当する YAML。上書き一覧が必要なら `inspect profile <id>` |
+| 検査エラーの修正 | 指摘されたルール、対象コードと関連する検査設定・承認・例外 |
+
+CLI は表示項目を絞った場合も設定全体を検証します。別名の YAML を使う場合は同期時と同じ `--config` を指定します。`output` を変更しても Skill の生成先は固定です。
 
 ### 2. AIへファイルの読み込みを依頼する
 
 AIツールのファイル参照・添付機能、またはローカルファイルの読み取り機能を使います。Skillを自動探索するか、どのタイミングで選ぶかはAIツール側の仕様によるため、このガイドではパスを明示して読み込ませます。インストールや`sync`の成功だけで、AIが内容を読んだとは扱いません。
 
-次の依頼文を出発点にできます。別名のYAMLを使う場合は、そのパスへ置き換えてください。
+例えば次のように依頼します。
 
 ```text
-このアプリのUIを実装する前に、次のファイルを読んでください。
-- .agents/skills/project-ui/SKILL.md
-- .agents/skills/project-ui/project-context.md
-- ui.config.yaml
-
+.agents/skills/project-ui/SKILL.md を読み、アプリの目的と適用中のプロファイルを確認してください。
+inspect overview と inspect profile <id> --context-only を使い、
+CLIが利用できないときは同期済みの project-context.md を参照してください。
+トークンや検査設定は作業に必要なものだけを確認してください。
 使う部品のAPIと依存条件は、Skillが参照するreferences/docs/の英語版から確認してください。
 読めたファイル、採用するプロファイル、生成先を簡潔に示してください。
 不足するファイルや参照できない資料がある場合は、その箇所を報告してください。
@@ -200,7 +185,7 @@ AIの返答では、読み込んだパス、設定に存在するプロファイ
 
 ```text
 読み込んだproject-uiの手順に従い、申請の一覧と編集画面を作ってください。
-プロファイルはui.config.yamlのdefault_profileを使ってください。
+プロファイルは概要にある default_profile を使ってください。
 既存の一覧取得・保存処理と、生成済みの公開部品を使ってください。
 検索、対象の選択、入力、保存結果を確認できる構成にしてください。
 処理中・エラー・一部情報の欠損も扱い、入力を保持してください。
@@ -209,7 +194,7 @@ AIの返答では、読み込んだパス、設定に存在するプロファイ
 
 画面構成と業務処理は、AIがアプリのソースへ実装します。生成部品の公開入口とセマンティックトークンを使い、生成ディレクトリや生成Skillへ業務コードを置かないようにします。
 
-見た目を変える依頼では、例えば「本文を大きくし、入力欄の間隔を広げたい」と目的を伝え、AIに正本YAMLの変更案を出してもらいます。採用する具体値と対応関係を決めてYAMLへ反映し、次の順で同期・検査します。生成したCSSや`project-context.md`を直接書き換えて合わせる手順にはしません。
+見た目を変える依頼では、例えば「本文を大きくし、入力欄の間隔を広げたい」と目的を伝え、AIに正本YAMLの変更案を出してもらいます。採用する具体値と対応関係を該当する YAML へ反映し、同期済みの設定なら `diff --format json` で差分を確認してから、次の順で同期・検査します。生成したCSSや`project-context.md`を直接書き換えて合わせる手順にはしません。
 
 ```sh
 ./node_modules/.bin/ui-foundation sync --dry-run
@@ -221,7 +206,7 @@ AIの返答では、読み込んだパス、設定に存在するプロファイ
 
 ### 4. 診断をAIへ渡し、変更後の結果を確認する
 
-`check --format json`の出力と終了コードをAIへ渡すと、生成差分やソース診断を根拠に修正を依頼できます。本体CLIの`differences`と`source.diagnostics`を使い、警告や`NOT_CONFIGURED`を合格へ読み替えないようにします。[検査結果の読み方](commands.ja.md#終了コード警告not_configured)も参照してください。
+`check --format json` の関連する診断と終了コードを AI へ渡すと、生成差分やソース診断を根拠に修正を依頼できます。本体CLIの`differences`と`source.diagnostics`を使い、警告や`NOT_CONFIGURED`を合格へ読み替えないようにします。[検査結果の読み方](commands.ja.md#終了コード警告not_configured)も参照してください。
 
 AIの作業後は、アプリの差分、採用した設定、実行した型検査・ビルド・主要操作を確認します。静的検査だけでは画面の見た目や使いやすさを判定できないため、実画面も確認します。
 
@@ -860,7 +845,7 @@ compile、生成一致、純モデル、native 操作、axe、視覚・意味レ
 
 ### 見た目やプロファイルを変える
 
-1. `ui.config.yaml`の具体値や対応関係を編集する。生成先のCSSやTypeScriptは直接編集しない。
+1. `ui.config.yaml` の `sources` から参照先をたどり、具体値や対応関係を編集する。生成先のCSSやTypeScriptは直接編集しない。
 2. `./node_modules/.bin/ui-foundation sync --dry-run`で変更範囲を確認する。
 3. `./node_modules/.bin/ui-foundation sync`で生成物とSkillを更新する。
 4. `./node_modules/.bin/ui-foundation check --format json`を実行する。

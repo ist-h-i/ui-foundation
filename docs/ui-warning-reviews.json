@@ -1,12 +1,12 @@
 {
   "schema_version": 1,
   "inputs": {
-    "examples/ui.config.repository.yaml": "cc602200e60ddbeb82b3ab14dfd1ebf37cfd93f03680b2c8cdfc4b6a45488c7f",
+    "examples/ui.config.repository.yaml": "bef4dbf49699dafa75c50cfc02030fc1a2f3f2f76e8a8fa166a5397e5bb384d9",
     "package.json": "f6fd4620fee9593e2c990911645f45c2837a2fcf01e1cd5ce08e9f924a56df43",
     "package-lock.json": "1968f34bee5f5d6df590d5f5b1e7adb6fdd6d5d43c435cd5e815d7d46e979271",
-    "src/config.ts": "0b2ac13db837046007154c8bddfb8981b8c2168962ed43aa7578a44cee81708d",
+    "src/config.ts": "919c4c02cccf061e711983dd427c72b61e097c022993d95fa763208f72bba644",
     "src/roles.ts": "14c9e255cb95b779b72d0768f3b32bbe44219fa20769eae006457eb8e98d5d4d",
-    "src/sync.ts": "942dc305791517f450575cb60bf50af3f57a4a91bb9abbbded8cf1e3ed8fb679",
+    "src/sync.ts": "a0e2902b48b8f2bd7044cc7917f9039a22f049dd29861f3629599af854f57797",
     "src/project-path.ts": "fd0049baa418d8c793746c36d597052d3083e84507bd8df22e6797b8768c98bc",
     "src/check/application.ts": "aa6d4b2dec6ba51f66c895689f1aee6c0bb03ce2e97910e09fc6ad751e256d40",
     "src/check/bounded-search.ts": "007557dd0be3e13506c23b0eca87909a396d571c260df609b90a895af0b90f8f",
@@ -21,7 +21,7 @@
     "src/check/styles.ts": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
     "src/check/tailwind.ts": "7d4147bee78cc6a70abed1f149297139909c684b459603670b3a0f79b8696802",
     "src/check/types.ts": "99dfc828f2a1b8e4428457f4121f406942ffac375e933fee87da9f3f802e2016",
-    "src/warning-review.ts": "af4be3c2c2971c358997ab3e882a72efacbf433f4153f445b8ca3e761e7bd7a4",
+    "src/warning-review.ts": "f71c49f952cfdf32ad5857ace57f5352d7b9960b443dc84ee260e1ace2eb55b6",
     "src/warning-review-cli.ts": "9751597d24dadd07f0db8a59dad2421044f1ab345794e00b271ddf32ee7a24a5",
     "tests/static/warning-review.test.ts": "aa1e8c5e5b085b3fda49fbe5788034b7b6f5e6e98ac69cad49a030505cb56e34",
     "tests/static/write-sinks.test.ts": "8ec17aad28c151b6e22522fad1aabfc2a551ef7000a93df4e548af57c4bfd610",
@@ -40,8 +40,17 @@
     "src/angular-entries.json": "c4cc89cb639547ae0624271f3332c6f524f41c8033cc65011eb7992fdfa523fc",
     "src/angular-entries.ts": "78b48230a49003e5f666200ba808148f99864ee414783e85542dceb945cd7b54",
     "src/check/generated-imports.ts": "61525765ce6945d31d9ea16d0d0e9322fb906c882d184535be5a52b94cea6ebc",
-    "examples/checks/exceptions.yaml": "405c52731c56ff1e818454cae87015475a515a5bc66686003704db48a849442b",
-    "src/config-sources.ts": "6269fc1767994738bae3eacd14a2521b9c6fbf656e1f4000fdccd65e4fafd101"
+    "src/config-sources.ts": "bfa4dbee52d03127552a35ffad8275df0570b3d43a0830b96c68a85312115173",
+    "examples/ui/context/project.yaml": "ed37b9843f837051ee001d0b9869b763de50992d15081cd229568738c2d46301",
+    "examples/ui/context/profiles/guided.yaml": "9461d5a1b893659df2dc61cc3c45128136f8ae013bbb0e46fa7f0834c30006c6",
+    "examples/ui/context/profiles/dense.yaml": "c0a20dbbfba60182b2dd20b3ddbd1eaebe22124e0392dc2040e2c7d77b535d20",
+    "examples/ui/tokens/primitives.yaml": "729e1fd06b99e9dec0bd4ae2de185e42cf2e0058ac539b93e64a9961d1f61f12",
+    "examples/ui/tokens/semantic.yaml": "42bb7e40321de402da12afb2c53ed30b6fe280630ff812006974127ba2da0a28",
+    "examples/ui/tokens/profiles/guided.yaml": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+    "examples/ui/tokens/profiles/dense.yaml": "7f4fb8d0a858f6d020147f5c0893eda87afc7349025261005500989c06293864",
+    "examples/ui/checks/policy.yaml": "6ddab90bd75a70cbfd0cf14df1bc2569d2fefe7add2a64cb2dabfac2c45f58b4",
+    "examples/ui/checks/approved-components.yaml": "d9c8e3f83bbaf262ef3228748c32a9bd69b016f09635adb253cbcd36736e6b6f",
+    "examples/ui/checks/exceptions.yaml": "405c52731c56ff1e818454cae87015475a515a5bc66686003704db48a849442b"
   },
   "reviews": [
     {

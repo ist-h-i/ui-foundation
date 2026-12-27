@@ -1,6 +1,6 @@
 # Check translated UI text
 
-Read `checks.source_roots` and `checks.i18n` in the app YAML. Find the app's registered translation functions, pipes, and dictionaries before adding display or accessible text. Use the library's stable IDs for its own messages and the app's IDs for app-owned messages.
+Check `source_roots` and `i18n` in the app’s check policy (`sources.checks.policy` for split YAML, `checks` for a single file). Find the app's registered translation functions, pipes, and dictionaries before adding display or accessible text. Use the library's stable IDs for its own messages and the app's IDs for app-owned messages.
 
 - A button with `aria-label="Save order"` and text `保存` has two translation sites.
 - Use a configured function for `[attr.aria-label]="t('order.save')"` and a configured pipe for `{{ 'order.save' | translate }}`. Angular `i18n` markers are another supported path.

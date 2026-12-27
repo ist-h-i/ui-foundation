@@ -2,7 +2,7 @@
 
 [English](static-checks.en.md)
 
-YAML から検査ポリシーと Node.js 用の検査ツールを生成します。`check-ui.cjs` に処理の概要があり、そこから `checker/` 内の役割別のモジュールを読み込みます。外部ライブラリは `checker/vendor/` にあります。通常の UI 開発では YAML と検査結果を確認すればよく、これらのモジュールを読む必要はありません。
+YAML から検査ポリシーと Node.js 用の検査ツールを生成します。`check-ui.cjs` に処理の概要があり、そこから `checker/` 内の役割別のモジュールを読み込みます。外部ライブラリは `checker/vendor/` にあります。通常の UI 開発では検査結果と該当する設定だけを確認します。
 
 ソース検査を有効にすると、CLI と生成した検査ツールはアプリまたは上位ワークスペースの `@angular/compiler` 22 系と `typescript` 6.0 系（または 21 系と 5.9 系）を読み込みます。CI でも検査前にアプリの開発用依存関係をインストールしてください。標準型定義には、読み込んだ TypeScript に付属するものを使います。検査ツールは依存関係を自動でインストールしません。更新後に `sync` を実行すると、旧版が生成した `checker-lib/` のうち、所有情報と内容が一致するファイルを削除します。
 
@@ -10,21 +10,27 @@ YAML から検査ポリシーと Node.js 用の検査ツールを生成します
 
 ## 設定と配布
 
-`ui.config.yaml`の任意の`checks`で対象を指定します。パスはプロジェクト内のファイルまたはディレクトリです。glob、絶対パス、親への移動、symlinkは使いません。
+`ui.config.yaml` の `sources.checks` から、検査方針、承認、例外をそれぞれ参照します。このページの検査方針の例は `ui/checks/policy.yaml` の内容です。既存の単一ファイルでは、方針の各項目と `approved_components`、`exceptions` を `checks` の下に置きます。検査対象はアプリのルートからの相対パスで指定します。glob、絶対パス、親への移動、symlink は使えません。
 
 ```yaml
-checks:
-  source_roots: [src]
-  tsconfig: tsconfig.app.json
-  approved_components:
-    - module: '@vendor/ui'
-      export: AdoptedButton
-      reason: このプロジェクトで採用した外部操作部品
-  exceptions:
-    - file: src/scroll-specimen.css
-      rule: literal-token
-      source: 'width:400px'
-      reason: 狭い領域でのスクロールを再現する試験用の固定寸法
+# ui/checks/policy.yaml
+source_roots: [src]
+tsconfig: tsconfig.app.json
+```
+
+```yaml
+# ui/checks/approved-components.yaml
+- module: '@vendor/ui'
+  export: AdoptedButton
+  reason: このプロジェクトで採用した外部操作部品
+```
+
+```yaml
+# ui/checks/exceptions.yaml
+- file: src/scroll-specimen.css
+  rule: literal-token
+  source: 'width:400px'
+  reason: 狭い領域でのスクロールを再現する試験用の固定寸法
 ```
 
 `tsconfig`、承認一覧、例外一覧は省略できます。`source_roots`は空にできず、各rootに少なくとも一つの対象ソースが必要です。生成先、`.agents`、`.git`、`node_modules`、build/dist/coverage等は対象から除きます。検査器が確認するのは指定したソースです。`checks`がない従来の設定は`NOT_CONFIGURED`と表示し、設定・生成一致検査を維持します。`init`の新規設定は`src`を対象とします。
@@ -47,17 +53,16 @@ node .ui/generated/check-ui.cjs --root /absolute/application --config ui.config.
 
 ## 翻訳漏れの検査
 
-安定メッセージ ID を使うアプリで、`checks.i18n` を追加します。旧方式を固定しているアプリではこのキーを省略します。検査対象は `checks.source_roots` 内の Angular テンプレートと TypeScript、および指定した辞書です。
+安定メッセージ ID を使うアプリでは、検査方針に `i18n` を追加します。旧方式を固定しているアプリではこのキーを省略します。検査対象は `checks.source_roots` 内の Angular テンプレートと TypeScript、および指定した辞書です。
 
 ```yaml
-checks:
-  source_roots: [src]
-  i18n:
-    functions: [t]
-    pipes: [translate]
-    dictionaries:
-      - file: src/orders.messages.json
-        complete: true
+source_roots: [src]
+i18n:
+  functions: [t]
+  pipes: [translate]
+  dictionaries:
+    - file: src/orders.messages.json
+      complete: true
 ```
 
 実際に使う翻訳関数と pipe を登録します。関数には `t('order.count', {count: 3})` のように ID と名前付き引数を渡します。pipe には左側に ID、コロンの後に名前付き引数を渡します。独自部品の表示用入力も検査する場合は `display_bindings: [toastMessage]` のように指定します。 生成側の `injectUiMessageText()` または `injectUiMessage()` を部品のフィールドに保持すると、テンプレートやホストバインディングからの直接呼び出しも検査します。判定対象は静的に確認できる ID と名前付き引数です。同名のテンプレート変数がある箇所で部品フィールドを使う場合は、`this` を明示します。
@@ -106,11 +111,10 @@ YAML を変更したら、インストール済みの CLI で `sync` を実行�
 プロジェクトルートに `angular.json` があるときは、登録された各プロジェクトの `sourceRoot`（省略時は `root`）を `checks.source_roots` と照合します。範囲外のプロジェクトは名前とパスを `uncovered-project` 警告で表示します。検査範囲は設定で指定したルートです。意図的に対象外とする場合は、`checks.excluded_projects` に名前と理由を記録します。
 
 ```yaml
-checks:
-  source_roots: [src, projects/admin/src]
-  excluded_projects:
-    - name: playground
-      reason: 専用のCIジョブで検査するため
+source_roots: [src, projects/admin/src]
+excluded_projects:
+  - name: playground
+    reason: 専用のCIジョブで検査するため
 ```
 
 ソース検査を必須にする場合は `--require-source-checks` を指定します。`NOT_CONFIGURED` のときは終了コードが1になります。この指定と `--baseline <プロジェクト相対のJSONパス>` は、本体 CLI の `check` と生成済み検査器で使えます。
@@ -122,11 +126,10 @@ checks:
 ## 画面単位で検査を導入する
 
 ```yaml
-checks:
-  source_roots: [apps/portal/src/screen.ts]
-  local_component_roots: [apps/portal/src, packages/shared/src]
-  tsconfig: apps/portal/tsconfig.app.json
-  unchecked_local_components: warning
+source_roots: [apps/portal/src/screen.ts]
+local_component_roots: [apps/portal/src, packages/shared/src]
+tsconfig: apps/portal/tsconfig.app.json
+unchecked_local_components: warning
 ```
 
 `source_roots` は品質検査にかけるファイルを選びます。`local_component_roots` は、TypeScript が解決したソース宣言をアプリ内の部品と判定する範囲です。省略時はプロジェクトルートが境界です。モノレポではワークスペースを検査器のプロジェクトルートとし、アプリと共有部品を含む、直接解決可能なソースディレクトリを指定できます。指定先はプロジェクト内に実在する必要があります。絶対パス、親への移動、glob、生成・ビルド・依存ディレクトリ、ソースの symlink は拒否します。既存の読み取り制限にかかるワークスペースのパッケージリンクは、プロジェクト内のソースへ直接解決する設定か、別途対応が必要です。

@@ -6,7 +6,7 @@ import { tmpdir } from 'node:os';
 import { delimiter, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { test } from 'node:test';
-import { parse, stringify } from 'yaml';
+import { parse } from 'yaml';
 import { assertFrozenCandidate, prepareCandidate } from '../../scripts/package-verification/candidate.mjs';
 
 const repository = fileURLToPath(new URL('../../', import.meta.url));
@@ -49,8 +49,7 @@ test('packed CLI and generated checker agree on the synced translation guide exa
   const guidePath = 'docs/static-checks.en.md';
   const authorGuide = await read(`${installed}/${guidePath}`);
   const configuration = parse(await read('ui.config.yaml'));
-  configuration.checks = parse(documentationExample(null, 'yaml', authorGuide)).checks;
-  await save('ui.config.yaml', stringify(configuration));
+  await save(configuration.sources.checks.policy, documentationExample(null, 'yaml', authorGuide));
   await save('src/orders.messages.json', documentationExample(null, 'json', authorGuide));
   execute(bin, ['sync'], app);
   const guide = await read(`${generatedSkill}/references/${guidePath}`);

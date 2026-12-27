@@ -2,7 +2,7 @@
 
 [Japanese](static-checks.ja.md)
 
-The YAML configuration generates a policy and a Node.js checker. Start with `check-ui.cjs` for an overview. It loads the modules in `checker/`, which includes third-party libraries in `checker/vendor/`. For routine UI work, use the YAML and reported diagnostics. You can skip the generated modules.
+The YAML configuration generates a policy and a Node.js checker. Start with `check-ui.cjs` for an overview. It loads the modules in `checker/`, which includes third-party libraries in `checker/vendor/`. For routine UI work, check the diagnostics and relevant settings only.
 
 When source checks are enabled, the CLI and generated checker load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Install the app’s development dependencies in CI before checking sources. The checker uses the standard declarations shipped with that TypeScript installation. It never installs dependencies automatically. After upgrading, run `sync` to remove unchanged, generator-owned files from the old `checker-lib/` directory.
 
@@ -10,21 +10,27 @@ Definite violations in the selected source fail. Runtime values and unknown prod
 
 ## Configuration and distribution
 
-Optional `checks` in `ui.config.yaml` selects project-local source files or directories. Globs, absolute paths, parent traversal and symlinks are not supported.
+Follow `sources.checks` in `ui.config.yaml` to locate the policy, approvals and exceptions. Policy examples on this page show the contents of `ui/checks/policy.yaml`. In an existing single file, put the policy fields, `approved_components` and `exceptions` under `checks`. Source paths are relative to the app root. Globs, absolute paths, parent traversal and symlinks are not supported.
 
 ```yaml
-checks:
-  source_roots: [src]
-  tsconfig: tsconfig.app.json
-  approved_components:
-    - module: '@vendor/ui'
-      export: AdoptedButton
-      reason: External action component adopted by this project
-  exceptions:
-    - file: src/scroll-specimen.css
-      rule: literal-token
-      source: 'width:400px'
-      reason: Fixed test dimension reproducing scrolling in a narrow region
+# ui/checks/policy.yaml
+source_roots: [src]
+tsconfig: tsconfig.app.json
+```
+
+```yaml
+# ui/checks/approved-components.yaml
+- module: '@vendor/ui'
+  export: AdoptedButton
+  reason: External action component adopted by this project
+```
+
+```yaml
+# ui/checks/exceptions.yaml
+- file: src/scroll-specimen.css
+  rule: literal-token
+  source: 'width:400px'
+  reason: Fixed test dimension reproducing scrolling in a narrow region
 ```
 
 `tsconfig`, approvals and exceptions are optional. `source_roots` cannot be empty; every root needs at least one applicable source file. Generated output, `.agents`, `.git`, `node_modules`, build/dist/coverage and similar directories are excluded. Only the selected source is checked. Older configurations without `checks` report `NOT_CONFIGURED` while retaining configuration/generated consistency checks. New `init` configurations select `src` and do not inherit the author's exceptions or external-component approvals.
@@ -45,17 +51,16 @@ The standalone checker validates YAML, compares it with generated policy and sca
 
 ## Translation checks
 
-Enable `checks.i18n` in an app that uses the stable message ID contract. Leave the key absent when using the previous translation API. The check scans Angular templates and TypeScript in `checks.source_roots` and reads only the dictionaries you select.
+Enable `i18n` in the check policy for an app that uses stable message IDs. Leave the key absent when using the previous translation API. The check scans Angular templates and TypeScript in `checks.source_roots` and reads only the dictionaries you select.
 
 ```yaml
-checks:
-  source_roots: [src]
-  i18n:
-    functions: [t]
-    pipes: [translate]
-    dictionaries:
-      - file: src/orders.messages.json
-        complete: true
+source_roots: [src]
+i18n:
+  functions: [t]
+  pipes: [translate]
+  dictionaries:
+    - file: src/orders.messages.json
+      complete: true
 ```
 
 Register the function and pipe names your app actually uses. Functions receive the ID and optional named argument object, as in `t('order.count', {count: 3})`. Pipes receive the ID on the left and an optional named object after the colon. Set `display_bindings: [toastMessage]` to include a custom display input. Set up a generated `injectUiMessageText()` or `injectUiMessage()` field on the Angular component to have its direct calls checked in templates and host bindings. The checker reads only statically supported IDs and named argument shapes. When a template-local name hides the field, use `this` to refer to the component field explicitly.
@@ -104,11 +109,10 @@ After changing the YAML, run the installed CLI's `sync`, then run `check --forma
 When the project root contains `angular.json`, the checker compares each project's `sourceRoot` (or `root` when omitted) with `checks.source_roots`. A project outside those roots yields an `uncovered-project` warning with its name and path. The scan still uses only the configured roots. To document an intentionally excluded project, add its name and reason under `checks.excluded_projects`:
 
 ```yaml
-checks:
-  source_roots: [src, projects/admin/src]
-  excluded_projects:
-    - name: playground
-      reason: The playground is validated by its own CI job
+source_roots: [src, projects/admin/src]
+excluded_projects:
+  - name: playground
+    reason: The playground is validated by its own CI job
 ```
 
 Use `--require-source-checks` to make `NOT_CONFIGURED` exit 1. Both the full CLI's `check` and the standalone checker accept this flag and `--baseline <project-relative-json-path>`.
@@ -120,11 +124,10 @@ The `generated-internal-import` warning checks where a TypeScript import or re-e
 ## Adopt checks screen by screen
 
 ```yaml
-checks:
-  source_roots: [apps/portal/src/screen.ts]
-  local_component_roots: [apps/portal/src, packages/shared/src]
-  tsconfig: apps/portal/tsconfig.app.json
-  unchecked_local_components: warning
+source_roots: [apps/portal/src/screen.ts]
+local_component_roots: [apps/portal/src, packages/shared/src]
+tsconfig: apps/portal/tsconfig.app.json
+unchecked_local_components: warning
 ```
 
 `source_roots` selects files for quality checks. `local_component_roots` establishes app ownership from resolved TypeScript source declarations within the project. When omitted, the checker uses the project root. In a monorepo, use the workspace as the checker project root and list app and shared source directories that TypeScript can resolve directly. Listed roots must be existing project-relative directories. Globs, traversal, generated/build/dependency directories and source symlinks are rejected. Workspace package links that the existing TypeScript IO boundary cannot read require a direct in-project source mapping or separate support.

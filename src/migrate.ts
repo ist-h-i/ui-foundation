@@ -2,12 +2,13 @@ import { createHash, randomUUID } from 'node:crypto';
 import fs, { link, lstat, mkdir, mkdtemp, readFile, rm, rmdir, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { dirname, posix, resolve } from 'node:path';
-import { Document, isMap, isNode, isScalar, parseDocument, visit, YAMLMap, type Node } from 'yaml';
+import { Document, isMap, isNode, parseDocument, visit, YAMLMap, type Node } from 'yaml';
+import { parseConfig, resolveConfig } from './config.ts';
 import { literalYamlOptions } from './config-sources.ts';
 import { acquireSyncLock, syncLockName } from './sync-lock.ts';
-import { initProject, readProjectSettings, stableJSON, validateOutput, type InitOptions } from './sync.ts';
+import { starterConfiguration, readProjectSettings, stableJSON, validateOutput, type InitOptions } from './sync.ts';
 
-type Options = InitOptions & { mode: 'split' | 'flatten' | 'init'; dryRun?: boolean };
+type Options = InitOptions & { mode: 'split' | 'init'; dryRun?: boolean };
 type Files = Map<string, string>;
 const hash = (text: string) => createHash('sha256').update(text).digest('hex');
 const render = (doc: Document) => doc.toString({ lineWidth: 0 });
@@ -21,15 +22,15 @@ function comments(doc: Document) {
   return lines;
 }
 
-// Keep comments on their original YAML nodes. A removed wrapper (e.g. sources)
-// can also carry comments of its own. Retain those in the root document.
-function preserveComments(inputs: Files, outputs: Files, name: string) {
+// Keep comments on the original YAML nodes and retain comments from
+// removed wrapper keys in the root document.
+function preserveComments(original: string[], outputs: Files, name: string) {
   const count = new Map<string, number>();
   for (const text of outputs.values()) for (const line of comments(parseDocument(text, literalYamlOptions))) {
     count.set(line, (count.get(line) ?? 0) + 1);
   }
   const missing: string[] = [];
-  for (const text of inputs.values()) for (const line of comments(parseDocument(text, literalYamlOptions))) {
+  for (const line of original) {
     const total = count.get(line) ?? 0;
     if (total) count.set(line, total - 1);
     else missing.push('#' + line);
@@ -50,13 +51,19 @@ function split(doc: Document, outputs: Files, name: string) {
   for (const key of ['context', 'primitives', 'semantic']) {
     const value = doc.get(key, true) as Node;
     const pair = (doc.contents as YAMLMap).items.find(item => String(item.key) === key)!;
-    sources.add({ key: pair.key, value: emit(key === 'context' ? key : 'tokens/' + key, value) });
+    sources.add({ key: pair.key, value: emit(key === 'context' ? 'context/project' : 'tokens/' + key, value) });
     doc.delete(key);
   }
   const profiles = doc.get('profiles', true) as YAMLMap;
   for (const pair of profiles.items) {
     const id = String(pair.key);
-    profiles.set(id, emit('profiles/' + id, pair.value as Node));
+    const profile = pair.value as YAMLMap;
+    const semantic = profile.get('semantic', true) as Node;
+    profile.delete('semantic');
+    const refs = new YAMLMap();
+    refs.set('context', emit('context/profiles/' + id, profile));
+    refs.set('semantic', emit('tokens/profiles/' + id, semantic));
+    profiles.set(id, refs);
   }
   sources.set('profiles', profiles);
   doc.delete('profiles');
@@ -64,8 +71,8 @@ function split(doc: Document, outputs: Files, name: string) {
   if (isMap(checks)) {
     const refs = new YAMLMap();
     for (const key of ['approved_components', 'exceptions']) {
-      if (!checks.has(key)) continue;
-      refs.set(key, emit('checks/' + key.replace('_', '-'), checks.get(key, true) as Node));
+      const entries = checks.has(key) ? checks.get(key, true) as Node : doc.createNode([]);
+      refs.set(key, emit('checks/' + key.replace('_', '-'), entries));
       checks.delete(key);
     }
     refs.set('policy', emit('checks/policy', checks));
@@ -74,36 +81,6 @@ function split(doc: Document, outputs: Files, name: string) {
   }
   doc.set('schema_version', 2);
   doc.set('sources', sources);
-}
-
-async function flatten(doc: Document, inputs: Files, root: string, name: string) {
-  // The shared v2 reader has already validated paths, keys and uniqueness.
-  async function load(value: unknown) {
-    if (!isScalar(value) || typeof value.value !== 'string') throw new Error('Invalid source path');
-    const path = posix.join(posix.dirname(name), value.value);
-    const text = await readRegular(root, path);
-    if (text === undefined) throw new Error(`Missing source: ${path}`);
-    inputs.set(path, text);
-    return parseDocument(text, literalYamlOptions).contents!;
-  }
-  const sources = doc.get('sources', true) as YAMLMap;
-  for (const { key, value } of sources.items) {
-    const section = String(key);
-    if (!isMap(value)) {
-      (doc.contents as YAMLMap).add({ key, value: await load(value) });
-      continue;
-    }
-    const target = doc.get(section, true) as YAMLMap | undefined ?? new YAMLMap();
-    for (const pair of value.items) {
-      const part = await load(pair.value);
-      if (section === 'checks' && String(pair.key) === 'policy' && isMap(part)) {
-        for (const entry of part.items) target.add(entry);
-      } else target.add({ key: pair.key, value: part });
-    }
-    doc.set(section, target);
-  }
-  doc.delete('sources');
-  doc.set('schema_version', 1);
 }
 
 async function readRegular(root: string, name: string, seen?: Set<string>): Promise<string | undefined> {
@@ -153,18 +130,18 @@ export async function migrateProject(options: Options) {
       if (init && original !== undefined) throw new Error(`Configuration already exists: ${name}`);
       if (!init && original === undefined) throw new Error(`Missing configuration: ${name}`);
       const staged = { root: scratch, configPath: name };
-      if (init) await initProject({ ...staged, language: options.language });
-      const text = original ?? await readFile(resolve(scratch, name), 'utf8');
-      const before = await readProjectSettings(init ? staged : { root, configPath: name });
+      const text = original ?? await starterConfiguration(options.language);
+      const starter = init ? parseConfig(text) : undefined;
+      const before = starter ? { input: starter, config: resolveConfig(starter) } : await readProjectSettings({ root, configPath: name });
       const doc: Document = parseDocument(text, literalYamlOptions);
-      const version = doc.get('schema_version');
-      if (version === (options.mode === 'flatten' ? 1 : 2)) return [];
-      const inputs: Files = new Map([[name, text]]);
+      if (doc.get('schema_version') === 2) return [];
+      const inputs: Files = new Map();
+      if (original !== undefined) inputs.set(name, original);
       const outputs: Files = new Map();
-      if (options.mode === 'flatten') await flatten(doc, inputs, root, name);
-      else split(doc, outputs, name);
+      const originalComments = comments(doc);
+      split(doc, outputs, name);
       outputs.set(name, render(doc));
-      preserveComments(inputs, outputs, name);
+      preserveComments(originalComments, outputs, name);
       const changes = [];
       for (const [file, value] of outputs) {
         const path = resolve(scratch, file);
@@ -184,7 +161,6 @@ export async function migrateProject(options: Options) {
       if (stableJSON(before.input) !== stableJSON(after.input) || stableJSON(before.config) !== stableJSON(after.config)) {
         throw new Error('Migration would change configuration or effective profile values.');
       }
-      if (init) inputs.delete(name);
       await verifyInputs(root, inputs);
       if (!options.dryRun) {
         await lock.recordWriting(changes);
@@ -201,8 +177,7 @@ async function verifyBackup(path: string, file: string, expected: string) {
   }
 }
 
-// Publish sources exclusively, then commit the root last. Flatten never deletes
-// source files, which may be maintained by another application.
+// Publish sources exclusively, then commit the root last.
 async function publish(root: string, name: string, paths: string[], outputs: Files, inputs: Files,
   lock: Awaited<ReturnType<typeof acquireSyncLock>>) {
   const created: Files = new Map();

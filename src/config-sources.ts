@@ -66,7 +66,7 @@ export function parseLiteral(source: string, file?: string) {
 type Mapping = Record<string, unknown>;
 const mapping = (value: unknown): value is Mapping => !!value && typeof value === 'object' && !Array.isArray(value);
 
-/** A v2 document selects whole sections. The validated, resolved contract stays v1. */
+/** A v2 document selects sections, optionally separating profile guidance and overrides. The validated, resolved contract stays v1. */
 export async function loadConfigSources(root: string, path: string) {
   const display = (absolute: string) => relative(root, absolute).split(sep).join('/');
   const document = parseLiteral(await readFile(path, 'utf8'), display(path));
@@ -144,6 +144,23 @@ export async function loadConfigSources(root: string, path: string) {
       const at = `${key}.${item}`;
       if (name === 'profiles') {
         if (!/^[a-z][a-z0-9]*(?:-[a-z0-9]+)*$/.test(item)) return fail(at, 'Expected a profile ID');
+        if (mapping(file)) {
+          for (const field of Object.keys(file)) {
+            if (field !== 'context' && field !== 'semantic') return fail(`${at}.${field}`, `Unknown profile source "${field}"`);
+          }
+          for (const field of ['context', 'semantic']) {
+            if (!Object.hasOwn(file, field)) return fail(at, `Missing profile source "${field}"`);
+          }
+          const target = `profiles.${item}`;
+          // Guidance owns the profile's label, context and guidance. Keep its locations
+          // separate from the role definitions in the override file.
+          const profile = await section(`${at}.context`, file.context, target);
+          if (!mapping(profile)) return fail(target, 'Expected profile information');
+          if (Object.hasOwn(profile, 'semantic')) return fail(`${target}.semantic`, 'Define semantic only in the separate profile source');
+          profile.semantic = await section(`${at}.semantic`, file.semantic, `${target}.semantic`);
+          attach(group, item, profile, at);
+          continue;
+        }
       } else if (item === 'policy') {
         const policy = await section(at, file, name);
         if (!mapping(policy)) return fail(at, 'Expected a mapping of check settings');

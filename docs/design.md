@@ -10,33 +10,48 @@
 
 ## 設定の正本
 
-利用アプリは `ui.config.yaml` と、そこから明示的に参照する設定ファイルを管理します。通常は単一ファイルのひな形を使います。担当者やレビューの対象が異なる部分だけを分割できます。
+利用アプリは設定本体 `ui.config.yaml` と `sources` の参照先をまとめて Git で管理します。`init` は分割した設定を作ります。CLI には設定本体のパスを指定します。
 
-### 設定の一部を別ファイルに移す
-
-例外だけを分割する場合は、`checks.exceptions` のリストを別ファイルに移します。元の設定からその項目を削除し、バージョンを変更して `sources` を追加します。`checks.source_roots` などの必須項目は残します。参照先には `- file:` から始まるリストを書きます。例外がなければ `[]` を指定します。
+### 分割設定の構成
 
 ```yaml
 schema_version: 2
+output: .ui/generated
+default_profile: guided
+default_language: ja
 sources:
+  context: ui/context/project.yaml
+  profiles:
+    guided:
+      context: ui/context/profiles/guided.yaml
+      semantic: ui/tokens/profiles/guided.yaml
+    dense:
+      context: ui/context/profiles/dense.yaml
+      semantic: ui/tokens/profiles/dense.yaml
+  primitives: ui/tokens/primitives.yaml
+  semantic: ui/tokens/semantic.yaml
   checks:
-    exceptions: checks/exceptions.yaml
+    policy: ui/checks/policy.yaml
+    approved_components: ui/checks/approved-components.yaml
+    exceptions: ui/checks/exceptions.yaml
 ```
 
-参照先はルートのYAMLがあるディレクトリからの相対パスです。生成先や検査対象のパスは従来どおりプロジェクトのルートを基準にします。
+各ファイルには該当する項目の中身を書きます。例えばプリミティブのファイルは具体値の名前から書き始めます。承認や例外の一覧が空なら `[]` を指定します。
 
 | `sources` で指定する項目 | 参照先の内容 |
 | --- | --- |
-| `context`、`primitives`、`semantic` | 対応する項目の中身をそれぞれ1ファイルに記述 |
-| `profiles.<id>` | 対象のプロファイルの定義。用途別の上書きも含む |
-| `checks.policy` | 承認と例外を除く検査設定 |
-| `checks.approved_components`、`checks.exceptions` | 承認した部品の一覧、または理由付きの例外一覧 |
+| `context` | アプリの目的、目標、制約 |
+| `profiles.<id>.context` | `label`、`context`（対象者、利用状況、目標、制約）、`guidance` |
+| `profiles.<id>.semantic` | `color.action: green` など用途別の上書き。上書きがなければ `{}` |
+| `primitives`、`semantic` | 具体値の定義と全プロファイル共通の用途別の参照を別々のファイルに記述 |
+| `checks.policy` | 検査範囲やその他の検査設定 |
+| `checks.approved_components`、`checks.exceptions` | 承認した外部部品と理由付きの例外を別々の一覧に記述 |
 
-参照先には配下の `.yaml` または `.yml` を指定します。シンボリックリンク、生成先、同じファイルの再利用、同じ項目の二重定義、YAMLの別名、参照の入れ子は使えません。
+1つのプロファイルIDに2つのファイルを対応付けます。この形式では両方のパスが必要です。例えば `dense` の設計指針は `ui/context/profiles/dense.yaml` へ、用途別の上書きは `ui/tokens/profiles/dense.yaml` へ記述します。後者は用途名から書き始めます。用途の参照先を上書きすると、その用途を既定の参照先にしている項目にも反映されます。
 
-分割後も具体値はプリミティブで管理します。セマンティックには用途ごとにプリミティブ名を指定します。プロファイルで用途の参照先を上書きすると、その用途を既定の参照先にしている項目にも反映されます。
+参照先は設定本体のディレクトリを基準とする相対パスで、配下の `.yaml` または `.yml` を指定します。生成先や検査対象のパスはアプリのルートが基準です。シンボリックリンク、生成先、同じファイルの再利用、同じ項目の二重定義、YAMLの別名、参照の入れ子は使えません。
 
-移行前にCLIを更新し、同期して検査器を更新します。CLIと生成した検査器は同じ処理で設定を読み込みます。単一ファイルに戻す場合は各項目を元の位置に戻し、`sources` を削除してバージョンを1にします。[差分と検査結果](commands.ja.md)で移行前後の一致を確認できます。
+CLI と生成した検査器は同じ処理で設定を読み込みます。既存のバージョン1の単一ファイルも使えます。分割する場合は [Git への保存と移行の確認手順](ui-library-consumer-guide.ja.md#設定の分割と復元) に従います。分割によって解決済みの値や検査方針は変わりません。
 
 ### 設定項目
 
