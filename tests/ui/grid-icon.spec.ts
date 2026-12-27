@@ -8,7 +8,10 @@ for(const profile of ['guided','dense']){
    await page.setViewportSize({width:1100,height:800});await expect.poll(async()=>grid.evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBeGreaterThan(1);
    await page.setViewportSize({width:320,height:800});await expect.poll(async()=>grid.evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(1);
    await page.setViewportSize({width:1100,height:800});await root.getByLabel('グリッド列数',{exact:true}).selectOption('3');await expect.poll(async()=>grid.evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(3);
-   const before=await grid.evaluate(element=>getComputedStyle(element).gap);await root.getByLabel('狭い間隔',{exact:true}).check();await expect.poll(async()=>grid.evaluate(element=>getComputedStyle(element).gap)).not.toBe(before);
+   const gap=(name:string)=>grid.evaluate((el,name)=>getComputedStyle(el).getPropertyValue(name).trim(),name);
+   await expect(grid).toHaveCSS('gap',await gap('--ui-space-field'));
+   await root.getByLabel('狭い間隔',{exact:true}).check();
+   await expect(grid).toHaveCSS('gap',await gap('--ui-space-control-gap'));
    await page.getByLabel('表示設定',{exact:true}).selectOption(profile==='guided'?'dense':'guided');await expect(input).toHaveValue('保持した追記');
   });
   if (profile === 'guided') test('multiple/single/none selection, disabled eligibility, busy and empty states are native and actionable',async({page})=>{

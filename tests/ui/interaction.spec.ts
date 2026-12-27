@@ -290,6 +290,12 @@ test('removing just the move handle discards a preview but keeps the last settle
     await toggle.dispatchEvent('click');
     await expect(handle).toHaveCount(0);
     await expect.poll(() => box(dialog)).toEqual(original);
+    // A fixed rectangle and automatic centering coincide until the viewport changes.
+    const viewport = page.viewportSize()!;
+    await page.setViewportSize({...viewport, width: viewport.width + 120});
+    await expect.poll(async () => (await box(dialog)).x).toBeCloseTo(original.x + (committed ? 0 : 60), 0);
+    await page.setViewportSize(viewport);
+    await expect.poll(async () => (await box(dialog)).x).toBeCloseTo(original.x, 0);
   }
 });
 

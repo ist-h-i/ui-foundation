@@ -159,7 +159,7 @@ test('copied checker uses hoisted compilers for Angular, DOM, Tailwind and inher
   const app = (color: string, utility: string, padding: string) => `import {Component} from '@angular/core';
 @Component({selector:'app-child',template:'<p class="leaf" style="--end:17px"></p>',styleUrls:['./leaf.scss']})
 class Child {}
-@Component({selector:'app-root',imports:[Child],template:${JSON.stringify(`<app-child style="--end:${padding}" [style.color]="'${color}'" [class.p-4]="false" class="${utility}"></app-child>`)}})
+@Component({selector:'app-root',imports:[Child],template:${JSON.stringify(`<ui-card></ui-card><app-child style="--end:${padding}" [style.color]="'${color}'" [class.p-4]="false" class="${utility}"></app-child>`)}})
 class App {}
 declare const el: HTMLElement;
 el.style['cssText']='color:${color}';

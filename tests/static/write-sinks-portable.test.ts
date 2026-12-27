@@ -33,6 +33,9 @@ import {${symbol} as Decorate} from './${path}';
 @Component({selector:'app-${path}',template:''})class App{@Decorate('style.color')readonly ink='red';}
 throw new Error('Never execute application source');`;
   await writeFile(resolve(root, 'app/named.ts'), owner('barrel', 'Bind'));
+  await writeFile(resolve(root, 'app/namespace.ts'), `import {Component} from '@angular/core';
+import * as hooks from './barrel';
+@Component({selector:'app-namespace',template:''})class App{@hooks.Bind('style.color')readonly ink='red';}`);
   await writeFile(resolve(root, 'app/wildcard.ts'), owner('star', 'HostBinding'));
   await writeFile(resolve(root, 'app/business.ts'), owner('local-barrel', 'Bind'));
   await writeFile(resolve(root, 'app/dom.ts'), "document.body.style.cssText+=';color:red';");
@@ -45,6 +48,7 @@ throw new Error('Never execute application source');`;
     ['app/dom.ts', 'literal-token', 'error'],
     ['app/dom.ts', 'unresolved', 'warning'],
     ['app/named.ts', 'literal-token', 'error'],
+    ['app/namespace.ts', 'literal-token', 'error'],
     ['app/wildcard.ts', 'unresolved', 'warning'],
   ]);
 });

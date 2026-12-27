@@ -13,7 +13,16 @@ for(const profile of ['guided','dense']){
   test('PageFrameは短いnested scrollを基準に通常フローへ戻り、リンクまで移動できる',async({page})=>{await page.getByLabel('長い画面の構成',{exact:true}).check();await page.getByLabel('領域を固定',{exact:true}).check();await page.getByLabel('短いスクロール領域に配置',{exact:true}).check();const frame=page.locator('ui-page-frame'),viewport=page.getByTestId('shell-scroll');await expect.poll(()=>frame.locator('header').evaluate(el=>getComputedStyle(el).position)).toBe('static');await expect.poll(()=>frame.locator('aside').evaluate(el=>getComputedStyle(el).position)).toBe('static');await viewport.scrollIntoViewIfNeeded();await viewport.evaluate(el=>el.scrollTo({top:300}));const link=frame.locator('aside').getByRole('link',{name:'申請内容',exact:true});await link.focus();const outer=(await viewport.boundingBox())!,box=(await link.boundingBox())!;expect(box.y).toBeGreaterThanOrEqual(outer.y-1);expect(box.y+box.height).toBeLessThanOrEqual(outer.y+outer.height+1);expect(await link.evaluate(el=>{const rect=el.getBoundingClientRect();return el.contains(document.elementFromPoint(rect.x+rect.width/2,rect.y+rect.height/2));})).toBeTruthy();await page.getByLabel('短いスクロール領域に配置',{exact:true}).uncheck();await expect.poll(()=>frame.locator('header').evaluate(el=>getComputedStyle(el).position)).toBe('sticky');});
   test('Containerは最大幅・背景・余白・配置、Stackは方向・gap・整列・折返しを適用',async({page})=>{
    const container=page.locator('ui-container'),stack=page.locator('ui-stack').first();await page.getByLabel('最大幅',{exact:true}).selectOption('280');expect((await container.boundingBox())!.width).toBeLessThanOrEqual(280);await page.getByLabel('領域の余白',{exact:true}).selectOption('compact');await page.getByLabel('横方向に並べる',{exact:true}).check();await page.getByLabel('折返す',{exact:true}).uncheck();
-   await expect.poll(()=>stack.evaluate(el=>{const css=getComputedStyle(el);return {direction:css.flexDirection,wrap:css.flexWrap,align:css.alignItems,justify:css.justifyContent};})).toEqual({direction:'row',wrap:'nowrap',align:'center',justify:'space-between'});expect(await container.evaluate(el=>getComputedStyle(el).backgroundColor)).not.toBe('rgba(0, 0, 0, 0)');
+   await expect.poll(()=>stack.evaluate(el=>{const css=getComputedStyle(el);return {direction:css.flexDirection,wrap:css.flexWrap,align:css.alignItems,justify:css.justifyContent};})).toEqual({direction:'row',wrap:'nowrap',align:'center',justify:'space-between'});
+   const muted=await container.evaluate(el=>{
+    const reference=document.createElement('span');
+    reference.style.backgroundColor='var(--ui-color-background)';
+    el.append(reference);
+    const color=getComputedStyle(reference).backgroundColor;
+    reference.remove();
+    return color;
+   });
+   await expect(container).toHaveCSS('background-color',muted);
    await page.getByLabel('領域の余白',{exact:true}).selectOption('none');await expect.poll(()=>container.evaluate(el=>getComputedStyle(el).padding)).toBe('0px');await expect.poll(()=>stack.evaluate(el=>getComputedStyle(el).gap)).toBe('0px');await page.setViewportSize({width:320,height:800});await page.getByLabel('最大幅',{exact:true}).selectOption('800');expect((await container.boundingBox())!.width).toBeLessThanOrEqual(320);
   });
   test('Gridはコンテナ幅で列とセル結合を変え、行数と入力を保持',async({page})=>{

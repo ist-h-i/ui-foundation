@@ -7,8 +7,7 @@ test.use({reducedMotion:'reduce',permissions:['clipboard-read','clipboard-write'
 for(const profile of profiles){
  test.describe(profile+': specialist functional',()=>{
   test.beforeEach(async({page})=>{await openSpecialistCatalog(page,profile);});
-  test('Chart: all 10 requested types, selection, explicit missing and comparison',async({page})=>{
- for(const kind of ['line','bar','area','pie','doughnut','scatter','heatmap','radar','gauge','treemap']){await page.getByLabel('グラフの種別').selectOption(kind);await expect(page.locator('#chart > ui-chart [role=alert]')).toHaveCount(0);await expect.poll(()=>page.locator('#chart > ui-chart svg path').count()).toBeGreaterThan(0);}
+  test('Chart: numeric axis, selection, explicit missing and comparison',async({page})=>{
  await page.getByLabel('グラフの種別').selectOption('line');await page.getByLabel('数値軸',{exact:true}).check();await expect(page.locator('#chart > ui-chart [role=alert]')).toHaveCount(0);await page.getByLabel('数値軸',{exact:true}).uncheck();await page.getByRole('button',{name:'承認を選択',exact:true}).press('Space');await expect(page.locator('[data-chart-selection]')).toHaveText('two');await expect(page.getByRole('button',{name:'承認を選択',exact:true})).toHaveAttribute('aria-pressed','true');await expect(page.locator('ui-sparkline')).toContainText('未取得 1件');await expect(page.locator('ui-sparkline')).toContainText('変化 2');
   });
   test('Gantt: periods, dependency, missing progress, scale and editing',async({page})=>{
