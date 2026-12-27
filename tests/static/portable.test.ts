@@ -103,6 +103,7 @@ test('[windows] distributed checker distinguishes public imports and suggests po
     "import { Card as InternalCard } from '../foundation/angular/card';",
     "import { Dialog, type DialogResult } from '../foundation/angular/dialog';",
     "export { DIALOG_TEMPLATE } from '../foundation/angular/dialog';",
+    "import type { ChartSeries } from '../foundation/angular/specialist-model';",
   ].join('\n'));
   await writeFile(resolve(root, 'angular.json'), JSON.stringify({
     projects: { admin: { sourceRoot: 'projects/admin/src' } },
@@ -111,9 +112,10 @@ test('[windows] distributed checker distinguishes public imports and suggests po
   assert.equal(result.status, 0, result.stdout + result.stderr);
   const report = JSON.parse(result.stdout);
   const imports = report.diagnostics.filter((item: { rule: string }) => item.rule === 'generated-internal-import');
-  assert.deepEqual(imports.map((item: { line: number }) => item.line), [2, 4]);
+  assert.deepEqual(imports.map((item: { line: number }) => item.line), [2, 4, 5]);
   assert.ok(imports[0].suggestion.includes("'../foundation/angular/core'"));
   assert.match(imports[1].suggestion, /\bDialog\b/);
+  assert.match(imports[2].suggestion, /angular\/feature-models'/);
   const uncovered = report.diagnostics.find((item: { rule: string }) => item.rule === 'uncovered-project');
   assert.ok(uncovered.suggestion.includes('"projects/admin/src"'));
 });
