@@ -13,6 +13,19 @@ Identify the decision, action or information the user needs; identify the affect
 - Explain a blocked action's reason and remedy near the action. Do not enable unauthorized or duplicate requests to avoid disabled buttons. Offer a correction path when correction is possible. Prefer reversible actions or recovery over unnecessary confirmations. For high-impact irreversible actions, require deliberate confirmation when prevention and recovery cannot sufficiently reduce risk.
 - Verify actual text/background contrast, focus visibility and action identification without color. A status label or warning must convey meaning, not just a badge or icon. Keep actionable information available in dense, narrow and enlarged-text layouts. Use semantic roles rather than copying another design system's values.
 
+## Give the task a visual focus
+
+Use the first view to answer a specific question. Keep shared navigation in the same place as content changes. Use destination names people recognize and put display settings behind a labeled disclosure when they compete with the task. Preserve drafts, selection and playback when changing presentation.
+
+| What the reader needs | Composition | Check in a rendered view |
+| --- | --- | --- |
+| Choose a visit | Pair a recognizable view of the place with its title, start time and meeting point. Keep short date options visible together. | The start time is visible before review. A remaining option on a wrapped line does not look preferred. Editing restores the selection and focus. |
+| Compare measurements | Put units, time range and selection next to the plot. Use accent color and a second visible cue for the current value. | All bars share zero. A narrow screen keeps the series in time order on one baseline. If each bar cannot be a usable target, offer a labeled range with an exact value instead. |
+| Inspect an item | Align comparable numbers and units. Connect each row to its location or detail using a stable identity. | Sorting retains the selected entity. A single observation cannot support a trend. Explain the gap where someone would look for that detail. |
+| Read or replay a sequence | Use an illustration that explains the current passage, or derive the marker, travelled path, time and text value from one frame. Keep controls close. | Check the crop at each width. Seek backwards and forwards across extrema. Reading and manual selection still work with reduced motion. |
+
+Use a larger display style only for the dominant subject or value. A compact working title can leave more room for comparison. Reuse the project's spacing scale for the outer frame, related controls and section breaks. Keep separators quiet and preserve strong boundaries on controls. Before adding another panel, check whether alignment, spacing or a heading already identifies the group.
+
 ## Choose controls from value and commitment
 
 For a single-choice dropdown, use `Select` from `angular/selection` with `controlId`, an accessible label and `options`. For a toolbar, use `presentation="standalone"` with `label` or `labelledBy`. The shared field owns the indicator, end padding and forced-colors fallback. When a native select must keep its current bindings, put `select.ui-field-control` directly inside `.ui-select-control`. Check that the selected text, indicator and edge stay separate at narrow widths, in both directions and with enlarged text. Keep native listboxes and multi-selects out of that wrapper.
@@ -22,7 +35,7 @@ For a single-choice dropdown, use `Select` from `angular/selection` with `contro
 | Independent staged boolean or consent | Checkbox | Switch when later Save or Submit determines commitment |
 | Immediately applied binary setting | Switch | Implying remote change succeeded before the result is known; expose pending, failure and confirmed state |
 | A small set of alternative views | SegmentedControl for a short, local view choice | Choose links when each option is a distinct destination. Use tabs when each view owns a panel. |
-| Small mutually exclusive choice where comparison matters | RadioGroup | Hiding important choices in a dropdown |
+| Small mutually exclusive choice where comparison matters | RadioGroup with native RadioOption. For comparable short options use `ui-radio-option ui-radio-option--choice` on each projected label. | Hiding important choices in a dropdown or giving the final option extra width |
 | Longer single selection without needed search | Select | Hiding information necessary for comparison |
 | Search-assisted or remotely supplied single selection | Combobox | Uncorrelated results, confusing empty and failed queries |
 | Multiple independent choices | Checkbox group or MultiSelect | Hiding selected values, allowed count or selection scope |

@@ -14,6 +14,7 @@ color.muted: dense-muted
 color.surface: dense-surface
 color.background: dense-canvas
 color.border: dense-outline
+color.divider: dense-disabled
 color.action: green
 color.action-hover: green-hover
 color.link: green

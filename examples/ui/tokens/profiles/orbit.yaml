@@ -2,6 +2,7 @@ color.background: backdrop
 color.surface: ink
 color.text: white
 color.muted: disabled-wash
+color.divider: muted
 color.action: aurora
 color.action-hover: success-wash
 color.on-action: ink

@@ -17,6 +17,7 @@ disabled-wash: { type: color, value: '#e7ebf0' }
 backdrop: { type: color, value: '#172033' }
 aurora: { type: color, value: '#7ef5db' }
 paper: { type: color, value: '#fff4de' }
+paper-rule: { type: color, value: '#ddcfb4' }
 sunlight: { type: color, value: '#ffdf56' }
 reading-font:
   type: fontFamily
@@ -110,6 +111,7 @@ drawer-inline-dense: { type: length, value: 320px }
 drawer-block-guided: { type: length, value: 480px }
 drawer-block-dense: { type: length, value: 400px }
 border-thin: { type: length, value: 1px }
+icon-stroke: { type: length, value: 2px }
 focus-width: { type: length, value: 3px }
 focus-offset: { type: length, value: 3px }
 duration: { type: duration, value: 180ms }

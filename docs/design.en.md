@@ -187,6 +187,8 @@ All five example profiles use **8, 12, 16, 24 and 32 CSS pixels** for spacing. U
 | Page edge | `space.page` | 32 | 16 | 32 |
 | Control insets, inline / block | `space.control-x` / `space.control-y` | 24 / 12 | 16 / 8 | 12 / 8 |
 | Table cell insets, inline / block | `space.table-x` / `space.table-y` | 16 / 12 | 12 / 8 | 16 / 12 |
+| Shared frame, regular / narrow | `space.frame` / `space.frame-narrow` | 32 / 16 | 32 / 16 | 32 / 16 |
+| Navigation gaps, regular / narrow | `space.navigation` / `space.navigation-gap` | 24 / 12 | 24 / 12 | 24 / 12 |
 
 - Increase the gap from related controls to items to sections. Stack uses the same progression for `compact`, `normal` and `wide`. When a parent such as FormLayout sets a gap, remove the child's standalone end margin.
 - Narrow page edges, inline cell insets and short editor buttons can use `space.control-gap`. Avoid dividing a token or using a border width for spacing. Reserve space for focus rings, select indicators, tree indentation, drawing coordinates and virtual rows according to their geometry.
@@ -197,6 +199,12 @@ All five example profiles use **8, 12, 16, 24 and 32 CSS pixels** for spacing. U
 - Follow the document structure when choosing heading levels. For page, section and subsection titles, body and supporting text, guided uses 1.75, 1.5, 1.25, 1.125 and 1rem. Dense uses 1.5, 1.25, 1.125, 1 and 0.875rem. Body line height is 1.6 and 1.5 respectively. Heading line height is 1.35. Orbit and journal use a 3rem gallery page title on wide screens and switch to `text.heading` on narrow screens.
 - Start with one column. Add columns only when the minimum content widths plus gutters fit. The default content limit is `size.content` (1120px), and equal items use `size.grid-item` (256px) as a guide. With a 24px gap, two items need 536px and three need 816px of inner width. Wrap earlier when long labels or enlarged text require more room.
 - Stack independent information in reading order. Keep a time, number or short identifier together and wrap at its boundary with the description. Confine any essential two-dimensional scrolling to the relevant table or diagram and preserve keyboard access. Provide wrapping text nearby if a selected option can be clipped.
+
+### Different tasks in one product
+
+The gallery keeps the outer frame and navigation in place while content density and type change. Apply the frame inset once. Use `text.display` for the subject of the visit or the current chapter, and for the selected reading in the wind chart. A regular page title leaves more room to compare station readings. Reserve the quiet `color.divider` for decoration. Use dedicated control borders and focus colors for interactive boundaries.
+
+The example configuration defines these extra roles. Existing apps can keep their configuration. The source checkout includes the five examples in `examples/gallery/README.md` and a record of design decisions and sources in `docs/verification/observatory-design.ja.md` (Japanese).
 
 ### Input and verification
 

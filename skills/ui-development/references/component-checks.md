@@ -26,6 +26,8 @@ Read this only for the controls used by the app. Confirm exact inputs and output
 
 ## Text, numeric and form controls
 
+- For comparable RadioGroup options, check the full label hit area, the native checked indicator, arrow navigation, disabled options and a distinct keyboard focus ring in forced colors. Check the longest labels together. Switch the whole group to a readable stack when equal columns cannot contain them.
+
 - Put Typography on native headings and emphasis, retaining their document hierarchy. Pair semantic foregrounds with their intended surfaces. Test local scrolling for no-wrap text and app-specified tab order.
 - Check Badge overflow with the full count available, and Tag selection and removal as separate native actions. Test Avatar image failure, source retry, grapheme fallback, clipping at each size, and AvatarGroup disclosure. Use native description lists and preserve zero, false, empty, and unknown values. A zero comparison denominator has no percentage change. Use native meter for known ranges, and verify RTL number/unit separation and unequal range order.
 - Connect HelpText through `aria-describedby` and configure ShortcutHint descriptions. Test CodeBlock source preservation after formatting failure, original JSON tokens and duplicate keys, source line numbers with wrap/blank lines, and copy behavior before/after completion or disposal. Watermark is decorative, does not intercept input, and needs no authorization or content-protection role.
@@ -128,6 +130,9 @@ Import `ChapterNavigation`, `Navigation` and `NavigationItem` from `angular/navi
 Omit `chapterRoot` for document scrolling. Measure progress against the scrollable extent, including after reflow. Press Home in the scroll area after jumping to a chapter, then resize. Confirm the top link becomes current and progress returns to zero while focus, URL and history remain undisturbed.
 
 ### Graphics and reading after reflow
+
+- Check a time series at its endpoints, peak and an intermediate value. Verify the visible zero line, magnitude ratios and units. With a separate slider, click directly below several marks including the ends. A track aligned to the page instead of the marks can select the wrong value.
+- After sorting, compare the highlighted row, location, text and related action. Compare a seek to the same time from each direction. Read numbers as well as looking at the path. Holding an unrelated form draft or changing the profile must not change the result.
 
 - For a plot in a narrow column, use a padded SVG viewBox, `display: block; inline-size: 100%; block-size: auto` and a responsive parent. Fit the entire series in view. Use content coordinates for geometry and semantic colors for ink. Keep times and values in matching, wrapping HTML and in the table. Keep an optional specialist view in a separate container. Fit its axes to the available width or offer an overview and a clearly labelled detail view.
 - Derive a standard graphic, selectable table and optional interactive chart from the same accepted data. Turn the chart off, fail its load and remove it. The standard view still needs its own drawing, labels, current selection and notes. A table alone cannot replace a requested diagram. Keep growing labels in normal flow beside the plot, or measure them after text enlargement. Check extrema and both edges for clipping and overlap.

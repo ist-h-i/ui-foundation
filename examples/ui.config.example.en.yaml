@@ -80,6 +80,7 @@ primitives:
   heading-dense: { type: length, value: 1.5rem }
   heading-guided: { type: length, value: 1.75rem }
   icon: { type: length, value: 20px }
+  icon-stroke: { type: length, value: 2px }
   ink: { type: color, value: '#1c293d' }
   input-max-height: { type: length, value: 320px }
   knob-dense: { type: length, value: 128px }
@@ -98,6 +99,7 @@ primitives:
   outline: { type: color, value: '#778496' }
   overlay-min: { type: length, value: 192px }
   paper: { type: color, value: '#fff4de' }
+  paper-rule: { type: color, value: '#ddcfb4' }
   reading-font:
     {
       type: fontFamily,
@@ -142,6 +144,7 @@ semantic:
   border.control: border-thin
   border.focus: focus-width
   border.focus-offset: focus-offset
+  border.icon: icon-stroke
   color.action: blue
   color.action-hover: blue-hover
   color.backdrop: backdrop
@@ -150,6 +153,7 @@ semantic:
   color.danger: red
   color.danger-hover: red-hover
   color.disabled-surface: disabled-wash
+  color.divider: disabled-wash
   color.error-surface: error-wash
   color.focus: blue
   color.link: blue
@@ -203,12 +207,18 @@ semantic:
   space.control-x: space-24
   space.control-y: space-12
   space.field: space-24
+  space.frame: space-32
+  space.frame-narrow: space-16
+  space.navigation: space-24
+  space.navigation-gap: space-12
   space.page: space-32
   space.section: space-32
   space.table-x: space-16
   space.table-y: space-12
   text.avatar: avatar-guided
   text.body: text-guided
+  text.brand: subheading-guided
+  text.display: display-title
   text.heading: heading-guided
   text.page-title: heading-guided
   text.section-title: section-title-guided
@@ -239,6 +249,7 @@ profiles:
       color.background: dense-canvas
       color.border: dense-outline
       color.disabled-surface: dense-disabled
+      color.divider: dense-disabled
       color.focus: green
       color.link: green
       color.muted: dense-muted
@@ -292,6 +303,7 @@ profiles:
       color.background: guided-canvas
       color.border: guided-outline
       color.disabled-surface: guided-disabled
+      color.divider: guided-disabled
       color.muted: guided-muted
       color.shadow: guided-shadow
       color.text: guided-ink

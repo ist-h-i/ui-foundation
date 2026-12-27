@@ -9,6 +9,7 @@
   --color-color-danger: var(--ui-color-danger);
   --color-color-danger-hover: var(--ui-color-danger-hover);
   --color-color-disabled-surface: var(--ui-color-disabled-surface);
+  --color-color-divider: var(--ui-color-divider);
   --color-color-error-surface: var(--ui-color-error-surface);
   --color-color-field-surface: var(--ui-color-field-surface);
   --color-color-focus: var(--ui-color-focus);
@@ -62,12 +63,18 @@
   --spacing-control-x: var(--ui-space-control-x);
   --spacing-control-y: var(--ui-space-control-y);
   --spacing-field: var(--ui-space-field);
+  --spacing-frame: var(--ui-space-frame);
+  --spacing-frame-narrow: var(--ui-space-frame-narrow);
+  --spacing-navigation: var(--ui-space-navigation);
+  --spacing-navigation-gap: var(--ui-space-navigation-gap);
   --spacing-page: var(--ui-space-page);
   --spacing-section: var(--ui-space-section);
   --spacing-table-x: var(--ui-space-table-x);
   --spacing-table-y: var(--ui-space-table-y);
   --text-size-avatar: var(--ui-text-avatar);
   --text-size-body: var(--ui-text-body);
+  --text-size-brand: var(--ui-text-brand);
+  --text-size-display: var(--ui-text-display);
   --text-size-heading: var(--ui-text-heading);
   --text-size-page-title: var(--ui-text-page-title);
   --text-size-section-title: var(--ui-text-section-title);

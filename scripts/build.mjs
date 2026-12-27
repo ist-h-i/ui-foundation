@@ -48,6 +48,7 @@ await copyFile('tests/fixture-app/index.html', 'dist/fixture-app/index.html');
 const gallery = resolveConfig(await readConfigFile(process.cwd(), resolve('examples/ui.config.gallery.yaml')));
 await writeFile('dist/fixture-app/gallery-tokens.css', renderTokens(gallery));
 await copyFile('examples/gallery/index.html', 'dist/fixture-app/gallery.html');
+await cp('examples/gallery/art', 'dist/fixture-app/assets/observatory', { recursive: true });
 await copyFile('.ui/generated/angular/styles.css', 'dist/fixture-app/gallery-controls.css');
 await mkdir('dist/fixture-app/assets/maplibre',{recursive:true});
 for(const name of ['maplibre-gl-worker.mjs','maplibre-gl-shared.mjs','maplibre-gl.css'])await copyFile('node_modules/maplibre-gl/dist/'+name,'dist/fixture-app/assets/maplibre/'+name);

@@ -133,6 +133,15 @@ AsyncRegionとActionFeedbackは、初期のready/idleでも空のlive regionを�
 
 `<ui-radio-group name="priority" label="優先度" [value]="priority()" (valueChange)="priority.set($event)" [required]="true" hint="…" [error]="error()">` 内で `<label class="ui-radio-option"><input uiRadioOption value="normal">通常</label>` を投影する。native fieldset/legendと同じnameのradioを使う。`name` はアプリ内で一意、空白なし、labelは空にしない。valueはstring|null、valueChangeはstring。disabledをグループまたは個別RadioOptionに指定できる。値と検証の所有者はアプリで、ネイティブの矢印キー選択を使う。
 
+少数の候補を見比べる場合、各ラベルに `ui-radio-option--choice` を追加できます。横並びでは同じ幅になり、選択中の枠とキーボードフォーカスの外枠を分けて表示します。標準のラジオボタンは残ります。長い説明や文字拡大で収まらない場合はグループ全体を縦に並べます。通常のラベルにこのクラスは不要です。
+
+```html
+<ui-radio-group name="visit" label="参加日" direction="horizontal" [value]="day()" (valueChange)="day.set($event)">
+  <label class="ui-radio-option ui-radio-option--choice"><input uiRadioOption value="12">8月12日</label>
+  <label class="ui-radio-option ui-radio-option--choice"><input uiRadioOption value="13">8月13日</label>
+</ui-radio-group>
+```
+
 ### Navigation / Breadcrumb / NavigationItem
 
 `<nav uiNavigation label="主要画面">`へnative ul/li/linkを投影する。`direction='horizontal'|'vertical'`、`narrow='wrap'|'scroll'`で方向と狭幅時の配置を指定する。アイコンもリンク内へ投影できる。Navigationはlabel必須、Breadcrumbは既定label「パンくず」。`<a uiNavigationItem href="…" [currentPage]="true">` は現在地をaria-current="page"で示す。リンク先と現在のページはアプリが決定する。Angular Routerとの合成は未検証。

@@ -133,6 +133,15 @@ AsyncRegion/ActionFeedback retain initially empty live regions even in ready/idl
 
 Project native same-name radios inside `<ui-radio-group name="priority" label="Priority" [value]="priority()" (valueChange)="priority.set($event)" [required]="true" hint="…" [error]="error()">`, for example `<label class="ui-radio-option"><input uiRadioOption value="normal">Normal</label>`. Uses native fieldset/legend. Name is app-unique/whitespace-free; label nonempty. Value:string|null; valueChange:string. Group/individual RadioOption can disable. App owns value/validation; native arrow selection remains.
 
+For a short set of comparable choices, add `ui-radio-option--choice` to every projected label. Horizontal options share the available width. The native radio remains visible, and the selection border and keyboard focus outline are distinct. Stack the entire group if long labels or enlarged text no longer fit. Plain radio labels need no changes.
+
+```html
+<ui-radio-group name="visit" label="Date" direction="horizontal" [value]="day()" (valueChange)="day.set($event)">
+  <label class="ui-radio-option ui-radio-option--choice"><input uiRadioOption value="12">Aug 12</label>
+  <label class="ui-radio-option ui-radio-option--choice"><input uiRadioOption value="13">Aug 13</label>
+</ui-radio-group>
+```
+
 ### Navigation / Breadcrumb / NavigationItem
 
 Project native ul/li/links into `<nav uiNavigation label="Main pages">`. Direction horizontal|vertical and narrow wrap|scroll choose layout; icons can project inside links. Navigation requires label; Breadcrumb uses the shared breadcrumb label by default. `<a uiNavigationItem href="…" [currentPage]="true">` uses aria-current=page. App owns URLs/current page. Angular Router composition is unverified.

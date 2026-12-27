@@ -1,4 +1,5 @@
 color.background: paper
+color.divider: paper-rule
 color.surface: white
 color.action: red
 color.action-hover: red-hover

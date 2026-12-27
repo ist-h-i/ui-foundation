@@ -43,6 +43,7 @@ for (const lang of ['ja', 'en']) {
     await page.setViewportSize({width: 320, height: 800});
     await page.goto('/gallery.html?lang=' + lang);
     await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+    await page.getByRole('button', {name:lang === 'en' ? 'Profile' : '表示設定'}).press('Enter');
     const scenes = page.getByRole('navigation').getByRole('button');
     for (let i = 0; i < 5; i++) {
       await scenes.nth(i).press('Enter');
@@ -52,7 +53,8 @@ for (const lang of ['ja', 'en']) {
         const issues = await page.evaluate(() => {
           const errors: string[] = [];
           if (document.documentElement.scrollWidth > innerWidth) errors.push('page overflow');
-          for (const el of document.querySelectorAll('.metrics strong, .readout, .bars button, td')) {
+          for (const el of document.querySelectorAll('.metrics strong, .readout, .bars button, .time, .ui-radio-option span, td')) {
+            if (!el.getClientRects().length) continue;
             const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
             for (let text = walker.nextNode(); text; text = walker.nextNode()) {
               for (const match of text.textContent!.matchAll(/\d+(?:[:.]\d+)*°?/g)) {
@@ -65,8 +67,18 @@ for (const lang of ['ja', 'en']) {
           }
           const stations = document.querySelector('.station-table');
           if (stations && stations.scrollWidth > stations.clientWidth) errors.push('hidden readings');
-          for (const bar of document.querySelectorAll('.bars button')) {
-            if (bar.getBoundingClientRect().width < 44) errors.push('small target');
+          const plot = document.querySelector('.sky')?.getBoundingClientRect();
+          if (plot) {
+            for (const label of document.querySelectorAll('.times span, .altitudes span')) {
+              if (getComputedStyle(label).visibility === 'hidden') continue;
+              const rect = label.getBoundingClientRect();
+              if (rect.left < plot.left || rect.right > plot.right) errors.push('clipped ' + label.textContent);
+            }
+          }
+          for (const control of document.querySelectorAll('main button, .ui-radio-option, input[type=range], main select, footer a')) {
+            if (!control.getClientRects().length) continue;
+            const {width,height} = control.getBoundingClientRect();
+            if (width < 44 || height < 44) errors.push('small target');
           }
           return Array.from(new Set(errors));
         });
@@ -76,7 +88,7 @@ for (const lang of ['ja', 'en']) {
   });
 }
 
-test('orbit keeps the clock inside the text column as the diagram moves alongside it', async ({page}) => {
+test('orbit keeps the clock inside its reading area as the width changes', async ({page}) => {
   await page.goto('/gallery.html?scene=orbit&lang=en');
   await page.evaluate(() => document.documentElement.style.fontSize = '200%');
   for (const width of [736, 737, 768, 1024]) {

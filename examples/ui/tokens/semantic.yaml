@@ -3,6 +3,7 @@ color.muted: muted
 color.surface: white
 color.background: canvas
 color.border: outline
+color.divider: disabled-wash
 color.action: blue
 color.action-hover: blue-hover
 color.on-action: white
@@ -30,6 +31,8 @@ text.body: text-guided
 text.small: small-guided
 text.heading: heading-guided
 text.page-title: heading-guided
+text.display: display-title
+text.brand: subheading-guided
 text.section-title: section-title-guided
 text.subheading: subheading-guided
 leading.body: leading-body
@@ -39,6 +42,10 @@ weight.body: regular
 weight.heading: bold
 weight.control: semibold
 space.page: space-32
+space.frame: space-32
+space.frame-narrow: space-16
+space.navigation: space-24
+space.navigation-gap: space-12
 space.section: space-32
 space.field: space-24
 space.control-x: space-24
@@ -72,6 +79,7 @@ size.dialog-min: dialog-min
 size.drawer-inline: drawer-inline-guided
 size.drawer-block: drawer-block-guided
 border.control: border-thin
+border.icon: icon-stroke
 border.focus: focus-width
 border.focus-offset: focus-offset
 motion.duration: duration

@@ -55,15 +55,51 @@
     "exceptions": [
       {
         "file": "examples/gallery/gallery.css",
-        "reason": "図と説明を横に置く幅から一列へ切り替える境界。メディアクエリではCSS変数を参照できないため、画面内の余白と操作寸法は引き続き意味トークンで指定する。",
+        "reason": "スマホ幅で外側の余白を既存の小さい役割に切り替える境界。メディアクエリではCSS変数を参照できないため、条件にだけ長さを指定する。",
         "rule": "literal-token",
         "source": "@media (max-width: 46rem)"
       },
       {
         "file": "examples/gallery/gallery.css",
-        "reason": "観測表で地点名と2つの測定値の3列が収まらなくなる幅を表の文字サイズで判断し、地点名を上段に移す。コンテナクエリの条件ではCSS変数を参照できず、セルの余白には既存の役割を使う。",
+        "reason": "ナビと見出し、12個の操作領域を並べられるかを実効文字サイズと内容幅で判断する。コンテナクエリの条件ではCSS変数を参照できず、操作領域自体には既存の役割を使う。",
+        "rule": "literal-token",
+        "source": "@container (max-width: 44em)"
+      },
+      {
+        "file": "examples/gallery/gallery.css",
+        "reason": "表の補助の棒と略図の地名を併記できる幅をそれぞれの文字サイズで判定する。コンテナクエリの条件ではCSS変数を参照できず、表の地名・数値・単位は全幅で残す。",
+        "rule": "literal-token",
+        "source": "@container (max-width: 30em)"
+      },
+      {
+        "file": "examples/gallery/gallery.css",
+        "reason": "文字拡大で3列が収まらない実効幅では地点名を上段に、選択肢を縦並びにし、図の補助目盛りを間引く。コンテナクエリの条件ではCSS変数を参照できず、余白には既存の役割を使う。",
         "rule": "literal-token",
         "source": "@container (max-width: 16em)"
+      },
+      {
+        "file": "examples/gallery/gallery.css",
+        "reason": "観測会の縦長の挿絵を横長に見せたとき、ドームと望遠鏡を残す画像内の焦点。UIの余白には使わない。",
+        "rule": "literal-token",
+        "source": ".print, .journal .print{object-position: center 63%}"
+      },
+      {
+        "file": "examples/gallery/gallery.css",
+        "reason": "手帖の朝と昼の版画を狭幅で見せるとき、岬と水平線を残す画像内の焦点。",
+        "rule": "literal-token",
+        "source": ".journal .print{object-position: center 39%}"
+      },
+      {
+        "file": "examples/gallery/gallery.css",
+        "reason": "夕方の絵では灯台の光源と船の両方を見せるため、他の章より上に焦点を置く。",
+        "rule": "literal-token",
+        "source": ".journal .dusk{object-position: center 24%}"
+      },
+      {
+        "file": "examples/gallery/gallery.css",
+        "reason": "先頭と末尾の棒の中心間距離にネイティブつまみの直径を足す。時刻の投影を保つための相対寸法で、直径は意味トークンから取得する。",
+        "rule": "literal-token",
+        "source": ".scrub input[type=\"range\"]{inline-size: calc(100% + var(--ui-size-icon))}"
       },
       {
         "file": "templates/angular/specialist-browser.ts",
@@ -1442,6 +1478,10 @@
       "type": "length",
       "value": "20px"
     },
+    "icon-stroke": {
+      "type": "length",
+      "value": "2px"
+    },
     "ink": {
       "type": "color",
       "value": "#1c293d"
@@ -1513,6 +1553,10 @@
     "paper": {
       "type": "color",
       "value": "#fff4de"
+    },
+    "paper-rule": {
+      "type": "color",
+      "value": "#ddcfb4"
     },
     "reading-font": {
       "type": "fontFamily",
@@ -1676,6 +1720,11 @@
           "type": "length",
           "value": "3px"
         },
+        "border.icon": {
+          "reference": "icon-stroke",
+          "type": "length",
+          "value": "2px"
+        },
         "color.action": {
           "reference": "green",
           "type": "color",
@@ -1717,6 +1766,11 @@
           "value": "#801919"
         },
         "color.disabled-surface": {
+          "reference": "dense-disabled",
+          "type": "color",
+          "value": "#cbdad1"
+        },
+        "color.divider": {
           "reference": "dense-disabled",
           "type": "color",
           "value": "#cbdad1"
@@ -2006,6 +2060,26 @@
           "type": "length",
           "value": "16px"
         },
+        "space.frame": {
+          "reference": "space-32",
+          "type": "length",
+          "value": "32px"
+        },
+        "space.frame-narrow": {
+          "reference": "space-16",
+          "type": "length",
+          "value": "16px"
+        },
+        "space.navigation": {
+          "reference": "space-24",
+          "type": "length",
+          "value": "24px"
+        },
+        "space.navigation-gap": {
+          "reference": "space-12",
+          "type": "length",
+          "value": "12px"
+        },
         "space.page": {
           "reference": "space-16",
           "type": "length",
@@ -2035,6 +2109,16 @@
           "reference": "text-dense",
           "type": "length",
           "value": "1rem"
+        },
+        "text.brand": {
+          "reference": "subheading-guided",
+          "type": "length",
+          "value": "1.25rem"
+        },
+        "text.display": {
+          "reference": "display-title",
+          "type": "length",
+          "value": "3rem"
         },
         "text.heading": {
           "reference": "heading-dense",
@@ -2109,6 +2193,11 @@
           "type": "length",
           "value": "3px"
         },
+        "border.icon": {
+          "reference": "icon-stroke",
+          "type": "length",
+          "value": "2px"
+        },
         "color.action": {
           "reference": "blue",
           "type": "color",
@@ -2150,6 +2239,11 @@
           "value": "#801919"
         },
         "color.disabled-surface": {
+          "reference": "guided-disabled",
+          "type": "color",
+          "value": "#d7e3f4"
+        },
+        "color.divider": {
           "reference": "guided-disabled",
           "type": "color",
           "value": "#d7e3f4"
@@ -2439,6 +2533,26 @@
           "type": "length",
           "value": "24px"
         },
+        "space.frame": {
+          "reference": "space-32",
+          "type": "length",
+          "value": "32px"
+        },
+        "space.frame-narrow": {
+          "reference": "space-16",
+          "type": "length",
+          "value": "16px"
+        },
+        "space.navigation": {
+          "reference": "space-24",
+          "type": "length",
+          "value": "24px"
+        },
+        "space.navigation-gap": {
+          "reference": "space-12",
+          "type": "length",
+          "value": "12px"
+        },
         "space.page": {
           "reference": "space-32",
           "type": "length",
@@ -2468,6 +2582,16 @@
           "reference": "text-guided",
           "type": "length",
           "value": "1.125rem"
+        },
+        "text.brand": {
+          "reference": "subheading-guided",
+          "type": "length",
+          "value": "1.25rem"
+        },
+        "text.display": {
+          "reference": "display-title",
+          "type": "length",
+          "value": "3rem"
         },
         "text.heading": {
           "reference": "heading-guided",

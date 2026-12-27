@@ -1,4 +1,5 @@
-color.background: sunlight
+color.background: white
+color.indicator-surface: sunlight
 color.surface: white
 color.action: ink
 color.action-hover: backdrop
