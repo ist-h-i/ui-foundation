@@ -180,3 +180,21 @@ test('stacked actions and the attachment picker leave room for focus at 200% tex
     expect.soft(top - bottom, path).toBeGreaterThanOrEqual(gap - 0.5);
   }
 });
+
+test('scrolling an enlarged field to the viewport edge leaves its focus outline visible', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 568});
+  await page.goto('/');
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+  const notes = page.locator('#application-notes');
+  await notes.focus();
+  const edge = await notes.evaluate(el => {
+    el.scrollIntoView({block: 'end', behavior: 'instant'});
+    const style = getComputedStyle(el);
+    return {
+      room: window.innerHeight - el.getBoundingClientRect().bottom,
+      outline: parseFloat(style.outlineWidth) + parseFloat(style.outlineOffset),
+    };
+  });
+  expect(edge.outline).toBeGreaterThan(0);
+  expect(edge.room).toBeGreaterThanOrEqual(edge.outline - 0.5);
+});
