@@ -601,7 +601,7 @@
       "detail": "external-engine-or-measurement",
       "disposition": "retained-warning",
       "source_sha256": "f0202f90170ace40d9c0c817cca7574f4772eb327afb99899d884540f4316f96",
-      "producer": "plot.width > available.width ? plot.width+px : 空文字列。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。 時間軸は表示系列の範囲と指定境界から表示する目盛りを定め、折り返し後の各行を計測して横幅を決める。横のカテゴリ軸は非表示系列を含めて折り返し後の文字幅を測り、両端と隣り合うラベルが収まる等間隔を確保する。",
+      "producer": "plot.width > available.width ? plot.width+px : 空文字列。Chart.paint は chartProblem/axis/locale検証後に、semantic theme、surface親clientWidth、computed lineHeight、canvas measureText/FontMetricsと現在seriesをchartPlotLayout/gaugeLayoutへ渡す。mountはdestroy後のimport完了を捨て、scope observerとEChartsを破棄する。 時間軸は表示系列の範囲と指定境界から表示する目盛りを定め、折り返し後の各行を計測して横幅を決める。横のカテゴリ軸は非表示系列を含めて折り返し後の文字幅を測り、両端と隣り合うラベルが収まる等間隔を確保する。 ヒートマップは描画と同じ数値昇順の座標で隣接幅を測る。",
       "reason": "スクロール可能なplotの最小幅はラベル計測と親幅から作る構造寸法。固定design寸法へ置換できず、測定条件のUnknownが残る。",
       "remaining_scope": "CSS測定、フォント、データ件数・文字長とECharts内部は静的ASTだけで網羅できない。finite test data以外の全series、全engine version、任意CSS供給と全module順序は保証しない。",
       "recheck_when": [
@@ -626,13 +626,13 @@
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function chartPlotLayout",
-          "sha256": "6c0c70fcf387827cdf462541ee7876c78c3b224fa435e3b310ab168689fcfbb2",
+          "sha256": "d7d95c1243f56d438b06f953878f44b8f24a998714227a6ff10f6bd23423afc9",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function gaugeLayout",
-          "sha256": "6c0c70fcf387827cdf462541ee7876c78c3b224fa435e3b310ab168689fcfbb2",
+          "sha256": "d7d95c1243f56d438b06f953878f44b8f24a998714227a6ff10f6bd23423afc9",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -704,13 +704,13 @@
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function chartPlotLayout",
-          "sha256": "6c0c70fcf387827cdf462541ee7876c78c3b224fa435e3b310ab168689fcfbb2",
+          "sha256": "d7d95c1243f56d438b06f953878f44b8f24a998714227a6ff10f6bd23423afc9",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function gaugeLayout",
-          "sha256": "6c0c70fcf387827cdf462541ee7876c78c3b224fa435e3b310ab168689fcfbb2",
+          "sha256": "d7d95c1243f56d438b06f953878f44b8f24a998714227a6ff10f6bd23423afc9",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -782,13 +782,13 @@
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function chartPlotLayout",
-          "sha256": "6c0c70fcf387827cdf462541ee7876c78c3b224fa435e3b310ab168689fcfbb2",
+          "sha256": "d7d95c1243f56d438b06f953878f44b8f24a998714227a6ff10f6bd23423afc9",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/chart-options.ts",
           "anchor": "export function gaugeLayout",
-          "sha256": "6c0c70fcf387827cdf462541ee7876c78c3b224fa435e3b310ab168689fcfbb2",
+          "sha256": "d7d95c1243f56d438b06f953878f44b8f24a998714227a6ff10f6bd23423afc9",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {

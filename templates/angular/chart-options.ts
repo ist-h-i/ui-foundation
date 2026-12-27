@@ -92,6 +92,11 @@ function timeAxis(axis: ChartAxis, vertical: boolean, kind: ChartKind, series: r
  };
  return {values, format, rowCount};
 }
+// Measure each band next to the same neighbors it has on the numeric heatmap.
+function heatmapCoordinates(series: readonly ChartSeries[], axis: 'x'|'y'): string[] {
+ const values = new Set(series.flatMap(item => item.points.map(point => point[axis]!)));
+ return [...values].sort((a,b) => a-b).map(String);
+}
 // Keep the source category as the lookup key. Only break its displayed text.
 // An indivisible name may be wider than the scroll viewport even on a wide plot.
 function categoryLabel(label: string, theme: SpecialistTheme, geometry?: ChartGeometry): string {
@@ -127,12 +132,12 @@ export function chartPlotLayout(kind:ChartKind,series:readonly ChartSeries[],x:C
  const timeX = timeAxis(x, false, kind, visibleSeries, presentation, geometry);
  const timeY = timeAxis(y, true, kind, visibleSeries, presentation, geometry);
  const width=(label:string)=>[...label].length*theme.fontSize,longest=(labels:readonly string[])=>Math.max(theme.fontSize,...labels.map(width));
- const points=series.flatMap(item=>item.points),coordinates=(axis:'x'|'y')=>[...new Set(points.map(point=>String(point[axis])))];
+ const points=series.flatMap(item=>item.points);
  const xLabels = timeX ? timeX.values.map(timeX.format)
-   : x.type==='category' ? (kind==='heatmap'?coordinates('x'):[...new Set(points.map(point=>point.label))])
+   : x.type==='category' ? (kind==='heatmap'?heatmapCoordinates(series,'x'):[...new Set(points.map(point=>point.label))])
    : points.map((point,index)=>number.format(point.x??index));
  const yLabels = timeY ? timeY.values.map(timeY.format)
-   : y.type==='category'?coordinates('y')
+   : y.type==='category' ? (kind==='heatmap'?heatmapCoordinates(series,'y'):[...new Set(points.map(point=>String(point.y)))])
    : [...points.filter(point=>point.value!==null).map(point=>number.format(kind==='scatter'?(point.y??point.value!):point.value!)),
       ...[y.min,y.max,0].filter((v):v is number=>v!==undefined).map(v=>number.format(v))];
  const lineHeight=geometry.lineHeight>0?geometry.lineHeight:theme.fontSize*2;
@@ -169,8 +174,8 @@ export function chartOptions(kind:ChartKind,series:readonly ChartSeries[],x:Char
   const gaugeValues=visibleSeries.flatMap(item=>item.points.filter(point=>point.value!==null).map(point=>numberLabel(point.value)));
   const scaleLabels=gaugeScaleLabels(y.min??0,y.max??100,numberLabel),scale=gaugeScaleGeometry(scaleLabels,theme,geometry);
   const gauge=gaugeLayout(gauges.length,theme,geometry,Math.max(0,...gaugeValues.map(value=>[...value].length)),scaleLabels);
-  const coordinates=(axis:'x'|'y')=>[...new Set(series.flatMap(item=>item.points.map(point=>point[axis]!)))].sort((a,b)=>a-b).map(String);
-  const heatX=kind==='heatmap'?coordinates('x'):[],heatY=kind==='heatmap'?coordinates('y'):[];
+  const heatX = kind === 'heatmap' ? heatmapCoordinates(series,'x') : [];
+  const heatY = kind === 'heatmap' ? heatmapCoordinates(series,'y') : [];
   const lineHeight=geometry?.lineHeight&&geometry.lineHeight>0?geometry.lineHeight:theme.fontSize*2;
   const axis=(configuration:ChartAxis,data:readonly string[],vertical=false)=>{
     const time = timeAxis(configuration, vertical, kind, visibleSeries, presentation, geometry);

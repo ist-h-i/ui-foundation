@@ -160,6 +160,36 @@ test('a time axis follows visible series while the category axis retains all of 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
 });
 
+test('heatmap labels fit in numeric order regardless of point insertion order', async ({page}) => {
+  await page.setViewportSize({width:320,height:830});
+  await page.goto('/catalog/static-runtime');
+  const render = async (sorted:boolean) => {
+    const id = await page.evaluate(sorted => {
+      document.documentElement.style.fontSize = '200%';
+      const xs = [0,1000000000,1,1000000001,...Array.from({length:16},(_,i) => i+2)];
+      if (sorted) xs.sort((a,b) => a-b);
+      return (window as any).__runtime.create('Chart', {
+        kind:'heatmap',legend:false,xAxis:{type:'category',label:'X'},yAxis:{type:'category',label:'Y'},
+        series:[{id:'s',label:'Readings',points:xs.map(x => ({id:String(x),label:'Group '+x,x,y:21,value:x%3+1}))}],
+      });
+    }, sorted);
+    const plot = page.locator(`[data-runtime-id="${id}"] svg`);
+    const end = plot.locator('text').filter({hasText:/^100000000[01]$/});
+    await expect(end).toHaveCount(2);
+    const result = await end.evaluateAll(nodes => {
+      const [a,b] = nodes.map(e => e.getBoundingClientRect());
+      return {gap:b.left-a.right,width:nodes[0].closest('svg')!.getBoundingClientRect().width};
+    });
+    await page.evaluate(id => (window as any).__runtime.destroy(id),id);
+    return result;
+  };
+  const mixed = await render(false);
+  const ordered = await render(true);
+  expect(mixed.width).toEqual(ordered.width);
+  expect(Math.min(mixed.gap,ordered.gap)).toBeGreaterThan(0);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
 for(const profile of profiles){
  test(profile+': chart legend stays clear of axis labels and each gauge value has an independent readable position',async({page},info)=>{
   await openSpecialistCatalog(page,profile);
