@@ -378,3 +378,31 @@ test('catalog commands keep a visible boundary, target size and readable label',
     }
   }
 });
+
+test('the edit command stays beside its value at large text and has a visible action cue', async ({page}) => {
+  await page.setViewportSize({width: 320, height: 800});
+  await page.goto('/catalog/tables');
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+  const editor = page.locator('ui-cell-editor[controlid="single-editor"]');
+  const edit = editor.getByRole('button', {name:'編集', exact:true});
+  await expect(edit).toBeVisible();
+  const check = await edit.evaluate(control => {
+    const box = control.getBoundingClientRect();
+    const value = control.previousElementSibling!.getBoundingClientRect();
+    const label = control.querySelector('.ui-action-label')!;
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    return {
+      lines: new Set([...range.getClientRects()].filter(r => r.width > 0).map(r => Math.round(r.top))).size,
+      separated: value.right <= box.left && value.bottom > box.top && value.top < box.bottom,
+      cue: [control, label].some(el => getComputedStyle(el).textDecorationLine.includes('underline') ||
+        (parseFloat(getComputedStyle(el).borderTopWidth) > 0 && getComputedStyle(el).borderTopColor !== 'rgba(0, 0, 0, 0)')),
+    };
+  });
+  expect(check).toEqual({lines:1, separated:true, cue:true});
+  await edit.press('Enter');
+  const input = editor.getByRole('textbox');
+  await expect(input).toBeFocused();
+  await input.press('Escape');
+  await expect(edit).toBeFocused();
+});

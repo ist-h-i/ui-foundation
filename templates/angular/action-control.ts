@@ -59,6 +59,7 @@ const actionContentStyles = `
     max-inline-size: 100%;
     gap: inherit;
   }
+  .ui-action-label { text-wrap: balance; }
   .ui-action-busy { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
 `;
 
