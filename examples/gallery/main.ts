@@ -83,7 +83,9 @@ class Gallery {
   readonly peak = readings.reduce((a,b) => b.wind > a.wind ? b : a);
   readonly mean = (readings.reduce((sum, item) => sum + item.wind, 0) / readings.length).toFixed(1);
 
-  readonly dates = [12, 13, 14].map(day => ({ value: '08/' + day, label: t('8月' + day + '日', 'Aug ' + day) }));
+  private readonly visitDays = [12, 13, 14];
+  readonly schedule = t('8月' + this.visitDays.join('・') + '日', 'Aug ' + this.visitDays.join(', '));
+  readonly dates = this.visitDays.map(day => ({ value: '08/' + day, label: t('8月' + day + '日', 'Aug ' + day) }));
   readonly date = signal(this.dates[0].value);
   readonly dateLabel = computed(() => this.dates.find(day => day.value === this.date())!.label);
   readonly sizes = ['1', '2', '3', '4'].map(value => ({

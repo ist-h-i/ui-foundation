@@ -4903,7 +4903,7 @@
       "category": "public-css-override",
       "detail": "css-cascade-consumer",
       "disposition": "retained-warning",
-      "source_sha256": "46b448b7b856e396ecc21b24c47f4ec977f0c622c86936458837de243301f762",
+      "source_sha256": "6c566972ca6ff52bd15117fe6903e4496d3abff61c034c52b2ac03185f11fd8b",
       "producer": "auto-fit minmax式内のvar(--ui-mega-columns)で希望列数に応じたfractionを作る。MegaMenu.checkedColumnsはpositiveIntegerで列数を検証してnavの--ui-mega-columnsへ書く。consumerはsemantic minimum columnとgap、全体100%を使うauto-fit/minmax/min/max/calcで列幅を決める。Popupのfocus/close lifecycleは継承先に委譲する。",
       "reason": "構造用の列数aliasだが、外部CSSがinherit/invalid値を与えられるconsumerをvalidated producerと同一視できないため保持する。",
       "remaining_scope": "validated列数と別にconsumer alias・semantic minimum/gap・auto-fit CSS layoutは外部上書き可能で、全viewport/内容/CSS優先度の完全性は証明しない。",
@@ -4916,13 +4916,13 @@
         {
           "file": "templates/angular/mega-menu.ts",
           "anchor": "calc((100% - (var(--ui-mega-columns) - 1) * var(--ui-space-field)) / var(--ui-mega-columns))",
-          "sha256": "46b448b7b856e396ecc21b24c47f4ec977f0c622c86936458837de243301f762",
+          "sha256": "6c566972ca6ff52bd15117fe6903e4496d3abff61c034c52b2ac03185f11fd8b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/mega-menu.ts",
           "anchor": "protected readonly checkedColumns",
-          "sha256": "46b448b7b856e396ecc21b24c47f4ec977f0c622c86936458837de243301f762",
+          "sha256": "6c566972ca6ff52bd15117fe6903e4496d3abff61c034c52b2ac03185f11fd8b",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {

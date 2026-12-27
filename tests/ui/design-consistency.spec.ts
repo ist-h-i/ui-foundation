@@ -402,8 +402,12 @@ test('the edit command stays beside its value at large text and has a visible ac
     return {
       lines: new Set([...range.getClientRects()].filter(r => r.width > 0).map(r => Math.round(r.top))).size,
       separated: value.right <= box.left && value.bottom > box.top && value.top < box.bottom,
-      cue: [control, label].some(el => getComputedStyle(el).textDecorationLine.includes('underline') ||
-        (parseFloat(getComputedStyle(el).borderTopWidth) > 0 && getComputedStyle(el).borderTopColor !== 'rgba(0, 0, 0, 0)')),
+      cue: [control, label].some(el => {
+        const css = getComputedStyle(el);
+        // The default underline can cross the lowest strokes of 編集 at 200%.
+        if (css.textDecorationLine.includes('underline')) return css.textUnderlinePosition.includes('under');
+        return parseFloat(css.borderTopWidth) > 0 && css.borderTopColor !== 'rgba(0, 0, 0, 0)';
+      }),
     };
   });
   expect(check).toEqual({lines:1, separated:true, cue:true});

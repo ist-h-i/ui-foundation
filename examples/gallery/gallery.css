@@ -1,6 +1,7 @@
 /* Resolve the common frame once, outside each scene's profile. */
 :host {
   display: block;
+  text-underline-position: under;
   font: var(--ui-weight-body) var(--ui-text-small)/var(--ui-leading-body) var(--ui-font-body);
 }
 * { box-sizing: border-box; }
@@ -117,6 +118,7 @@ footer a { display: inline-flex; align-items: center; min-block-size: var(--ui-s
 footer a, footer span, .related button, .chapter-title { text-wrap: balance; }
 .heading { align-items: end; }
 .kicker { font-weight: var(--ui-weight-control); color: var(--ui-color-action); }
+.kicker .data-note { color: var(--ui-color-muted); font-weight: var(--ui-weight-body); }
 .heading p, .review p, .chart-help, .scrub-help, .orbit p { color: var(--ui-color-muted); }
 
 /* The print and text share a baseline rhythm; the reading measure is independent of the image. */
@@ -473,7 +475,7 @@ tr.current button { text-decoration: underline; }
   }
 }
 @container (max-width: 16em) {
-  .brand svg, .chapter .icon { display: none; }
+  .brand svg, .chapter .icon, .visit .kicker .icon { display: none; }
   .station-table tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .station-table th:first-child { grid-column: 1 / -1; border-block-end: 0; padding-block-end: 0; }
   .station-table th:nth-child(2), .station-table td:first-of-type { text-align: start; }

@@ -50,7 +50,7 @@ const navigationStyles = `
     padding: var(--ui-space-control-y) var(--ui-space-control-x);
     border-radius: var(--ui-radius-control);
     color: var(--ui-color-link);
-    text-underline-offset: var(--ui-border-focus-offset);
+    text-underline-position: under;
     white-space: normal;
     overflow-wrap: anywhere;
   }

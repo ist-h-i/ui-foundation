@@ -6,6 +6,26 @@ import { readSelectGeometry } from './select-geometry';
 const nextControl = (browserName: string) =>
   browserName === 'webkit' && process.platform === 'darwin' ? 'Alt+Tab' : 'Tab';
 
+test('狭幅で文字を拡大しても、読む前に日程・章・架空の値を見分けられる', async ({page}) => {
+  await page.setViewportSize({width:320, height:890});
+  await page.goto('/gallery.html?scene=guided');
+  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+  const context = page.locator('section .kicker');
+  await expect(context).toHaveText('8月12・13・14日');
+  await expect(context).toBeInViewport({ratio:1});
+  await page.getByRole('button', {name:'島の手帖'}).click();
+  await expect(context).toContainText('朝（全三話）');
+  await expect(context).toBeInViewport({ratio:1});
+  await page.getByRole('radio', {name:'朝'}).press('ArrowDown');
+  await expect(context).toContainText('昼（全三話）');
+  await expect(page.getByRole('heading', {name:'午後の風'})).toBeVisible();
+  for (const name of ['観測地点', '風速']) {
+    await page.getByRole('navigation').getByRole('button', {name}).click();
+    await expect(context).toContainText('架空データ');
+    await expect(context).toBeInViewport({ratio:1});
+  }
+});
+
 test('同じ予約フォームの配色と書体を切り替え、画面を移動しても日付と人数を保持する', async ({ page }) => {
   await page.goto('/gallery.html?scene=guided');
   const profile = page.getByRole('combobox', { name: '表示設定' });

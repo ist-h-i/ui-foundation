@@ -39,7 +39,7 @@
             <div>
               <div class="kicker">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 14a9 9 0 0 1-11-11a9 9 0 1 0 11 11ZM17 2v6m-3-3h6"/></svg>
-                {{t('夏の星空案内', 'Summer stargazing')}}
+                {{review() ? dateLabel() : schedule}}
               </div>
               <h1>{{t('夜の観測会', 'Observatory night')}}</h1>
               <p>{{t('海辺の丘で天の川を探します。', 'Look for the Milky Way from the hill above the sea.')}}</p>
@@ -95,7 +95,10 @@
             width="1122" height="1402" [alt]="story().alt">
           <div class="story">
             <div>
-              <div class="kicker">{{t('島の手帖', 'Field journal')}}<span aria-hidden="true">／</span>{{t('八月十二日', 'August 12')}}</div>
+              <div class="kicker">
+                <span>{{t('八月十二日', 'August 12')}}</span><span aria-hidden="true">／</span>
+                <span>{{story().name}}{{t('（全三話）', ' · 3 entries')}}</span>
+              </div>
               <h1 aria-live="polite">{{story().title}}</h1>
             </div>
             <p>{{story().body}}</p>
@@ -125,7 +128,7 @@
             <div>
               <div class="kicker">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M1 12h18a3 3 0 1 0-2.8-4M5 16h8a3 3 0 1 1-3 3"/></svg>
-                {{stations[0].name}}
+                <span>{{stations[0].name}}</span><span class="data-note">{{t('架空データ', 'Sample data')}}</span>
               </div>
               <h1 tabindex="-1">{{t('毎時の風速', 'Hourly wind')}}</h1>
             </div>
@@ -239,7 +242,7 @@
             <div>
               <div class="kicker">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5 9 3l6 3 6.5-2v15L15 21l-6-3-6.5 2zM9 3v15m6-12v15"/></svg>
-                {{t('島内', 'Island network')}} · {{stations.length}}{{t('地点', ' stations')}}
+                <span>{{stations.length}}{{t('地点', ' stations')}}</span><span class="data-note">{{t('架空データ', 'Sample data')}}</span>
               </div>
               <h1 tabindex="-1">{{t('観測地点', 'Observation stations')}}</h1>
             </div>
