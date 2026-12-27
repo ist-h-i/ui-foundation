@@ -138,7 +138,9 @@ test('an uncertain response keeps the new input focused and in view', async ({pa
   await save.press('Enter');
   await page.clock.runFor(20);
   const notes = page.locator('#application-form').getByLabel('補足', {exact: false});
+  await notes.click();
   await notes.fill('保存待ちに追記');
+  await expect(save).toHaveAttribute('aria-busy', 'true');
   await expect(notes).toBeInViewport({ratio: 1});
   await page.clock.runFor(600);
   await expect(page.getByTestId('save-feedback')).toHaveAttribute('data-state', 'unknown');
