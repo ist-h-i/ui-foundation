@@ -13,6 +13,16 @@ test('狭幅で文字を拡大しても、読む前に日程・章・架空の�
   const context = page.locator('section .kicker');
   await expect(context).toHaveText('8月12・13・14日');
   await expect(context).toBeInViewport({ratio:1});
+  const place = page.getByText('観測ドーム前に集合', {exact:true});
+  await expect(place).toBeVisible();
+  expect(await place.evaluate(el => {
+    const text = document.createTreeWalker(el, NodeFilter.SHOW_TEXT).nextNode();
+    if (!text?.textContent?.startsWith('観測ドーム')) return false;
+    const word = document.createRange();
+    word.setStart(text, 0);
+    word.setEnd(text, '観測ドーム'.length);
+    return word.getClientRects().length === 1;
+  })).toBe(true);
   await page.getByRole('button', {name:'島の手帖'}).click();
   await expect(context).toContainText('朝（全三話）');
   await expect(context).toBeInViewport({ratio:1});
@@ -82,6 +92,7 @@ test('同じ予約フォームの配色と書体を切り替え、画面を移�
   await expect(profile).toHaveValue('guided');
   await settings.click();
   await review.click();
+  await expect(page.locator('.visit .kicker')).toHaveText('8月14日');
   await expect(page.getByRole('status')).toContainText(/8月14日.*19:00.*4名/);
   await expect(page.getByText(/予約は送信されません/)).toBeVisible();
   await page.getByRole('button', { name: '選び直す' }).click();
@@ -356,9 +367,11 @@ test('地点の行と地図は同じ選択を示し、記録のある岬だけ14
   await expect(map.getByRole('button', {name:'東の岬'})).toHaveAttribute('aria-pressed', 'true');
   await detail.press('Enter');
   await expect(page.getByRole('heading', {name:'毎時の風速'})).toBeFocused();
+  await expect(page.getByRole('heading', {name:'毎時の風速'})).toHaveAccessibleDescription(/東の岬.*架空データ/);
   await expect(page.getByRole('button', {name:'14:00 · 9.2 m/s'})).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', {name:'14時の5地点を比べる'}).press('Enter');
   await expect(page.getByRole('heading', {name:'観測地点'})).toBeFocused();
+  await expect(page.getByRole('heading', {name:'観測地点'})).toHaveAccessibleDescription(/5地点.*架空データ/);
   await expect(table.getByRole('columnheader', {name:'風速'})).toHaveAttribute('aria-sort', 'ascending');
   await expect(page.getByRole('status')).toContainText('9.2 m/s');
 });

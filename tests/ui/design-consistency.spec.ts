@@ -389,7 +389,11 @@ test('catalog commands keep a visible boundary, target size and readable label',
 test('the edit command stays beside its value at large text and has a visible action cue', async ({page}) => {
   await page.setViewportSize({width: 320, height: 800});
   await page.goto('/catalog/tables');
-  await page.evaluate(() => document.documentElement.style.fontSize = '200%');
+  await page.evaluate(() => {
+    // The consumer may have the browser default instead of the catalog's underline rule.
+    document.documentElement.style.textUnderlinePosition = 'auto';
+    document.documentElement.style.fontSize = '200%';
+  });
   const editor = page.locator('ui-cell-editor[controlid="single-editor"]');
   const edit = editor.getByRole('button', {name:'編集', exact:true});
   await expect(edit).toBeVisible();

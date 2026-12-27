@@ -153,7 +153,7 @@ footer a, footer span, .related button, .chapter-title { text-wrap: balance; }
   border-block-end: var(--ui-border-control) solid var(--ui-color-divider);
   padding-block-end: var(--ui-space-field);
 }
-.facts > span { flex-wrap: nowrap; text-wrap: balance; }
+.facts > span { flex-wrap: nowrap; text-wrap: balance; word-break: keep-all; }
 .facts svg { color: var(--ui-color-action); }
 .guests, .review, .summary { display: grid; grid-template-columns: minmax(0,1fr); gap: var(--ui-space-control-gap); }
 .guests label { font-weight: var(--ui-weight-control); }

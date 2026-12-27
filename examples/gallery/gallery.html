@@ -51,7 +51,7 @@
               </span>
               <span>
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg>
-                {{t('観測ドーム前に集合', 'Meet at the dome')}}
+                <span>{{t('観測ドーム', 'Meet at the dome')}}<wbr>{{t('前に集合', '')}}</span>
               </span>
             </div>
             @if (!review()) {
@@ -126,11 +126,11 @@
         <section class="signal">
           <div class="heading">
             <div>
-              <div class="kicker">
+              <div class="kicker" id="wind-context">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M1 12h18a3 3 0 1 0-2.8-4M5 16h8a3 3 0 1 1-3 3"/></svg>
                 <span>{{stations[0].name}}</span><span class="data-note">{{t('架空データ', 'Sample data')}}</span>
               </div>
-              <h1 tabindex="-1">{{t('毎時の風速', 'Hourly wind')}}</h1>
+              <h1 tabindex="-1" aria-describedby="wind-context">{{t('毎時の風速', 'Hourly wind')}}</h1>
             </div>
             <p>{{t('8月12日', 'Aug 12')}}　<span class="time">8:00 – 19:00</span></p>
           </div>
@@ -240,11 +240,11 @@
         <section class="dense">
           <div class="heading">
             <div>
-              <div class="kicker">
+              <div class="kicker" id="station-context">
                 <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5 9 3l6 3 6.5-2v15L15 21l-6-3-6.5 2zM9 3v15m6-12v15"/></svg>
                 <span>{{stations.length}}{{t('地点', ' stations')}}</span><span class="data-note">{{t('架空データ', 'Sample data')}}</span>
               </div>
-              <h1 tabindex="-1">{{t('観測地点', 'Observation stations')}}</h1>
+              <h1 tabindex="-1" aria-describedby="station-context">{{t('観測地点', 'Observation stations')}}</h1>
             </div>
             <p>{{t('8月12日', 'Aug 12')}}　<span class="time">14:00</span></p>
           </div>
