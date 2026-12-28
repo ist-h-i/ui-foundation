@@ -87,7 +87,11 @@ The [sample settings](examples/ui.config.showcase.yaml) define three profiles. E
 | Primary action radius `radius.action` | `100rem` | `12px` | `3px` |
 | Control size `size.control` | `44px` | `44px` | `44px` |
 
-Pick a time on the Satellite screen. Open **Profile** and switch from Daylight to Slipstream. The panel behind the time changes from white to deep navy. The selected time, scene ID `orbit` and lime satellite on the night sky stay the same. To start in Slipstream, set `default_profile` to `flow` in the sample settings and run `sync`. Switching designs inside the gallery leaves the YAML file unchanged.
+Open **Satellite** in Daylight from the sample directory or visit `gallery.html?scene=orbit&profile=coast&lang=en`. Pick a time, open **Profile** and switch to Slipstream. The panel behind the time changes from white to deep navy. The selected time and the lime satellite on the night sky stay the same.
+
+The interactive screens use the `profile` in the URL. Without it, Satellite opens in `flow`, Journal in `print` and the other four interactive screens in `coast`. Switching designs in the gallery leaves the YAML file unchanged.
+
+**In your own app**, follow the [consumer guide](docs/ui-library-consumer-guide.en.md#use-the-three-designs) to install the three profiles. For example, set `default_profile` to `flow` and run `sync` to make Slipstream the default. Regions with an explicit `data-ui-profile` keep their selected profile.
 
 Primitives hold concrete values. Semantic tokens describe their uses. Named profiles assign values and design guidance for different contexts. The bundled `guided` and `dense` profiles are editable examples; they do not automatically restructure screens.
 

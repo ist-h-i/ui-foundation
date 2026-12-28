@@ -285,26 +285,46 @@ for (const profile of ['guided', 'dense'] as const) {
         element: element.tagName,
         profile: element.closest('[data-ui-profile]')?.getAttribute('data-ui-profile'),
         paddingX: role('space-control-x'), paddingY: role('space-control-y'),
-        tableY: role('space-table-y'), font: role('text-body'), minimum: role('size-control'),
+        tableX: role('space-table-x'), tableY: role('space-table-y'), font: role('text-body'), minimum: role('size-control'),
       };
     }));
     // Profiles share the vertical control padding and hit target. Horizontal
     // padding, table rhythm and body size must switch on every category.
     const expected = {
-      guided: {paddingX: '16px', paddingY: '8px', tableY: '12px', font: '1.125rem', minimum: '44px'},
-      dense: {paddingX: '12px', paddingY: '8px', tableY: '8px', font: '1rem', minimum: '44px'},
+      guided: {paddingX: '16px', paddingY: '8px', tableX: '16px', tableY: '12px', font: '1.125rem', minimum: '44px'},
+      dense: {paddingX: '12px', paddingY: '8px', tableX: '12px', tableY: '8px', font: '1rem', minimum: '44px'},
     };
-    const before = await readStyles();
-    expect(before.length).toBeGreaterThan(15);
-    for (const item of before) expect(item, item.element).toMatchObject({profile, ...expected[profile]});
-
     const draft = page.locator('#card-draft');
+    const cell = page.locator('#profile-categories ui-data-table tbody td').first();
+    const checkAtZoom = async (current: 'guided' | 'dense') => {
+      const roles = expected[current];
+      const styles = await readStyles();
+      expect(styles.length).toBeGreaterThan(15);
+      for (const item of styles) expect(item, item.element).toMatchObject({profile: current, ...roles});
+
+      // A control can inherit all the right variables yet ignore them in its own CSS.
+      await expect(page.locator('main')).toHaveCSS('zoom', '2');
+      for (const element of [draft, cell]) {
+        await expect(element).toBeVisible();
+        await expect(element).toHaveCSS('direction', 'rtl');
+        await expect(element).toHaveCSS('font-size', current === 'guided' ? '18px' : '16px');
+      }
+      await expect(draft).toHaveCSS('padding-inline-start', roles.paddingX);
+      await expect(cell).toHaveCSS('padding-inline-start', roles.tableX);
+      await expect(draft).toHaveCSS('padding-block-start', roles.paddingY);
+      await expect(draft).toHaveCSS('min-block-size', roles.minimum);
+      expect((await draft.boundingBox())!.height).toBeGreaterThanOrEqual(2 * 44);
+      await expect(cell).toHaveCSS('padding-block-start', roles.tableY);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+      return styles;
+    };
     await draft.fill('保持する未確定入力');
     await draft.focus();
     await draft.evaluate(element => (element as HTMLInputElement).setSelectionRange(2, 5));
     await page.evaluate(() => { document.querySelector<HTMLElement>('main')!.style.zoom = '2'; });
     await expect(draft).toBeFocused();
     await expect(draft).toHaveValue('保持する未確定入力');
+    const before = await checkAtZoom(profile);
 
     const other = profile === 'guided' ? 'dense' : 'guided';
     await page.evaluate(other => (window as any).__stage.profile.set(other), other);
@@ -316,10 +336,8 @@ for (const profile of ['guided', 'dense'] as const) {
       return [input.selectionStart, input.selectionEnd];
     })).toEqual([2, 5]);
     expect(await page.evaluate(() => (window as any).__profileControls.every((element: Element) => element.isConnected))).toBe(true);
-    const after = await readStyles();
+    const after = await checkAtZoom(other);
     expect(after.map(item => item.element)).toEqual(before.map(item => item.element));
-    for (const item of after) expect(item, item.element).toMatchObject({profile: other, ...expected[other]});
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
     await info.attach('category-profile-evidence', {body: JSON.stringify({before, after}), contentType: 'application/json'});
     await page.screenshot({path: 'test-results/foundation/foundation-' + profile + '-320-200-rtl.png', fullPage: true});
     await page.locator('#profile-categories').evaluate(element => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY));

@@ -145,27 +145,33 @@ for (const lang of ['ja', 'en']) {
 test('orbit keeps the clock inside its reading area as the width changes', async ({page}) => {
   await page.goto('/gallery.html?scene=orbit&lang=en');
   await page.evaluate(() => document.documentElement.style.fontSize = '200%');
-  for (const width of [736, 737, 768, 1024]) {
-    await page.setViewportSize({width, height: 850});
-    const clock = await page.locator('.metrics strong').first().evaluate(el => {
-      // An inline wrapper reserves the changing value's width. Count only the
-      // text fragments, not both the wrapper's box and its text.
-      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-      const range = document.createRange();
-      const rects: DOMRect[] = [];
-      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
-        if (!text.textContent?.trim()) continue;
-        range.selectNodeContents(text);
-        rects.push(...Array.from(range.getClientRects()));
-      }
-      const column = el.closest('.intro')!.getBoundingClientRect();
-      return {
-        value: (el as HTMLElement).innerText,
-        lines: new Set(rects.map(rect => rect.top)).size,
-        fits: rects.every(rect => rect.width > 0 && rect.left >= column.left && rect.right <= column.right),
-      };
-    });
-    expect.soft(clock, `width ${width}`).toEqual({value: expect.stringMatching(/^21:[0-5]\d:[0-5]\d$/), lines: 1, fits: true});
+  const reading = page.locator('.metrics strong').first();
+  const slider = page.getByRole('slider', {name: 'Time on path'});
+  for (const [key, value] of [['', '21:04:24'], ['Home', '21:00:00'], ['End', '21:12:00']] as const) {
+    if (key) await slider.press(key);
+    await expect(reading).toHaveText(value);
+    for (const width of [736, 737, 768, 1024]) {
+      await page.setViewportSize({width, height: 850});
+      const clock = await reading.evaluate(el => {
+        // An inline wrapper reserves the changing value's width. Count only the
+        // text fragments, not both the wrapper's box and its text.
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+        const range = document.createRange();
+        const rects: DOMRect[] = [];
+        for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+          if (!text.textContent?.trim()) continue;
+          range.selectNodeContents(text);
+          rects.push(...Array.from(range.getClientRects()));
+        }
+        const column = el.closest('.intro')!.getBoundingClientRect();
+        return {
+          value: (el as HTMLElement).innerText,
+          lines: new Set(rects.map(rect => rect.top)).size,
+          fits: rects.every(rect => rect.width > 0 && rect.left >= column.left && rect.right <= column.right),
+        };
+      });
+      expect.soft(clock, `${value} at width ${width}`).toEqual({value, lines: 1, fits: true});
+    }
   }
 });
 
