@@ -13,7 +13,10 @@ async function open(page:Page,query=''){
 async function changeKey(page:Page,key:string){
   const main=page.locator('main');
   const revision=await main.getAttribute('data-revision');
-  await stage(page).press(key);
+  const surface=stage(page);
+  await surface.focus();
+  await expect(surface).toBeFocused();
+  await surface.press(key);
   await expect(main).not.toHaveAttribute('data-revision',revision!);
 }
 async function noOverflow(page:Page){
@@ -48,6 +51,7 @@ test('保存中の追記・失敗・応答喪失・版競合を区別して復�
   page.on('request',r=>{if(r.url().includes('/fixture/drawing/'))requests.push(r.method()+' '+new URL(r.url()).pathname);});
   await open(page);
   await item(page,'router').click();
+  await expect(page.locator('main')).toHaveAttribute('data-selected','router');
   await changeKey(page,'ArrowRight');
   await page.locator('main > details > summary').click();
   const status=page.locator('#save-status'),save=page.locator('#save');
@@ -155,6 +159,9 @@ test('320px と200%でパネル切替後も未確定入力を維持し、言語�
     await nav.nth(index).click();await noOverflow(page);
   }
   await expect(field).toHaveValue('   ');
+  await expect(field).toHaveAttribute('aria-invalid','true');
+  await field.focus();
+  await expect(field).toBeFocused();
   await field.press('Escape');await expect(field).toHaveValue('ルーター');
   await expect(page.locator('main')).toHaveAttribute('data-ui-profile','dense');
   await expect(page.locator('main')).toHaveAttribute('dir','rtl');

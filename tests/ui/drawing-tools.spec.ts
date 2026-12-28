@@ -164,10 +164,20 @@ test('a large document is searchable and paged without instantiating every optio
 test('path handles and colours are editable without a pointer', async ({page}) => {
   await open(page);
   await tools(page).locator('[data-drawing-tool]').selectOption('bezier');
+  const objects = async () => (await documentOf(page)).pages[0].objects;
+  const count = (await objects()).length;
   await action(tools(page), 'add').press('Enter');
-  const shape = async () => (await documentOf(page)).pages[0].objects.at(-1)!;
+  await expect.poll(async () => (await objects()).length).toBe(count + 1);
+  const added = (await objects()).at(-1)!;
+  expect(added.kind).toBe('bezier');
+  await expect(page.locator('main')).toHaveAttribute('data-selected', added.id);
+  const shape = async () => (await objects()).find(object => object.id === added.id)!;
   await commit(field(inspector(page), 'pointIndex'), '2');
-  await commit(field(inspector(page), 'pointX'), '45');
+  // The index field itself can still show a draft before the inspector switches vertices.
+  const x = field(inspector(page), 'pointX');
+  await expect(x).toHaveValue('25');
+  await commit(x, '45');
+  await expect.poll(async () => (await shape()).points?.[1]?.x).toBeCloseTo(.45);
   await commit(field(inspector(page), 'stroke'), 'blue?');
   await expect(field(inspector(page), 'stroke')).toHaveAttribute('aria-invalid', 'true');
   await commit(field(inspector(page), 'stroke'), '#008877');

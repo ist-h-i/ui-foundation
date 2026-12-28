@@ -100,11 +100,16 @@ test('a project acknowledges relative edits once, and keeps a rejected field acr
   const inspector=page.locator('ui-drawing-inspector');
   const first=list.locator('button[data-object-id="node0"]');
   await first.click();
+  await expect(first).toHaveAttribute('aria-pressed','true');
   const width=inspector.locator('[data-field="width"]');
   await width.fill('-2');
   await width.press('Enter');
+  // An uncommitted input value alone does not prove the inspector rejected it.
+  await expect(width).toHaveAttribute('aria-invalid','true');
   await page.locator('[data-mode="preview"]').click();
+  await expect(width).toBeHidden();
   await page.locator('[data-mode="base"]').click();
+  await expect(width).toBeVisible();
   await expect(width).toHaveValue('-2');
   await width.press('Escape');
   await list.locator('button[data-object-id="node1"]').press('Shift+Enter');

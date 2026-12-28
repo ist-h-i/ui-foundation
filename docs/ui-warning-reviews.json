@@ -2,7 +2,7 @@
   "schema_version": 1,
   "inputs": {
     "examples/ui.config.repository.yaml": "bef4dbf49699dafa75c50cfc02030fc1a2f3f2f76e8a8fa166a5397e5bb384d9",
-    "package.json": "81ee0d23fd2bd6c9d16354f09af593824cb52087e8fb96c7ca274547eb6fd088",
+    "package.json": "f4983317afe42da2014e9983ebfc0e2090a008a37a94c6ebb3d4f69d48936b58",
     "package-lock.json": "64d590b184037eb15aec6fc8b417a6e900bb32bd107c1dd675129d33961f2fb4",
     "src/config.ts": "919c4c02cccf061e711983dd427c72b61e097c022993d95fa763208f72bba644",
     "src/roles.ts": "50b0951a0c6bc95f96659501fd5b09f8a0366418367ede5dd9761d5e8e97f95c",
@@ -18,7 +18,7 @@
     "src/check/policy.ts": "9c87e8daa422850b09058aa5440645106d8a1c5fcf631953717587c7d03eedbd",
     "src/check/report.ts": "6ca8415ea40e96beb4c4ae7aec0f4c89898ccf86e285342bed3469791a2c8e17",
     "src/check/scanner.ts": "8d251a2761fd20e3b13e2aa082645df569d37b6df7736e82ef4ecf1664c30c0b",
-    "src/check/styles.ts": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
+    "src/check/styles.ts": "b56207ab84ea215ea692c5adec89d0cb6eec6be855093738959d76924f6f32b6",
     "src/check/tailwind.ts": "7d4147bee78cc6a70abed1f149297139909c684b459603670b3a0f79b8696802",
     "src/check/types.ts": "99dfc828f2a1b8e4428457f4121f406942ffac375e933fee87da9f3f802e2016",
     "src/warning-review.ts": "f71c49f952cfdf32ad5857ace57f5352d7b9960b443dc84ee260e1ace2eb55b6",
@@ -184,7 +184,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
+          "sha256": "b56207ab84ea215ea692c5adec89d0cb6eec6be855093738959d76924f6f32b6",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -298,7 +298,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
+          "sha256": "b56207ab84ea215ea692c5adec89d0cb6eec6be855093738959d76924f6f32b6",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -424,7 +424,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
+          "sha256": "b56207ab84ea215ea692c5adec89d0cb6eec6be855093738959d76924f6f32b6",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -7760,7 +7760,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
+          "sha256": "b56207ab84ea215ea692c5adec89d0cb6eec6be855093738959d76924f6f32b6",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -7862,7 +7862,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
+          "sha256": "b56207ab84ea215ea692c5adec89d0cb6eec6be855093738959d76924f6f32b6",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -7964,7 +7964,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
+          "sha256": "b56207ab84ea215ea692c5adec89d0cb6eec6be855093738959d76924f6f32b6",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8078,7 +8078,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
+          "sha256": "b56207ab84ea215ea692c5adec89d0cb6eec6be855093738959d76924f6f32b6",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8192,7 +8192,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
+          "sha256": "b56207ab84ea215ea692c5adec89d0cb6eec6be855093738959d76924f6f32b6",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8300,7 +8300,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
+          "sha256": "b56207ab84ea215ea692c5adec89d0cb6eec6be855093738959d76924f6f32b6",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8384,7 +8384,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
+          "sha256": "b56207ab84ea215ea692c5adec89d0cb6eec6be855093738959d76924f6f32b6",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8480,7 +8480,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
+          "sha256": "b56207ab84ea215ea692c5adec89d0cb6eec6be855093738959d76924f6f32b6",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8576,7 +8576,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
+          "sha256": "b56207ab84ea215ea692c5adec89d0cb6eec6be855093738959d76924f6f32b6",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -8672,7 +8672,7 @@
         {
           "file": "src/check/styles.ts",
           "anchor": "let complete = !scss && scopes.every(scope => scope.controlled) && writesKnown && !registered.has(name);",
-          "sha256": "743745081f776c64acf646c91901aca8b8ad1de2227f3378bb663e17f04ef65c",
+          "sha256": "b56207ab84ea215ea692c5adec89d0cb6eec6be855093738959d76924f6f32b6",
           "scope": "Read source at audited snapshot."
         },
         {
@@ -9859,7 +9859,7 @@
         {
           "file": "tests/ui/drawing-tools.spec.ts",
           "anchor": "await commit(field(inspector(page), 'grid'), '12')",
-          "sha256": "33f12e6dd6066b757290d6a416ddf524df1adf2a47751dc24b05e19024253cd8",
+          "sha256": "525fab33a7fe86510b14df68a0a60bb9b6a52c231c5c943f1c12d6eacd5094d7",
           "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
         }
       ],
@@ -10048,7 +10048,7 @@
         {
           "file": "tests/ui/drawing-tools.spec.ts",
           "anchor": "await commit(field(inspector(page), 'grid'), '12')",
-          "sha256": "33f12e6dd6066b757290d6a416ddf524df1adf2a47751dc24b05e19024253cd8",
+          "sha256": "525fab33a7fe86510b14df68a0a60bb9b6a52c231c5c943f1c12d6eacd5094d7",
           "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
         },
         {
@@ -10119,7 +10119,7 @@
         {
           "file": "tests/ui/drawing-tools.spec.ts",
           "anchor": "await commit(field(inspector(page), 'grid'), '12')",
-          "sha256": "33f12e6dd6066b757290d6a416ddf524df1adf2a47751dc24b05e19024253cd8",
+          "sha256": "525fab33a7fe86510b14df68a0a60bb9b6a52c231c5c943f1c12d6eacd5094d7",
           "scope": "ページのグリッド間隔を12に変更し、文書への反映を検査する試験。"
         },
         {

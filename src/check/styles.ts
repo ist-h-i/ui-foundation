@@ -672,12 +672,21 @@ function stylesheetAliases(root: postcss.Root, context: StyleContext, scss: bool
     resolverCache.set(key, resolver);
     return resolver;
   };
-  return scopes => {
-    if (sourceOrigin) return create(scopes, sourceOrigin.subjectId, sourceOrigin.host ? sourceOrigin : undefined, sourceOrigin.applicationId, layer);
-    if (!context.hostSubjects?.length) return create(scopes);
-    const resolvers = context.hostSubjects.flatMap(host => scopes.flatMap(scope => {
+  // Only local var() references need instance-specific resolution. Build this
+  // index lazily within the current stylesheet, preserving native source order.
+  const hosts = context.hostSubjects ?? [];
+  const subjectsByApplication = new Map<object | undefined, CustomPropertyOrigin[]>();
+  const buildResolvers = (scopes: SelectorScope[]): LocalAliasResolver[] => {
+    if (!subjectsByApplication.size) {
+      for (const subject of context.nativeSubjects ?? []) {
+        const group = subjectsByApplication.get(subject.applicationId);
+        if (group) group.push(subject);
+        else subjectsByApplication.set(subject.applicationId, [subject]);
+      }
+    }
+    return hosts.flatMap(host => scopes.flatMap(scope => {
       if (context.componentStyles && scope.terminal.includes(':host')) return [create([scope], undefined, host, host.applicationId)];
-      const subjects = context.nativeSubjects?.filter(subject => subject.applicationId === host.applicationId && subjectPossible(hostFacts(subject), scope)) ?? [];
+      const subjects = subjectsByApplication.get(host.applicationId)?.filter(subject => subjectPossible(hostFacts(subject), scope)) ?? [];
       const native = subjects.map(subject => create([scope], subject.subjectId, undefined, host.applicationId));
       if (context.componentStyles && native.length) return native;
       if (!context.componentStyles && context.hostConsumers && !context.hostConsumers.has(host)) return native;
@@ -687,7 +696,13 @@ function stylesheetAliases(root: postcss.Root, context: StyleContext, scss: bool
       if (!context.componentStyles && native.length) return [create([scope], undefined, undefined, host.applicationId), ...native];
       return [create([scope], undefined, undefined, host.applicationId)];
     }));
+  };
+  return scopes => {
+    if (sourceOrigin) return create(scopes, sourceOrigin.subjectId, sourceOrigin.host ? sourceOrigin : undefined, sourceOrigin.applicationId, layer);
+    if (!hosts.length) return create(scopes);
+    let resolvers: LocalAliasResolver[] | undefined;
     return name => {
+      resolvers ??= buildResolvers(scopes);
       const results = resolvers.map(resolve => resolve(name));
       return { complete: results.length > 0 && results.every(result => result.complete), candidates: results.flatMap(result => result.candidates) };
     };
