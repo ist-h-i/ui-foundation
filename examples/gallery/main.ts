@@ -1,5 +1,5 @@
 import {
-  afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, Injector, signal,
+  afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, Injector, signal, viewChild,
 } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideUiLocale } from '../../.ui/generated/angular/core';
@@ -40,6 +40,7 @@ class Gallery {
   readonly scene = signal<Scene>(this.initial.scene);
   readonly profile = signal<Profile>(this.initial.profile);
   readonly openedEditor = signal(this.initial.scene === 'edit');
+  private readonly editor = viewChild(ApplicationEditor);
   readonly settings = signal(false);
   readonly weather = new WeatherState();
   private readonly injector = inject(Injector);
@@ -125,6 +126,7 @@ class Gallery {
     this.clock.pause();
     this.settings.set(false);
     if (scene === 'edit') this.openedEditor.set(true);
+    else this.editor()?.dismissOverlays();
     this.scene.set(scene);
     afterNextRender(() => {
       const headings = this.host.nativeElement.querySelectorAll<HTMLElement>('h1');

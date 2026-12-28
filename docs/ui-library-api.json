@@ -25332,7 +25332,7 @@
     },
     {
       "path": "templates/angular/playback-controls.ts",
-      "sha256": "08a76ddf6e61bfcd2e106572ee8486257bfe766eb9729596aea5ff69daf7ade4",
+      "sha256": "03c77fd2605b644953103e450e03cc9315e10e6c220cf26eaea911ca0eef8b64",
       "declarations": [
         {
           "name": "PlaybackControls",
@@ -26679,7 +26679,7 @@
     },
     {
       "path": "templates/angular/reading-plot.ts",
-      "sha256": "8b095641bb6747d42815401f4a0d282dd0b011a27a796b1c6d2488422e481303",
+      "sha256": "2db5405084339f88fe851517f6ec9242be5975f34dc0898ef74b1cf92bd414c2",
       "declarations": [
         {
           "kind": "export",

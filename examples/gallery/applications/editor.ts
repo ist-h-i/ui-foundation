@@ -1,6 +1,6 @@
 import {
   afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, input,
-  output, signal, ViewEncapsulation,
+  output, signal, viewChild, ViewEncapsulation,
 } from '@angular/core';
 import { ActionControl } from '../../../.ui/generated/angular/action-control';
 import { Dialog } from '../../../.ui/generated/angular/dialog';
@@ -86,6 +86,7 @@ export class ApplicationEditor {
   readonly query = signal('');
   readonly listOpen = signal(false);
   readonly detailOpen = signal(false);
+  private readonly menu = viewChild(Menu);
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly requests = signal(initialRequests());
@@ -116,6 +117,13 @@ export class ApplicationEditor {
     { id: 'restore', label: t('入力を戻す', 'Revert edits'), disabled: !this.changes().length },
     { id: 'settings', label: t('表示設定', 'Display settings') },
   ]);
+
+  // History can leave this screen while a native modal is in the top layer.
+  // Keep the drafts mounted but release modal inertness and menu focus.
+  dismissOverlays() {
+    this.menu()?.dismiss(false);
+    this.detailOpen.set(false);
+  }
 
   private update(patch: Partial<RequestItem>) {
     this.requests.update(items => items.map(item => item.id === this.activeId() ? { ...item, ...patch } : item));

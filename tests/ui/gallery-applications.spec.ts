@@ -173,3 +173,32 @@ for (const profile of ['coast', 'flow', 'print']) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   });
 }
+
+test('詳細やメニューを開いたまま履歴で戻っても、移動先を操作でき、進むと下書きに戻れる', async ({page}) => {
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/gallery.html?scene=signal&profile=flow');
+  const preferences = page.getByRole('button',{name:'表示設定',exact:true});
+  await preferences.press('Enter');
+  await page.getByRole('dialog',{name:'表示設定'}).getByRole('button',{name:'申請の編集'}).press('Enter');
+  const draft = page.getByRole('textbox',{name:/申請名/});
+  await draft.fill('下書きは後で確認する');
+  for (const kind of ['details','menu']) {
+    if (kind === 'details') {
+      await page.getByRole('button',{name:/申請の詳細/}).press('Enter');
+      await expect(page.getByRole('dialog',{name:'申請の詳細'})).toBeVisible();
+    } else {
+      await page.getByRole('button',{name:'その他の操作'}).press('Enter');
+      await expect(page.getByRole('menu')).toBeVisible();
+    }
+    await page.goBack();
+    await expect(page.getByRole('main')).toHaveAttribute('data-scene','signal');
+    await expect(page.locator('dialog:modal, :popover-open')).toHaveCount(0);
+    await expect(page.getByRole('heading',{name:'毎時の風速'})).toBeFocused();
+    await preferences.click();
+    await expect(page.getByRole('dialog',{name:'表示設定'})).toBeVisible();
+    await page.keyboard.press('Escape');
+    await page.goForward();
+    await expect(draft).toHaveValue('下書きは後で確認する');
+    await expect(page.locator('dialog:modal, :popover-open')).toHaveCount(0);
+  }
+});

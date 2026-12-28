@@ -149,3 +149,28 @@ test('static and animated chapters place the drop over the same sea, cloud and r
     }
   }
 });
+
+test('keyboard picks move one observation at a time and announce the reading, including gaps',async({page})=>{
+  await page.goto('/catalog/integration/analysis?lang=en');
+  const surface=page.locator('[data-surface]');
+  const selection=page.locator('ui-drawing-surface [role=status]');
+  const pick=async(key:string,second:number,value:string)=>{
+    await surface.press(key);
+    await expect(page.locator('[data-seek]')).toHaveValue(String(second*1000));
+    await expect(page.locator('[data-point="'+second*1000+'"]')).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('[data-reading]')).toHaveText(value);
+    await expect(selection).toContainText(second+' s');
+    await expect(selection).toContainText(value==='—'?'No data':value+' L/s');
+  };
+  await expect(surface.locator('[data-object=bar4000]')).toBeVisible();
+  await pick('End',4,'53');
+  await pick('PageUp',3,'49');
+  await pick('Home',0,'12');
+  await pick('PageDown',1,'24');
+  await page.locator('[data-gap]').press('Enter');
+  await page.locator('[data-live]').press('Enter');
+  await page.locator('[data-point="1000"]').click();
+  await pick('PageDown',2,'—');
+  await pick('PageDown',3,'49');
+  await pick('PageUp',2,'—');
+});

@@ -219,6 +219,7 @@ export class AnalysisApp {
   readonly time=computed(()=>Math.floor(this.clock.state().timeMs));
   readonly reading=computed(()=>this.clock.frame().samples[0]?.value);
   readonly rows=computed(()=>this.clock.data()?.series[this.station()]??[]);
+  private readonly playing=computed(()=>this.clock.state().playing);
   readonly activeTime=computed(()=>this.rows().filter(p=>p.timeMs<=this.clock.frame().timeMs).at(-1)?.timeMs);
   readonly notes=signal({A:'',B:''});
   readonly rejected=signal(0);
@@ -243,25 +244,33 @@ export class AnalysisApp {
       makeDrawingObject('text',layer,{x:width-axis,y:y(tick)-fontSize,width:axis,height:fontSize*2},
         {id:'tick'+tick,text:String(tick),align:'right',fontSize,locked:true}),
     ]);
+    // The bar, value and time label are one keyboard stop, even for missing samples.
+    const groups=rows.map(p=>({id:'sample'+p.timeMs}));
     rows.forEach(({timeMs,value},i)=>{
+      const groupId=groups[i].id;
       const current=this.activeTime()===timeMs,center=step*(i+.5),barWidth=step*.42;
       const seconds=timeMs/1000+' s';
+      // Keep the live status stable during playback. A pick pauses and names the exact sample.
+      const name=this.playing()?t('流入量を再生中','Playing inflow'):
+        seconds+', '+(value===null?t('欠測','No data'):value+' L/s');
       if(value!==null){
         const barTop=y(value);
         objects.push(makeDrawingObject('rect',layer,{x:center-barWidth/2,y:barTop,width:barWidth,height:zero-barTop},
-          {id:'bar'+timeMs,name:seconds,fill:accent,opacity:current?1:shade,strokeWidth:0}));
+          {id:'bar'+timeMs,groupId,name:seconds,fill:accent,opacity:current?1:shade,strokeWidth:0}));
         objects.push(makeDrawingObject('rect',layer,{x:center-barWidth/2,y:barTop,width:barWidth,height:3},
-          {id:'cap'+timeMs,name:seconds,fill:accent,strokeWidth:0}));
+          {id:'cap'+timeMs,groupId,name:seconds,fill:accent,strokeWidth:0}));
       }
       objects.push(makeDrawingObject('text',layer,{
         x:step*i,y:(value===null?y(max/2):y(value))-fontSize*1.8,width:step,height:fontSize*1.6,
-      },{id:'value'+timeMs,name:seconds,text:value===null?'—':String(value),fontSize,fill:surface}));
+      },{id:'value'+timeMs,groupId,name:seconds,text:value===null?'—':String(value),fontSize,fill:surface}));
       objects.push(makeDrawingObject('text',layer,{x:step*i,y:zero,width:step,height:fontSize*2},
-        {id:'label'+timeMs,name:seconds,text:seconds,fontSize}));
+        {id:'label'+timeMs,groupId,name,text:seconds,fontSize}));
       if(current)objects.push(makeDrawingObject('rect',layer,{x:center-barWidth/2,y:height-3,width:barWidth,height:3},
-        {id:'mark'+timeMs,name:seconds,fill:accent,strokeWidth:0}));
+        {id:'mark'+timeMs,groupId,name:seconds,fill:accent,strokeWidth:0}));
     });
-    return {...base,document:{...base.document,pages:[{...page,width,height,objects}]}};
+    const primary=this.activeTime()==null?null:'label'+this.activeTime();
+    return {...base,selection:{primary,ids:primary?[primary]:[]},
+      document:{...base.document,pages:[{...page,width,height,groups,objects}]}};
   });
   constructor(){
     this.clock.resetData(this.streams.A);

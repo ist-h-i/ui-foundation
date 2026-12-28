@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, signal, viewChild} from '@angular/core';
+import {afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, signal, untracked, viewChild} from '@angular/core';
 import {PlaybackController,PlaybackScroll} from '../../../.ui/generated/angular/playback';
 import {StoryApp} from './site';
 import {t} from './shell';
@@ -54,8 +54,11 @@ export class AnimatedStoryApp {
 
   seekChapter(index:number){
     this.clock.seek(index*2000);
-    const panel=this.scroller()?.nativeElement;
-    if(panel)panel.scrollTop=(panel.scrollHeight-panel.clientHeight)*index/2;
+    this.alignScroll(this.scroller()?.nativeElement);
+  }
+
+  private alignScroll(panel?:HTMLElement) {
+    if(panel)panel.scrollTop=(panel.scrollHeight-panel.clientHeight)*this.clock.state().timeMs/this.clock.duration();
   }
 
   constructor(){
@@ -64,6 +67,12 @@ export class AnimatedStoryApp {
       // Transfer focus before removing the panel. Leave all other reading positions alone.
       if(reduced && this.scroller()?.nativeElement===document.activeElement)this.story().focusChapter();
       this.showScroll.set(!reduced);
+    });
+    afterRenderEffect(()=>{
+      const panel=this.scroller()?.nativeElement;
+      // Reattach at the current chapter after reduced motion. Do not write
+      // back on every clock tick while a user is scrolling.
+      untracked(()=>this.alignScroll(panel));
     });
     inject(DestroyRef).onDestroy(()=>this.clock.destroy());
   }

@@ -371,6 +371,22 @@ for(const drawing of [false,true])test('a late composing input keeps the new tar
     await expect(status(page)).toHaveText('未保存・未確定の入力あり');
     await page.mouse.up();
     await expect(packet).toHaveAttribute('aria-pressed','true');
+    await page.setViewportSize({width:320,height:844});
+    await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+    const statusBox=await status(page).evaluate(el=>{
+      const rect=el.getBoundingClientRect();
+      const button=el.parentElement!.querySelector('[data-review]')!.getBoundingClientRect();
+      const range=document.createRange();
+      range.selectNodeContents(el);
+      return {
+        glyphs:rect.width/parseFloat(getComputedStyle(el).fontSize),
+        covered:Array.from(range.getClientRects()).some(r=>r.left<button.right&&r.right>button.left&&
+          r.top<button.bottom&&r.bottom>button.top),
+      };
+    });
+    expect(statusBox.covered).toBe(false);
+    expect(statusBox.glyphs).toBeGreaterThanOrEqual(4);
+    await expect(review(page)).toBeVisible();
   }else await select(true);
   await expect(field).toHaveValue('途中');
 });

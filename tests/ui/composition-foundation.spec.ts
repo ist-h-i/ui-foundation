@@ -124,3 +124,61 @@ test('generated navigation moves with its pane without duplicating focus or cove
   expect(await viewport.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
   await expect(page.locator('.ui-view-dock')).toHaveCSS('position','static');
 });
+
+test('keyboard focus is visible above or clear of the dock before reaching the last control', async ({page,browserName}) => {
+  const css = await Promise.all(['tokens.css', 'angular/styles.css', 'angular/composition.css']
+    .map(name => readFile('.ui/generated/' + name, 'utf8')));
+  await page.setViewportSize({width:390,height:720});
+  await page.setContent(`<style>body{margin:0}*{box-sizing:border-box}${css.join('\n')}</style>
+    <main class="ui-composition" data-ui-profile="dense">
+      <div class="ui-scene">
+        <header class="ui-scene-header">
+          <b class="ui-scene-brand">記録</b>
+          <div class="ui-view-dock">
+            <nav class="ui-view-links" aria-label="種類"><a class="ui-entry" href="#day">日別</a></nav>
+          </div>
+          <button class="ui-scene-tools">設定</button>
+        </header>
+        <section id="day"><p style="height:550px">日別の記録</p><button class="ui-action">次の日</button>
+          <p style="height:790px">次の日の記録</p><button>戻る</button></section>
+      </div>
+    </main>`);
+  const next = page.getByRole('button',{name:'次の日'});
+  await page.getByRole('button',{name:'設定'}).focus();
+  await page.keyboard.press(tab(browserName));
+  await expect(next).toBeFocused();
+  await expect(next).toBeInViewport({ratio:1});
+  await expect.poll(()=>next.evaluate(control=>{
+    const {left,top,bottom,width}=control.getBoundingClientRect();
+    return [top + 1, (top+bottom)/2, bottom - 1].every(y =>
+      control.contains(document.elementFromPoint(left + width/2,y)));
+  })).toBe(true);
+});
+
+test('hidden scene regions stay out of layout and navigation without an app reset', async ({page}) => {
+  const css = await Promise.all(['tokens.css','angular/composition.css']
+    .map(name=>readFile('.ui/generated/' + name,'utf8')));
+  await page.setContent(`<style>${css.join('\n')}</style>
+    <main class="ui-composition">
+      <div class="ui-scene">
+        <header class="ui-scene-header">
+          <div class="ui-scene-brand"><a href="#home">記録</a></div>
+          <div class="ui-view-dock">
+            <nav class="ui-view-links"><a class="ui-entry" href="#day">日別</a></nav>
+          </div>
+          <div class="ui-scene-tools"><button>設定</button></div>
+        </header>
+      </div>
+    </main>`);
+  for (const width of [1360,390]) {
+    await page.setViewportSize({width,height:720});
+    for(const part of ['scene','scene-header','scene-brand','scene-tools','view-dock','view-links']){
+      const region=page.locator('.ui-'+part);
+      const child=region.locator('a,button').first();
+      await expect(child).toBeVisible();
+      await region.evaluate(el=>(el as HTMLElement).hidden=true);
+      expect.soft(await child.isVisible(),part+' at '+width).toBe(false);
+      await region.evaluate(el=>(el as HTMLElement).hidden=false);
+    }
+  }
+});

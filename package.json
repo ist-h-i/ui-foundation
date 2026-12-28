@@ -90,7 +90,7 @@
     "typecheck": "npm run typecheck:tests && ngc -p tsconfig.json --noEmit",
     "typecheck:tests": "tsc -p tsconfig.tools.json && npm run typecheck:ui:media && npm run typecheck:ui:runtime",
     "build": "npm run ui:check && ngc -p tsconfig.json && npm run bundle:fixture",
-    "bundle:fixture": "tsx scripts/build.mjs && tailwindcss -i tests/fixture-app/styles.css -o dist/fixture-app/styles.css",
+    "bundle:fixture": "npm run config:examples -- --check && tsx scripts/build.mjs && tailwindcss -i tests/fixture-app/styles.css -o dist/fixture-app/styles.css",
     "samples:starter": "node scripts/export-sample-source.mjs",
     "start": "npm run build && node scripts/serve.mjs",
     "test": "npm run ui:check:warnings && npm run typecheck:tests && ngc -p tsconfig.json && npm run test:config && npm run test:model && npm run test:generation && npm run test:package && npm run test:static && npm run bundle:fixture && playwright test && npm run test:svg-paint",

@@ -308,12 +308,11 @@ dialog::backdrop { background: color-mix(in srgb, var(--ui-color-backdrop) calc(
   }
 
   :host([data-style="coast"]) .readout { gap: 0; }
-  :host([data-style="flow"]) .readout { margin-block-start: var(--ui-space-navigation-gap); }
+  :host([data-style="flow"]) .landscape { gap: var(--ui-space-field); }
   :host([data-style="print"]) .landscape { padding-block-start: calc(var(--ui-space-frame) + var(--ui-space-control-gap)); gap: 0; }
 
   button.location {
-    margin-inline-end: calc(var(--ui-space-frame) + var(--ui-space-control-x));
-
+    margin-inline-end: calc(var(--ui-size-control) + var(--ui-space-control-gap));
     font-size: var(--ui-text-subheading);
   }
   .location .day, .time-line .day { display: none; }
@@ -388,10 +387,31 @@ dialog::backdrop { background: color-mix(in srgb, var(--ui-color-backdrop) calc(
   .portrait { display: block; }
   .art .portrait { block-size: calc(var(--ui-size-hero-portrait) + var(--ui-space-frame)); }
   :host(:not([data-style="print"])) .art { inset-block-end: calc(-1 * var(--ui-space-frame)); }
+  /* Pin the horizon below the text, keeping the birds clear when the
+     reading grows or a longer station name wraps. */
+  :host([data-style="print"]) .landscape {
+    padding-block-end: calc(var(--ui-size-hero-portrait) / 2 - var(--ui-space-frame-narrow));
+  }
+  :host([data-style="print"]) .art .portrait {
+    inset-block-start: auto;
+    inset-block-end: calc(-1 * (var(--ui-space-frame) + var(--ui-space-control-gap)));
+    mask-image: linear-gradient(transparent, currentColor var(--ui-space-frame));
+  }
   .report { padding-block-start: var(--ui-space-section); }
   .report ui-reading-plot { margin-block-start: var(--ui-space-control-gap); }
 }
+@container ui-composition (20rem < width <= 22rem) {
+  :host([data-style="print"]) .ui-reading > strong { font-size: var(--ui-text-display); }
+  :host([data-style="print"]) .ui-reading > span { font-size: var(--ui-text-subheading); }
+}
 @container ui-composition (max-width: 20rem) {
+  :host([data-style="print"]) .landscape {
+    padding-block-end: calc(var(--ui-size-hero-portrait) / 2 + var(--ui-space-frame-narrow));
+  }
+  :host([data-style="print"]) .art .portrait {
+    inset-block-end: 0;
+    block-size: var(--ui-size-hero-compact);
+  }
   .landscape .art, :host([data-style="coast"]) .report::before {
     inset-inline: calc(-1 * var(--ui-space-frame-narrow));
   }
@@ -410,7 +430,7 @@ dialog::backdrop { background: color-mix(in srgb, var(--ui-color-backdrop) calc(
   .location { overflow-wrap: anywhere; }
   .only .map .id { inline-size: calc(var(--ui-size-control) - var(--ui-space-control-gap)); }
   .report .wind-context { display: block; margin-block-end: var(--ui-space-control-gap); }
-  .landscape .art { opacity: var(--ui-opacity-series); }
+  :host(:not([data-style="print"])) .landscape .art { opacity: var(--ui-opacity-series); }
   .combined .ui-reading { flex-wrap: wrap; }
   .location { font-size: var(--ui-text-body); }
   .benchmarks > div { flex-wrap: wrap; }

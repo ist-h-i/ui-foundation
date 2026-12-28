@@ -4,12 +4,12 @@ import { transformAsync } from '@babel/core';
 import linkerPlugin from '@angular/compiler-cli/linker/babel';
 import { needsLinking } from '@angular/compiler-cli/linker';
 import { build } from 'esbuild';
-import { copyFile, cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { designs } from '../examples/gallery/catalog.ts';
 import { editionFile } from '../examples/gallery/static.mjs';
 
-// The published starter and the fixture compile the same components and copy
+// The editable starter and the fixture compile the same components and copy
 // the same assets. Only the source of the resolved profile values differs.
 export const angularLinker = {
   name: 'angular-linker',
@@ -30,10 +30,17 @@ export const angularLinker = {
   },
 };
 
+// Replace the owned artwork directory. A renamed image must not linger in
+// either build/site or the folder handed to a reader after a rebuild.
+async function copyArtwork(source, destination) {
+  await rm(destination, { recursive: true, force: true });
+  await cp(source, destination, { recursive: true });
+}
+
 export async function renderSamples(fixture, output, tokens, download) {
   await writeFile(join(fixture, 'gallery-tokens.css'), tokens);
   await copyFile('examples/gallery/index.html', join(fixture, 'gallery.html'));
-  await cp('examples/gallery/art', join(fixture, 'assets/observatory'), { recursive: true });
+  await copyArtwork('examples/gallery/art', join(fixture, 'assets/observatory'));
   await copyFile('.ui/generated/angular/styles.css', join(fixture, 'gallery-controls.css'));
   await copyFile('.ui/generated/angular/composition.css', join(fixture, 'gallery-composition.css'));
   await copyFile('examples/gallery/layout.css', join(fixture, 'gallery-layout.css'));
@@ -55,7 +62,7 @@ export async function exportSamples(fixture, output) {
     'ui.config.showcase.yaml',
   ]) await copyFile(from(file), to(file));
   await copyFile(from('samples.html'), to('index.html'));
-  await cp(from('assets/observatory'), to('assets/observatory'), { recursive: true });
+  await copyArtwork(from('assets/observatory'), to('assets/observatory'));
 
   // Module imports from file: are blocked by default in several browsers.
   // Rebundle the already linked gallery and keep deferred execution.

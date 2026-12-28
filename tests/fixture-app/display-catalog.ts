@@ -74,17 +74,23 @@ const copyRejects=signal(false),copyDelay=signal(false);
  <section aria-labelledby="requests-by-hour">
    <h2 uiHeading id="requests-by-hour">時間帯別の申請件数</h2>
    <p data-reading>{{missingHours() ? '未集計' : hours()[hour()].description}}</p>
-   <ui-reading-plot label="申請受付時刻" unavailableLabel="この期間の件数はまだ集計していません。"
+   <ui-reading-plot [label]="plotName()" [unavailableLabel]="plotName().trim() ? 'この期間の件数はまだ集計していません。' : 'グラフの名前を入力してください。'"
      [points]="missingHours() ? [] : hours()" [maximum]="50" [selected]="hour()"
-     (selectedChange)="hour.set($event)" />
+     (selectedChange)="chooseHour($event)" />
    <label><input type="checkbox" [checked]="allDay()" (change)="changePeriod(checked($event))">24時間を表示</label>
    <label><input type="checkbox" [checked]="missingHours()" (change)="missingHours.set(checked($event))">集計前のデータを表示</label>
+   <label><input type="checkbox" [checked]="holdHour()" (change)="holdHour.set(checked($event)); proposal.set(null)">時刻の変更を保留</label>
+   @if(proposal(); as candidate) {<p data-proposal>候補　{{candidate}}</p>}
+   <label>グラフの名前<input class="ui-field-control" [value]="plotName()" (input)="plotName.set(value($event))"></label>
  </section></main>`,
  styles:`.hierarchy-item{margin:0;}.display-muted-surface{background:var(--ui-color-background);padding:var(--ui-space-control-y) var(--ui-space-control-x);}.display-catalog{box-sizing:border-box;max-inline-size:var(--ui-size-content);margin-inline:auto;padding:var(--ui-space-page);font-family:var(--ui-font-body);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);color:var(--ui-color-text);background:var(--ui-color-surface);overflow-wrap:anywhere;}section{margin-block:var(--ui-space-section);min-inline-size:0;}label{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ui-space-control-gap);min-block-size:var(--ui-size-control);margin-block:var(--ui-space-control-gap);}input,textarea,select{box-sizing:border-box;max-inline-size:100%;min-inline-size:0;font:inherit;}textarea{inline-size:100%;}select{min-block-size:var(--ui-size-control);}ui-chip,ui-badge{margin-block:var(--ui-space-control-gap);}ui-meter-group{margin-block-start:var(--ui-space-field);}.watermark-content{min-block-size:var(--ui-size-grid-item);padding:var(--ui-space-field);}`})
 export class DisplayCatalog {
  readonly allDay = signal(false);
  readonly missingHours = signal(false);
  readonly hour = signal(3);
+ readonly plotName = signal('申請受付時刻');
+ readonly holdHour = signal(false);
+ readonly proposal = signal<string|null>(null);
  private readonly counts: readonly ReadingPoint[] = [
    0,0,1,0,1,2,4,8,13,31,42,34,16,23,28,50,36,24,12,9,8,6,4,2,
  ].map((value,h) => ({
@@ -92,7 +98,12 @@ export class DisplayCatalog {
    description: h + '時台の申請 ' + value + '件',
  }));
  readonly hours = computed(() => this.allDay() ? this.counts : this.counts.slice(9,18));
+ chooseHour(index:number) {
+   if(this.holdHour())this.proposal.set(this.hours()[index].description);
+   else this.hour.set(index);
+ }
  changePeriod(full: boolean) {
+   this.proposal.set(null);
    const h = this.counts.indexOf(this.hours()[this.hour()]);
    this.allDay.set(full);
    this.hour.set(full ? h : Math.max(0,Math.min(8,h-9)));

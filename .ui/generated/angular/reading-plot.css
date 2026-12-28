@@ -8,6 +8,7 @@
   color: var(--ui-color-text);
   font-variant-numeric: tabular-nums;
 }
+:host([hidden]) { display: none; }
 * { box-sizing: border-box; }
 .graph {
   padding-block-start: var(--ui-space-field);
@@ -213,8 +214,9 @@ button:focus-visible, .plot:has(input:focus-visible) {
 @media (forced-colors: active) {
   .line { color: currentColor; }
   .wash { display: none; }
-  .graph:not(.curve) .mark { border: var(--ui-border-control) solid currentColor; }
-  .graph:not(.curve) .current .mark { border: var(--ui-border-focus) double currentColor; }
+  /* Borders would add height to zero and very small readings. */
+  .graph:not(.curve) .mark { forced-color-adjust: none; background: CanvasText; }
+  .graph:not(.curve) .current .mark { background: Highlight; }
   .current .tick bdi { text-decoration: underline; }
   .scrub { opacity: 0; }
 }

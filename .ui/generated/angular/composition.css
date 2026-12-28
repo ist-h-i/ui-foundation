@@ -309,6 +309,10 @@
     padding-block: var(--ui-space-control-x) var(--ui-space-field);
     background: linear-gradient(transparent, var(--ui-color-canvas) var(--ui-space-control-x));
   }
+  /* A browser may consider a tab stop visible even when the sticky dock
+     paints over it. Return the dock to its own row during keyboard work. */
+  .ui-scene:has(> :not(.ui-scene-header):focus-visible, > :not(.ui-scene-header) :focus-visible)
+      > .ui-scene-header > .ui-view-dock { position: static; }
   .ui-view-links {
     background: var(--ui-color-canvas);
     padding: var(--ui-space-control-gap);
@@ -352,6 +356,9 @@
   .ui-view-links { border-radius: var(--ui-radius-control); }
   .ui-view-links > .ui-entry { flex: 1 0 calc(var(--ui-text-micro) * 4); min-block-size: var(--ui-size-nav-height); }
 }
+/* Preserve native visibility even if this sheet is used without a CSS reset. */
+:is(.ui-scene, .ui-scene-header, .ui-scene-brand, .ui-scene-tools, .ui-view-dock, .ui-view-links)[hidden],
+.ui-segments .ui-radio-group__options[data-direction="horizontal"][hidden] { display: none; }
 @media (forced-colors: active) {
   .ui-view-links > .ui-entry:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"]):not(:hover) {
     text-decoration: underline;

@@ -121,3 +121,47 @@ test('申請の設定ボタンが配色変更で消えても操作を続けら�
   await expect(settings).toBeVisible();
   await expect(more).toBeFocused();
 });
+
+test('大きな文字でも風速の地点名と表示設定の操作領域が重ならない', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 844 });
+  for (const profile of ['coast', 'flow', 'print']) {
+    await page.goto('/gallery.html?lang=en&scene=signal&profile=' + profile);
+    const station = page.locator('button.location');
+    const settings = page.locator('button.settings');
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    await station.click();
+    await page.getByRole('dialog').getByRole('button', { name: /Observatory/ }).click();
+    await expect(station).toContainText('Observatory');
+    await expect(settings).toBeVisible();
+    await expect.poll(() => station.evaluate(button => {
+      const next = document.querySelector('button.settings')!.getBoundingClientRect();
+      return next.left - button.getBoundingClientRect().right;
+    }), { message: profile }).toBeGreaterThanOrEqual(8);
+    await settings.click();
+    await expect(page.locator('#settings')).toBeVisible();
+  }
+});
+
+test('版画の鳥に単位が重ならず、風の軌跡では親が地点と数値の間隔を決める',async({page})=>{
+  await page.goto('/gallery.html?scene=signal&profile=print');
+  const unit=page.locator('.landscape .ui-reading > span');
+  for(const [width,zoom] of [[390,100],[375,110],[390,120],[390,150],[375,200]]){
+    await page.setViewportSize({width,height:844});
+    await page.evaluate(z=>document.documentElement.style.fontSize=z+'%',zoom);
+    // The upper edge of the second bird lies at y=169 in the portrait viewBox.
+    const clearance=await unit.evaluate(el=>{
+      const art=document.querySelector<SVGSVGElement>('.art svg.portrait')!;
+      const bird=new DOMPoint(160,169).matrixTransform(art.getScreenCTM()!);
+      return bird.y-el.getBoundingClientRect().bottom;
+    });
+    expect.soft(clearance,width+'px '+zoom+'%').toBeGreaterThan(0);
+  }
+  await page.goto('/gallery.html?scene=signal&profile=flow');
+  await page.evaluate(()=>document.documentElement.style.fontSize='200%');
+  const space=await page.locator('.landscape').evaluate(el=>({
+    actual:el.querySelector('.readout')!.getBoundingClientRect().top-
+      el.querySelector('button.location')!.getBoundingClientRect().bottom,
+    expected:parseFloat(getComputedStyle(el).getPropertyValue('--ui-space-field')),
+  }));
+  expect(space.actual).toBeCloseTo(space.expected,1);
+});

@@ -44,11 +44,11 @@ function format(ms:number) {
       .time input:disabled {color:var(--ui-color-muted); cursor:not-allowed;}
       .time input::-webkit-slider-thumb {
         appearance:none; inline-size:var(--ui-size-icon); block-size:var(--ui-size-icon);
-        border:var(--ui-border-icon) solid var(--ui-color-surface); border-radius:var(--ui-radius-pill); background:currentColor;
+        border:var(--ui-border-icon, var(--ui-border-control)) solid var(--ui-color-surface); border-radius:var(--ui-radius-pill); background:currentColor;
       }
       .time input::-moz-range-thumb {
         box-sizing:border-box; inline-size:var(--ui-size-icon); block-size:var(--ui-size-icon);
-        border:var(--ui-border-icon) solid var(--ui-color-surface); border-radius:var(--ui-radius-pill); background:currentColor;
+        border:var(--ui-border-icon, var(--ui-border-control)) solid var(--ui-color-surface); border-radius:var(--ui-radius-pill); background:currentColor;
       }
     }
     label {min-block-size:var(--ui-size-control);}

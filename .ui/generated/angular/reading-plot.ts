@@ -53,7 +53,7 @@ export type { ReadingPoint } from './reading-plot-model';
           <div class="scrub" [style.width.%]="data.span">
             <input #slider type="range" min="0" [max]="points().length - 1" step="1"
               [attr.aria-label]="label()" [attr.aria-valuetext]="points()[selected()].description"
-              [value]="selected()" (input)="choose(slider.valueAsNumber)">
+              [value]="selected()" (input)="request(slider)">
           </div>
         </div>
       </div>
@@ -75,7 +75,8 @@ export class ReadingPlot {
   protected readonly plot = computed(() => {
     const index = this.selected();
     const data = this.geometry();
-    return data && Number.isSafeInteger(index) && index >= 0 && index < data.percent.length &&
+    const name = this.label();
+    return data && typeof name === 'string' && name.trim() && Number.isSafeInteger(index) && index >= 0 && index < data.percent.length &&
       (this.kind() === 'bar' || this.kind() === 'line') ? data : null;
   });
   private readonly locale = injectUiLocale();
@@ -86,8 +87,19 @@ export class ReadingPlot {
     const last = this.points().length - 1;
     const step = Math.ceil(last / 4);
     const distance = Math.abs(index - this.selected());
-    return !distance || (distance >= Math.ceil(last / 6) && (index === last ||
+    // An edge-aligned time occupies the whole adjacent slot. Reserve a
+    // quarter of the short scale, or a third for the denser slider layout.
+    const clearance = Math.ceil(last / (last >= 12 ? 3 : 4));
+    return !distance || (distance >= clearance && (index === last ||
       (index % step === 0 && (last - index) >= Math.ceil(last / 6))));
+  }
+
+  protected request(slider: HTMLInputElement): void {
+    const requested = slider.valueAsNumber;
+    // The parent may defer or reject the request. Until it commits a new
+    // index, the range, aria-valuetext and drawing share the confirmed value.
+    slider.valueAsNumber = this.selected();
+    this.choose(requested);
   }
 
   protected choose(index: number): void {

@@ -297,6 +297,7 @@ input[type="range"] {
   .orbit .metrics strong { font-size: var(--ui-text-heading); }
 }
 @container ui-composition (max-width: 20rem) {
+  main[data-scene="signal"] .utility { inset-inline-end: var(--ui-space-frame-narrow); }
   .brand svg, .chapter .icon, .visit .kicker .icon { display: none; }
   .altitudes { padding-inline-end: var(--ui-space-control-gap); }
   .times span:nth-child(2) { visibility: hidden; }

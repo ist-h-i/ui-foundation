@@ -41,11 +41,79 @@ test('the current time stays in the plot even at both ends of a full day on a na
       const bounds=await plot.evaluate(el=>{
         const box=el.getBoundingClientRect();
         const current=el.querySelector('.current bdi')!.getBoundingClientRect();
-        return {text:el.querySelector('.current bdi')!.textContent,
+        const overlaps=Array.from(el.querySelectorAll('.sample:not(.current) bdi')).filter(label=>{
+          const r=label.getBoundingClientRect();
+          return r.width>0&&r.left<current.right&&r.right>current.left;
+        }).map(label=>label.textContent);
+        return {overlaps,text:el.querySelector('.current bdi')!.textContent,
           outside:Math.max(box.left-current.left,current.right-box.right,el.scrollWidth-el.clientWidth)};
       });
       expect(bounds.text).toBe(String(index).padStart(2,'0')+':00');
+      expect.soft(bounds.overlaps, `${width}px ${zoom}% ${index}:00`).toEqual([]);
       expect.soft(bounds.outside, `${width}px ${zoom}% ${index}:00`).toBeLessThanOrEqual(1);
     }
+  }
+});
+
+test('a parent can hold a request without moving the native range or its accessible value',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/catalog/display');
+  const plot=page.locator('ui-reading-plot');
+  const range=plot.getByRole('slider',{name:'申請受付時刻'});
+  await page.getByLabel('時刻の変更を保留').check();
+  for(const key of ['ArrowRight','ArrowRight','ArrowLeft']){
+    await range.press(key);
+    await expect(page.locator('[data-proposal]')).toContainText(key==='ArrowRight'?'13時台':'11時台');
+    await expect(range).toHaveValue('3');
+    await expect(range).toHaveAttribute('aria-valuetext','12時台の申請 16件');
+    await expect(plot.locator('.current bdi')).toHaveText('12:00');
+  }
+  await page.getByLabel('時刻の変更を保留').uncheck();
+  await range.press('ArrowRight');
+  await expect(range).toHaveValue('4');
+  await expect(range).toHaveAttribute('aria-valuetext','13時台の申請 23件');
+  await plot.evaluate(el=>(el as HTMLElement).hidden=true);
+  await expect(plot).toBeHidden();
+  await plot.evaluate(el=>(el as HTMLElement).hidden=false);
+  await page.getByLabel('グラフの名前').fill('  ');
+  await expect(plot.getByRole('slider')).toHaveCount(0);
+  await expect(plot.getByRole('status')).toContainText('グラフの名前');
+});
+
+test('forced colors never turn a zero into a taller bar than a small positive value',async({page,browserName})=>{
+  test.skip(browserName!=='chromium','Chromium emulates the forced-colors media feature.');
+  await page.emulateMedia({forcedColors:'active'});
+  await page.goto('/catalog/display');
+  const plot=page.locator('ui-reading-plot');
+  await page.getByLabel('24時間を表示').check();
+  const slider=plot.getByRole('slider');
+  await slider.press('Home');
+  await expect(slider).toHaveValue('0');
+  const heights=()=>plot.locator('.mark').evaluateAll(els=>els.map(e=>e.getBoundingClientRect().height));
+  const bars=await heights();
+  expect(bars[0]).toBe(0);
+  expect(bars[2]).toBeGreaterThan(0);
+  expect(bars[5]).toBeGreaterThan(bars[2]);
+  await slider.press('ArrowRight');
+  await slider.press('ArrowRight');
+  await expect(slider).toHaveValue('2');
+  expect(await heights()).toEqual(bars);
+});
+
+test('the last hour in a twelve-point series never obscures the previous tick', async ({page})=>{
+  await page.goto('/gallery.html?scene=signal&profile=print&lang=ja');
+  const plot=page.locator('ui-reading-plot');
+  for(const [width,zoom] of [[351,100],[390,100],[500,150]]){
+    await page.setViewportSize({width,height:900});
+    await page.evaluate(zoom=>document.documentElement.style.fontSize=zoom+'%',zoom);
+    const slider=plot.getByRole('slider');
+    await slider.press('End');
+    await expect(plot.locator('.current bdi')).toHaveText('19:00');
+    const gaps=await plot.locator('.tick bdi:visible').evaluateAll(labels=>{
+      const boxes=labels.map(el=>el.getBoundingClientRect());
+      return boxes.slice(1).map((rect,i)=>rect.left-boxes[i].right);
+    });
+    expect(gaps.length).toBeGreaterThan(1);
+    expect.soft(Math.min(...gaps),width+'px at '+zoom+'%').toBeGreaterThanOrEqual(0);
   }
 });

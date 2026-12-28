@@ -181,6 +181,12 @@
       },
       {
         "file": "examples/gallery/weather/weather.css",
+        "reason": "版画の太陽に単位が重なる直前に数値を一段小さくする。CSS変数を参照できないコンテナクエリの条件に限定する。",
+        "rule": "literal-token",
+        "source": "@container ui-composition (20rem < width <= 22rem)"
+      },
+      {
+        "file": "examples/gallery/weather/weather.css",
         "reason": "風速と単位が狭い幅でも1行に残る見出しサイズを選ぶ。CSS変数を参照できないコンテナクエリの条件に限定する。",
         "rule": "literal-token",
         "source": "@container ui-composition (max-width: 20rem)"
@@ -1380,6 +1386,18 @@
         "reason": "主欄と補助欄が並べられるホスト幅の境界。コンテナクエリ内では変数を参照できない。欄幅・余白・見出しは同じプロファイルの役割から取得する。",
         "rule": "literal-token",
         "source": "@container ui-composition (min-width: 56rem)"
+      },
+      {
+        "file": "templates/angular/reading-plot.css",
+        "reason": "強制カラーでのみ利用者の文字色を棒の塗りに使う。枠線でゼロ値や小さい値の高さが増えないようにする。",
+        "rule": "literal-token",
+        "source": ".graph:not(.curve) .mark{background: CanvasText}"
+      },
+      {
+        "file": "templates/angular/reading-plot.css",
+        "reason": "強制カラーの選択中の棒だけを利用者の選択色で示し、測定値の高さを維持する。時刻の下線でも選択を示す。",
+        "rule": "literal-token",
+        "source": ".graph:not(.curve) .current .mark{background: Highlight}"
       },
       {
         "file": "templates/angular/reading-plot.css",
