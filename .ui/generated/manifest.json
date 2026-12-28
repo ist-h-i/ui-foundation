@@ -848,7 +848,7 @@
       "sha256": "b4dc78d0253dc7d9dbb5c2ac1c831a9c830c9fba0ec535baf8f85553ae3aa3ba"
     },
     ".ui/generated/checker/styles.cjs": {
-      "sha256": "65dd35edaf2377a377e8665c4248c1f037fccd5319b45619ab39837efc0e2881"
+      "sha256": "c91cc98735234b614a1c36cc8aac7034f2470aaf5b80b1b1e47bd0967321261c"
     },
     ".ui/generated/checker/vendor/postcss-selector-parser.cjs": {
       "sha256": "3c853406f52d4654c033afd93574ca10abfcf97befe35dfe03ed91237653f18f"

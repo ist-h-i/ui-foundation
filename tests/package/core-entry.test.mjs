@@ -16,10 +16,10 @@ test('the packed core, forms, step navigation and locale example compile and bun
   t.after(() => rm(root, { recursive: true, force: true }));
   const app = resolve(root, 'app');
   await mkdir(resolve(app, 'src'), { recursive: true });
-  const execute = (file, args, cwd) => run(file, args, { cwd, signal: t.signal });
+  const execute = (file, args, cwd, timeout) => run(file, args, { cwd, signal: t.signal, timeout });
   const candidate = await prepareCandidate({ repository, root, execute });
   const profile = checkoutIsolation(repository);
-  const isolated = (file, args) => execute('/usr/bin/sandbox-exec', ['-p', profile, file, ...args], app);
+  const isolated = (file, args, timeout) => execute('/usr/bin/sandbox-exec', ['-p', profile, file, ...args], app, timeout);
   const versions = candidate.manifest.devDependencies;
   const dependencies = [
     '@angular/cdk', '@angular/common', '@angular/compiler', '@angular/compiler-cli', '@angular/core',
@@ -103,7 +103,8 @@ export class Form { readonly note = new FormControl<string | null>(''); }
   }));
   await cp(resolve(repository, 'scripts/package-verification/core-bundle.mjs'), resolve(app, 'core-bundle.mjs'));
   async function compileAndBundle() {
-    await isolated(process.execPath, ['node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js', '-p', 'tsconfig.json']);
+    // Allow a cold compiler to share CPU with Chromium. The 12-minute suite budget still bounds all five builds.
+    await isolated(process.execPath, ['node_modules/@angular/compiler-cli/bundles/src/bin/ngc.js', '-p', 'tsconfig.json'], 240_000);
     return JSON.parse(await isolated(process.execPath, ['core-bundle.mjs']));
   }
   const configPath = resolve(app, 'ui.config.yaml');
