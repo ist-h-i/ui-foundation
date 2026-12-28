@@ -11,7 +11,7 @@
 :host([hidden]):not([hidden="until-found" i]) { display: none; }
 * { box-sizing: border-box; }
 .graph {
-  padding-block-start: var(--ui-space-field);
+  padding-block-start: max(var(--ui-space-field), var(--ui-text-caption));
   color: var(--ui-color-muted);
 }
 .plot {
@@ -92,6 +92,7 @@
 }
 .mark {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: 0;
   place-items: center;
   inline-size: min(100%, var(--ui-size-bar));
@@ -144,7 +145,7 @@ button {
   border-radius: var(--ui-radius-choice);
 }
 .sample:has(button:hover) .tick { text-decoration: underline; }
-button:focus-visible, .plot:has(input:focus-visible) {
+button:focus-visible, .graph:has(input:focus-visible) {
   outline: var(--ui-border-focus) solid var(--ui-color-focus);
   outline-offset: var(--ui-border-focus-offset);
 }
@@ -181,6 +182,10 @@ button:focus-visible, .plot:has(input:focus-visible) {
   background: transparent;
 }
 .scrub input::-moz-range-track { background: transparent; }
+/* The range thumb extends half its own width beyond each endpoint. Keep it
+   inside the plot. A dense line only needs a circle at the selected point. */
+.dense .plot { padding-inline: calc(var(--ui-size-icon) / 2); }
+.curve.dense .sample:not(.current) .mark::before { content: none; }
 .dense .scrub { display: grid; }
 .dense button, .dense .secondary { display: none; }
 /* A dense series has less than one time label per cell. Let the ticks in

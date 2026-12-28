@@ -131,7 +131,7 @@
       "sha256": "a113e2fb4e2f5c3ab6297cf04d761eb9c6bab405c6d5a002aa2dc84157d2fc29"
     },
     ".ui/generated/angular/composition.css": {
-      "sha256": "3ddd7987e837b963d80ada9862468f8b209d29646f9b6cd1f7c7efcc06c723fd"
+      "sha256": "501932ca3fe17e656bbc61c4a51eb5a3f5325ddbb53fc7a98d9724320ae1b3e3"
     },
     ".ui/generated/angular/containers.ts": {
       "sha256": "b427423310c41aef711c810756a02261c666d1c78ffa5ab58dd2e82d59d3cf93"
@@ -644,7 +644,7 @@
       "sha256": "5a49bc6158f49e1506c11e78bd67706ec9c5719bbb043b95e2ea921add011138"
     },
     ".ui/generated/angular/reading-plot.css": {
-      "sha256": "63b4b44659643f1664b47f8a9d02c35ed513f700e2de126a350dcf337f41112c"
+      "sha256": "9c415c66f9ba4e8770817cb08b74af5dee3d3eab5e6bdae6a09c2b05ee509fc0"
     },
     ".ui/generated/angular/reading-plot.ts": {
       "sha256": "9a9c6fe849b4a32a186c1d01e438753d66962983ffe4e39df0a778bcec45a2e8"

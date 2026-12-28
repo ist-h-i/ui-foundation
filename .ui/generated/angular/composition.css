@@ -357,12 +357,12 @@
   .ui-view-links > .ui-entry { flex: 1 0 calc(var(--ui-text-micro) * 4); min-block-size: var(--ui-size-nav-height); }
 }
 /* Preserve native visibility even if this sheet is used without a CSS reset. */
-:is(.ui-scene, .ui-scene-header, .ui-scene-brand, .ui-scene-tools, .ui-view-dock, .ui-view-links)[hidden],
+:is(.ui-scene, .ui-scene-header, .ui-scene-brand, .ui-scene-tools, .ui-view-dock, .ui-view-links, .ui-entry)[hidden],
 .ui-segments .ui-radio-group__options[data-direction="horizontal"][hidden] { display: none; }
 /* Find-in-page needs a box. Neither display:contents nor an inline span
    can contain the hidden controls until the browser reveals their parent. */
 @supports (content-visibility: hidden) {
-  :is(.ui-scene, .ui-scene-header, .ui-scene-brand, .ui-scene-tools, .ui-view-dock, .ui-view-links)[hidden="until-found" i],
+  :is(.ui-scene, .ui-scene-header, .ui-scene-brand, .ui-scene-tools, .ui-view-dock, .ui-view-links, .ui-entry)[hidden="until-found" i],
   .ui-segments .ui-radio-group__options[data-direction="horizontal"][hidden="until-found" i] {
     display: block;
     content-visibility: hidden;
@@ -370,6 +370,12 @@
     padding: 0;
     border: 0;
     box-shadow: none;
+    /* content-visibility skips descendants, but a button or link can itself
+       receive focus. Leave descendant labels available to find-in-page. */
+    &:is(:any-link, button, input, select, textarea, summary, [tabindex], [contenteditable]) {
+      visibility: hidden;
+      & > :not([hidden]) { visibility: visible; }
+    }
   }
 }
 @media (forced-colors: active) {

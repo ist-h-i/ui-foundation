@@ -244,6 +244,7 @@ A (`coast`) carries daylight photography into a white working surface and marks 
 
 - Give the pane that loads the tokens the `ui-composition` class. At a container width of 56rem, `ui-workspace` places a `size.inspector` column beside the primary task. Smaller panes place it after the task.
 - `ui-scene` uses a single set of navigation controls. Below 56rem the controls move to the bottom. At 16rem or less the bar scrolls with the content. Keep focus on a visible control after reflow.
+- For find-in-page, put `hidden="until-found"` on a non-interactive wrapper such as `div`, `header` or `nav` around the button or link. Hiding the control itself can prevent a match on its direct text.
 - Use `text.measure` and `text.measure-wide` for the current wind reading, `color.cursor-text` and `color.cursor-surface` for the selected time, and `color.series` and `color.series-end` for the data. Calculate axis positions from the values. Station numbers stay the same after a sort.
 - Place edits beside their before-and-after comparison. In narrow panes, stack the comparison and let users move between the list and the editor. Keep one primary action. In a product that sends requests, distinguish pending, failed and unknown outcomes and preserve the draft until confirmed.
 - Reserve `color.divider` for decoration. Use dedicated control borders and focus colors. Check the actual crop and contrast of text over artwork, including enlarged text.

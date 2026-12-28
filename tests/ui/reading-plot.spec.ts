@@ -141,3 +141,78 @@ test('successive native steps in one frame accumulate, including a return to the
   await expect(slider).toHaveValue('10');
   await expect(slider).toHaveAttribute('aria-valuetext',/^10時台/);
 });
+
+test('a dense line keeps the painted selection on the requested time even when a point is wider than one slot',async({page})=>{
+  await page.setViewportSize({width:1050,height:830});
+  await page.goto('/catalog/static-runtime');
+  const count=96,selected=48;
+  const points=Array.from({length:count},(_,i)=>({value:5,tick:String(i),label:i+'分',description:i+'分、5件'}));
+  await expect.poll(()=>page.evaluate(()=>typeof (window as any).__runtime?.create)).toBe('function');
+  const id=await page.evaluate(inputs=>(window as any).__runtime.create('ReadingPlot',inputs),{
+    points,selected,kind:'line',maximum:10,label:'毎分の件数',unavailableLabel:'未集計',
+  });
+  const chart=page.locator(`[data-runtime-id="${id}"]`);
+  const graph=chart.getByRole('group',{name:'毎分の件数'});
+  await expect(chart.getByRole('slider')).toHaveValue(String(selected));
+  await chart.evaluate(el=>{
+    el.style.inlineSize='740px';
+    // Distinguish selection ink from the series when inspecting actual paint.
+    el.style.setProperty('--ui-color-link','var(--ui-color-danger)');
+    el.style.setProperty('--ui-color-series','var(--ui-color-muted)');
+  });
+  for(const index of [selected,0,count-1]){
+    await page.evaluate(({id,index})=>(window as any).__runtime.update(id,{selected:index}),{id,index});
+    await expect(chart.getByRole('slider')).toHaveValue(String(index));
+    const png=(await graph.screenshot({scale:'css',animations:'disabled'})).toString('base64');
+    const metrics=await graph.evaluate(async (node,{png,count,index})=>{
+      const image=new Image();
+      image.src='data:image/png;base64,'+png;
+      await image.decode();
+      const canvas=document.createElement('canvas');
+      canvas.width=image.width;
+      canvas.height=image.height;
+      const ctx=canvas.getContext('2d',{willReadFrequently:true})!;
+      ctx.drawImage(image,0,0);
+      const origin=node.getBoundingClientRect();
+      const line=node.querySelector('svg')!.getBoundingClientRect();
+      const x=line.left-origin.left+line.width*index/(count-1);
+      const y=Math.round(line.top-origin.top+line.height/2);
+      const data=ctx.getImageData(0,y-12,image.width,24).data;
+      ctx.fillStyle=getComputedStyle(node.querySelector('.current .mark')!,'::before').borderTopColor;
+      ctx.fillRect(0,0,1,1);
+      const color=ctx.getImageData(0,0,1,1).data;
+      const pixels:number[]=[];
+      for(let i=0;i<data.length;i+=4){
+        if([0,1,2].every(c=>Math.abs(data[i+c]-color[c])<16))pixels.push((i/4)%image.width+.5);
+      }
+      return {ink:pixels.length,delta:Math.abs((Math.min(...pixels)+Math.max(...pixels))/2-x),
+        overflow:node.scrollWidth-node.clientWidth};
+    },{png,count,index});
+    expect.soft(metrics.ink).toBeGreaterThan(0);
+    expect.soft(metrics.delta,`time ${index}`).toBeLessThanOrEqual(1);
+    expect.soft(metrics.overflow).toBeLessThanOrEqual(1);
+  }
+});
+
+test('the slider focus outline encloses the axis labels at 200% without crossing them',async({page,browserName})=>{
+  await page.setViewportSize({width:320,height:850});
+  await page.goto('/gallery.html?scene=signal&profile=coast&lang=en');
+  const plot=page.locator('ui-reading-plot');
+  const slider=plot.getByRole('slider');
+  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  const modes = browserName === 'chromium' ? ['none','active'] as const : ['none'] as const;
+  for (const forcedColors of modes) {
+    await page.emulateMedia({forcedColors});
+    await slider.press('End');
+    await expect(slider).toBeFocused();
+    const enclosed=await plot.evaluate(host=>{
+      const top=host.querySelector('.grid-line.narrow span')!.getBoundingClientRect().top;
+      const ring=Array.from(host.querySelectorAll('*')).find(el=>{
+        const style=getComputedStyle(el);
+        return style.outlineStyle!=='none'&&parseFloat(style.outlineWidth)>0;
+      });
+      return !!ring&&ring.getBoundingClientRect().top-parseFloat(getComputedStyle(ring).outlineOffset)<top;
+    });
+    expect.soft(enclosed,forcedColors).toBe(true);
+  }
+});

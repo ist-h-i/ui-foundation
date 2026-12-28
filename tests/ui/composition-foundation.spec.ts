@@ -230,3 +230,42 @@ test('a hidden scene header stays out of navigation until its fragment is reveal
     expect(await page.evaluate(() => location.hash)).toBe('#details');
   }
 });
+
+test('hidden tool buttons and brand links cannot be focused or activated before a match',async({page,browserName})=>{
+  const css=await Promise.all(['tokens.css','angular/styles.css','angular/composition.css']
+    .map(file=>readFile('.ui/generated/'+file,'utf8')));
+  for(const width of [390,1360]){
+    await page.setViewportSize({width,height:790});
+    await page.goto('about:blank');
+    await page.setContent(`<style>${css.join('\n')}</style><main class="ui-composition">
+      <button id="start">Start</button>
+      <div class="ui-scene">
+        <header class="ui-scene-header">
+          <a class="ui-scene-brand" id="brand" href="#end" hidden="until-found"><span>Find station</span></a>
+          <button class="ui-scene-tools" id="tools" hidden="until-found">Settings</button>
+        </header>
+        <button id="end">Next</button>
+      </div>
+    </main>`);
+    const start=page.locator('#start'),end=page.locator('#end'),button=page.locator('#tools');
+    await button.evaluate(node=>node.addEventListener('click',()=>node.setAttribute('data-activated','yes')));
+    await start.focus();
+    await page.keyboard.press(tab(browserName));
+    expect.soft(await page.evaluate(()=>document.activeElement?.id),String(width)).toBe('end');
+    for(const id of ['#brand','#tools']){
+      await end.focus();
+      await page.locator(id).evaluate(el=>(el as HTMLElement).focus());
+      expect.soft(await page.evaluate(()=>document.activeElement?.id),id).toBe('end');
+    }
+    await page.keyboard.press('Enter');
+    await expect(button).not.toHaveAttribute('data-activated');
+    if(browserName==='chromium'){
+      expect(await page.evaluate(()=>'find' in window && typeof window.find==='function' && window.find('Find station'))).toBe(true);
+    }
+    await page.evaluate(()=>{location.hash='tools'});
+    await expect(button).not.toHaveAttribute('hidden');
+    await expect(button).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(button).toHaveAttribute('data-activated','yes');
+  }
+});
