@@ -242,7 +242,7 @@ test('Timeline and Scheduler inherit explicit zone/date options, preserve raw ap
  await page.evaluate(()=>{(window as any).__stage.rootLocale.set({locale:'en-US',timeZone:null,dateInputFormat:'dd/MM/yyyy'});});await expect(timeline.getByRole('alert').first()).toContainText('time zone');await expect(page.locator('#profile-categories ui-scheduler').getByRole('alert').first()).toContainText('time zone');expect(await page.evaluate(()=>(window as any).__stage.range.value)).toEqual({start:'2026-02-01',end:'2026-02-07'});
 });
 for (const profile of ['guided', 'dense'] as const) {
-  test(profile + ': categories inherit complete semantic profile and preserve input/focus at narrow RTL 200%', async ({page}, info) => {
+  test(profile + ': categories inherit complete semantic profile and preserve input/focus at narrow RTL 200%', async ({page, browserName}, info) => {
     await page.setViewportSize({width: 320, height: 800});
     await page.evaluate(profile => {
       const app = (window as any).__stage;
@@ -339,9 +339,29 @@ for (const profile of ['guided', 'dense'] as const) {
     const after = await checkAtZoom(other);
     expect(after.map(item => item.element)).toEqual(before.map(item => item.element));
     await info.attach('category-profile-evidence', {body: JSON.stringify({before, after}), contentType: 'application/json'});
-    await page.screenshot({path: 'test-results/foundation/foundation-' + profile + '-320-200-rtl.png', fullPage: true});
+    const capture = 'foundation-' + profile;
+    const pathFor = (name: string) => browserName === 'chromium'
+      ? 'test-results/foundation/' + capture + name
+      : info.outputPath(capture + name);
+    // Firefox caps each screenshot at 32,767 device pixels. At 200% zoom
+    // the full catalog is taller, so retain the entire page in adjacent strips.
+    if (browserName === 'firefox') {
+      const {width, height, step} = await page.evaluate(() => ({
+        width: document.documentElement.scrollWidth,
+        height: document.documentElement.scrollHeight,
+        step: Math.floor(24_000 / devicePixelRatio),
+      }));
+      for (let y = 0; y < height; y += step) {
+        await page.screenshot({
+          path: pathFor('-320-200-rtl-' + y + '.png'), fullPage: true,
+          clip: {x: 0, y, width, height: Math.min(step, height - y)},
+        });
+      }
+    } else {
+      await page.screenshot({path: pathFor('-320-200-rtl.png'), fullPage: true});
+    }
     await page.locator('#profile-categories').evaluate(element => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY));
-    await page.screenshot({path: 'test-results/foundation/foundation-' + profile + '-category-viewport.png'});
+    await page.screenshot({path: pathFor('-category-viewport.png')});
     const result = await new AxeBuilder({page}).include('#profile-categories').analyze();
     await info.attach('profile-axe', {body: JSON.stringify(result.violations), contentType: 'application/json'});
     expect(result.violations).toEqual([]);
