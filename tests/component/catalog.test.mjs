@@ -85,7 +85,10 @@ for (const condition of ['canProceed', 'branch', 'disabled', 'removed']) {
       {branch:'#wizard-branch', disabled:'#wizard-disable', removed:'#wizard-remove'}[condition]);
     await act('#wizard-approve');
     assert.equal(element('#wizard-approved').textContent.trim(), 'false');
-    assert.equal(wizard.querySelector('h2, h3, h4, [role=heading]').textContent.trim(), '入力');
+    const active = wizard.querySelectorAll('ui-wizard-step:not([hidden])');
+    assert.equal(active.length, 1);
+    assert.equal(active[0], element('#step-draft').closest('ui-wizard-step'));
+    assert.equal(active[0].querySelector('h3').textContent.trim(), '入力');
     assert.equal(element('#step-draft').value, '条件変更前の入力');
   });
 }
