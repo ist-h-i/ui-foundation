@@ -461,11 +461,35 @@ test('地点の行と地図は同じ選択を示し、記録のある岬だけ14
   await expect(page.getByRole('heading', {name:'毎時の風速'})).toBeFocused();
   await expect(page.getByRole('heading', {name:'毎時の風速'})).toHaveAccessibleDescription(/東の岬.*架空データ/);
   await expect(page.getByRole('button', {name:'14:00 · 9.2 m/s'})).toHaveAttribute('aria-pressed', 'true');
-  await page.getByRole('button', {name:'14時の5地点を比べる'}).press('Enter');
+  await page.getByRole('button', {name:'14:00の5地点を比べる'}).press('Enter');
   await expect(page.getByRole('heading', {name:'観測地点'})).toBeFocused();
   await expect(page.getByRole('heading', {name:'観測地点'})).toHaveAccessibleDescription(/5地点.*架空データ/);
   await expect(table.getByRole('columnheader', {name:'風速'})).toHaveAttribute('aria-sort', 'ascending');
   await expect(page.getByRole('status')).toContainText('9.2 m/s');
+});
+
+test('表示中の時刻と地点番号で比較を開き、並べ替え後も同じ番号と名前で選べる', async ({page}) => {
+  for (const [lang, names, wind, compare] of [
+    ['ja', ['東の岬', '白砂の浜', '南灯台', '観測所', '北の入江'], '風速', '14:00の5地点を比べる'],
+    ['en', ['East cape', 'White beach', 'South light', 'Observatory', 'North inlet'], 'Wind', 'Compare all stations at 14:00'],
+  ] as const) {
+    await page.setViewportSize({width:1360, height:900});
+    await page.goto('/gallery.html?scene=signal&lang=' + lang);
+    const time = page.getByRole('button', {name:compare, exact:true});
+    await expect(time).toHaveText('14:00');
+    const map = page.locator('.map');
+    const table = page.getByRole('table');
+    const stations = names.map((name, i) => ({name:(i + 1) + ' ' + name, exact:true}));
+    for (const station of stations) await expect(map.getByRole('button', station)).toBeVisible();
+    await time.press('Enter');
+    await page.setViewportSize({width:390, height:844});
+    await table.getByRole('button', {name:wind, exact:true}).click();
+    await expect(table.getByRole('rowheader').first()).toHaveAccessibleName(stations[4].name);
+    for (const station of stations) {
+      await table.getByRole('button', station).press('Space');
+      await expect(map.getByRole('button', station)).toHaveAttribute('aria-pressed', 'true');
+    }
+  }
 });
 
 test('グラフの各棒の真下を押すと、対応する時刻を選べる', async ({page}) => {

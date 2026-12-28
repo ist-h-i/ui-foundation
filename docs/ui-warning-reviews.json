@@ -10499,7 +10499,7 @@
       "category": "fixture-input",
       "detail": "station-map-x",
       "disposition": "retained-warning",
-      "source_sha256": "798f61b1e3f69116622f71bc60319c63a7a20b586731a30376a6de425d23259f",
+      "source_sha256": "8e50978405696ed32c0b7c3814c2bfc027712bef42f3573378304733d6c55533",
       "producer": "stations → s.x / 480 × 100 → style.left.%",
       "reason": "略図の横方向に合わせ、5地点の横座標を比率に変換する。座標は地図データで決まる。",
       "verified_scope": "例示した全5点のxは0〜480の有限値。地図と表の選択は同じ地点を参照する。",
@@ -10512,7 +10512,7 @@
         {
           "file": "examples/gallery/weather/weather.html",
           "anchor": "[style.left.%]=\"s.x / 480 * 100\"",
-          "sha256": "798f61b1e3f69116622f71bc60319c63a7a20b586731a30376a6de425d23259f",
+          "sha256": "8e50978405696ed32c0b7c3814c2bfc027712bef42f3573378304733d6c55533",
           "scope": "地点の横位置の反映先"
         },
         {
@@ -10546,7 +10546,7 @@
       "category": "fixture-input",
       "detail": "station-map-y",
       "disposition": "retained-warning",
-      "source_sha256": "798f61b1e3f69116622f71bc60319c63a7a20b586731a30376a6de425d23259f",
+      "source_sha256": "8e50978405696ed32c0b7c3814c2bfc027712bef42f3573378304733d6c55533",
       "producer": "stations → s.y / 360 × 100 → style.top.%",
       "reason": "略図の縦方向に合わせ、5地点の縦座標を比率に変換する。座標は地図データで決まる。",
       "verified_scope": "例示した全5点のyは0〜360の有限値。地図と表の選択は同じ地点を参照する。",
@@ -10559,7 +10559,7 @@
         {
           "file": "examples/gallery/weather/weather.html",
           "anchor": "[style.top.%]=\"s.y / 360 * 100\"",
-          "sha256": "798f61b1e3f69116622f71bc60319c63a7a20b586731a30376a6de425d23259f",
+          "sha256": "8e50978405696ed32c0b7c3814c2bfc027712bef42f3573378304733d6c55533",
           "scope": "地点の縦位置の反映先"
         },
         {

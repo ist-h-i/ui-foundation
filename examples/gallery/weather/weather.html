@@ -149,7 +149,7 @@
       </svg>
     @for (s of stations; track s.id) {
       <div class="anchor" [style.left.%]="s.x / 480 * 100" [style.top.%]="s.y / 360 * 100">
-        <button type="button" [title]="s.name" class="pin" [attr.aria-label]="s.name"
+        <button type="button" [title]="s.name" class="pin" [attr.aria-label]="s.id + ' ' + s.name"
           [attr.aria-pressed]="place === s" (click)="select(s)">
           <span class="id">{{s.id}}</span>
           @if (stationsOnly()) { <span class="pin-name">{{s.name}}</span> }
@@ -162,7 +162,7 @@
       <div class="group-title">
         <h2>{{t('5地点の比較','Five stations')}}</h2>
         <button type="button" class="more" (click)="open.emit('dense')"
-          [attr.aria-label]="t('14時の5地点を比べる','Compare all stations at 14:00')">14:00</button>
+          [attr.aria-label]="t('14:00の5地点を比べる','Compare all stations at 14:00')">14:00</button>
       </div>
     }
     <div class="station-table">
@@ -182,7 +182,7 @@
           @for (s of model.sorted(); track s.id) {
             <tr [class.selected]="place === s">
               <th scope="row">
-                <button type="button" [attr.aria-pressed]="place === s" [attr.aria-label]="s.name" (click)="select(s)">
+                <button type="button" [attr.aria-pressed]="place === s" [attr.aria-label]="s.id + ' ' + s.name" (click)="select(s)">
                   <span class="id" aria-hidden="true">{{s.id}}</span>
                   {{s.name}}
                   @if (place === s) { <sample-glyph name="tick"/> }
