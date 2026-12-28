@@ -100,15 +100,11 @@ for(const profile of profiles){
     await info.attach(profile+'-'+width+'-'+zoom+'-'+scale,{body:JSON.stringify(geometry),contentType:'application/json'});
     await info.attach(profile+'-'+width+'-'+zoom+'-'+scale+'-plot',{body:await surface.screenshot(),contentType:'image/png'});
     assertReadable(geometry);
-    // Check each time scale at the narrowest, largest-text setting.
-    // The other sizes exercise geometry with the same underlying tasks.
-    if(width===320 && zoom===200){
-     await expect(region).toHaveRole('region');
-     await expect(region).toHaveAccessibleName('申請処理の工程の図');
-     await expect(region).toHaveAttribute('tabindex','0');
-     await expect(table.getByRole('rowheader')).toHaveText(['提出','承認']);
-     await expect(approval.getByText('未取得',{exact:true})).toBeVisible();
-    }
+    await expect(region).toHaveRole('region');
+    await expect(region).toHaveAccessibleName('申請処理の工程の図');
+    await expect(region).toHaveAttribute('tabindex','0');
+    await expect(table.getByRole('rowheader')).toHaveText(['提出','承認']);
+    await expect(approval.getByText('未取得',{exact:true})).toBeVisible();
     const size=await region.evaluate(root=>({client:root.clientWidth,scroll:root.scrollWidth}));
     let keyboard=null;
     if(width===320){

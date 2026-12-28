@@ -74,7 +74,15 @@ for(const profile of uiProfiles.profiles){
   }
   test('Dialog nonmodal/outside, keyboard move/resize and maximize/restore',async({page})=>{
    await page.getByLabel('Modal',{exact:true}).uncheck();await page.getByLabel('外側クリック終了',{exact:true}).check();await page.getByRole('button',{name:'編集Dialogを開く',exact:true}).click();const dialog=page.getByRole('dialog',{name:'申請の編集'});expect(await dialog.evaluate(element=>element.matches(':modal'))).toBe(false);
-   const before=await dialog.boundingBox();await dialog.getByRole('button',{name:'ダイアログを移動',exact:true}).focus();await page.keyboard.press('ArrowRight');const moved=await dialog.boundingBox();expect(moved!.x).toBeGreaterThan(before!.x);await dialog.getByRole('button',{name:'ダイアログのサイズを変更',exact:true}).focus();await page.keyboard.press('ArrowRight');const resized=await dialog.boundingBox();expect(resized!.width).toBeGreaterThan(moved!.width);
+   const before=await dialog.boundingBox();
+   await dialog.getByRole('button',{name:'ダイアログを移動',exact:true}).focus();
+   await page.keyboard.press('ArrowRight');
+   await expect.poll(async()=> (await dialog.boundingBox())?.x).toBeGreaterThan(before!.x);
+   const moved=await dialog.boundingBox();
+   await dialog.getByRole('button',{name:'ダイアログのサイズを変更',exact:true}).focus();
+   await page.keyboard.press('ArrowRight');
+   await expect.poll(async()=> (await dialog.boundingBox())?.width).toBeGreaterThan(moved!.width);
+   const resized=await dialog.boundingBox();
    await dialog.getByRole('button',{name:'最大化',exact:true}).click();
    await expect(dialog).toHaveAttribute('data-maximized','true');
    await expect.poll(async()=> (await dialog.boundingBox())?.width).toBeGreaterThan(resized!.width);
