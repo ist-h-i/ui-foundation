@@ -504,8 +504,26 @@ export class DrawingSurface {
     this.view(zoomAbout(v,v.zoom*Math.exp(-event.deltaY*unit*.003),{x:event.clientX-rect.left,y:event.clientY-rect.top}));
   }
 
-  /** The owner's accepted object ID for relative keyboard navigation in a read-only figure. */
-  readonly navigationAnchor=input<Signal<string|null>>();
+  /** Pass the same signal as [state]="chart()" to follow a read-only chart between renders. */
+  readonly navigationState=input<Signal<DrawingState>>();
+
+  private navigationItems(state:DrawingState) {
+    const page=currentPage(state);
+    const scene=this.cache.get(page);
+    const index=drawingIndex(page);
+    const unit=(id:string)=>{
+      const group=index.objects.get(id)?.groupId;
+      return group?index.root(group):id;
+    };
+    // A selected group's primary can be its last child even when traversal entered at its first.
+    const items=new Map<string,DrawingItem>();
+    for (const item of scene.items) {
+      if (scene.locked.has(item.id)) continue;
+      const id=unit(item.id);
+      if (!items.has(id)) items.set(id,item);
+    }
+    return {items,unit};
+  }
 
   protected key(event: KeyboardEvent) {
     if (event.defaultPrevented || event.isComposing || event.keyCode===229 || this.blocked() ||
@@ -566,35 +584,38 @@ export class DrawingSurface {
       return;
     }
     if (['Home','End','PageDown','PageUp'].includes(key)) {
-      const scene=this.cache.get(page);
-      const index=drawingIndex(page);
-      const unit=(id:string)=>{
-        const group=index.objects.get(id)?.groupId;
-        return group?index.root(group):id;
-      };
-      // A selected group's primary is its last child even when traversal entered at its first child.
-      const items=new Map<string,DrawingItem>();
-      for (const item of scene.items) {
-        if (scene.locked.has(item.id)) continue;
-        const id=unit(item.id);
-        if (!items.has(id)) items.set(id,item);
-      }
+      // A table click or an earlier keystroke can change both selection and zoomed
+      // viewport before the next render. Never carry a key across a page or load.
+      const source=this.readonly()?this.navigationState():undefined;
+      const samePage=(value:DrawingState)=>value.session===state.session && value.pageId===state.pageId;
+      const active=source?.()??state;
+      if (!samePage(active)) return;
+      const {items,unit}=this.navigationItems(active);
       if (!items.size) return;
       const order=[...items.keys()];
-      // A table click or an earlier key can update the owner before the next render.
-      // Never infer acceptance from an emitted selection or navigate a different page's IDs.
-      const anchor=this.readonly() && (key==='PageDown' || key==='PageUp')?this.navigationAnchor():undefined;
-      const primary=anchor?anchor():state.selection.primary;
+      const primary=active.selection.primary;
       const current=primary?order.indexOf(unit(primary)):-1;
-      if (anchor && primary!==null && current<0) return;
+      if (source && primary!==null && current<0 && (key==='PageDown' || key==='PageUp')) return;
       const next=key==='Home'?0:key==='End'?items.size-1:
         Math.max(0,Math.min(items.size-1,current+(key==='PageDown'?1:-1)));
-      const item=items.get(order[next])!;
+      const target=order[next];
+      let item=items.get(target)!;
       edit({type:'select',ids:[item.id],toggle:event.shiftKey});
-      const center=toScreen({x:item.bounds.x+item.bounds.width/2,y:item.bounds.y+item.bounds.height/2},state.viewport);
+      const accepted=source?.()??state;
+      if (source) {
+        // A request can be refused, or the accepted group can have different geometry.
+        const selected=accepted.selection.primary;
+        if (!samePage(accepted) || !selected) return;
+        const latest=this.navigationItems(accepted);
+        const visible=latest.items.get(target);
+        if (!visible || latest.unit(selected)!==target) return;
+        item=visible;
+      }
+      const viewport=accepted.viewport;
+      const center=toScreen({x:item.bounds.x+item.bounds.width/2,y:item.bounds.y+item.bounds.height/2},viewport);
       const {width,height}=this.size;
       if (center.x<0 || center.y<0 || center.x>width || center.y>height) {
-        edit({type:'viewport',viewport:{...state.viewport,x:state.viewport.x+width/2-center.x,y:state.viewport.y+height/2-center.y}});
+        edit({type:'viewport',viewport:{...viewport,x:viewport.x+width/2-center.x,y:viewport.y+height/2-center.y}});
       }
       return;
     }

@@ -126,7 +126,7 @@ function project(id:Station) {
             </div>
           </div>
           <ui-drawing-surface #figure class="ui-drawing-figure" [state]="diagram()" [readonly]="true"
-            [navigationAnchor]="selectedLabel" (intent)="draw($event)"
+            [navigationState]="diagram" (intent)="draw($event)"
             [label]="t('秒ごとの流入量。表から時刻を選べます','Inflow by second. Select a time in the table.')"/>
           <ui-playback-controls [controller]="clock"/>
         </div>
@@ -222,7 +222,6 @@ export class AnalysisApp {
   readonly rows=computed(()=>this.clock.data()?.series[this.station()]??[]);
   private readonly playing=computed(()=>this.clock.state().playing);
   readonly activeTime=computed(()=>this.rows().filter(p=>p.timeMs<=this.clock.frame().timeMs).at(-1)?.timeMs);
-  readonly selectedLabel=computed(()=>this.activeTime()==null?null:'label'+this.activeTime());
   readonly notes=signal({A:'',B:''});
   readonly rejected=signal(0);
   private generation=0;
@@ -270,7 +269,7 @@ export class AnalysisApp {
       if(current)objects.push(makeDrawingObject('rect',layer,{x:center-barWidth/2,y:height-3,width:barWidth,height:3},
         {id:'mark'+timeMs,groupId,name:seconds,fill:accent,strokeWidth:0}));
     });
-    const primary=this.selectedLabel();
+    const primary=this.activeTime()==null?null:'label'+this.activeTime();
     return {...base,selection:{primary,ids:primary?[primary]:[]},
       document:{...base.document,pages:[{...page,width,height,groups,objects}]}};
   });

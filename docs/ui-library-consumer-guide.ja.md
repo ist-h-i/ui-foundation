@@ -606,9 +606,9 @@ export class Player {
 
 ### 読み取り専用のグラフと表を連動させる
 
-表、グラフ、再生位置で同じ観測値を選ぶ画面では、親で受理した図形 ID を `Signal<string | null>` として共有します。たとえば `[readonly]="true"` の `DrawingSurface` に `[navigationAnchor]="selectedLabel"` と指定し、`state.selection.primary` にも `selectedLabel()` を使います。シグナル自体を渡すと、表を選んですぐに PageDown や PageUp を押しても、その時点で受理された位置から移動します。親が選択を拒否したときは ID を変えません。
+表、グラフ、再生位置で同じ観測値を選ぶときは、親で確定した選択と表示範囲を一つの `Signal<DrawingState>` にまとめます。たとえば `DrawingSurface` に `[readonly]="true" [state]="diagram()" [navigationState]="diagram"` と指定します。`intent` を受理したら同じシグナルを更新し、拒否した操作は反映しません。これで、表を選んですぐに PageDown や PageUp を押したときも、拡大中に連続して移動したときも、直前に受理された位置が基準になります。
 
-同じ観測値には同じ ID を使ってください。`null` なら先頭から選びます。現在の図に移動先の基準が見つからないときは選択を変えません。入力を省略した場合と編集時は `state` の選択を使います。音声・動画を接続していない `PlaybackControls` は、描画までに元の時刻に戻った場合も、つまみを確定した時刻に合わせます。
+同じ観測値には安定した ID を使います。選択が `null` なら先頭から始まります。移動の基準が見つからない場合や文書のセッション、ページが切り替わった場合は前後への移動を見送ります。編集時と `navigationState` を省略した場合は `state` を使います。音声・動画を接続していない `PlaybackControls` は、描画までに元の時刻に戻った場合も、つまみを確定した時刻に合わせます。
 
 ### 図形編集
 

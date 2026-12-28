@@ -445,9 +445,9 @@ Update reordering from `itemsChange` and avoid saving twice from `moved`. The ap
 
 ### Link a read-only chart to a table
 
-When a table, chart and playback slider share one observation, expose the accepted object ID as a `Signal<string | null>` in the parent. For example, on a `DrawingSurface` with `[readonly]="true"`, bind `[navigationAnchor]="selectedLabel"` and use `selectedLabel()` for `state.selection.primary`. Passing the signal itself lets PageDown and PageUp start at the accepted selection even before a table change renders. Keep the ID unchanged when rejecting a selection.
+When a table, chart and playback slider share one observation, keep the accepted selection and viewport in one `Signal<DrawingState>` in the parent. For example, bind `[readonly]="true" [state]="diagram()" [navigationState]="diagram"` on `DrawingSurface`. Update that same signal when accepting an `intent`. Leave it unchanged on rejection. PageDown and PageUp can then use the most recently accepted position even after a table click or several keys while zoomed in, before the next render.
 
-Use a stable ID for each observation. A null selection starts at the first item. If the anchor cannot be located in the current figure, the selection stays unchanged. Editing and surfaces without this input use the selection from `state`. Without attached audio or video, `PlaybackControls` realigns the thumb with the accepted time even when several inputs return to the original time before the next render.
+Use a stable ID for each observation. A null selection starts at the first item. Relative navigation pauses if the current item cannot be found or the session or page has changed. Editing and surfaces without `navigationState` use `state`. Without attached audio or video, `PlaybackControls` realigns the thumb with the accepted time even when several inputs return to the original time before the next render.
 
 ### Drawing editor
 

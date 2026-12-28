@@ -15798,7 +15798,7 @@
     },
     {
       "path": "templates/angular/drawing-surface.ts",
-      "sha256": "d13f25f9c3fb41a1d6286fb073ac236e3c4bfee41b6f75643d38a4e3a7497c42",
+      "sha256": "e3ecdc3041af8e9fbd0ffeb9fca207e1392501777b004c6681651cca7ba67320",
       "declarations": [
         {
           "name": "DrawingSurface",
@@ -15885,10 +15885,10 @@
               "declaration": "zoomAt(zoom: number): void"
             },
             {
-              "name": "navigationAnchor",
+              "name": "navigationState",
               "kind": "input",
-              "declaration": "readonly navigationAnchor=input<Signal<string|null>>();",
-              "initializer": "input<Signal<string|null>>()"
+              "declaration": "readonly navigationState=input<Signal<DrawingState>>();",
+              "initializer": "input<Signal<DrawingState>>()"
             }
           ]
         }

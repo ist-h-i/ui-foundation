@@ -226,6 +226,39 @@ test('table, chart and slider use the same accepted reading across a burst of in
   await burst(['End', 'PageUp'], 3, '49');
 });
 
+test('zoomed keyboard reversal keeps the accepted observation inside the chart', async ({page}) => {
+  await page.goto('/catalog/integration/analysis?lang=en');
+  const chart=page.locator('[data-surface]');
+  const middle=chart.locator('[data-object=bar2000]');
+  await expect(middle).toBeVisible();
+  await page.locator('[data-point="2000"]').click();
+  await expect(page.locator('[data-seek]')).toHaveValue('2000');
+  await chart.focus();
+  await chart.scrollIntoViewIfNeeded();
+  const width=await middle.evaluate(bar=>{
+    const box=bar.getBoundingClientRect();
+    bar.dispatchEvent(new WheelEvent('wheel',{ctrlKey:true,deltaY:-1000,clientX:box.x+box.width/2,
+      clientY:box.y+box.height/2,bubbles:true,cancelable:true}));
+    return box.width;
+  });
+  await expect.poll(()=>middle.evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(width*3);
+  await expect(middle).toBeInViewport();
+  await chart.evaluate(async el=>{
+    for(const key of ['PageDown','PageUp']) {
+      el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+      el.dispatchEvent(new KeyboardEvent('keyup',{key,bubbles:true}));
+    }
+    await new Promise<void>(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())));
+  });
+  await expect(page.locator('[data-seek]')).toHaveValue('2000');
+  await expect(page.locator('[data-point][aria-pressed="true"]')).toHaveAttribute('data-point','2000');
+  await expect(chart).toBeFocused();
+  await expect(middle).toBeInViewport();
+  await chart.press('PageDown');
+  await expect(chart.locator('[data-object=bar3000]')).toBeInViewport();
+  await expect(page.locator('[data-seek]')).toHaveValue('3000');
+});
+
 test('choosing the current label seeks to the start of that second while paused or playing',async({page})=>{
   await page.goto('/catalog/integration/analysis?lang=en');
   const range=page.locator('[data-seek]');
