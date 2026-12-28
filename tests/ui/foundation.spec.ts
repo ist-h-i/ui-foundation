@@ -325,3 +325,72 @@ test('a custom option template reflects the application value while the listbox 
  await expect(second.locator('strong bdi')).toHaveText('App B');
  await expect(second.locator('svg[aria-hidden=true]')).toBeVisible();
 });
+
+test('long custom choices leave a clear checkmark at 200% in both directions', async ({page}) => {
+  await page.setViewportSize({width:320,height:820});
+  const list = page.getByRole('listbox',{name:'App list'});
+  await page.evaluate(() => (window as any).__stage.profile.set('dense'));
+  await expect(page.locator('main')).toHaveAttribute('data-ui-profile','dense');
+  await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+    (window as any).__stage.localeChoices = [{value:'a',label:'HardwareSetId'},{value:'b',label:'App B'}];
+  });
+  await page.evaluate(() => (window as any).__stage.profile.set('guided'));
+  await expect(page.locator('main')).toHaveAttribute('data-ui-profile','guided');
+  const first = list.getByRole('option',{name:'HardwareSetId'});
+  await expect(first.locator('strong bdi')).toHaveText('HardwareSetId');
+  for (const direction of ['ltr','rtl']) {
+    await list.evaluate((node,dir) => node.setAttribute('dir',dir),direction);
+    const layout = await first.evaluate(row => {
+      const bounds = row.getBoundingClientRect();
+      const mark = row.querySelector('svg')!.getBoundingClientRect();
+      const range = document.createRange();
+      range.selectNodeContents(row.querySelector('bdi')!);
+      const text = Array.from(range.getClientRects());
+      const rtl = getComputedStyle(row).direction === 'rtl';
+      return {
+        separated: text.length > 0 && text.every(rect => rtl ? rect.left > mark.right : rect.right < mark.left),
+        contained: [...text,mark].every(rect => rect.left >= bounds.left && rect.right <= bounds.right &&
+          rect.top >= bounds.top && rect.bottom <= bounds.bottom),
+        fits: row.scrollWidth <= row.clientWidth + 1,
+      };
+    });
+    expect.soft(layout,direction).toEqual({separated:true,contained:true,fits:true});
+  }
+  await first.click();
+  await expect(first).toHaveAttribute('aria-selected','false');
+  await expect(first.locator('svg')).toHaveCount(0);
+});
+
+test('selection and the active outline survive palettes where muted or focus matches the selection fill',async({page})=>{
+  const list = page.getByRole('listbox',{name:'App list'});
+  const first = list.getByRole('option',{name:'App A'});
+  const second = list.getByRole('option',{name:'App B'});
+  await list.evaluate(node=>{
+    node.style.setProperty('--ui-color-selected-surface','var(--ui-color-focus)');
+    node.style.setProperty('--ui-color-selected-text','#fff');
+  });
+  await list.press('Home');
+  await expect(list).toHaveAttribute('aria-activedescendant',(await first.getAttribute('id'))!);
+  const outline = await first.evaluate(row=>{
+    const style=getComputedStyle(row);
+    return style.outlineStyle!=='none' && parseFloat(style.outlineWidth)>0 && style.outlineColor!==style.backgroundColor;
+  });
+  expect.soft(outline,'keyboard focus inside the selected row').toBe(true);
+  await list.press('ArrowDown');
+  await expect(list).toHaveAttribute('aria-activedescendant',(await second.getAttribute('id'))!);
+  await list.evaluate(node=>node.style.setProperty('--ui-color-selected-surface','var(--ui-color-muted)'));
+  await page.evaluate(()=>{
+    (window as any).__stage.localeChoices=[{value:'a',label:'App A',disabled:true},{value:'b',label:'App B'}];
+  });
+  await page.evaluate(() => (window as any).__stage.profile.set('dense'));
+  await expect(first).toHaveAttribute('aria-disabled','true');
+  await expect(first).toHaveAttribute('aria-selected','true');
+  await expect(first.locator('svg')).toBeVisible();
+  const colors = await first.evaluate(row=>{
+    const style=getComputedStyle(row);
+    return {text:style.color,check:getComputedStyle(row.querySelector('path')!).stroke,fill:style.backgroundColor};
+  });
+  expect.soft(colors.text).not.toBe(colors.fill);
+  expect.soft(colors.check).not.toBe(colors.fill);
+});

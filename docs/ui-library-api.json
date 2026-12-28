@@ -22212,7 +22212,7 @@
     },
     {
       "path": "templates/angular/listbox.ts",
-      "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+      "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
       "declarations": [
         {
           "names": [

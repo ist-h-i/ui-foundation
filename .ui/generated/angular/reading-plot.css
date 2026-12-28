@@ -99,20 +99,21 @@
   background: linear-gradient(var(--ui-color-series), var(--ui-color-series-end));
 }
 .current .mark { background: var(--ui-color-link); }
+.curve { font-weight: var(--ui-weight-medium); }
 .curve .mark { background: none; }
 .curve .mark::before, .curve .current .mark::after {
   content: "";
   grid-area: 1 / 1;
-  inline-size: calc(var(--ui-border-focus) * 2);
+  inline-size: calc(var(--ui-border-focus) * 3);
   aspect-ratio: 1;
   border-radius: var(--ui-radius-pill);
-  border: var(--ui-border-control) solid var(--ui-color-series);
+  border: var(--ui-border-icon, var(--ui-border-control)) solid var(--ui-color-series);
   background: var(--ui-color-surface);
 }
 .curve .current .mark::before {
-  inline-size: calc(var(--ui-border-focus) * 5);
+  inline-size: calc(var(--ui-border-focus) * 6);
   border: var(--ui-border-focus) solid var(--ui-color-link);
-  box-shadow: 0 0 0 var(--ui-space-control-y) color-mix(in srgb, var(--ui-color-link) calc(var(--ui-opacity-series) * 100%), transparent);
+  box-shadow: 0 0 0 var(--ui-space-control-y) color-mix(in srgb, var(--ui-color-link) calc(var(--ui-opacity-series) * var(--ui-opacity-guide) * 100%), transparent);
 }
 .curve .current .mark::after { background: var(--ui-color-link); border: 0; }
 .curve .current .measure::before {
@@ -187,6 +188,11 @@ button:focus-visible, .plot:has(input:focus-visible) {
 .dense .tick.leading { justify-content: start; }
 .dense .tick.trailing { justify-content: end; }
 @container ui-readings (max-width: 44rem) {
+  /* Reserve room for adjacent measurements on a narrow slider. */
+  .curve { font-weight: inherit; }
+  .curve .mark::before, .curve .current .mark::after { inline-size: calc(var(--ui-border-focus) * 2); }
+  .curve .sample:not(.current) .mark::before { border-width: var(--ui-border-control); }
+  .curve .current .mark::before { inline-size: calc(var(--ui-border-focus) * 5); }
   .plot { grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: var(--ui-size-chart-small) max(var(--ui-size-control), calc(var(--ui-text-small) * 2.5)); }
   .grid-line.wide, .secondary, button { display: none; }
   .grid-line.narrow { display: grid; }

@@ -4147,7 +4147,7 @@
       "category": "runtime-input",
       "detail": "listbox-public-viewport-height",
       "disposition": "retained-warning",
-      "source_sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+      "source_sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
       "producer": "height input → configurationProblem の finite positive/null 検査 → virtual CDK または nonvirtual native listbox の block-size.px。null は CSS semantic collection-viewport を使う。",
       "reason": "public viewport の任意正数は semantic token 準拠ではなく、通常 UI の表示寸法。virtual/nonvirtual 切替で consumer 自体も変わるので、片側だけの成功や numeric guard で一括例外にできない。",
       "remaining_scope": "任意高さと任意 projected choice/全 option 数、すべての CDK/非同期 input・range・DOM 更新順序、全 CSS override での内容到達性は未確認。",
@@ -4161,19 +4161,19 @@
         {
           "file": "templates/angular/listbox.ts",
           "anchor": "[style.block-size.px]=\"height()\"",
-          "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+          "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/listbox.ts",
           "anchor": "protected readonly configurationProblem",
-          "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+          "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/listbox.ts",
           "anchor": "this.destroy.onDestroy(()=>{if(this.domFrame",
-          "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+          "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -4213,7 +4213,7 @@
       "category": "virtual-scroll",
       "detail": "listbox-fixed-row-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+      "source_sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
       "producer": "public itemHeight または semantic measure span の正の getBoundingClientRect().height → rowSize() → CDK itemSize と row block-size/option min-block-size。",
       "reason": "行高は計測値か任意入力。明示値の finite/positive validation と rowSize>0 描画条件は、内容/CSS 実高と engine 固定高の一致や semantic token 準拠を全状態で証明しない。",
       "remaining_scope": "任意 choice template の高さ、variable-height 内容、すべての CSS/cascade・測定と CDK range の競合順序は未証明。",
@@ -4227,19 +4227,19 @@
         {
           "file": "templates/angular/listbox.ts",
           "anchor": "[style.block-size.px]=\"rowSize()\"",
-          "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+          "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/listbox.ts",
           "anchor": "protected readonly rowSize=",
-          "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+          "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/listbox.ts",
           "anchor": "afterRenderEffect(onCleanup=>{const measure=",
-          "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+          "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -4285,7 +4285,7 @@
       "category": "virtual-scroll",
       "detail": "listbox-measured-row-inline-size",
       "disposition": "retained-warning",
-      "source_sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+      "source_sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
       "producer": "CDK viewport.elementRef.nativeElement.clientWidth の正値 → viewportInline signal → rendered wrapper inline-size.px。",
       "reason": "scrollbar を除く DOM 幅の複製。幅>0 guard と ResizeObserver はあるが、hidden 中の stale 値や任意 CSS border/box/overflow と行内容実幅との一致は実行時依存で token 同一性ではない。",
       "remaining_scope": "任意 scrollbar/box-sizing/外部 CSS と viewport 再作成 timing 全域での幅一致は未確認。",
@@ -4299,19 +4299,19 @@
         {
           "file": "templates/angular/listbox.ts",
           "anchor": "[style.inline-size.px]=\"viewportInline()\"",
-          "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+          "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/listbox.ts",
           "anchor": "protected readonly viewportInline=",
-          "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+          "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/listbox.ts",
           "anchor": "const width=viewport.elementRef.nativeElement.clientWidth",
-          "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+          "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -4345,7 +4345,7 @@
       "category": "runtime-input",
       "detail": "listbox-public-viewport-height",
       "disposition": "retained-warning",
-      "source_sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+      "source_sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
       "producer": "height input → configurationProblem の finite positive/null 検査 → virtual CDK または nonvirtual native listbox の block-size.px。null は CSS semantic collection-viewport を使う。",
       "reason": "public viewport の任意正数は semantic token 準拠ではなく、通常 UI の表示寸法。virtual/nonvirtual 切替で consumer 自体も変わるので、片側だけの成功や numeric guard で一括例外にできない。",
       "remaining_scope": "任意高さと任意 projected choice/全 option 数、すべての CDK/非同期 input・range・DOM 更新順序、全 CSS override での内容到達性は未確認。",
@@ -4359,19 +4359,19 @@
         {
           "file": "templates/angular/listbox.ts",
           "anchor": "[style.block-size.px]=\"height()\"",
-          "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+          "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/listbox.ts",
           "anchor": "protected readonly configurationProblem",
-          "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+          "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/listbox.ts",
           "anchor": "this.destroy.onDestroy(()=>{if(this.domFrame",
-          "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+          "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
@@ -4411,7 +4411,7 @@
       "category": "virtual-scroll",
       "detail": "listbox-fixed-row-geometry",
       "disposition": "retained-warning",
-      "source_sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+      "source_sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
       "producer": "public itemHeight または semantic measure span の正の getBoundingClientRect().height → rowSize() → CDK itemSize と row block-size/option min-block-size。",
       "reason": "行高は計測値か任意入力。明示値の finite/positive validation と rowSize>0 描画条件は、内容/CSS 実高と engine 固定高の一致や semantic token 準拠を全状態で証明しない。",
       "remaining_scope": "任意 choice template の高さ、variable-height 内容、すべての CSS/cascade・測定と CDK range の競合順序は未証明。",
@@ -4425,19 +4425,19 @@
         {
           "file": "templates/angular/listbox.ts",
           "anchor": "[style.min-block-size.px]=\"virtual()?rowSize():null\"",
-          "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+          "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/listbox.ts",
           "anchor": "protected readonly rowSize=",
-          "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+          "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {
           "file": "templates/angular/listbox.ts",
           "anchor": "afterRenderEffect(onCleanup=>{const measure=",
-          "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
+          "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
           "scope": "生成元・guard・consumerと残る境界のソース参照。"
         },
         {

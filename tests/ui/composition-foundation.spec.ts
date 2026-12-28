@@ -192,3 +192,41 @@ test('find-in-page can reveal scene content hidden until a match',async({page,br
   expect(await page.evaluate(()=>'find' in window && typeof window.find==='function' &&
     window.find('Searchable details'))).toBe(true);
 });
+
+test('a hidden scene header stays out of navigation until its fragment is revealed', async ({page, browserName}) => {
+  const css = await Promise.all(['tokens.css','angular/composition.css']
+    .map(name => readFile('.ui/generated/' + name,'utf8')));
+  for (const width of [390, 1360]) {
+    await page.setViewportSize({width, height: 780});
+    await page.goto('about:blank');
+    await page.setContent(`<style>${css.join('\n')}</style><main class="ui-composition">
+      <div class="ui-scene">
+        <header class="ui-scene-header" hidden="until-found">
+          <div class="ui-scene-brand"><a id="place" href="#details">Searchable place</a></div>
+          <div class="ui-scene-tools"><button>Settings</button></div>
+        </header>
+        <section id="details">
+          <span class="ui-view-links" hidden="until-found"><a href="#details">Hidden link</a></span>
+          <button>Details</button>
+        </section>
+      </div>
+    </main>`);
+    const header = page.locator('header');
+    await header.evaluate(element => element.addEventListener('beforematch', () => element.setAttribute('data-revealed', 'yes')));
+    await page.keyboard.press(tab(browserName));
+    expect.soft(await page.evaluate(() => document.activeElement?.textContent), `${width}px initial Tab`).toBe('Details');
+    expect.soft(await header.evaluate(node => node.getBoundingClientRect().height), `${width}px hidden height`).toBe(0);
+    if (browserName === 'chromium') {
+      expect(await page.evaluate(() => 'find' in window && typeof window.find === 'function' &&
+        window.find('Searchable place'))).toBe(true);
+    }
+    await page.evaluate(() => { location.hash = 'place'; });
+    await expect(header).toHaveAttribute('data-revealed', 'yes');
+    await expect(header).not.toHaveAttribute('hidden');
+    await expect(page.locator('#place')).toBeFocused();
+    await page.keyboard.press(tab(browserName));
+    await expect(page.getByRole('button', {name: 'Settings'})).toBeFocused();
+    await page.locator('#place').click();
+    expect(await page.evaluate(() => location.hash)).toBe('#details');
+  }
+});

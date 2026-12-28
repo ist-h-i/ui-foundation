@@ -32,7 +32,9 @@ export class ListChoiceTemplate{
  @if(!visible().length){<p role="status">{{query()?('uiFoundation.listbox.noSearchResults' | uiStableMessage):('uiFoundation.listbox.noOptions' | uiStableMessage)}}</p>}}
  @if(hint()){<p [id]="controlId()+'-hint'">{{hint()}}</p>}@if(valueProblem()){<p [id]="controlId()+'-problem'" role="alert">{{valueProblem()}}</p>}@if(error()){<p [id]="controlId()+'-error'" role="alert">{{error()}}</p>}<p role="status" aria-atomic="true">{{selectionStatus()}}</p>
  <ng-template #row let-option let-index="index"><div role="option" class="ui-listbox-option" [style.min-block-size.px]="virtual()?rowSize():null" [id]="optionId(option.value)" [attr.data-list-value]="option.value" [attr.aria-label]="option.label" [attr.aria-selected]="selected().includes(option.value)" [attr.aria-disabled]="option.disabled||disabledState()" [attr.aria-posinset]="groupPosition(option)" [attr.aria-setsize]="groupCount(option)" [class.ui-listbox-option--active]="active()===option.value" [class.ui-listbox-option--selected]="selected().includes(option.value)" (mousedown)="$event.preventDefault()" (click)="choose(option)">
- @if(choiceTemplate()){<ng-container [ngTemplateOutlet]="choiceTemplate()!.template" [ngTemplateOutletContext]="{$implicit:option,selected:selected().includes(option.value),active:active()===option.value,index}" />}@else{@if(option.group){<span class="ui-listbox-group" aria-hidden="true">{{option.group}}</span>}<span>{{option.label}}</span>}
+ @if(choiceTemplate()){
+  <div class="ui-listbox-content"><ng-container [ngTemplateOutlet]="choiceTemplate()!.template" [ngTemplateOutletContext]="{$implicit:option,selected:selected().includes(option.value),active:active()===option.value,index}" /></div>
+ }@else{@if(option.group){<span class="ui-listbox-group" aria-hidden="true">{{option.group}}</span>}<span>{{option.label}}</span>}
  @if(selected().includes(option.value)){
   <svg aria-hidden="true" focusable="false" class="ui-listbox-check" viewBox="0 0 24 24">
    <path d="m5 12 4 4 10-10" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"/>
@@ -44,6 +46,9 @@ export class ListChoiceTemplate{
   position:relative;
   padding-inline-end:calc(var(--ui-space-control-x) + var(--ui-size-icon) + var(--ui-space-control-gap));
  }
+ .ui-listbox-content{
+  min-inline-size:0;min-block-size:0;overflow:auto;overflow-wrap:anywhere;
+ }
  .ui-listbox-option--selected{
   color:var(--ui-color-selected-text);
   background:var(--ui-color-selected-surface);
@@ -54,7 +59,13 @@ export class ListChoiceTemplate{
   inline-size:var(--ui-size-icon);block-size:var(--ui-size-icon);pointer-events:none;
   stroke-width:var(--ui-border-icon,var(--ui-border-control));
  }
- .ui-listbox-option--active{outline:var(--ui-border-control) solid var(--ui-color-focus);outline-offset:calc(-1*var(--ui-border-control));}.ui-listbox-option[aria-disabled=true]{color:var(--ui-color-muted);cursor:default;}.ui-listbox-measure{position:absolute;visibility:hidden;pointer-events:none;display:flex;flex-direction:column;box-sizing:border-box;inline-size:0;min-block-size:var(--ui-size-collection-item);padding-block:var(--ui-space-control-y);border-block-end:var(--ui-border-control) solid transparent;}p{overflow-wrap:anywhere;margin-block:var(--ui-space-control-gap);}p[role=alert]{color:var(--ui-color-danger);}`})
+ .ui-listbox-option--active{outline:var(--ui-border-focus) solid currentColor;outline-offset:calc(-1*var(--ui-border-focus));}
+ .ui-listbox-option[aria-disabled=true]{
+  color:var(--ui-color-muted);
+  background:var(--ui-color-disabled-surface);
+  cursor:default;
+ }
+ .ui-listbox-measure{position:absolute;visibility:hidden;pointer-events:none;display:flex;flex-direction:column;box-sizing:border-box;inline-size:0;min-block-size:var(--ui-size-collection-item);padding-block:var(--ui-space-control-y);border-block-end:var(--ui-border-control) solid transparent;}p{overflow-wrap:anywhere;margin-block:var(--ui-space-control-gap);}p[role=alert]{color:var(--ui-color-danger);}`})
 export class Listbox extends ValueControl<ListboxValue> implements Validator{
  private readonly uiRuntimeText_Listbox=injectUiMessage();
 

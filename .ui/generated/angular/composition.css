@@ -297,7 +297,7 @@
     grid-template-rows: auto 1fr auto;
   }
   .ui-scene > :not(.ui-scene-header) { grid-column: 1 / -1; }
-  .ui-scene-header { display: contents; }
+  .ui-scene-header:not([hidden]) { display: contents; }
   .ui-scene-brand, .ui-scene-tools { grid-area: 1 / 1; min-block-size: var(--ui-size-navigation-rail); }
   .ui-scene-brand { justify-self: start; padding-inline-end: var(--ui-space-control-gap); }
   .ui-scene-tools { grid-column: 2; }
@@ -357,8 +357,21 @@
   .ui-view-links > .ui-entry { flex: 1 0 calc(var(--ui-text-micro) * 4); min-block-size: var(--ui-size-nav-height); }
 }
 /* Preserve native visibility even if this sheet is used without a CSS reset. */
-:is(.ui-scene, .ui-scene-header, .ui-scene-brand, .ui-scene-tools, .ui-view-dock, .ui-view-links)[hidden]:not([hidden="until-found" i]),
-.ui-segments .ui-radio-group__options[data-direction="horizontal"][hidden]:not([hidden="until-found" i]) { display: none; }
+:is(.ui-scene, .ui-scene-header, .ui-scene-brand, .ui-scene-tools, .ui-view-dock, .ui-view-links)[hidden],
+.ui-segments .ui-radio-group__options[data-direction="horizontal"][hidden] { display: none; }
+/* Find-in-page needs a box. Neither display:contents nor an inline span
+   can contain the hidden controls until the browser reveals their parent. */
+@supports (content-visibility: hidden) {
+  :is(.ui-scene, .ui-scene-header, .ui-scene-brand, .ui-scene-tools, .ui-view-dock, .ui-view-links)[hidden="until-found" i],
+  .ui-segments .ui-radio-group__options[data-direction="horizontal"][hidden="until-found" i] {
+    display: block;
+    content-visibility: hidden;
+    min-block-size: 0;
+    padding: 0;
+    border: 0;
+    box-shadow: none;
+  }
+}
 @media (forced-colors: active) {
   .ui-view-links > .ui-entry:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"]):not(:hover) {
     text-decoration: underline;
