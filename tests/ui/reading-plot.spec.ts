@@ -37,7 +37,11 @@ test('the current time stays in the plot even at both ends of a full day on a na
     await slider.press('Home');
     for(const [key,index] of [['Home',0],['ArrowRight',1],['End',23],['ArrowLeft',22]] as const){
       await slider.press(key);
+      // The browser updates the native input before Angular renders the accepted reading.
+      const label=String(index).padStart(2,'0')+':00';
+      await expect(plot.locator('.current bdi')).toHaveText(label);
       await expect(slider).toHaveValue(String(index));
+      await expect(slider).toHaveAttribute('aria-valuetext',new RegExp('^'+index+'時台の申請 '));
       const bounds=await plot.evaluate(el=>{
         const box=el.getBoundingClientRect();
         const current=el.querySelector('.current bdi')!.getBoundingClientRect();
@@ -48,7 +52,7 @@ test('the current time stays in the plot even at both ends of a full day on a na
         return {overlaps,text:el.querySelector('.current bdi')!.textContent,
           outside:Math.max(box.left-current.left,current.right-box.right,el.scrollWidth-el.clientWidth)};
       });
-      expect(bounds.text).toBe(String(index).padStart(2,'0')+':00');
+      expect(bounds.text).toBe(label);
       expect.soft(bounds.overlaps, `${width}px ${zoom}% ${index}:00`).toEqual([]);
       expect.soft(bounds.outside, `${width}px ${zoom}% ${index}:00`).toBeLessThanOrEqual(1);
     }
@@ -116,6 +120,41 @@ test('the last hour in a twelve-point series never obscures the previous tick', 
     expect(gaps.length).toBeGreaterThan(1);
     expect.soft(Math.min(...gaps),width+'px at '+zoom+'%').toBeGreaterThanOrEqual(0);
   }
+});
+
+test('two point buttons before a render can return to the original hour, including a held request',async({page})=>{
+  await page.setViewportSize({width:1360,height:900});
+  await page.goto('/catalog/display');
+  const plot=page.locator('ui-reading-plot');
+  const now='12時台の申請 16件';
+  const later='14時台の申請 28件';
+  const reading=page.locator('[data-reading]');
+  const candidate=page.locator('[data-proposal]');
+  const pressed=plot.getByRole('button',{pressed:true});
+  await expect(pressed).toHaveAccessibleName(now);
+  const choose=(...labels:string[])=>plot.evaluate(async (host,labels)=>{
+    const points=Array.from(host.querySelectorAll('button'));
+    for(const label of labels){
+      const point=points.find(button=>button.getAttribute('aria-label')===label);
+      if(!point?.getClientRects().length)throw new Error('Missing point: '+label);
+      point.click();
+    }
+    // A reversal starts and ends on the same label. Check it after the queued render.
+    await new Promise<void>(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done())));
+  },labels);
+  await choose(later,now);
+  await expect(reading).toHaveText(now);
+  await expect(pressed).toHaveAccessibleName(now);
+  await expect(plot.locator('.current bdi')).toHaveText('12:00');
+  await page.getByLabel('時刻の変更を保留').check();
+  await choose(now);
+  await expect(candidate).toHaveCount(0);
+  await choose(later,now);
+  await expect(candidate).toHaveText('候補　'+now);
+  await choose(later);
+  await expect(candidate).toHaveText('候補　'+later);
+  await expect(reading).toHaveText(now);
+  await expect(pressed).toHaveAccessibleName(now);
 });
 
 test('successive native steps in one frame accumulate, including a return to the starting position',async({page})=>{

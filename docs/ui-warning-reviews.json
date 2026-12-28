@@ -10652,7 +10652,7 @@
       "category": "runtime-input",
       "detail": "reading-plot-curve",
       "disposition": "retained-warning",
-      "source_sha256": "9a9c6fe849b4a32a186c1d01e438753d66962983ffe4e39df0a778bcec45a2e8",
+      "source_sha256": "fefc760c17916ce1c2aad7209fbb583fb251304750e6f9cfa7bd26de5da860aa",
       "producer": "plotGeometry → 100 × (n − 1) / n → 折れ線の幅",
       "reason": "折れ線の両端を最初と最後の測定点の中心に合わせる。幅は等間隔の点数で決まる。",
       "verified_scope": "2件以上で算出し、測定点の幅の半分ずつを両端から除く。",
@@ -10665,7 +10665,7 @@
         {
           "file": "templates/angular/reading-plot.ts",
           "anchor": "[style.width.%]=\"data.span\"",
-          "sha256": "9a9c6fe849b4a32a186c1d01e438753d66962983ffe4e39df0a778bcec45a2e8",
+          "sha256": "fefc760c17916ce1c2aad7209fbb583fb251304750e6f9cfa7bd26de5da860aa",
           "scope": "折れ線の割合を反映"
         },
         {
@@ -10705,7 +10705,7 @@
       "category": "runtime-input",
       "detail": "reading-plot-level",
       "disposition": "retained-warning",
-      "source_sha256": "9a9c6fe849b4a32a186c1d01e438753d66962983ffe4e39df0a778bcec45a2e8",
+      "source_sha256": "fefc760c17916ce1c2aad7209fbb583fb251304750e6f9cfa7bd26de5da860aa",
       "producer": "plotGeometry → value / maximum × 100 → height.%",
       "reason": "測定値と上限から高さを求める。欠測、範囲外とゼロを区別する。",
       "verified_scope": "正かつ有限の最大値を使い、各値が有限で0以上、最大値以下であることを検査。",
@@ -10718,7 +10718,7 @@
         {
           "file": "templates/angular/reading-plot.ts",
           "anchor": "[style.height.%]=\"data.percent[i]\"",
-          "sha256": "9a9c6fe849b4a32a186c1d01e438753d66962983ffe4e39df0a778bcec45a2e8",
+          "sha256": "fefc760c17916ce1c2aad7209fbb583fb251304750e6f9cfa7bd26de5da860aa",
           "scope": "測定点と棒の割合を反映"
         },
         {
@@ -10758,7 +10758,7 @@
       "category": "runtime-input",
       "detail": "reading-plot-scrub",
       "disposition": "retained-warning",
-      "source_sha256": "9a9c6fe849b4a32a186c1d01e438753d66962983ffe4e39df0a778bcec45a2e8",
+      "source_sha256": "fefc760c17916ce1c2aad7209fbb583fb251304750e6f9cfa7bd26de5da860aa",
       "producer": "plotGeometry → 100 × (n − 1) / n → スライダーの幅",
       "reason": "スライダーの両端を最初と最後の測定点の中心に合わせる。幅は等間隔の点数で決まる。",
       "verified_scope": "2件以上で算出し、測定点の幅の半分ずつを両端から除く。",
@@ -10771,7 +10771,7 @@
         {
           "file": "templates/angular/reading-plot.ts",
           "anchor": "[style.width.%]=\"data.span\"",
-          "sha256": "9a9c6fe849b4a32a186c1d01e438753d66962983ffe4e39df0a778bcec45a2e8",
+          "sha256": "fefc760c17916ce1c2aad7209fbb583fb251304750e6f9cfa7bd26de5da860aa",
           "scope": "スライダーの割合を反映"
         },
         {

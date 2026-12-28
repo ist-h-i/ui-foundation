@@ -95,20 +95,23 @@ export class ReadingPlot {
   }
 
   private readonly injector = inject(Injector);
-  private pending = false;
+  private pending: { index: number; slider: HTMLInputElement | undefined } | undefined;
 
   protected choose(index: number, slider?: HTMLInputElement): void {
     if (!Number.isSafeInteger(index) || index < 0 || index >= this.points().length) return;
-    // Native key repeats and reversals can precede the next Angular frame.
-    // Let them accumulate, then reconcile a rejected or deferred request.
-    if (slider && !this.pending) {
-      this.pending = true;
+    // A second button can reverse a request before selected() reflects it.
+    // Only the parent can accept the position. Keep the native range in sync
+    // even if the controls switch during a resize or the request is rejected.
+    if (!slider && index === (this.pending?.index ?? this.selected())) return;
+    if (!this.pending) {
       afterNextRender(() => {
-        this.pending = false;
-        if (slider.isConnected && slider.valueAsNumber !== this.selected()) slider.valueAsNumber = this.selected();
+        const range = this.pending?.slider;
+        this.pending = undefined;
+        if (range?.isConnected && range.valueAsNumber !== this.selected()) range.valueAsNumber = this.selected();
       }, { injector: this.injector });
     }
-    if (slider || index !== this.selected()) this.selectedChange.emit(index);
+    this.pending = { index, slider: slider ?? this.pending?.slider };
+    this.selectedChange.emit(index);
   }
 
   protected keepFocus(event: FocusEvent): void {
