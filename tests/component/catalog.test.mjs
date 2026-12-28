@@ -64,6 +64,8 @@ async function mount(t, component) {
   await app.whenStable();
   return async (target, value) => {
     const control = typeof target === 'string' ? element(target) : target;
+    assert.equal(control.disabled, false, control.id || control.outerHTML);
+    assert.ok(!control.readOnly, control.id || control.outerHTML);
     if (value === undefined) {
       control.click();
     } else {
