@@ -83,6 +83,9 @@ for(const profile of profiles){
   test.setTimeout(90_000);
   await openSpecialistCatalog(page,profile);await openSpecialistSurface(page,'Gantt');
   const gantt=page.locator('#gantt ui-gantt'),surface=gantt.locator('.ui-specialist-surface'),region=gantt.locator('.ui-specialist-plot-scroll');
+  await expect(region).toHaveRole('region');
+  await expect(region).toHaveAccessibleName('申請処理の工程の図');
+  await expect(region).toHaveAttribute('tabindex','0');
   const evidence=[];
   for(const {width,zoom} of [{width:320,zoom:200},{width:1440,zoom:100},{width:320,zoom:100},{width:1440,zoom:200}]){
    await page.setViewportSize({width,height:900});await page.evaluate(zoom=>document.documentElement.style.fontSize=zoom+'%',zoom);
@@ -93,7 +96,6 @@ for(const profile of profiles){
     await info.attach(profile+'-'+width+'-'+zoom+'-'+scale,{body:JSON.stringify(geometry),contentType:'application/json'});
     await info.attach(profile+'-'+width+'-'+zoom+'-'+scale+'-plot',{body:await surface.screenshot(),contentType:'image/png'});
     assertReadable(geometry);
-    await expect(region).toHaveAttribute('role','region');await expect(region).toHaveAttribute('aria-label','申請処理の工程の図');await expect(region).toHaveAttribute('tabindex','0');
     const size=await region.evaluate(root=>({client:root.clientWidth,scroll:root.scrollWidth}));
     let keyboard=null;
     if(width===320){
@@ -103,7 +105,6 @@ for(const profile of profiles){
      expect(keyboard.movedRight,'native ArrowRight scrolls the plot').toBe(true);expect(keyboard.movedLeft,'native ArrowLeft scrolls the plot').toBe(true);
      expect(keyboard.unreachable,'every rendered label first/last character is fully reachable through native keyboard scrolling').toEqual([]);
     }
-    await expect(gantt.locator('table')).toContainText('提出');await expect(gantt.locator('table')).toContainText('承認');await expect(gantt.locator('table')).toContainText('未取得');
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
     evidence.push({width,zoom,scale,geometry,size,keyboard});
    }
@@ -113,7 +114,13 @@ for(const profile of profiles){
   await page.evaluate(()=>{document.documentElement.style.fontSize='200%';const owner=document.querySelector('main')!;owner.style.setProperty('--ui-text-body','2.125rem');owner.style.setProperty('--ui-space-control-gap','1.125rem');owner.style.setProperty('--ui-leading-body','1.75');});
   await expect.poll(()=>surface.locator('svg text').first().evaluate(text=>getComputedStyle(text).fontSize)).toBe('68px');
   const overridden=await textGeometry(surface);assertReadable(overridden);evidence.push({overridden});
-  const progress=gantt.getByLabel('承認 進捗を編集',{exact:true});await progress.fill('120');await progress.press('Tab');await expect(gantt.locator('[role=alert]')).toContainText('入力内容は保持');await expect(progress).toHaveValue('120');
+  // The task data stays fixed throughout the geometry matrix. Check the
+  // missing progress on the actual approval row before editing it.
+  const table=gantt.getByRole('table');
+  await expect(table.getByRole('rowheader')).toHaveText(['提出','承認']);
+  const approval=table.getByRole('row').filter({has:page.getByRole('rowheader',{name:'承認',exact:true})});
+  await expect(approval.getByText('未取得',{exact:true})).toBeVisible();
+  const progress=approval.getByLabel('承認 進捗を編集',{exact:true});await progress.fill('120');await progress.press('Tab');await expect(gantt.locator('[role=alert]')).toContainText('入力内容は保持');await expect(progress).toHaveValue('120');
   await gantt.getByLabel('時間軸',{exact:true}).selectOption('day');await expect(progress).toHaveValue('120');await progress.fill('40');await progress.press('Tab');await expect(gantt.locator('progress').last()).toHaveAttribute('value','40');
   await page.getByLabel('読取り専用',{exact:true}).check();await expect(progress).toHaveAttribute('readonly','');await page.getByLabel('処理中',{exact:true}).check();await expect(progress).toBeDisabled();await expect(gantt.getByLabel('時間軸',{exact:true})).toBeDisabled();
   await page.getByRole('button',{name:'専門部品を破棄',exact:true}).click();await expect(gantt).toHaveCount(0);await page.getByRole('button',{name:'専門部品を再生成',exact:true}).click();await expect(surface.locator('svg')).toBeVisible();
