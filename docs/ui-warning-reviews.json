@@ -9653,7 +9653,7 @@
         {
           "file": "tests/ui/motion.spec.ts",
           "anchor": "invalid or zero timing and a partially rejected effect batch",
-          "sha256": "9394dad7fd737909dcf95d498dbd1333cc8b243838f954bb9a36633a69ef2ebc",
+          "sha256": "534ebc39f898e6d4e0b8453b489f7214d39aa435334018b6f6ae2c2b2f679647",
           "scope": "動きを完了できない場合に入力や順序を失わないことを確認する。"
         }
       ],
@@ -9700,13 +9700,13 @@
         {
           "file": "tests/ui/motion.spec.ts",
           "anchor": "a keyboard preview can return or commit once",
-          "sha256": "9394dad7fd737909dcf95d498dbd1333cc8b243838f954bb9a36633a69ef2ebc",
+          "sha256": "534ebc39f898e6d4e0b8453b489f7214d39aa435334018b6f6ae2c2b2f679647",
           "scope": "確定の通知回数と処理中の要求を確認する。"
         },
         {
           "file": "tests/ui/motion.spec.ts",
           "anchor": "row removal, explicit disable and destruction",
-          "sha256": "9394dad7fd737909dcf95d498dbd1333cc8b243838f954bb9a36633a69ef2ebc",
+          "sha256": "534ebc39f898e6d4e0b8453b489f7214d39aa435334018b6f6ae2c2b2f679647",
           "scope": "破棄後のエフェクトと二重確定を検査する。"
         }
       ],

@@ -111,10 +111,26 @@ for(const profile of uiProfiles.profiles){
   });
   test('Service clear restores focused notification origin and nested direction keeps centered actions in viewport',async({page})=>{
    const opener=page.getByRole('button',{name:'同じ通知を追加'});await opener.click();await page.getByRole('button',{name:'置換して保持'}).focus();await page.getByRole('button',{name:'通知をすべて閉じる'}).dispatchEvent('click');await expect(page.getByRole('button',{name:'置換して保持'})).toHaveCount(0);await expect(opener).toBeFocused();
-   await page.setViewportSize({width:320,height:720});await page.evaluate(()=>{document.documentElement.dir='rtl';document.documentElement.style.fontSize='200%';});await page.getByLabel('通知を自動消去',{exact:true}).uncheck();await page.getByRole('button',{name:'単独通知を表示'}).click();const notice=page.locator('ui-snackbar').filter({hasText:'申請を保存しました'}).locator('.ui-snackbar');const box=await notice.boundingBox();expect(box!.x).toBeGreaterThanOrEqual(0);expect(box!.x+box!.width).toBeLessThanOrEqual(321);await notice.getByRole('button',{name:'内容を確認'}).click();await expect(notice).toBeHidden();
+   await page.setViewportSize({width:320,height:720});
+   await page.evaluate(()=>{document.documentElement.dir='rtl';document.documentElement.style.fontSize='200%';});
+   await page.getByLabel('通知を自動消去',{exact:true}).uncheck();
+   await expect(page.locator('#notice-position')).toHaveValue('bottom-center');
+   await page.getByRole('button',{name:'単独通知を表示'}).click();
+   const notice=page.locator('ui-snackbar').filter({hasText:'申請を保存しました'}).locator('.ui-snackbar');
+   await expect(notice).toBeVisible();
+   await expect(notice).toHaveAttribute('data-position','bottom-center');
+   const box=await notice.boundingBox();
+   expect(box!.x).toBeGreaterThanOrEqual(0);
+   expect(box!.x+box!.width).toBeLessThanOrEqual(321);
+   expect(box!.y).toBeGreaterThanOrEqual(0);
+   expect(box!.y+box!.height).toBeLessThanOrEqual(721);
+   await notice.getByRole('button',{name:'内容を確認'}).click();
+   await expect(notice).toBeHidden();
+   await expect(page.getByTestId('notice-dismiss')).toHaveText('単独通知: action / 操作: 1');
   });
   test('Long persistent standalone notice remains readable and closable at narrow/200%',async({page})=>{
    await page.setViewportSize({width:320,height:720});await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});for(const position of ['top-start','top-center','top-end','bottom-start','bottom-center','bottom-end']){await page.locator('#notice-position').selectOption(position);await page.getByRole('button',{name:'長い通知を表示'}).click();const notice=page.locator('ui-snackbar').filter({hasText:'変更された申請項目'}).locator('.ui-snackbar');
+    await expect(page.locator('#notice-position')).toHaveValue(position);
     await expect(notice).toBeVisible();await expect(notice).toHaveAttribute('data-position',position);
     const box=await notice.boundingBox();expect(box!.y).toBeGreaterThanOrEqual(0);expect(box!.y+box!.height).toBeLessThanOrEqual(721);const message=await notice.getByRole('status').boundingBox();expect(message!.y).toBeGreaterThanOrEqual(0);await notice.getByRole('button',{name:position.endsWith('end')?/通知を閉じる:/: '内容を確認'}).click();await expect(notice).toBeHidden();await expect(page.getByRole('button',{name:'長い通知を表示'})).toBeFocused();}
   });

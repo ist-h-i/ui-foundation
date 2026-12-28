@@ -373,6 +373,8 @@ test('closed fields are outside the focus order, and both profiles work at 320px
     if (dense) { await change(page,'dense'); await change(page,'rtl'); }
     await frames(page);
     const summary = page.locator('summary');
+    const toggles = page.locator('#toggles');
+    const offset = dense ? 4 : 0;
     const ratio = await summary.evaluate(e => {
       const root = document.documentElement;
       root.style.fontSize = '';
@@ -383,22 +385,72 @@ test('closed fields are outside the focus order, and both profiles work at 320px
     expect(ratio).toBeCloseTo(2, 2);
     await summary.press('Enter');
     await expect(page.locator('#note')).toBeVisible();
+    await expect(toggles).toHaveText(String(offset + 1));
     await page.locator('#note').fill('下書きを確認中');
+    await expect(page.locator('#note')).toBeFocused();
     await change(page,'external');
+    await expect(page.locator('details')).not.toHaveAttribute('open');
+    await expect(toggles).toHaveText(String(offset + 2));
     await expect(summary).toBeFocused();
     await expect(page.locator('#note')).toBeHidden();
     await summary.press('Tab');
     expect(await page.evaluate(() => !!document.activeElement?.closest('.ui-disclosure-content'))).toBe(false);
     await summary.press('Enter');
+    await expect(toggles).toHaveText(String(offset + 3));
+    await expect(page.locator('#note')).toBeVisible();
     await expect(page.locator('#note')).toHaveValue('下書きを確認中');
     await frames(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
     const violations = (await new AxeBuilder({page}).analyze()).violations;
     expect(violations.map(v => [v.id, v.nodes.map(n => n.target)])).toEqual([]);
     await summary.press('Space');
+    await expect(toggles).toHaveText(String(offset + 4));
     await expect(page.locator('#note')).toBeHidden();
   }
 });
+
+for (const timing of ['before', 'during'] as const) {
+  test('closing a focused memo ' + timing + ' native toggle delivery preserves the draft', async ({page}) => {
+    await open(page);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    const details = page.locator('details');
+    const summary = details.locator('summary');
+    const note = page.locator('#note');
+    for (const command of ['external', 'close-inside']) {
+      // In either order the user can already reach the field. Do not wait for
+      // Angular's next render before directing the second action to the catalog.
+      const focused = await page.evaluate(({timing, command}) => {
+        const details = document.querySelector('details')!;
+        const note = document.querySelector<HTMLInputElement>('#note')!;
+        return new Promise<boolean>(resolve => {
+          const close = () => {
+            note.focus();
+            const active = document.activeElement === note;
+            note.value = '確認中 ' + command;
+            note.dispatchEvent(new Event('input', {bubbles: true}));
+            document.getElementById(command)!.click();
+            resolve(active);
+          };
+          if (timing === 'during') details.addEventListener('toggle', close, {once:true});
+          details.querySelector('summary')!.click();
+          if (timing === 'before') close();
+        });
+      }, {timing, command});
+      expect(focused).toBe(true);
+      await expect(details).not.toHaveAttribute('open');
+      await expect(summary).toBeFocused();
+      await expect(note).toBeHidden();
+      // Native toggles can coalesce within a task. Verify synchronization by
+      // opening again via the controlled input, then closing from the summary.
+      await change(page, 'external');
+      await expect(note).toBeVisible();
+      await expect(note).toHaveValue('確認中 ' + command);
+      await summary.press('Space');
+      await expect(note).toBeHidden();
+      await frames(page);
+    }
+  });
+}
 
 test('spring closure stops at zero, and changing the content height releases the viewport', async ({page}) => {
   await open(page);
