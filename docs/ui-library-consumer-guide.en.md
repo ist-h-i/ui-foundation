@@ -445,7 +445,7 @@ Update reordering from `itemsChange` and avoid saving twice from `moved`. The ap
 
 ### Link a read-only chart to a table
 
-When a table, chart and playback slider share one observation, keep the accepted selection and viewport in one `Signal<DrawingState>` in the parent. For example, bind `[readonly]="true" [state]="diagram()" [navigationState]="diagram"` on `DrawingSurface`. Update that same signal when accepting an `intent`. Leave it unchanged on rejection. PageDown and PageUp can then use the most recently accepted position even after a table click or several keys while zoomed in, before the next render.
+When a table, chart and playback slider share one observation, keep the accepted selection and viewport in one `Signal<DrawingState>` in the parent. For example, bind `[readonly]="true" [state]="diagram()" [navigationState]="diagram"` on `DrawingSurface`. Update that same signal when accepting an `intent`. Leave it unchanged on rejection. PageDown and PageUp can then use the most recently accepted position even after a table click or several keys while zoomed in, before the next render. If a table or slider selects an item whose center is outside the chart, the surface emits a `viewport` intent to reveal it. Update the viewport in the parent only if you accept the move.
 
 Use a stable ID for each observation. A null selection starts at the first item. Relative navigation pauses if the current item cannot be found or the session or page has changed. Editing and surfaces without `navigationState` use `state`. Without attached audio or video, `PlaybackControls` realigns the thumb with the accepted time even when several inputs return to the original time before the next render.
 

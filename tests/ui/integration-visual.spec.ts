@@ -226,7 +226,7 @@ test('table, chart and slider use the same accepted reading across a burst of in
   await burst(['End', 'PageUp'], 3, '49');
 });
 
-test('zoomed keyboard reversal keeps the accepted observation inside the chart', async ({page}) => {
+test('zoomed keyboard, table and slider navigation keeps the accepted observation inside the chart', async ({page}) => {
   await page.goto('/catalog/integration/analysis?lang=en');
   const chart=page.locator('[data-surface]');
   const middle=chart.locator('[data-object=bar2000]');
@@ -242,6 +242,7 @@ test('zoomed keyboard reversal keeps the accepted observation inside the chart',
     return box.width;
   });
   await expect.poll(()=>middle.evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(width*3);
+  const zoomedWidth=await middle.evaluate(el=>el.getBoundingClientRect().width);
   await expect(middle).toBeInViewport();
   await chart.evaluate(async el=>{
     for(const key of ['PageDown','PageUp']) {
@@ -257,6 +258,26 @@ test('zoomed keyboard reversal keeps the accepted observation inside the chart',
   await chart.press('PageDown');
   await expect(chart.locator('[data-object=bar3000]')).toBeInViewport();
   await expect(page.locator('[data-seek]')).toHaveValue('3000');
+  // The table and the seek control can also own the final choice at high zoom.
+  const first=chart.locator('[data-object=bar0]');
+  const last=chart.locator('[data-object=bar4000]');
+  await page.locator('[data-point="0"]').click();
+  await expect(first).toBeInViewport();
+  await expect(page.locator('[data-seek]')).toHaveValue('0');
+  await page.locator('[data-seek]').press('End');
+  await expect(last).toBeInViewport();
+  await expect(page.locator('[data-point][aria-pressed="true"]')).toHaveAttribute('data-point','4000');
+  await chart.focus();
+  await chart.evaluate(el=>{
+    for(const key of ['Home','-','-']) {
+      el.dispatchEvent(new KeyboardEvent('keydown',{key,bubbles:true,cancelable:true}));
+      el.dispatchEvent(new KeyboardEvent('keyup',{key,bubbles:true}));
+    }
+  });
+  await expect(first).toBeInViewport();
+  await expect(page.locator('[data-seek]')).toHaveValue('0');
+  // Zoom is capped at 4. Two zoom-out steps leave 4 * .8 * .8.
+  await expect.poll(async()=>await first.evaluate(el=>el.getBoundingClientRect().width)/zoomedWidth).toBeCloseTo(.64,2);
 });
 
 test('choosing the current label seeks to the start of that second while paused or playing',async({page})=>{
