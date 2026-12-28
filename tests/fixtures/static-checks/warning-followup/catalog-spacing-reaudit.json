@@ -1,5 +1,10 @@
 {
   "dependencies": {
+    "templates/angular/mega-menu.ts": {
+      "prior_sha256": "46b448b7b856e396ecc21b24c47f4ec977f0c622c86936458837de243301f762",
+      "current_sha256": "6c566972ca6ff52bd15117fe6903e4496d3abff61c034c52b2ac03185f11fd8b",
+      "judgment": "D121. Only the underline position of links and summaries changed. The single --ui-mega-columns binding still takes a positive safe integer from checkedColumns() and only controls the navigation grid column count. The track calculation and spacing tokens are unchanged."
+    },
     "templates/angular/scheduler-view.ts": {
       "prior_sha256": "5c699c3ee1c5fcf7cd575e59fbe0594268556e9a3048ee8ea50a5d138f34e074",
       "current_sha256": "ed2526eede0cd6722e496a707491dad07b95adae1fed5e803b592711480d9b83",

@@ -182,7 +182,7 @@ test('project exceptions retain one-site scope, legacy purposes and separately r
   assert.equal(sha256(entryAuditBytes), timeChartAudit.prior_audit_sha256, 'prior chart entry audit changed');
   assert.deepEqual(Object.keys(timeChartAudit.dependencies), ['templates/angular/chart.ts']);
   assert.deepEqual(Object.keys(catalogSpacingAudit.dependencies).sort(), [
-    'templates/angular/scheduler-view.ts', 'tests/fixture-app/table-catalog.ts',
+    'templates/angular/mega-menu.ts', 'templates/angular/scheduler-view.ts', 'tests/fixture-app/table-catalog.ts',
   ]);
   assert.equal(sha256(layoutAuditBytes), formAudit.prior_audit_sha256, 'historical layout entry audit changed');
   assert.equal(sha256(iconAuditBytes), layoutAudit.prior_audit_sha256, 'historical generated-icon audit changed');
