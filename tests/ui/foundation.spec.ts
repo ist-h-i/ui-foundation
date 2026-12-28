@@ -296,6 +296,9 @@ for (const profile of ['guided', 'dense'] as const) {
     };
     const draft = page.locator('#card-draft');
     const cell = page.locator('#profile-categories ui-data-table tbody td').first();
+    const menu = page.getByRole('navigation', {name: '標本の移動'});
+    const links = menu.getByRole('link');
+    await expect(links).toHaveText(['フォームへ', '編集へ']);
     const checkAtZoom = async (current: 'guided' | 'dense') => {
       const roles = expected[current];
       const styles = await readStyles();
@@ -315,6 +318,21 @@ for (const profile of ['guided', 'dense'] as const) {
       await expect(draft).toHaveCSS('min-block-size', roles.minimum);
       expect((await draft.boundingBox())!.height).toBeGreaterThanOrEqual(2 * 44);
       await expect(cell).toHaveCSS('padding-block-start', roles.tableY);
+
+      const gap = current === 'guided' ? 12 : 8;
+      await expect(menu.locator('ul')).toHaveCSS('gap', gap + 'px');
+      const [first, second] = await links.evaluateAll(items => items.map(item => {
+        const {width, height, left, top, right, bottom} = item.getBoundingClientRect();
+        return {width, height, left, top, right, bottom};
+      }));
+      for (const target of [first, second]) {
+        expect(target.width).toBeGreaterThanOrEqual(2 * 44);
+        expect(target.height).toBeGreaterThanOrEqual(2 * 44);
+      }
+      const space = Math.max(first.left - second.right, second.left - first.right,
+        first.top - second.bottom, second.top - first.bottom);
+      // Subtracting distant page coordinates in Firefox can give 23.9996 for 24px.
+      expect(Math.round(space)).toBeGreaterThanOrEqual(2 * gap);
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
       return styles;
     };
