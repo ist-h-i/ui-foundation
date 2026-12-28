@@ -15798,7 +15798,7 @@
     },
     {
       "path": "templates/angular/drawing-surface.ts",
-      "sha256": "14fcf59b057f42fe12d84736474ea2e4e6eb321e8591a73474169f6019a2df45",
+      "sha256": "d13f25f9c3fb41a1d6286fb073ac236e3c4bfee41b6f75643d38a4e3a7497c42",
       "declarations": [
         {
           "name": "DrawingSurface",
@@ -15883,6 +15883,12 @@
               "name": "zoomAt",
               "kind": "method",
               "declaration": "zoomAt(zoom: number): void"
+            },
+            {
+              "name": "navigationAnchor",
+              "kind": "input",
+              "declaration": "readonly navigationAnchor=input<Signal<string|null>>();",
+              "initializer": "input<Signal<string|null>>()"
             }
           ]
         }
@@ -25332,7 +25338,7 @@
     },
     {
       "path": "templates/angular/playback-controls.ts",
-      "sha256": "03c77fd2605b644953103e450e03cc9315e10e6c220cf26eaea911ca0eef8b64",
+      "sha256": "8e6b296d5999d3842584d197415bb9078390168386f170aec643e402c116a806",
       "declarations": [
         {
           "name": "PlaybackControls",

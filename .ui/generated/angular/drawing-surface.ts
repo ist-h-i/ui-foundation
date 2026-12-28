@@ -1,6 +1,6 @@
 import {
   afterNextRender, afterRenderEffect, booleanAttribute, ChangeDetectionStrategy, Component, computed,
-  DestroyRef, ElementRef, inject, Injector, input, NgZone, output, signal, untracked, viewChild,
+  DestroyRef, ElementRef, inject, Injector, input, NgZone, output, signal, type Signal, untracked, viewChild,
 } from '@angular/core';
 import {InteractionSession, type InteractionCancelReason} from './interaction-model';
 import {injectUiMessageText} from './locale';
@@ -504,6 +504,9 @@ export class DrawingSurface {
     this.view(zoomAbout(v,v.zoom*Math.exp(-event.deltaY*unit*.003),{x:event.clientX-rect.left,y:event.clientY-rect.top}));
   }
 
+  /** The owner's accepted object ID for relative keyboard navigation in a read-only figure. */
+  readonly navigationAnchor=input<Signal<string|null>>();
+
   protected key(event: KeyboardEvent) {
     if (event.defaultPrevented || event.isComposing || event.keyCode===229 || this.blocked() ||
       event.altKey || event.target!==this.surface().nativeElement) return;
@@ -578,7 +581,12 @@ export class DrawingSurface {
       }
       if (!items.size) return;
       const order=[...items.keys()];
-      const current=state.selection.primary?order.indexOf(unit(state.selection.primary)):-1;
+      // A table click or an earlier key can update the owner before the next render.
+      // Never infer acceptance from an emitted selection or navigate a different page's IDs.
+      const anchor=this.readonly() && (key==='PageDown' || key==='PageUp')?this.navigationAnchor():undefined;
+      const primary=anchor?anchor():state.selection.primary;
+      const current=primary?order.indexOf(unit(primary)):-1;
+      if (anchor && primary!==null && current<0) return;
       const next=key==='Home'?0:key==='End'?items.size-1:
         Math.max(0,Math.min(items.size-1,current+(key==='PageDown'?1:-1)));
       const item=items.get(order[next])!;

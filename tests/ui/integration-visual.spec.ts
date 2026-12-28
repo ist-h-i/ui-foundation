@@ -175,6 +175,57 @@ test('keyboard picks move one observation at a time and announce the reading, in
   await pick('PageUp',2,'—');
 });
 
+// Native key presses above cover browser defaults. Keep these events in a single
+// JS task to exercise accepted changes before Angular paints the next selection.
+test('table, chart and slider use the same accepted reading across a burst of input', async ({page}) => {
+  await page.goto('/catalog/integration/analysis?lang=en');
+  const chart = page.locator('[data-surface]');
+  const status = page.locator('ui-drawing-surface [role=status]');
+  const range = page.locator('[data-seek]');
+  await expect(chart.locator('[data-object=bar4000]')).toBeVisible();
+  await page.locator('[data-point="1000"]').click();
+  await page.locator('[data-gap]').press('Enter');
+  await page.locator('[data-live]').press('Enter');
+  await expect(status).toContainText('4 s, 53 L/s');
+  await expect(page.locator('tr:has([data-point="2000"]) td')).toContainText('No data');
+
+  const burst = async (steps: Array<'table' | 'range' | 'PageDown' | 'PageUp' | 'End'>, second: number, reading: string) => {
+    const consumed = await chart.evaluate(async (element, steps) => {
+      const results: boolean[] = [];
+      for (const step of steps) {
+        if (step === 'table') {
+          document.querySelector<HTMLButtonElement>('[data-point="1000"]')!.click();
+        } else if (step === 'range') {
+          const slider = document.querySelector<HTMLInputElement>('[data-seek]')!;
+          slider.valueAsNumber = 1000;
+          slider.dispatchEvent(new Event('input', {bubbles: true}));
+        } else {
+          element.focus();
+          results.push(!element.dispatchEvent(new KeyboardEvent('keydown', {key: step, bubbles: true, cancelable: true})));
+          element.dispatchEvent(new KeyboardEvent('keyup', {key: step, bubbles: true}));
+        }
+      }
+      // A reversal can end at the initial reading. Check the committed frame,
+      // so a stale value before change detection cannot satisfy the assertion.
+      await new Promise<void>(done => requestAnimationFrame(() => requestAnimationFrame(() => done())));
+      return results;
+    }, steps);
+    expect(consumed).toEqual(steps.filter(s => s !== 'range' && s !== 'table').map(() => true));
+    await expect(chart).toBeFocused();
+    await expect(range).toHaveValue(String(second * 1000));
+    await expect(range).toHaveAttribute('aria-valuetext', '00:0' + second + '.000');
+    await expect(page.locator('[data-point][aria-pressed="true"]')).toHaveAttribute('data-point', String(second * 1000));
+    await expect(page.locator('[data-reading]')).toHaveText(reading);
+    await expect(status).toContainText(second + ' s, ' + (reading === '—' ? 'No data' : reading + ' L/s'));
+  };
+
+  await burst(['table', 'PageDown'], 2, '—');
+  await burst(['range', 'PageDown'], 2, '—');
+  await burst(['PageDown', 'PageUp'], 2, '—');
+  await burst(['PageUp', 'PageUp'], 0, '12');
+  await burst(['End', 'PageUp'], 3, '49');
+});
+
 test('choosing the current label seeks to the start of that second while paused or playing',async({page})=>{
   await page.goto('/catalog/integration/analysis?lang=en');
   const range=page.locator('[data-seek]');

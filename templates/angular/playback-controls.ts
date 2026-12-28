@@ -1,4 +1,4 @@
-import {ChangeDetectionStrategy, Component, computed, Directive, ElementRef, inject, input, signal} from '@angular/core';
+import {afterNextRender, ChangeDetectionStrategy, Component, computed, Directive, ElementRef, inject, Injector, input, signal} from '@angular/core';
 import {ActionControl} from './action-control';
 import {injectComponentMessageText} from './component-message-text';
 import {messageTextFor} from './stable-messages';
@@ -76,9 +76,9 @@ function format(ms:number) {
       </span>
       <span class="seek">
         <span class="seek-rail" aria-hidden="true"><span [style.width.%]="100 * state().timeMs / controller().duration()"></span></span>
-        <input type="range" [disabled]="blocked()" step="1" min="0" [max]="controller().duration()" [value]="round(state().timeMs)"
+        <input #slider type="range" [disabled]="blocked()" step="1" min="0" [max]="controller().duration()" [value]="round(state().timeMs)"
         [attr.aria-label]="t('seek')" [attr.aria-valuetext]="format(state().timeMs)" data-seek
-        (pointerdown)="!blocked() && controller().pause()" (input)="!blocked() && controller().seek($any($event.target).valueAsNumber)">
+        (pointerdown)="!blocked() && controller().pause()" (input)="!blocked() && seekFromSlider(slider)">
       </span>
     </div>
     <div class="actions">
@@ -142,6 +142,26 @@ export class PlaybackControls {
   protected readonly rates = [0.25,0.5,1,1.5,2];
   protected readonly invalid = signal(false);
   protected t(key:Key<keyof typeof playbackMessages>) { return this.text(`uiFoundation.playback.${key}`); }
+  private readonly injector = inject(Injector);
+  private pendingSliderSync = false;
+
+  protected seekFromSlider(slider:HTMLInputElement) {
+    const controller = this.controller();
+    // A second input can return to the pre-drag value in the same frame.
+    // Angular then skips writing [value] even though the native thumb moved.
+    // Attached media acknowledges seeks on its own clock.
+    if (!controller.media() && !this.pendingSliderSync) {
+      this.pendingSliderSync = true;
+      afterNextRender(() => {
+        this.pendingSliderSync = false;
+        if (!slider.isConnected || this.controller().media()) return;
+        const time = Math.round(this.state().timeMs);
+        if (slider.valueAsNumber !== time) slider.valueAsNumber = time;
+      }, {injector:this.injector});
+    }
+    controller.seek(slider.valueAsNumber);
+  }
+
   protected loop(enabled:boolean) {
     this.invalid.set(false);
     this.controller().setLoop(enabled ? {startMs:0,endMs:this.controller().duration()} : null);

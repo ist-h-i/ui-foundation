@@ -236,7 +236,7 @@
       "sha256": "7f21a2ec2e161f2222b798a5b90098441d891d3b87439696c74c6c241037a528"
     },
     ".ui/generated/angular/drawing-surface.ts": {
-      "sha256": "14fcf59b057f42fe12d84736474ea2e4e6eb321e8591a73474169f6019a2df45"
+      "sha256": "d13f25f9c3fb41a1d6286fb073ac236e3c4bfee41b6f75643d38a4e3a7497c42"
     },
     ".ui/generated/angular/drawing-svg.ts": {
       "sha256": "b784351d18da55a06c4434f30a47b9cacecf979c874bf43830c45986577f097b"
@@ -581,7 +581,7 @@
       "sha256": "3e207dff185130f7d255c2a17de213bbfee2522dcb413c002f289092ad5cf95d"
     },
     ".ui/generated/angular/playback-controls.ts": {
-      "sha256": "03c77fd2605b644953103e450e03cc9315e10e6c220cf26eaea911ca0eef8b64"
+      "sha256": "8e6b296d5999d3842584d197415bb9078390168386f170aec643e402c116a806"
     },
     ".ui/generated/angular/playback-drawing-model.ts": {
       "sha256": "a3195e12a90f7b22b472f3e896ae5e3ed79692f700639bbc93e469dee0ad7cdc"

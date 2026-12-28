@@ -443,6 +443,12 @@ Update reordering from `itemsChange` and avoid saving twice from `moved`. The ap
 - **After reflow.** Switch the chart off, block its load and remove it. Check that the standard graphic and table still share the corrected data and retain selection and notes. If enlarged labels overlap or clip at the edges, put them in wrapping text outside the plot. After following a chapter link, change width and text size. Check the visible heading and focus before interacting again. Respect a reader who has since moved away.
 - **Static reading.** Keep the full text and diagrams in the document. Link `<a href="#methods">Methods</a>` to `<h2 id="methods" tabindex="-1">Methods</h2>`. Check the fragment, current chapter, visible heading and focus on entry, link activation, Back and Forward. After rendering, bring the target below any sticky header and focus it with `preventScroll: true`. Avoid adding a history entry during restoration. Test manual static mode, a change to `prefers-reduced-motion` alone, and both together. Automatic movement stops while links and the full text remain usable even if animation loading fails.
 
+### Link a read-only chart to a table
+
+When a table, chart and playback slider share one observation, expose the accepted object ID as a `Signal<string | null>` in the parent. For example, on a `DrawingSurface` with `[readonly]="true"`, bind `[navigationAnchor]="selectedLabel"` and use `selectedLabel()` for `state.selection.primary`. Passing the signal itself lets PageDown and PageUp start at the accepted selection even before a table change renders. Keep the ID unchanged when rejecting a selection.
+
+Use a stable ID for each observation. A null selection starts at the first item. If the anchor cannot be located in the current figure, the selection stays unchanged. Editing and surfaces without this input use the selection from `state`. Without attached audio or video, `PlaybackControls` realigns the thumb with the accepted time even when several inputs return to the original time before the next render.
+
 ### Drawing editor
 
 Use the same editor for network maps, sticky notes, forms, screen layouts and approval flows. This example uses the drawing entries available since 0.8.0 under `.ui/generated`. Start on a blank page, choose Node and press Add twice. Turn on Multi-select in the object list, select the other node and apply Connect selection. Arrange left to right and then press Undo to revert just the layout.
