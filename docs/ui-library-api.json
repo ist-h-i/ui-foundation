@@ -13482,7 +13482,7 @@
     },
     {
       "path": "templates/angular/dialog.ts",
-      "sha256": "6bf079e4a53b0d244ca62ac86cf2bb908c88e9b9e392174fd30cd22cf3200de7",
+      "sha256": "cdc10ffe30f88f8003393798393d8f6731ac4b0f5df3856beac70cc4ab443f0c",
       "declarations": [
         {
           "names": [

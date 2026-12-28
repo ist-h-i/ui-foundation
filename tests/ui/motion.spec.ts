@@ -1134,7 +1134,11 @@ test('early microtask draining during a click cannot prevent focus on immediate 
   const note = page.locator('#note');
   await page.locator('summary').press('Enter');
   await note.fill('金額を照会中');
+  // Establish two distinct native toggles before the same-stack click and
+  // focus below. Opening and closing in one task can coalesce into one event.
+  await expect(page.locator('#toggles')).toHaveText('1');
   await change(page, 'external');
+  await expect(page.locator('#toggles')).toHaveText('2');
   await expect(page.locator(panel)).toHaveAttribute('inert', '');
   await sample(page.locator(panel), .25);
   const focused = await page.evaluate(() => {

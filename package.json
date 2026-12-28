@@ -80,7 +80,7 @@
     "node": "^22.22.3 || ^24.15.0 || ^26.0.0"
   },
   "scripts": {
-    "package:build": "node scripts/render-icon-data.mjs --check && npm run config:examples -- --check && npm run docs:tokens -- --check && node scripts/catalog-message-arguments.mjs --check && tsx scripts/build-package.ts",
+    "package:build": "node scripts/catalog-api.mjs --check && node scripts/render-icon-data.mjs --check && npm run config:examples -- --check && npm run docs:tokens -- --check && node scripts/catalog-message-arguments.mjs --check && tsx scripts/build-package.ts",
     "prepack": "npm run package:build",
     "test:entries": "node scripts/package-verification/entry-matrix.mjs",
     "test:package": "node scripts/test-package.mjs tests/package/*.test.mjs",
