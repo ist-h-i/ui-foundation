@@ -218,13 +218,13 @@ export class PlaybackTimeline {
     const delta = current?.trackId === track.id && current.times.includes(time) ? this.displacement() : 0;
     return (time + delta) / this.scene().durationMs * 100;
   }
-  private select(trackId: string, time: number, toggle: boolean) {
-    const request = this.focusRequest;
-    if (request) {
-      request.trackId = trackId;
-      request.time = time;
-      request.element = this.host.nativeElement.ownerDocument.activeElement;
+  private rememberMarker(trackId: string, time: number) {
+    if (this.moving.size) {
+      this.focusRequest = {trackId, time, element:this.host.nativeElement.ownerDocument.activeElement};
     }
+  }
+  private select(trackId: string, time: number, toggle: boolean) {
+    this.rememberMarker(trackId,time);
     const before = trackId === this.selectedTrack() ? this.selection() : [];
     const times = !toggle ? [time] : before.includes(time) ? before.filter(t => t !== time) : [time, ...before];
     this.keysSelected.emit({trackId,times});
@@ -245,10 +245,12 @@ export class PlaybackTimeline {
     if (track.locked || track.seriesId || event.ctrlKey || event.metaKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Delete') return;
     event.preventDefault();
+    // Deleting on a different track must not cancel focus restoration if
+    // the user returns to a moving marker before the next render.
+    this.rememberMarker(track.id,time);
     if (this.moving.has(track.id)) return;
     const times = this.selected(track,time) ? this.selection() : [time];
     if (event.key === 'Delete') {
-      this.focusRequest = undefined;
       this.edit.emit({type:'remove-keys', sceneId:this.scene().id, trackId:track.id, times});
     } else {
       const deltaMs = (event.key === 'ArrowLeft' ? -1 : 1) * (this.snap() || 1) * (event.shiftKey ? 10 : 1);
@@ -260,7 +262,7 @@ export class PlaybackTimeline {
     this.moving.add(trackId);
     const before = this.scene(), session = this.session(), doc = this.host.nativeElement.ownerDocument;
     const selectedBefore = this.selectedTrack();
-    this.focusRequest = {trackId, time:anchor, element:doc.activeElement};
+    this.rememberMarker(trackId,anchor);
     const command = {type:'move-keys' as const, sceneId:before.id, trackId, times, deltaMs};
     this.edit.emit(command);
     afterNextRender(() => {

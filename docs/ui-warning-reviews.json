@@ -10335,7 +10335,7 @@
       "category": "runtime-input",
       "detail": "playback-zoom",
       "disposition": "retained-warning",
-      "source_sha256": "d3d68a3209a62863aa89abb3e9235bd39bf2e5780ea433c86cf710110e7ab31c",
+      "source_sha256": "d2ccaf5f2e5491970748293cd4a67ff8d67d0656fac496ceccb3d3d44eccd4e8",
       "producer": "タイムラインの表示倍率を1、2、4、8、16、32から選び、幅を百分率に変換する。",
       "reason": "倍率を上げても同じ時刻を画面に残すため、時間軸の幅を表示領域に対する比率で決める。",
       "verified_scope": "倍率の選択肢、幅への換算とスクロール位置の補正を確認した。",
@@ -10348,13 +10348,13 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "protected readonly factors = [1,2,4,8,16,32]",
-          "sha256": "d3d68a3209a62863aa89abb3e9235bd39bf2e5780ea433c86cf710110e7ab31c",
+          "sha256": "d2ccaf5f2e5491970748293cd4a67ff8d67d0656fac496ceccb3d3d44eccd4e8",
           "scope": "倍率の選択肢、幅への換算とスクロール位置の補正を確認した。"
         },
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "a draft survives a parent rejection",
-          "sha256": "81cea0f9d9e091649ee807f2f81d270f52f9653d5929fe1ff52c8ce1c72a42da",
+          "sha256": "f073a822a23ffc6ad8fd39ee59a6e82b5ed2d683cc4b61a46d55f9e254aeeefe",
           "scope": "狭い画面での編集と表示変更。"
         }
       ],
@@ -10376,7 +10376,7 @@
       "category": "runtime-input",
       "detail": "playback-tick",
       "disposition": "retained-warning",
-      "source_sha256": "d3d68a3209a62863aa89abb3e9235bd39bf2e5780ea433c86cf710110e7ab31c",
+      "source_sha256": "d2ccaf5f2e5491970748293cd4a67ff8d67d0656fac496ceccb3d3d44eccd4e8",
       "producer": "シーンの長さから目盛りの数を決め、各時刻を全体の長さで割る。",
       "reason": "目盛りを各シーンに合わせて置く。静的検査の時点では長さが決まらない。",
       "verified_scope": "目盛りの両端と整数への丸め、および正の長さの検査を確認した。",
@@ -10389,13 +10389,13 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "Math.round(length * i / count)",
-          "sha256": "d3d68a3209a62863aa89abb3e9235bd39bf2e5780ea433c86cf710110e7ab31c",
+          "sha256": "d2ccaf5f2e5491970748293cd4a67ff8d67d0656fac496ceccb3d3d44eccd4e8",
           "scope": "目盛りの両端と整数への丸め、および正の長さの検査を確認した。"
         },
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "keyboard scene changes reject truncation",
-          "sha256": "81cea0f9d9e091649ee807f2f81d270f52f9653d5929fe1ff52c8ce1c72a42da",
+          "sha256": "f073a822a23ffc6ad8fd39ee59a6e82b5ed2d683cc4b61a46d55f9e254aeeefe",
           "scope": "シーンの長さ変更の検証。"
         }
       ],
@@ -10417,7 +10417,7 @@
       "category": "runtime-input",
       "detail": "playback-key",
       "disposition": "retained-warning",
-      "source_sha256": "d3d68a3209a62863aa89abb3e9235bd39bf2e5780ea433c86cf710110e7ab31c",
+      "source_sha256": "d2ccaf5f2e5491970748293cd4a67ff8d67d0656fac496ceccb3d3d44eccd4e8",
       "producer": "キーの時刻とドラッグ中の仮移動量を足し、シーンの長さで割る。",
       "reason": "複数のキーを同時に動かす間も、その相対位置を示す。確定時の衝突検査は独立して行う。",
       "verified_scope": "選択中の時刻の最小・最大で移動量を制限する処理と、取消し時の復帰を確認した。",
@@ -10430,13 +10430,13 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "delta = Math.max(-min,Math.min(drag.scene.durationMs - max,delta))",
-          "sha256": "d3d68a3209a62863aa89abb3e9235bd39bf2e5780ea433c86cf710110e7ab31c",
+          "sha256": "d2ccaf5f2e5491970748293cd4a67ff8d67d0656fac496ceccb3d3d44eccd4e8",
           "scope": "選択中の時刻の最小・最大で移動量を制限する処理と、取消し時の復帰を確認した。"
         },
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "drag preview is reversible",
-          "sha256": "81cea0f9d9e091649ee807f2f81d270f52f9653d5929fe1ff52c8ce1c72a42da",
+          "sha256": "f073a822a23ffc6ad8fd39ee59a6e82b5ed2d683cc4b61a46d55f9e254aeeefe",
           "scope": "ドラッグ、取消しとキーボード移動。"
         }
       ],
@@ -10458,7 +10458,7 @@
       "category": "runtime-input",
       "detail": "playback-playhead",
       "disposition": "retained-warning",
-      "source_sha256": "d3d68a3209a62863aa89abb3e9235bd39bf2e5780ea433c86cf710110e7ab31c",
+      "source_sha256": "d2ccaf5f2e5491970748293cd4a67ff8d67d0656fac496ceccb3d3d44eccd4e8",
       "producer": "シーン内の現在時刻をシーンの長さで割って再生位置を置く。",
       "reason": "表示位置はシーク、逆再生とシーン境界で変わる。各時刻の値は静的には決まらない。",
       "verified_scope": "シーン内の時刻を入力し、キーフレームと同じ軸で位置を計算する処理を確認した。",
@@ -10471,13 +10471,13 @@
         {
           "file": "templates/angular/playback-editor-timeline.ts",
           "anchor": "[style.left.%]=\"100 * timeMs() / scene().durationMs\"",
-          "sha256": "d3d68a3209a62863aa89abb3e9235bd39bf2e5780ea433c86cf710110e7ab31c",
+          "sha256": "d2ccaf5f2e5491970748293cd4a67ff8d67d0656fac496ceccb3d3d44eccd4e8",
           "scope": "シーン内の時刻を入力し、キーフレームと同じ軸で位置を計算する処理を確認した。"
         },
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "the inspector keeps rejected times",
-          "sha256": "81cea0f9d9e091649ee807f2f81d270f52f9653d5929fe1ff52c8ce1c72a42da",
+          "sha256": "f073a822a23ffc6ad8fd39ee59a6e82b5ed2d683cc4b61a46d55f9e254aeeefe",
           "scope": "時刻変更の拒否と再適用。"
         }
       ],

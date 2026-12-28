@@ -466,16 +466,19 @@ test('partial selection follows the original keys when one moves into a former p
   await expect(key(page,8000)).toBeFocused();
   await undo(page);
   await expect.poll(()=>times(page)).toEqual([0,100,8000]);
-  await burst(page,[...move,['caption',1000,'Enter'],['caption',1000,'ArrowRight'],['transfer',100,'Enter']]);
-  await expect.poll(()=>times(page)).toEqual([100,200,8000]);
-  await expect(key(page,1100,'caption')).toBeVisible();
-  await expect(key(page,200)).toHaveAttribute('aria-pressed','true');
-  await expect(key(page,200)).toBeFocused();
-  await expect(main(page)).toHaveAttribute('data-time','200');
-  await undo(page);
-  await expect(key(page,1000,'caption')).toBeVisible();
-  await undo(page);
-  await expect.poll(()=>times(page)).toEqual([0,100,8000]);
+  for (const action of ['ArrowRight','Delete']) {
+    await burst(page,[...move,['caption',1000,'Enter'],['caption',1000,action],['transfer',100,'Enter']]);
+    await expect.poll(()=>times(page)).toEqual([100,200,8000]);
+    await expect(key(page,1000,'caption')).toHaveCount(0);
+    if (action === 'ArrowRight') await expect(key(page,1100,'caption')).toBeVisible();
+    await expect(key(page,200)).toHaveAttribute('aria-pressed','true');
+    await expect(key(page,200)).toBeFocused();
+    await expect(main(page)).toHaveAttribute('data-time','200');
+    await undo(page);
+    await expect(key(page,1000,'caption')).toBeVisible();
+    await undo(page);
+    await expect.poll(()=>times(page)).toEqual([0,100,8000]);
+  }
   // A queued delete at the reused timestamp must not erase a different key.
   await burst(page, [...move,['transfer',100,'Enter'],['transfer',100,'Delete']]);
   await expect.poll(()=>times(page)).toEqual([100,200,8000]);
