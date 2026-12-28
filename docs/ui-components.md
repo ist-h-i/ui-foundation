@@ -529,7 +529,7 @@ List/ui-list、Masonry/ui-masonry、DataView/ui-data-viewは`items`、`keyField`
 
 DataViewの`state/stateChange: CollectionViewState`はquery/sort/page/pageSize/layoutを保持する。`locale/searchable/sortable/paginated/pageSizes/disabled/busy`を設定。機能OFFはその条件を実処理から外し、保存値はapp stateへ残す。未使用pager設定は検証しない。clientモードでページ分割が有効な場合は、範囲外のpageを最寄りの有効なpageに補正してstateChangeへ返す。serverモードではアプリがページを管理する。context indexはfiltered/sorted一覧の絶対index、pageIndexはページ内index。layoutだけ変えた場合は安定keyの同じ入力DOMを保持する。
 
-Listbox/ui-listboxとSelectionList/ui-selection-listは同じCVA部品。`ListChoice {value,label,disabled?,group?}`、single値string|null、multiple値readonly string[]|null。`multiple/searchable/showSelectAll/maxSelected/clearable/locale/virtual/itemHeight/height/overscan`と共通ValueControl入力を使う。`uiListChoice`のcontextは`$implicit/selected/active/index`、表示内容だけを差替える。選択とfocusは独立、矢印/Home/End/文字検索でfocus、Space/Enterで選択、Ctrl/Meta+Aで可視の有効候補を選択。hidden/disabled選択は残す。max超過の復元値は解除で修復できる。不正shape/重複/unknownは検証errorに残し、アプリが明示form.resetで修復する。仮想group metadataは描画済optionを所有し、未描画active IDを公開しない。仮想行の幅は公開viewportのclientWidthへ合わせ、長い既定ラベルをその幅内で省略表示する。通常表示の行幅は親領域に従う。`itemHeight=null`の仮想行高はsize.collection-itemを下限とし、既定のグループ名と選択肢の文字行・paddingを実測して全行へ同じ高さを適用する。profile・文字サイズ・グループ有無の変更で再測定する。明示itemHeightと投影内容の固定行高はアプリの契約であり、大きい内容は行内でスクロールできる。
+Listbox/ui-listboxとSelectionList/ui-selection-listは同じCVA部品。`ListChoice {value,label,disabled?,group?}`、single値string|null、multiple値readonly string[]|null。`multiple/searchable/showSelectAll/maxSelected/clearable/locale/virtual/itemHeight/height/overscan`と共通ValueControl入力を使う。`uiListChoice`のcontextは`$implicit/selected/active/index`、表示内容だけを差し替える。選択中の行は末尾のチェック、操作中の行は枠で示す。チェックは部品が描くため、テンプレートに重ねて追加しない。矢印/Home/End/文字検索でfocus、Space/Enterで選択、Ctrl/Meta+Aで可視の有効候補を選択。hidden/disabled選択は残す。max超過の復元値は解除で修復できる。不正shape/重複/unknownは検証errorに残し、アプリが明示form.resetで修復する。仮想group metadataは描画済optionを所有し、未描画active IDを公開しない。仮想行の幅は公開viewportのclientWidthへ合わせ、長い既定ラベルをその幅内で省略表示する。通常表示の行幅は親領域に従う。`itemHeight=null`の仮想行高はsize.collection-itemを下限とし、既定のグループ名と選択肢の文字行・paddingを実測して全行へ同じ高さを適用する。profile・文字サイズ・グループ有無の変更で再測定する。明示itemHeightと投影内容の固定行高はアプリの契約であり、大きい内容は行内でスクロールできる。
 
 VirtualListは`items/keyField/labelField/label/itemHeight/height/overscan/emptyLabel/radioGroups`と`rangeChange/positionChange`、公開`scrollToIndex/scrollToOffset`を使う。寸法nullは意味tokenの測定。`ng-template uiVirtualItem [uiVirtualItemOf]=items`のcontextは`$implicit/index/count`。固定高さの内部は局所scroll、editor stateはappが安定keyに接続する。仮想化で自前focus行が消えた場合はviewportへ移し、外部focusを奪わない。公開viewportのclientWidthをResizeObserverで測り、自前の行幅だけに適用する。長い既定ラベルは行内で省略し、アプリの大きな投影内容は行内でスクロールできる。CDK内部の要素やCSSを変更しない。
 
@@ -588,6 +588,7 @@ Timeline / ActivityLog
 - `DrawingLayers` で編集中のページとレイヤーを切り替えます。レイヤーを隠すかロックすると、そのレイヤーの対象は選択から外れます。
 - `DrawingInspector` では対象の名前、座標、文字、色、頂点、接続位置などを変更できます。対象が未選択のときは用紙寸法、余白、グリッド間隔を編集します。数値や名前の入力は Enter またはフォーカス移動で確定し、Escape で取り消します。複数行の文字は Ctrl / Cmd + Enter で確定できます。
 - 編集領域では矢印キーで移動し、Space を押してから矢印キーを使うと位置を仮調整できます。Enter で確定、Escape で取消しです。
+- 読み取り専用の図で1件だけを選択しているときは、その対象をもう一度押しても `select` が届きます。時系列の図では、選択中の時刻を押してその秒の先頭に戻す操作に使えます。編集用のドラッグと複数選択の扱いは変わりません。
 
 ## 全カテゴリの拡張API
 

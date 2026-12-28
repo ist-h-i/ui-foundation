@@ -131,7 +131,7 @@
       "sha256": "a113e2fb4e2f5c3ab6297cf04d761eb9c6bab405c6d5a002aa2dc84157d2fc29"
     },
     ".ui/generated/angular/composition.css": {
-      "sha256": "c17012a936521db5da267ba5a8ba2d8e3c87f5edaf9512b2c708008f67fd6ea7"
+      "sha256": "e85370ea661652596e38083d18a2183f4915621818f88c0ad63dca84da2b8cf6"
     },
     ".ui/generated/angular/containers.ts": {
       "sha256": "b427423310c41aef711c810756a02261c666d1c78ffa5ab58dd2e82d59d3cf93"
@@ -230,7 +230,7 @@
       "sha256": "10576c79f189babc1512786a54bd2692e9f9fe1f4e7b42198a2aa993cbdda2b5"
     },
     ".ui/generated/angular/drawing-surface-gesture.ts": {
-      "sha256": "29597d7cfd0fcd3b8510744f867a00b74e76d8199ac2dfd72dbd40878ade42d2"
+      "sha256": "a4de072e0063890a42bd7074ea3457eb56604c4c33949351ea1e6cd3429436a7"
     },
     ".ui/generated/angular/drawing-surface-overlay.ts": {
       "sha256": "7f21a2ec2e161f2222b798a5b90098441d891d3b87439696c74c6c241037a528"
@@ -458,7 +458,7 @@
       "sha256": "be5abc2c20a6a1fdd9b9b65fcd06ca20a7e44b8afe86962f7d9ba1070e60741a"
     },
     ".ui/generated/angular/listbox.ts": {
-      "sha256": "329e13451d9dfc54a0239112823401c7194bf169d6f479decf633d6df4f4473a"
+      "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c"
     },
     ".ui/generated/angular/locale-defaults.ts": {
       "sha256": "244da58fb62a9ca1e905d178a9e093651e8ec49530462208bb2f76e84d57cd54"
@@ -644,10 +644,10 @@
       "sha256": "5a49bc6158f49e1506c11e78bd67706ec9c5719bbb043b95e2ea921add011138"
     },
     ".ui/generated/angular/reading-plot.css": {
-      "sha256": "4c5aa32528330d45cedd6aa737cb13b682008626a739b923df454846376a33c9"
+      "sha256": "3b91cd0ef434ba87948442ae0d99edaafa257accee76e030a2cddf7b8cf289c7"
     },
     ".ui/generated/angular/reading-plot.ts": {
-      "sha256": "2db5405084339f88fe851517f6ec9242be5975f34dc0898ef74b1cf92bd414c2"
+      "sha256": "9a9c6fe849b4a32a186c1d01e438753d66962983ffe4e39df0a778bcec45a2e8"
     },
     ".ui/generated/angular/rich-text-editor.ts": {
       "sha256": "3d8502595f2f67ba10ce7af7117935b66003ddbc881c2cd0e17d001f8ee7421f"

@@ -117,3 +117,27 @@ test('the last hour in a twelve-point series never obscures the previous tick', 
     expect.soft(Math.min(...gaps),width+'px at '+zoom+'%').toBeGreaterThanOrEqual(0);
   }
 });
+
+test('successive native steps in one frame accumulate, including a return to the starting position',async({page})=>{
+  await page.setViewportSize({width:390,height:844});
+  await page.goto('/catalog/display');
+  await page.getByLabel('24時間を表示').check();
+  const slider=page.getByRole('slider',{name:'申請受付時刻'});
+  await slider.press('Home');
+  await expect(slider).toHaveValue('0');
+  await expect(page.locator('[data-reading]')).toHaveText('0時台の申請 0件');
+  const steps=(deltas:number[])=>slider.evaluate((el,deltas)=>{
+    const range=el as HTMLInputElement;
+    for(const d of deltas){
+      range.stepUp(d);
+      range.dispatchEvent(new Event('input',{bubbles:true}));
+    }
+  },deltas);
+  await steps(Array(10).fill(1));
+  await expect(slider).toHaveValue('10');
+  await expect(slider).toHaveAttribute('aria-valuetext',/^10時台/);
+  await steps([1,-1]);
+  await page.evaluate(()=>new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r))));
+  await expect(slider).toHaveValue('10');
+  await expect(slider).toHaveAttribute('aria-valuetext',/^10時台/);
+});

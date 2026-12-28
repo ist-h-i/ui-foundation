@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, inject, Injector, input, output } from '@angular/core';
 import { injectUiLocale } from './locale-token';
 import { formatPlotTicks, plotGeometry, type ReadingPoint } from './reading-plot-model';
 export type { ReadingPoint } from './reading-plot-model';
@@ -53,7 +53,7 @@ export type { ReadingPoint } from './reading-plot-model';
           <div class="scrub" [style.width.%]="data.span">
             <input #slider type="range" min="0" [max]="points().length - 1" step="1"
               [attr.aria-label]="label()" [attr.aria-valuetext]="points()[selected()].description"
-              [value]="selected()" (input)="request(slider)">
+              [value]="selected()" (input)="choose(slider.valueAsNumber, slider)">
           </div>
         </div>
       </div>
@@ -94,18 +94,21 @@ export class ReadingPlot {
       (index % step === 0 && (last - index) >= Math.ceil(last / 6))));
   }
 
-  protected request(slider: HTMLInputElement): void {
-    const requested = slider.valueAsNumber;
-    // The parent may defer or reject the request. Until it commits a new
-    // index, the range, aria-valuetext and drawing share the confirmed value.
-    slider.valueAsNumber = this.selected();
-    this.choose(requested);
-  }
+  private readonly injector = inject(Injector);
+  private pending = false;
 
-  protected choose(index: number): void {
-    if (index !== this.selected() && Number.isSafeInteger(index) && index >= 0 && index < this.points().length) {
-      this.selectedChange.emit(index);
+  protected choose(index: number, slider?: HTMLInputElement): void {
+    if (!Number.isSafeInteger(index) || index < 0 || index >= this.points().length) return;
+    // Native key repeats and reversals can precede the next Angular frame.
+    // Let them accumulate, then reconcile a rejected or deferred request.
+    if (slider && !this.pending) {
+      this.pending = true;
+      afterNextRender(() => {
+        this.pending = false;
+        if (slider.isConnected && slider.valueAsNumber !== this.selected()) slider.valueAsNumber = this.selected();
+      }, { injector: this.injector });
     }
+    if (slider || index !== this.selected()) this.selectedChange.emit(index);
   }
 
   protected keepFocus(event: FocusEvent): void {

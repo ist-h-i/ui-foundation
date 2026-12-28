@@ -8,7 +8,7 @@
   color: var(--ui-color-text);
   font-variant-numeric: tabular-nums;
 }
-:host([hidden]) { display: none; }
+:host([hidden]):not([hidden="until-found" i]) { display: none; }
 * { box-sizing: border-box; }
 .graph {
   padding-block-start: var(--ui-space-field);

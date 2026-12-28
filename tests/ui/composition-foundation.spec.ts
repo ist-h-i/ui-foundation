@@ -182,3 +182,13 @@ test('hidden scene regions stay out of layout and navigation without an app rese
     }
   }
 });
+
+test('find-in-page can reveal scene content hidden until a match',async({page,browserName})=>{
+  test.skip(browserName!=='chromium','Uses the Chromium beforematch and window.find implementation.');
+  const css=await readFile('.ui/generated/angular/composition.css','utf8');
+  await page.setContent(`<style>${css}</style><main class="ui-composition">
+    <div class="ui-scene" hidden="until-found"><section>Searchable details</section></div>
+  </main>`);
+  expect(await page.evaluate(()=>'find' in window && typeof window.find==='function' &&
+    window.find('Searchable details'))).toBe(true);
+});

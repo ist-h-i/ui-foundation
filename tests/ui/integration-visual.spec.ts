@@ -174,3 +174,27 @@ test('keyboard picks move one observation at a time and announce the reading, in
   await pick('PageDown',3,'49');
   await pick('PageUp',2,'—');
 });
+
+test('choosing the current label seeks to the start of that second while paused or playing',async({page})=>{
+  await page.goto('/catalog/integration/analysis?lang=en');
+  const range=page.locator('[data-seek]');
+  const label=page.locator('[data-object=label1000]');
+  await range.fill('1500');
+  await expect(page.locator('[data-point="1000"]')).toHaveAttribute('aria-pressed','true');
+  await label.scrollIntoViewIfNeeded();
+  const click=async()=>{
+    const box=await label.boundingBox();
+    if(!box)throw new Error('Missing time label');
+    await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+  };
+  await click();
+  await expect(range).toHaveValue('1000');
+  await page.clock.install({time:new Date('2026-12-05T12:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-12-05T12:00:10Z'));
+  await page.locator('[data-play]').click();
+  await page.clock.runFor(240);
+  await expect.poll(async()=>Number(await range.inputValue())).toBeGreaterThan(1000);
+  await click();
+  await page.clock.runFor(360);
+  await expect(range).toHaveValue('1000');
+});

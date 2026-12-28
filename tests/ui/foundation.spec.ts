@@ -313,3 +313,15 @@ test('explicit file value and CVA do not reset rejection through incidental vali
  await picker.setInputFiles([{name:'accepted.txt',mimeType:'text/plain',buffer:Buffer.from('two')},{name:'bad.txt',mimeType:'text/plain',buffer:Buffer.from('12345')}]);await expect(page.locator('#controlled-file-value')).toHaveText('retained.txt');await expect(page.locator('#controlled-file-status')).toHaveText('INVALID');await expect(page.locator('#controlled-file .ui-media-error')).toContainText('bad.txt');await page.evaluate(()=>{(window as any).__stage.profile.set('dense');});await expect(page.locator('#controlled-file-status')).toHaveText('INVALID');await expect(page.locator('#controlled-file .ui-media-error')).toContainText('bad.txt');
  await page.evaluate(()=>{const form=(window as any).__stage.newForms();form.controlledControl.reset(form.controlledControl.value);});await expect(page.locator('#controlled-file-status')).toHaveText('VALID');await expect(page.locator('#controlled-file .ui-media-error')).not.toBeVisible();await expect(picker).toHaveValue('');
 });
+
+test('a custom option template reflects the application value while the listbox owns selection',async({page})=>{
+ const list=page.getByRole('listbox',{name:'App list'});
+ const first=list.getByRole('option',{name:'App A'}),second=list.getByRole('option',{name:'App B'});
+ await expect(first.locator('strong bdi')).toHaveText('App A');
+ await first.click();
+ await expect(first).toHaveAttribute('aria-selected','false');
+ await expect(first.locator('strong,svg')).toHaveCount(0);
+ await expect(first.locator('bdi')).toHaveText('App A');
+ await expect(second.locator('strong bdi')).toHaveText('App B');
+ await expect(second.locator('svg[aria-hidden=true]')).toBeVisible();
+});

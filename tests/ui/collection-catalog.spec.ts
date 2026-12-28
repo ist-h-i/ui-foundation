@@ -32,6 +32,40 @@ async function listEndGeometry(viewport:Locator){
 }
 for(const profile of ['guided','dense'])test.describe(`collection catalog ${profile}`,()=>{
  test.beforeEach(async({page})=>{await page.goto('/catalog/collections');await expect(page.getByRole('heading',{name:'一覧・選択・スクロール・移動'})).toBeVisible();await page.getByRole('combobox',{name:'表示設定',exact:true}).selectOption(profile);await expect(page.locator('main')).toHaveAttribute('data-ui-profile',profile);});
+ test('the checkmark follows selection independently of keyboard focus, including RTL and nonvirtual rows',async({page})=>{
+  await page.setViewportSize({width:320,height:820});
+  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  const box=page.getByRole('listbox',{name:'確認する候補',exact:true});
+  const first=box.getByRole('option',{name:'候補0001',exact:true});
+  const second=box.getByRole('option',{name:'候補0002',exact:true});
+  const check=first.locator('svg[aria-hidden=true]');
+  for(const rtl of [false,true]){
+   if(rtl){
+    await page.getByLabel('RTL',{exact:true}).check();
+    await page.locator('#listbox-virtual').click();
+   }
+   await box.press('Home');
+   await expect(first).toHaveAttribute('aria-selected','true');
+   await expect(check).toBeVisible();
+   const bounds=await first.evaluate(row=>{
+    const r=row.getBoundingClientRect(),mark=row.querySelector('svg')!.getBoundingClientRect();
+    const text=row.querySelector('span')!.getBoundingClientRect();
+    return {inside:mark.left>=r.left&&mark.right<=r.right&&mark.top>=r.top&&mark.bottom<=r.bottom,
+      space:getComputedStyle(row).direction==='rtl'?text.left-mark.right:mark.left-text.right};
+   });
+   expect(bounds.inside).toBe(true);
+   expect(bounds.space).toBeGreaterThanOrEqual(8);
+   await box.press('ArrowDown');
+   await expect(check).toBeVisible();
+   await expect(second.locator('svg')).toHaveCount(0);
+   await box.press('Home');
+   await box.press('Space');
+   await expect(first).toHaveAttribute('aria-selected','false');
+   await expect(check).toHaveCount(0);
+   await box.press('Space');
+   await expect(check).toBeVisible();
+  }
+ });
  if (profile === 'guided') {
   test('native lists retain auxiliary information, icons, real row actions and separators',async({page})=>{const list=page.locator('ui-list').first();await expect(list.getByRole('listitem')).toHaveCount(3);await expect(list.locator('ui-icon')).toHaveCount(3);await expect(list).toContainText('補助情報を残す記録');await page.getByRole('button',{name:'記録2を確認',exact:true}).click();await expect(page.locator('#row-action')).toHaveText('2');await page.locator('#separators').click();await expect(list.getByRole('list')).toHaveAttribute('data-separators','false');});
   test('data view filters, naturally sorts, paginates and keeps the same editor across layouts',async({page})=>{

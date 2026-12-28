@@ -15690,7 +15690,7 @@
     },
     {
       "path": "templates/angular/drawing-surface-gesture.ts",
-      "sha256": "29597d7cfd0fcd3b8510744f867a00b74e76d8199ac2dfd72dbd40878ade42d2",
+      "sha256": "a4de072e0063890a42bd7074ea3457eb56604c4c33949351ea1e6cd3429436a7",
       "declarations": [
         {
           "names": [
@@ -22212,7 +22212,7 @@
     },
     {
       "path": "templates/angular/listbox.ts",
-      "sha256": "329e13451d9dfc54a0239112823401c7194bf169d6f479decf633d6df4f4473a",
+      "sha256": "120f8d79bb9237bc1298a8d132aedb3c4a53f15f756baa7eef3be23d2608084c",
       "declarations": [
         {
           "names": [
@@ -26679,7 +26679,7 @@
     },
     {
       "path": "templates/angular/reading-plot.ts",
-      "sha256": "2db5405084339f88fe851517f6ec9242be5975f34dc0898ef74b1cf92bd414c2",
+      "sha256": "9a9c6fe849b4a32a186c1d01e438753d66962983ffe4e39df0a778bcec45a2e8",
       "declarations": [
         {
           "kind": "export",

@@ -357,8 +357,8 @@
   .ui-view-links > .ui-entry { flex: 1 0 calc(var(--ui-text-micro) * 4); min-block-size: var(--ui-size-nav-height); }
 }
 /* Preserve native visibility even if this sheet is used without a CSS reset. */
-:is(.ui-scene, .ui-scene-header, .ui-scene-brand, .ui-scene-tools, .ui-view-dock, .ui-view-links)[hidden],
-.ui-segments .ui-radio-group__options[data-direction="horizontal"][hidden] { display: none; }
+:is(.ui-scene, .ui-scene-header, .ui-scene-brand, .ui-scene-tools, .ui-view-dock, .ui-view-links)[hidden]:not([hidden="until-found" i]),
+.ui-segments .ui-radio-group__options[data-direction="horizontal"][hidden]:not([hidden="until-found" i]) { display: none; }
 @media (forced-colors: active) {
   .ui-view-links > .ui-entry:is([aria-current]:not([aria-current="false"]), [aria-pressed="true"]):not(:hover) {
     text-decoration: underline;

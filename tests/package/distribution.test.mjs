@@ -106,8 +106,8 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   await mkdir(resolve(samples,'src'), { recursive: true });
   await cp(resolve(installed, 'examples/ui.config.showcase.yaml'), resolve(samples, 'ui.config.yaml'));
   run(bin, ['sync'], samples);
-  const tokens = await readFile(resolve(samples, '.ui/generated/tokens.css'), 'utf8');
-  for (const id of ['coast','flow','print']) assert.ok(tokens.includes(`[data-ui-profile="${id}"]`), id);
+  const sampleTokens = await readFile(resolve(samples, '.ui/generated/tokens.css'), 'utf8');
+  for (const id of ['coast','flow','print']) assert.ok(sampleTokens.includes(`[data-ui-profile="${id}"]`), id);
   for (const file of ['composition.css', 'reading-plot.ts', 'reading-plot.css', 'reading-plot-model.ts']) {
     assert.deepEqual(await readFile(resolve(samples, '.ui/generated/angular', file)),
       await readFile(resolve(installed, 'templates/angular', file)), file);

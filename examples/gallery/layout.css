@@ -5,7 +5,7 @@ html {
   scroll-padding-block: var(--ui-space-field) calc(var(--ui-space-frame) + var(--ui-size-nav-height));
 }
 body { margin: 0; }
-[hidden] { display: none !important; }
+[hidden]:not([hidden="until-found" i]) { display: none !important; }
 :where(button, a, input, textarea, select, summary) {
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
