@@ -89,7 +89,7 @@
     "build": "npm run ui:check && ngc -p tsconfig.json && npm run bundle:fixture",
     "bundle:fixture": "tsx scripts/build.mjs && tailwindcss -i tests/fixture-app/styles.css -o dist/fixture-app/styles.css",
     "start": "npm run build && node scripts/serve.mjs",
-    "test": "npm run ui:check:warnings && npm run typecheck:tests && ngc -p tsconfig.json && npm run test:config && npm run test:model && npm run test:generation && npm run test:package && npm run test:static && npm run bundle:fixture && playwright test && npm run test:svg-paint",
+    "test": "node scripts/test.mjs",
     "test:model": "node scripts/catalog-message-arguments.mjs --check && tsx --test tests/model/*.test.ts",
     "config:examples": "tsx scripts/render-config-examples.ts",
     "docs:tokens": "tsx scripts/render-token-tables.ts",

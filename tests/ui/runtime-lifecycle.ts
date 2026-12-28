@@ -1,4 +1,3 @@
-import type {Browser, BrowserContext, Page} from '@playwright/test';
 import {setImmediate} from 'node:timers/promises';
 import {inspect} from 'node:util';
 
@@ -46,9 +45,18 @@ export interface PageLifecycle {
   dispose(): void;
 }
 
+interface EventSource<Event extends string> {
+  on(event: Event, listener: () => void): void;
+  off(event: Event, listener: () => void): void;
+}
+
 /** Observe public lifecycle events only. The journal identifies the lost scope,
  * not its cause. Once disposed, subsequent fixture teardown is outside its scope. */
-export function attachPageLifecycle(page: Page, context: BrowserContext, browser: Browser): PageLifecycle {
+export function attachPageLifecycle(
+  page: EventSource<'close' | 'crash'> & {isClosed(): boolean},
+  context: EventSource<'close'>,
+  browser: EventSource<'disconnected'> & {isConnected(): boolean},
+): PageLifecycle {
   let phase: LifecyclePhase = 'test-active';
   let sequence = 0;
   let disposed = false;

@@ -99,6 +99,10 @@ http://127.0.0.1:4183 の検証アプリで「表示設定」を切り替える�
 
 単独の `npm run build` と `npm run test:ui` は `ui:check` を実行してからビルドします。`npm test` では同じ検査に警告の分類確認を加えた `ui:check:warnings` を実行し、Angular の型検査を兼ねてビルドした直後のアプリで Playwright を動かします。設定変更後は `ui:sync` を実行してください。
 
+全件実行は検証アプリの検査・ビルド・Chromium と、型検査・設定・モデル・生成・配布・静的検査・SVG実描画を並行して進めます。各工程の開始と所要秒数を `[npm test]` に出力します。両方の終了を待ち、いずれかが失敗すると終了コードは非ゼロです。
+
+`npm test` の Chromium は失敗時のスクリーンショットと個別試験の添付を `test-results/chromium/` に保存します。操作のトレースを採る場合は `npm run test:ui -- --trace=retain-on-failure` に対象ファイルを指定してください。
+
 </details>
 
 開発元の[要件](project-brief.ja.md)、[実装・検証計画](implementation-plan.md)、[開発方針](development.md)も参照できます。
