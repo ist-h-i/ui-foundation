@@ -1,4 +1,5 @@
 import {test,expect} from './catalog-test';
+import type {Page} from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 test.beforeEach(async({page})=>{await page.goto('/catalog/foundation');await expect(page.locator('#range-status')).toHaveText('VALID');});
 test('FormField keeps short requirement words together and wraps long translations within the label', async ({page}) => {
@@ -241,15 +242,62 @@ test('Timeline and Scheduler inherit explicit zone/date options, preserve raw ap
  await page.evaluate(()=>{(window as any).__stage.rootLocale.set({locale:'en-US',dateInputFormat:'dd/MM/yyyy',timeZone:'UTC',dateTimeOptions:{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'},translate:(request:{id:string})=>({'uiFoundation.timeline.theTypeHasNotBeenLoaded':'Kind unavailable','uiFoundation.timeline.theDateAndTimeHaveNotBeenLoaded':'Time unavailable'} as Record<string,string>)[request.id]});});const timeline=page.locator('#profile-categories ui-timeline');await expect(timeline.locator('.ui-timeline-type').nth(0)).toHaveText('種別は未取得です。');await expect(timeline.locator('.ui-timeline-type').nth(1)).toHaveText('Kind unavailable');await expect(timeline.locator('time')).toHaveAttribute('datetime','2026-10-06T01:00:00.000Z');await expect(timeline.locator('time')).toContainText('01:00');await expect(timeline).toContainText('Time unavailable');await expect(page.locator('#profile-categories ui-scheduler')).toContainText('UTC');
  await page.evaluate(()=>{(window as any).__stage.rootLocale.set({locale:'en-US',timeZone:null,dateInputFormat:'dd/MM/yyyy'});});await expect(timeline.getByRole('alert').first()).toContainText('time zone');await expect(page.locator('#profile-categories ui-scheduler').getByRole('alert').first()).toContainText('time zone');expect(await page.evaluate(()=>(window as any).__stage.range.value)).toEqual({start:'2026-02-01',end:'2026-02-07'});
 });
+
+type SpecimenProfile = 'guided' | 'dense';
+
+async function narrowRtlProfile(page: Page, profile: SpecimenProfile) {
+  await page.setViewportSize({width: 320, height: 800});
+  await page.evaluate(profile => {
+    const app = (window as any).__stage;
+    app.profile.set(profile);
+    app.rootLocale.set({locale: 'ja-JP', timeZone: 'Asia/Tokyo', dateInputFormat: 'dd/MM/yyyy', direction: 'rtl'});
+  }, profile);
+  await expect(page.locator('main')).toHaveAttribute('dir', 'rtl');
+  await expect(page.locator('main')).toHaveAttribute('data-ui-profile', profile);
+}
+
+async function checkSpecimenLinks(page: Page, current: SpecimenProfile, zoom: 1 | 2) {
+  const menu = page.getByRole('navigation', {name: '標本の移動'});
+  const links = menu.getByRole('link');
+  await expect(links).toHaveText(['フォームへ', '編集へ']);
+  const gap = current === 'guided' ? 12 : 8;
+  await expect(menu.locator('ul')).toHaveCSS('gap', gap + 'px');
+  const [first, second] = await links.evaluateAll(items => items.map(item => {
+    const {width, height, left, top, right, bottom} = item.getBoundingClientRect();
+    return {width, height, left, top, right, bottom};
+  }));
+  for (const target of [first, second]) {
+    expect(target.width).toBeGreaterThanOrEqual(zoom * 44);
+    expect(target.height).toBeGreaterThanOrEqual(zoom * 44);
+  }
+  const space = Math.max(first.left - second.right, second.left - first.right,
+    first.top - second.bottom, second.top - first.bottom);
+  // Subtracting distant page coordinates in Firefox can give 23.9996 for 24px.
+  expect(Math.round(space)).toBeGreaterThanOrEqual(zoom * gap);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+  return links;
+}
+
 for (const profile of ['guided', 'dense'] as const) {
+  test(profile + ': specimen navigation reaches both sections in narrow RTL with 200% text only', async ({page}) => {
+    await narrowRtlProfile(page, profile);
+    await page.evaluate(() => { document.documentElement.style.fontSize = '200%'; });
+    const links = await checkSpecimenLinks(page, profile, 1);
+    const url = page.url();
+    for (const [index, fragment] of ['#range-case', '#vendor-editors'].entries()) {
+      const link = links.nth(index);
+      await expect(link).toHaveCSS('font-size', profile === 'guided' ? '36px' : '32px');
+      await expect(link).toHaveAttribute('href', fragment);
+      await link.focus();
+      await expect(link).toBeFocused();
+      await link.press('Enter');
+      await expect(page).toHaveURL(url + fragment);
+      await expect(page.locator(fragment)).toBeInViewport();
+    }
+  });
+
   test(profile + ': categories inherit complete semantic profile and preserve input/focus at narrow RTL 200%', async ({page, browserName}, info) => {
-    await page.setViewportSize({width: 320, height: 800});
-    await page.evaluate(profile => {
-      const app = (window as any).__stage;
-      app.profile.set(profile);
-      app.rootLocale.set({locale: 'ja-JP', timeZone: 'Asia/Tokyo', dateInputFormat: 'dd/MM/yyyy', direction: 'rtl'});
-    }, profile);
-    await expect(page.locator('main')).toHaveAttribute('dir', 'rtl');
+    await narrowRtlProfile(page, profile);
     await expect(page.locator('ui-chart svg').first()).toBeVisible();
     const controls = await page.evaluate(() => {
       const fields = [...document.querySelectorAll(
@@ -296,10 +344,7 @@ for (const profile of ['guided', 'dense'] as const) {
     };
     const draft = page.locator('#card-draft');
     const cell = page.locator('#profile-categories ui-data-table tbody td').first();
-    const menu = page.getByRole('navigation', {name: '標本の移動'});
-    const links = menu.getByRole('link');
-    await expect(links).toHaveText(['フォームへ', '編集へ']);
-    const checkAtZoom = async (current: 'guided' | 'dense') => {
+    const checkAtZoom = async (current: SpecimenProfile) => {
       const roles = expected[current];
       const styles = await readStyles();
       expect(styles.length).toBeGreaterThan(15);
@@ -319,21 +364,7 @@ for (const profile of ['guided', 'dense'] as const) {
       expect((await draft.boundingBox())!.height).toBeGreaterThanOrEqual(2 * 44);
       await expect(cell).toHaveCSS('padding-block-start', roles.tableY);
 
-      const gap = current === 'guided' ? 12 : 8;
-      await expect(menu.locator('ul')).toHaveCSS('gap', gap + 'px');
-      const [first, second] = await links.evaluateAll(items => items.map(item => {
-        const {width, height, left, top, right, bottom} = item.getBoundingClientRect();
-        return {width, height, left, top, right, bottom};
-      }));
-      for (const target of [first, second]) {
-        expect(target.width).toBeGreaterThanOrEqual(2 * 44);
-        expect(target.height).toBeGreaterThanOrEqual(2 * 44);
-      }
-      const space = Math.max(first.left - second.right, second.left - first.right,
-        first.top - second.bottom, second.top - first.bottom);
-      // Subtracting distant page coordinates in Firefox can give 23.9996 for 24px.
-      expect(Math.round(space)).toBeGreaterThanOrEqual(2 * gap);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+      await checkSpecimenLinks(page, current, 2);
       return styles;
     };
     await draft.fill('保持する未確定入力');
