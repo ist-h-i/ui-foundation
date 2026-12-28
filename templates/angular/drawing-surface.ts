@@ -174,7 +174,6 @@ export class DrawingSurface {
     afterRenderEffect(()=>{
       const state=this.editing(),factory=this.canvas(),readOnly=this.readonly();
       this.raster(); this.blocked();
-      const requested=this.requestedGroup();
       untracked(()=>{
         const press=this.fieldPress;
         if (!press || this.blocked() || press.readonly!==readOnly || this.factory!==factory ||
@@ -191,7 +190,7 @@ export class DrawingSurface {
         }
         if (!this.theme) this.refresh();
         else this.paint();
-        this.revealSelection(previous,state,requested);
+        this.revealSelection(previous,state);
       });
     });
     inject(DestroyRef).onDestroy(()=>{
@@ -512,7 +511,6 @@ export class DrawingSurface {
 
   /** For a read-only chart, pass the same signal that supplies [state]="chart()". */
   readonly navigationState=input<Signal<DrawingState>>();
-  private readonly requestedGroup=signal<string|null>(null);
 
   private currentNavigation():DrawingState|undefined {
     const displayed=this.state();
@@ -521,16 +519,14 @@ export class DrawingSurface {
     return current.session===displayed.session && current.pageId===displayed.pageId?current:undefined;
   }
 
-  private revealSelection(previous:DrawingState|undefined,state:DrawingState,requested:string|null) {
-    if (requested!==null) this.requestedGroup.set(null);
+  private revealSelection(previous:DrawingState|undefined,state:DrawingState) {
+    // Use the accepted selection, including an explicit return to the same ID.
+    // Pan and zoom preserve the selection object, so inspecting another area is safe.
     if (!previous || !this.readonly() || !this.navigationState() || this.blocked() ||
-      state.session!==previous.session || state.pageId!==previous.pageId) return;
-    const primary=state.selection.primary;
-    if (!primary || (!requested && primary===previous.selection.primary)) return;
+      state.session!==previous.session || state.pageId!==previous.pageId ||
+      state.selection===previous.selection || !state.selection.primary) return;
     const {items,unit}=this.navigationItems(state);
-    const target=unit(primary);
-    if (primary===previous.selection.primary && target!==requested) return;
-    const item=items.get(target);
+    const item=items.get(unit(state.selection.primary));
     if (item) this.revealItem(item,state.viewport);
   }
 
@@ -638,8 +634,7 @@ export class DrawingSurface {
       edit({type:'select',ids:[item.id],toggle:event.shiftKey});
       // Linked charts reveal only the final selection. An earlier choice can be
       // refused or superseded by a table or slider input in the same frame.
-      if (linked) this.requestedGroup.set(target);
-      else this.revealItem(item,state.viewport);
+      if (!linked) this.revealItem(item,state.viewport);
       return;
     }
     if (this.readonly() || !ids.length || ids.some(id=>drawingLocked(page,id))) return;

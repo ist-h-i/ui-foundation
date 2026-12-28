@@ -280,6 +280,40 @@ test('zoomed keyboard, table and slider navigation keeps the accepted observatio
   await expect.poll(async()=>await first.evaluate(el=>el.getBoundingClientRect().width)/zoomedWidth).toBeCloseTo(.64,2);
 });
 
+test('reselecting the same time reveals it after inspecting a different part of the chart', async ({page}) => {
+  await page.goto('/catalog/integration/analysis?lang=en');
+  const chart=page.locator('[data-surface]');
+  const first=chart.locator('[data-object=bar0]');
+  const middle=chart.locator('[data-object=bar2000]');
+  const range=page.locator('[data-seek]');
+  const row=page.locator('[data-point="0"]');
+  await expect(middle).toBeVisible();
+  await row.click();
+  await expect(range).toHaveValue('0');
+  await chart.scrollIntoViewIfNeeded();
+  const width=await middle.evaluate(el=>el.getBoundingClientRect().width);
+  await middle.evaluate(bar=>{
+    const box=bar.getBoundingClientRect();
+    bar.dispatchEvent(new WheelEvent('wheel',{ctrlKey:true,deltaY:-1000,clientX:box.x+box.width/2,
+      clientY:box.y+box.height/2,bubbles:true,cancelable:true}));
+  });
+  await expect.poll(()=>middle.evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(width*3);
+  await expect(first).not.toBeInViewport();
+  await expect(row).toHaveAttribute('aria-pressed','true');
+
+  // The intermediate selection has not painted. Reaffirming 0 via a different
+  // input is still an accepted choice, even though the displayed time is unchanged.
+  await chart.evaluate(el=>{
+    el.focus();
+    el.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true,cancelable:true}));
+    el.dispatchEvent(new KeyboardEvent('keyup',{key:'End',bubbles:true}));
+    document.querySelector<HTMLButtonElement>('[data-point="0"]')!.click();
+  });
+  await expect(first).toBeInViewport();
+  await expect(range).toHaveValue('0');
+  await expect(row).toHaveAttribute('aria-pressed','true');
+});
+
 test('choosing the current label seeks to the start of that second while paused or playing',async({page})=>{
   await page.goto('/catalog/integration/analysis?lang=en');
   const range=page.locator('[data-seek]');

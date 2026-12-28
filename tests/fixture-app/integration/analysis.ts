@@ -222,6 +222,15 @@ export class AnalysisApp {
   readonly rows=computed(()=>this.clock.data()?.series[this.station()]??[]);
   private readonly playing=computed(()=>this.clock.state().playing);
   readonly activeTime=computed(()=>this.rows().filter(p=>p.timeMs<=this.clock.frame().timeMs).at(-1)?.timeMs);
+  // Keep one selection during viewport updates and frames within an observation.
+  // A new clock command can explicitly select the same time again before a render.
+  private readonly clockGeneration=computed(()=>this.clock.state().generation);
+  private readonly selection=computed(()=>{
+    this.clockGeneration();
+    const time=this.activeTime();
+    const primary=time==null?null:'label'+time;
+    return {primary,ids:primary?[primary]:[]};
+  });
   readonly notes=signal({A:'',B:''});
   readonly rejected=signal(0);
   private generation=0;
@@ -269,8 +278,7 @@ export class AnalysisApp {
       if(current)objects.push(makeDrawingObject('rect',layer,{x:center-barWidth/2,y:height-3,width:barWidth,height:3},
         {id:'mark'+timeMs,groupId,name:seconds,fill:accent,strokeWidth:0}));
     });
-    const primary=this.activeTime()==null?null:'label'+this.activeTime();
-    return {...base,selection:{primary,ids:primary?[primary]:[]},
+    return {...base,selection:this.selection(),
       document:{...base.document,pages:[{...page,width,height,groups,objects}]}};
   });
   constructor(){

@@ -15798,7 +15798,7 @@
     },
     {
       "path": "templates/angular/drawing-surface.ts",
-      "sha256": "abf094c50457ce3e1ab7a55acd3e001bbe806e59825ea302368072072d99e3c5",
+      "sha256": "f7288743a02d7926c6ce4abddbda0da601870d40f76e7672d8793e94da3761c6",
       "declarations": [
         {
           "name": "DrawingSurface",
