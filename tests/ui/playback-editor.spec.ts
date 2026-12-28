@@ -440,6 +440,50 @@ test('a deferred move respects a newer selection or deselection and its focus', 
   await expect.poll(()=>times(page)).toEqual([100,4100,8000]);
   await expect(editor(page).locator('[data-key-count]')).toHaveAttribute('data-key-count','0');
   await expect(main(page)).toHaveAttribute('data-time','0');
+  await expect(key(page,100)).toBeFocused();
+});
+
+test('partial selection follows the original keys when one moves into a former position', async ({page}) => {
+  await open(page);
+  const document = await project(page);
+  const transfer = document.playback.scenes[0].tracks.find((t:{id:string}) => t.id === 'transfer');
+  transfer.keys[1].timeMs = 100;
+  await load(page,document);
+  const move: MarkerInput[] = [['transfer',0,'Enter'],['transfer',100,'Enter',true],['transfer',100,'ArrowRight']];
+  await burst(page, [...move,['transfer',0,'Enter',true]]);
+  await expect.poll(()=>times(page)).toEqual([100,200,8000]);
+  await expect(key(page,100)).toHaveAttribute('aria-pressed','false');
+  await expect(key(page,200)).toHaveAttribute('aria-pressed','true');
+  await expect(field(page,'key-value')).toHaveValue('450');
+  await expect(main(page)).toHaveAttribute('data-time','200');
+  await expect(key(page,100)).toBeFocused();
+  await undo(page);
+  await expect.poll(()=>times(page)).toEqual([0,100,8000]);
+  await burst(page, [...move,['transfer',8000,'Enter',true]]);
+  await expect.poll(()=>times(page)).toEqual([100,200,8000]);
+  await expect(editor(page).locator('[data-key-count]')).toHaveAttribute('data-key-count','3');
+  await expect(main(page)).toHaveAttribute('data-time','8000');
+  await expect(key(page,8000)).toBeFocused();
+  await undo(page);
+  await expect.poll(()=>times(page)).toEqual([0,100,8000]);
+  await burst(page,[...move,['caption',1000,'Enter'],['caption',1000,'ArrowRight'],['transfer',100,'Enter']]);
+  await expect.poll(()=>times(page)).toEqual([100,200,8000]);
+  await expect(key(page,1100,'caption')).toBeVisible();
+  await expect(key(page,200)).toHaveAttribute('aria-pressed','true');
+  await expect(key(page,200)).toBeFocused();
+  await expect(main(page)).toHaveAttribute('data-time','200');
+  await undo(page);
+  await expect(key(page,1000,'caption')).toBeVisible();
+  await undo(page);
+  await expect.poll(()=>times(page)).toEqual([0,100,8000]);
+  // A queued delete at the reused timestamp must not erase a different key.
+  await burst(page, [...move,['transfer',100,'Enter'],['transfer',100,'Delete']]);
+  await expect.poll(()=>times(page)).toEqual([100,200,8000]);
+  await expect(key(page,200)).toHaveAttribute('aria-pressed','true');
+  await expect(key(page,200)).toBeFocused();
+  await key(page,200).press('Delete');
+  await expect.poll(()=>times(page)).toEqual([100,8000]);
+  await expect(key(page,100)).toHaveAccessibleName(/90$/);
 });
 
 test('drag preview is reversible, snapping uses lane geometry, and keyboard nudges keep focus', async ({page}) => {
