@@ -114,7 +114,7 @@ a:hover { text-decoration-thickness: var(--ui-border-focus); }
   stroke: currentColor;
   fill: none;
 }
-.time, .metrics strong { font-variant-numeric: tabular-nums; }
+.time { font-variant-numeric: tabular-nums; }
 .time, .metrics strong, .ui-radio-option > span, .altitudes span { white-space: nowrap; }
 .swatch > span, .ui-radio-option.chapter > span { white-space: normal; }
 .heading, .metrics, .transport, .kicker, .facts, .facts > span {
@@ -182,8 +182,8 @@ a:hover { text-decoration-thickness: var(--ui-border-focus); }
 /* The sky is always dark, even when comparing a light profile. */
 .metrics { align-items: baseline; gap: var(--ui-space-field); color: var(--ui-color-muted); }
 .metrics strong {
-  display: block;
-  font: var(--ui-weight-heading) var(--ui-text-heading)/var(--ui-leading-heading) var(--ui-font-code);
+  font: var(--ui-weight-heading) var(--ui-text-page-title)/var(--ui-leading-heading) var(--ui-font-measure);
+  font-variant-numeric: tabular-nums;
   color: var(--ui-color-text);
 }
 .sky {
@@ -247,7 +247,6 @@ input[type="range"] {
 .orbit .transport { gap: var(--ui-space-section); }
 .orbit .metrics { gap: var(--ui-space-navigation) var(--ui-space-section); }
 .orbit input[type="range"] { min-block-size: var(--ui-size-control); margin: 0; cursor: pointer; }
-.orbit .metrics strong { font-family: var(--ui-font-measure); font-size: var(--ui-text-page-title); }
 .orbit > p { margin-block-start: var(--ui-space-control-x); }
 @container ui-composition (width < 56rem) {
   .utility .directory { display: none; }

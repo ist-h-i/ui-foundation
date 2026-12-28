@@ -180,6 +180,16 @@ Bind the heading, value, unit and summary in the app. At a container width of 56
 
 The `ui-reading` class presents a value. Use [ReadingPlot](ui-components.en.md#readingplot) for an interactive series. When changing the profile on a form, update `data-ui-profile` on the same parent to preserve unfinished edits and focus.
 
+### Keep playback controls in place
+
+With `angular/composition.css`, set `data-ui-reserve` to a sample as wide as the largest expected value in the chosen typeface. Put the displayed value in a single child `span`. The browser uses the hidden sample to size the cell.
+
+```html
+<strong data-ui-reserve="00°"><span>{{ elevation }}°</span></strong>
+```
+
+For numbers, apply `font-variant-numeric: tabular-nums` after any `font` shorthand. The satellite example reserves space for the time, elevation, and localized Play and Pause labels. At each text size and in each language, check that you can pause at the original pointer position when the reading loses a digit.
+
 ## Import generated components
 
 For new code, import each component, service and type from its generated feature entry. This example uses `src/app.ts` and the default output path in **0.9.0**.

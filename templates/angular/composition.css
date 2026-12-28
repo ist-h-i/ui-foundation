@@ -47,6 +47,19 @@
   font-weight: var(--ui-weight-heading);
   text-wrap: balance;
 }
+/* A single live span shares its grid cell with a hidden sizing sample.
+   The sample contributes to layout, never to the label or pointer target. */
+[data-ui-reserve]:not([hidden]) {
+  display: grid;
+  align-items: center;
+}
+[data-ui-reserve]::before,
+[data-ui-reserve] > span { grid-area: 1 / 1; }
+[data-ui-reserve]::before {
+  content: attr(data-ui-reserve);
+  visibility: hidden;
+  user-select: none;
+}
 .ui-reading:not([hidden]) {
   display: flex;
   align-items: baseline;

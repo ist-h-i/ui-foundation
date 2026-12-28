@@ -20,7 +20,7 @@
       "sha256": "a02a35dee0115a7efce3fa4374e7cd294e192ca1cb10e2d050972f95f935f3e0"
     },
     ".agents/skills/project-ui/references/screen-design.md": {
-      "sha256": "5e501470d323348114c9ff5e5c1000d5879378ed5ed61d71e2ffa2a907bea8fd"
+      "sha256": "2587f3939dcad9611245a4d55b4038ee4b493ca78c0c38c9e326ffc86bd54213"
     },
     ".agents/skills/project-ui/references/token-design.md": {
       "sha256": "d80701f6f2771d768d776c5cd124ca038833cb82f85b012819ecdb235208a663"
@@ -131,7 +131,7 @@
       "sha256": "a113e2fb4e2f5c3ab6297cf04d761eb9c6bab405c6d5a002aa2dc84157d2fc29"
     },
     ".ui/generated/angular/composition.css": {
-      "sha256": "501932ca3fe17e656bbc61c4a51eb5a3f5325ddbb53fc7a98d9724320ae1b3e3"
+      "sha256": "1b350a843c954cf0e8d041d07b1457ee57be0bf4a535385b1a630f4263fa6610"
     },
     ".ui/generated/angular/containers.ts": {
       "sha256": "b427423310c41aef711c810756a02261c666d1c78ffa5ab58dd2e82d59d3cf93"

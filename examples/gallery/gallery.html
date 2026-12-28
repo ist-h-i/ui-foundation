@@ -172,15 +172,17 @@
           </div>
           <div class="intro transport">
             <div class="metrics">
-              <div>{{t('観測時刻', 'Local time')}}<strong>{{pass().time}}</strong></div>
-              <div>{{t('仰角', 'Elevation')}}<strong>{{pass().elevation}}°</strong></div>
+              <div>{{t('観測時刻', 'Local time')}}<strong data-ui-reserve="00:00:00"><span>{{pass().time}}</span></strong></div>
+              <div>{{t('仰角', 'Elevation')}}<strong data-ui-reserve="00°"><span>{{pass().elevation}}°</span></strong></div>
             </div>
             @if (!clock.reduced()) {
               <button uiAction variant="primary" (click)="toggle()">
                 <svg uiActionIcon class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path [attr.d]="clock.state().playing ? 'M6 4h4v16H6zM14 4h4v16h-4z' : 'M6 4l13 8-13 8z'" fill="currentColor"/>
                 </svg>
-                {{clock.state().playing ? t('一時停止', 'Pause') : t('再生', 'Play')}}
+                <span [attr.data-ui-reserve]="t('一時停止', 'Pause')">
+                  <span>{{clock.state().playing ? t('一時停止', 'Pause') : t('再生', 'Play')}}</span>
+                </span>
               </button>
             }
             <input #time type="range" min="0" max="12000" step="100" [value]="clock.state().timeMs"

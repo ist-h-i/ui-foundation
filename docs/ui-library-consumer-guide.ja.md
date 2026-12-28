@@ -283,6 +283,16 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 
 `ui-reading` は値を表示するためのCSSクラスです。時系列を選択するには [ReadingPlot](ui-components.md#readingplot) を使います。画面に入力欄があるときは、同じ親要素の `data-ui-profile` を切り替え、下書きや編集位置を維持します。
 
+### 時刻が進んでも操作位置を保つ
+
+`angular/composition.css` には、内容が変わる部分に幅を確保する `data-ui-reserve` があります。表示する値は子の `span` 1つに入れます。属性には、同じ書体で一番幅の広い表記を入れます。見本はサイズの計算だけに使います。
+
+```html
+<strong data-ui-reserve="00°"><span>{{ elevation }}°</span></strong>
+```
+
+数字には `font-variant-numeric: tabular-nums` を使います。`font` を一括指定する場合は、その後に指定してください。動きのある作例では、時刻・仰角と「再生」「一時停止」のラベルにこの仕組みを使います。言語と文字倍率を変え、桁が減っても同じ場所を押して止められることを確かめます。
+
 ## 公開入口と Angular のビルド
 
 新規開発では部品・サービス・型を用途別の公開入口から読み込みます。次の例は **0.9.0** で生成先が既定の場合の `src/app.ts` です。

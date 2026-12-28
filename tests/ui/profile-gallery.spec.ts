@@ -135,6 +135,38 @@ test('衛星と観測時刻が再生に合わせて進み、一時停止で止�
   expect(await satellite.boundingBox()).toEqual(paused);
 });
 
+for (const profile of ['coast', 'flow', 'print']) {
+  test(`衛星の仰角が2桁から1桁に変わっても同じ位置で一時停止できる ${profile}`, async ({page}) => {
+    await page.setViewportSize({width:1360, height:900});
+    await page.emulateMedia({reducedMotion:'no-preference'});
+    await page.goto(`/gallery.html?scene=orbit&profile=${profile}`);
+    const slider = page.getByRole('slider', {name:'軌道上の時刻'});
+    const play = page.getByRole('button', {name:'再生', exact:true});
+    const pause = page.getByRole('button', {name:'一時停止'});
+    await slider.press('End');
+    for (let i = 0; i < 7; i++) await slider.press('ArrowLeft');
+    await expect(slider).toHaveAttribute('aria-valuetext', '21:11:18, 14°');
+    await page.evaluate(() => document.fonts.ready);
+    await page.clock.install({time: new Date('2026-12-01T12:00:00Z')});
+    await page.clock.pauseAt(new Date('2026-12-01T12:01:00Z'));
+    const before = (await play.boundingBox())!;
+    const track = await slider.boundingBox();
+    const x = before.x + before.width - 8, y = before.y + before.height / 2;
+    await page.mouse.click(x, y);
+    await page.clock.runFor(360);
+    await expect(slider).toHaveAttribute('aria-valuetext', /^21:11:\d\d, \d°$/);
+    await expect(pause).toBeVisible();
+    expect.soft(await pause.boundingBox()).toEqual(before);
+    expect.soft(await slider.boundingBox()).toEqual(track);
+    await page.mouse.click(x, y);
+    await page.clock.runFor(32);
+    await expect(play).toBeVisible();
+    const stopped = await slider.inputValue();
+    await page.clock.runFor(400);
+    await expect(slider).toHaveValue(stopped);
+  });
+}
+
 test('動き低減時もキーボードで時刻を指定し、風速を比較して観測地点を選べる', async ({ page, browserName }) => {
   const tab = nextControl(browserName);
   await page.emulateMedia({ reducedMotion: 'reduce' });
