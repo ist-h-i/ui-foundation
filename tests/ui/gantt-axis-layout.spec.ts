@@ -89,7 +89,7 @@ for(const profile of profiles){
   await openSpecialistCatalog(page,profile);await openSpecialistSurface(page,'Gantt');
   const gantt=page.locator('#gantt ui-gantt'),surface=gantt.locator('.ui-specialist-surface'),region=gantt.locator('.ui-specialist-plot-scroll');
   const table=gantt.getByRole('table');
-  const approval=table.getByRole('row').filter({has:page.getByRole('rowheader',{name:'承認',exact:true})});
+  const approval=table.getByRole('row',{name:/承認/}).filter({has:page.getByRole('rowheader',{name:'承認',exact:true})});
   const evidence=[];
   for(const {width,zoom} of [{width:320,zoom:200},{width:1440,zoom:100},{width:320,zoom:100},{width:1440,zoom:200}]){
    await page.setViewportSize({width,height:900});await page.evaluate(zoom=>document.documentElement.style.fontSize=zoom+'%',zoom);
