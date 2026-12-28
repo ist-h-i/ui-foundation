@@ -3,7 +3,7 @@ import {
 } from '@angular/core';
 import type {DraftOwner, PendingDraft} from './editing-drafts';
 import {sceneStart, type PlaybackDocument, type PlaybackScene} from './playback-model';
-import {applyPlaybackEdit, type PlaybackEdit, type PlaybackTrackTarget} from './playback-editor-model';
+import {applyPlaybackEdit, keyEditApplied, type PlaybackEdit, type PlaybackTrackTarget} from './playback-editor-model';
 import {injectEditorText, type EditorLabel, type PlaybackKeySelection} from './playback-editor-shared';
 import {SceneList, PlaybackTrackList} from './playback-editor-lists';
 import {KeyframeInspector} from './playback-editor-inspector';
@@ -55,7 +55,7 @@ function message(error: unknown): EditorLabel {
         </div>
         <ui-playback-timeline [scene]="current" [timeMs]="local()" [selectedTrack]="trackId" [selection]="selection"
           [session]="session()" [disabled]="disabled()" (keysSelected)="pick($event)"
-          (seek)="seek.emit(start()+$event)" (edit)="submit($event)" />
+          (seek)="seekTo(start()+$event)" (edit)="submit($event)" />
         <ui-keyframe-inspector [document]="document()" [scene]="current" [timeMs]="local()" [selectedTrack]="trackId()" [selection]="selection()"
           [session]="session()" [disabled]="disabled()" (keysSelected)="pick($event)" (edit)="submit($event)" />
       </div>
@@ -132,15 +132,28 @@ export class PlaybackEditor implements DraftOwner {
     return this.picked().filter(time => remaining.has(time));
   });
 
+  // Only the latest intent may navigate after the parent adopts an edit.
+  private navigation = 0;
+  private seekPending = false;
+  protected seekTo(time: number) {
+    if (this.disabled()) return;
+    this.navigation++;
+    if (!this.seekPending) {
+      this.seekPending = true;
+      afterNextRender(() => { this.seekPending = false; }, {injector:this.injector});
+    }
+    this.seek.emit(time);
+  }
   protected go(id: string) {
     if (this.disabled()) return;
     this.problem.set(null);
-    this.seek.emit(sceneStart(this.document(),id));
+    this.seekTo(sceneStart(this.document(),id));
     this.trackSelected.emit(this.document().scenes.find(s => s.id === id)?.tracks[0]?.id ?? null);
   }
   protected selectTrack(trackId: string|null) {
     if (this.disabled()) return;
     this.problem.set(null);
+    this.navigation++;
     this.preferred.set(trackId);
     this.trackSelected.emit(trackId);
   }
@@ -149,7 +162,7 @@ export class PlaybackEditor implements DraftOwner {
     this.selectTrack(selection.trackId);
     this.picked.set(selection.times);
     const position = selection.times[0];
-    if (position !== undefined) this.seek.emit(this.at(this.scene(),position));
+    if (position !== undefined) this.seekTo(this.at(this.scene(),position));
   }
   private at(scene: PlaybackScene, local: number) {
     // A key at the right boundary still belongs to this scene, even though the
@@ -164,7 +177,7 @@ export class PlaybackEditor implements DraftOwner {
       this.problem.set('draftPending');
       return;
     }
-    const before = this.document(), session = this.session(), position = this.local();
+    const before = this.document(), previousScene = this.scene(), session = this.session(), position = this.local();
     this.problem.set(null);
     try {
       if (applyPlaybackEdit(before,command) === before) return;
@@ -172,10 +185,12 @@ export class PlaybackEditor implements DraftOwner {
       this.problem.set(message(error));
       return;
     }
-    this.seek.emit(this.timeMs());
+    const navigation = ++this.navigation;
+    // A prior seek is already pausing the parent at a more recent position.
+    if (!this.seekPending) this.seek.emit(this.timeMs());
     this.edit.emit(command);
     afterNextRender(() => {
-      if (this.session() !== session || this.document() === before || this.disabled()) return;
+      if (this.navigation !== navigation || this.session() !== session || this.document() === before || this.disabled()) return;
       const current = this.document().scenes;
       const scene = current.find(s => s.id === command.sceneId);
       switch (command.type) {
@@ -190,19 +205,22 @@ export class PlaybackEditor implements DraftOwner {
           return;
         }
         case 'move-scene': case 'update-scene':
-          if (scene) this.seek.emit(this.at(scene,position));
+          if (scene) this.seekTo(this.at(scene,position));
           return;
-        case 'add-track': this.pick({trackId:command.track.id, times:[0]}); return;
-        case 'remove-track': this.selectTrack(scene?.tracks[0]?.id ?? null); return;
+        case 'add-track':
+          if (scene === this.scene() && scene.tracks.some(t => t.id === command.track.id))
+            this.pick({trackId:command.track.id, times:[0]});
+          return;
+        case 'remove-track':
+          if (scene === this.scene() && !scene.tracks.some(t => t.id === command.trackId))
+            this.selectTrack(scene.tracks[0]?.id ?? null);
+          return;
         case 'move-track': case 'update-track': return;
-        case 'add-key': case 'update-key':
-          this.pick({trackId:command.trackId, times:[command.key.timeMs]});
-          return;
-        case 'move-keys': case 'duplicate-keys':
-          this.pick({trackId:command.trackId, times:command.times.map(t => t + command.deltaMs)});
-          return;
-        case 'remove-keys': this.picked.set([]); return;
       }
+      if (!keyEditApplied(previousScene,this.scene(),command)) return;
+      if (command.type === 'remove-keys') this.picked.set([]);
+      else this.pick({trackId:command.trackId, times:'key' in command ? [command.key.timeMs] :
+        command.times.map(t => t + command.deltaMs)});
     }, {injector:this.injector});
   }
 }

@@ -6,7 +6,7 @@ import {bootstrapApplication, createApplication} from '@angular/platform-browser
 import {createComponent, destroyPlatform, ErrorHandler, signal} from '@angular/core';
 import {provideUiIcons} from '../../build/compiled/.ui/generated/angular/icons/defaults.js';
 import {shape as folder} from '../../build/compiled/.ui/generated/angular/icons/folder.js';
-import {PlaybackTimeline} from '../../build/compiled/.ui/generated/angular/playback-editor.js';
+import {applyPlaybackEdit, PlaybackEditor, PlaybackTimeline} from '../../build/compiled/.ui/generated/angular/playback-editor.js';
 import {ChoiceCatalog} from '../../build/compiled/tests/fixture-app/choice-catalog.js';
 import {CollectionCatalog} from '../../build/compiled/tests/fixture-app/collection-catalog.js';
 import {DisplayCatalog} from '../../build/compiled/tests/fixture-app/display-catalog.js';
@@ -166,21 +166,28 @@ test('destroyed scheduler rejects its old move response', async t => {
   assert.equal(element('#cancel-count').textContent.trim(), '0');
 });
 
-test('a standalone timeline follows value inputs and only accepted signal changes', async t => {
+async function mountPlayback(t, component) {
   const errors = [];
   const app = await createApplication({providers: [
     provideUiIcons(folder),
     {provide: ErrorHandler, useValue: {handleError(error) { errors.push(error); }}},
   ]});
-  const ref = createComponent(PlaybackTimeline, {environmentInjector: app.injector});
+  const ref = createComponent(component, {environmentInjector: app.injector});
   const host = ref.location.nativeElement;
+  app.attachView(ref.hostView);
   t.after(() => {
+    app.detachView(ref.hostView);
     ref.destroy();
     host.remove();
     app.destroy();
     assert.deepEqual(errors, []);
   });
   document.body.replaceChildren(host);
+  return {ref, render: () => app.tick()};
+}
+
+test('a standalone timeline follows value inputs and only accepted signal changes', async t => {
+  const {ref, render} = await mountPlayback(t, PlaybackTimeline);
   const track = signal('wind');
   const times = signal([0]);
   ref.setInput('scene', {id:'day', name:'Day', durationMs:2000, tracks:[
@@ -190,7 +197,7 @@ test('a standalone timeline follows value inputs and only accepted signal change
   ref.setInput('timeMs', 0);
   ref.setInput('selectedTrack', track());
   ref.setInput('selection', times());
-  ref.changeDetectorRef.detectChanges();
+  render();
   const changes = [];
   ref.instance.keysSelected.subscribe(event => changes.push(event));
   const toggle = time => element('[data-lane="wind"] [data-key="' + time + '"]').dispatchEvent(
@@ -201,7 +208,7 @@ test('a standalone timeline follows value inputs and only accepted signal change
 
   ref.setInput('selectedTrack', track.asReadonly());
   ref.setInput('selection', times.asReadonly());
-  ref.changeDetectorRef.detectChanges();
+  render();
   toggle(1000); // Parent rejects this request.
   toggle(2000);
   assert.deepEqual(changes.splice(0), [
@@ -212,4 +219,44 @@ test('a standalone timeline follows value inputs and only accepted signal change
   track.set(null);
   toggle(1000);
   assert.deepEqual(changes, [{trackId:'wind', times:[2000]}, {trackId:'wind', times:[1000]}]);
+});
+
+test('rejected moves cannot borrow a different edit’s change to the document', async t => {
+  const {ref, render} = await mountPlayback(t, PlaybackEditor);
+  let state = {version:1, scenes:[{id:'day', name:'Day', durationMs:2000, tracks:
+    ['wind','rain'].map(id => ({id, name:id, target:id, property:'x', kind:'number',
+      keys:[0,1000,2000].map(timeMs => ({timeMs, value:timeMs / 100}))}))}]};
+  let selected = 'wind', time = 0;
+  const commands = [];
+  ref.instance.trackSelected.subscribe(id => selected = id);
+  ref.instance.seek.subscribe(ms => time = ms);
+  ref.instance.edit.subscribe(edit => {
+    commands.push(edit.trackId);
+    if (edit.trackId === 'wind') state = applyPlaybackEdit(state, edit);
+  });
+  const update = () => {
+    ref.setInput('document', state);
+    ref.setInput('selectedTrack', selected);
+    ref.setInput('timeMs', time);
+    render();
+  };
+  update();
+  const key = (lane, ms, key, shiftKey = false) => {
+    const marker = element('[data-lane="' + lane + '"] [data-key="' + ms + '"]');
+    marker.dispatchEvent(new KeyboardEvent('keydown', {key, shiftKey, bubbles:true, cancelable:true}));
+  };
+  key('wind', 0, 'Enter');
+  key('wind', 1000, 'Enter', true);
+  key('wind', 1000, 'ArrowRight');
+  key('rain', 1000, 'Enter');
+  key('rain', 1000, 'ArrowRight');
+  update();
+  update();
+  assert.deepEqual(commands, ['wind','rain']);
+  assert.deepEqual(state.scenes[0].tracks.map(track => track.keys.map(k => k.timeMs)),
+    [[100,1100,2000], [0,1000,2000]]);
+  assert.equal(selected, 'rain');
+  assert.equal(time, 1000);
+  assert.equal(element('[data-lane="rain"] [data-key="1000"]').getAttribute('aria-pressed'), 'true');
+  assert.equal(element('[data-key-count]').dataset.keyCount, '1');
 });

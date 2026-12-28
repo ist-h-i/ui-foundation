@@ -25,6 +25,35 @@ export type PlaybackEdit = {readonly sceneId: string} & (
   ))
 );
 
+type KeyEdit = Extract<PlaybackEdit, {type:'add-key'|'update-key'|'move-keys'|'duplicate-keys'|'remove-keys'}>;
+
+/** Check the affected keys, since a different edit can replace the document in the same render. */
+export function keyEditApplied(before: PlaybackScene, current: PlaybackScene, edit: KeyEdit) {
+  if (before.id !== edit.sceneId || current.id !== edit.sceneId) return false;
+  const track = before.tracks.find(t => t.id === edit.trackId);
+  const next = current.tracks.find(t => t.id === edit.trackId);
+  if (!track || !next || next === track) return false;
+  const keys = new Map(next.keys.map(k => [k.timeMs,k]));
+  const matches = (key: PlaybackKeyframe, time = key.timeMs) => {
+    const actual = keys.get(time);
+    return actual?.value === key.value && actual.curve === key.curve;
+  };
+  switch (edit.type) {
+    case 'add-key': return matches(edit.key);
+    case 'update-key':
+      return matches(edit.key) && (edit.key.timeMs === edit.timeMs || !keys.has(edit.timeMs));
+    case 'remove-keys': return edit.times.every(t => !keys.has(t));
+    case 'move-keys': case 'duplicate-keys': {
+      const selected = new Set(edit.times);
+      const originals = track.keys.filter(k => selected.has(k.timeMs));
+      return originals.length === selected.size && !!edit.deltaMs && originals.every(k =>
+        matches(k,k.timeMs + edit.deltaMs) && (edit.type === 'duplicate-keys' ? matches(k) :
+          // Another selected key can move into the position this one vacated.
+          !keys.has(k.timeMs) || selected.has(k.timeMs - edit.deltaMs)));
+    }
+  }
+}
+
 function requireEdit(ok: boolean, code: string): asserts ok {
   if (!ok) throw new RangeError(code);
 }
