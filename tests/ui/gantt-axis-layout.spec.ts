@@ -58,9 +58,14 @@ async function edgeCharacters(region:Locator){
 }
 
 async function scanEdgesWithKeyboard(region:Locator){
- await region.focus();await waitForScrollStop(region);
- await region.evaluate(root=>root.scrollTo({left:0,behavior:'instant'}));await waitForScrollStop(region);
+ // Reset synchronously. Only native arrow-key scrolling needs to settle.
+ await region.evaluate(root=>{
+  (root as HTMLElement).focus({preventScroll:true});
+  root.scrollTo({left:0,behavior:'instant'});
+ });
+ await expect(region).toBeFocused();
  const first=await edgeCharacters(region),states=[first],seen=new Set(first.characters.filter(character=>character.visible).map(character=>character.id));
+ expect(first.left).toBe(0);
  // Scan the complete labels through the native keyboard viewport. A final
  // tick may precede the plot boundary, and long dates need several positions.
  const maximumSteps=Math.ceil(first.scroll-first.client)+1;
@@ -93,8 +98,11 @@ for(const profile of profiles){
     await info.attach(profile+'-'+width+'-'+zoom+'-'+scale,{body:JSON.stringify(geometry),contentType:'application/json'});
     await info.attach(profile+'-'+width+'-'+zoom+'-'+scale+'-plot',{body:await surface.screenshot(),contentType:'image/png'});
     assertReadable(geometry);
-    await expect(region).toHaveAttribute('role','region');await expect(region).toHaveAttribute('aria-label','申請処理の工程の図');await expect(region).toHaveAttribute('tabindex','0');
-    const size=await region.evaluate(root=>({client:root.clientWidth,scroll:root.scrollWidth}));
+    const size=await region.evaluate(root=>({
+     client:root.clientWidth,scroll:root.scrollWidth,role:root.getAttribute('role'),
+     label:root.getAttribute('aria-label'),tabindex:root.getAttribute('tabindex'),
+    }));
+    expect(size).toMatchObject({role:'region',label:'申請処理の工程の図',tabindex:'0'});
     let keyboard=null;
     if(width===320){
      expect(size.scroll).toBeGreaterThan(size.client);
@@ -103,7 +111,9 @@ for(const profile of profiles){
      expect(keyboard.movedRight,'native ArrowRight scrolls the plot').toBe(true);expect(keyboard.movedLeft,'native ArrowLeft scrolls the plot').toBe(true);
      expect(keyboard.unreachable,'every rendered label first/last character is fully reachable through native keyboard scrolling').toEqual([]);
     }
-    await expect(gantt.locator('table')).toContainText('提出');await expect(gantt.locator('table')).toContainText('承認');await expect(gantt.locator('table')).toContainText('未取得');
+    const table=gantt.locator('table');
+    await expect(table.getByRole('rowheader')).toHaveText(['提出','承認']);
+    await expect(table.getByRole('row',{name:/承認/}).getByText('未取得',{exact:true})).toBeVisible();
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
     evidence.push({width,zoom,scale,geometry,size,keyboard});
    }

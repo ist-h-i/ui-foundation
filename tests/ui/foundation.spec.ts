@@ -80,20 +80,37 @@ test('bundled English messages update existing controls and file feedback',async
  });
  await expect(status).toBeVisible();
 });
-for(const profile of ['guided','dense'] as const)test(`Japanese child scope and draft preservation at 320px/200%: ${profile}`,async({page})=>{
- await page.setViewportSize({width:320,height:800});await page.addStyleTag({content:'html{font-size:200%}'});await page.evaluate(profile=>(window as any).__stage.profile.set(profile),profile);
+test('Japanese child scope and draft preservation at 320px/200%: guided and dense',async({page})=>{
+ await page.setViewportSize({width:320,height:800});
+ await page.addStyleTag({content:'html{font-size:200%}'});
  const input=page.locator('#range-case input').first();
- await input.fill('31/02/2026');await input.focus();await input.evaluate(element=>(window as any).__languageDraft=element);
- await page.evaluate(()=>{const app=(window as any).__stage;app.rootLocale.update((current:any)=>({...current,locale:'en-US'}));app.scope.set({locale:'ja-JP'});});
- await expect(page.locator('#scope-message')).toHaveText('検索');
- await expect(page.locator('#scope')).toHaveAttribute('lang','ja-JP');
- await expect(page.locator('#composer-case button[type=submit]')).toHaveText('Send');
- await expect(input).toBeFocused();await expect(input).toHaveValue('31/02/2026');
- expect(await input.evaluate(element=>element===(window as any).__languageDraft)).toBe(true);
- await page.evaluate(()=>{const app=(window as any).__stage;app.rootLocale.update((current:any)=>({...current,locale:'ja-JP'}));app.scope.set({locale:'en-US'});});
- await expect(page.locator('#scope-message')).toHaveText('Search');
- await expect(page.locator('#composer-case button[type=submit]')).toHaveText('送信');
- await expect(input).toBeFocused();await expect(input).toHaveValue('31/02/2026');
+ await input.fill('31/02/2026');await input.focus();
+ const draft=await input.elementHandle();
+ for(const profile of ['guided','dense'] as const){
+  await page.evaluate(profile=>(window as any).__stage.profile.set(profile),profile);
+  await expect(page.locator('main')).toHaveAttribute('data-ui-profile',profile);
+  for(const [root,child,search,send] of [
+   ['en-US','ja-JP','検索','Send'],
+   ['ja-JP','en-US','Search','送信'],
+  ] as const){
+   await page.evaluate(({root,child})=>{
+    const app=(window as any).__stage;
+    app.rootLocale.update((current:any)=>({...current,locale:root}));
+    app.scope.set({locale:child});
+   },{root,child});
+   await expect(page.locator('#scope-message')).toHaveText(search);
+   await expect(page.locator('#scope')).toHaveAttribute('lang',child);
+   await expect(page.locator('#composer-case button[type=submit]')).toHaveText(send);
+   await expect(input).toBeFocused();await expect(input).toHaveValue('31/02/2026');
+   expect(await input.evaluate((element,original)=>element===original,draft)).toBe(true);
+   const bounds=await input.evaluate(element=>{
+    const box=element.getBoundingClientRect();
+    return {left:box.left,right:box.right};
+   });
+   expect(bounds.left).toBeGreaterThanOrEqual(-1);
+   expect(bounds.right).toBeLessThanOrEqual(321);
+  }
+ }
 });
 test('numeric, selection, editor and retained paste diagnostics translate without changing app labels or drafts',async({page})=>{
  const probe=page.locator('#locale-validation');

@@ -4,11 +4,21 @@ import {openSpecialistCatalog,openSpecialistSurface,profiles} from './specialist
 
 async function expectCurrentColumns(board:Locator,summary:Locator){
  const model=Object.fromEntries((await summary.innerText()).split(',').map(entry=>entry.split(':')));
- for(const card of await board.locator('[data-board-card]').all()){
-  const id=(await card.getAttribute('data-board-card'))!;
-  await expect(card.locator('select'),`${id} shows its app-owned column`).toHaveValue(model[id]!);
-  const selected=await card.locator('option:checked').innerText();
-  await expect(card.locator('..').locator('..').locator('h3').first()).toHaveText(new RegExp(`^${selected} \\(`));
+ // Read the heading and select together. Iterating only the rendered cards
+ // used to pass when a move dropped a card (or left the board empty).
+ const cards=await board.locator('[data-board-card]').evaluateAll(elements=>elements.map(card=>{
+  const select=card.querySelector('select')!;
+  return {
+   id:card.getAttribute('data-board-card')!,
+   value:select.value,
+   label:select.selectedOptions[0]?.innerText,
+   column:card.closest('section')!.querySelector('h3')!.innerText,
+  };
+ }));
+ expect(cards.map(card=>card.id).sort()).toEqual(Object.keys(model).sort());
+ for(const card of cards){
+  expect(card.value,`${card.id} shows its app-owned column`).toBe(model[card.id]);
+  expect(card.column.startsWith(card.label+' (')).toBe(true);
  }
 }
 

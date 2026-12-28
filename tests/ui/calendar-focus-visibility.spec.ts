@@ -18,29 +18,33 @@ for (const profile of ['guided', 'dense'] as const) {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(321);
     const trigger = page.getByRole('button', { name: '予定日のカレンダーを開く', exact: true });
     const dialog = page.getByRole('dialog', { name: '予定日の日付を選択', exact: true });
-    const visibleDestination = () => dialog.evaluate(element => {
+    const visibleDestination = (date: string) => dialog.evaluate((element, expected) => {
       const focused = element.ownerDocument.activeElement;
       const region = focused?.closest('.ui-calendar__days');
-      if (!focused || !region || !focused.matches('button[data-date]')) return false;
+      if (!focused || !region || !element.contains(focused) || focused.getAttribute('data-date') !== expected) return false;
       const box = focused.getBoundingClientRect(), clip = region.getBoundingClientRect();
       const hit = element.ownerDocument.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
       const range = element.ownerDocument.createRange();
       range.selectNodeContents(focused);
-      return !!hit && focused.contains(hit)
-        && [...range.getClientRects()].every(text => text.left >= clip.left - 1 && text.right <= clip.right + 1
+      const lines = [...range.getClientRects()];
+      return !!hit && focused.contains(hit) && lines.length > 0
+        && lines.every(text => text.width > 0 && text.height > 0 && text.left >= clip.left - 1 && text.right <= clip.right + 1
           && text.top >= clip.top - 1 && text.bottom <= clip.bottom + 1);
-    });
+    }, date);
     for (const direction of ['rtl', 'ltr'] as const) {
       await page.getByLabel('RTL', { exact: true }).setChecked(direction === 'rtl');
       await trigger.press('Enter');
-      await expect(dialog.locator('button[data-date="2026-10-05"]')).toBeFocused();
-      await expect.poll(visibleDestination).toBe(true);
-      for (const key of [
-        ...Array<string>(7).fill(direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight'),
-        'ArrowDown', 'ArrowUp', 'Home', 'End', 'PageDown', 'PageUp',
-      ]) {
+      await expect.poll(() => visibleDestination('2026-10-05')).toBe(true);
+      // A no-op key would also leave the previous day visible.
+      const forward = direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight';
+      for (const [key, date] of [
+        [forward, '2026-10-06'], [forward, '2026-10-07'], [forward, '2026-10-08'],
+        [forward, '2026-10-09'], [forward, '2026-10-10'], [forward, '2026-10-11'], [forward, '2026-10-12'],
+        ['ArrowDown', '2026-10-19'], ['ArrowUp', '2026-10-12'], ['Home', '2026-10-11'],
+        ['End', '2026-10-17'], ['PageDown', '2026-11-17'], ['PageUp', '2026-10-17'],
+      ] as const) {
         await page.keyboard.press(key);
-        await expect.poll(visibleDestination, { message: `${profile} ${direction} ${key}: the focused number stays visible` }).toBe(true);
+        await expect.poll(() => visibleDestination(date), { message: `${profile} ${direction} ${key}: ${date} is focused and visible` }).toBe(true);
         await expect(page.getByTestId('date-values')).toContainText('"date":"2026-10-05"');
       }
       await page.keyboard.press('Escape');

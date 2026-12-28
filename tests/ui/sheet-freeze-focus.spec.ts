@@ -28,9 +28,19 @@ test(`Spreadsheet ${profile} ${width}px text${text} ${direction}: frozen rows an
   await expect(sheet).toContainText(`選択 ${name} 値 ${value}`);
  }
  await page.keyboard.press(backward);const c=sheet.getByRole('textbox',{name:'C1',exact:true});await readableCell(c);
- await page.keyboard.press('Enter');await expect(c).toHaveValue('=SUM(A1:B1)');await c.fill('=A1+B1');await page.keyboard.press('Enter');await expect(c).toHaveValue('5');await readableCell(c);
+ // A1+B1 and SUM(A1:B1) both yield 5. Read back the committed formula
+ // so a dropped edit cannot pass just because focus returned to the cell.
+ await page.keyboard.press('Enter');
+ await expect(c).toHaveValue('=SUM(A1:B1)');
+ await c.fill('=A1+B1');
+ await page.keyboard.press('Enter');
+ await expect(c).toHaveValue('5');
+ await readableCell(c);
  await page.keyboard.press('ArrowDown');await readableCell(sheet.getByRole('textbox',{name:'C2',exact:true}));
- await page.keyboard.press('ArrowUp');await readableCell(c);await page.keyboard.press('Home');await readableCell(a);
+ await page.keyboard.press('ArrowUp');await readableCell(c);
+ await page.keyboard.press('Enter');await expect(c).toHaveValue('=A1+B1');
+ await page.keyboard.press('Escape');await expect(c).toHaveValue('5');
+ await page.keyboard.press('Home');await readableCell(a);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  await info.attach('sheet-focus',{body:JSON.stringify(await sheet.locator('[data-sheet-cell]').evaluateAll(cells=>cells.map(cell=>({address:cell.getAttribute('aria-label'),value:(cell as HTMLInputElement).value,focused:cell.ownerDocument.activeElement===cell,box:cell.getBoundingClientRect().toJSON()})))),contentType:'application/json'});
 });

@@ -69,8 +69,19 @@ for(const profile of ['guided','dense']){
    const root=page.locator('date-catalog'),calendar=page.locator('ui-calendar').filter({has:page.locator('#inline-calendar-heading')});await root.getByLabel('月曜から表示',{exact:true}).check();await expect(calendar.locator('thead th').first()).toHaveAttribute('abbr','月曜日');
    await root.getByRole('button',{name:'年の月一覧を切替',exact:true}).click();await expect(calendar.getByRole('button',{name:'1月',exact:true})).toBeVisible();await calendar.getByRole('button',{name:'1月',exact:true}).click();await expect(calendar).toContainText('2026年1月');
    await page.setViewportSize({width:320,height:800});await page.evaluate(()=>document.documentElement.style.fontSize='200%');await page.getByLabel('RTL',{exact:true}).check();
-   const day=calendar.locator('button[data-date="2026-01-28"]');await day.focus();await day.press('End');await expect(calendar.locator('button[data-date="2026-02-01"]')).toBeFocused();
-   const dateText=await day.evaluate(element=>{const node=element.querySelector('span')?.firstChild??element.firstChild;const range=document.createRange();range.selectNodeContents(node!);return Array.from(range.getClientRects()).map(r=>r.top);});expect(new Set(dateText).size).toBe(1);
+   const day=calendar.locator('button[data-date="2026-01-28"]');
+   const weekend=calendar.locator('button[data-date="2026-02-01"]');
+   // Measure both the two-digit label and the actual destination after End.
+   for(const cell of [day,weekend]){
+    if(cell===day)await day.focus();else await day.press('End');
+    await expect(cell).toBeFocused();
+    const lines=await cell.locator('span').first().evaluate(element=>{
+     const range=document.createRange();
+     range.selectNodeContents(element);
+     return new Set(Array.from(range.getClientRects(),rect=>rect.top)).size;
+    });
+    expect(lines).toBe(1);
+   }
    const region=calendar.getByRole('region',{name:'予定カレンダーの日付一覧',exact:true});expect(await region.evaluate(element=>element.scrollWidth>element.clientWidth)).toBe(true);
    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth)).toBe(true);expect((await new AxeBuilder({page}).analyze()).violations).toEqual([]);
   });

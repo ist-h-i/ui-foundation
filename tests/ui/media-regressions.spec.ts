@@ -182,8 +182,13 @@ test('PDF empty/loading/loaded/error named scrolling surface passes actual axe i
   analysis=await new AxeBuilder({page}).include('ui-pdf-viewer').analyze();expect(analysis.violations).toEqual([]);observations.push({profile,state:'loading actual held request',violations:analysis.violations});
   release!();await expect(pdf.locator('canvas')).toBeVisible();
   analysis=await new AxeBuilder({page}).include('ui-pdf-viewer').analyze();expect(analysis.violations).toEqual([]);observations.push({profile,state:'loaded actual PDF.js canvas',violations:analysis.violations});
-  await pdf.getByRole('region',{name:'申請資料のページ表示'}).focus();
-  await page.keyboard.press('ArrowDown');
+  const region=pdf.getByRole('region',{name:'申請資料のページ表示'});
+  await region.focus();await expect(region).toBeFocused();
+  if(await region.evaluate(node=>node.scrollHeight>node.clientHeight)){
+   await region.evaluate(node=>node.scrollTop=0);
+   await page.keyboard.press('ArrowDown');
+   await expect.poll(()=>region.evaluate(node=>node.scrollTop)).toBeGreaterThan(0);
+  }
   await page.evaluate(()=>window.__mediaCatalog.pdfSrc.set('/assets/media/invalid.pdf'));
   await expect(pdf.getByText(/PDFを読み込めません/)).toBeVisible();
   analysis=await new AxeBuilder({page}).include('ui-pdf-viewer').analyze();expect(analysis.violations).toEqual([]);observations.push({profile,state:'invalid PDF error',violations:analysis.violations});

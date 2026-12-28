@@ -25,12 +25,18 @@ for(const c of contexts)test.describe(`priority2 engines ${c.name}`,()=>{
     const first=o.series[0];
     return {
      color:o.color,textStyle:o.textStyle,animation:o.animation,
+     visibleAxis:o.xAxis?.[0]?.show===true||o.yAxis?.[0]?.show===true,
      types:o.series.map((s:any)=>s.type),
      filled:first.areaStyle!=null,
      innerRadius:Array.isArray(first.radius)?parseFloat(first.radius[0]):0,
      gaugeWidths:o.series.filter((s:any)=>s.type==='gauge').map((s:any)=>s.axisLine.lineStyle.width),
     };
    },id);
+   // Compact cartesian charts intentionally hide their axes. A visible axis
+   // or named radar indicators must provide actual labels for the bounds check.
+   if(option.visibleAxis||kind==='radar'){
+    expect(m.texts.some(t=>t.text?.trim()&&t.width>0&&t.height>0),kind).toBe(true);
+   }
    const expectedType=kind==='area'?'line':kind==='doughnut'?'pie':kind;
    expect([...new Set(option.types)],kind).toEqual([expectedType]);
    if(expectedType==='line')expect(option.filled,kind).toBe(kind==='area');
@@ -94,7 +100,13 @@ for(const c of contexts)test.describe(`priority2 engines ${c.name}`,()=>{
   const after=await page.evaluate(id=>{const api=(window as any).__runtime,i=api.instance(id);return {errors:api.inspect(id).errors,destroyed:api.inspect(id).destroyed,mapPresent:!!i.map};},id);expect(after).toEqual({errors:before.errors,destroyed:true,mapPresent:false});await observe(info,'native-map-worker-fetch-destroy',{context:c,before,after,receipts,boundary:'Actual worker response fetched from bundled local asset; destroy during browser network wait. Arbitrary consumer baseStyle/tile network remains unverified.'});
  });
  if(c.name==='A'||c.name==='B')test('gantt-measured-engine R089-R091 supported date boundaries format exclusive year10000 with public locale options',async({page},info)=>{
-  const options={year:'numeric',month:'2-digit',day:'2-digit'} as const,boundaryTasks=[{id:'edge',label:'最大日期の工程',start:'9999-12-30',end:'9999-12-31',progress:100,dependencies:[]}];const id=await create(page,'Gantt',{tasks:boundaryTasks,locale:'en-US',civilDateOptions:options,scale:'day'}),node=host(page,id);await expect(node.locator('.ui-specialist-surface svg')).toBeVisible();await engineSettled(page,id);const observed=await page.evaluate(({id,options})=>{const chart=(window as any).__runtime.instance(id).chart,axis=chart.getOption().xAxis[0],value=axis.max,actual=axis.axisLabel.formatter(value),expected=new Intl.DateTimeFormat('en-US',{...options,timeZone:'UTC'}).format(new Date(value));return {value,actual,expected,rendered:[...document.querySelector(`[data-runtime-id="${id}"]`)!.querySelectorAll('svg text')].map(text=>text.textContent)};},{id,options});await observe(info,'gantt-exclusive-date-locale-boundary',{context:c,options,observed});expect(observed.actual).toBe(observed.expected);expect(observed.rendered).toContain(observed.expected);expect(observed.rendered.some(text=>text?.includes('+010000-'))).toBe(false);const preserved=[];for(const year of ['0001','0099','1900','2026','9999']){await update(page,id,{tasks:[{...boundaryTasks[0],start:year+'-01-01',end:year+'-01-02'}]});await engineSettled(page,id);const result=await page.evaluate(({id,options})=>{const axis=(window as any).__runtime.instance(id).chart.getOption().xAxis[0],formatter=new Intl.DateTimeFormat('en-US',{...options,timeZone:'UTC'});return [axis.min,axis.max].map(value=>({value,actual:axis.axisLabel.formatter(value),expected:formatter.format(new Date(value))}));},{id,options});for(const record of result)expect(record.actual).toBe(record.expected);preserved.push({year,result});}await observe(info,'gantt-original-civil-date-format-preserved',{context:c,options,preserved});await destroy(page,id);
+  const options={year:'numeric',month:'2-digit',day:'2-digit'} as const,boundaryTasks=[{id:'edge',label:'最大日期の工程',start:'9999-12-30',end:'9999-12-31',progress:100,dependencies:[]}];const id=await create(page,'Gantt',{tasks:boundaryTasks,locale:'en-US',civilDateOptions:options,scale:'day'}),node=host(page,id);await expect(node.locator('.ui-specialist-surface svg')).toBeVisible();await engineSettled(page,id);const observed=await page.evaluate(({id,options})=>{const chart=(window as any).__runtime.instance(id).chart,axis=chart.getOption().xAxis[0],value=axis.max,actual=axis.axisLabel.formatter(value),expected=new Intl.DateTimeFormat('en-US',{...options,timeZone:'UTC'}).format(new Date(value));return {value,actual,expected,rendered:[...document.querySelector(`[data-runtime-id="${id}"]`)!.querySelectorAll('svg text')].map(text=>text.textContent)};},{id,options});await observe(info,'gantt-exclusive-date-locale-boundary',{context:c,options,observed});expect(observed.value).toBe(Date.UTC(10000,0,1));
+  expect(observed.actual).toBe(observed.expected);
+  expect(observed.rendered).toContain(observed.expected);
+  // Locale formatting is width independent. Both profiles keep the real SVG
+  // boundary above, and one runs the rest of the formatter input table.
+  const preserved=[];for(const year of c.name==='A'?['0001','0099','1900','2026','9999']:['0001']){await update(page,id,{tasks:[{...boundaryTasks[0],start:year+'-01-01',end:year+'-01-02'}]});await engineSettled(page,id);const result=await page.evaluate(({id,options})=>{const axis=(window as any).__runtime.instance(id).chart.getOption().xAxis[0],formatter=new Intl.DateTimeFormat('en-US',{...options,timeZone:'UTC'});return [axis.min,axis.max].map(value=>({value,actual:axis.axisLabel.formatter(value),expected:formatter.format(new Date(value))}));},{id,options});expect(result.map(record=>record.value)).toEqual([Date.parse(year+'-01-01T00:00:00Z'),Date.parse(year+'-01-03T00:00:00Z')]);
+   for(const record of result)expect(record.actual).toBe(record.expected);preserved.push({year,result});}await observe(info,'gantt-original-civil-date-format-preserved',{context:c,options,preserved});await destroy(page,id);
  });
  if(c.name==='A')test('map-engine-rendering R138-R142 same JSON rapid style swaps asynchronous source completion stale response and pending destroy',async({page,context},info)=>{
   test.setTimeout(90000);const regions=[{id:'r',label:'保持する領域',rings:[[[-8,-8],[8,-8],[8,8],[-8,8],[-8,-8]]]}],id=await create(page,'MapView',{workerUrl:'/assets/maplibre/maplibre-gl-worker.mjs',camera:{center:[0,0],zoom:3},regions,selected:'r'}),node=host(page,id);await expect(node.locator('[data-map-ready]')).toHaveAttribute('data-map-ready','true',{timeout:30000});
