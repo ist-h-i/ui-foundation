@@ -9,6 +9,15 @@
       }
     }
   },
+  "reasoned": {
+    "dependencies": {
+      "templates/angular/display.ts": {
+        "prior_sha256": "0b4d0e6c6e3f102567f3e21f6b8eeb35c0d601befeb12d1334f9c5b359f67749",
+        "current_sha256": "09ffbc7df38518a81ddeddb653f3b9150ed15a1411c2f7d014f10f21a2d52a54",
+        "judgment": "Only the ReadingPlot and ReadingPoint re-export was appended. R064 and D056 still size Avatar initials using a grapheme count of at least two. R068 still skips null segments and uses a checked value and positive finite maximum for the MeterGroup percentage. D057 and D058 still use a checked integer from 1 to 12 for the Descriptions grid. No site, helper, or permission changed for these five uses."
+      }
+    }
+  },
   "geometry": {
     "prior_audit_sha256": "f2856285690603600dde15e382c6861c0b7d754ebb84944257dc6fc941082140",
     "dependencies": {
