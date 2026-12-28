@@ -241,14 +241,94 @@ test('Timeline and Scheduler inherit explicit zone/date options, preserve raw ap
  await page.evaluate(()=>{(window as any).__stage.rootLocale.set({locale:'en-US',dateInputFormat:'dd/MM/yyyy',timeZone:'UTC',dateTimeOptions:{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'},translate:(request:{id:string})=>({'uiFoundation.timeline.theTypeHasNotBeenLoaded':'Kind unavailable','uiFoundation.timeline.theDateAndTimeHaveNotBeenLoaded':'Time unavailable'} as Record<string,string>)[request.id]});});const timeline=page.locator('#profile-categories ui-timeline');await expect(timeline.locator('.ui-timeline-type').nth(0)).toHaveText('種別は未取得です。');await expect(timeline.locator('.ui-timeline-type').nth(1)).toHaveText('Kind unavailable');await expect(timeline.locator('time')).toHaveAttribute('datetime','2026-10-06T01:00:00.000Z');await expect(timeline.locator('time')).toContainText('01:00');await expect(timeline).toContainText('Time unavailable');await expect(page.locator('#profile-categories ui-scheduler')).toContainText('UTC');
  await page.evaluate(()=>{(window as any).__stage.rootLocale.set({locale:'en-US',timeZone:null,dateInputFormat:'dd/MM/yyyy'});});await expect(timeline.getByRole('alert').first()).toContainText('time zone');await expect(page.locator('#profile-categories ui-scheduler').getByRole('alert').first()).toContainText('time zone');expect(await page.evaluate(()=>(window as any).__stage.range.value)).toEqual({start:'2026-02-01',end:'2026-02-07'});
 });
-for(const profile of ['guided','dense'] as const){test(profile+': categories inherit complete semantic profile and preserve input/focus at narrow RTL 200%',async({page},info)=>{
- await page.setViewportSize({width:320,height:800});await page.evaluate(profile=>{const app=(window as any).__stage;app.profile.set(profile);app.rootLocale.set({locale:'ja-JP',timeZone:'Asia/Tokyo',dateInputFormat:'dd/MM/yyyy',direction:'rtl'});},profile);await expect(page.locator('main')).toHaveAttribute('dir','rtl');await expect(page.locator('ui-chart svg').first()).toBeVisible();
- const before=await page.evaluate(()=>{const controls=[...document.querySelectorAll('cva-specimens input,cva-specimens textarea,cva-specimens select,new-forms textarea,[data-editor=code] .cm-content')];(window as any).__profileControls=controls;return [...document.querySelectorAll('#profile-categories ui-page-frame,#profile-categories nav[uiNavigation],#profile-categories ui-card,#profile-categories ui-tabs,#profile-categories ui-alert,#profile-categories ui-badge,#profile-categories ui-statistic,#profile-categories ui-data-table,#profile-categories ui-timeline,#profile-categories ui-scheduler,#profile-categories ui-chart,ui-file-upload,ui-code-editor,ui-transfer-list,ui-tree-select')].map(element=>{const css=getComputedStyle(element);return {element:element.tagName,profile:element.closest('[data-ui-profile]')?.getAttribute('data-ui-profile'),space:css.getPropertyValue('--ui-space-control-y').trim(),table:css.getPropertyValue('--ui-space-table-y').trim(),font:css.getPropertyValue('--ui-text-body').trim(),primitive:css.getPropertyValue('--ui-size-control').trim()};});});expect(before.length).toBeGreaterThan(15);for(const item of before){expect(item.profile).toBe(profile);expect(item.space).not.toBe('');expect(item.table).not.toBe('');expect(item.font).not.toBe('');}
- const draft=page.locator('#card-draft');await draft.fill('保持する未確定入力');await draft.focus();await draft.evaluate(element=>(element as HTMLInputElement).setSelectionRange(2,5));await page.evaluate(()=>{document.querySelector<HTMLElement>('main')!.style.zoom='2';});await expect(draft).toBeFocused();await expect(draft).toHaveValue('保持する未確定入力');
- const other=profile==='guided'?'dense':'guided';await page.evaluate(other=>{(window as any).__stage.profile.set(other);},other);await expect(draft).toBeFocused();expect(await draft.evaluate(element=>(element as HTMLInputElement).selectionStart)).toBe(2);expect(await page.evaluate(()=>(window as any).__profileControls.every((element:Element)=>element.isConnected))).toBe(true);const after=await page.evaluate(()=>[...document.querySelectorAll('#profile-categories ui-data-table,#profile-categories ui-chart,ui-file-upload,ui-code-editor')].map(element=>({element:element.tagName,space:getComputedStyle(element).getPropertyValue('--ui-space-control-y').trim()})));expect(after.every(item=>item.space!==before.find(old=>old.element===item.element)!.space)).toBe(true);
- expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);await info.attach('category-profile-evidence',{body:JSON.stringify({before,after}),contentType:'application/json'});await page.screenshot({path:'test-results/foundation/foundation-'+profile+'-320-200-rtl.png',fullPage:true});await page.locator('#profile-categories').evaluate(element=>window.scrollTo(0,element.getBoundingClientRect().top+window.scrollY));await page.screenshot({path:'test-results/foundation/foundation-'+profile+'-category-viewport.png'});
- const result=await new AxeBuilder({page}).include('#profile-categories').analyze();await info.attach('profile-axe',{body:JSON.stringify(result.violations),contentType:'application/json'});expect(result.violations).toEqual([]);
-});}
+for (const profile of ['guided', 'dense'] as const) {
+  test(profile + ': categories inherit complete semantic profile and preserve input/focus at narrow RTL 200%', async ({page}, info) => {
+    await page.setViewportSize({width: 320, height: 800});
+    await page.evaluate(profile => {
+      const app = (window as any).__stage;
+      app.profile.set(profile);
+      app.rootLocale.set({locale: 'ja-JP', timeZone: 'Asia/Tokyo', dateInputFormat: 'dd/MM/yyyy', direction: 'rtl'});
+    }, profile);
+    await expect(page.locator('main')).toHaveAttribute('dir', 'rtl');
+    await expect(page.locator('ui-chart svg').first()).toBeVisible();
+    const controls = await page.evaluate(() => {
+      const fields = [...document.querySelectorAll(
+        'cva-specimens input,cva-specimens textarea,cva-specimens select,new-forms textarea,[data-editor=code] .cm-content'
+      )];
+      (window as any).__profileControls = fields;
+      return fields.length;
+    });
+    expect(controls).toBeGreaterThan(0);
+    const selectors = [
+      '#profile-categories ui-page-frame',
+      '#profile-categories nav[uiNavigation]',
+      '#profile-categories ui-card',
+      '#profile-categories ui-tabs',
+      '#profile-categories ui-alert',
+      '#profile-categories ui-badge',
+      '#profile-categories ui-statistic',
+      '#profile-categories ui-data-table',
+      '#profile-categories ui-timeline',
+      '#profile-categories ui-scheduler',
+      '#profile-categories ui-chart',
+      'ui-file-upload',
+      'ui-code-editor',
+      'ui-transfer-list',
+      'ui-tree-select',
+    ];
+    expect(await page.evaluate(list => list.filter(selector => !document.querySelector(selector)), selectors)).toEqual([]);
+    const categories = page.locator(selectors.join(','));
+    const readStyles = () => categories.evaluateAll(elements => elements.map(element => {
+      const css = getComputedStyle(element);
+      const role = (name: string) => css.getPropertyValue('--ui-' + name).trim();
+      return {
+        element: element.tagName,
+        profile: element.closest('[data-ui-profile]')?.getAttribute('data-ui-profile'),
+        paddingX: role('space-control-x'), paddingY: role('space-control-y'),
+        tableY: role('space-table-y'), font: role('text-body'), minimum: role('size-control'),
+      };
+    }));
+    // Profiles share the vertical control padding and hit target. Horizontal
+    // padding, table rhythm and body size must switch on every category.
+    const expected = {
+      guided: {paddingX: '16px', paddingY: '8px', tableY: '12px', font: '1.125rem', minimum: '44px'},
+      dense: {paddingX: '12px', paddingY: '8px', tableY: '8px', font: '1rem', minimum: '44px'},
+    };
+    const before = await readStyles();
+    expect(before.length).toBeGreaterThan(15);
+    for (const item of before) expect(item, item.element).toMatchObject({profile, ...expected[profile]});
+
+    const draft = page.locator('#card-draft');
+    await draft.fill('保持する未確定入力');
+    await draft.focus();
+    await draft.evaluate(element => (element as HTMLInputElement).setSelectionRange(2, 5));
+    await page.evaluate(() => { document.querySelector<HTMLElement>('main')!.style.zoom = '2'; });
+    await expect(draft).toBeFocused();
+    await expect(draft).toHaveValue('保持する未確定入力');
+
+    const other = profile === 'guided' ? 'dense' : 'guided';
+    await page.evaluate(other => (window as any).__stage.profile.set(other), other);
+    await expect(page.locator('main')).toHaveAttribute('data-ui-profile', other);
+    await expect(draft).toBeFocused();
+    await expect(draft).toHaveValue('保持する未確定入力');
+    expect(await draft.evaluate(element => {
+      const input = element as HTMLInputElement;
+      return [input.selectionStart, input.selectionEnd];
+    })).toEqual([2, 5]);
+    expect(await page.evaluate(() => (window as any).__profileControls.every((element: Element) => element.isConnected))).toBe(true);
+    const after = await readStyles();
+    expect(after.map(item => item.element)).toEqual(before.map(item => item.element));
+    for (const item of after) expect(item, item.element).toMatchObject({profile: other, ...expected[other]});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
+    await info.attach('category-profile-evidence', {body: JSON.stringify({before, after}), contentType: 'application/json'});
+    await page.screenshot({path: 'test-results/foundation/foundation-' + profile + '-320-200-rtl.png', fullPage: true});
+    await page.locator('#profile-categories').evaluate(element => window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY));
+    await page.screenshot({path: 'test-results/foundation/foundation-' + profile + '-category-viewport.png'});
+    const result = await new AxeBuilder({page}).include('#profile-categories').analyze();
+    await info.attach('profile-axe', {body: JSON.stringify(result.violations), contentType: 'application/json'});
+    expect(result.violations).toEqual([]);
+  });
+}
 
 test('public CDK direction follows locale, explicit parent Dir and dynamic native ancestors without leaking after destroy',async({page})=>{
  await expect(page.locator('#scope-message')).toHaveAttribute('data-bidi-value','rtl');await expect(page.locator('#scope-message')).toHaveAttribute('data-bidi-signal','rtl');await expect(page.locator('#bidi-external')).toHaveAttribute('data-bidi-value','ltr');await expect(page.locator('#bidi-parent')).toHaveAttribute('data-bidi-value','ltr');await expect(page.locator('#bidi-native')).toHaveAttribute('data-bidi-value','rtl');

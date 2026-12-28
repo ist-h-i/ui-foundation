@@ -148,13 +148,24 @@ test('orbit keeps the clock inside its reading area as the width changes', async
   for (const width of [736, 737, 768, 1024]) {
     await page.setViewportSize({width, height: 850});
     const clock = await page.locator('.metrics strong').first().evaluate(el => {
+      // An inline wrapper reserves the changing value's width. Count only the
+      // text fragments, not both the wrapper's box and its text.
+      const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
       const range = document.createRange();
-      range.selectNodeContents(el);
+      const rects: DOMRect[] = [];
+      for (let text = walker.nextNode(); text; text = walker.nextNode()) {
+        if (!text.textContent?.trim()) continue;
+        range.selectNodeContents(text);
+        rects.push(...Array.from(range.getClientRects()));
+      }
       const column = el.closest('.intro')!.getBoundingClientRect();
-      const text = range.getBoundingClientRect();
-      return {lines: range.getClientRects().length, fits: text.left >= column.left && text.right <= column.right};
+      return {
+        value: (el as HTMLElement).innerText,
+        lines: new Set(rects.map(rect => rect.top)).size,
+        fits: rects.every(rect => rect.width > 0 && rect.left >= column.left && rect.right <= column.right),
+      };
     });
-    expect.soft(clock, `width ${width}`).toEqual({lines: 1, fits: true});
+    expect.soft(clock, `width ${width}`).toEqual({value: expect.stringMatching(/^21:[0-5]\d:[0-5]\d$/), lines: 1, fits: true});
   }
 });
 

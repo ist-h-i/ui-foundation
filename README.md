@@ -76,6 +76,19 @@ If Git has already normalized managed files, first save a recovery point. Restor
 
 ## Configure and verify
 
+The [sample settings](examples/ui.config.showcase.yaml) define three profiles. Each column shows the resolved values after applying that profile to the shared settings.
+
+| Role | Daylight `coast` | Slipstream `flow` | Woodcut `print` |
+| --- | --- | --- | --- |
+| Background `color.background` | `#f3f5f9` | `#0b0e18` | `#fbf6eb` |
+| Primary action `color.action` | `#005ce9` | `#d3fa63` | `#132e36` |
+| Accent text `color.accent-ink` | `#0a4494` | `#b5c1ff` | `#b83214` |
+| Surface radius `radius.surface` | `24px` | `12px` | `0px` |
+| Primary action radius `radius.action` | `100rem` | `12px` | `3px` |
+| Control size `size.control` | `44px` | `44px` | `44px` |
+
+Pick a time on the Satellite screen. Open **Profile** and switch from Daylight to Slipstream. The panel behind the time changes from white to deep navy. The selected time, scene ID `orbit` and lime satellite on the night sky stay the same. To start in Slipstream, set `default_profile` to `flow` in the sample settings and run `sync`. Switching designs inside the gallery leaves the YAML file unchanged.
+
 Primitives hold concrete values. Semantic tokens describe their uses. Named profiles assign values and design guidance for different contexts. The bundled `guided` and `dense` profiles are editable examples; they do not automatically restructure screens.
 
 Edit YAML, preview `sync --dry-run`, run `sync`, then `check`. Keep generated files under generator ownership and place application code outside managed directories. Static checks detect generation mismatches and supported source deviations; verify interactions, accessibility, layout and recovery in the app as well.

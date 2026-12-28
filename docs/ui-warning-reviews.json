@@ -8060,13 +8060,13 @@
         {
           "file": "tests/ui/display-catalog.spec.ts",
           "anchor": "Avatarは画像失敗を代替し、変更後の画像/サイズ/形状を描画する",
-          "sha256": "8ab187e85ea93990314edb6c69cdd3224474f89976c73f825be2bc0d00798441",
+          "sha256": "7e1ceb1fdc468987d2aa6ffa5f888c3c5c83f9a18331892b501ecada12c70b4b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/display-catalog.spec.ts",
           "anchor": "Avatarの全サイズで拡大した代替文字が1行で枠内に収まる",
-          "sha256": "8ab187e85ea93990314edb6c69cdd3224474f89976c73f825be2bc0d00798441",
+          "sha256": "7e1ceb1fdc468987d2aa6ffa5f888c3c5c83f9a18331892b501ecada12c70b4b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -8174,13 +8174,13 @@
         {
           "file": "tests/ui/display-catalog.spec.ts",
           "anchor": "Avatarは画像失敗を代替し、変更後の画像/サイズ/形状を描画する",
-          "sha256": "8ab187e85ea93990314edb6c69cdd3224474f89976c73f825be2bc0d00798441",
+          "sha256": "7e1ceb1fdc468987d2aa6ffa5f888c3c5c83f9a18331892b501ecada12c70b4b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
           "file": "tests/ui/display-catalog.spec.ts",
           "anchor": "Avatarの全サイズで拡大した代替文字が1行で枠内に収まる",
-          "sha256": "8ab187e85ea93990314edb6c69cdd3224474f89976c73f825be2bc0d00798441",
+          "sha256": "7e1ceb1fdc468987d2aa6ffa5f888c3c5c83f9a18331892b501ecada12c70b4b",
           "scope": "Read existing executable test source; not rerun by this audit."
         },
         {
@@ -9218,7 +9218,7 @@
         {
           "file": "tests/ui/display-catalog.spec.ts",
           "anchor": "灰色の面に文字と統計を直接置き、文字バッジをドットと切り替える",
-          "sha256": "8ab187e85ea93990314edb6c69cdd3224474f89976c73f825be2bc0d00798441",
+          "sha256": "7e1ceb1fdc468987d2aa6ffa5f888c3c5c83f9a18331892b501ecada12c70b4b",
           "scope": "実行可能な回帰ソース。実行結果は別に確認する。"
         }
       ],
