@@ -15,6 +15,11 @@
         "prior_sha256": "0b4d0e6c6e3f102567f3e21f6b8eeb35c0d601befeb12d1334f9c5b359f67749",
         "current_sha256": "09ffbc7df38518a81ddeddb653f3b9150ed15a1411c2f7d014f10f21a2d52a54",
         "judgment": "Only the ReadingPlot and ReadingPoint re-export was appended. R064 and D056 still size Avatar initials using a grapheme count of at least two. R068 still skips null segments and uses a checked value and positive finite maximum for the MeterGroup percentage. D057 and D058 still use a checked integer from 1 to 12 for the Descriptions grid. No site, helper, or permission changed for these five uses."
+      },
+      "tests/fixture-app/table-catalog.ts": {
+        "prior_sha256": "0c2d23915de9f04951c276f46e79ac3a73467e6f7514af0493da8dbe3ea8c20d",
+        "current_sha256": "8659e72b7a6b16c31af7c1af9362d905ed9d4e659de624ab44f468d37cef4f7a",
+        "judgment": "D175. The demo adjusts the grip's height, appearance and clearance above the horizontal scrollbar. Its single width binding still starts at 150 and receives only resizeChange from TableColumnResize. The directive still checks finite inputs, clamps pointer and keyboard changes to 80 through 300, and disables resizing while busy."
       }
     }
   },

@@ -87,7 +87,7 @@ const fixtureImports: Pick<CurrentAudit, 'dependencies'> & {lines: Record<string
 const catalogSpacingAudit: Pick<CurrentAudit, 'dependencies'> = JSON.parse(
   await readFile(resolve(root, 'tests/fixtures/static-checks/warning-followup/catalog-spacing-reaudit.json'), 'utf8'),
 );
-const {reasoned: displayEntryAudit}: {reasoned: Pick<CurrentAudit, 'dependencies'>} = JSON.parse(
+const {reasoned: observatoryAudit}: {reasoned: Pick<CurrentAudit, 'dependencies'>} = JSON.parse(
   await readFile(resolve(root, 'tests/fixtures/static-checks/warning-followup/observatory-reaudit.json'), 'utf8'),
 );
 // 09ee596c removed both the diagram renderer and its three position/zoom exceptions.
@@ -141,7 +141,7 @@ async function validateProofDependencies(item: Pick<Approval, 'id' | 'proof_sha2
       assert.ok(dependency.judgment.trim(), `${item.id}: relocation requires a purpose judgment`);
       reviewedHash = dependency.current_sha256;
     }
-    for (const audit of [formAppearanceAudit, compositionAudit, interactionAudit, drawingAudit, codeCopyAudit, fixtureImports, timeChartAudit, catalogSpacingAudit, displayEntryAudit]) {
+    for (const audit of [formAppearanceAudit, compositionAudit, interactionAudit, drawingAudit, codeCopyAudit, fixtureImports, timeChartAudit, catalogSpacingAudit, observatoryAudit]) {
       const update = audit.dependencies[currentFile];
       if (!update) continue;
       assert.equal(update.prior_sha256, reviewedHash, `${item.id}: re-audit must match the prior proof dependency`);
@@ -187,7 +187,9 @@ test('project exceptions retain one-site scope, legacy purposes and separately r
   assert.deepEqual(Object.keys(catalogSpacingAudit.dependencies).sort(), [
     'templates/angular/mega-menu.ts', 'templates/angular/scheduler-view.ts', 'tests/fixture-app/table-catalog.ts',
   ]);
-  assert.deepEqual(Object.keys(displayEntryAudit.dependencies), ['templates/angular/display.ts']);
+  assert.deepEqual(Object.keys(observatoryAudit.dependencies).sort(), [
+    'templates/angular/display.ts', 'tests/fixture-app/table-catalog.ts',
+  ]);
   assert.equal(sha256(layoutAuditBytes), formAudit.prior_audit_sha256, 'historical layout entry audit changed');
   assert.equal(sha256(iconAuditBytes), layoutAudit.prior_audit_sha256, 'historical generated-icon audit changed');
   assert.equal(sha256(angularAuditBytes), iconAudit.prior_audit_sha256, 'historical Angular 22 audit changed');
