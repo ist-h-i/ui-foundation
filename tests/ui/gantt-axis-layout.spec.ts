@@ -83,9 +83,8 @@ for(const profile of profiles){
   test.setTimeout(90_000);
   await openSpecialistCatalog(page,profile);await openSpecialistSurface(page,'Gantt');
   const gantt=page.locator('#gantt ui-gantt'),surface=gantt.locator('.ui-specialist-surface'),region=gantt.locator('.ui-specialist-plot-scroll');
-  await expect(region).toHaveRole('region');
-  await expect(region).toHaveAccessibleName('申請処理の工程の図');
-  await expect(region).toHaveAttribute('tabindex','0');
+  const table=gantt.getByRole('table');
+  const approval=table.getByRole('row').filter({has:page.getByRole('rowheader',{name:'承認',exact:true})});
   const evidence=[];
   for(const {width,zoom} of [{width:320,zoom:200},{width:1440,zoom:100},{width:320,zoom:100},{width:1440,zoom:200}]){
    await page.setViewportSize({width,height:900});await page.evaluate(zoom=>document.documentElement.style.fontSize=zoom+'%',zoom);
@@ -96,6 +95,15 @@ for(const profile of profiles){
     await info.attach(profile+'-'+width+'-'+zoom+'-'+scale,{body:JSON.stringify(geometry),contentType:'application/json'});
     await info.attach(profile+'-'+width+'-'+zoom+'-'+scale+'-plot',{body:await surface.screenshot(),contentType:'image/png'});
     assertReadable(geometry);
+    // Check each time scale at the narrowest, largest-text setting.
+    // The other sizes exercise geometry with the same underlying tasks.
+    if(width===320 && zoom===200){
+     await expect(region).toHaveRole('region');
+     await expect(region).toHaveAccessibleName('申請処理の工程の図');
+     await expect(region).toHaveAttribute('tabindex','0');
+     await expect(table.getByRole('rowheader')).toHaveText(['提出','承認']);
+     await expect(approval.getByText('未取得',{exact:true})).toBeVisible();
+    }
     const size=await region.evaluate(root=>({client:root.clientWidth,scroll:root.scrollWidth}));
     let keyboard=null;
     if(width===320){
@@ -114,12 +122,6 @@ for(const profile of profiles){
   await page.evaluate(()=>{document.documentElement.style.fontSize='200%';const owner=document.querySelector('main')!;owner.style.setProperty('--ui-text-body','2.125rem');owner.style.setProperty('--ui-space-control-gap','1.125rem');owner.style.setProperty('--ui-leading-body','1.75');});
   await expect.poll(()=>surface.locator('svg text').first().evaluate(text=>getComputedStyle(text).fontSize)).toBe('68px');
   const overridden=await textGeometry(surface);assertReadable(overridden);evidence.push({overridden});
-  // The task data stays fixed throughout the geometry matrix. Check the
-  // missing progress on the actual approval row before editing it.
-  const table=gantt.getByRole('table');
-  await expect(table.getByRole('rowheader')).toHaveText(['提出','承認']);
-  const approval=table.getByRole('row').filter({has:page.getByRole('rowheader',{name:'承認',exact:true})});
-  await expect(approval.getByText('未取得',{exact:true})).toBeVisible();
   const progress=approval.getByLabel('承認 進捗を編集',{exact:true});await progress.fill('120');await progress.press('Tab');await expect(gantt.locator('[role=alert]')).toContainText('入力内容は保持');await expect(progress).toHaveValue('120');
   await gantt.getByLabel('時間軸',{exact:true}).selectOption('day');await expect(progress).toHaveValue('120');await progress.fill('40');await progress.press('Tab');await expect(gantt.locator('progress').last()).toHaveAttribute('value','40');
   await page.getByLabel('読取り専用',{exact:true}).check();await expect(progress).toHaveAttribute('readonly','');await page.getByLabel('処理中',{exact:true}).check();await expect(progress).toBeDisabled();await expect(gantt.getByLabel('時間軸',{exact:true})).toBeDisabled();
