@@ -16,6 +16,13 @@ async function nativeEntry(page:Page,target:Locator){
  await target.scrollIntoViewIfNeeded();const previous=await target.evaluate(node=>{const el=node as HTMLElement,scope=el.closest('dialog:modal')??el.ownerDocument,all=[...scope.querySelectorAll<HTMLElement>('a[href],button,input,select,textarea,summary,[tabindex]')].filter(e=>e.tabIndex>=0&&!e.matches(':disabled')&&!e.closest('[hidden],[inert]')&&e.checkVisibility()),index=all.indexOf(el);if(index>0){all[index-1]!.focus();return true;}el.focus();return false;});
  await page.keyboard.press(tabKey(page));
  if(!previous)await page.keyboard.press(tabKey(page,true));
+ // A scrolling landmark can be a native stop before its first link even without tabindex.
+ else if(await target.evaluate(node=>{
+  const nav=node.closest('ui-anchor-navigation > nav');
+  return nav!==null && node===nav.querySelector('a') && nav===node.ownerDocument.activeElement
+   && !nav.hasAttribute('tabindex') && nav.scrollHeight>nav.clientHeight
+   && ['auto','scroll'].includes(getComputedStyle(nav).overflowY);
+ }))await page.keyboard.press(tabKey(page));
  await expect(target).toBeFocused();
  await expect.poll(()=>target.evaluate(e=>e.matches(':focus-visible'))).toBe(true);
 }
@@ -34,6 +41,27 @@ async function checkResizeHandle(handle:Locator,label:string){
  expect(target.reachesHandle,label).toBe(true);
 }
 /** Every nonempty text node contributes its own Range lines; visible here means all effective ancestor clips plus hit. */
+async function checkWrappedFocus(page:Page,buttons:Locator,context:Context,label:string){
+ // Move a fraction of the next action into view. The browser may leave it clipped on focus.
+ const next=buttons.nth(1);
+ await page.keyboard.press('Home');
+ await expect(buttons.first()).toBeFocused();
+ await next.evaluate(button=>{
+  const rect=button.getBoundingClientRect();
+  window.scrollBy({top:rect.top+rect.height/3-innerHeight,behavior:'instant'});
+ });
+ await settle(page);
+ expect(await next.evaluate(button=>{
+  const rect=button.getBoundingClientRect();
+  return rect.top<innerHeight && rect.bottom>innerHeight;
+ }),label+' starts partly visible').toBe(true);
+ await page.keyboard.press(context.dir==='rtl'?'ArrowLeft':'ArrowRight');
+ await expect(next).toBeFocused();
+ await focusCheck(next,label);
+ await completeText(next,label+'-text');
+ await page.keyboard.press('Home');
+ await expect(buttons.first()).toBeFocused();
+}
 async function textMetric(target:Locator){return target.evaluate(el=>{const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),parts=[];let node:Node|null;while((node=walker.nextNode())){if(!node.textContent?.trim()||node.parentElement?.closest('[aria-hidden=true]'))continue;const range=document.createRange();range.selectNodeContents(node);const clip={left:0,right:innerWidth,top:0,bottom:innerHeight};for(let p=node.parentElement;p;p=p.parentElement){const s=getComputedStyle(p),r=p.getBoundingClientRect();if(/auto|scroll|hidden|clip/.test(s.overflowX)){clip.left=Math.max(clip.left,r.left+p.clientLeft);clip.right=Math.min(clip.right,r.left+p.clientLeft+p.clientWidth);}if(/auto|scroll|hidden|clip/.test(s.overflowY)){clip.top=Math.max(clip.top,r.top+p.clientTop);clip.bottom=Math.min(clip.bottom,r.top+p.clientTop+p.clientHeight);}}const parent=node.parentElement!;parts.push({text:node.textContent,lines:[...range.getClientRects()].filter(r=>r.width>0&&r.height>0).map((r,index)=>{const hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {index,rect:r.toJSON(),clip,inside:r.left>=clip.left-1&&r.right<=clip.right+1&&r.top>=clip.top-1&&r.bottom<=clip.bottom+1&&!!hit&&(parent===hit||parent.contains(hit))};})});}return parts;});}
 async function completeText(target:Locator,label:string,required=true){const parts=await textMetric(target);expect(parts.length,'nonempty text nodes').toBeGreaterThan(0);expect(parts.every(p=>p.lines.length>0),'each nonempty text node has actual Range lines').toBe(true);await record(label,{required,parts,allVisible:parts.every(p=>p.lines.every(l=>l.inside))});if(required)expect(parts.every(p=>p.lines.every(l=>l.inside)),label+': each full text line fits its clips and is not occluded').toBe(true);}
 async function allErrorLines(page:Page,error:Locator,label:string){
@@ -77,7 +105,9 @@ for(const c of contexts){
  });
  test(`reassessment navigation fixture-toolbar-width ${c.name}: wrap transition every action label native arrow rings environment`,async({page})=>{
   await openCatalog(page,'/catalog/actions',c);await page.getByLabel('操作帯の幅',{exact:true}).selectOption('280');const toolbar=page.getByRole('toolbar',{name:'申請の操作',exact:true});await expect(toolbar).toHaveAttribute('data-overflow','menu');await expect(toolbar.getByRole('button',{name:'その他の操作',exact:true})).toBeVisible();await page.getByLabel('退避せず折り返す',{exact:true}).check();await expect(toolbar).toHaveAttribute('data-overflow','wrap');await expect(toolbar.getByRole('button',{name:'その他の操作',exact:true})).toBeHidden();
-  for(const [phase,context]of [['initial',c],['environment',changed(c)]]as const){if(phase==='environment')await catalogEnvironment(page,context);const enabled=toolbar.locator('button[data-toolbar-action]:not(:disabled)');await expect(enabled).toHaveCount(4);await nativeEntry(page,toolbar.locator('button[data-toolbar-action][tabindex="0"]'));await page.keyboard.press('Home');const visited=new Set<string>();for(let i=0;i<4;i++){const focused=toolbar.locator('button:focus');await expect(focused).toHaveCount(1);visited.add((await focused.getAttribute('data-toolbar-action'))!);await focusCheck(focused,'toolbar-'+phase+'-'+i+'-'+c.name);await completeText(focused,'toolbar-'+phase+'-text-'+i+'-'+c.name);await page.keyboard.press(context.dir==='rtl'?'ArrowLeft':'ArrowRight');}expect(visited.size).toBe(4);await record('toolbar-wrap-'+phase+'-'+c.name,{visited:[...visited],rect:await toolbar.boundingBox()});}
+  for(const [phase,context]of [['initial',c],['environment',changed(c)]]as const){if(phase==='environment')await catalogEnvironment(page,context);const enabled=toolbar.locator('button[data-toolbar-action]:not(:disabled)');await expect(enabled).toHaveCount(4);await nativeEntry(page,toolbar.locator('button[data-toolbar-action][tabindex="0"]'));await page.keyboard.press('Home');const visited=new Set<string>();for(let i=0;i<4;i++){const focused=toolbar.locator('button:focus');await expect(focused).toHaveCount(1);visited.add((await focused.getAttribute('data-toolbar-action'))!);await focusCheck(focused,'toolbar-'+phase+'-'+i+'-'+c.name);await completeText(focused,'toolbar-'+phase+'-text-'+i+'-'+c.name);await page.keyboard.press(context.dir==='rtl'?'ArrowLeft':'ArrowRight');}expect(visited.size).toBe(4);
+   if(context.width===320)await checkWrappedFocus(page,enabled,context,'toolbar-edge-'+phase+'-'+c.name);
+   await record('toolbar-wrap-'+phase+'-'+c.name,{visited:[...visited],rect:await toolbar.boundingBox()});}
   await page.getByLabel('退避せず折り返す',{exact:true}).uncheck();await expect(toolbar).toHaveAttribute('data-overflow','menu');await expect(toolbar.getByRole('button',{name:'その他の操作',exact:true})).toBeVisible();await finishNative(page,'toolbar-'+c.name);
  });
  test(`reassessment navigation fixture-anchor-css-lease ${c.name}: fixed static environment heading focus exact priority restoration`,async({page})=>{

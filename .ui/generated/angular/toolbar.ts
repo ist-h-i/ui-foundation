@@ -165,8 +165,16 @@ export class Toolbar {
             return !!this.bar()?.nativeElement.querySelector('ui-menu')?.contains(this.element.ownerDocument.activeElement);
         }
         const button = this.buttons().find(button => button.dataset['toolbarAction'] === id);
-        button?.focus();
-        return !!button && this.element.ownerDocument.activeElement === button;
+        return !!button && this.focusButton(button);
+    }
+    private focusButton(button: HTMLButtonElement): boolean {
+        button.focus({ preventScroll: true });
+        if (this.element.ownerDocument.activeElement !== button)
+            return false;
+        // A partly visible action may be left clipped by native focus scrolling.
+        // The action's scroll margin includes its focus ring.
+        button.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+        return true;
     }
     protected choose(item: ToolbarItem): void {
         if (!this.disabled() && !item.disabled && item.type !== 'separator')
@@ -215,6 +223,8 @@ export class Toolbar {
             default: return;
         }
         event.preventDefault();
-        buttons[(next + buttons.length) % buttons.length]?.focus();
+        const target = buttons[(next + buttons.length) % buttons.length];
+        if (target)
+            this.focusButton(target);
     }
 }
