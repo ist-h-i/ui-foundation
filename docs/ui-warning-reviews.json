@@ -10354,7 +10354,7 @@
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "a draft survives a parent rejection",
-          "sha256": "0605881fa80caa4739934c872b2d8dadfd3e00ea386fbe70b5117f64fc6e794f",
+          "sha256": "0cc5f985e2067c66c94f81505a8f660b981a55d005df47800957a38a9eed23ea",
           "scope": "狭い画面での編集と表示変更。"
         }
       ],
@@ -10395,7 +10395,7 @@
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "keyboard scene changes reject truncation",
-          "sha256": "0605881fa80caa4739934c872b2d8dadfd3e00ea386fbe70b5117f64fc6e794f",
+          "sha256": "0cc5f985e2067c66c94f81505a8f660b981a55d005df47800957a38a9eed23ea",
           "scope": "シーンの長さ変更の検証。"
         }
       ],
@@ -10436,7 +10436,7 @@
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "drag preview is reversible",
-          "sha256": "0605881fa80caa4739934c872b2d8dadfd3e00ea386fbe70b5117f64fc6e794f",
+          "sha256": "0cc5f985e2067c66c94f81505a8f660b981a55d005df47800957a38a9eed23ea",
           "scope": "ドラッグ、取消しとキーボード移動。"
         }
       ],
@@ -10477,7 +10477,7 @@
         {
           "file": "tests/ui/playback-editor.spec.ts",
           "anchor": "the inspector keeps rejected times",
-          "sha256": "0605881fa80caa4739934c872b2d8dadfd3e00ea386fbe70b5117f64fc6e794f",
+          "sha256": "0cc5f985e2067c66c94f81505a8f660b981a55d005df47800957a38a9eed23ea",
           "scope": "時刻変更の拒否と再適用。"
         }
       ],

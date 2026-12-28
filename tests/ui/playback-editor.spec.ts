@@ -51,8 +51,17 @@ test('keyboard scene changes reject truncation and preserve a draft across a lan
 test('track search, visibility, locks, ordering and an empty scene with a new target', async ({page}) => {
   await open(page);
   await editor(page).locator('ui-playback-track-list summary').click();
-  await field(page,'track-search').fill('transfer');
-  await expect(field(page,'track').locator('option')).toHaveCount(1);
+  const picker=field(page,'track'), search=field(page,'track-search');
+  for (const id of ['caption','color']) {
+    await search.fill(id);
+    await expect(picker.locator('option:enabled')).toHaveCount(1);
+    await expect(picker.locator('option:enabled')).toHaveJSProperty('value',id);
+    await expect(picker).toHaveValue('');
+    await expect(action(page,'lock')).toHaveCount(0);
+  }
+  await search.fill('transfer');
+  await expect(picker).toHaveValue('transfer');
+  await expect(picker.locator('option')).toHaveCount(1);
   await action(page,'lock').click();
   await expect(action(page,'down')).toBeDisabled();
   await key(page,4000).press('ArrowRight');
@@ -167,6 +176,9 @@ test('a hidden or missing target never falls through to the neighbouring propert
   await expect(property).toHaveValue('');
   await expect(action(page,'add-track')).toBeDisabled();
   expect((await read(page)).scenes[0].tracks.at(-1)).toMatchObject({target:'node0',property:'y'});
+  await property.selectOption(JSON.stringify(['network','node0','x']));
+  await expect(action(page,'add-track')).toBeEnabled();
+  await expect(main(page)).toHaveAttribute('data-revision','1');
 });
 
 test('losing all candidates requires a fresh selection when the only object returns',async({page})=>{
