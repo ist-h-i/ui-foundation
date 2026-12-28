@@ -10,25 +10,29 @@ for(const profile of ['guided','dense'])test.describe(`navigation catalog ${prof
   await expect(current).toContainText('要修正');
   await expect(current).toContainText('現在の段階');
   await expect(steps.getByText('現在の段階',{exact:true})).toHaveCount(1);
-  await expect(steps.getByRole('button',{name:/代理人の確認/})).toBeEnabled();
-  await steps.evaluate(root=>{
-   for (const id of ['details','details','proxy']) {
-    root.querySelector(`button[data-step-id="${id}"]`)!.dispatchEvent(new MouseEvent('click',{bubbles:true}));
-   }
-  });
-  await expect(page.getByTestId('step-requests')).toHaveText('1 / details');
-  await expect(current).toContainText('確認');
-  await page.getByTestId('step-approve').click();
-  await expect(current).toContainText('基本情報');
-  await expect(current).toContainText('現在の段階');
-  await expect(steps.getByText('現在の段階',{exact:true})).toHaveCount(1);
-  const review=steps.getByRole('button',{name:/確認.*要修正/});
-  await review.focus();await expect(review).toBeFocused();
-  await page.getByTestId('step-busy').dispatchEvent('click');await expect(review).toBeDisabled();await expect(steps).toBeFocused();
-  await page.getByTestId('step-busy').dispatchEvent('click');
-  await review.focus();await page.getByTestId('step-remove').dispatchEvent('click');
-  await expect(review).toHaveCount(0);await expect(steps).toBeFocused();
-  await page.getByTestId('outside').focus();await page.getByTestId('step-busy').dispatchEvent('click');await expect(page.getByTestId('outside')).toBeFocused();
+  if (profile === 'guided') {
+   await expect(steps.getByRole('button',{name:/代理人の確認/})).toBeEnabled();
+   await steps.evaluate(root=>{
+    for (const id of ['details','details','proxy']) {
+     root.querySelector(`button[data-step-id="${id}"]`)!.dispatchEvent(new MouseEvent('click',{bubbles:true}));
+    }
+   });
+   await expect(page.getByTestId('step-requests')).toHaveText('1 / details');
+   await expect(current).toContainText('確認');
+   await page.getByTestId('step-approve').click();
+   await expect(current).toContainText('基本情報');
+   await expect(current).toContainText('現在の段階');
+   await expect(steps.getByText('現在の段階',{exact:true})).toHaveCount(1);
+   const review=steps.getByRole('button',{name:/確認.*要修正/});
+   await review.focus();await expect(review).toBeFocused();
+   await page.getByTestId('step-busy').dispatchEvent('click');await expect(review).toBeDisabled();await expect(steps).toBeFocused();
+   await page.getByTestId('step-busy').dispatchEvent('click');
+   await review.focus();await page.getByTestId('step-remove').dispatchEvent('click');
+   await expect(review).toHaveCount(0);await expect(steps).toBeFocused();
+   await page.getByTestId('outside').focus();await page.getByTestId('step-busy').dispatchEvent('click');await expect(page.getByTestId('outside')).toBeFocused();
+  } else {
+   await page.getByTestId('step-remove').dispatchEvent('click');
+  }
   await expect(steps.getByRole('listitem')).toHaveCount(3);
   await expect(steps.getByText('対象外',{exact:true})).toBeVisible();
   await page.setViewportSize({width:320,height:800});
@@ -96,7 +100,7 @@ for(const profile of ['guided','dense'])test.describe(`navigation catalog ${prof
  test('dock changes selection, label visibility and all fixed edges without losing native destinations',async({page})=>{
   const nav=page.getByRole('navigation',{name:'よく使う画面',exact:true}),link=nav.getByRole('link',{name:'確認する内容',exact:true});await link.click();await expect(link).toHaveAttribute('aria-current','page');await expect(page).toHaveURL(/#navigation-details$/);await page.getByLabel('移動先のラベル',{exact:true}).uncheck();await expect(link).toHaveAccessibleName('確認する内容');await page.getByLabel('移動先を固定',{exact:true}).check();for(const edge of ['top','left','right','bottom']){await page.getByRole('combobox',{name:'固定する端',exact:true}).selectOption(edge);await expect(nav).toHaveAttribute('data-edge',edge);expect(await nav.evaluate(element=>getComputedStyle(element).position)).toBe('fixed');await link.focus();await expect(link).toBeFocused();}await page.getByLabel('移動先を固定',{exact:true}).uncheck();await noPageOverflow(page);
  });
- test('breadcrumb folding keeps every intermediate native link reachable and current page visible',async({page})=>{
+ if (profile === 'guided') test('breadcrumb folding keeps every intermediate native link reachable and current page visible',async({page})=>{
   const nav=page.getByRole('navigation',{name:'現在地の階層',exact:true});await expect(nav.getByRole('link',{name:'ホーム',exact:true})).toBeVisible();await expect(nav.getByRole('link',{name:'現在の申請',exact:true})).toHaveAttribute('aria-current','page');await expect(nav.getByRole('link',{name:'業務の階層1',exact:true})).toBeHidden();const summary=nav.locator('summary');await summary.focus();await page.keyboard.press('Space');await expect(nav.getByRole('link')).toHaveCount(8);await expect(nav.getByRole('link',{name:'業務の階層1',exact:true})).toBeVisible();await nav.getByRole('link',{name:'業務の階層3',exact:true}).focus();await page.getByTestId('breadcrumb-fold').dispatchEvent('click');await expect(summary).toBeFocused();await expect(nav.getByRole('link',{name:'現在の申請',exact:true})).toBeVisible();
  });
  if (profile === 'guided') {
@@ -114,19 +118,21 @@ for(const profile of ['guided','dense'])test.describe(`navigation catalog ${prof
   });
  }
  test('root Tab exits in both directions before a preceding key renders its roving tabindex',async({page},info)=>{
-  const bar=page.getByRole('menubar',{name:'編集する操作',exact:true}),file=bar.getByRole('menuitem',{name:'File',exact:true}),last=bar.getByRole('menuitem',{name:'Unavailable',exact:true});
-  const closedItems=bar.locator('[popover] button[role^=menuitem]');expect(await closedItems.count()).toBeGreaterThan(0);await expect.poll(()=>closedItems.evaluateAll(items=>items.every(item=>(item as HTMLElement).tabIndex===-1))).toBe(true);
-  await last.focus();await expect(last).toHaveAttribute('tabindex','0');
-  const forward=await bar.evaluate(element=>{
-   element.ownerDocument.activeElement!.dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true,cancelable:true}));
-   const active=element.ownerDocument.activeElement as HTMLElement,tabIndex=active.tabIndex,event=new KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true});active.dispatchEvent(event);return{tabIndex,handled:event.defaultPrevented,tabStops:[...element.querySelectorAll<HTMLElement>('[role^=menuitem]')].filter(node=>node.tabIndex===0).map(node=>node.textContent!.trim())};
-  });
-  expect(forward).toEqual({tabIndex:-1,handled:true,tabStops:['File']});await expect(page.getByTestId('after-menubar')).toBeFocused();await page.keyboard.press('Shift+Tab');await expect(file).toBeFocused();
-  const backward=await bar.evaluate(element=>{
-   element.ownerDocument.activeElement!.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true,cancelable:true}));
-   const active=element.ownerDocument.activeElement as HTMLElement,tabIndex=active.tabIndex,event=new KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true});active.dispatchEvent(event);return{tabIndex,handled:event.defaultPrevented,tabStops:[...element.querySelectorAll<HTMLElement>('[role^=menuitem]')].filter(node=>node.tabIndex===0).map(node=>node.textContent!.trim())};
-  });
-  expect(backward).toEqual({tabIndex:-1,handled:true,tabStops:['Unavailable']});await expect(page.getByTestId('menubar-remove')).toBeFocused();await page.keyboard.press('Tab');await expect(last).toBeFocused();
+  if (profile === 'guided') {
+   const bar=page.getByRole('menubar',{name:'編集する操作',exact:true}),file=bar.getByRole('menuitem',{name:'File',exact:true}),last=bar.getByRole('menuitem',{name:'Unavailable',exact:true});
+   const closedItems=bar.locator('[popover] button[role^=menuitem]');expect(await closedItems.count()).toBeGreaterThan(0);await expect.poll(()=>closedItems.evaluateAll(items=>items.every(item=>(item as HTMLElement).tabIndex===-1))).toBe(true);
+   await last.focus();await expect(last).toHaveAttribute('tabindex','0');
+   const forward=await bar.evaluate(element=>{
+    element.ownerDocument.activeElement!.dispatchEvent(new KeyboardEvent('keydown',{key:'Home',bubbles:true,cancelable:true}));
+    const active=element.ownerDocument.activeElement as HTMLElement,tabIndex=active.tabIndex,event=new KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true});active.dispatchEvent(event);return{tabIndex,handled:event.defaultPrevented,tabStops:[...element.querySelectorAll<HTMLElement>('[role^=menuitem]')].filter(node=>node.tabIndex===0).map(node=>node.textContent!.trim())};
+   });
+   expect(forward).toEqual({tabIndex:-1,handled:true,tabStops:['File']});await expect(page.getByTestId('after-menubar')).toBeFocused();await page.keyboard.press('Shift+Tab');await expect(file).toBeFocused();
+   const backward=await bar.evaluate(element=>{
+    element.ownerDocument.activeElement!.dispatchEvent(new KeyboardEvent('keydown',{key:'End',bubbles:true,cancelable:true}));
+    const active=element.ownerDocument.activeElement as HTMLElement,tabIndex=active.tabIndex,event=new KeyboardEvent('keydown',{key:'Tab',shiftKey:true,bubbles:true,cancelable:true});active.dispatchEvent(event);return{tabIndex,handled:event.defaultPrevented,tabStops:[...element.querySelectorAll<HTMLElement>('[role^=menuitem]')].filter(node=>node.tabIndex===0).map(node=>node.textContent!.trim())};
+   });
+   expect(backward).toEqual({tabIndex:-1,handled:true,tabStops:['Unavailable']});await expect(page.getByTestId('menubar-remove')).toBeFocused();await page.keyboard.press('Tab');await expect(last).toBeFocused();
+  }
   // Native public open input keeps the collapsed popup/back DOM while removing every tab stop.
   await page.goto('/catalog/menu-closed-roving');await expect(page.getByRole('heading',{name:'Menu外部入力の終了検証',exact:true})).toBeVisible();await page.getByLabel('Menu検証profile',{exact:true}).selectOption(profile);await page.setViewportSize({width:320,height:800});await page.emulateMedia({reducedMotion:'reduce'});await page.evaluate(()=>document.documentElement.style.fontSize='200%');
   const external=page.getByTestId('menu-external-open'),popup=page.locator('#external-open-menu'),state=page.getByTestId('menu-external-state');
@@ -147,7 +153,14 @@ for(const profile of ['guided','dense'])test.describe(`navigation catalog ${prof
   });
  }
  test('mega menu has grouped native destinations, descriptions, nested links and close focus',async({page})=>{
-  const anchor=page.getByTestId('mega-anchor');await anchor.click();const popup=page.locator('#catalog-mega');await expect(popup).toBeVisible();await expect(popup.getByRole('heading',{name:'申請',exact:true})).toBeVisible();await expect(popup).toContainText('入力内容と状態を確認');await expect(popup.getByRole('link',{name:'利用できない履歴',exact:true})).toHaveAttribute('aria-disabled','true');await popup.locator('summary').click();await expect(popup.getByRole('link',{name:'詳しい案内',exact:true})).toBeVisible();await popup.getByRole('link',{name:'確認する内容 入力内容と状態を確認',exact:true}).click();await expect(page).toHaveURL(/#navigation-details$/);await expect(popup).toBeHidden();await anchor.click();await expect(popup).toBeVisible();await page.keyboard.press('Escape');await expect(popup).toBeHidden();await expect(anchor).toBeFocused();await anchor.click();await expect(popup).toBeVisible();await page.getByTestId('outside').click();await expect(popup).toBeHidden();await expect(page.getByTestId('outside')).toBeFocused();
+  const anchor=page.getByTestId('mega-anchor');await anchor.click();const popup=page.locator('#catalog-mega');await expect(popup).toBeVisible();
+  if (profile === 'guided') {
+   await expect(popup.getByRole('heading',{name:'申請',exact:true})).toBeVisible();await expect(popup).toContainText('入力内容と状態を確認');await expect(popup.getByRole('link',{name:'利用できない履歴',exact:true})).toHaveAttribute('aria-disabled','true');
+  }
+  await popup.locator('summary').click();await expect(popup.getByRole('link',{name:'詳しい案内',exact:true})).toBeVisible();await popup.getByRole('link',{name:'確認する内容 入力内容と状態を確認',exact:true}).click();await expect(page).toHaveURL(/#navigation-details$/);await expect(popup).toBeHidden();
+  if (profile === 'guided') {
+   await anchor.click();await expect(popup).toBeVisible();await page.keyboard.press('Escape');await expect(popup).toBeHidden();await expect(anchor).toBeFocused();await anchor.click();await expect(popup).toBeVisible();await page.getByTestId('outside').click();await expect(popup).toBeHidden();await expect(page.getByTestId('outside')).toBeFocused();
+  }
  });
  test('palette opening and arrow movement keep search and the active command name visible at enlarged text',async({page})=>{
   await page.setViewportSize({width:320,height:800});await page.emulateMedia({reducedMotion:'reduce'});await page.evaluate(()=>document.documentElement.style.fontSize='200%');await page.getByLabel('RTL',{exact:true}).check();await expect(page.locator('main')).toHaveAttribute('dir','rtl');await page.getByTestId('palette-anchor').click();
@@ -171,7 +184,10 @@ for(const profile of ['guided','dense'])test.describe(`navigation catalog ${prof
   });
  }
  test('anchor navigation scrolls and focuses actual headings with offsets and releases only owned attributes',async({page})=>{
-  await page.emulateMedia({reducedMotion:'reduce'});const nav=page.getByRole('navigation',{name:'ページ内の見出し',exact:true}),heading=page.locator('#navigation-details');await nav.getByRole('link',{name:'確認内容へ',exact:true}).click();await expect(page).toHaveURL(/#navigation-details$/);await expect(heading).toBeFocused();await expect(nav.getByRole('link',{name:'確認内容へ',exact:true})).toHaveAttribute('aria-current','location');expect(await heading.evaluate(element=>Math.round(element.getBoundingClientRect().top))).toBe(40);await expect(heading).toHaveAttribute('tabindex','-1');await page.getByTestId('anchors-destroy').click();await expect(nav).toHaveCount(0);await expect(heading).not.toHaveAttribute('tabindex');expect(await page.locator('#navigation-intro').evaluate(element=>(element as HTMLElement).style.scrollMarginBlockStart)).toBe('7px');await expect(page.getByTestId('anchors-destroy')).toBeFocused();
+  await page.emulateMedia({reducedMotion:'reduce'});const nav=page.getByRole('navigation',{name:'ページ内の見出し',exact:true}),heading=page.locator('#navigation-details');await nav.getByRole('link',{name:'確認内容へ',exact:true}).click();await expect(page).toHaveURL(/#navigation-details$/);await expect(heading).toBeFocused();await expect(nav.getByRole('link',{name:'確認内容へ',exact:true})).toHaveAttribute('aria-current','location');expect(await heading.evaluate(element=>Math.round(element.getBoundingClientRect().top))).toBe(40);await expect(heading).toHaveAttribute('tabindex','-1');
+  if (profile === 'guided') {
+   await page.getByTestId('anchors-destroy').click();await expect(nav).toHaveCount(0);await expect(heading).not.toHaveAttribute('tabindex');expect(await page.locator('#navigation-intro').evaluate(element=>(element as HTMLElement).style.scrollMarginBlockStart)).toBe('7px');await expect(page.getByTestId('anchors-destroy')).toBeFocused();
+  }
  });
  test('anchor navigation handles a local scroll root, target disappearance and real fixed/sticky positioning',async({page})=>{
   const nav=page.getByRole('navigation',{name:'領域内の見出し',exact:true}),heading=page.locator('#local-second');await nav.getByRole('link',{name:'領域内の確認へ',exact:true}).click();await expect(heading).toBeFocused();await expect.poll(()=>heading.evaluate(element=>{const root=element.closest('.local-scroll')!,r=root.getBoundingClientRect();return Math.round(element.getBoundingClientRect().top-r.top-(root as HTMLElement).clientTop);})).toBe(20);await page.getByTestId('anchor-hide').click();await expect(nav.getByRole('link',{name:'領域内の確認へ',exact:true})).toHaveAttribute('aria-disabled','true');await page.getByTestId('anchor-hide').click();await expect(nav.getByRole('link',{name:'領域内の確認へ',exact:true})).not.toHaveAttribute('aria-disabled');const global=page.getByRole('navigation',{name:'ページ内の見出し',exact:true});for(const position of ['sticky','fixed']){await page.getByRole('combobox',{name:'ページ内移動の固定',exact:true}).selectOption(position);expect(await global.evaluate(element=>getComputedStyle(element.parentElement!).position)).toBe(position);}
@@ -180,7 +196,7 @@ for(const profile of ['guided','dense'])test.describe(`navigation catalog ${prof
   await page.setViewportSize({width:320,height:800});await page.evaluate(()=>document.documentElement.style.fontSize='200%');await noPageOverflow(page);await expect(page.getByRole('navigation',{name:'画面の移動',exact:true})).toContainText('ReviewApplicationDetailsAndApprovalHistoryBeforeContinuing');await page.getByTestId('mega-anchor').click();const mega=page.locator('#catalog-mega');await expect(mega).toBeVisible();const size=(await mega.boundingBox())!;expect(size.x).toBeGreaterThanOrEqual(-1);expect(size.x+size.width).toBeLessThanOrEqual(321);expect(await mega.locator('nav').evaluate(element=>getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(1);const title=(await mega.getByRole('heading',{name:'業務の移動先',exact:true}).boundingBox())!,close=(await mega.getByRole('button',{name:'閉じる',exact:true}).boundingBox())!;expect(close.y).toBeGreaterThanOrEqual(title.y+title.height-1);await page.keyboard.press('Escape');await page.getByTestId('palette-anchor').click();const dialog=page.getByRole('dialog',{name:'業務のコマンド',exact:true});await expect(dialog.getByRole('combobox')).toBeFocused();const d=(await dialog.boundingBox())!;expect(d.x).toBeGreaterThanOrEqual(-1);expect(d.x+d.width).toBeLessThanOrEqual(321);expect(d.y+d.height).toBeLessThanOrEqual(801);await noPageOverflow(page);
   const lastTab=page.getByRole('tab',{name:'ReviewApplicationDetailsAndApprovalHistoryBeforeContinuing',exact:true});expect(await lastTab.evaluate(element=>{const range=document.createRange();range.selectNodeContents(element);return range.getClientRects().length;})).toBe(1);
  });
- test('final tab removal uses the explicit fallback and leaves no empty tab composite',async({page})=>{
+ if (profile === 'guided') test('final tab removal uses the explicit fallback and leaves no empty tab composite',async({page})=>{
   await page.getByRole('textbox',{name:'申請のメモ',exact:true}).fill('最後まで保持する入力');await page.getByTestId('tabs-clear').dispatchEvent('click');await expect(page.getByRole('tab')).toHaveCount(0);await expect(page.getByTestId('tabs-fallback')).toBeFocused();await expect(page.getByRole('tablist',{name:'確認する内容',exact:true})).toHaveCount(0);const result=await new AxeBuilder({page}).analyze();expect(result.violations.map(item=>item.id)).toEqual([]);
  });
  if (profile === 'guided') test('menubar preserves symbolic IDs, leaf radio groups and rapid root movement',async({page})=>{

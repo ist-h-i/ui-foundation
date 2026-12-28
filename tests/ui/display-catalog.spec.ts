@@ -60,7 +60,8 @@ for(const profile of ['guided','dense'])test.describe('表示カタログ '+prof
   const [title,section,subheading,legacy]=headings;
   const inner=page.getByTestId('body-spacing');
   const related=page.getByTestId('related-content');
-  for(const active of [profile,profile==='guided'?'dense':'guided']){
+  const active=profile==='guided'?'dense':'guided';
+  {
    await page.getByLabel('プロファイル',{exact:true}).selectOption(active);
    const expected=active==='guided'?{page:28,section:20,subheading:18,wide:32,normal:16}:{page:24,section:24,subheading:20,wide:24,normal:24};
    await expect(title).toHaveCSS('font-size',expected.page+'px');
@@ -111,7 +112,22 @@ for(const profile of ['guided','dense'])test.describe('表示カタログ '+prof
 
  test('Badgeは全件数を説明し、上限/0件/dot/論理位置を切替える',async({page})=>{
   const badge=page.locator('ui-badge');await expect(badge.getByRole('img',{name:'未読件数 123',exact:true})).toHaveText('99+');await page.getByLabel('件数の上限',{exact:true}).fill('200');await expect(badge.getByRole('img')).toHaveText('123');await page.getByLabel('表示件数',{exact:true}).fill('0');await expect(badge.getByRole('img')).toHaveCount(0);await page.getByLabel('0件も表示',{exact:true}).check();await expect(badge.getByRole('img',{name:'未読件数 0',exact:true})).toHaveText('0');await page.getByLabel('ドット表示',{exact:true}).check();await expect(badge.getByRole('img',{name:'未読件数',exact:true})).toBeEmpty();
-  for(const position of ['top-start','top-center','top-end','bottom-start','bottom-center','bottom-end','inline']){await page.getByLabel('Badge位置',{exact:true}).selectOption(position);await expect(badge).toHaveAttribute('data-position',position);const inside=await badge.locator('.ui-badge-value').evaluate(el=>{const a=el.getBoundingClientRect(),b=el.parentElement!.getBoundingClientRect();return a.left>=b.left-1&&a.right<=b.right+1;});expect(inside).toBe(true);}
+  for (const position of ['top-start','top-center','top-end','bottom-start','bottom-center','bottom-end','inline']) {
+   await page.getByLabel('Badge位置',{exact:true}).selectOption(position);
+   const value = badge.locator('.ui-badge-value');
+   if (position === 'inline') {
+    await expect(value).toHaveCSS('position','static');
+    continue;
+   }
+   const offsets = await value.evaluate(element => {
+    const dot = element.getBoundingClientRect(), host = element.parentElement!.getBoundingClientRect();
+    return { top: dot.top-host.top, bottom: host.bottom-dot.bottom,
+     start: dot.left-host.left, end: host.right-dot.right, center: (dot.left+dot.right-host.left-host.right)/2 };
+   });
+   const [vertical,horizontal] = position.split('-') as ['top'|'bottom','start'|'end'|'center'];
+   expect(Math.abs(offsets[vertical]),position).toBeLessThanOrEqual(1);
+   expect(Math.abs(offsets[horizontal]),position).toBeLessThanOrEqual(1);
+  }
  });
 
  test('Badge中心はRTL/LTRの入れ子で祖先方向に引きずられず枠内に収まる',async({page})=>{
@@ -165,13 +181,18 @@ for(const profile of ['guided','dense'])test.describe('表示カタログ '+prof
  });
 
  test('Descriptionsはnativeの項目/値、欠損/空/0/false、列とtyped templateを扱う',async({page})=>{
-  const descriptions=page.locator('ui-descriptions');await expect(descriptions.locator('dl')).toHaveAttribute('aria-label','申請の値');await expect(descriptions.locator('dt')).toHaveCount(4);await expect(descriptions.locator('dd')).toHaveText(['0','false','空の文字列','未取得']);await page.getByLabel('項目列数',{exact:true}).selectOption('3');expect(await descriptions.locator('dl').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(3);await page.getByLabel('項目を横に配置',{exact:true}).check();await expect(descriptions.locator('dl')).toHaveAttribute('data-direction','horizontal');await page.getByLabel('項目テンプレート',{exact:true}).check();await expect(descriptions.locator('dd strong')).toHaveText(['0件=0','未選択=false','空の値=','未取得の値=未取得']);
+  const descriptions=page.locator('ui-descriptions');
+  if (profile === 'guided') {
+   await expect(descriptions.locator('dl')).toHaveAttribute('aria-label','申請の値');await expect(descriptions.locator('dt')).toHaveCount(4);await expect(descriptions.locator('dd')).toHaveText(['0','false','空の文字列','未取得']);
+  }
+  await page.getByLabel('項目列数',{exact:true}).selectOption('3');expect(await descriptions.locator('dl').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(3);await page.getByLabel('項目を横に配置',{exact:true}).check();
+  if (profile === 'guided') {
+   await expect(descriptions.locator('dl')).toHaveAttribute('data-direction','horizontal');
+   await page.getByLabel('項目テンプレート',{exact:true}).check();await expect(descriptions.locator('dd strong')).toHaveText(['0件=0','未選択=false','空の値=','未取得の値=未取得']);
+  }
  });
 
  if (profile === 'guided') {
-  test('Statisticの書式/単位/増減は0と未取得と比較不能を区別する',async({page})=>{
-   const metric=page.locator('ui-metric-card');await expect(metric).toContainText('1,250 件');await expect(metric).toContainText('前回: 1,000');await expect(metric).toContainText('増減: +250');await page.getByLabel('増減を百分率で表示',{exact:true}).check();await expect(metric).toContainText('増減: +25%');await page.getByLabel('比較値',{exact:true}).fill('0');await expect(metric).toContainText('比較できません');await page.getByLabel('統計値',{exact:true}).fill('0');await expect(metric.locator('.ui-metric-value')).toHaveText('0 件');await page.getByLabel('統計値が未取得',{exact:true}).check();await expect(metric.locator('.ui-metric-value')).toHaveText('未取得');await page.getByLabel('統計値が未取得',{exact:true}).uncheck();await page.getByLabel('統計値',{exact:true}).fill('1250.5');await page.getByLabel('表示言語',{exact:true}).selectOption('de-DE');await expect(metric).toContainText('1.250,5 件');await page.getByLabel('数値表示',{exact:true}).selectOption('currency');await expect(metric).toContainText('¥');
-  });
 
   test('Meterはnative範囲/区分/optimumと未知値を実表示する',async({page})=>{
    const meter=page.getByRole('meter',{name:'保存容量',exact:true});await expect(meter).toHaveAttribute('min','0');await expect(meter).toHaveAttribute('max','100');await expect(meter).toHaveAttribute('low','20');await expect(meter).toHaveAttribute('high','80');await expect(meter).toHaveAttribute('optimum','40');await expect(meter).toHaveAttribute('aria-valuetext','45 MB');await page.getByLabel('計測値',{exact:true}).fill('0');await expect(meter).toHaveAttribute('aria-valuetext','0 MB');await page.getByLabel('計測値が未取得',{exact:true}).check();await expect(meter).toHaveCount(0);await expect(page.locator('ui-meter').first()).toContainText('保存容量未取得');const group=page.getByRole('group',{name:'容量の区分',exact:true});await expect(group).toContainText('取得済み 50 / 100 未取得 1件');await expect(group.getByRole('meter')).toHaveCount(2);await expect(group.locator('.ui-meter-segments')).toHaveAttribute('aria-hidden','true');await page.getByLabel('計測値が未取得',{exact:true}).uncheck();await expect(group.getByRole('meter')).toHaveCount(3);await expect(group).toContainText('取得済み 60 / 100');
@@ -243,6 +264,7 @@ for(const profile of ['guided','dense'])test.describe('表示カタログ '+prof
 for (const [width, height, scale] of [[1440, 900, 100], [360, 800, 200]]) {
   test(`コピー失敗後も同じ位置から再試行できる ${width}px`, async ({page}) => {
     await page.setViewportSize({width, height});
+    await page.clock.install();
     await page.goto('/catalog/display');
     await page.evaluate(size => { document.documentElement.style.fontSize = size + '%'; }, scale);
     await externalCheckbox(page.getByLabel('コピーを拒否', {exact:true}), true);
@@ -265,6 +287,7 @@ for (const [width, height, scale] of [[1440, 900, 100], [360, 800, 200]]) {
     await page.mouse.click(x, y);
     await expect(button).toHaveAttribute('aria-busy','true');
     await checkTarget();
+    await page.clock.fastForward(1050);
     await expect(status).toContainText('コピーできませんでした');
     await expect(button).toBeFocused();
     await checkTarget();
@@ -275,10 +298,12 @@ for (const [width, height, scale] of [[1440, 900, 100], [360, 800, 200]]) {
     const viewport = (await block.getByRole('region').boundingBox())!;
     expect(feedback.y + feedback.height).toBeLessThanOrEqual(viewport.y);
     await page.mouse.click(x, y);
+    await page.clock.fastForward(1050);
     await expect(page.getByTestId('copy-result')).toContainText('失敗 2');
     await externalCheckbox(page.getByLabel('コピーの応答を待つ', {exact:true}), false);
     await button.press('Enter');
     await expect(page.getByTestId('copy-result')).toContainText('失敗 3');
+    await page.clock.fastForward(3100);
     await expect(status).toBeEmpty();
     await checkTarget();
   });

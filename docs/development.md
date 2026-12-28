@@ -93,6 +93,7 @@ http://127.0.0.1:4183 の検証アプリで「表示設定」を切り替える�
 | `npm run test:static` | 全トークン用途、部品承認、例外、未確認警告、取り込み先での同梱検査器の実行。 |
 | `npm run typecheck:ui:media` | Mediaの3件のspecと、それらが直接使うヘルパーのstrict型検査。通常のtypecheckにも含める。UIの全specをstrict検査するものではない。 |
 | `npm run typecheck:ui:runtime` | 図形編集、Tree、Menuなど`tsconfig.ui-runtime.json`で指定したspecと、それらが直接使うヘルパー・利用アプリのstrict型検査。通常のtypecheckにも含める。 |
+| `npm run test:component` | Angular をコンパイルし、Node.js と happy-dom で状態遷移・書式・DOM 属性の所有権を検証します。 |
 | `npm run test:ui` | 実ブラウザーの操作・表示・自動アクセシビリティ。 |
 | `npm run test:svg-paint` | 新規の公開API利用アプリの生成・AOTと34ケースのSVG実描画検査。通常のtestにも含める。 |
 | `npm run test:cross-browser` | 2プロファイル×重点6操作×Chromium/Firefox/WebKitの36件。追加実行の詳細は[検証ガイド](cross-browser-runtime-verification.ja.md)。 |

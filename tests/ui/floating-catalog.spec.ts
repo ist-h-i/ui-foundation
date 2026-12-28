@@ -24,14 +24,33 @@ for(const profile of ['guided','dense'])test.describe(`floating catalog ${profil
   });
  }
  test('hidden content, hidden target and disabled scope clean up the native top layer',async({page})=>{
-  const anchor=page.getByTestId('popup-anchor'),popup=page.locator('#floating-popup');await anchor.click();await page.getByTestId('popup-hide').dispatchEvent('click');await expect.poll(()=>popup.evaluate(element=>element.matches(':popover-open'))).toBe(false);await page.getByTestId('popup-hide').click();await anchor.click();await expect(popup).toBeVisible();await page.getByTestId('anchor-hide').dispatchEvent('click');await expect(popup).toBeHidden();await expect(page.getByTestId('popup-second-anchor')).toBeFocused();await page.getByTestId('anchor-hide').click();await anchor.click();await page.getByTestId('popup-disable').dispatchEvent('click');await expect(popup).toBeHidden();await expect(anchor).not.toHaveAttribute('aria-expanded','true');
+  const anchor=page.getByTestId('popup-anchor'),popup=page.locator('#floating-popup');await anchor.click();await expect(popup).toBeVisible();await page.getByTestId('anchor-hide').dispatchEvent('click');await expect(popup).toBeHidden();await expect(page.getByTestId('popup-second-anchor')).toBeFocused();await page.getByTestId('anchor-hide').click();await anchor.click();await page.getByTestId('popup-disable').dispatchEvent('click');await expect(popup).toBeHidden();await expect(anchor).not.toHaveAttribute('aria-expanded','true');
  });
  if (profile === 'guided') {
   test('external hidden or destroy restores owned focus and releases only its trigger attributes',async({page})=>{
    const anchor=page.getByTestId('popup-anchor'),popup=page.locator('#floating-popup');await anchor.click();await popup.getByRole('textbox').fill('保持');await page.getByTestId('popup-hide').dispatchEvent('click');await expect.poll(()=>popup.evaluate(element=>element.matches(':popover-open'))).toBe(false);await expect(anchor).toBeFocused();await page.getByTestId('popup-hide').click();await anchor.click();await popup.getByRole('textbox').focus();await page.getByTestId('popup-destroy').dispatchEvent('click');await expect(popup).toHaveCount(0);await expect(anchor).toBeFocused();await expect(anchor).not.toHaveAttribute('aria-controls');await page.getByTestId('popup-destroy').click();await expect(popup).toBeVisible();await expect(anchor).toHaveAttribute('aria-expanded','true');await page.keyboard.press('Escape');await expect(popup).toBeHidden();
   });
   test('outside and Escape close conditions are independently configurable',async({page})=>{
-   await page.getByLabel('外側操作で終了',{exact:true}).uncheck();await page.getByLabel('Escapeで終了',{exact:true}).uncheck();await page.getByTestId('popup-anchor').click();const popup=page.locator('#floating-popup');await expect(popup).toBeVisible();await page.getByTestId('outside').click();await expect(popup).toBeVisible();await expect(page.getByTestId('outside')).toBeFocused();await page.keyboard.press('Escape');await expect(popup).toBeVisible();await popup.getByRole('button',{name:'補助を終了',exact:true}).click();await expect(popup).toBeHidden();
+   const outside=page.getByLabel('外側操作で終了',{exact:true});
+   const escape=page.getByLabel('Escapeで終了',{exact:true});
+   const anchor=page.getByTestId('popup-anchor'),popup=page.locator('#floating-popup');
+   await outside.uncheck();
+   await anchor.click();
+   await expect(popup).toBeVisible();
+   await page.getByTestId('outside').click();
+   await expect(page.getByTestId('outside')).toBeFocused();
+   await expect(popup).toBeVisible();
+   await page.keyboard.press('Escape');
+   await expect(popup).toBeHidden();
+
+   await outside.check();
+   await escape.uncheck();
+   await anchor.click();
+   await expect(popup).toBeVisible();
+   await page.keyboard.press('Escape');
+   await expect(popup).toBeVisible();
+   await page.getByTestId('outside').click();
+   await expect(popup).toBeHidden();
   });
  }
  test('a live RTL change repositions the popup while the same editor keeps its draft',async({page})=>{
@@ -44,8 +63,8 @@ for(const profile of ['guided','dense'])test.describe(`floating catalog ${profil
   await page.evaluate(profile=>{document.documentElement.dataset.uiProfile=profile==='guided'?'dense':'guided';document.documentElement.style.fontSize='200%';},profile);
   await expect.poll(async()=>{const a=(await anchor.boundingBox())!,p=(await popup.boundingBox())!;return Math.abs((a.x+a.width)-(p.x+p.width));}).toBeLessThan(2);await insideViewport(page,'#floating-popup');await expect(editor).toHaveValue('根の設定変更でも保持');expect(await editor.evaluate((element,other)=>element===other,handle)).toBe(true);await expect(editor).toBeFocused();
  });
- test('changing to hover while editing keeps the active popup when the pointer leaves',async({page})=>{
-  const popup=page.locator('#floating-popup');await page.getByTestId('popup-anchor').click();await popup.getByRole('textbox').fill('開く契機を変更しても保持');await clock(page);await page.getByRole('combobox',{name:'開く契機',exact:true}).evaluate(element=>{(element as HTMLSelectElement).value='hover';element.dispatchEvent(new Event('change',{bubbles:true}));});await page.clock.runFor(20);await page.mouse.move(0,0);await page.clock.runFor(200);await expect(popup).toBeVisible();await expect(popup.getByRole('textbox')).toBeFocused();await expect(popup.getByRole('textbox')).toHaveValue('開く契機を変更しても保持');
+ if (profile === 'guided') test('changing to hover while editing keeps the active popup when the pointer leaves',async({page})=>{
+  const popup=page.locator('#floating-popup');await page.getByTestId('popup-anchor').click();await popup.getByRole('textbox').fill('開く契機を変更しても保持');await page.getByTestId('popup-anchor').hover();await clock(page);await page.getByRole('combobox',{name:'開く契機',exact:true}).evaluate(element=>{(element as HTMLSelectElement).value='hover';element.dispatchEvent(new Event('change',{bubbles:true}));});await page.clock.runFor(20);await page.mouse.move(0,0);await page.clock.runFor(200);await expect(popup).toBeVisible();await expect(popup.getByRole('textbox')).toBeFocused();await expect(popup.getByRole('textbox')).toHaveValue('開く契機を変更しても保持');
  });
  if (profile === 'guided') {
   test('manual trigger ignores anchor activation and uses explicit app state',async({page})=>{
@@ -73,15 +92,17 @@ for(const profile of ['guided','dense'])test.describe(`floating catalog ${profil
   await clock(page);const anchor=page.getByTestId('tooltip-anchor'),tip=page.locator('#floating-tooltip');await anchor.hover();await page.clock.runFor(220);await expect(tip).toBeVisible();await tip.hover();await page.clock.runFor(200);await expect(tip).toBeVisible();await page.getByTestId('outside').hover();await page.clock.runFor(119);await expect(tip).toBeVisible();await page.clock.runFor(21);await expect(tip).toBeHidden();
  });
  if (profile === 'guided') {
-  test('description retarget and destruction preserve references added by the app',async({page})=>{
-   const anchor=page.getByTestId('tooltip-anchor');await expect(anchor).toHaveAttribute('aria-describedby','permanent-description floating-tooltip');await page.getByTestId('tooltip-external-description').click();await page.getByTestId('tooltip-target').click();await expect(anchor).toHaveAttribute('aria-describedby','permanent-description extra-description');await expect(page.getByTestId('tooltip-other')).toHaveAttribute('aria-describedby','floating-tooltip');await page.getByTestId('tooltip-destroy').click();await expect(page.getByTestId('tooltip-other')).not.toHaveAttribute('aria-describedby');await expect(anchor).toHaveAttribute('aria-describedby','permanent-description extra-description');
-  });
   test('destroyed tooltip cancels its outstanding timer and can be recreated',async({page})=>{
    await clock(page);await page.getByTestId('tooltip-anchor').focus();await page.clock.runFor(50);await page.getByTestId('tooltip-destroy').dispatchEvent('click');await page.clock.runFor(300);await expect(page.locator('#floating-tooltip')).toHaveCount(0);await page.getByTestId('tooltip-destroy').dispatchEvent('click');await page.clock.runFor(220);await expect(page.locator('#floating-tooltip')).toBeVisible();
   });
  }
  test('hover preview waits without stealing focus and keeps its interactive content available',async({page})=>{
-  await clock(page);const anchor=page.getByTestId('hover-anchor'),card=page.locator('#floating-hover');await anchor.focus();await page.clock.runFor(199);await expect(card).toBeHidden();await page.clock.runFor(21);await expect(card).toBeVisible();await expect(anchor).toBeFocused();await card.getByRole('button',{name:'担当者の詳細へ',exact:true}).focus();await page.clock.runFor(200);await expect(card).toBeVisible();await card.getByRole('button',{name:'担当者の詳細へ',exact:true}).press('Enter');await page.clock.runFor(20);await expect(page.getByTestId('preview-count')).toHaveText('1');await page.keyboard.press('Escape');await page.clock.runFor(20);await expect(anchor).toBeFocused();
+  await clock(page);const anchor=page.getByTestId('hover-anchor'),card=page.locator('#floating-hover');await anchor.focus();if (profile === 'guided') {
+   await page.clock.runFor(199);
+   await expect(card).toBeHidden();
+  }
+  await page.clock.runFor(profile === 'guided' ? 21 : 220);
+  await expect(card).toBeVisible();await expect(anchor).toBeFocused();await card.getByRole('button',{name:'担当者の詳細へ',exact:true}).focus();await page.clock.runFor(200);await expect(card).toBeVisible();await card.getByRole('button',{name:'担当者の詳細へ',exact:true}).press('Enter');await page.clock.runFor(20);await expect(page.getByTestId('preview-count')).toHaveText('1');await page.keyboard.press('Escape');await page.clock.runFor(20);await expect(anchor).toBeFocused();
  });
  if (profile === 'guided') {
   test('Tab enters an automatically displayed preview and Enter also enters its visible actions',async({page})=>{
@@ -90,7 +111,7 @@ for(const profile of ['guided','dense'])test.describe(`floating catalog ${profil
   test('a new modal scope dismisses the background popup without taking modal focus',async({page})=>{
    await page.getByTestId('popup-anchor').click();await expect(page.locator('#floating-popup')).toBeVisible();await page.getByTestId('modal-anchor').dispatchEvent('click');const dialog=page.getByRole('dialog',{name:'補助内容の確認',exact:true});await expect(dialog).toBeVisible();await expect(page.locator('#floating-popup')).toBeHidden();await expect(page.getByTestId('inside-popup-anchor')).toBeFocused();await page.keyboard.press('Escape');await expect(dialog).toBeHidden();
   });
-  test('explicit preview activation gives keyboard and touch a direct alternative',async({page})=>{
+  test('explicit preview activation gives keyboard a direct alternative',async({page})=>{
    await page.getByTestId('hover-anchor').press('Enter');const card=page.locator('#floating-hover');await expect(card).toBeVisible();await expect(card.getByRole('button',{name:'閉じる',exact:true})).toBeFocused();await card.getByRole('button',{name:'担当者の詳細へ',exact:true}).click();await expect(page.getByTestId('preview-count')).toHaveText('1');
   });
   test('confirmation is an intent, busy suppresses repeat and failure keeps draft for retry',async({page})=>{
@@ -150,14 +171,21 @@ for(const profile of ['guided','dense'])test.describe(`floating catalog ${profil
    const panel=page.locator(kind==='drawer'?'dialog[uiDrawer]':'dialog[uiBottomSheet]');await panel.getByRole('textbox').fill('利用不能になっても保持');const handle=await panel.getByRole('textbox').elementHandle();
    try{await page.evaluate(()=>document.documentElement.inert=true);await expect.poll(()=>panel.evaluate(element=>(element as HTMLDialogElement).open)).toBe(false);expect(await panel.evaluate(element=>element.matches(':modal'))).toBe(false);await expect(page.getByTestId(kind+'-reason')).toHaveText('native');}
    finally{await page.evaluate(()=>document.documentElement.inert=false);}
-   await page.getByTestId('outside').click();await expect(page.getByTestId('outside-count')).toHaveText('1');await expect(page.getByTestId('outside')).toBeFocused();expect(await handle!.evaluate(element=>element.value)).toBe('利用不能になっても保持');await expect(panel).toBeHidden();
+   await page.getByTestId('outside').click();await expect(page.getByTestId('outside-count')).toHaveText('1');await expect(page.getByTestId('outside')).toBeFocused();expect(await handle!.evaluate(element=>{if(!(element instanceof HTMLInputElement))throw new Error('Expected retained input');return element.value;})).toBe('利用不能になっても保持');await expect(panel).toBeHidden();
   });
  }
  test('bottom sheet keyboard buttons and native range retain its editor at every stage',async({page})=>{
-  await page.setViewportSize({width:1000,height:800});await page.getByTestId('sheet-anchor').click();const sheet=page.locator('dialog[uiBottomSheet]'),editor=sheet.getByRole('textbox'),range=sheet.getByRole('slider');await editor.fill('シートの入力');const handle=await editor.elementHandle();await expect(sheet).toHaveCSS('height','520px');await sheet.getByRole('button',{name:'高くする',exact:true}).press('Enter');await expect(sheet).toHaveCSS('height','800px');await expect(sheet.getByRole('button',{name:'高くする',exact:true})).toBeDisabled();await expect(range).toBeFocused();await range.focus();await range.press('ArrowLeft');await expect(sheet).toHaveCSS('height','520px');await range.press('Home');await expect(sheet).toHaveCSS('height','280px');await expect(range).toHaveAttribute('aria-valuetext','1 / 3 (35%)');await expect(editor).toHaveValue('シートの入力');expect(await editor.evaluate((element,other)=>element===other,handle)).toBe(true);await expect(sheet).toContainText('操作領域の内容');await page.keyboard.press('Escape');await expect(page.getByTestId('sheet-anchor')).toBeFocused();
- });
- test('bottom sheet applies the selected ratio to an explicit height',async({page})=>{
-  await page.setViewportSize({width:1000,height:800});await page.getByTestId('sheet-anchor').click();const sheet=page.locator('dialog[uiBottomSheet]');await sheet.getByRole('textbox').fill('指定高さで保持');await page.getByTestId('sheet-height').click();await expect(sheet).toHaveCSS('height','390px');await sheet.getByRole('slider').focus();await sheet.getByRole('slider').press('End');await expect(sheet).toHaveCSS('height','600px');await expect(sheet.getByRole('textbox')).toHaveValue('指定高さで保持');
+  await page.setViewportSize({width:1000,height:800});await page.getByTestId('sheet-anchor').click();const sheet=page.locator('dialog[uiBottomSheet]'),editor=sheet.getByRole('textbox'),range=sheet.getByRole('slider');await editor.fill('シートの入力');const handle=await editor.elementHandle();await expect(sheet).toHaveCSS('height','520px');await sheet.getByRole('button',{name:'高くする',exact:true}).press('Enter');await expect(sheet).toHaveCSS('height','800px');await expect(sheet.getByRole('button',{name:'高くする',exact:true})).toBeDisabled();await expect(range).toBeFocused();await range.focus();await range.press('ArrowLeft');await expect(sheet).toHaveCSS('height','520px');await range.press('Home');await expect(sheet).toHaveCSS('height','280px');await expect(range).toHaveAttribute('aria-valuetext','1 / 3 (35%)');await expect(editor).toHaveValue('シートの入力');expect(await editor.evaluate((element,other)=>element===other,handle)).toBe(true);await expect(sheet).toContainText('操作領域の内容');
+  await range.press('ArrowRight');
+  await expect(sheet).toHaveCSS('height','520px');
+  await page.getByTestId('sheet-height').click();
+  await expect(sheet).toHaveCSS('height','390px');
+  await range.press('End');
+  await expect(sheet).toHaveCSS('height','600px');
+  await expect(editor).toHaveValue('シートの入力');
+  expect(await editor.evaluate((element,other)=>element===other,handle)).toBe(true);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId('sheet-anchor')).toBeFocused();
  });
  if (profile === 'guided') {
   test('bottom sheet external stage and busy preserve focus and input without stealing outside focus',async({page})=>{

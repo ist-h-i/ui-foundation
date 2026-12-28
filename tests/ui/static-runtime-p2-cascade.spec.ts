@@ -9,9 +9,13 @@ async function snapshot(target:Locator,property:string,consumer:string,pseudo:st
 async function record(name:string,data:unknown){await test.info().attach(name,{body:JSON.stringify(data,null,2),contentType:'application/json'});}
 async function set(target:Locator,property:string,value:string,priority=''){await target.evaluate((el,{property,value,priority})=>(el as HTMLElement).style.setProperty(property,value,priority),{property,value,priority});}
 async function parentIsolation(page:Page,target:Locator,property:string,consumer:string){const before=await snapshot(target,property,consumer);const parent=page.locator('main');await set(parent,property,'bogus','important');const after=await snapshot(target,property,consumer);expect(after.computed,'a descendant producer/own declaration must not be mistaken for inherited invalid data').toBe(before.computed);await record('parent-versus-producer',{property,before,after});await parent.evaluate((el,p)=>(el as HTMLElement).style.removeProperty(p),property);}
+type Lease={target:Locator;properties:string[];values:string[];consumer?:string;consumerTarget?:Locator;pseudo?:string|null};
 async function leaseAudit(page:Page,id:number,target:Locator,properties:string[],values:string[],consumer?:string,consumerTarget:Locator=target,pseudo:string|null=null){
+ await auditLeases(page,id,{target,properties,values,consumer,consumerTarget,pseudo});
+}
+async function auditLeases(page:Page,id:number,...leases:Lease[]){
  const parent=page.locator('main');
- for(const [index,property] of properties.entries()){
+ for(const {target,properties,values,consumer,consumerTarget=target,pseudo=null} of leases)for(const [index,property] of properties.entries()){
   const value=values[index]!;
   // Check keyword fallback at the actual CSS consumer. Other targets have their own
   // native-reference specs and only need the rerender/destroy ownership check here.
@@ -30,12 +34,12 @@ async function leaseAudit(page:Page,id:number,target:Locator,properties:string[]
   await set(target,property,value,'important');
  }
  await page.evaluate(id=>(window as any).__runtime.render(id),id);
- for(const [index,property] of properties.entries()){
+ for(const {target,properties,values} of leases)for(const [index,property] of properties.entries()){
   expect(await target.evaluate((el,p)=>(el as HTMLElement).style.getPropertyValue(p),property)).toBe(values[index]);
   expect(await target.evaluate((el,p)=>(el as HTMLElement).style.getPropertyPriority(p),property)).toBe('important');
  }
  await destroy(page,id);
- for(const property of properties){
+ for(const {properties} of leases)for(const property of properties){
   expect(await parent.evaluate((el,p)=>(el as HTMLElement).style.getPropertyValue(p),property)).toBe('late-app');
   expect(await parent.evaluate((el,p)=>(el as HTMLElement).style.getPropertyPriority(p),property)).toBe('important');
   await parent.evaluate((el,p)=>(el as HTMLElement).style.removeProperty(p),property);
@@ -66,11 +70,19 @@ for(const m of [matrices[0],matrices[1]])test.describe(`P2 cascade ${m.name}`,()
   const id=await create(page,'Alert',{message:'結果を確認し再試行できる長い説明 '.repeat(8),actionLabel:'再試行',severity:'success'}),element=host(page,id);
   await parentIsolation(page,element,'--ui-feedback-ink','color');await tabTo(page,element.getByRole('button'));await leaseAudit(page,id,element,['--ui-feedback-ink','--ui-feedback-surface'],['rgb(11,22,33)','rgb(240,245,250)']);
  });
- for(const family of ['form-field-css-cascade','form-layout-css-cascade'])test(`${family} native form media, inherited fields and horizontal layout`,async({page})=>{
+ test('form-field-css-cascade form-layout-css-cascade native form media, inherited fields and horizontal layout',async({page})=>{
   const id=await create(page,'RuntimeP2CascadeForm',{columns:1}),element=host(page,id),layout=element.locator('.ui-form-layout'),field=element.locator('ui-form-field').first(),editor=element.locator('#p2-editor');await editor.fill('値とnodeを保持');await editor.evaluate(el=>el.setAttribute('data-kept-node','same'));for(const columns of [1,4]){await update(page,id,{columns,direction:'vertical'});await record('form-grid',await tracks(layout,columns));}await update(page,id,{direction:'horizontal'});await expect(layout).toHaveCSS('display','flex');await expect(layout).toHaveCSS('flex-wrap','wrap');await update(page,id,{columns:1,direction:'vertical'});for(const labelPosition of ['above','inline']){await update(page,id,{labelPosition});const s=await field.evaluate(el=>({display:getComputedStyle(el).display,small:matchMedia('(max-width:40rem)').matches,columns:getComputedStyle(el).gridTemplateColumns}));expect(s.display).toBe(s.small||labelPosition==='above'?'block':'grid');await record('field-media-and-declaration',s);}
   await tabTo(page,editor);await expect(editor).toHaveValue('値とnodeを保持');await expect(editor).toHaveAttribute('data-kept-node','same');await update(page,id,{error:'入力した内容を確認するための長い説明 '.repeat(4)});await expect(editor).toHaveAttribute('aria-invalid','true');await expect(editor).toHaveAttribute('aria-describedby','p2-editor-error');await expect(field.locator('label')).toHaveAttribute('for','p2-editor');
-  if(family==='form-field-css-cascade'){await set(field,'--ui-field-label-layout','grid','important');await set(field,'--ui-field-label-columns','80px minmax(0,1fr)','important');const small=await page.evaluate(()=>matchMedia('(max-width:40rem)').matches);await expect(field).toHaveCSS('display',small?'block':'grid');if(!small){const widths=await field.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').map(Number.parseFloat));expect(Math.abs(widths[0]!-80)).toBeLessThanOrEqual(1);}await leaseAudit(page,id,field,['--ui-field-label-layout','--ui-field-label-columns'],['grid','80px minmax(0,1fr)']);}
-  else await leaseAudit(page,id,layout,['--ui-form-columns','--ui-form-gap','--ui-form-label-width','--ui-form-label-columns'],['4','var(--ui-space-control-gap)','80px','80px minmax(0,1fr)']);
+  await set(field,'--ui-field-label-layout','grid','important');await set(field,'--ui-field-label-columns','80px minmax(0,1fr)','important');const small=await page.evaluate(()=>matchMedia('(max-width:40rem)').matches);await expect(field).toHaveCSS('display',small?'block':'grid');if(!small){const widths=await field.evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').map(Number.parseFloat));expect(Math.abs(widths[0]!-80)).toBeLessThanOrEqual(1);}
+  await auditLeases(page,id,{
+   target:layout,
+   properties:['--ui-form-columns','--ui-form-gap','--ui-form-label-width','--ui-form-label-columns'],
+   values:['4','var(--ui-space-control-gap)','80px','80px minmax(0,1fr)'],
+  },{
+   target:field,
+   properties:['--ui-field-label-layout','--ui-field-label-columns'],
+   values:['grid','80px minmax(0,1fr)'],
+  });
  });
  test('layout-css-cascade R124 R125 divider pseudo-element border declarations and invalid fallback',async({page})=>{
   const id=await create(page,'Divider',{label:'関連内容'}),element=host(page,id);for(const orientation of ['horizontal','vertical'])for(const lineStyle of ['solid','dashed','dotted']){await update(page,id,{orientation,lineStyle});const s=await element.evaluate((el,orientation)=>{const s=getComputedStyle(el,'::before');return orientation==='horizontal'?s.borderBlockStartStyle:s.borderInlineStartStyle;},orientation);expect(s).toBe(lineStyle);const border=await element.evaluate((el,orientation)=>{const s=getComputedStyle(el,'::before'),probe=document.createElement('span');probe.style.display='inline-block';probe.style.borderBlockStart='var(--ui-border-control) solid var(--ui-color-border)';el.append(probe);const p=getComputedStyle(probe),result={width:parseFloat(orientation==='horizontal'?s.borderBlockStartWidth:s.borderInlineStartWidth),color:orientation==='horizontal'?s.borderBlockStartColor:s.borderInlineStartColor,expectedWidth:parseFloat(p.borderBlockStartWidth),expectedColor:p.borderBlockStartColor};probe.remove();return result;},orientation);expect(border.width).toBe(border.expectedWidth);expect(border.color).toBe(border.expectedColor);await record('divider-border-consumer',border);}await parentIsolation(page,element,'--ui-divider-style','display');await leaseAudit(page,id,element,['--ui-divider-style'],['dashed'],'border-inline-start-style',element,'::before');
