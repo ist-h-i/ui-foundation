@@ -6,15 +6,30 @@ const root=(page:Page)=>page.locator('ui-transfer-list').first();
 const row=(page:Page,id:number,side:'source'|'target')=>root(page).locator('li[data-transfer-key="'+id+'"][data-transfer-side="'+side+'"]');
 const formValue=(page:Page)=>page.locator('#form-value');
 async function drag(page:Page,handle:Locator,target:Locator,afterStart?:()=>Promise<void>){
+ // Keep both hit points visible. Near the window edge CDK auto-scrolls and a
+ // precomputed drop coordinate can start pointing to the next row.
+ await handle.evaluate(el=>el.scrollIntoView({block:'center',inline:'nearest',behavior:'instant'}));
  await handle.scrollIntoViewIfNeeded();
- const start=await handle.boundingBox(),end=await target.boundingBox();if(!start||!end)throw new Error('drag controls missing');
- await page.mouse.move(start.x+start.width/2,start.y+start.height/2);await page.mouse.down();await page.mouse.move(start.x+start.width/2+12,start.y+start.height/2+12,{steps:3});await expect(page.locator('.cdk-drag-preview')).toHaveCount(1);if(afterStart)await afterStart();await page.mouse.move(end.x+end.width/2,end.y+Math.min(end.height/2,48),{steps:20});await page.mouse.up();
+ const start=await handle.boundingBox(),end=await target.boundingBox();
+ if(!start||!end)throw new Error('drag controls missing');
+ const from={x:start.x+start.width/2,y:start.y+start.height/2};
+ const to={x:end.x+end.width/2,y:end.y+Math.min(end.height/2,48)};
+ const hits=(locator:Locator,point:{x:number;y:number})=>locator.evaluate((el,p)=>el.contains(document.elementFromPoint(p.x,p.y)),point);
+ expect(await hits(handle,from)).toBe(true);
+ expect(await hits(target,to)).toBe(true);
+ await page.mouse.move(from.x,from.y);
+ await page.mouse.down();
+ await page.mouse.move(from.x+12,from.y+12,{steps:3});
+ await expect(page.locator('.cdk-drag-preview')).toHaveCount(1);
+ if(afterStart)await afterStart();
+ await page.mouse.move(to.x,to.y,{steps:20});
+ await page.mouse.up();
 }
 for(const profile of ['guided','dense'] as const){
  test(profile+': nullable required reset, unavailable selected key recovery and hidden draft cancellation',async({page})=>{
   await page.locator('#profile').selectOption(profile);await page.evaluate(()=>{const app=(window as any).__collectionTransfers;app.required.set(true);app.control.reset(null);});await expect(formValue(page)).toHaveText('null');await expect(page.locator('#form-status')).toHaveText('INVALID');await row(page,1,'source').getByRole('button',{name:'承認Aを追加'}).click();await expect(formValue(page)).toHaveText('[1]');await expect(page.locator('#form-status')).toHaveText('VALID');
   await page.evaluate(()=>{const app=(window as any).__collectionTransfers;(window as any).__previousRows=app.rows();app.rows.update((items:any[])=>items.filter(item=>item.id!==1));});await expect(formValue(page)).toHaveText('[1]');await expect(page.locator('#form-status')).toHaveText('INVALID');await expect(root(page).getByRole('alert')).toContainText('候補にないキー');await page.evaluate(()=>(window as any).__collectionTransfers.rows.set((window as any).__previousRows));await expect(page.locator('#form-status')).toHaveText('VALID');await expect(row(page,1,'target')).toHaveCount(1);
-  await page.locator('#reset').click();const handle=row(page,1,'source').getByRole('button',{name:'承認Aの移動位置を選ぶ'});await handle.click();await expect(handle).toHaveAttribute('aria-pressed','true');await root(page).evaluate(element=>element.hidden=true);await expect(root(page).locator('button[aria-label="承認Aの移動位置を選ぶ"]')).toHaveAttribute('aria-pressed','false');await root(page).evaluate(element=>element.hidden=false);await expect(formValue(page)).toHaveText('[3,4]');await expect(row(page,1,'source')).toBeVisible();await page.locator('#outside').focus();await root(page).evaluate(element=>{element.hidden=true;element.hidden=false;});await expect(page.locator('#outside')).toBeFocused();
+  await page.locator('#reset').click();const handle=row(page,1,'source').getByRole('button',{name:'承認Aの移動位置を選ぶ'});await handle.click();await expect(handle).toHaveAttribute('aria-pressed','true');await root(page).evaluate((element:HTMLElement)=>element.hidden=true);await expect(root(page).locator('button[aria-label="承認Aの移動位置を選ぶ"]')).toHaveAttribute('aria-pressed','false');await root(page).evaluate((element:HTMLElement)=>element.hidden=false);await expect(formValue(page)).toHaveText('[3,4]');await expect(row(page,1,'source')).toBeVisible();await page.locator('#outside').focus();await root(page).evaluate((element:HTMLElement)=>{element.hidden=true;element.hidden=false;});await expect(page.locator('#outside')).toBeFocused();
  });
  test(profile+': CVA, visible checkbox scope, atomic maximum and readonly/disabled/focus',async({page})=>{
   await page.locator('#profile').selectOption(profile);const source=root(page).getByRole('searchbox',{name:'候補を検索'});await source.fill('承認');

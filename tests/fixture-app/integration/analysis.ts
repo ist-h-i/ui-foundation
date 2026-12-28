@@ -30,6 +30,28 @@ function project(id:Station) {
   });
 }
 
+// Only an explicit seek can reselect the same observation. The shared
+// controller also advances its generation for pause, speed and loop commands.
+class ObservationClock extends PlaybackController {
+  private readonly choice=signal(0);
+  readonly lastChoice=this.choice.asReadonly();
+  private receiving=false;
+
+  override seek(timeMs:number){
+    const before=this.state();
+    super.seek(timeMs);
+    if(!this.receiving && this.state()!==before)this.choice.set(this.state().generation);
+  }
+
+  override receive(data:PlaybackData){
+    // Following new data may seek internally, including a correction at the
+    // current time. An actual change of observation is tracked by activeTime.
+    this.receiving=true;
+    try {super.receive(data);}
+    finally {this.receiving=false;}
+  }
+}
+
 @Component({
   selector:'integration-analysis',standalone:true,changeDetection:ChangeDetectionStrategy.OnPush,
   imports:[NgComponentOutlet,ActionControl,DataTable,TableContainer,DrawingSurface,PlaybackControls],
@@ -215,7 +237,7 @@ export class AnalysisApp {
   readonly station=signal<Station>('A');
   private readonly sessions={A:signal(project('A')),B:signal(project('B'))};
   readonly workspace=computed(()=>this.sessions[this.station()]());
-  readonly clock=new PlaybackController(this.workspace().playback);
+  readonly clock=new ObservationClock(this.workspace().playback);
   private readonly streams={A:observations('A'),B:observations('B')};
   readonly time=computed(()=>Math.floor(this.clock.state().timeMs));
   readonly reading=computed(()=>this.clock.frame().samples[0]?.value);
@@ -223,10 +245,8 @@ export class AnalysisApp {
   private readonly playing=computed(()=>this.clock.state().playing);
   readonly activeTime=computed(()=>this.rows().filter(p=>p.timeMs<=this.clock.frame().timeMs).at(-1)?.timeMs);
   // Keep one selection during viewport updates and frames within an observation.
-  // A new clock command can explicitly select the same time again before a render.
-  private readonly clockGeneration=computed(()=>this.clock.state().generation);
   private readonly selection=computed(()=>{
-    this.clockGeneration();
+    this.clock.lastChoice();
     const time=this.activeTime();
     const primary=time==null?null:'label'+time;
     return {primary,ids:primary?[primary]:[]};

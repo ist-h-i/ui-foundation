@@ -1,4 +1,5 @@
 import {randomUUID} from 'node:crypto';
+import type {Locator} from '@playwright/test';
 import {expect, test} from './catalog-test';
 
 test.use({viewport:{width:1360,height:900},reducedMotion:'no-preference'});
@@ -280,6 +281,30 @@ test('zoomed keyboard, table and slider navigation keeps the accepted observatio
   await expect.poll(async()=>await first.evaluate(el=>el.getBoundingClientRect().width)/zoomedWidth).toBeCloseTo(.64,2);
 });
 
+async function inspectMiddleOfChart(chart:Locator){
+  const middle=chart.locator('[data-object=bar2000]');
+  await chart.scrollIntoViewIfNeeded();
+  const width=await middle.evaluate(bar=>{
+    const box=bar.getBoundingClientRect();
+    bar.dispatchEvent(new WheelEvent('wheel',{ctrlKey:true,deltaY:-1000,clientX:box.x+box.width/2,
+      clientY:box.y+box.height/2,bubbles:true,cancelable:true}));
+    return box.width;
+  });
+  await expect.poll(()=>middle.evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(width*3);
+  const position=()=>middle.evaluate(bar=>{
+    // Corrections can change the value and height. Its baseline stays fixed.
+    const plot=bar.closest('[data-surface]')!.getBoundingClientRect(),box=bar.getBoundingClientRect();
+    return [box.x-plot.x,box.bottom-plot.y,box.width];
+  });
+  const before=await position();
+  return async()=>{
+    await chart.evaluate(()=>new Promise<void>(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+    await expect(middle).toBeInViewport();
+    const after=await position();
+    for(const [i,value] of before.entries())expect(after[i]).toBeCloseTo(value,1);
+  };
+}
+
 test('reselecting the same time reveals it after inspecting a different part of the chart', async ({page}) => {
   await page.goto('/catalog/integration/analysis?lang=en');
   const chart=page.locator('[data-surface]');
@@ -290,16 +315,17 @@ test('reselecting the same time reveals it after inspecting a different part of 
   await expect(middle).toBeVisible();
   await row.click();
   await expect(range).toHaveValue('0');
-  await chart.scrollIntoViewIfNeeded();
-  const width=await middle.evaluate(el=>el.getBoundingClientRect().width);
-  await middle.evaluate(bar=>{
-    const box=bar.getBoundingClientRect();
-    bar.dispatchEvent(new WheelEvent('wheel',{ctrlKey:true,deltaY:-1000,clientX:box.x+box.width/2,
-      clientY:box.y+box.height/2,bubbles:true,cancelable:true}));
-  });
-  await expect.poll(()=>middle.evaluate(el=>el.getBoundingClientRect().width)).toBeGreaterThan(width*3);
+  const expectUnmoved=await inspectMiddleOfChart(chart);
   await expect(first).not.toBeInViewport();
   await expect(row).toHaveAttribute('aria-pressed','true');
+
+  // Changing a playback option or pausing on page hide is not a new time choice.
+  await page.locator('[data-speed]').selectOption('2');
+  await expectUnmoved();
+  await page.evaluate(()=>window.dispatchEvent(new Event('pagehide')));
+  await expectUnmoved();
+  await expect(range).toHaveValue('0');
+  await expect(first).not.toBeInViewport();
 
   // The intermediate selection has not painted. Reaffirming 0 via a different
   // input is still an accepted choice, even though the displayed time is unchanged.
@@ -312,6 +338,23 @@ test('reselecting the same time reveals it after inspecting a different part of 
   await expect(first).toBeInViewport();
   await expect(range).toHaveValue('0');
   await expect(row).toHaveAttribute('aria-pressed','true');
+});
+
+test('a live update at an unchanged time preserves the chart area under inspection', async ({page})=>{
+  await page.goto('/catalog/integration/analysis?lang=en');
+  const chart=page.locator('[data-surface]');
+  const last=chart.locator('[data-object=bar4000]');
+  await expect(last).toBeVisible();
+  await page.locator('[data-live]').click();
+  await expect(page.locator('[data-seek]')).toHaveValue('4000');
+  const expectUnmoved=await inspectMiddleOfChart(chart);
+  await expect(last).not.toBeInViewport();
+  await page.locator('[data-correct]').click();
+  await expect(page.getByText('Version 2',{exact:true})).toBeVisible();
+  await expect(page.locator('[data-seek]')).toHaveValue('4000');
+  await expectUnmoved();
+  await page.locator('[data-point="4000"]').click();
+  await expect(last).toBeInViewport();
 });
 
 test('choosing the current label seeks to the start of that second while paused or playing',async({page})=>{
