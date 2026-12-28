@@ -102,10 +102,13 @@ for(const profile of profiles){
     assertReadable(geometry);
     await expect(region).toHaveRole('region');
     await expect(region).toHaveAccessibleName('申請処理の工程の図');
-    await expect(region).toHaveAttribute('tabindex','0');
     await expect(table.getByRole('rowheader')).toHaveText(['提出','承認']);
     await expect(approval.getByText('未取得',{exact:true})).toBeVisible();
-    const size=await region.evaluate(root=>({client:root.clientWidth,scroll:root.scrollWidth}));
+    const size=await region.evaluate(root=>({
+     client:root.clientWidth,scroll:root.scrollWidth,role:root.getAttribute('role'),
+     label:root.getAttribute('aria-label'),tabindex:root.getAttribute('tabindex'),
+    }));
+    expect(size).toMatchObject({role:'region',label:'申請処理の工程の図',tabindex:'0'});
     let keyboard=null;
     if(width===320){
      expect(size.scroll).toBeGreaterThan(size.client);
