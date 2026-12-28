@@ -127,13 +127,50 @@ for(const profile of uiProfiles.profiles){
    await notice.getByRole('button',{name:'内容を確認'}).click();
    await expect(notice).toBeHidden();
    await expect(page.getByTestId('notice-dismiss')).toHaveText('単独通知: action / 操作: 1');
+   // Pointer activation need not focus a button. A keyboard user who enters
+   // the notice must still return to its actual trigger, not a previous control.
+   const trigger=page.getByRole('button',{name:'単独通知を表示'});
+   await opener.focus();
+   await trigger.dispatchEvent('click');
+   await expect(notice).toBeVisible();
+   await expect(opener).toBeFocused();
+   await notice.getByRole('button',{name:/通知を閉じる:/}).press('Enter');
+   await expect(notice).toBeHidden();
+   await expect(trigger).toBeFocused();
+   await expect(page.getByTestId('notice-dismiss')).toHaveText('単独通知: close / 操作: 1');
   });
-  test('Long persistent standalone notice remains readable and closable at narrow/200%',async({page})=>{
-   await page.setViewportSize({width:320,height:720});await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});for(const position of ['top-start','top-center','top-end','bottom-start','bottom-center','bottom-end']){await page.locator('#notice-position').selectOption(position);await page.getByRole('button',{name:'長い通知を表示'}).click();const notice=page.locator('ui-snackbar').filter({hasText:'変更された申請項目'}).locator('.ui-snackbar');
-    await expect(page.locator('#notice-position')).toHaveValue(position);
-    await expect(notice).toBeVisible();await expect(notice).toHaveAttribute('data-position',position);
-    const box=await notice.boundingBox();expect(box!.y).toBeGreaterThanOrEqual(0);expect(box!.y+box!.height).toBeLessThanOrEqual(721);const message=await notice.getByRole('status').boundingBox();expect(message!.y).toBeGreaterThanOrEqual(0);await notice.getByRole('button',{name:position.endsWith('end')?/通知を閉じる:/: '内容を確認'}).click();await expect(notice).toBeHidden();await expect(page.getByRole('button',{name:'長い通知を表示'})).toBeFocused();}
-  });
+  for(const mode of ['pointer','keyboard'] as const) {
+   test('Long persistent standalone notice remains readable and closable at narrow/200% via '+mode,async({page})=>{
+    await page.setViewportSize({width:320,height:720});
+    await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+    const trigger=page.getByRole('button',{name:'長い通知を表示'});
+    const notice=page.locator('ui-snackbar').filter({hasText:'変更された申請項目'}).locator('.ui-snackbar');
+    for(const position of ['top-start','top-center','top-end','bottom-start','bottom-center','bottom-end']){
+     await page.locator('#notice-position').selectOption(position);
+     await trigger.click();
+     await expect(page.locator('#notice-position')).toHaveValue(position);
+     await expect(notice).toBeVisible();
+     await expect(notice).toHaveAttribute('data-position',position);
+     const box=await notice.boundingBox();
+     expect(box!.y).toBeGreaterThanOrEqual(0);
+     expect(box!.y+box!.height).toBeLessThanOrEqual(721);
+     const message=await notice.getByRole('status').boundingBox();
+     expect(message!.y).toBeGreaterThanOrEqual(0);
+     const action=notice.getByRole('button',{name:position.endsWith('end')?/通知を閉じる:/: '内容を確認'});
+     // A mouse-only sequence may leave focus on the document throughout.
+     // The mixed sequence always enters the notice and must return.
+     const focusedTrigger=await trigger.evaluate(el=>document.activeElement===el);
+     if(mode==='keyboard'){
+      await action.focus();
+      await expect(action).toBeFocused();
+      await page.keyboard.press('Enter');
+     }else await action.click();
+     await expect(notice).toBeHidden();
+     if(mode==='keyboard'||focusedTrigger)await expect(trigger).toBeFocused();
+     else expect(await page.evaluate(()=>document.activeElement===document.body)).toBe(true);
+    }
+   });
+  }
   if (profile.id === 'guided') test('Confirm/Alert explicit acknowledgement and FormDialog unsaved/failure/retry preserve values',async({page})=>{
    await page.getByRole('button',{name:'確認Dialogを開く'}).click();const confirm=page.getByRole('dialog',{name:'提出の確認'});await expect(confirm).toBeVisible();await confirm.getByRole('button',{name:'確認',exact:true}).click();await expect(confirm).toBeHidden();await expect(page.getByTestId('variant-result')).toHaveText('Dialog結果: confirm / true');
    await page.getByRole('button',{name:'重要通知を開く'}).click();const alert=page.getByRole('alertdialog',{name:'確認が必要な通知'});await expect(alert).toBeVisible();await page.keyboard.press('Escape');await expect(alert).toBeVisible();await alert.getByRole('button',{name:'確認しました'}).click();await expect(alert).toBeHidden();
