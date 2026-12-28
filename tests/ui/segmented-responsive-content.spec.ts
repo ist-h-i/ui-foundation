@@ -65,16 +65,26 @@ for (const profile of ['guided', 'dense'] as const) {
   });
 }
 
-for(const profile of ['guided','dense'] as const)test(`SegmentedControl ${profile}: the catalog validity reflects an asynchronous option replacement without another user event`,async({page})=>{
- await page.goto('/catalog/actions');await page.getByLabel('表示設定',{exact:true}).selectOption(profile);
+test(`SegmentedControl guided/dense: the catalog validity reflects an asynchronous option replacement without another user event`,async({page})=>{
+ await page.goto('/catalog/actions');
+ const setting=page.getByLabel('表示設定',{exact:true});
+ await setting.selectOption('dense');
  await page.setViewportSize({width:320,height:900});await page.evaluate(()=>document.documentElement.style.fontSize='200%');
  const host=page.locator('ui-segmented-control'),diagnostic=page.getByTestId('segment-value');
  await expect(diagnostic).toHaveText('"summary" / 有効 / 未操作');
  await page.getByTestId('replace-segments').click();await expect(host).toHaveClass(/ng-invalid/);
  await expect(diagnostic).toHaveText('"summary" / 要確認 / 未操作');
+ // Switching density must retain the untouched invalid form and must
+ // not silently select a replacement before the user acts.
+ await setting.selectOption('guided');
+ await expect(host).toHaveClass(/ng-invalid/);
+ await expect(diagnostic).toHaveText('"summary" / 要確認 / 未操作');
  await expect(host.getByRole('radio',{name:'新しい概要',exact:true})).not.toBeChecked();
  const history=host.getByRole('radio',{name:'新しい履歴',exact:true});await history.focus();await page.keyboard.press('Space');
  await expect(history).toBeChecked();await expect(host).toHaveClass(/ng-valid/);
+ await expect(diagnostic).toContainText('"new-history" / 有効');
+ await setting.selectOption('dense');
+ await expect(history).toBeChecked();
  await expect(diagnostic).toContainText('"new-history" / 有効');
  await page.getByRole('button',{name:'選択を初期化',exact:true}).click();await expect(host).toHaveClass(/ng-invalid/);
  await expect(diagnostic).toHaveText('null / 要確認 / 未操作');

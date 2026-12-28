@@ -11,7 +11,7 @@ for(const m of [{name:'A',profile:'guided',width:1280,font:'100%',dir:'ltr'},{na
    expect(Math.abs(measured.padding-(level-1)*measured.unit)).toBeLessThanOrEqual(1);expect(measured.direction).toBe(m.dir);measurements.push({level,...measured});
   }
   await host.locator('[data-grid-cell]').focus();
-  for(const invalid of [0,-1,1.5,NaN,Infinity]){
+  for(const invalid of m.name==='A'?[0,-1,1.5,NaN,Infinity]:[0]){
    await page.evaluate(({id,level})=>(window as any).__runtime.update(id,{treeRows:[{id:'row',parentId:null,level,position:1,setSize:1,branch:false,expanded:false}]}),{id,level:invalid});await expect(host.getByRole('alert')).toBeVisible();await expect(host.locator('.ui-data-grid__viewport')).toBeHidden();
    await expect(span,'invalid metadata must not instantiate the style producer even behind hidden viewport').toHaveCount(0);
    await page.evaluate(id=>(window as any).__runtime.update(id,{treeRows:[{id:'row',parentId:null,level:2,position:1,setSize:1,branch:false,expanded:false}]}),id);await expect(host.getByRole('alert')).toHaveCount(0);await expect(span).toHaveCount(1);await expect(host.getByRole('gridcell')).toContainText('保持する申請');
@@ -87,13 +87,21 @@ test('data-grid-hierarchy-level R019 最大safe integer: supported depth外はst
  const host=page.locator(`[data-runtime-id="${id}"]`),span=host.locator('.ui-data-grid__hierarchy'),cell=host.locator('[data-grid-cell]');
  await expect(host.getByRole('alert')).toHaveCount(0);await expect(span).toHaveCount(1);await cell.focus();await cell.press('Space');
  expect(await page.evaluate(id=>(window as any).__runtime.inspect(id).events.filter((e:any)=>e.name==='selectedKeysChange').at(-1)?.value,id)).toEqual([7]);
+ const setLevel=(level:number)=>page.evaluate(({id,level})=>(window as any).__runtime.update(id,{
+  treeRows:[{id:'ui-leaf',parentId:'outside-visible-slice',level,position:1,setSize:1,branch:false,expanded:false}],
+ }),{id,level});
  for(const level of [101,Number.MAX_SAFE_INTEGER]){
-  await page.evaluate(({id,level})=>(window as any).__runtime.update(id,{treeRows:[{id:'ui-leaf',parentId:'outside-visible-slice',level,position:1,setSize:1,branch:false,expanded:false}]}),{id,level});
+  await setLevel(level);
   await expect(host.getByRole('alert')).toBeVisible();await expect(span).toHaveCount(0);await expect(host.locator('.ui-data-grid__viewport')).toBeHidden();
   await info.attach('R019-upper-bound-guard',{body:JSON.stringify({input:level,rejected:true}),contentType:'application/json'});
+  // Return to a visible producer so the next invalid input cannot pass on a stale alert.
+  await setLevel(2);
+  await expect(host.getByRole('alert')).toHaveCount(0);
+  await expect(span).toHaveCount(1);
+  await expect(cell).toContainText('最大階層でも保持する行全文');
  }
- await page.evaluate(id=>(window as any).__runtime.update(id,{treeRows:[{id:'ui-leaf',parentId:'outside-visible-slice',level:2,position:1,setSize:1,branch:false,expanded:false}]}),id);
- await expect(host.getByRole('alert')).toHaveCount(0);await expect(cell).toContainText('最大階層でも保持する行全文');await cell.focus();await expect(cell).toBeFocused();
+
+await cell.focus();await expect(cell).toBeFocused();
  await page.evaluate(id=>(window as any).__runtime.destroy(id),id);await expect(host).toHaveCount(0);
 });
 

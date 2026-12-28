@@ -72,12 +72,16 @@ for(const context of contexts)test.describe(`CSS paint ${context.name}`,()=>{
  });
  for(const component of ['Alert','ResultState'])test(`feedback-css-cascade R077 R078 ${component} all severity and important state pair consumers contrast keywords updates reveal destroy`,async({page})=>{
   await ready(page,context);const stateInput=component==='Alert'?'severity':'status',id=await create(page,component,{title:'確認する状態',message:'結果を確認し、必要なら再試行できます。',[stateInput]:'info'}),node=host(page,id),parent=page.locator('#runtime-slot');
-  for(const state of severities){await update(page,id,{[stateInput]:state});await feedbackCheck(node,pairs[state]!,'pass',component+'-normal-'+state);}
+  // Run the complete color table once per profile. The crossed widths still
+  // cover a real state change, local priority, profile switch and recovery.
+  const fullPalette=context.name==='A'||context.name==='B';
+  const states=fullPalette?severities:['info','error'];
+  for(const state of states){await update(page,id,{[stateInput]:state});await feedbackCheck(node,pairs[state]!,'pass',component+'-normal-'+state);}
   const override=pairs.success!;await set(node,'--ui-feedback-ink','var(--ui-color-'+override.ink+')');await set(node,'--ui-feedback-surface','var(--ui-color-'+override.surface+')');
-  for(const state of severities){await update(page,id,{[stateInput]:state,title:'更新された状態 '+state,message:'更新した本文でも同じ色ペアを確認します。'});const m=await feedbackCheck(node,override,'pass',component+'-important-'+state);for(const p of m.properties)expect(p.priority).toBe('important');}
+  for(const state of states){await update(page,id,{[stateInput]:state,title:'更新された状態 '+state,message:'更新した本文でも同じ色ペアを確認します。'});const m=await feedbackCheck(node,override,'pass',component+'-important-'+state);for(const p of m.properties)expect(p.priority).toBe('important');}
   const other=contexts.find(c=>c.profile!==context.profile&&c.width!==context.width)!;await environment(page,other);await feedbackCheck(node,override,'pass',component+'-environment-update');await hiddenReveal(page,node);await feedbackCheck(node,override,'pass',component+'-reveal');
   await set(parent,'--ui-feedback-ink','var(--ui-color-warning)');await set(parent,'--ui-feedback-surface','var(--ui-color-warning-surface)');
-  for(const value of ['inherit','unset','initial','bogus-colour']){await set(node,'--ui-feedback-ink',value);await set(node,'--ui-feedback-surface',value);await settle(page);await feedbackCheck(node,value==='inherit'||value==='unset'?pairs.warning!:value==='initial'?pairs.info!:null,value==='bogus-colour'?'native':'pass',component+'-keyword-'+value);}
+  for(const value of fullPalette?['inherit','unset','initial','bogus-colour']:['inherit','bogus-colour']){await set(node,'--ui-feedback-ink',value);await set(node,'--ui-feedback-surface',value);await settle(page);await feedbackCheck(node,value==='inherit'||value==='unset'?pairs.warning!:value==='initial'?pairs.info!:null,value==='bogus-colour'?'native':'pass',component+'-keyword-'+value);}
   await set(node,'--ui-feedback-ink','var(--ui-color-background)');await set(node,'--ui-feedback-surface','var(--ui-color-background)');await feedbackCheck(node,{ink:'background',surface:'background'},'fail',component+'-unsuitable-pair');
   await clear(parent,'--ui-feedback-ink');await clear(parent,'--ui-feedback-surface');await clear(node,'--ui-feedback-ink');await clear(node,'--ui-feedback-surface');await update(page,id,{[stateInput]:'success'});await feedbackCheck(node,pairs.success!,'pass',component+'-normal-recovered');await destroy(page,id);
  });

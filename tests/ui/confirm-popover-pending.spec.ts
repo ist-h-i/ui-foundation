@@ -2,30 +2,56 @@ import {test,expect} from './catalog-test';
 
 for(const input of ['pointer','keyboard'])test(`confirm guards trusted ${input} then Escape before busy binding renders`,async({page},testInfo)=>{
  await page.setViewportSize({width:1440,height:1000});
- await page.addInitScript(()=>{
-  const state={frame:0,events:[] as {type:string;key:string;trusted:boolean;at:number;frame:number;busy:string|null}[]};
-  (window as unknown as {confirmInput:typeof state}).confirmInput=state;
-  const frame=()=>{state.frame++;requestAnimationFrame(frame);};requestAnimationFrame(frame);
-  for(const type of ['click','keydown'])document.addEventListener(type,event=>{
-   const key=(event as KeyboardEvent).key??'',target=event.target as Element;
-   if(target?.closest('#floating-confirm')||key==='Escape')state.events.push({type,key,trusted:event.isTrusted,at:performance.now(),frame:state.frame,busy:document.querySelector('#floating-confirm')?.getAttribute('aria-busy')??null});
-  },true);
- });
+ // Keep real input events, but hold the render that propagates the parent's busy input.
+ await page.clock.install();
  await page.goto('/catalog/floating');
- const popup=page.locator('#floating-confirm'),confirm=popup.getByRole('button',{name:'確認する',exact:true}),results=[];
- for(let attempt=0;attempt<6;attempt++){
-  await page.getByTestId('confirm-anchor').click();await expect(popup).toBeVisible();
-  await popup.getByRole('textbox').fill('同じ入力を保持');await confirm.focus();
+ const popup=page.locator('#floating-confirm');
+ const confirm=popup.getByRole('button',{name:'確認する',exact:true});
+ await page.getByTestId('confirm-anchor').click();
+ await expect(popup).toBeVisible();
+ const draft=popup.getByRole('textbox');
+ await draft.fill('同じ入力を保持');
+ await confirm.focus();
+ await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+60_000));
+ await expect(popup).toHaveAttribute('aria-busy','false');
+ await page.evaluate(()=>{
+  const inputs:{type:string;key:string;trusted:boolean;busy:string|null}[]=[];
+  const confirm=document.querySelector('#floating-confirm')!;
+  for(const type of ['click','keydown']){
+   document.addEventListener(type,event=>{
+    const key=event instanceof KeyboardEvent?event.key:'';
+    if(key==='Escape'||confirm.contains(event.target as Node)){
+     inputs.push({type,key,trusted:event.isTrusted,busy:confirm.getAttribute('aria-busy')});
+    }
+   },true);
+  }
+  Object.assign(window,{confirmInputs:inputs});
+ });
+ if(input==='pointer'){
   const box=(await confirm.boundingBox())!;
-  await page.evaluate(()=>(window as unknown as {confirmInput:{events:unknown[]}}).confirmInput.events=[]);
-  if(input==='pointer')await page.mouse.click(box.x+box.width/2,box.y+box.height/2);else await page.keyboard.press('Enter');
-  await page.keyboard.press('Escape');
-  await expect(popup).toHaveAttribute('aria-busy','true');await expect(page.getByTestId('confirm-requests')).toHaveText(String(attempt+1));
-  results.push({attempt,open:await popup.isVisible(),reason:await page.getByTestId('confirm-reason').textContent(),events:await page.evaluate(()=>(window as unknown as {confirmInput:{events:unknown[]}}).confirmInput.events)});
-  await page.getByTestId('confirm-success').dispatchEvent('click');await expect(popup).toBeHidden();await expect(popup).toHaveAttribute('aria-busy','false');
+  await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+ }else{
+  await page.keyboard.press('Enter');
  }
- await testInfo.attach('trusted-input-frames',{body:JSON.stringify(results,null,2),contentType:'application/json'});
- expect(results.map(result=>result.open),'a pending request must remain open before the app busy binding catches up').toEqual(Array(6).fill(true));
+ await page.keyboard.press('Escape');
+ const events=await page.evaluate(()=>(window as unknown as {confirmInputs:unknown[]}).confirmInputs);
+ await testInfo.attach('trusted-input-frames',{body:JSON.stringify(events,null,2),contentType:'application/json'});
+ // Enter also produces a click. It is the click that issues the request.
+ expect(events).toEqual([
+  ...(input==='keyboard'?[{type:'keydown',key:'Enter',trusted:true,busy:'false'}]:[]),
+  {type:'click',key:'',trusted:true,busy:'false'},
+  {type:'keydown',key:'Escape',trusted:true,busy:'false'},
+ ]);
+ await expect(popup).toBeVisible();
+ await page.clock.runFor(50);
+ await expect(popup).toHaveAttribute('aria-busy','true');
+ await expect(page.getByTestId('confirm-requests')).toHaveText('1');
+ await expect(popup).toBeVisible();
+ await expect(draft).toHaveValue('同じ入力を保持');
+ await page.getByTestId('confirm-success').dispatchEvent('click');
+ await page.clock.runFor(50);
+ await expect(popup).toBeHidden();
+ await expect(popup).toHaveAttribute('aria-busy','false');
 });
 
 test.describe('confirm local pending',()=>{
