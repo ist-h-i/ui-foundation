@@ -146,13 +146,51 @@ Choose the native HTML heading level from the document outline. Use `page-title`
 | Optional role | Fallback in the same profile |
 | --- | --- |
 | `color.card-surface` | `color.surface` |
+| `color.canvas` | `color.surface` |
 | `color.field-surface` | `color.surface` |
 | `color.secondary-action-surface` | `color.surface` |
 | `color.popup-surface` | `color.surface` |
 | `color.indicator-surface` | `color.background` |
+| `color.divider` | `color.border` |
+| `color.line` | `color.divider` |
+| `color.selected-surface` | `color.surface` |
+| `color.selected-text` | `color.link` |
+| `color.cursor-surface` | `color.selected-surface` |
+| `color.cursor-text` | `color.selected-text` |
+| `font.heading` | `font.body` |
+| `font.measure` | `font.body` |
 | `text.page-title` | `text.heading` |
 | `text.section-title` | `text.heading` |
 | `text.subheading` | `text.body` |
+| `text.caption` | `text.small` |
+| `text.label` | `text.body` |
+| `text.micro` | `text.small` |
+| `text.brand` | `text.subheading` |
+| `weight.medium` | `weight.control` |
+| `space.navigation-gap` | `space.control-gap` |
+| `space.frame-narrow` | `space.control-x` |
+| `border.current` | `border.focus` |
+| `text.measure` | `text.heading` |
+| `text.measure-wide` | `text.heading` |
+| `radius.action` | `radius.control` |
+| `radius.choice` | `radius.control` |
+| `size.workspace` | `size.content` |
+| `size.inspector` | `size.sidebar` |
+| `color.series` | `color.text` |
+| `color.series-end` | `color.text` |
+| `leading.solid` | `leading.heading` |
+| `radius.pill` | `radius.surface` |
+| `radius.mark` | `radius.control` |
+| `size.chart` | `size.visualization-viewport` |
+| `size.chart-small` | `size.table-column-min` |
+| `size.bar` | `size.icon` |
+| `size.progress` | `size.icon` |
+| `size.masthead` | `size.navigation-rail` |
+| `size.action` | `size.control` |
+| `size.nav-height` | `size.navigation-rail` |
+| `size.nav-item` | `size.table-column-min` |
+| `opacity.series` | `opacity.map-region` |
+| `opacity.guide` | `opacity.map-region` |
 
 Explicit mappings take precedence. Heading roles share the heading line height and weight. PageFrame titles use `page-title`. Container, Card, Dialog and Drawer titles, floating and mega menu headings, feedback and notification center headings, tour titles, scheduler titles, and Wizard step headings use `section-title`. The Statistic value retains the legacy `heading` size for numerical emphasis.
 
@@ -179,13 +217,13 @@ These platform values provide context. Points, dp and CSS pixels use different u
 
 All five example profiles use **8, 12, 16, 24 and 32 CSS pixels** for spacing. Use zero for no space. Reference semantic roles in components and pages.
 
-| Purpose | Role | guided, orbit, journal | dense | signal |
+| Purpose | Role | guided | dense | coast, flow, print |
 | --- | --- | ---: | ---: | ---: |
 | Label to control, related actions | `space.control-gap` | 12 | 8 | 8 |
-| Between items | `space.field` | 24 | 16 | 16 |
-| Between sections | `space.section` | 32 | 24 | 24 |
+| Between items | `space.field` | 24 | 16 | 24 |
+| Between sections | `space.section` | 32 | 24 | 32 |
 | Page edge | `space.page` | 32 | 16 | 32 |
-| Control insets, inline / block | `space.control-x` / `space.control-y` | 24 / 12 | 16 / 8 | 12 / 8 |
+| Control insets, inline / block | `space.control-x` / `space.control-y` | 16 / 8 | 12 / 8 | 16 / 8 |
 | Table cell insets, inline / block | `space.table-x` / `space.table-y` | 16 / 12 | 12 / 8 | 16 / 12 |
 | Shared frame, regular / narrow | `space.frame` / `space.frame-narrow` | 32 / 16 | 32 / 16 | 32 / 16 |
 | Navigation gaps, regular / narrow | `space.navigation` / `space.navigation-gap` | 24 / 12 | 24 / 12 | 24 / 12 |
@@ -196,15 +234,21 @@ All five example profiles use **8, 12, 16, 24 and 32 CSS pixels** for spacing. U
 
 ### Type and grids
 
-- Follow the document structure when choosing heading levels. For page, section and subsection titles, body and supporting text, guided uses 1.75, 1.5, 1.25, 1.125 and 1rem. Dense uses 1.5, 1.25, 1.125, 1 and 0.875rem. Body line height is 1.6 and 1.5 respectively. Heading line height is 1.35. Orbit and journal use a 3rem gallery page title on wide screens and switch to `text.heading` on narrow screens.
+- For page, section and subsection titles, body and supporting text, guided uses 2, 1.5, 1.25, 1.125 and 1rem. Dense uses 1.625, 1.25, 1.125, 1 and 0.875rem. The three gallery designs use 2, 1.5, 1.25, 1 and 0.875rem. Body line height is 1.6 for guided and 1.5 for the others. Heading line height is 1.35. The journal and visit use 3rem display headings on wide screens and `text.heading` on narrow screens.
 - Start with one column. Add columns only when the minimum content widths plus gutters fit. The default content limit is `size.content` (1120px), and equal items use `size.grid-item` (256px) as a guide. With a 24px gap, two items need 536px and three need 816px of inner width. Wrap earlier when long labels or enlarged text require more room.
 - Stack independent information in reading order. Keep a time, number or short identifier together and wrap at its boundary with the description. Confine any essential two-dimensional scrolling to the relevant table or diagram and preserve keyboard access. Provide wrapping text nearby if a selected option can be clipped.
 
 ### Different tasks in one product
 
-The gallery keeps the outer frame and navigation in place while content density and type change. Apply the frame inset once. Use `text.display` for the subject of the visit or the current chapter, and for the selected reading in the wind chart. A regular page title leaves more room to compare station readings. Reserve the quiet `color.divider` for decoration. Use dedicated control borders and focus colors for interactive boundaries.
+A (`coast`) carries daylight photography into a white working surface and marks the current selection in blue. B (`flow`) uses lavender series on a dark background, reserving lime for current values and confirmation. C (`print`) uses serif headings, rules and vermilion marks. Check marks, underlines and explicit times give another way to identify the selection. All three keep edits intact and use the same spacing scale.
 
-The example configuration defines these extra roles. Existing apps can keep their configuration. The source checkout includes the five examples in `examples/gallery/README.md` and a record of design decisions and sources in `docs/verification/observatory-design.ja.md` (Japanese).
+- Give the pane that loads the tokens the `ui-composition` class. At a container width of 56rem, `ui-workspace` places a `size.inspector` column beside the primary task. Smaller panes place it after the task.
+- `ui-scene` uses a single set of navigation controls. Below 56rem the controls move to the bottom. At 16rem or less the bar scrolls with the content. Keep focus on a visible control after reflow.
+- Use `text.measure` and `text.measure-wide` for the current wind reading, `color.cursor-text` and `color.cursor-surface` for the selected time, and `color.series` and `color.series-end` for the data. Calculate axis positions from the values. Station numbers stay the same after a sort.
+- Place edits beside their before-and-after comparison. In narrow panes, stack the comparison and let users move between the list and the editor. Keep one primary action. In a product that sends requests, distinguish pending, failed and unknown outcomes and preserve the draft until confirmed.
+- Reserve `color.divider` for decoration. Use dedicated control borders and focus colors. Check the actual crop and contrast of text over artwork, including enlarged text.
+
+The additional shared roles are optional. Omitted roles resolve within each profile. The source checkout includes six interactive examples and a static edition in `examples/gallery/README.md` and the design rationale in `docs/verification/observatory-design.ja.md`.
 
 ### Input and verification
 

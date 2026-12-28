@@ -436,6 +436,27 @@ Additional required roles are font.code/size.avatar/opacity.watermark, resolved 
 
 References: [HTML meter](https://html.spec.whatwg.org/multipage/form-elements.html#the-meter-element), [code/kbd](https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-code-element), [APG disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/), [bidi isolation](https://www.w3.org/International/articles/inline-bidi-markup/).
 
+### ReadingPlot
+
+Use `ui-reading-plot` to compare a single evenly sampled series against zero. Use `Chart` for irregular intervals or multiple series. Preserve gaps in time and keep missing samples distinct from zero.
+
+From `src/app.ts`, use the feature entry below and add `ReadingPlot` to the standalone component's `imports`. Here `readings` is a `readonly ReadingPoint[]` and `selected` is a writable signal containing the selected index.
+
+```ts
+import { ReadingPlot, type ReadingPoint } from '../.ui/generated/angular/display';
+```
+
+```html
+<ui-reading-plot label="Observation time" kind="line" [points]="readings" [maximum]="10"
+  [selected]="selected()" (selectedChange)="selected.set($event)"
+  unavailableLabel="No observations for this period." />
+```
+
+- Each point has a `value`, a short selected `label`, a compact `tick` and a spoken `description` including the time, value and unit. Example point `{ value: 9.2, label: '14:00', tick: '14', description: '14:00, wind 9.2 m/s' }`.
+- Supply a finite positive `maximum` and a valid zero-based integer `selected`. Fewer than two points, out-of-range or non-finite values, blank point text and invalid selection replace the controls with `unavailableLabel`. Zero is valid.
+- The default `kind` is `bar`. The `line` curve passes through each reading without adding peaks or troughs. Tick formatting uses the app locale. Time runs from left to right.
+- Up to 12 points use individual buttons when the plot is wider than 44rem. Other layouts use a native slider supporting arrow keys and touch. `selectedChange` emits the new index. Also show the selected value and unit as visible text in the app.
+
 ## Edge regions and floating content
 
 In 0.9.0, import `Drawer` and `BottomSheet` from `angular/drawer`. Use `angular/popup` for `Popover`, `Tooltip`, `HoverCard`, `ConfirmPopover`, `PopupTemplate` and public popup types.

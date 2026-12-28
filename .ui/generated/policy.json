@@ -35,6 +35,11 @@
           "type": "length",
           "value": "1px"
         },
+        "border.current": {
+          "reference": "focus-ring",
+          "type": "length",
+          "value": "4px"
+        },
         "border.focus": {
           "reference": "focus-width",
           "type": "length",
@@ -50,15 +55,40 @@
           "type": "length",
           "value": "2px"
         },
+        "color.accent-ink": {
+          "reference": "blue",
+          "type": "color",
+          "value": "#005ce9"
+        },
+        "color.accent-soft": {
+          "reference": "guided-selection",
+          "type": "color",
+          "value": "#eaf2ff"
+        },
         "color.action": {
           "reference": "green",
           "type": "color",
-          "value": "#175c3a"
+          "value": "#006853"
         },
         "color.action-hover": {
           "reference": "green-hover",
           "type": "color",
-          "value": "#0f462c"
+          "value": "#005141"
+        },
+        "color.air": {
+          "reference": "coast-air",
+          "type": "color",
+          "value": "#dbedff"
+        },
+        "color.alternate-ink": {
+          "reference": "coast-alternate",
+          "type": "color",
+          "value": "#8436ab"
+        },
+        "color.alternate-soft": {
+          "reference": "coast-lilac",
+          "type": "color",
+          "value": "#f4e6fa"
         },
         "color.backdrop": {
           "reference": "backdrop",
@@ -68,17 +98,37 @@
         "color.background": {
           "reference": "dense-canvas",
           "type": "color",
-          "value": "#dbece1"
+          "value": "#f0f5f4"
         },
         "color.border": {
           "reference": "dense-outline",
           "type": "color",
-          "value": "#537263"
+          "value": "#74827e"
+        },
+        "color.canvas": {
+          "reference": "white",
+          "type": "color",
+          "value": "#ffffff"
         },
         "color.card-surface": {
           "reference": "dense-surface",
           "type": "color",
-          "value": "#f4faf6"
+          "value": "#fcfefd"
+        },
+        "color.contour": {
+          "reference": "coast-contour",
+          "type": "color",
+          "value": "#408678"
+        },
+        "color.cursor-surface": {
+          "reference": "dense-selection",
+          "type": "color",
+          "value": "#e5f2ee"
+        },
+        "color.cursor-text": {
+          "reference": "green",
+          "type": "color",
+          "value": "#006853"
         },
         "color.danger": {
           "reference": "red",
@@ -93,12 +143,12 @@
         "color.disabled-surface": {
           "reference": "dense-disabled",
           "type": "color",
-          "value": "#cbdad1"
+          "value": "#deebe6"
         },
         "color.divider": {
-          "reference": "dense-disabled",
+          "reference": "dense-rule",
           "type": "color",
-          "value": "#cbdad1"
+          "value": "#d5e1de"
         },
         "color.error-surface": {
           "reference": "error-wash",
@@ -108,27 +158,62 @@
         "color.field-surface": {
           "reference": "dense-surface",
           "type": "color",
-          "value": "#f4faf6"
+          "value": "#fcfefd"
         },
         "color.focus": {
           "reference": "green",
           "type": "color",
-          "value": "#175c3a"
+          "value": "#006853"
         },
         "color.indicator-surface": {
           "reference": "dense-canvas",
           "type": "color",
-          "value": "#dbece1"
+          "value": "#f0f5f4"
+        },
+        "color.inspector": {
+          "reference": "canvas",
+          "type": "color",
+          "value": "#f5f7fa"
+        },
+        "color.landscape-forest": {
+          "reference": "landscape-forest",
+          "type": "color",
+          "value": "#143b46"
+        },
+        "color.landscape-sky": {
+          "reference": "landscape-sky",
+          "type": "color",
+          "value": "#438ee8"
+        },
+        "color.landscape-sun": {
+          "reference": "landscape-sun",
+          "type": "color",
+          "value": "#ffb450"
+        },
+        "color.landscape-water": {
+          "reference": "landscape-water",
+          "type": "color",
+          "value": "#0b677f"
+        },
+        "color.line": {
+          "reference": "disabled-wash",
+          "type": "color",
+          "value": "#e7ebf0"
         },
         "color.link": {
           "reference": "green",
           "type": "color",
-          "value": "#175c3a"
+          "value": "#006853"
         },
         "color.muted": {
           "reference": "dense-muted",
           "type": "color",
-          "value": "#355749"
+          "value": "#4b615d"
+        },
+        "color.on-accent": {
+          "reference": "white",
+          "type": "color",
+          "value": "#ffffff"
         },
         "color.on-action": {
           "reference": "white",
@@ -140,25 +225,80 @@
           "type": "color",
           "value": "#ffffff"
         },
+        "color.on-station": {
+          "reference": "white",
+          "type": "color",
+          "value": "#ffffff"
+        },
+        "color.pending": {
+          "reference": "coast-sun",
+          "type": "color",
+          "value": "#cc6500"
+        },
         "color.popup-surface": {
           "reference": "dense-surface",
           "type": "color",
-          "value": "#f4faf6"
+          "value": "#fcfefd"
+        },
+        "color.rail": {
+          "reference": "canvas",
+          "type": "color",
+          "value": "#f5f7fa"
+        },
+        "color.rail-end": {
+          "reference": "canvas",
+          "type": "color",
+          "value": "#f5f7fa"
+        },
+        "color.sea": {
+          "reference": "coast-sea",
+          "type": "color",
+          "value": "#e2f2ff"
         },
         "color.secondary-action-surface": {
           "reference": "dense-surface",
           "type": "color",
-          "value": "#f4faf6"
+          "value": "#fcfefd"
+        },
+        "color.selected-surface": {
+          "reference": "dense-selection",
+          "type": "color",
+          "value": "#e5f2ee"
+        },
+        "color.selected-text": {
+          "reference": "green",
+          "type": "color",
+          "value": "#006853"
+        },
+        "color.series": {
+          "reference": "blue",
+          "type": "color",
+          "value": "#005ce9"
+        },
+        "color.series-end": {
+          "reference": "blue",
+          "type": "color",
+          "value": "#005ce9"
         },
         "color.shadow": {
           "reference": "dense-shadow",
           "type": "color",
-          "value": "#8aa698"
+          "value": "#b7cbc4"
+        },
+        "color.shore": {
+          "reference": "coast-shore",
+          "type": "color",
+          "value": "#ebf6e3"
+        },
+        "color.station": {
+          "reference": "coast-pin",
+          "type": "color",
+          "value": "#265e79"
         },
         "color.success": {
           "reference": "green",
           "type": "color",
-          "value": "#175c3a"
+          "value": "#006853"
         },
         "color.success-surface": {
           "reference": "success-wash",
@@ -168,17 +308,17 @@
         "color.surface": {
           "reference": "dense-surface",
           "type": "color",
-          "value": "#f4faf6"
+          "value": "#fcfefd"
         },
         "color.tab-selected": {
           "reference": "green",
           "type": "color",
-          "value": "#175c3a"
+          "value": "#006853"
         },
         "color.text": {
           "reference": "dense-ink",
           "type": "color",
-          "value": "#102f25"
+          "value": "#142523"
         },
         "color.warning": {
           "reference": "warning-ink",
@@ -200,6 +340,16 @@
           "type": "fontFamily",
           "value": "ui-monospace, \"SFMono-Regular\", Consolas, monospace"
         },
+        "font.heading": {
+          "reference": "dense-font",
+          "type": "fontFamily",
+          "value": "Arial, \"Hiragino Sans\", \"Yu Gothic\", \"Noto Sans CJK JP\", system-ui, sans-serif"
+        },
+        "font.measure": {
+          "reference": "dense-font",
+          "type": "fontFamily",
+          "value": "Arial, \"Hiragino Sans\", \"Yu Gothic\", \"Noto Sans CJK JP\", system-ui, sans-serif"
+        },
         "leading.body": {
           "reference": "dense-leading",
           "type": "number",
@@ -215,6 +365,16 @@
           "type": "number",
           "value": 1.35
         },
+        "leading.reading": {
+          "reference": "reading",
+          "type": "number",
+          "value": 1.85
+        },
+        "leading.solid": {
+          "reference": "tight",
+          "type": "number",
+          "value": 1
+        },
         "motion.duration": {
           "reference": "duration",
           "type": "duration",
@@ -225,30 +385,90 @@
           "type": "easing",
           "value": "ease-out"
         },
+        "opacity.guide": {
+          "reference": "guide-density",
+          "type": "number",
+          "value": 0.58
+        },
         "opacity.map-region": {
           "reference": "map-region-opacity",
           "type": "number",
           "value": 0.25
+        },
+        "opacity.series": {
+          "reference": "plot-density",
+          "type": "number",
+          "value": 0.26
         },
         "opacity.watermark": {
           "reference": "watermark-opacity",
           "type": "number",
           "value": 0.12
         },
+        "radius.action": {
+          "reference": "round-dense",
+          "type": "length",
+          "value": "8px"
+        },
+        "radius.choice": {
+          "reference": "round-dense",
+          "type": "length",
+          "value": "8px"
+        },
         "radius.control": {
           "reference": "round-dense",
           "type": "length",
-          "value": "4px"
+          "value": "8px"
+        },
+        "radius.mark": {
+          "reference": "round-dense",
+          "type": "length",
+          "value": "8px"
+        },
+        "radius.media": {
+          "reference": "media",
+          "type": "length",
+          "value": "20px"
+        },
+        "radius.pill": {
+          "reference": "pill",
+          "type": "length",
+          "value": "100rem"
         },
         "radius.surface": {
           "reference": "surface-dense",
           "type": "length",
-          "value": "4px"
+          "value": "12px"
+        },
+        "size.action": {
+          "reference": "action",
+          "type": "length",
+          "value": "56px"
         },
         "size.avatar": {
           "reference": "avatar-dense",
           "type": "length",
           "value": "48px"
+        },
+        "size.bar": {
+          "reference": "bar",
+          "type": "length",
+          "value": "30px"
+        },
+        "size.chapter": {
+          "reference": "chapter",
+          "type": "length",
+          "value": "36rem"
+        },
+        "size.chart": {
+          "reference": "chart",
+          "type": "length",
+          "value": "220px"
+        },
+        "size.chart-small": {
+          "reference": "chart-small",
+          "type": "length",
+          "value": "136px"
         },
         "size.collection-item": {
           "reference": "collection-item-dense",
@@ -259,6 +479,21 @@
           "reference": "collection-viewport-dense",
           "type": "length",
           "value": "16rem"
+        },
+        "size.comparison": {
+          "reference": "comparison",
+          "type": "length",
+          "value": "400px"
+        },
+        "size.comparison-narrow": {
+          "reference": "input-max-height",
+          "type": "length",
+          "value": "320px"
+        },
+        "size.comparison-wide": {
+          "reference": "table-viewport",
+          "type": "length",
+          "value": "480px"
         },
         "size.content": {
           "reference": "content",
@@ -295,6 +530,16 @@
           "type": "length",
           "value": "12px"
         },
+        "size.excerpt": {
+          "reference": "drawer-inline-guided",
+          "type": "length",
+          "value": "384px"
+        },
+        "size.form-column": {
+          "reference": "dialog",
+          "type": "length",
+          "value": "640px"
+        },
         "size.form-label": {
           "reference": "form-label-dense",
           "type": "length",
@@ -304,6 +549,21 @@
           "reference": "grid-item",
           "type": "length",
           "value": "256px"
+        },
+        "size.hero": {
+          "reference": "hero",
+          "type": "length",
+          "value": "300px"
+        },
+        "size.hero-compact": {
+          "reference": "grid-item",
+          "type": "length",
+          "value": "256px"
+        },
+        "size.hero-portrait": {
+          "reference": "input-max-height",
+          "type": "length",
+          "value": "320px"
         },
         "size.icon": {
           "reference": "icon",
@@ -315,10 +575,20 @@
           "type": "length",
           "value": "320px"
         },
+        "size.inspector": {
+          "reference": "inspector",
+          "type": "length",
+          "value": "312px"
+        },
         "size.knob": {
           "reference": "knob-dense",
           "type": "length",
           "value": "128px"
+        },
+        "size.masthead": {
+          "reference": "masthead",
+          "type": "length",
+          "value": "88px"
         },
         "size.media-viewport": {
           "reference": "table-viewport",
@@ -330,6 +600,16 @@
           "type": "length",
           "value": "768px"
         },
+        "size.nav-height": {
+          "reference": "nav-height",
+          "type": "length",
+          "value": "68px"
+        },
+        "size.nav-item": {
+          "reference": "nav-item",
+          "type": "length",
+          "value": "96px"
+        },
         "size.navigation-column": {
           "reference": "navigation-column-dense",
           "type": "length",
@@ -340,15 +620,35 @@
           "type": "length",
           "value": "64px"
         },
+        "size.option": {
+          "reference": "form-label-dense",
+          "type": "length",
+          "value": "9rem"
+        },
         "size.overlay-min": {
           "reference": "overlay-min",
           "type": "length",
           "value": "192px"
         },
+        "size.progress": {
+          "reference": "space-8",
+          "type": "length",
+          "value": "8px"
+        },
+        "size.reading-column": {
+          "reference": "table-viewport",
+          "type": "length",
+          "value": "480px"
+        },
         "size.sidebar": {
           "reference": "sidebar",
           "type": "length",
           "value": "256px"
+        },
+        "size.station": {
+          "reference": "station",
+          "type": "length",
+          "value": "22px"
         },
         "size.table-column-min": {
           "reference": "table-column-min",
@@ -365,15 +665,20 @@
           "type": "length",
           "value": "480px"
         },
+        "size.workspace": {
+          "reference": "workspace",
+          "type": "length",
+          "value": "1360px"
+        },
         "space.control-gap": {
           "reference": "space-8",
           "type": "length",
           "value": "8px"
         },
         "space.control-x": {
-          "reference": "space-16",
+          "reference": "space-12",
           "type": "length",
-          "value": "16px"
+          "value": "12px"
         },
         "space.control-y": {
           "reference": "space-8",
@@ -440,6 +745,11 @@
           "type": "length",
           "value": "1.25rem"
         },
+        "text.caption": {
+          "reference": "caption",
+          "type": "length",
+          "value": "0.8125rem"
+        },
         "text.display": {
           "reference": "display-title",
           "type": "length",
@@ -450,10 +760,30 @@
           "type": "length",
           "value": "1.5rem"
         },
-        "text.page-title": {
-          "reference": "heading-dense",
+        "text.label": {
+          "reference": "label",
           "type": "length",
-          "value": "1.5rem"
+          "value": "0.9375rem"
+        },
+        "text.measure": {
+          "reference": "measure",
+          "type": "length",
+          "value": "5.125rem"
+        },
+        "text.measure-wide": {
+          "reference": "measure-wide",
+          "type": "length",
+          "value": "6.9375rem"
+        },
+        "text.micro": {
+          "reference": "micro",
+          "type": "length",
+          "value": "0.75rem"
+        },
+        "text.page-title": {
+          "reference": "page-dense",
+          "type": "length",
+          "value": "1.625rem"
         },
         "text.section-title": {
           "reference": "section-title-dense",
@@ -484,6 +814,11 @@
           "reference": "bold",
           "type": "number",
           "value": 700
+        },
+        "weight.medium": {
+          "reference": "medium",
+          "type": "number",
+          "value": 500
         }
       }
     },
@@ -508,6 +843,11 @@
           "type": "length",
           "value": "1px"
         },
+        "border.current": {
+          "reference": "focus-ring",
+          "type": "length",
+          "value": "4px"
+        },
         "border.focus": {
           "reference": "focus-width",
           "type": "length",
@@ -523,15 +863,40 @@
           "type": "length",
           "value": "2px"
         },
+        "color.accent-ink": {
+          "reference": "blue",
+          "type": "color",
+          "value": "#005ce9"
+        },
+        "color.accent-soft": {
+          "reference": "guided-selection",
+          "type": "color",
+          "value": "#eaf2ff"
+        },
         "color.action": {
           "reference": "blue",
           "type": "color",
-          "value": "#1856a6"
+          "value": "#005ce9"
         },
         "color.action-hover": {
           "reference": "blue-hover",
           "type": "color",
-          "value": "#10427f"
+          "value": "#064eba"
+        },
+        "color.air": {
+          "reference": "coast-air",
+          "type": "color",
+          "value": "#dbedff"
+        },
+        "color.alternate-ink": {
+          "reference": "coast-alternate",
+          "type": "color",
+          "value": "#8436ab"
+        },
+        "color.alternate-soft": {
+          "reference": "coast-lilac",
+          "type": "color",
+          "value": "#f4e6fa"
         },
         "color.backdrop": {
           "reference": "backdrop",
@@ -541,17 +906,37 @@
         "color.background": {
           "reference": "guided-canvas",
           "type": "color",
-          "value": "#e8f2ff"
+          "value": "#f3f5f9"
         },
         "color.border": {
           "reference": "guided-outline",
           "type": "color",
-          "value": "#627ea8"
+          "value": "#7c8796"
+        },
+        "color.canvas": {
+          "reference": "white",
+          "type": "color",
+          "value": "#ffffff"
         },
         "color.card-surface": {
           "reference": "white",
           "type": "color",
           "value": "#ffffff"
+        },
+        "color.contour": {
+          "reference": "coast-contour",
+          "type": "color",
+          "value": "#408678"
+        },
+        "color.cursor-surface": {
+          "reference": "guided-selection",
+          "type": "color",
+          "value": "#eaf2ff"
+        },
+        "color.cursor-text": {
+          "reference": "blue",
+          "type": "color",
+          "value": "#005ce9"
         },
         "color.danger": {
           "reference": "red",
@@ -566,12 +951,12 @@
         "color.disabled-surface": {
           "reference": "guided-disabled",
           "type": "color",
-          "value": "#d7e3f4"
+          "value": "#e5e9ef"
         },
         "color.divider": {
-          "reference": "guided-disabled",
+          "reference": "guided-rule",
           "type": "color",
-          "value": "#d7e3f4"
+          "value": "#dae1ea"
         },
         "color.error-surface": {
           "reference": "error-wash",
@@ -586,22 +971,57 @@
         "color.focus": {
           "reference": "blue",
           "type": "color",
-          "value": "#1856a6"
+          "value": "#005ce9"
         },
         "color.indicator-surface": {
           "reference": "guided-canvas",
           "type": "color",
-          "value": "#e8f2ff"
+          "value": "#f3f5f9"
+        },
+        "color.inspector": {
+          "reference": "canvas",
+          "type": "color",
+          "value": "#f5f7fa"
+        },
+        "color.landscape-forest": {
+          "reference": "landscape-forest",
+          "type": "color",
+          "value": "#143b46"
+        },
+        "color.landscape-sky": {
+          "reference": "landscape-sky",
+          "type": "color",
+          "value": "#438ee8"
+        },
+        "color.landscape-sun": {
+          "reference": "landscape-sun",
+          "type": "color",
+          "value": "#ffb450"
+        },
+        "color.landscape-water": {
+          "reference": "landscape-water",
+          "type": "color",
+          "value": "#0b677f"
+        },
+        "color.line": {
+          "reference": "disabled-wash",
+          "type": "color",
+          "value": "#e7ebf0"
         },
         "color.link": {
           "reference": "blue",
           "type": "color",
-          "value": "#1856a6"
+          "value": "#005ce9"
         },
         "color.muted": {
           "reference": "guided-muted",
           "type": "color",
-          "value": "#385477"
+          "value": "#586575"
+        },
+        "color.on-accent": {
+          "reference": "white",
+          "type": "color",
+          "value": "#ffffff"
         },
         "color.on-action": {
           "reference": "white",
@@ -613,25 +1033,80 @@
           "type": "color",
           "value": "#ffffff"
         },
+        "color.on-station": {
+          "reference": "white",
+          "type": "color",
+          "value": "#ffffff"
+        },
+        "color.pending": {
+          "reference": "coast-sun",
+          "type": "color",
+          "value": "#cc6500"
+        },
         "color.popup-surface": {
           "reference": "white",
           "type": "color",
           "value": "#ffffff"
+        },
+        "color.rail": {
+          "reference": "canvas",
+          "type": "color",
+          "value": "#f5f7fa"
+        },
+        "color.rail-end": {
+          "reference": "canvas",
+          "type": "color",
+          "value": "#f5f7fa"
+        },
+        "color.sea": {
+          "reference": "coast-sea",
+          "type": "color",
+          "value": "#e2f2ff"
         },
         "color.secondary-action-surface": {
           "reference": "white",
           "type": "color",
           "value": "#ffffff"
         },
+        "color.selected-surface": {
+          "reference": "guided-selection",
+          "type": "color",
+          "value": "#eaf2ff"
+        },
+        "color.selected-text": {
+          "reference": "blue",
+          "type": "color",
+          "value": "#005ce9"
+        },
+        "color.series": {
+          "reference": "blue",
+          "type": "color",
+          "value": "#005ce9"
+        },
+        "color.series-end": {
+          "reference": "blue",
+          "type": "color",
+          "value": "#005ce9"
+        },
         "color.shadow": {
           "reference": "guided-shadow",
           "type": "color",
-          "value": "#b4cdf0"
+          "value": "#b7c4d6"
+        },
+        "color.shore": {
+          "reference": "coast-shore",
+          "type": "color",
+          "value": "#ebf6e3"
+        },
+        "color.station": {
+          "reference": "coast-pin",
+          "type": "color",
+          "value": "#265e79"
         },
         "color.success": {
           "reference": "green",
           "type": "color",
-          "value": "#175c3a"
+          "value": "#006853"
         },
         "color.success-surface": {
           "reference": "success-wash",
@@ -646,12 +1121,12 @@
         "color.tab-selected": {
           "reference": "blue",
           "type": "color",
-          "value": "#1856a6"
+          "value": "#005ce9"
         },
         "color.text": {
           "reference": "guided-ink",
           "type": "color",
-          "value": "#142f57"
+          "value": "#111e30"
         },
         "color.warning": {
           "reference": "warning-ink",
@@ -666,12 +1141,22 @@
         "font.body": {
           "reference": "guided-font",
           "type": "fontFamily",
-          "value": "ui-rounded, \"Hiragino Maru Gothic ProN\", \"Yu Gothic UI\", Meiryo, system-ui, sans-serif"
+          "value": "-apple-system, BlinkMacSystemFont, system-ui, \"Hiragino Sans\", \"Yu Gothic UI\", sans-serif"
         },
         "font.code": {
           "reference": "code-font",
           "type": "fontFamily",
           "value": "ui-monospace, \"SFMono-Regular\", Consolas, monospace"
+        },
+        "font.heading": {
+          "reference": "guided-font",
+          "type": "fontFamily",
+          "value": "-apple-system, BlinkMacSystemFont, system-ui, \"Hiragino Sans\", \"Yu Gothic UI\", sans-serif"
+        },
+        "font.measure": {
+          "reference": "guided-font",
+          "type": "fontFamily",
+          "value": "-apple-system, BlinkMacSystemFont, system-ui, \"Hiragino Sans\", \"Yu Gothic UI\", sans-serif"
         },
         "leading.body": {
           "reference": "leading-body",
@@ -688,6 +1173,16 @@
           "type": "number",
           "value": 1.35
         },
+        "leading.reading": {
+          "reference": "reading",
+          "type": "number",
+          "value": 1.85
+        },
+        "leading.solid": {
+          "reference": "tight",
+          "type": "number",
+          "value": 1
+        },
         "motion.duration": {
           "reference": "duration",
           "type": "duration",
@@ -698,30 +1193,90 @@
           "type": "easing",
           "value": "ease-out"
         },
+        "opacity.guide": {
+          "reference": "guide-density",
+          "type": "number",
+          "value": 0.58
+        },
         "opacity.map-region": {
           "reference": "map-region-opacity",
           "type": "number",
           "value": 0.25
+        },
+        "opacity.series": {
+          "reference": "plot-density",
+          "type": "number",
+          "value": 0.26
         },
         "opacity.watermark": {
           "reference": "watermark-opacity",
           "type": "number",
           "value": 0.12
         },
+        "radius.action": {
+          "reference": "round-guided",
+          "type": "length",
+          "value": "12px"
+        },
+        "radius.choice": {
+          "reference": "round-guided",
+          "type": "length",
+          "value": "12px"
+        },
         "radius.control": {
           "reference": "round-guided",
           "type": "length",
           "value": "12px"
+        },
+        "radius.mark": {
+          "reference": "round-dense",
+          "type": "length",
+          "value": "8px"
+        },
+        "radius.media": {
+          "reference": "media",
+          "type": "length",
+          "value": "20px"
+        },
+        "radius.pill": {
+          "reference": "pill",
+          "type": "length",
+          "value": "100rem"
         },
         "radius.surface": {
           "reference": "surface-guided",
           "type": "length",
           "value": "24px"
         },
+        "size.action": {
+          "reference": "action",
+          "type": "length",
+          "value": "56px"
+        },
         "size.avatar": {
           "reference": "avatar-guided",
           "type": "length",
           "value": "64px"
+        },
+        "size.bar": {
+          "reference": "bar",
+          "type": "length",
+          "value": "30px"
+        },
+        "size.chapter": {
+          "reference": "chapter",
+          "type": "length",
+          "value": "36rem"
+        },
+        "size.chart": {
+          "reference": "chart",
+          "type": "length",
+          "value": "220px"
+        },
+        "size.chart-small": {
+          "reference": "chart-small",
+          "type": "length",
+          "value": "136px"
         },
         "size.collection-item": {
           "reference": "collection-item-guided",
@@ -732,6 +1287,21 @@
           "reference": "collection-viewport-guided",
           "type": "length",
           "value": "20rem"
+        },
+        "size.comparison": {
+          "reference": "comparison",
+          "type": "length",
+          "value": "400px"
+        },
+        "size.comparison-narrow": {
+          "reference": "input-max-height",
+          "type": "length",
+          "value": "320px"
+        },
+        "size.comparison-wide": {
+          "reference": "table-viewport",
+          "type": "length",
+          "value": "480px"
         },
         "size.content": {
           "reference": "content",
@@ -768,6 +1338,16 @@
           "type": "length",
           "value": "12px"
         },
+        "size.excerpt": {
+          "reference": "drawer-inline-guided",
+          "type": "length",
+          "value": "384px"
+        },
+        "size.form-column": {
+          "reference": "dialog",
+          "type": "length",
+          "value": "640px"
+        },
         "size.form-label": {
           "reference": "form-label-guided",
           "type": "length",
@@ -777,6 +1357,21 @@
           "reference": "grid-item",
           "type": "length",
           "value": "256px"
+        },
+        "size.hero": {
+          "reference": "hero",
+          "type": "length",
+          "value": "300px"
+        },
+        "size.hero-compact": {
+          "reference": "grid-item",
+          "type": "length",
+          "value": "256px"
+        },
+        "size.hero-portrait": {
+          "reference": "input-max-height",
+          "type": "length",
+          "value": "320px"
         },
         "size.icon": {
           "reference": "icon",
@@ -788,10 +1383,20 @@
           "type": "length",
           "value": "320px"
         },
+        "size.inspector": {
+          "reference": "inspector",
+          "type": "length",
+          "value": "312px"
+        },
         "size.knob": {
           "reference": "knob-guided",
           "type": "length",
           "value": "160px"
+        },
+        "size.masthead": {
+          "reference": "masthead",
+          "type": "length",
+          "value": "88px"
         },
         "size.media-viewport": {
           "reference": "table-viewport",
@@ -803,6 +1408,16 @@
           "type": "length",
           "value": "960px"
         },
+        "size.nav-height": {
+          "reference": "nav-height",
+          "type": "length",
+          "value": "68px"
+        },
+        "size.nav-item": {
+          "reference": "nav-item",
+          "type": "length",
+          "value": "96px"
+        },
         "size.navigation-column": {
           "reference": "navigation-column-guided",
           "type": "length",
@@ -813,15 +1428,35 @@
           "type": "length",
           "value": "72px"
         },
+        "size.option": {
+          "reference": "form-label-dense",
+          "type": "length",
+          "value": "9rem"
+        },
         "size.overlay-min": {
           "reference": "overlay-min",
           "type": "length",
           "value": "192px"
         },
+        "size.progress": {
+          "reference": "space-8",
+          "type": "length",
+          "value": "8px"
+        },
+        "size.reading-column": {
+          "reference": "table-viewport",
+          "type": "length",
+          "value": "480px"
+        },
         "size.sidebar": {
           "reference": "sidebar",
           "type": "length",
           "value": "256px"
+        },
+        "size.station": {
+          "reference": "station",
+          "type": "length",
+          "value": "22px"
         },
         "size.table-column-min": {
           "reference": "table-column-min",
@@ -838,20 +1473,25 @@
           "type": "length",
           "value": "480px"
         },
+        "size.workspace": {
+          "reference": "workspace",
+          "type": "length",
+          "value": "1360px"
+        },
         "space.control-gap": {
           "reference": "space-12",
           "type": "length",
           "value": "12px"
         },
         "space.control-x": {
-          "reference": "space-24",
+          "reference": "space-16",
           "type": "length",
-          "value": "24px"
+          "value": "16px"
         },
         "space.control-y": {
-          "reference": "space-12",
+          "reference": "space-8",
           "type": "length",
-          "value": "12px"
+          "value": "8px"
         },
         "space.field": {
           "reference": "space-24",
@@ -913,6 +1553,11 @@
           "type": "length",
           "value": "1.25rem"
         },
+        "text.caption": {
+          "reference": "caption",
+          "type": "length",
+          "value": "0.8125rem"
+        },
         "text.display": {
           "reference": "display-title",
           "type": "length",
@@ -923,10 +1568,30 @@
           "type": "length",
           "value": "1.75rem"
         },
-        "text.page-title": {
-          "reference": "heading-guided",
+        "text.label": {
+          "reference": "label",
           "type": "length",
-          "value": "1.75rem"
+          "value": "0.9375rem"
+        },
+        "text.measure": {
+          "reference": "measure",
+          "type": "length",
+          "value": "5.125rem"
+        },
+        "text.measure-wide": {
+          "reference": "measure-wide",
+          "type": "length",
+          "value": "6.9375rem"
+        },
+        "text.micro": {
+          "reference": "micro",
+          "type": "length",
+          "value": "0.75rem"
+        },
+        "text.page-title": {
+          "reference": "page-guided",
+          "type": "length",
+          "value": "2rem"
         },
         "text.section-title": {
           "reference": "section-title-guided",
@@ -957,6 +1622,11 @@
           "reference": "bold",
           "type": "number",
           "value": 700
+        },
+        "weight.medium": {
+          "reference": "medium",
+          "type": "number",
+          "value": 500
         }
       }
     }
@@ -1018,28 +1688,160 @@
       ],
       "exceptions": [
         {
-          "file": "examples/gallery/gallery.css",
-          "reason": "スマホ幅で外側の余白を既存の小さい役割に切り替える境界。メディアクエリではCSS変数を参照できないため、条件にだけ長さを指定する。",
+          "file": "examples/gallery/directory/directory.css",
+          "reason": "タイトルと3つのデザイン名が一行に収まらなくなる前に説明とリンクを別の行に移す。CSS変数を参照できないコンテナクエリの条件に限定する。",
           "rule": "literal-token",
-          "source": "@media (max-width: 46rem)"
+          "source": "@container ui-composition (width < 56rem)"
+        },
+        {
+          "file": "examples/gallery/directory/directory.css",
+          "reason": "見本の図版を縦に並べ、リンクには各デザインの見出しと共通の記号を残す。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (width < 40rem)"
+        },
+        {
+          "file": "examples/gallery/directory/directory.css",
+          "reason": "文字拡大時は補助的な図版と矢印を外して、名称と操作領域の幅を確保する。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (width < 18rem)"
+        },
+        {
+          "file": "examples/gallery/edition/edition.css",
+          "reason": "見開きの左右に25文字と中央の余白が収まるときに2列とし、文字拡大時は縦に通読できるようにする。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (min-width: 56rem)"
+        },
+        {
+          "file": "examples/gallery/weather/weather.html",
+          "reason": "略図の480×360座標系を12×9区画に分ける地図の方眼。地図自体の表示寸法や部品の余白には用いない。",
+          "rule": "literal-token",
+          "source": "<pattern id=\"mesh\" width=\"40\" height=\"40\" patternUnits=\"userSpaceOnUse\"> :: width:40"
+        },
+        {
+          "file": "examples/gallery/weather/weather.html",
+          "reason": "略図の480×360座標系を12×9区画に分ける地図の方眼。地図自体の表示寸法や部品の余白には用いない。",
+          "rule": "literal-token",
+          "source": "<pattern id=\"mesh\" width=\"40\" height=\"40\" patternUnits=\"userSpaceOnUse\"> :: height:40"
+        },
+        {
+          "file": "examples/gallery/weather/weather.html",
+          "reason": "略図の480×360座標系で海岸線からの距離を描き分ける等深線の幅。地図自体の表示寸法や部品の余白には用いない。",
+          "rule": "literal-token",
+          "source": "<use href=\"#coast\" stroke-width=\"44\"/> :: stroke-width:44"
+        },
+        {
+          "file": "examples/gallery/weather/weather.html",
+          "reason": "略図の480×360座標系で海岸線からの距離を描き分ける等深線の幅。地図自体の表示寸法や部品の余白には用いない。",
+          "rule": "literal-token",
+          "source": "<use href=\"#coast\" stroke-width=\"23\"/> :: stroke-width:23"
+        },
+        {
+          "file": "examples/gallery/weather/weather.html",
+          "reason": "略図の480×360座標系で海岸線からの距離を描き分ける等深線の幅。地図自体の表示寸法や部品の余白には用いない。",
+          "rule": "literal-token",
+          "source": "<use href=\"#coast\" stroke-width=\"8\"/> :: stroke-width:8"
+        },
+        {
+          "file": "templates/angular/composition.css",
+          "reason": "2つの補助操作の領域と中央の5項目の衝突を防ぐため、外側を詰めてから項目ごとの幅を可変にする。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (max-width: 74rem)"
+        },
+        {
+          "file": "templates/angular/composition.css",
+          "reason": "中央のナビを下端に移す際、最終操作の後にも同じ高さの領域を取り、スクロールして操作できるようにする。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (width < 56rem)"
+        },
+        {
+          "file": "templates/angular/composition.css",
+          "reason": "5項目の操作領域とキーボードのフォーカス枠を確保するため横の余白を詰める。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (max-width: 20rem)"
+        },
+        {
+          "file": "templates/angular/composition.css",
+          "reason": "拡大でリンクが2行以上になるとき、ナビの固定をやめて本文の隠れを防ぐ。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (max-width: 16rem)"
         },
         {
           "file": "examples/gallery/gallery.css",
-          "reason": "ナビと見出し、12個の操作領域を並べられるかを実効文字サイズと内容幅で判断する。コンテナクエリの条件ではCSS変数を参照できず、操作領域自体には既存の役割を使う。",
+          "reason": "上部に5画面を並べる幅がなくなる位置で、アイコンと名前を画面下部に移す。観測会と手帖も同じ幅で縦に読む配置に変わる。CSS変数を参照できないコンテナクエリの条件に限定する。",
           "rule": "literal-token",
-          "source": "@container (max-width: 44em)"
+          "source": "@container ui-composition (width < 56rem)"
         },
         {
           "file": "examples/gallery/gallery.css",
-          "reason": "表の補助の棒と略図の地名を併記できる幅をそれぞれの文字サイズで判定する。コンテナクエリの条件ではCSS変数を参照できず、表の地名・数値・単位は全幅で残す。",
+          "reason": "周辺の余白を縮めて3日分の日付の横幅を確保する。目盛りが重なる衛星図では中央の補助時刻を省く。CSS変数を参照できないコンテナクエリの条件に限定する。",
           "rule": "literal-token",
-          "source": "@container (max-width: 30em)"
+          "source": "@container ui-composition (max-width: 20rem)"
         },
         {
           "file": "examples/gallery/gallery.css",
-          "reason": "文字拡大で3列が収まらない実効幅では地点名を上段に、選択肢を縦並びにし、図の補助目盛りを間引く。コンテナクエリの条件ではCSS変数を参照できず、余白には既存の役割を使う。",
+          "reason": "狭い幅で文字を拡大した場合、観測日を縦に並べ、画面名を複数行に分けて操作領域が重ならないようにする。CSS変数を参照できないコンテナクエリの条件に限定する。",
           "rule": "literal-token",
-          "source": "@container (max-width: 16em)"
+          "source": "@container ui-composition (max-width: 16rem)"
+        },
+        {
+          "file": "examples/gallery/weather/weather.css",
+          "reason": "地点表の中で名前と2つの値を横並びに保つため、セルの余白を詰める。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container stations (width < 24rem)"
+        },
+        {
+          "file": "examples/gallery/weather/weather.css",
+          "reason": "表内の気温と風速を拡大しても読めるように地点名を上段に移す。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container stations (width < 18rem)"
+        },
+        {
+          "file": "examples/gallery/weather/weather.css",
+          "reason": "右側の5地点と左側の毎時のグラフを表示したまま、主欄を優先した列幅に切り替える。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (max-width: 74rem)"
+        },
+        {
+          "file": "examples/gallery/weather/weather.css",
+          "reason": "詳細グラフと比較表の併記をやめ、比較先への明示的な導線を表示する。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (width < 56rem)"
+        },
+        {
+          "file": "examples/gallery/weather/weather.css",
+          "reason": "灯台、風の軌跡、版画の主題と文字を重ねないよう、挿絵を小画面向けの構図に切り替える。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (max-width: 36rem)"
+        },
+        {
+          "file": "examples/gallery/weather/weather.css",
+          "reason": "風速と単位が狭い幅でも1行に残る見出しサイズを選ぶ。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (max-width: 20rem)"
+        },
+        {
+          "file": "examples/gallery/weather/weather.css",
+          "reason": "文字拡大に合わせて集計を縦並びにし、画像と重なる読み値の背後を落ち着かせる。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (max-width: 16rem)"
+        },
+        {
+          "file": "examples/gallery/applications/editor.css",
+          "reason": "申請名と入力欄が切れないよう一覧と編集を切り替える単一画面にする。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (width < 56rem)"
+        },
+        {
+          "file": "examples/gallery/applications/editor.css",
+          "reason": "一覧と本文がそれぞれ読める幅を確保できるときに限り、下書き一覧を並べて表示する。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (min-width: 56rem)"
+        },
+        {
+          "file": "examples/gallery/applications/editor.css",
+          "reason": "編集面を保ったまま比較欄を置ける幅から保存前後の変更点を右に常時表示する。CSS変数を参照できないコンテナクエリの条件に限定する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (min-width: 75rem)"
         },
         {
           "file": "examples/gallery/gallery.css",
@@ -1058,12 +1860,6 @@
           "reason": "夕方の絵では月、灯台の光源と船をすべて見せるため、他の章より上に焦点を置く。",
           "rule": "literal-token",
           "source": ".journal .dusk{object-position: center 8%}"
-        },
-        {
-          "file": "examples/gallery/gallery.css",
-          "reason": "先頭と末尾の棒の中心間距離にネイティブつまみの直径を足す。時刻の投影を保つための相対寸法で、直径は意味トークンから取得する。",
-          "rule": "literal-token",
-          "source": ".scrub input[type=\"range\"]{inline-size: calc(100% + var(--ui-size-icon))}"
         },
         {
           "file": "templates/angular/specialist-browser.ts",
@@ -2212,6 +3008,30 @@
           "reason": "最終時刻の文字列は実幅だけ戻し、右端を軸の終端に合わせて横にはみ出さないようにする。",
           "rule": "literal-token",
           "source": ".scale > span:last-child{transform: translateX(-100%)}"
+        },
+        {
+          "file": "templates/angular/composition.css",
+          "reason": "主欄と補助欄が並べられるホスト幅の境界。コンテナクエリ内では変数を参照できない。欄幅・余白・見出しは同じプロファイルの役割から取得する。",
+          "rule": "literal-token",
+          "source": "@container ui-composition (min-width: 56rem)"
+        },
+        {
+          "file": "templates/angular/reading-plot.css",
+          "reason": "12個のボタンと左右の軸・時刻が重なる前に単一のスライダーに切り替える境界。可変の部品幅を条件にするためクエリ内で変数を参照できない。",
+          "rule": "literal-token",
+          "source": "@container ui-readings (max-width: 44rem)"
+        },
+        {
+          "file": "templates/angular/reading-plot.css",
+          "reason": "拡大時に時刻を読める幅を守る境界。変数を参照できないクエリ条件だけに固定の長さを使い、選択中の時刻をグラフの幅いっぱいに収める。",
+          "rule": "literal-token",
+          "source": "@container ui-readings (max-width: 18rem)"
+        },
+        {
+          "file": "templates/angular/reading-plot.css",
+          "reason": "つまみ中心の可動範囲を最初と最後の標本の中心に一致させる。固定余白とは独立の投影寸法で、つまみの直径は意味トークンを使う。",
+          "rule": "literal-token",
+          "source": ".scrub input[type=\"range\"]{inline-size: calc(100% + var(--ui-size-icon))}"
         }
       ],
       "source_roots": [
@@ -2221,7 +3041,7 @@
       ],
       "tsconfig": "tsconfig.json"
     },
-    "configuration_hash": "7abe84db427e7971d5ca7dbc6910ab67a2e884146354a1c6074f6850c087b2e6",
+    "configuration_hash": "8d58e3274e116ff150d757b04d50091c9662089c02fcfe2b5f64f18665ce0b01",
     "generated_components": [
       {
         "file": ".ui/generated/angular/action-control.ts",
@@ -3298,6 +4118,12 @@
         "selector": "input[uiRadioOption]"
       },
       {
+        "file": ".ui/generated/angular/reading-plot.ts",
+        "kind": "component",
+        "name": "ReadingPlot",
+        "selector": "ui-reading-plot"
+      },
+      {
         "file": ".ui/generated/angular/rich-text-editor.ts",
         "kind": "component",
         "name": "RichTextEditor",
@@ -3604,6 +4430,10 @@
         "category": "border",
         "type": "length"
       },
+      "--ui-border-current": {
+        "category": "border",
+        "type": "length"
+      },
       "--ui-border-focus": {
         "category": "border",
         "type": "length"
@@ -3616,11 +4446,31 @@
         "category": "border",
         "type": "length"
       },
+      "--ui-color-accent-ink": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-accent-soft": {
+        "category": "color",
+        "type": "color"
+      },
       "--ui-color-action": {
         "category": "color",
         "type": "color"
       },
       "--ui-color-action-hover": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-air": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-alternate-ink": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-alternate-soft": {
         "category": "color",
         "type": "color"
       },
@@ -3636,7 +4486,23 @@
         "category": "color",
         "type": "color"
       },
+      "--ui-color-canvas": {
+        "category": "color",
+        "type": "color"
+      },
       "--ui-color-card-surface": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-contour": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-cursor-surface": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-cursor-text": {
         "category": "color",
         "type": "color"
       },
@@ -3672,11 +4538,39 @@
         "category": "color",
         "type": "color"
       },
+      "--ui-color-inspector": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-landscape-forest": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-landscape-sky": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-landscape-sun": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-landscape-water": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-line": {
+        "category": "color",
+        "type": "color"
+      },
       "--ui-color-link": {
         "category": "color",
         "type": "color"
       },
       "--ui-color-muted": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-on-accent": {
         "category": "color",
         "type": "color"
       },
@@ -3688,7 +4582,27 @@
         "category": "color",
         "type": "color"
       },
+      "--ui-color-on-station": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-pending": {
+        "category": "color",
+        "type": "color"
+      },
       "--ui-color-popup-surface": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-rail": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-rail-end": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-sea": {
         "category": "color",
         "type": "color"
       },
@@ -3696,7 +4610,31 @@
         "category": "color",
         "type": "color"
       },
+      "--ui-color-selected-surface": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-selected-text": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-series": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-series-end": {
+        "category": "color",
+        "type": "color"
+      },
       "--ui-color-shadow": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-shore": {
+        "category": "color",
+        "type": "color"
+      },
+      "--ui-color-station": {
         "category": "color",
         "type": "color"
       },
@@ -3736,6 +4674,14 @@
         "category": "font",
         "type": "fontFamily"
       },
+      "--ui-font-heading": {
+        "category": "font",
+        "type": "fontFamily"
+      },
+      "--ui-font-measure": {
+        "category": "font",
+        "type": "fontFamily"
+      },
       "--ui-leading-body": {
         "category": "leading",
         "type": "number"
@@ -3748,6 +4694,14 @@
         "category": "leading",
         "type": "number"
       },
+      "--ui-leading-reading": {
+        "category": "leading",
+        "type": "number"
+      },
+      "--ui-leading-solid": {
+        "category": "leading",
+        "type": "number"
+      },
       "--ui-motion-duration": {
         "category": "motion",
         "type": "duration"
@@ -3756,7 +4710,15 @@
         "category": "motion",
         "type": "easing"
       },
+      "--ui-opacity-guide": {
+        "category": "opacity",
+        "type": "number"
+      },
       "--ui-opacity-map-region": {
+        "category": "opacity",
+        "type": "number"
+      },
+      "--ui-opacity-series": {
         "category": "opacity",
         "type": "number"
       },
@@ -3764,7 +4726,27 @@
         "category": "opacity",
         "type": "number"
       },
+      "--ui-radius-action": {
+        "category": "radius",
+        "type": "length"
+      },
+      "--ui-radius-choice": {
+        "category": "radius",
+        "type": "length"
+      },
       "--ui-radius-control": {
+        "category": "radius",
+        "type": "length"
+      },
+      "--ui-radius-mark": {
+        "category": "radius",
+        "type": "length"
+      },
+      "--ui-radius-media": {
+        "category": "radius",
+        "type": "length"
+      },
+      "--ui-radius-pill": {
         "category": "radius",
         "type": "length"
       },
@@ -3772,7 +4754,27 @@
         "category": "radius",
         "type": "length"
       },
+      "--ui-size-action": {
+        "category": "size",
+        "type": "length"
+      },
       "--ui-size-avatar": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-bar": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-chapter": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-chart": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-chart-small": {
         "category": "size",
         "type": "length"
       },
@@ -3781,6 +4783,18 @@
         "type": "length"
       },
       "--ui-size-collection-viewport": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-comparison": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-comparison-narrow": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-comparison-wide": {
         "category": "size",
         "type": "length"
       },
@@ -3812,11 +4826,31 @@
         "category": "size",
         "type": "length"
       },
+      "--ui-size-excerpt": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-form-column": {
+        "category": "size",
+        "type": "length"
+      },
       "--ui-size-form-label": {
         "category": "size",
         "type": "length"
       },
       "--ui-size-grid-item": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-hero": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-hero-compact": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-hero-portrait": {
         "category": "size",
         "type": "length"
       },
@@ -3828,7 +4862,15 @@
         "category": "size",
         "type": "length"
       },
+      "--ui-size-inspector": {
+        "category": "size",
+        "type": "length"
+      },
       "--ui-size-knob": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-masthead": {
         "category": "size",
         "type": "length"
       },
@@ -3840,6 +4882,14 @@
         "category": "size",
         "type": "length"
       },
+      "--ui-size-nav-height": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-nav-item": {
+        "category": "size",
+        "type": "length"
+      },
       "--ui-size-navigation-column": {
         "category": "size",
         "type": "length"
@@ -3848,11 +4898,27 @@
         "category": "size",
         "type": "length"
       },
+      "--ui-size-option": {
+        "category": "size",
+        "type": "length"
+      },
       "--ui-size-overlay-min": {
         "category": "size",
         "type": "length"
       },
+      "--ui-size-progress": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-reading-column": {
+        "category": "size",
+        "type": "length"
+      },
       "--ui-size-sidebar": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-station": {
         "category": "size",
         "type": "length"
       },
@@ -3865,6 +4931,10 @@
         "type": "length"
       },
       "--ui-size-visualization-viewport": {
+        "category": "size",
+        "type": "length"
+      },
+      "--ui-size-workspace": {
         "category": "size",
         "type": "length"
       },
@@ -3928,11 +4998,31 @@
         "category": "text",
         "type": "length"
       },
+      "--ui-text-caption": {
+        "category": "text",
+        "type": "length"
+      },
       "--ui-text-display": {
         "category": "text",
         "type": "length"
       },
       "--ui-text-heading": {
+        "category": "text",
+        "type": "length"
+      },
+      "--ui-text-label": {
+        "category": "text",
+        "type": "length"
+      },
+      "--ui-text-measure": {
+        "category": "text",
+        "type": "length"
+      },
+      "--ui-text-measure-wide": {
+        "category": "text",
+        "type": "length"
+      },
+      "--ui-text-micro": {
         "category": "text",
         "type": "length"
       },
@@ -3961,6 +5051,10 @@
         "type": "number"
       },
       "--ui-weight-heading": {
+        "category": "weight",
+        "type": "number"
+      },
+      "--ui-weight-medium": {
         "category": "weight",
         "type": "number"
       }

@@ -8,18 +8,30 @@ import {t} from './shell';
   imports:[StoryApp,PlaybackScroll],
   styles:[`
     :host {display:block}
-    p {margin:0}
-    .scrub {block-size:calc(var(--ui-size-control) * 2);overflow:auto;overscroll-behavior:contain;border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-control)}
-    .scrub div {block-size:calc(var(--ui-size-control) * 2);display:grid;align-items:center;padding-inline:var(--ui-space-field)}
+    .scrub {
+      position:relative;display:flex;align-items:center;justify-content:center;gap:var(--ui-space-control-gap);
+      padding:var(--ui-space-control-y) var(--ui-space-control-x);
+      border-radius:var(--ui-radius-control);background:var(--ui-color-selected-surface);
+      min-block-size:var(--ui-size-control);font-size:var(--ui-text-small);color:var(--ui-color-selected-text);
+      text-wrap:balance;line-height:var(--ui-leading-control)
+    }
+    .scrub svg {
+      flex:none;inline-size:var(--ui-size-icon);fill:none;stroke:var(--ui-color-link);
+      stroke-width:var(--ui-border-icon,var(--ui-border-control));stroke-linecap:round;stroke-linejoin:round
+    }
+    .scrub [data-story-scroll] {position:absolute;inset:0;overflow-y:auto;scrollbar-width:thin;overscroll-behavior:contain}
+    .scrub [data-story-scroll] div {block-size:100%}
+    .scrub [data-story-scroll]::after {content:"";display:block;block-size:calc(var(--ui-size-control) * 8)}
     :focus-visible {outline:var(--ui-border-focus) solid var(--ui-color-focus);outline-offset:var(--ui-border-focus-offset)}
   `],
   template:`
-    <integration-site #story [diagram]="diagram()" (chapter)="clock.seek($event*2000)">
+    <integration-site [diagram]="diagram()" (chapter)="seekChapter($event)">
       @if (showScroll()) {
-        <p>{{t('下の領域をスクロールすると図の水滴が移動します。','Scroll inside this panel to move the drop in the diagram.')}}</p>
-        <div #scroller class="scrub" data-story-scroll tabindex="0" role="region"
-          [attr.aria-label]="t('図解の進み具合','Diagram progress')" [uiPlaybackScroll]="clock">
-          @for(part of story.chapters;track part.id){<div>{{part.heading}}</div>}
+        <div class="scrub">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l5-5 5 5M12 2v20m-5-5 5 5 5-5"/></svg>
+          <span id="journey-help">{{t('ここをスクロールして水滴を動かす','Scroll here to move the drop')}}</span>
+          <div #scroller data-story-scroll tabindex="0" role="region" aria-describedby="journey-help"
+            [attr.aria-label]="t('図解の進み具合','Diagram progress')" [uiPlaybackScroll]="clock"><div></div></div>
         </div>
       }
     </integration-site>
@@ -33,11 +45,18 @@ export class AnimatedStoryApp {
     ]}]});
   readonly diagram=computed(()=>{
     const progress=Math.round(Number(this.clock.frame().samples[0].value));
+    // The upgrade fixture also builds this adapter with the original x/y-based reader.
     return {progress,x:70+progress*3.23,y:65+Math.pow((progress-50)/50,2)*140};
   });
   private readonly story=viewChild.required(StoryApp);
   private readonly scroller=viewChild<ElementRef<HTMLElement>>('scroller');
   readonly showScroll=signal(!this.clock.reduced());
+
+  seekChapter(index:number){
+    this.clock.seek(index*2000);
+    const panel=this.scroller()?.nativeElement;
+    if(panel)panel.scrollTop=(panel.scrollHeight-panel.clientHeight)*index/2;
+  }
 
   constructor(){
     effect(()=>{

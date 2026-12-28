@@ -1,8 +1,10 @@
 # 残す警告の分類と理由
 
-全150件の警告について、値の供給元、残す理由、再確認する条件を記録した。未確定の値は引き続き `Unknown` とし、静的検査の警告やエラーをこの台帳で抑制しない。
+全156件の警告について、値の供給元、残す理由、再確認する条件を記録した。未確定の値は引き続き `Unknown` とし、静的検査の警告やエラーをこの台帳で抑制しない。
 
 正本は[機械可読台帳](ui-warning-reviews.json)。`npm run ui:check:warnings` は最新の警告との一対一対応、根拠ファイルのハッシュ、参照箇所を検査する。試験への参照は各項目を検証する範囲を示す。過去の実行結果は[2026年10月の検証記録](verification/ui-static-warning-release-20261018/README.md)で確認できる。
+
+W001 と W002 は観測地点の略図、W003〜W005 は測定点と操作範囲、T005 は再生済みの長さを扱う。値を文字サイズや余白の指定へ流用せず、データに連動する各位置を個別に追跡する。
 
 T001〜T004 は時間軸の表示倍率、目盛り、キーと再生位置を扱う。位置はシーン内の時刻で決まり、再生結果や保存可否を静的には判定しない。
 
@@ -20,12 +22,12 @@ T001〜T004 は時間軸の表示倍率、目盛り、キーと再生位置を�
 | 公開CSS・継承・上書き | 32 |
 | DOM状態の更新・復元 | 5 |
 | 外部描画エンジン | 11 |
-| 実行時の寸法・構造入力 | 38 |
+| 実行時の寸法・構造入力 | 42 |
 | DOM・配置の実測 | 32 |
 | 画像のデコード・非同期媒体 | 8 |
 | 仮想行とCDKの同期 | 11 |
 | 印刷文書の計算済み値 | 2 |
-| 操作検証用の可変入力 | 10 |
+| 操作検証用の可変入力 | 12 |
 
 ## 全件の理由
 
@@ -69,10 +71,10 @@ T001〜T004 は時間軸の表示倍率、目盛り、キーと再生位置を�
 | D065 | [templates/angular/drawer.ts:71:35](../templates/angular/drawer.ts#L71) | 公開CSS・継承・上書き | 段階高は実行時の構造比率だが consumer alias は external/important/継承で差し替え可能。既知 stage writer と viewport cap だけでは全 CSS 値・全競合の適合を静的証明できない。 | sheetStages/currentStage/ratio または --ui-sheet-height writer 変更 / stage/height と drag/resize/maximize の相互作用変更 / CSS alias/priority または viewport/browser 変更 |
 | D067 | [templates/angular/feedback.ts:17:423](../templates/angular/feedback.ts#L17) | 公開CSS・継承・上書き | success/warning/error の既知宣言は意味トークンだが、info や未知状態は host 定義がなく祖先 alias や外部 writer が届く。color と surface の正当な組は CSS 上書きで独立に壊せるため、全状態を意味トークンと断定したり data/構造例外にできない。 | severity/state alias の宣言・fallback・selector 変更 / color/surface の writer や CSS priority 契約変更 / token palette/contrast 基準、background composition、browser 設定変更 |
 | D068 | [templates/angular/feedback.ts:17:473](../templates/angular/feedback.ts#L17) | 公開CSS・継承・上書き | success/warning/error の既知宣言は意味トークンだが、info や未知状態は host 定義がなく祖先 alias や外部 writer が届く。color と surface の正当な組は CSS 上書きで独立に壊せるため、全状態を意味トークンと断定したり data/構造例外にできない。 | severity/state alias の宣言・fallback・selector 変更 / color/surface の writer や CSS priority 契約変更 / token palette/contrast 基準、background composition、browser 設定変更 |
-| D069 | [templates/angular/feedback.ts:220:310](../templates/angular/feedback.ts#L220) | 実行時の寸法・構造入力 | 任意の正数は通常 UI の視覚サイズであり、guard があるだけでは token 準拠や data 由来寸法にはならない。両軸の numeric branch が残るので closed semantic set として静的成功にできない。 | size API/sizeValue numeric branch・semantic token 変更 / SVG CSS/viewBox と stroke・周辺配置変更 / delay/progress/lifetime または motion 方針変更 |
-| D070 | [templates/angular/feedback.ts:220:344](../templates/angular/feedback.ts#L220) | 実行時の寸法・構造入力 | 任意の正数は通常 UI の視覚サイズであり、guard があるだけでは token 準拠や data 由来寸法にはならない。両軸の numeric branch が残るので closed semantic set として静的成功にできない。 | size API/sizeValue numeric branch・semantic token 変更 / SVG CSS/viewBox と stroke・周辺配置変更 / delay/progress/lifetime または motion 方針変更 |
-| D071 | [templates/angular/feedback.ts:252:278](../templates/angular/feedback.ts#L252) | 実行時の寸法・構造入力 | numeric dimension は閉じた意味トークン集合ではない。画面の予約領域という意図だけで実データの生成寸法との対応を証明したことにはならず、一般 UI 寸法を一括 data 例外にしない。 | dimension/shape/rows API または numeric branch の変更 / aspect-ratio/max-inline-size/motion CSS の変更 / Skeleton と実データの予約領域対応、text/profile の変更 |
-| D072 | [templates/angular/feedback.ts:252:313](../templates/angular/feedback.ts#L252) | 実行時の寸法・構造入力 | numeric dimension は閉じた意味トークン集合ではない。画面の予約領域という意図だけで実データの生成寸法との対応を証明したことにはならず、一般 UI 寸法を一括 data 例外にしない。 | dimension/shape/rows API または numeric branch の変更 / aspect-ratio/max-inline-size/motion CSS の変更 / Skeleton と実データの予約領域対応、text/profile の変更 |
+| D069 | [templates/angular/feedback.ts:226:310](../templates/angular/feedback.ts#L226) | 実行時の寸法・構造入力 | 任意の正数は通常 UI の視覚サイズであり、guard があるだけでは token 準拠や data 由来寸法にはならない。両軸の numeric branch が残るので closed semantic set として静的成功にできない。 | size API/sizeValue numeric branch・semantic token 変更 / SVG CSS/viewBox と stroke・周辺配置変更 / delay/progress/lifetime または motion 方針変更 |
+| D070 | [templates/angular/feedback.ts:226:344](../templates/angular/feedback.ts#L226) | 実行時の寸法・構造入力 | 任意の正数は通常 UI の視覚サイズであり、guard があるだけでは token 準拠や data 由来寸法にはならない。両軸の numeric branch が残るので closed semantic set として静的成功にできない。 | size API/sizeValue numeric branch・semantic token 変更 / SVG CSS/viewBox と stroke・周辺配置変更 / delay/progress/lifetime または motion 方針変更 |
+| D071 | [templates/angular/feedback.ts:258:278](../templates/angular/feedback.ts#L258) | 実行時の寸法・構造入力 | numeric dimension は閉じた意味トークン集合ではない。画面の予約領域という意図だけで実データの生成寸法との対応を証明したことにはならず、一般 UI 寸法を一括 data 例外にしない。 | dimension/shape/rows API または numeric branch の変更 / aspect-ratio/max-inline-size/motion CSS の変更 / Skeleton と実データの予約領域対応、text/profile の変更 |
+| D072 | [templates/angular/feedback.ts:258:313](../templates/angular/feedback.ts#L258) | 実行時の寸法・構造入力 | numeric dimension は閉じた意味トークン集合ではない。画面の予約領域という意図だけで実データの生成寸法との対応を証明したことにはならず、一般 UI 寸法を一括 data 例外にしない。 | dimension/shape/rows API または numeric branch の変更 / aspect-ratio/max-inline-size/motion CSS の変更 / Skeleton と実データの予約領域対応、text/profile の変更 |
 | D073 | [templates/angular/form-field.ts:63:4](../templates/angular/form-field.ts#L63) | 公開CSS・継承・上書き | 文字列自体は固定の構造式でも、継承する --ui-form-label-width は public px と任意 CSS writer を許す。固定 40% や semantic fallback を見て alias 全値を承認すると上書き契約を壊す。 | labelPosition/track 式または inherited alias の変更 / FormField/Group/Layout の合成や checkbox selector の変更 / CSS priority/media/profile・外部 custom property 変更 / standaloneとフォーム表示の切替または列構造の変更 |
 | D075 | [templates/angular/form-layout.ts:7:65](../templates/angular/form-layout.ts#L7) | 実行時の寸法・構造入力 | null の semantic 分岐と検証済み任意 px 分岐が共存する。ラベルの通常 UI 幅を任意正数だから data/構造値と承認できず、後段 40% cap は token 準拠の証明でもない。 | labelWidth/width validation/API の変更 / FormLayout と FormField の継承または 40% cap の変更 / label text・font/profile・media・external CSS 変更 |
 | D076 | [templates/angular/form-layout.ts:7:65](../templates/angular/form-layout.ts#L7) | 公開CSS・継承・上書き | 文字列自体は固定の構造式でも、継承する --ui-form-label-width は public px と任意 CSS writer を許す。固定 40% や semantic fallback を見て alias 全値を承認すると上書き契約を壊す。 | labelPosition/track 式または inherited alias の変更 / FormField/Group/Layout の合成や checkbox selector の変更 / CSS priority/media/profile・外部 custom property 変更 / standalone および inline のラベル表示を変更 |
@@ -103,8 +105,8 @@ T001〜T004 は時間軸の表示倍率、目盛り、キーと再生位置を�
 | D126 | [templates/angular/page-frame.ts:6:12](../templates/angular/page-frame.ts#L6) | DOM・配置の実測 | scroll owner と DOM 実測は実行時に変わる。enoughRoom の比較や sticky 条件は可用領域の判断であり、全実測値と CSS writer の閉包・semantic token 準拠ではない。 | nearest/update/watchAncestors または observer/lifetime 変更 / sticky header/footer/enoughRoom と measuring probe 変更 / ancestor overflow/CSS priority・profile/font/root size 変更 |
 | D127 | [templates/angular/page-frame.ts:6:12](../templates/angular/page-frame.ts#L6) | DOM・配置の実測 | scroll owner と DOM 実測は実行時に変わる。enoughRoom の比較や sticky 条件は可用領域の判断であり、全実測値と CSS writer の閉包・semantic token 準拠ではない。 | nearest/update/watchAncestors または observer/lifetime 変更 / sticky header/footer/enoughRoom と measuring probe 変更 / ancestor overflow/CSS priority・profile/font/root size 変更 |
 | D128 | [templates/angular/page-frame.ts:6:12](../templates/angular/page-frame.ts#L6) | DOM・配置の実測 | scroll owner と DOM 実測は実行時に変わる。enoughRoom の比較や sticky 条件は可用領域の判断であり、全実測値と CSS writer の閉包・semantic token 準拠ではない。 | nearest/update/watchAncestors または observer/lifetime 変更 / sticky header/footer/enoughRoom と measuring probe 変更 / ancestor overflow/CSS priority・profile/font/root size 変更 |
-| D129 | [templates/angular/page-frame.css:29:76](../templates/angular/page-frame.css#L29) | 公開CSS・継承・上書き | 実測 alias の算術 consumer は local/ancestor/important override と CSS invalid-at-computed-time の影響を受ける。semantic page-space を含むことや enoughRoom で sticky を止めることは全 alias 値の適合を保証しない。 | calc top/max-block-size または alias/fallback 変更 / breakpoint/enoughRoom・scroll owner の変更 / custom property/important 所有権と typography/profile 変更 |
-| D130 | [templates/angular/page-frame.css:29:156](../templates/angular/page-frame.css#L29) | 公開CSS・継承・上書き | 実測 alias の算術 consumer は local/ancestor/important override と CSS invalid-at-computed-time の影響を受ける。semantic page-space を含むことや enoughRoom で sticky を止めることは全 alias 値の適合を保証しない。 | calc top/max-block-size または alias/fallback 変更 / breakpoint/enoughRoom・scroll owner の変更 / custom property/important 所有権と typography/profile 変更 |
+| D129 | [templates/angular/page-frame.css:30:76](../templates/angular/page-frame.css#L30) | 公開CSS・継承・上書き | 実測 alias の算術 consumer は local/ancestor/important override と CSS invalid-at-computed-time の影響を受ける。semantic page-space を含むことや enoughRoom で sticky を止めることは全 alias 値の適合を保証しない。 | calc top/max-block-size または alias/fallback 変更 / breakpoint/enoughRoom・scroll owner の変更 / custom property/important 所有権と typography/profile 変更 |
+| D130 | [templates/angular/page-frame.css:30:156](../templates/angular/page-frame.css#L30) | 公開CSS・継承・上書き | 実測 alias の算術 consumer は local/ancestor/important override と CSS invalid-at-computed-time の影響を受ける。semantic page-space を含むことや enoughRoom で sticky を止めることは全 alias 値の適合を保証しない。 | calc top/max-block-size または alias/fallback 変更 / breakpoint/enoughRoom・scroll owner の変更 / custom property/important 所有権と typography/profile 変更 |
 | D135 | [templates/angular/spreadsheet.ts:20:664](../templates/angular/spreadsheet.ts#L20) | DOM・配置の実測 | 固定header列の開始offsetは先行実列幅とrow header幅の累積。任意render寸法/列数は未確認。 | rowOffset/columnOffset/measureGeometry/fitFrozen変更 / sheet view CSS/font/direction、固定行列APIまたはworker/render lifecycle変更 |
 | D136 | [templates/angular/spreadsheet.ts:20:975](../templates/angular/spreadsheet.ts#L20) | DOM・配置の実測 | 固定row headerのoffsetは実thead高と先行行高の和。実測値でありstatic token値とは断定できない。 | rowOffset/columnOffset/measureGeometry/fitFrozen変更 / sheet view CSS/font/direction、固定行列APIまたはworker/render lifecycle変更 |
 | D137 | [templates/angular/spreadsheet.ts:20:1302](../templates/angular/spreadsheet.ts#L20) | DOM・配置の実測 | 固定data行のoffsetは同じ測定geometryに依存する。全sheet・native layout条件を網羅せず警告を保持する。 | rowOffset/columnOffset/measureGeometry/fitFrozen変更 / sheet view CSS/font/direction、固定行列APIまたはworker/render lifecycle変更 |
@@ -169,17 +171,23 @@ T001〜T004 は時間軸の表示倍率、目盛り、キーと再生位置を�
 | M002 | [templates/angular/motion-runtime.ts:107:9](../templates/angular/motion-runtime.ts#L107) | DOM状態の更新・復元 | 表示の後片付けは必要だが、検査器は完了後の業務処理の意味や外部 I/O の成否を確定できない。 | MotionRun の停止条件、コールバックまたは UI の状態所有者を変更したとき / 完了を扱う検査範囲または確認する操作を変更したとき |
 | P001 | [tests/fixture-app/interaction-catalog.ts:151:5](../tests/fixture-app/interaction-catalog.ts#L151) | DOM・配置の実測 | ドラッグの開始位置、要素の実測寸法、矢印キーの方向と移動量は実行時に決まる。基準の余白、初期寸法、操作領域にはセマンティックトークンを使う。 | ハンドルの座標系、値の供給元、反映先または復元方法を変更したとき / 動的な CSS 書き込みの検査や操作試験を変更したとき |
 | C009 | [templates/angular/display-content.ts:31:613](../templates/angular/display-content.ts#L31) | 実行時の寸法・構造入力 | 言語名は英数字、下線、プラス、ハイフンに制限される。利用者が新しい言語名を指定でき、検査器はこの呼び出し経路ですべてのクラス候補を確定できない。 | 言語識別子の検証、接頭辞、classへの代入方法を変更したとき / 計算式の追跡やユーティリティクラスの判定を変更したとき |
-| G001 | [templates/angular/drawing-surface.ts:77:21](../templates/angular/drawing-surface.ts#L77) | 実行時の寸法・構造入力 | 参照先は編集領域ごとに生成する。通常の経路は同一文書内のパターンを指定し、点の色には境界色トークンを使う。静的検査ではIDと描画時の参照先を照合できない。 | IDの採番、SVGの配置、fillの書式を変更したとき / 複数の編集領域を同じ文書で共有する方法を変更したとき |
-| G002 | [templates/angular/drawing-surface.ts:289:7](../templates/angular/drawing-surface.ts#L289) | 実行時の寸法・構造入力 | 文書の幅と余白、操作中の倍率で表示上の幅が変わる。入力範囲は検証できても、全ページと全倍率の組み合わせに対する描画寸法は静的に決められない。 | ページの幅、余白の検証、倍率の範囲または単位を変更したとき / 用紙、余白線、グリッドの矩形に寸法を渡す処理を変更したとき |
-| G003 | [templates/angular/drawing-surface.ts:290:7](../templates/angular/drawing-surface.ts#L290) | 実行時の寸法・構造入力 | 文書の高さと余白、操作中の倍率で表示上の高さが変わる。入力範囲は検証できても、全ページと全倍率の組み合わせに対する描画寸法は静的に決められない。 | ページの高さ、余白の検証、倍率の範囲または単位を変更したとき / 用紙、余白線、グリッドの矩形に寸法を渡す処理を変更したとき |
-| G004 | [templates/angular/drawing-surface.ts:300:7](../templates/angular/drawing-surface.ts#L300) | 実行時の寸法・構造入力 | グリッドの横方向の繰り返し間隔は、表示上の点の間隔が6 CSSピクセル以上になるよう調整する。編集対象の座標と倍率に依存し、静的検査では各操作時の値を確定できない。 | グリッドの単位、間引き条件、倍率や丸め方を変更したとき / パターンの横方向の寸法や基準位置、スナップ判定を変更したとき |
-| G005 | [templates/angular/drawing-surface.ts:300:40](../templates/angular/drawing-surface.ts#L300) | 実行時の寸法・構造入力 | グリッドの縦方向の繰り返し間隔は、表示上の点の間隔が6 CSSピクセル以上になるよう調整する。編集対象の座標と倍率に依存し、静的検査では各操作時の値を確定できない。 | グリッドの単位、間引き条件、倍率や丸め方を変更したとき / パターンの縦方向の寸法や基準位置、スナップ判定を変更したとき |
-| G006 | [templates/angular/drawing-surface.ts:443:7](../templates/angular/drawing-surface.ts#L443) | DOM状態の更新・復元 | リサイズ方向とポインター位置、選択ツール、パン操作の有無でカーソルが変わる。現行のハンドルは部品内の方向名と固定のキーワードから作るが、検査器は候補の選択過程を追い切れない。 | ハンドルの種類、方向名、命中判定、ツールごとのカーソルを変更したとき / 外部入力からカーソルを指定できるようにしたとき |
+| G001 | [templates/angular/drawing-surface.ts:80:21](../templates/angular/drawing-surface.ts#L80) | 実行時の寸法・構造入力 | 参照先は編集領域ごとに生成する。通常の経路は同一文書内のパターンを指定し、点の色には境界色トークンを使う。静的検査ではIDと描画時の参照先を照合できない。 | IDの採番、SVGの配置、fillの書式を変更したとき / 複数の編集領域を同じ文書で共有する方法を変更したとき |
+| G002 | [templates/angular/drawing-surface.ts:292:7](../templates/angular/drawing-surface.ts#L292) | 実行時の寸法・構造入力 | 文書の幅と余白、操作中の倍率で表示上の幅が変わる。入力範囲は検証できても、全ページと全倍率の組み合わせに対する描画寸法は静的に決められない。 | ページの幅、余白の検証、倍率の範囲または単位を変更したとき / 用紙、余白線、グリッドの矩形に寸法を渡す処理を変更したとき |
+| G003 | [templates/angular/drawing-surface.ts:293:7](../templates/angular/drawing-surface.ts#L293) | 実行時の寸法・構造入力 | 文書の高さと余白、操作中の倍率で表示上の高さが変わる。入力範囲は検証できても、全ページと全倍率の組み合わせに対する描画寸法は静的に決められない。 | ページの高さ、余白の検証、倍率の範囲または単位を変更したとき / 用紙、余白線、グリッドの矩形に寸法を渡す処理を変更したとき |
+| G004 | [templates/angular/drawing-surface.ts:303:7](../templates/angular/drawing-surface.ts#L303) | 実行時の寸法・構造入力 | グリッドの横方向の繰り返し間隔は、表示上の点の間隔が6 CSSピクセル以上になるよう調整する。編集対象の座標と倍率に依存し、静的検査では各操作時の値を確定できない。 | グリッドの単位、間引き条件、倍率や丸め方を変更したとき / パターンの横方向の寸法や基準位置、スナップ判定を変更したとき |
+| G005 | [templates/angular/drawing-surface.ts:303:40](../templates/angular/drawing-surface.ts#L303) | 実行時の寸法・構造入力 | グリッドの縦方向の繰り返し間隔は、表示上の点の間隔が6 CSSピクセル以上になるよう調整する。編集対象の座標と倍率に依存し、静的検査では各操作時の値を確定できない。 | グリッドの単位、間引き条件、倍率や丸め方を変更したとき / パターンの縦方向の寸法や基準位置、スナップ判定を変更したとき |
+| G006 | [templates/angular/drawing-surface.ts:446:7](../templates/angular/drawing-surface.ts#L446) | DOM状態の更新・復元 | リサイズ方向とポインター位置、選択ツール、パン操作の有無でカーソルが変わる。現行のハンドルは部品内の方向名と固定のキーワードから作るが、検査器は候補の選択過程を追い切れない。 | ハンドルの種類、方向名、命中判定、ツールごとのカーソルを変更したとき / 外部入力からカーソルを指定できるようにしたとき |
 | G007 | [templates/angular/drawing-svg.ts:8:57](../templates/angular/drawing-svg.ts#L8) | 実行時の寸法・構造入力 | 属性名は呼び出し側で指定し、文書の色や座標、表示テーマの値を属性値に使う。共通関数ではキーが動的になり、どの描画属性を設定するのかを検査器が確定できない。 | svgElement の引数や呼び出し元、ラベルの設定方法を変更したとき / 文書の入力検証、色の正規化、テーマや選択枠の描画方法を変更したとき |
 | G008 | [templates/angular/drawing-svg.ts:69:53](../templates/angular/drawing-svg.ts#L69) | 実行時の寸法・構造入力 | 編集した図形の不透明度を反映する。入力は0から1の有限値に制限する。任意の文書と SVG の子要素の対応関係は実行時に決まる。 | 不透明度の検査、描画データの再利用、文字やマーカーの構造を変更したとき |
 | T001 | [templates/angular/playback-editor-timeline.ts:100:25](../templates/angular/playback-editor-timeline.ts#L100) | 実行時の寸法・構造入力 | 倍率を上げても同じ時刻を画面に残すため、時間軸の幅を表示領域に対する比率で決める。 | 倍率、幅の下限、補正方法を変更したとき / 時間軸の向き、領域の寸法や表示倍率を変更したとき |
 | T002 | [templates/angular/playback-editor-timeline.ts:102:56](../templates/angular/playback-editor-timeline.ts#L102) | 実行時の寸法・構造入力 | 目盛りを各シーンに合わせて置く。静的検査の時点では長さが決まらない。 | 目盛りの間隔、時刻の単位、端点の丸め方を変更したとき / 時間軸の向き、領域の寸法や表示倍率を変更したとき |
 | T003 | [templates/angular/playback-editor-timeline.ts:120:19](../templates/angular/playback-editor-timeline.ts#L120) | 実行時の寸法・構造入力 | 複数のキーを同時に動かす間も、その相対位置を示す。確定時の衝突検査は独立して行う。 | 選択範囲、スナップ、位置の算出または取消しを変更したとき / 時間軸の向き、領域の寸法や表示倍率を変更したとき |
 | T004 | [templates/angular/playback-editor-timeline.ts:130:33](../templates/angular/playback-editor-timeline.ts#L130) | 実行時の寸法・構造入力 | 表示位置はシーク、逆再生とシーン境界で変わる。各時刻の値は静的には決まらない。 | 再生位置、時刻の単位またはシーンの境界を変更したとき / 時間軸の向き、領域の寸法や表示倍率を変更したとき |
+| W001 | [examples/gallery/weather/weather.html:151:27](../examples/gallery/weather/weather.html#L151) | 操作検証用の可変入力 | 略図の横方向に合わせ、5地点の横座標を比率に変換する。座標は地図データで決まる。 | 地点の座標または略図の表示範囲を変更したとき / 地図の縮尺や操作領域を変更したとき |
+| W002 | [examples/gallery/weather/weather.html:151:60](../examples/gallery/weather/weather.html#L151) | 操作検証用の可変入力 | 略図の縦方向に合わせ、5地点の縦座標を比率に変換する。座標は地図データで決まる。 | 地点の座標または略図の表示範囲を変更したとき / 地図の縮尺や操作領域を変更したとき |
+| T005 | [templates/angular/playback-controls.ts:78:58](../templates/angular/playback-controls.ts#L78) | 実行時の寸法・構造入力 | 再生、停止、シークで変化する経過部分を表示する。任意の文書での位置は実行時に決まる。 | 時刻や再生時間の算出を変えたとき / 進捗の向き、シーク操作を変更したとき |
+| W003 | [templates/angular/reading-plot.ts:32:44](../templates/angular/reading-plot.ts#L32) | 実行時の寸法・構造入力 | 折れ線の両端を最初と最後の測定点の中心に合わせる。幅は等間隔の点数で決まる。 | 点数、値の検証、座標計算を変更したとき / 軸、操作領域や表示密度を変更したとき |
+| W004 | [templates/angular/reading-plot.ts:42:38](../templates/angular/reading-plot.ts#L42) | 実行時の寸法・構造入力 | 測定値と上限から高さを求める。欠測、範囲外とゼロを区別する。 | 点数、値の検証、座標計算を変更したとき / 軸、操作領域や表示密度を変更したとき |
+| W005 | [templates/angular/reading-plot.ts:53:30](../templates/angular/reading-plot.ts#L53) | 実行時の寸法・構造入力 | スライダーの両端を最初と最後の測定点の中心に合わせる。幅は等間隔の点数で決まる。 | 点数、値の検証、座標計算を変更したとき / 軸、操作領域や表示密度を変更したとき |
 
 生成元、根拠ファイルの参照箇所、検証した範囲と残る不確実性は、JSONの同じIDから確認できる。根拠が変わった場合は、理由と試験の対象を再確認してからハッシュを更新する。

@@ -145,6 +145,41 @@ The generated TypeScript contains inline templates, so include it in Tailwind's 
 
 `tokens.css` applies the default profile at `:root`. To apply another configured profile to a region, set `data-ui-profile` on that region. For a runtime switcher, use the generated `uiProfiles` export from `profiles.ts` to obtain the valid IDs and labels. Keep the form DOM, focus, and active requests when switching profiles. The app owns persistence for a user's profile choice.
 
+### Use the three designs
+
+The [sample settings](../examples/ui.config.showcase.yaml) in this source version include Daylight (`coast`, the default), Slipstream (`flow`) and Woodcut (`print`). The usual `init` command still provides `guided` and `dense` for applications.
+
+**To try the whole app**, run `npm ci` and `npm run samples:starter` in this library checkout. Copy the printed output folder to your workspace. Run `npm ci` and `npm run build` there, then open `dist/samples-en.html`. The build generates and checks the foundation before compiling Angular. It uses the local package, configuration, artwork, six interactive screens and a printable static edition. You can rebuild without editing generated files.
+
+**To use the settings**, install the package built from this source version in a fresh Angular app. Save the single file above as `ui.config.yaml` and skip `init`. The default scan root is `src`. Compare the result in a separate directory before integrating into an existing project. The download omits application-specific exceptions.
+
+```sh
+./node_modules/.bin/ui-foundation sync
+./node_modules/.bin/ui-foundation check
+```
+
+For the optional layouts, add this global import immediately after `angular/styles.css`. The app supplies art, text, values, selection and save behavior.
+
+```css
+@import "../.ui/generated/angular/composition.css";
+```
+
+Bind the heading, value, unit and summary in the app. At a container width of 56rem or more the summary sits beside the main content. Below that width it follows the main content.
+
+```html
+<main class="ui-composition" data-ui-profile="coast">
+  <div class="ui-workspace">
+    <section class="ui-panel">
+      <h1 class="ui-title">{{ title }}</h1>
+      <div class="ui-reading"><strong>{{ value }}</strong><span>{{ unit }}</span></div>
+    </section>
+    <aside class="ui-panel">{{ summary }}</aside>
+  </div>
+</main>
+```
+
+The `ui-reading` class presents a value. Use [ReadingPlot](ui-components.en.md#readingplot) for an interactive series. When changing the profile on a form, update `data-ui-profile` on the same parent to preserve unfinished edits and focus.
+
 ## Import generated components
 
 For new code, import each component, service and type from its generated feature entry. This example uses `src/app.ts` and the default output path in **0.9.0**.

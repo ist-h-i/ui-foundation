@@ -2,7 +2,7 @@ import { ChangeDetectionStrategy, Component, computed, ElementRef, signal, viewC
 import { ActionControl } from '../../.ui/generated/angular/action-control';
 import {
   Avatar, AvatarGroup, Badge, Descriptions, DescriptionTemplate, HelpText, Meter, MeterGroup,
-  ShortcutHint, Statistic, Tag, Typography, type DisplayTone,
+  ReadingPlot, ShortcutHint, Statistic, Tag, Typography, type DisplayTone, type ReadingPoint,
 } from '../../.ui/generated/angular/display';
 import { Card } from '../../.ui/generated/angular/core';
 import { CodeBlock, InlineCode, ReadMore, Watermark, type WatermarkPosition } from '../../.ui/generated/angular/content';
@@ -13,7 +13,7 @@ const copyRejects=signal(false),copyDelay=signal(false);
 
 @Component({selector:'fixture-app',standalone:true,changeDetection:ChangeDetectionStrategy.OnPush,
  providers:[{provide:UI_CLIPBOARD_WRITER,useValue:async(text:string)=>{const rejects=copyRejects();if(copyDelay())await new Promise<void>(resolve=>setTimeout(resolve,1000));if(rejects)throw new Error('検証用のコピー拒否');await navigator.clipboard.writeText(text);}}],
- imports:[ActionControl,Avatar,AvatarGroup,Badge,Card,CodeBlock,Descriptions,DescriptionTemplate,HelpText,InlineCode,Meter,MeterGroup,ReadMore,ShortcutHint,Stack,Statistic,Tag,Typography,Watermark],
+ imports:[ActionControl,Avatar,AvatarGroup,Badge,Card,CodeBlock,Descriptions,DescriptionTemplate,HelpText,InlineCode,Meter,MeterGroup,ReadingPlot,ReadMore,ShortcutHint,Stack,Statistic,Tag,Typography,Watermark],
  template:`<main class="display-catalog" [attr.data-ui-profile]="profile()" [attr.dir]="rtl()?'rtl':'ltr'">
  <h1 uiTypography="page-title">文字・情報・数値表示の検証</h1><label>プロファイル<span class="ui-select-control fixture-select"><select class="ui-field-control" aria-label="プロファイル" [value]="profile()" (change)="profile.set(value($event)==='dense'?'dense':'guided')"><option value="guided">guided</option><option value="dense">dense</option></select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></label><label><input type="checkbox" (change)="rtl.set(checked($event))">RTL</label><label><input type="checkbox" [checked]="showOtherProfile()" (change)="showOtherProfile.set(checked($event))">内側で別のプロファイルを使う</label>
  <section aria-label="文字の検証"><h2 uiTypography="section-title">意味と見出し</h2>
@@ -70,9 +70,33 @@ const copyRejects=signal(false),copyDelay=signal(false);
  <section aria-label="コードの検証"><h2 uiHeading>整形とコピー</h2><label>コード内容<textarea class="ui-field-control" rows="4" [value]="code()" (input)="code.set(value($event))"></textarea></label><label><input type="checkbox" [checked]="codeFormat()" (change)="codeFormat.set(checked($event))">JSONを整形</label><label><input type="checkbox" [checked]="codeNumbers()" (change)="codeNumbers.set(checked($event))">行番号を表示</label><label><input type="checkbox" [checked]="codeWrap()" (change)="codeWrap.set(checked($event))">コードを折り返す</label><label><input type="checkbox" [checked]="copyRejects()" (change)="copyRejects.set(checked($event))">コピーを拒否</label><label><input type="checkbox" [checked]="copyDelay()" (change)="copyDelay.set(checked($event))">コピーの応答を待つ</label><label><input type="checkbox" [checked]="codeCopyable()" (change)="codeCopyable.set(checked($event))">コピー操作を表示</label><ui-code-block [copyable]="codeCopyable()" label="申請のコード" [source]="code()" language="json" [format]="codeFormat()?'json':'preserve'" [lineNumbers]="codeNumbers()" [wrap]="codeWrap()" (copied)="copyCount.update(increment)" (copyFailed)="copyFailures.update(increment)" /><p data-testid="copy-result">成功 {{copyCount()}} / 失敗 {{copyFailures()}}</p></section>
  <section aria-label="透かしの検証"><h2 uiHeading>操作を遮らない透かし</h2><label><input type="checkbox" [checked]="watermarkRepeat()" (change)="watermarkRepeat.set(checked($event))">透かしを繰り返す</label><label>透かし位置<span class="ui-select-control fixture-select"><select class="ui-field-control" aria-label="透かし位置" (change)="setWatermarkPosition($event)">@for(item of watermarkPositions;track item){<option [value]="item" [selected]="item==='center'">{{item}}</option>}</select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></label><label>透かし濃度<input type="range" min="0" max="1" step="0.05" [value]="watermarkOpacity()??0.12" (input)="watermarkOpacity.set(+value($event))"></label><button uiAction (click)="watermarkOpacity.set(null)">濃度をプロファイルに戻す</button>
  <ui-watermark controlId="watermark" content="確認用" [repeat]="watermarkRepeat()" [position]="watermarkPosition()" [opacity]="watermarkOpacity()"><div class="watermark-content"><label>透かし内の入力<input class="ui-field-control"></label><button uiAction (click)="watermarkActions.update(increment)">透かし内の操作</button><p data-testid="watermark-result">操作 {{watermarkActions()}}</p></div></ui-watermark>
+ </section>
+ <section aria-labelledby="requests-by-hour">
+   <h2 uiHeading id="requests-by-hour">時間帯別の申請件数</h2>
+   <p data-reading>{{missingHours() ? '未集計' : hours()[hour()].description}}</p>
+   <ui-reading-plot label="申請受付時刻" unavailableLabel="この期間の件数はまだ集計していません。"
+     [points]="missingHours() ? [] : hours()" [maximum]="50" [selected]="hour()"
+     (selectedChange)="hour.set($event)" />
+   <label><input type="checkbox" [checked]="allDay()" (change)="changePeriod(checked($event))">24時間を表示</label>
+   <label><input type="checkbox" [checked]="missingHours()" (change)="missingHours.set(checked($event))">集計前のデータを表示</label>
  </section></main>`,
  styles:`.hierarchy-item{margin:0;}.display-muted-surface{background:var(--ui-color-background);padding:var(--ui-space-control-y) var(--ui-space-control-x);}.display-catalog{box-sizing:border-box;max-inline-size:var(--ui-size-content);margin-inline:auto;padding:var(--ui-space-page);font-family:var(--ui-font-body);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);color:var(--ui-color-text);background:var(--ui-color-surface);overflow-wrap:anywhere;}section{margin-block:var(--ui-space-section);min-inline-size:0;}label{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ui-space-control-gap);min-block-size:var(--ui-size-control);margin-block:var(--ui-space-control-gap);}input,textarea,select{box-sizing:border-box;max-inline-size:100%;min-inline-size:0;font:inherit;}textarea{inline-size:100%;}select{min-block-size:var(--ui-size-control);}ui-chip,ui-badge{margin-block:var(--ui-space-control-gap);}ui-meter-group{margin-block-start:var(--ui-space-field);}.watermark-content{min-block-size:var(--ui-size-grid-item);padding:var(--ui-space-field);}`})
 export class DisplayCatalog {
+ readonly allDay = signal(false);
+ readonly missingHours = signal(false);
+ readonly hour = signal(3);
+ private readonly counts: readonly ReadingPoint[] = [
+   0,0,1,0,1,2,4,8,13,31,42,34,16,23,28,50,36,24,12,9,8,6,4,2,
+ ].map((value,h) => ({
+   value, tick: h + '時', label: String(h).padStart(2,'0') + ':00',
+   description: h + '時台の申請 ' + value + '件',
+ }));
+ readonly hours = computed(() => this.allDay() ? this.counts : this.counts.slice(9,18));
+ changePeriod(full: boolean) {
+   const h = this.counts.indexOf(this.hours()[this.hour()]);
+   this.allDay.set(full);
+   this.hour.set(full ? h : Math.max(0,Math.min(8,h-9)));
+ }
  readonly copyRejects=copyRejects;readonly copyDelay=copyDelay;
  private readonly restoreTag=viewChild<unknown,ElementRef<HTMLElement>>('restoreTag',{read:ElementRef});readonly restoreTagElement=computed(()=>this.restoreTag()?.nativeElement??null);
  readonly profile=signal<'guided'|'dense'>('guided');readonly showOtherProfile=signal(true);readonly rtl=signal(false);readonly tones:readonly DisplayTone[]=['neutral','muted','info','success','warning','error'];readonly tone=signal<DisplayTone>('neutral');readonly align=signal<'start'|'center'|'end'|'justify'>('start');readonly wrap=signal<'wrap'|'nowrap'|'balance'>('wrap');readonly emphasis=signal<'normal'|'strong'|'italic'>('normal');

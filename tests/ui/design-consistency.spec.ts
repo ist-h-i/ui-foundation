@@ -90,17 +90,24 @@ for (const lang of ['ja', 'en']) {
     await page.setViewportSize({width: 320, height: 800});
     await page.goto('/gallery.html?lang=' + lang);
     await page.evaluate(() => document.documentElement.style.fontSize = '200%');
-    await page.getByRole('button', {name:lang === 'en' ? 'Profile' : '表示設定'}).press('Enter');
+    const settings = page.getByRole('button', {name:lang === 'en' ? 'Profile' : '表示設定'});
     const scenes = page.getByRole('navigation').getByRole('button');
+    await expect(scenes).toHaveCount(5);
     for (let i = 0; i < 5; i++) {
       await scenes.nth(i).press('Enter');
-      for (const profile of ['guided', 'dense', 'orbit', 'journal', 'signal']) {
-        await page.locator('#display-profile').selectOption(profile);
+      for (const [index, profile] of ['coast', 'flow', 'print'].entries()) {
+        await settings.press('Enter');
+        const dialog = page.getByRole('dialog');
+        const choice = dialog.getByRole('radio').nth(index);
+        await choice.press('Space');
+        await expect(choice).toBeChecked();
+        await dialog.locator('.dismiss').press('Enter');
+        await expect(dialog).toBeHidden();
         await expect(page.getByRole('main')).toHaveAttribute('data-ui-profile', profile);
         const issues = await page.evaluate(() => {
           const errors: string[] = [];
           if (document.documentElement.scrollWidth > innerWidth) errors.push('page overflow');
-          for (const el of document.querySelectorAll('.metrics strong, .readout, .bars button, .time, .ui-radio-option span, td')) {
+          for (const el of document.querySelectorAll('.metrics strong, .readout .day, .date, .ui-reading, .benchmarks, .bars button, .time, .ui-radio-option span, td')) {
             if (!el.getClientRects().length) continue;
             const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
             for (let text = walker.nextNode(); text; text = walker.nextNode()) {
@@ -122,10 +129,10 @@ for (const lang of ['ja', 'en']) {
               if (rect.left < plot.left || rect.right > plot.right) errors.push('clipped ' + label.textContent);
             }
           }
-          for (const control of document.querySelectorAll('main button, .ui-radio-option, input[type=range], main select, footer a')) {
+          for (const control of document.querySelectorAll('main button, .ui-radio-option, input[type=range], main select, main a')) {
             if (!control.getClientRects().length) continue;
             const {width,height} = control.getBoundingClientRect();
-            if (width < 44 || height < 44) errors.push('small target');
+            if (width < 44 || height < 44) errors.push('small target ' + control.className + ' ' + control.textContent?.trim());
           }
           return Array.from(new Set(errors));
         });

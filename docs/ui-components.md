@@ -437,6 +437,27 @@ NotificationService.notify(request)で通知をFIFOへ追加し、NotificationHo
 追加の必須役割はfont.code、size.avatar、opacity.watermarkです。設定正本から両profileへ解決し、code書体/avatar寸法はTailwindの対応namespaceへ、opacityはsemantic CSSへ直接接続します。
 
 参考: [HTML meter](https://html.spec.whatwg.org/multipage/form-elements.html#the-meter-element)、[HTML code/kbd](https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-code-element)、[APG disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)、[W3C bidi isolation](https://www.w3.org/International/articles/inline-bidi-markup/)。
+### ReadingPlot
+
+`ui-reading-plot` は、0を基準に比較する等間隔の1系列用です。時刻が不規則な系列や複数系列は `Chart` を使います。未取得の点を除いて間隔を詰めたり、欠測をゼロに変えたりしないでください。
+
+`src/app.ts` から次の公開入口を読み込み、スタンドアロン部品の `imports` に `ReadingPlot` を加えます。例では `readings` が `readonly ReadingPoint[]`、`selected` が選択位置を持つ書き込み可能なシグナルです。
+
+```ts
+import { ReadingPlot, type ReadingPoint } from '../.ui/generated/angular/display';
+```
+
+```html
+<ui-reading-plot label="観測時刻" kind="line" [points]="readings" [maximum]="10"
+  [selected]="selected()" (selectedChange)="selected.set($event)"
+  unavailableLabel="この期間の記録はありません。" />
+```
+
+- 各点には `value`（値）、`label`（選択時の短い表示）、`tick`（省略目盛り）、`description`（時刻・値・単位を含む読み上げ）を指定します。例は `{ value: 9.2, label: '14:00', tick: '14時', description: '14時、風速 9.2 m/s' }` です。
+- `maximum` は正の有限値、`selected` は0から始まる有効な整数位置です。点が2つ未満、範囲外、非有限値、空の文言、選択位置の不整合がある場合は、操作を外し `unavailableLabel` を表示します。0は有効な値です。
+- `kind` の既定値は `bar` です。`line` では各点を通り、区間外の山や谷を描かない曲線にします。軸は利用先のロケールで整形し、時刻は左から右へ進みます。
+- 12点以下で幅が44remを超えるときは各点がボタンになります。それ以外は矢印キーやタッチで選べるスライダーです。`selectedChange` は新しい位置を通知します。選択中の値と単位はアプリ側でも見える場所に表示します。
+
 ## 端の領域と浮動表示
 
 0.9.0 では `Drawer` と `BottomSheet` は `angular/drawer`、`Popover`、`Tooltip`、`HoverCard`、`ConfirmPopover`、`PopupTemplate` とポップアップの型は `angular/popup` から読み込みます。

@@ -6,13 +6,16 @@ Angular UI components and a configurable design foundation, generated from YAML 
 
 Define colors, typography, spacing, dimensions and shapes once. Generate Angular source, two-layer design tokens, a Tailwind theme, AI development guidance and a source checker together.
 
-## Try five interactive designs
+## Try three designs on the same screen
 
-[![Orbit playback in the Island Observatory demo](https://raw.githubusercontent.com/ist-h-i/ui-foundation/v0.9.0/examples/gallery/orbit.png)](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery)
+![Daylight showing hourly wind and a five-station map at East cape](examples/gallery/overview-en.jpg)
 
-Play or scrub a satellite pass, turn the pages of a field journal, compare hourly observations, review a visit and sort a station table. Change **Profile** on the same screen to compare type, surfaces and spacing while keeping your input. Angular and `PlaybackController` implement the interactions.
+Switch between **Daylight**, **Slipstream** and **Woodcut** on six screens. Compare hourly readings, edit a request, play a satellite pass, read a journal, locate stations or plan a visit. Each language has 18 interactive examples and three static editions of the complete journal that work with JavaScript disabled.
 
-In the [source checkout](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery) run `npm ci` and `npm start`, then open `http://127.0.0.1:4183/gallery.html?lang=en`. The gallery uses five profiles from `examples/ui.config.gallery.yaml`. New apps start with the two smaller examples, `guided` and `dense`.
+From this source tree, run `npm ci` and `npm start`, then open the [sample directory](http://127.0.0.1:4183/samples-en.html). After the build, open `dist/samples/samples-en.html` to explore offline.
+
+- **Use the whole app.** Run `npm run samples:starter` from this checkout to export the local library, editable Angular app, artwork and configuration into a new folder. Follow its README to build it.
+- **Use the settings.** See the [three-design YAML](examples/ui.config.showcase.yaml) and [consumer guide](docs/ui-library-consumer-guide.en.md#use-the-three-designs). The normal `init` command still starts with the two application profiles `guided` and `dense`.
 
 ## Get started
 

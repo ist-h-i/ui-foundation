@@ -6,16 +6,16 @@ type DisplayProfile = 'guided' | 'dense';
 const pageErrors = new WeakMap<Page, string[]>();
 const profileStyles = {
   guided: {
-    backgroundColor: 'rgb(24, 86, 166)', fontSize: '18px', paddingX: '24px', paddingY: '12px', radius: '12px',
-    canvas: 'rgb(232, 242, 255)', surface: 'rgb(255, 255, 255)', surfaceRadius: '24px',
-    text: 'rgb(20, 47, 87)', muted: 'rgb(56, 84, 119)', border: 'rgb(98, 126, 168)',
-    font: 'ui-rounded, "Hiragino Maru Gothic ProN", "Yu Gothic UI", Meiryo, system-ui, sans-serif',
+    backgroundColor: 'rgb(0, 92, 233)', fontSize: '18px', paddingX: '16px', paddingY: '8px', radius: '12px',
+    canvas: 'rgb(243, 245, 249)', surface: 'rgb(255, 255, 255)', surfaceRadius: '24px',
+    text: 'rgb(17, 30, 48)', muted: 'rgb(88, 101, 117)', border: 'rgb(124, 135, 150)', divider: 'rgb(218, 225, 234)',
+    font: '-apple-system, BlinkMacSystemFont, system-ui, "Hiragino Sans", "Yu Gothic UI", sans-serif',
     tableX: '16px', tableY: '12px', lineHeight: '28.8px',
   },
   dense: {
-    backgroundColor: 'rgb(23, 92, 58)', fontSize: '16px', paddingX: '16px', paddingY: '8px', radius: '4px',
-    canvas: 'rgb(219, 236, 225)', surface: 'rgb(244, 250, 246)', surfaceRadius: '4px',
-    text: 'rgb(16, 47, 37)', muted: 'rgb(53, 87, 73)', border: 'rgb(83, 114, 99)',
+    backgroundColor: 'rgb(0, 104, 83)', fontSize: '16px', paddingX: '12px', paddingY: '8px', radius: '8px',
+    canvas: 'rgb(240, 245, 244)', surface: 'rgb(252, 254, 253)', surfaceRadius: '12px',
+    text: 'rgb(20, 37, 35)', muted: 'rgb(75, 97, 93)', border: 'rgb(116, 130, 126)', divider: 'rgb(213, 225, 222)',
     font: 'Arial, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", system-ui, sans-serif',
     tableX: '12px', tableY: '8px', lineHeight: '24px',
   },
@@ -153,7 +153,7 @@ test('guidedとdenseの切替を部品とTailwind utilityの実際の色・書�
     const cell = page.getByTestId('basic-table-row').first().getByRole('cell').first();
     await expect(cell).toHaveCSS('font-family', expectedFontFamily);
     await expect(cell).toHaveCSS('line-height', values.lineHeight);
-    await expect(cell).toHaveCSS('border-bottom-color', values.border);
+    await expect(cell).toHaveCSS('border-bottom-color', values.divider);
     expect(await cell.evaluate((element) => ({ x: getComputedStyle(element).paddingLeft, y: getComputedStyle(element).paddingTop })))
       .toEqual({ x: values.tableX, y: values.tableY });
   }

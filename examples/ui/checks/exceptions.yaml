@@ -1,19 +1,107 @@
+- file: examples/gallery/directory/directory.css
+  rule: literal-token
+  source: "@container ui-composition (width < 56rem)"
+  reason: タイトルと3つのデザイン名が一行に収まらなくなる前に説明とリンクを別の行に移す。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: examples/gallery/directory/directory.css
+  rule: literal-token
+  source: "@container ui-composition (width < 40rem)"
+  reason: 見本の図版を縦に並べ、リンクには各デザインの見出しと共通の記号を残す。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: examples/gallery/directory/directory.css
+  rule: literal-token
+  source: "@container ui-composition (width < 18rem)"
+  reason: 文字拡大時は補助的な図版と矢印を外して、名称と操作領域の幅を確保する。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: examples/gallery/edition/edition.css
+  rule: literal-token
+  source: "@container ui-composition (min-width: 56rem)"
+  reason: 見開きの左右に25文字と中央の余白が収まるときに2列とし、文字拡大時は縦に通読できるようにする。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: examples/gallery/weather/weather.html
+  rule: literal-token
+  source: '<pattern id="mesh" width="40" height="40" patternUnits="userSpaceOnUse"> :: width:40'
+  reason: 略図の480×360座標系を12×9区画に分ける地図の方眼。地図自体の表示寸法や部品の余白には用いない。
+- file: examples/gallery/weather/weather.html
+  rule: literal-token
+  source: '<pattern id="mesh" width="40" height="40" patternUnits="userSpaceOnUse"> :: height:40'
+  reason: 略図の480×360座標系を12×9区画に分ける地図の方眼。地図自体の表示寸法や部品の余白には用いない。
+- file: examples/gallery/weather/weather.html
+  rule: literal-token
+  source: '<use href="#coast" stroke-width="44"/> :: stroke-width:44'
+  reason: 略図の480×360座標系で海岸線からの距離を描き分ける等深線の幅。地図自体の表示寸法や部品の余白には用いない。
+- file: examples/gallery/weather/weather.html
+  rule: literal-token
+  source: '<use href="#coast" stroke-width="23"/> :: stroke-width:23'
+  reason: 略図の480×360座標系で海岸線からの距離を描き分ける等深線の幅。地図自体の表示寸法や部品の余白には用いない。
+- file: examples/gallery/weather/weather.html
+  rule: literal-token
+  source: '<use href="#coast" stroke-width="8"/> :: stroke-width:8'
+  reason: 略図の480×360座標系で海岸線からの距離を描き分ける等深線の幅。地図自体の表示寸法や部品の余白には用いない。
+- file: templates/angular/composition.css
+  rule: literal-token
+  source: "@container ui-composition (max-width: 74rem)"
+  reason: 2つの補助操作の領域と中央の5項目の衝突を防ぐため、外側を詰めてから項目ごとの幅を可変にする。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: templates/angular/composition.css
+  rule: literal-token
+  source: "@container ui-composition (width < 56rem)"
+  reason: 中央のナビを下端に移す際、最終操作の後にも同じ高さの領域を取り、スクロールして操作できるようにする。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: templates/angular/composition.css
+  rule: literal-token
+  source: "@container ui-composition (max-width: 20rem)"
+  reason: 5項目の操作領域とキーボードのフォーカス枠を確保するため横の余白を詰める。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: templates/angular/composition.css
+  rule: literal-token
+  source: "@container ui-composition (max-width: 16rem)"
+  reason: 拡大でリンクが2行以上になるとき、ナビの固定をやめて本文の隠れを防ぐ。CSS変数を参照できないコンテナクエリの条件に限定する。
 - file: examples/gallery/gallery.css
   rule: literal-token
-  source: "@media (max-width: 46rem)"
-  reason: スマホ幅で外側の余白を既存の小さい役割に切り替える境界。メディアクエリではCSS変数を参照できないため、条件にだけ長さを指定する。
+  source: "@container ui-composition (width < 56rem)"
+  reason: 上部に5画面を並べる幅がなくなる位置で、アイコンと名前を画面下部に移す。観測会と手帖も同じ幅で縦に読む配置に変わる。CSS変数を参照できないコンテナクエリの条件に限定する。
 - file: examples/gallery/gallery.css
   rule: literal-token
-  source: "@container (max-width: 44em)"
-  reason: ナビと見出し、12個の操作領域を並べられるかを実効文字サイズと内容幅で判断する。コンテナクエリの条件ではCSS変数を参照できず、操作領域自体には既存の役割を使う。
+  source: "@container ui-composition (max-width: 20rem)"
+  reason: 周辺の余白を縮めて3日分の日付の横幅を確保する。目盛りが重なる衛星図では中央の補助時刻を省く。CSS変数を参照できないコンテナクエリの条件に限定する。
 - file: examples/gallery/gallery.css
   rule: literal-token
-  source: "@container (max-width: 30em)"
-  reason: 表の補助の棒と略図の地名を併記できる幅をそれぞれの文字サイズで判定する。コンテナクエリの条件ではCSS変数を参照できず、表の地名・数値・単位は全幅で残す。
-- file: examples/gallery/gallery.css
+  source: "@container ui-composition (max-width: 16rem)"
+  reason: 狭い幅で文字を拡大した場合、観測日を縦に並べ、画面名を複数行に分けて操作領域が重ならないようにする。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: examples/gallery/weather/weather.css
   rule: literal-token
-  source: "@container (max-width: 16em)"
-  reason: 文字拡大で3列が収まらない実効幅では地点名を上段に、選択肢を縦並びにし、図の補助目盛りを間引く。コンテナクエリの条件ではCSS変数を参照できず、余白には既存の役割を使う。
+  source: "@container stations (width < 24rem)"
+  reason: 地点表の中で名前と2つの値を横並びに保つため、セルの余白を詰める。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: examples/gallery/weather/weather.css
+  rule: literal-token
+  source: "@container stations (width < 18rem)"
+  reason: 表内の気温と風速を拡大しても読めるように地点名を上段に移す。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: examples/gallery/weather/weather.css
+  rule: literal-token
+  source: "@container ui-composition (max-width: 74rem)"
+  reason: 右側の5地点と左側の毎時のグラフを表示したまま、主欄を優先した列幅に切り替える。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: examples/gallery/weather/weather.css
+  rule: literal-token
+  source: "@container ui-composition (width < 56rem)"
+  reason: 詳細グラフと比較表の併記をやめ、比較先への明示的な導線を表示する。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: examples/gallery/weather/weather.css
+  rule: literal-token
+  source: "@container ui-composition (max-width: 36rem)"
+  reason: 灯台、風の軌跡、版画の主題と文字を重ねないよう、挿絵を小画面向けの構図に切り替える。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: examples/gallery/weather/weather.css
+  rule: literal-token
+  source: "@container ui-composition (max-width: 20rem)"
+  reason: 風速と単位が狭い幅でも1行に残る見出しサイズを選ぶ。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: examples/gallery/weather/weather.css
+  rule: literal-token
+  source: "@container ui-composition (max-width: 16rem)"
+  reason: 文字拡大に合わせて集計を縦並びにし、画像と重なる読み値の背後を落ち着かせる。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: examples/gallery/applications/editor.css
+  rule: literal-token
+  source: "@container ui-composition (width < 56rem)"
+  reason: 申請名と入力欄が切れないよう一覧と編集を切り替える単一画面にする。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: examples/gallery/applications/editor.css
+  rule: literal-token
+  source: "@container ui-composition (min-width: 56rem)"
+  reason: 一覧と本文がそれぞれ読める幅を確保できるときに限り、下書き一覧を並べて表示する。CSS変数を参照できないコンテナクエリの条件に限定する。
+- file: examples/gallery/applications/editor.css
+  rule: literal-token
+  source: "@container ui-composition (min-width: 75rem)"
+  reason: 編集面を保ったまま比較欄を置ける幅から保存前後の変更点を右に常時表示する。CSS変数を参照できないコンテナクエリの条件に限定する。
 - file: examples/gallery/gallery.css
   rule: literal-token
   source: '.print, .journal .print{object-position: center 56%}'
@@ -26,10 +114,6 @@
   rule: literal-token
   source: '.journal .dusk{object-position: center 8%}'
   reason: 夕方の絵では月、灯台の光源と船をすべて見せるため、他の章より上に焦点を置く。
-- file: examples/gallery/gallery.css
-  rule: literal-token
-  source: '.scrub input[type="range"]{inline-size: calc(100% + var(--ui-size-icon))}'
-  reason: 先頭と末尾の棒の中心間距離にネイティブつまみの直径を足す。時刻の投影を保つための相対寸法で、直径は意味トークンから取得する。
 - file: templates/angular/specialist-browser.ts
   rule: token-category
   source: inline-size:var(--ui-text-body)
@@ -1050,3 +1134,19 @@
   rule: literal-token
   source: ".scale > span:last-child{transform: translateX(-100%)}"
   reason: 最終時刻の文字列は実幅だけ戻し、右端を軸の終端に合わせて横にはみ出さないようにする。
+- file: templates/angular/composition.css
+  rule: literal-token
+  source: "@container ui-composition (min-width: 56rem)"
+  reason: 主欄と補助欄が並べられるホスト幅の境界。コンテナクエリ内では変数を参照できない。欄幅・余白・見出しは同じプロファイルの役割から取得する。
+- file: templates/angular/reading-plot.css
+  rule: literal-token
+  source: "@container ui-readings (max-width: 44rem)"
+  reason: 12個のボタンと左右の軸・時刻が重なる前に単一のスライダーに切り替える境界。可変の部品幅を条件にするためクエリ内で変数を参照できない。
+- file: templates/angular/reading-plot.css
+  rule: literal-token
+  source: "@container ui-readings (max-width: 18rem)"
+  reason: 拡大時に時刻を読める幅を守る境界。変数を参照できないクエリ条件だけに固定の長さを使い、選択中の時刻をグラフの幅いっぱいに収める。
+- file: templates/angular/reading-plot.css
+  rule: literal-token
+  source: '.scrub input[type="range"]{inline-size: calc(100% + var(--ui-size-icon))}'
+  reason: つまみ中心の可動範囲を最初と最後の標本の中心に一致させる。固定余白とは独立の投影寸法で、つまみの直径は意味トークンを使う。

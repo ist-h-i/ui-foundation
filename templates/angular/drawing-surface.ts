@@ -45,6 +45,9 @@ const directions: Record<string,DrawingPoint> = {
       user-select: none; -webkit-user-select: none; touch-action: none;
     }
     [data-surface]::before { content: ''; display: block; block-size: var(--ui-size-visualization-viewport); }
+    :host(.ui-drawing-figure) [data-surface].read-only { background: transparent; }
+    :host(.ui-drawing-figure) [data-surface].read-only:not(:focus-visible) { outline: none; }
+    :host(.ui-drawing-figure) .read-only > .page-guides { display: none; }
     [data-surface]:focus-visible { outline: var(--ui-border-focus) solid var(--ui-color-focus);
       outline-offset: calc(-1 * var(--ui-border-focus)); }
     [data-surface][aria-disabled=true] { touch-action: auto; cursor: not-allowed; }
@@ -63,7 +66,7 @@ const directions: Record<string,DrawingPoint> = {
       font-size: var(--ui-text-small); pointer-events: none; overflow-wrap: anywhere; }
   `,
   template:`
-    <div #surface data-surface role="region" [attr.tabindex]="disabled()?-1:0"
+    <div #surface data-surface role="region" [class.read-only]="readonly()" [attr.tabindex]="disabled()?-1:0"
       [attr.aria-label]="label().trim() || text('uiFoundation.drawing.surfaceLabel')"
       [attr.aria-describedby]="helpId" [attr.aria-disabled]="blocked()" [attr.aria-busy]="busy()"
       [attr.data-renderer]="usingCanvas()?'canvas':'svg'" [attr.data-preview]="previewing()"
@@ -71,7 +74,7 @@ const directions: Record<string,DrawingPoint> = {
       (pointercancel)="abort($event,'pointercancel')" (lostpointercapture)="abort($event,'capture-lost')"
       (blur)="cancel('blur')" (window:blur)="cancel('blur')" (window:pagehide)="cancel('blur')" (document:visibilitychange)="visibility()"
       (wheel)="wheel($event)">
-      <svg aria-hidden="true">
+      <svg aria-hidden="true" class="page-guides">
         <defs><pattern #grid [attr.id]="gridId" patternUnits="userSpaceOnUse"><circle/></pattern></defs>
         <rect #paper data-paper/>
         <rect #dots [attr.fill]="'url(#'+gridId+')'"/>

@@ -2,7 +2,26 @@
 
 [作例と起動方法](../../examples/gallery/README.md) · [共通設計基準](../design.md#全ページと部品に共通する設計基準) · [操作試験](../../tests/ui/profile-gallery.spec.ts)
 
-## 何が不足していたか
+## 採用した目標画面と生成側の責務
+
+風速と申請編集を3デザイン、スマートフォン幅390 CSS pxとPC幅1360 CSS pxで比べた12画面が今回の基準。元の画像案は変更していない。Webの操作領域にブラウザー外の時刻、電池、ホームバーを描き足さず、操作とデータを実装する。画像は写真や挿絵の素材としてだけ使い、見出し、数値、時刻、表、フォーカス、状態表示は実際に変化する。
+
+| 見比べた画面 | 採った判断 | 実装上の確認先 |
+| --- | --- | --- |
+| [Flighty](https://flighty.com/) | 写真と操作領域の境界を決め、灯台と時刻を隠さない。グラフは一定の背景に載せる。 | [風速のレイアウト](../../examples/gallery/weather/weather.css) |
+| [Tide Guide](https://tideguide.com/) | 数値、単位、選択時刻をひとまとまりにし、同じ時刻を図で追えるようにする。 | [測定値と図](../../templates/angular/reading-plot.ts)と[目盛りの実座標](../../tests/ui/gallery-experience.spec.ts) |
+| [Moonlitt の掲載画面](https://www.apple.com/newsroom/2026/06/apple-reveals-winners-of-the-2026-apple-design-awards/) | AとCでは空の面積と図版の切り取り位置を画面幅に合わせる。文字を灯台や鳥に重ねない。 | [図版と測定値](../../examples/gallery/weather/weather.html) |
+| [Apple ヘルスケア](https://support.apple.com/ja-jp/104997) | 申請名、区分、補足を関係のある項目としてまとめ、保存操作を区別する。 | [入力と変更点](../../examples/gallery/applications/editor.html) |
+| [Adobe Premiere](https://helpx.adobe.com/uk/premiere/mobile/get-started/workspace-overview.html) | Bでは作業面と周辺操作に明度差をつけ、強い色を選択と確定に絞る。 | [表示設定B](../../examples/ui/tokens/profiles/flow.yaml) |
+| [Mercury Insights](https://mercury.com/insights) | PCでは時間変化を左、同じ時刻の地点差を右に置く。スマートフォンでは別の画面に移動しても地点を保つ。 | [地点と時刻の状態](../../examples/gallery/weather/weather.ts)と[一覧の移動](../../examples/gallery/main.ts) |
+
+各社の画面を見て構成を決めた。各社の素材は配布例に含めていない。実際の利用者の好みや、比較した製品と同等の操作性を証明する試験は行っていない。
+
+- **生成側**では、値の書体、図の系列、選択、罫線、補助欄、余白などを[用途ごとの役割](../../src/roles.ts)で解決する。[構成用CSS](../../templates/angular/composition.css)は、同じナビの位置、複数欄、入力群、数値の大きさを利用可能な幅に合わせる。`ReadingPlot` は等間隔のデータだけを受け取り、不足した地点の推移を作らない。
+- **サンプル側**では、[設定](../../examples/ui.config.gallery.yaml)、図版、5地点、申請データ、保存条件と原稿を所有する。[一覧](../../examples/gallery/directory/build.mjs)は6画面と[静的版](../../examples/gallery/edition/build.mjs)を各3デザインに展開する。衛星の再生も手帖の静的版も各デザインで使える。`print` は見た目の名前で、印刷機能の有無とは独立している。
+- **別アプリでの再現**には [スターターの書き出し](../../scripts/export-sample-source.mjs)を使う。ローカルのパッケージと設定から作り直し、専用のフォルダで実行できる。単一YAMLのダウンロードでは作例固有の検査例外を外す。
+
+## 初期の5画面で不足していたこと
 
 基準は `feat/hig-ui-consistency` の `6bd33e704c2332b75844d6ee53b99ddddaa4382e`。5画面には表示設定、入力保持、並べ替え、再生時計が既にあった。一方、訪問者には「段階入力」から目的を推測する必要があり、予約時刻は確認後にしか読めなかった。風速は狭幅で3段に分かれ、衛星の図の視線と数値には食い違いがあった。**同じ部品を配置しても、判断に必要な情報の順番、図の意味、読ませたい部分の強弱は画面側で決める必要がある。**
 
@@ -65,11 +84,11 @@ git ls-tree -r --name-only 2a3c554601c4d5839e759752ff04da3cdfeed671 research/dyn
 | [BRUTUS.jp の神津島特集](https://brutus.jp/post-99424/) | 章を変えても図版の役割が弱い | 朝・昼・夕で別の情景を描く。目次・見出し・本文・代替テキストを同じ選択から切り替え、狭幅での切り抜きを確認 |
 | [Stellarium Web の星図](https://stellarium.com/sky/?lat=34.2&lng=139.13&elev=25) | 図の真上と、最高仰角62°の数値が一致しない | 横軸を時刻、縦軸を仰角にした説明図を採用。21時06分の最高点と両端、途中への巻き戻しを確認。実際の衛星軌道の予報には使えない |
 
-## 最初の表示から分かること
+## 第1段階で最初の表示から分かるようにしたこと
 
 小さな画面では下部の注記や選択欄がまだ見えない場合がある。観測値を本物と取り違えないよう、一覧と時間別の両方で、見出しのそばに「架空データ」と記す。観測会は候補日を先に示し、確認中は選んだ日だけを示す。手帖では本文を読む前に現在の時間帯と全三話のうちの一話だと分かるようにする。文字を拡大したときも[最初の表示と章の切り替え](../../tests/ui/profile-gallery.spec.ts)を確認する。
 
-## どこへ取り込んだか
+## 第1段階でどこへ取り込んだか
 
 - **共通にしたもの**　[ラジオ選択肢の表示](../../templates/angular/styles.css)は短い選択肢の比較を助ける任意のクラス。ネイティブ入力と標準のラベルを維持する。[画面設計手順](../../skills/ui-development/references/screen-design.md)に、先に見せる判断材料、比較軸、戻り先、欠測、動き低減の確認を追加した。
 - **設定例に置いたもの**　[用途別の役割](../../examples/ui/tokens/semantic.yaml)で共通外周、ナビ、主題、区切り線を指定する。既存アプリへの必須設定は増やさず、プロファイル固有の色や密度を保つ。

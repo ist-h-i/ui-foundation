@@ -3,10 +3,10 @@ muted: { type: color, value: '#526075' }
 white: { type: color, value: '#ffffff' }
 canvas: { type: color, value: '#f5f7fa' }
 outline: { type: color, value: '#778496' }
-blue: { type: color, value: '#1856a6' }
-blue-hover: { type: color, value: '#10427f' }
-green: { type: color, value: '#175c3a' }
-green-hover: { type: color, value: '#0f462c' }
+blue: { type: color, value: '#005ce9' }
+blue-hover: { type: color, value: '#064eba' }
+green: { type: color, value: '#006853' }
+green-hover: { type: color, value: '#005141' }
 red: { type: color, value: '#a32121' }
 red-hover: { type: color, value: '#801919' }
 success-wash: { type: color, value: '#eaf6ef' }
@@ -15,32 +15,29 @@ warning-wash: { type: color, value: '#fff4d6' }
 error-wash: { type: color, value: '#fff0ef' }
 disabled-wash: { type: color, value: '#e7ebf0' }
 backdrop: { type: color, value: '#172033' }
-aurora: { type: color, value: '#7ef5db' }
-paper: { type: color, value: '#fff4de' }
-paper-rule: { type: color, value: '#ddcfb4' }
-sunlight: { type: color, value: '#ffdf56' }
-reading-font:
-  type: fontFamily
-  value: 'Georgia, "Hiragino Mincho ProN", "Yu Mincho", serif'
-guided-ink: { type: color, value: '#142f57' }
-guided-muted: { type: color, value: '#385477' }
-guided-canvas: { type: color, value: '#e8f2ff' }
-guided-outline: { type: color, value: '#627ea8' }
-guided-disabled: { type: color, value: '#d7e3f4' }
-guided-shadow: { type: color, value: '#b4cdf0' }
-dense-ink: { type: color, value: '#102f25' }
-dense-muted: { type: color, value: '#355749' }
-dense-canvas: { type: color, value: '#dbece1' }
-dense-surface: { type: color, value: '#f4faf6' }
-dense-outline: { type: color, value: '#537263' }
-dense-disabled: { type: color, value: '#cbdad1' }
-dense-shadow: { type: color, value: '#8aa698' }
+guided-ink: { type: color, value: '#111e30' }
+guided-muted: { type: color, value: '#586575' }
+guided-canvas: { type: color, value: '#f3f5f9' }
+guided-outline: { type: color, value: '#7c8796' }
+guided-disabled: { type: color, value: '#e5e9ef' }
+guided-rule: { type: color, value: '#dae1ea' }
+guided-selection: { type: color, value: '#eaf2ff' }
+guided-shadow: { type: color, value: '#b7c4d6' }
+dense-ink: { type: color, value: '#142523' }
+dense-muted: { type: color, value: '#4b615d' }
+dense-canvas: { type: color, value: '#f0f5f4' }
+dense-surface: { type: color, value: '#fcfefd' }
+dense-outline: { type: color, value: '#74827e' }
+dense-disabled: { type: color, value: '#deebe6' }
+dense-rule: { type: color, value: '#d5e1de' }
+dense-selection: { type: color, value: '#e5f2ee' }
+dense-shadow: { type: color, value: '#b7cbc4' }
 system-font:
   type: fontFamily
   value: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
 guided-font:
   type: fontFamily
-  value: 'ui-rounded, "Hiragino Maru Gothic ProN", "Yu Gothic UI", Meiryo, system-ui, sans-serif'
+  value: '-apple-system, BlinkMacSystemFont, system-ui, "Hiragino Sans", "Yu Gothic UI", sans-serif'
 dense-font:
   type: fontFamily
   value: 'Arial, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", system-ui, sans-serif'
@@ -57,6 +54,11 @@ text-guided: { type: length, value: 1.125rem }
 text-dense: { type: length, value: 1rem }
 small-guided: { type: length, value: 1rem }
 small-dense: { type: length, value: 0.875rem }
+page-guided: { type: length, value: 2rem }
+page-dense: { type: length, value: 1.625rem }
+measure: { type: length, value: 5.125rem }
+measure-wide: { type: length, value: 6.9375rem }
+caption: { type: length, value: 0.8125rem }
 display-title: { type: length, value: 3rem }
 heading-guided: { type: length, value: 1.75rem }
 heading-dense: { type: length, value: 1.5rem }
@@ -77,13 +79,15 @@ space-16: { type: length, value: 16px }
 space-24: { type: length, value: 24px }
 space-32: { type: length, value: 32px }
 round-guided: { type: length, value: 12px }
-round-dense: { type: length, value: 4px }
+round-dense: { type: length, value: 8px }
 surface-guided: { type: length, value: 24px }
-surface-dense: { type: length, value: 4px }
+surface-dense: { type: length, value: 12px }
 control-minimum: { type: length, value: 44px }
 icon: { type: length, value: 20px }
 dialog: { type: length, value: 640px }
 content: { type: length, value: 1120px }
+workspace: { type: length, value: 1360px }
+inspector: { type: length, value: 312px }
 table-column-min: { type: length, value: 128px }
 table-viewport: { type: length, value: 480px }
 input-max-height: { type: length, value: 320px }
@@ -116,3 +120,95 @@ focus-width: { type: length, value: 3px }
 focus-offset: { type: length, value: 3px }
 duration: { type: duration, value: 180ms }
 easing: { type: easing, value: ease-out }
+
+# coast
+coast-air: { type: color, value: '#dbedff' }
+coast-sky: { type: color, value: '#ddecff' }
+coast-tint: { type: color, value: '#dceaff' }
+coast-active: { type: color, value: '#0a4494' }
+coast-inspector: { type: color, value: '#f5f8fc' }
+coast-alternate: { type: color, value: '#8436ab' }
+coast-lilac: { type: color, value: '#f4e6fa' }
+coast-sea: { type: color, value: '#e2f2ff' }
+coast-shore: { type: color, value: '#ebf6e3' }
+coast-contour: { type: color, value: '#408678' }
+coast-pin: { type: color, value: '#265e79' }
+coast-sun: { type: color, value: '#cc6500' }
+# flow
+flow-base: { type: color, value: '#0b0e18' }
+flow-ink: { type: color, value: '#f3f6ff' }
+flow-muted: { type: color, value: '#a7b4ca' }
+flow-lime: { type: color, value: '#d3fa63' }
+flow-hover: { type: color, value: '#c6f142' }
+flow-panel: { type: color, value: '#171d2b' }
+flow-line: { type: color, value: '#303849' }
+flow-border: { type: color, value: '#8999b6' }
+flow-tint: { type: color, value: '#283041' }
+flow-rail: { type: color, value: '#101521' }
+flow-inspector: { type: color, value: '#141a27' }
+flow-alternate: { type: color, value: '#e7c3ff' }
+flow-plum: { type: color, value: '#32203e' }
+flow-lilac: { type: color, value: '#b5c1ff' }
+flow-peak: { type: color, value: '#9faaff' }
+flow-trough: { type: color, value: '#4853ab' }
+flow-sky: { type: color, value: '#1a1e42' }
+flow-danger: { type: color, value: '#ffb79f' }
+flow-error: { type: color, value: '#44212e' }
+flow-success: { type: color, value: '#8ff3d0' }
+flow-forest: { type: color, value: '#15312b' }
+flow-warning: { type: color, value: '#f5da81' }
+flow-warm: { type: color, value: '#3d2d16' }
+flow-sea: { type: color, value: '#121e32' }
+flow-shore: { type: color, value: '#202e50' }
+flow-contour: { type: color, value: '#7c92ff' }
+# print
+print-paper: { type: color, value: '#fbf6eb' }
+print-ink: { type: color, value: '#132e36' }
+print-muted: { type: color, value: '#5a615f' }
+print-accent: { type: color, value: '#b83214' }
+print-line: { type: color, value: '#ccc8b9' }
+print-tint: { type: color, value: '#f2dfce' }
+print-border: { type: color, value: '#777b71' }
+print-rail: { type: color, value: '#f1ecdd' }
+print-disabled: { type: color, value: '#eae4d5' }
+print-sea: { type: color, value: '#ebe7d6' }
+print-shore: { type: color, value: '#f9f4e8' }
+print-contour: { type: color, value: '#204548' }
+# Editorial type and dimensions. Geometry is independent of the spacing scale.
+titling-font:
+  type: fontFamily
+  value: '"Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif CJK JP", Georgia, serif'
+display-font:
+  type: fontFamily
+  value: 'Baskerville, "Times New Roman", serif'
+print-measure: { type: length, value: 4.5rem }
+flow-measure: { type: length, value: 6.25rem }
+brand: { type: length, value: 1.375rem }
+micro: { type: length, value: 0.75rem }
+label: { type: length, value: 0.9375rem }
+tight: { type: number, value: 1 }
+medium: { type: number, value: 500 }
+pill: { type: length, value: 100rem }
+square: { type: length, value: 0px }
+press: { type: length, value: 3px }
+media: { type: length, value: 20px }
+rail: { type: length, value: 316px }
+comparison: { type: length, value: 400px }
+hero: { type: length, value: 300px }
+chart: { type: length, value: 220px }
+chart-small: { type: length, value: 136px }
+station: { type: length, value: 22px }
+bar: { type: length, value: 30px }
+chapter: { type: length, value: 36rem }
+masthead: { type: length, value: 88px }
+nav-item: { type: length, value: 96px }
+nav-height: { type: length, value: 68px }
+action: { type: length, value: 56px }
+focus-ring: { type: length, value: 4px }
+reading: { type: number, value: 1.85 }
+plot-density: { type: number, value: 0.26 }
+guide-density: { type: number, value: 0.58 }
+landscape-sky: { type: color, value: '#438ee8' }
+landscape-water: { type: color, value: '#0b677f' }
+landscape-sun: { type: color, value: '#ffb450' }
+landscape-forest: { type: color, value: '#143b46' }

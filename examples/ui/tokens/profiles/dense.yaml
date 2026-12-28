@@ -14,7 +14,8 @@ color.muted: dense-muted
 color.surface: dense-surface
 color.background: dense-canvas
 color.border: dense-outline
-color.divider: dense-disabled
+color.divider: dense-rule
+color.selected-surface: dense-selection
 color.action: green
 color.action-hover: green-hover
 color.link: green
@@ -27,13 +28,13 @@ leading.body: dense-leading
 text.body: text-dense
 text.small: small-dense
 text.heading: heading-dense
-text.page-title: heading-dense
+text.page-title: page-dense
 text.section-title: section-title-dense
 text.subheading: subheading-dense
 space.page: space-16
 space.section: space-24
 space.field: space-16
-space.control-x: space-16
+space.control-x: space-12
 space.control-y: space-8
 space.control-gap: space-8
 space.table-x: space-12

@@ -10,7 +10,7 @@ test('狭幅で文字を拡大しても、読む前に日程・章・架空の�
   await page.setViewportSize({width:320, height:890});
   await page.goto('/gallery.html?scene=guided');
   await page.evaluate(() => document.documentElement.style.fontSize = '200%');
-  const context = page.locator('section .kicker');
+  const context = page.locator('section .kicker:visible');
   await expect(context).toHaveText('8月12・13・14日');
   await expect(context).toBeInViewport({ratio:1});
   const place = page.getByText('観測ドーム前に集合', {exact:true});
@@ -38,7 +38,8 @@ test('狭幅で文字を拡大しても、読む前に日程・章・架空の�
 
 test('同じ予約フォームの配色と書体を切り替え、画面を移動しても日付と人数を保持する', async ({ page }) => {
   await page.goto('/gallery.html?scene=guided');
-  const profile = page.getByRole('combobox', { name: '表示設定' });
+  const panel = page.getByRole('dialog', { name: '表示設定' });
+  const profile = (name:string) => panel.getByRole('radio',{name});
   const date = page.getByRole('radio', { name: '8月14日' });
   const guests = page.getByRole('combobox', { name: '参加人数' });
   const review = page.getByRole('button', { name: '内容を確認' });
@@ -50,47 +51,50 @@ test('同じ予約フォームの配色と書体を切り替え、画面を移�
   const settings = page.getByRole('button', {name:'表示設定'});
   await expect(settings).toHaveAttribute('aria-expanded', 'false');
   await settings.press('Enter');
-  await settings.press('Escape');
+  await expect(panel).toBeVisible();
+  await page.keyboard.press('Escape');
   await expect(settings).toHaveAttribute('aria-expanded', 'false');
   await settings.press('Enter');
 
   const colors = new Set<string>();
-  const fonts = new Set<string>();
-  for (const id of ['guided', 'dense', 'orbit', 'journal', 'signal']) {
-    await profile.selectOption(id);
-    await expect(page.getByRole('main')).toHaveAttribute('data-ui-profile', id);
-    await expect(date).toBeChecked();
-    await expect(guests).toHaveValue('4');
-    for (const select of [profile, guests]) {
-      const box = await select.evaluate(readSelectGeometry, 'ltr' as const);
-      expect(box.height).toBeGreaterThanOrEqual(44);
-      expect(box.arrowInset).toBeGreaterThanOrEqual(id === 'signal' ? 12 : id === 'dense' ? 16 : 24);
-      expect(box.padding).toBeGreaterThanOrEqual(box.arrowInset + box.arrowWidth + 4);
-    }
-    await expect(profile.locator('option[value=""]')).toHaveText('未選択');
-    const style = await review.evaluate(button => {
-      const { backgroundColor, fontFamily } = getComputedStyle(button);
-      return { backgroundColor, fontFamily };
+  const headings = new Set<string>();
+  const corners = new Set<string>();
+  for (const [id, name] of [['coast','光と余白'],['flow','風の軌跡'],['print','版画と活字']]) {
+    await profile(name).press('Space');
+    await expect(profile(name)).toBeChecked();
+    await expect(page.locator('main')).toHaveAttribute('data-ui-profile', id);
+    await expect(page.locator('.visit input[value="08/14"]')).toBeChecked();
+    await expect(page.locator('#guests')).toHaveValue('4');
+    const box = await page.locator('#guests').evaluate(readSelectGeometry, 'ltr' as const);
+    expect(box.height).toBeGreaterThanOrEqual(44);
+    expect(box.arrowInset).toBeGreaterThanOrEqual(16);
+    expect(box.padding).toBeGreaterThanOrEqual(box.arrowInset + box.arrowWidth + 4);
+    const style = await page.locator('.review button').evaluate(button => {
+      const { backgroundColor, borderRadius } = getComputedStyle(button);
+      return {backgroundColor, borderRadius, heading: getComputedStyle(document.querySelector('h1')!).fontFamily};
     });
     colors.add(style.backgroundColor);
-    fonts.add(style.fontFamily);
+    corners.add(style.borderRadius);
+    headings.add(style.heading);
   }
-  expect(colors.size).toBe(5);
-  expect(fonts.size).toBe(5);
+  expect(colors.size).toBe(3);
+  expect(corners.size).toBe(3);
+  expect(headings.size).toBe(2);
   await page.emulateMedia({ forcedColors: 'active' });
-  await expect(profile).toHaveCSS('appearance', 'auto');
+  await expect(page.locator('#guests')).toHaveCSS('appearance', 'auto');
+  await expect(profile('版画と活字')).toBeChecked();
   await page.emulateMedia({ forcedColors: 'none' });
 
-  await profile.press('Escape');
+  await page.keyboard.press('Escape');
   await expect(settings).toBeFocused();
-  await expect(profile).toBeHidden();
+  await expect(panel).toBeHidden();
   await page.getByRole('button', { name: '島の手帖' }).click();
   await page.getByRole('radio', { name: '昼' }).press('Space');
   await expect(page.getByRole('heading', { name: '午後の風' })).toBeVisible();
   await page.getByRole('button', { name: '観測会' }).click();
   await settings.click();
-  await expect(profile).toHaveValue('guided');
-  await settings.click();
+  await expect(profile('版画と活字')).toBeChecked();
+  await panel.getByRole('button',{name:'閉じる'}).click();
   await review.click();
   await expect(page.locator('.visit .kicker')).toHaveText('8月14日');
   await expect(page.getByRole('status')).toContainText(/8月14日.*19:00.*4名/);
@@ -103,7 +107,7 @@ test('同じ予約フォームの配色と書体を切り替え、画面を移�
 
 test('衛星と観測時刻が再生に合わせて進み、一時停止で止まる', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await page.goto('/gallery.html');
+  await page.goto('/gallery.html?scene=orbit');
   const time = page.getByRole('slider', { name: '軌道上の時刻' });
   const satellite = page.getByTestId('satellite');
   const play = page.getByRole('button', { name: '再生', exact: true });
@@ -135,7 +139,7 @@ test('動き低減時もキーボードで時刻を指定し、風速を比較�
   const tab = nextControl(browserName);
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setViewportSize({ width: 320, height: 720 });
-  await page.goto('/gallery.html');
+  await page.goto('/gallery.html?scene=orbit');
   const time = page.getByRole('slider', { name: '軌道上の時刻' });
   const stations = page.getByRole('button', { name: '観測地点' });
   const settings = page.getByRole('button', { name: '表示設定' });
@@ -150,6 +154,8 @@ test('動き低減時もキーボードで時刻を指定し、風速を比較�
   await page.getByRole('button', { name: '風速' }).press('Enter');
   const hour = page.getByRole('slider', {name:'観測時刻'});
   await settings.press(tab);
+  await expect(page.getByRole('button',{name:/東の岬.*地点を選ぶ/})).toBeFocused();
+  await page.keyboard.press(tab);
   await expect(hour).toBeFocused();
   await hour.press('Home');
   await expect(hour).toHaveAttribute('aria-valuetext', '8:00 · 3.5 m/s');
@@ -160,10 +166,14 @@ test('動き低減時もキーボードで時刻を指定し、風速を比較�
   const wind = page.getByRole('columnheader', { name: '風速' });
   await expect(wind).toHaveAttribute('aria-sort', 'descending');
   await settings.press(tab);
+  for (const station of await page.getByRole('group', {name:'観測地点の略図'}).getByRole('button').all()) {
+    await expect(station).toBeFocused();
+    await page.keyboard.press(tab);
+  }
   await expect(wind.getByRole('button')).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(wind).toHaveAttribute('aria-sort', 'ascending');
-  await expect(page.getByRole('rowheader')).toHaveText(['北の入江', '観測所', '南灯台', '白砂の浜', '東の岬']);
+  await expect(page.getByRole('rowheader')).toHaveText(['5 北の入江', '4 観測所', '3 南灯台', '2 白砂の浜', '1 東の岬']);
   await page.keyboard.press(tab);
   await expect(page.getByRole('table').getByRole('button', { name: '北の入江' })).toBeFocused();
   await page.keyboard.press('Enter');
@@ -205,8 +215,10 @@ test('英語の見出しと目次は幅320px・文字200%でも単語の途中�
   await open('Visit', 'Star party');
   await open('Stations', 'Station readings');
   await page.getByRole('button', {name:'Profile'}).press('Enter');
-  await page.getByRole('combobox', {name:'Profile'}).selectOption('journal');
-  await expect(page.locator('main')).toHaveAttribute('data-ui-profile', 'journal');
+  await page.getByRole('radio', {name:/Woodcut/}).press('Space');
+  await expect(page.locator('main')).toHaveAttribute('data-ui-profile', 'print');
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toHaveCount(0);
   await checkWords('Station readings');
 
   await open('Journal', 'First light');
@@ -221,7 +233,7 @@ test('英語の5画面は幅320pxでページが横にはみ出さず、axeの�
   await page.goto('/gallery.html?lang=en');
   const scenes = page.getByRole('navigation', { name: 'Scenes' });
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  for (const [name, title, profile] of [
+  for (const [name, title, scene] of [
     ['Satellite', 'Over the island', 'orbit'],
     ['Journal', 'First light', 'journal'],
     ['Wind', 'Hourly wind', 'signal'],
@@ -233,12 +245,14 @@ test('英語の5画面は幅320pxでページが横にはみ出さず、axeの�
       await expect(page.getByRole('heading', { name: title })).toBeVisible();
       const settings = page.getByRole('button', {name:'Profile'});
       await settings.press('Enter');
-      await expect(page.getByRole('combobox', { name: 'Profile' })).toHaveValue(profile);
+      await expect(page.locator('main')).toHaveAttribute('data-scene', scene);
+      await expect(page.getByRole('radio', {name:/Daylight/})).toBeChecked();
       for (const placeholder of await page.locator('select option[value=""]').all()) {
         await expect(placeholder).toHaveText('No selection');
       }
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
-      await settings.press('Enter');
+      await page.keyboard.press('Escape');
+      await expect(settings).toBeFocused();
       const { violations } = await new AxeBuilder({ page }).analyze();
       expect(violations.filter(v => v.impact === 'serious' || v.impact === 'critical')).toEqual([]);
     });
@@ -308,7 +322,7 @@ test('予約の日付は拡大時に行を分け、強制色でもラジオと�
 test('予約と同じ選択肢を狭い親の中に置いても最終行だけが伸びない', async ({page}) => {
   await page.goto('/gallery.html?scene=guided');
   // Outside .visit the group receives only its shared layout, with no scene breakpoint.
-  const group = page.locator('ui-radio-group');
+  const group = page.locator('ui-radio-group:has(.ui-radio-option--choice)');
   await group.evaluate(el => {
     document.body.append(el);
     el.querySelectorAll('label span').forEach((label,i) => label.textContent = String.fromCharCode(65+i));
@@ -325,15 +339,15 @@ test('予約と同じ選択肢を狭い親の中に置いても最終行だけ�
 
 test('風速の切り替え中は幅が変わってもキーボードで続けられ、グラフの外からはフォーカスを奪わない', async ({page, browserName}) => {
   const resize = (width: number) => page.setViewportSize({width, height:800});
-  await resize(769);
+  await resize(753);
   await page.goto('/gallery.html?scene=signal');
   await page.getByRole('button', {name:'15:00 · 8.5 m/s'}).press('Space');
-  await resize(768);
+  await resize(752);
   const slider = page.getByRole('slider', {name:'観測時刻'});
   await expect(slider).toBeFocused();
   await page.keyboard.press('ArrowRight');
   await expect(slider).toHaveAttribute('aria-valuetext','16:00 · 6.1 m/s');
-  await resize(769);
+  await resize(753);
   await expect(page.getByRole('button', {name:'16:00 · 6.1 m/s'})).toBeFocused();
   await page.keyboard.press(nextControl(browserName));
   await expect(page.getByRole('button', {name:'17:00 · 5.9 m/s'})).toBeFocused();
@@ -350,24 +364,25 @@ test('風速は文字200%でも値と単位を同じ行で読める', async ({pa
   await page.setViewportSize({width:320, height:800});
   await page.goto('/gallery.html?scene=signal');
   await page.evaluate(() => document.documentElement.style.fontSize='200%');
-  const values = page.locator('.statistics strong');
+  const values = page.locator('.ui-reading strong, .benchmarks strong');
   await expect(values).toHaveCount(3);
   for (const value of await values.all()) {
     const gap = await value.evaluate(el => {
       const number = document.createRange();
       number.selectNodeContents(el.firstChild!);
-      return el.querySelector('span')!.getBoundingClientRect().top - number.getBoundingClientRect().bottom;
+      return el.nextElementSibling!.getBoundingClientRect().top - number.getBoundingClientRect().bottom;
     });
     expect(gap).toBeLessThan(0);
   }
 });
 
 test('風速の12本は幅を変えてもゼロを揃え、時刻と選択値を保つ', async ({page}) => {
-  await page.goto('/gallery.html?scene=signal');
+  await page.setViewportSize({width:1360,height:900});
+  await page.goto('/gallery.html?scene=signal&profile=flow');
   const bar = page.getByRole('button', { name: '8:00 · 3.5 m/s', exact: true });
   await bar.press('Space');
   await expect(bar).toHaveAttribute('aria-pressed', 'true');
-  for (const width of [1024, 320, 768, 769]) {
+  for (const width of [1360, 1024, 320, 752, 753]) {
     await page.setViewportSize({width,height:800});
     const marks = await page.locator('.bars .mark').evaluateAll(bars => bars.map(el => {
       const {left, bottom, height} = el.getBoundingClientRect();
@@ -381,7 +396,7 @@ test('風速の12本は幅を変えてもゼロを揃え、時刻と選択値を
       expect(marks[i].left).toBeGreaterThan(marks[i-1].left);
     }
     await expect(page.locator('.readout')).toContainText('3.5 m/s');
-    if (width <= 768) {
+    if (width <= 752 || width === 1024) {
       const slider = page.getByRole('slider', {name:'観測時刻'});
       await expect(slider).toHaveAttribute('aria-valuetext', '8:00 · 3.5 m/s');
       await slider.press('End');
@@ -392,6 +407,7 @@ test('風速の12本は幅を変えてもゼロを揃え、時刻と選択値を
 });
 
 test('地点の行と地図は同じ選択を示し、記録のある岬だけ14時の前後をたどれる', async ({page}) => {
+  await page.setViewportSize({width:1360,height:900});
   await page.goto('/gallery.html?scene=dense');
   const map = page.getByRole('group', {name:'観測地点の略図'});
   const table = page.getByRole('table');
@@ -422,7 +438,7 @@ test('地点の行と地図は同じ選択を示し、記録のある岬だけ14
 
 test('グラフの各棒の真下を押すと、対応する時刻を選べる', async ({page}) => {
   await page.setViewportSize({width:390, height:844});
-  await page.goto('/gallery.html?scene=signal');
+  await page.goto('/gallery.html?scene=signal&profile=print');
   const track = page.getByRole('slider', {name:'観測時刻'});
   await track.scrollIntoViewIfNeeded();
   const {y, height} = (await track.boundingBox())!;
@@ -449,7 +465,7 @@ test('5画面でナビの位置は揃い、章を選ぶと挿絵・代替文と�
       expect(await nav.boundingBox()).toEqual(origin);
     }
     await nav.getByRole('button',{name:'島の手帖'}).click();
-    const print = page.getByRole('img');
+    const print = page.locator('.journal img.print');
     const alts = new Set();
     for (const [name,title,id] of [['朝','光の届く岬','dawn'],['昼','午後の風','wind'],['夕','灯台の帰り道','ferry']]) {
       await page.getByRole('radio',{name}).press('Space');

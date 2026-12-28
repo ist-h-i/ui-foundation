@@ -1,24 +1,18 @@
-# npm start → /gallery.html. These additional profiles stay out of the starter.
+# The same scenes can be used with all three profiles. CLI starters keep guided and dense.
 schema_version: 2
 output: .ui/generated
-default_profile: orbit
+default_profile: coast
 sources:
   context: ui/context/gallery.yaml
   primitives: ui/tokens/primitives.yaml
   semantic: ui/tokens/semantic.yaml
   profiles:
-    orbit:
-      context: ui/context/profiles/orbit.yaml
-      semantic: ui/tokens/profiles/orbit.yaml
-    journal:
-      context: ui/context/profiles/journal.yaml
-      semantic: ui/tokens/profiles/journal.yaml
-    signal:
-      context: ui/context/profiles/signal.yaml
-      semantic: ui/tokens/profiles/signal.yaml
-    guided:
-      context: ui/context/profiles/guided.yaml
-      semantic: ui/tokens/profiles/guided.yaml
-    dense:
-      context: ui/context/profiles/dense.yaml
-      semantic: ui/tokens/profiles/dense.yaml
+    coast:
+      context: ui/context/profiles/coast.yaml
+      semantic: ui/tokens/profiles/coast.yaml
+    flow:
+      context: ui/context/profiles/flow.yaml
+      semantic: ui/tokens/profiles/flow.yaml
+    print:
+      context: ui/context/profiles/print.yaml
+      semantic: ui/tokens/profiles/print.yaml

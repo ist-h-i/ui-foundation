@@ -108,7 +108,7 @@ export class TableContainer {
     .ui-table > tfoot > tr > th,
     .ui-table > tfoot > tr > td {
       padding: var(--ui-space-table-y) var(--ui-space-table-x);
-      border-block-end: var(--ui-border-control) solid var(--ui-color-border);
+      border-block-end: var(--ui-border-control) solid var(--ui-color-divider);
       text-align: start;
       vertical-align: top;
     }

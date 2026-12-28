@@ -1,4 +1,5 @@
 export { PageFrame } from './page-frame';
+export { ReadingPlot, type ReadingPoint } from './reading-plot';
 export { ActionControl, ActionLink, type ActionVariant, type ActionSize, type ActionEmphasis, type ActionTone } from './action-control';
 export { FormField, FieldControl, type FieldHintPosition, type FieldPresentation, type FieldRequirementDisplay } from './form-field';
 export * from './execution';

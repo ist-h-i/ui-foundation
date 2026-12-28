@@ -1,0 +1,249 @@
+@let listTitle = t('申請一覧', 'Requests');
+@let editTitle = t('申請の編集', 'Edit request');
+@let preferences = t('表示設定', 'Display settings');
+@let saveLabel = t('変更を保存', 'Save changes');
+@let detailsLabel = t('申請の詳細', 'Request details');
+@let pendingLabel = t('未保存の変更', 'Unsaved changes');
+@let pending = changes().length;
+@let notice = current().notice;
+@let print = profile() === 'print';
+@let coast = profile() === 'coast';
+@let flow = profile() === 'flow';
+
+<div class="request-layout" [class.list-open]="listOpen()">
+  <aside class="request-list" [attr.aria-label]="listTitle" (focusin)="listOpen.set(true)">
+    <header class="list-title">
+      @if (coast) {
+        <img src="assets/observatory/folder.svg" alt="">
+      } @else if (flow) {
+        <span class="list-mark"><sample-glyph name="queue" /></span>
+      } @else {
+        <span class="list-mark" aria-hidden="true">{{ t('申', 'R') }}</span>
+      }
+      <!-- The list is the page on small screens and a navigation section in the workspace. -->
+      <h1 class="ui-title">{{ listTitle }}</h1>
+      <h2 class="ui-title">{{ listTitle }}</h2>
+    </header>
+    <ui-form-field class="search" controlId="request-search" presentation="standalone"
+      [label]="t('申請を検索', 'Search requests')">
+      <sample-glyph name="search" />
+      <input #search uiFieldControl type="search" [placeholder]="t('申請を検索', 'Search requests')"
+        [attr.aria-label]="t('申請を検索', 'Search requests')" [value]="query()" (input)="query.set(search.value)">
+    </ui-form-field>
+
+    <div class="result-count" role="status">
+      <span>{{ t('下書き', 'Drafts') }}</span>
+      <span>{{ t(results().length + '件', results().length + '') }}</span>
+    </div>
+    <ul class="requests">
+      @for (item of results(); track item.id) {
+        @let active = current().id === item.id;
+        @let category = item.category.label;
+        <li>
+          <button type="button" class="ui-entry" [attr.aria-current]="active ? 'true' : null"
+            (click)="select(item.id, heading)">
+            <span class="request-icon" [class.travel]="item.category.id === 'travel'">
+              <sample-glyph [name]="item.category.icon" />
+            </span>
+            <span class="request-summary">
+              <strong>{{ item.saved.name }}</strong>
+              @if (item.dirty) {
+                <span>{{ t(category + '（保存済み）', category + ' (saved)') }}</span>
+                <span class="dirty-state">{{ t('未保存の変更あり', 'Unsaved edits') }}</span>
+              } @else {
+                <span>{{ category }}</span>
+              }
+            </span>
+            @if (active) { <sample-glyph name="chevron" /> }
+          </button>
+        </li>
+      } @empty {
+        <li>
+          <p>{{ t('申請が見つかりません。', 'No requests found.') }}</p>
+          <button uiAction (click)="query.set(''); search.focus()">{{ t('検索をクリア', 'Clear search') }}</button>
+        </li>
+      }
+    </ul>
+    <footer>
+      <button #listSettings class="ui-entry" type="button" (click)="action('settings', listSettings)">
+        <sample-glyph name="settings" />{{ preferences }}<sample-glyph name="chevron" />
+      </button>
+    </footer>
+  </aside>
+
+  <form aria-labelledby="request-title" novalidate (submit)="$event.preventDefault(); save(name)"
+    (focusin)="listOpen.set(false)" (focusout)="keepEditorFocus($event)">
+    <header class="editor-bar">
+      <button type="button" class="ui-entry back" (click)="showList(search)">
+        <sample-glyph name="left" />{{ listTitle }}
+      </button>
+      <div class="identity">
+        <h1 id="request-title" #heading tabindex="-1" class="ui-title">
+          @if (flow) { <sample-glyph name="doc" /> }
+          {{ editTitle }}
+        </h1>
+        <span class="draft-label">
+          @if (!print) { <sample-glyph name="pencil" /> }
+          {{ notice === 'saved' || notice === 'unchanged' ? t('保存済み', 'Saved') : t('下書き', 'Draft') }}
+        </span>
+        @if (coast) { <img src="assets/observatory/folder.svg" alt=""> }
+      </div>
+      <div class="ui-toolbar editor-commands">
+        <button uiAction class="ui-quiet restore" [disabled]="!pending" [focusOnDisable]="name" (click)="restore()">
+          <sample-glyph uiActionIcon name="history" />
+          {{ t('入力を戻す', 'Revert edits') }}
+        </button>
+        @if (!flow) {
+          <button #mobileSettings class="ui-entry preferences" type="button" [attr.aria-label]="preferences"
+            (click)="action('settings', mobileSettings)">
+            <sample-glyph name="settings" />
+          </button>
+        }
+        <button #more type="button" class="ui-entry more" [attr.aria-label]="t('その他の操作', 'More actions')">
+          <sample-glyph name="more" />
+        </button>
+        <ui-menu menuId="request-actions" [label]="t('その他の操作', 'More actions')" [anchor]="more"
+          placement="bottom-end" [items]="menuItems()" (selected)="action($event.item.id, more)" />
+        <button uiAction type="submit" class="save-top" emphasis="primary" tone="normal">
+          <sample-glyph uiActionIcon name="tick" />{{ saveLabel }}
+        </button>
+      </div>
+    </header>
+
+    <div class="ui-workspace">
+      <div class="fields">
+        <div class="ui-field-group">
+          <ui-form-field class="ui-title-field" controlId="request-name" [label]="t('申請名', 'Request name')"
+            required [error]="invalid() ? t('申請名を入力してください。', 'Enter a request name.') : null">
+            <span class="name-editor">
+              <input #name uiFieldControl type="text" [value]="draft().name" (input)="edit({ name: name.value })">
+              <sample-glyph name="pencil" />
+            </span>
+          </ui-form-field>
+
+          <ui-radio-group class="ui-segments" name="request-choices" direction="horizontal"
+            [label]="t('申請区分', 'Category')" requirementDisplay="none"
+            [value]="draft().category" (valueChange)="edit({ category: $event })">
+            @for (option of categories; track option.id) {
+              <label class="ui-radio-option">
+                <input uiRadioOption [value]="option.id">
+                <sample-glyph [name]="option.icon" />{{ option.label }}
+                <sample-glyph class="selected-mark" name="tick" />
+              </label>
+            }
+          </ui-radio-group>
+
+          <ui-form-field class="compact-category" controlId="request-category" presentation="standalone"
+            [label]="t('申請区分', 'Category')">
+            <label for="request-category">
+              @if (!print) { <sample-glyph name="label" /> }
+              {{ t('申請区分', 'Category') }}
+            </label>
+            <span class="ui-select-control">
+              <select #category uiFieldControl (change)="edit({ category: category.value })">
+                @for (option of categories; track option.id) {
+                  <option [value]="option.id" [selected]="draft().category === option.id">{{ option.label }}</option>
+                }
+              </select>
+              <sample-glyph class="ui-select-control__chevron" [name]="flow ? 'down' : 'pick'" />
+            </span>
+          </ui-form-field>
+
+          <ui-form-field class="notes" controlId="request-notes" presentation="standalone" [label]="t('補足', 'Notes')">
+            <label for="request-notes">
+              @if (flow) { <sample-glyph name="note" /> }
+              {{ t('補足', 'Notes') }}
+            </label>
+            <span class="note-lines">
+              <textarea #notes uiFieldControl rows="2" [value]="draft().notes" (input)="edit({ notes: notes.value })"></textarea>
+            </span>
+          </ui-form-field>
+        </div>
+        <ui-form-field class="review" controlId="request-reviewed" requirementDisplay="none"
+          [label]="t('内容を確認しました', 'I have reviewed the details')">
+          <input #review uiFieldControl type="checkbox" [checked]="draft().reviewed"
+            (change)="edit({ reviewed: review.checked })">
+        </ui-form-field>
+      </div>
+
+      <aside class="inspector" [attr.aria-label]="t('申請内容の比較', 'Compare request')">
+        <div class="comparison ui-panel">
+          <section aria-labelledby="changes-title">
+            <header>
+              <h2 id="changes-title" [class.has-edits]="pending > 0">{{ pendingLabel }}</h2>
+              <span>{{ t(pending + '件', pending + '') }}</span>
+            </header>
+            @for (change of changes(); track change.key) {
+              <div class="change" [class.long-change]="change.key === 'name' || change.key === 'notes'">
+                <p>{{ change.label }}</p>
+                <div>
+                  <span>{{ change.before }}</span>
+                  <sample-glyph name="arrow" /><span class="ui-sr-only">{{ t('変更後', 'Changed to') }}</span>
+                  <strong>{{ change.after }}</strong>
+                </div>
+              </div>
+            }
+          </section>
+          <section aria-labelledby="saved-title">
+            <h2 id="saved-title">{{ t('保存済みの内容', 'Saved details') }}</h2>
+            <dl>
+              @for (field of comparison(); track field.key) {
+                @if (field.key !== 'notes') {
+                  <div>
+                    <dt>{{ field.key === 'category' ? t('区分', 'Category') : field.label }}</dt>
+                    <dd>{{ field.before }}</dd>
+                  </div>
+                }
+              }
+            </dl>
+          </section>
+        </div>
+        <button #details type="button" class="ui-entry details" aria-haspopup="dialog" (click)="action('details', details)">
+          <sample-glyph name="doc" />
+          @if (flow) { <sample-glyph name="info" /> }
+          <span>{{ detailsLabel }}</span>
+          @if (pending) {
+            <span class="mobile-pending">{{ t('未保存 ' + pending + '件', 'Unsaved (' + pending + ')') }}</span>
+          }
+          <sample-glyph name="chevron" />
+          @if (print) { <sample-glyph name="arrow" /> }
+        </button>
+      </aside>
+
+      <footer class="save-area">
+        <p role="status">
+          <sample-glyph name="info" />
+          @switch (notice) {
+            @case ('saved') { {{ t('変更を保存しました。再読み込みで元に戻ります。', 'Changes saved until you reload this page.') }} }
+            @case ('unchanged') { {{ t('保存する変更はありません。', 'No changes to save.') }} }
+            @case ('restored') { {{ t('保存済みの内容に戻しました。', 'Reverted to the saved version.') }} }
+            @default { {{ t('保存すると、申請一覧にも反映されます。', 'Save to update the request list.') }} }
+          }
+        </p>
+        @if (!flow) {
+          <button uiAction type="submit" class="save-bottom" emphasis="primary" tone="normal">
+            {{ saveLabel }}
+          </button>
+        }
+      </footer>
+    </div>
+  </form>
+</div>
+
+<dialog uiDialog [open]="detailOpen()" (openChange)="detailOpen.set($event)" [label]="detailsLabel"
+  showHeader [showFooter]="false" closeOnOutsideClick>
+  <p>{{ t('この画面で保存した内容は再読み込みで元に戻ります。', 'This sample keeps your changes until you reload the page.') }}</p>
+  <dl class="record">
+    @for (field of comparison(); track field.key) {
+      <div>
+        <dt>{{ field.label }}</dt>
+        @if (field.changed) {
+          <dd><span>{{ t('保存済み', 'Saved') }}</span>{{ field.before }}</dd>
+          <dd><span>{{ t('編集中', 'Editing') }}</span>{{ field.after }}</dd>
+        } @else {
+          <dd>{{ field.before }}</dd>
+        }
+      </div>
+    }
+  </dl>
+</dialog>

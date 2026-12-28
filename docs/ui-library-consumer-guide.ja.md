@@ -248,6 +248,41 @@ AIの作業後は、アプリの差分、採用した設定、実行した型検
 
 Tailwind v4を処理するビルド環境が必要です。生成部品のTypeScript内にもinline templateがあるので、アプリのHTMLだけでなく生成ソースも`@source`に含めます。Tailwindを使わないアプリは、Tailwind用のimportと`@source`を省き、`tokens.css`と`angular/styles.css`をグローバルCSSとして取り込み、画面のCSSから同じセマンティック変数を使います。専門部品の追加CSSやworkerは[CSSと配布資産](#css-と配布資産)を確認してください。
 
+### 3つのデザインを使う
+
+このソース版の[デザイン設定例](../examples/ui.config.showcase.yaml)は `coast`（光と余白）、`flow`（風の軌跡）、`print`（版画と活字）の3つを収録しています。初期値は `coast` です。通常の `init` で作る `guided` と `dense` は、業務画面の出発点として引き続き使えます。
+
+**画面ごと試す場合**は、UI Foundation のソースツリーで `npm ci`、`npm run samples:starter` を実行します。表示された出力先を作業用にコピーし、そこで `npm ci` と `npm run build` を実行します。生成・静的検査・Angularのコンパイルが終わったら `dist/index.html` を開きます。生成物を直接調整する手順はありません。ローカルパッケージ、設定、6画面の実装、挿絵、静的版の原稿が揃っています。
+
+**設定を使う場合**は、このソース版のパッケージを入れた新しいAngularアプリで、上の単一ファイルを `ui.config.yaml` として保存します。この場合は `init` を省きます。検査先の初期値は `src` です。既存の設定は上書きせず、別フォルダで生成結果を比較してください。ダウンロード用設定には作例固有の検査例外を含めません。
+
+```sh
+./node_modules/.bin/ui-foundation sync
+./node_modules/.bin/ui-foundation check
+```
+
+画面構成を使う場合はグローバルCSSで `angular/styles.css` の直後に次のファイルを読み込みます。写真、原稿、数値、選択や保存の処理は利用アプリが用意します。
+
+```css
+@import "../.ui/generated/angular/composition.css";
+```
+
+次は、見出し、数値、単位、補足をアプリから受け取る例です。コンテナ幅が56rem以上では補足が右側（RTLでは左側）に並び、狭いときは主欄の後に続きます。
+
+```html
+<main class="ui-composition" data-ui-profile="coast">
+  <div class="ui-workspace">
+    <section class="ui-panel">
+      <h1 class="ui-title">{{ title }}</h1>
+      <div class="ui-reading"><strong>{{ value }}</strong><span>{{ unit }}</span></div>
+    </section>
+    <aside class="ui-panel">{{ summary }}</aside>
+  </div>
+</main>
+```
+
+`ui-reading` は値を表示するためのCSSクラスです。時系列を選択するには [ReadingPlot](ui-components.md#readingplot) を使います。画面に入力欄があるときは、同じ親要素の `data-ui-profile` を切り替え、下書きや編集位置を維持します。
+
 ## 公開入口と Angular のビルド
 
 新規開発では部品・サービス・型を用途別の公開入口から読み込みます。次の例は **0.9.0** で生成先が既定の場合の `src/app.ts` です。

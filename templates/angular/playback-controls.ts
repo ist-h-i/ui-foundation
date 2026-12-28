@@ -16,14 +16,51 @@ function format(ms:number) {
 @Component({
   selector:'ui-playback-controls',standalone:true,imports:[ActionControl],changeDetection:ChangeDetectionStrategy.OnPush,
   styles:[`
-    :host { display:block; min-inline-size:0; }
-    .time,.actions {display:flex; flex-wrap:wrap; align-items:center; gap:var(--ui-space-control-gap);}
-    .time {font-size:var(--ui-text-small); font-variant-numeric:tabular-nums; color:var(--ui-color-muted);}
-    .time input {flex:1 1 calc(var(--ui-size-control) * 3); accent-color:var(--ui-color-action); min-inline-size:0; block-size:var(--ui-size-control);}
-    label {display:flex; min-block-size:var(--ui-size-control); flex-wrap:wrap; align-items:center; gap:var(--ui-space-control-gap);}
-    .actions > *, input,select {max-inline-size:100%; min-inline-size:0; font-size:var(--ui-text-small);}
+    :host { display:block; min-inline-size:0; color:var(--ui-color-text); overflow-wrap:anywhere; }
+    .time,.timestamps,.actions,.transport,label {
+      display:flex; flex-wrap:wrap; align-items:center; gap:var(--ui-space-control-gap);
+    }
+    .time,.actions,.actions button, input,select {font-size:var(--ui-text-small);}
+    .time {font-variant-numeric:tabular-nums; color:var(--ui-color-muted);}
+    .timestamps {align-items:baseline; row-gap:0;}
+    [data-clock] {font-size:var(--ui-text-body); font-weight:var(--ui-weight-heading); color:var(--ui-color-text);}
+    .seek {position:relative; display:grid; align-items:center; flex:1 1 var(--ui-size-grid-item); min-inline-size:0;}
+    .seek-rail {display:none;}
+    .time input {
+      position:relative; box-sizing:border-box; inline-size:100%; min-inline-size:0; block-size:var(--ui-size-control);
+      margin:0; accent-color:var(--ui-color-link); cursor:pointer;
+    }
+    .time input:focus-visible, [data-loop]:focus-visible {
+      outline:var(--ui-border-focus) solid var(--ui-color-focus); outline-offset:var(--ui-border-focus-offset);
+    }
+    @media (forced-colors:none) {
+      .time input {appearance:none; color:var(--ui-color-link); background:transparent;}
+      .seek-rail {
+        display:block; position:absolute; inset-inline:calc(var(--ui-size-icon) / 2);
+        block-size:var(--ui-border-focus); background:var(--ui-color-border);
+      }
+      .seek-rail span {display:block; block-size:100%; background:var(--ui-color-link);}
+      .seek:has(:disabled) .seek-rail span {background:var(--ui-color-muted);}
+      .time input:disabled {color:var(--ui-color-muted); cursor:not-allowed;}
+      .time input::-webkit-slider-thumb {
+        appearance:none; inline-size:var(--ui-size-icon); block-size:var(--ui-size-icon);
+        border:var(--ui-border-icon) solid var(--ui-color-surface); border-radius:var(--ui-radius-pill); background:currentColor;
+      }
+      .time input::-moz-range-thumb {
+        box-sizing:border-box; inline-size:var(--ui-size-icon); block-size:var(--ui-size-icon);
+        border:var(--ui-border-icon) solid var(--ui-color-surface); border-radius:var(--ui-radius-pill); background:currentColor;
+      }
+    }
+    label {min-block-size:var(--ui-size-control);}
+    .actions {margin-block-start:var(--ui-space-control-gap);}
+    .actions > *, input,select {max-inline-size:100%; min-inline-size:0;}
+    .transport button:not([data-play]) {padding:0; gap:0; min-inline-size:var(--ui-size-control);}
+    .transport svg {inline-size:var(--ui-size-icon); block-size:var(--ui-size-icon); fill:currentColor;}
+    [data-play] {padding-inline:var(--ui-space-control-gap); inline-size:max(calc(var(--ui-size-control) * 3),calc(var(--ui-text-small) * 5));}
+    [data-loop] {inline-size:var(--ui-size-icon); block-size:var(--ui-size-icon); margin:0; accent-color:var(--ui-color-link);}
+    [data-speed] {font-variant-numeric:tabular-nums;}
     input[type=number] {inline-size:calc(var(--ui-size-control) * 3);}
-    .state {margin-inline-start:auto; color:var(--ui-color-muted);}
+    .state {flex:1 1 calc(var(--ui-size-control) * 4); text-align:end; color:var(--ui-color-muted);}
     p {margin-block:var(--ui-space-control-gap); color:var(--ui-color-muted);}
     .disabled-reason {overflow-wrap:anywhere; font-weight:var(--ui-weight-control);}
     .disabled-reason:empty {margin:0;}
@@ -32,22 +69,47 @@ function format(ms:number) {
   <div role="group" [attr.aria-label]="t('group')" [attr.aria-disabled]="blocked() ? 'true' : null" data-playback-controls>
     <p role="status" class="disabled-reason">{{disabledReason()?.trim()}}</p>
     <div class="time" dir="ltr">
-      <span data-clock>{{format(state().timeMs)}}</span>
-      <input type="range" [disabled]="blocked()" step="1" min="0" [max]="controller().duration()" [value]="round(state().timeMs)"
+      <span class="timestamps">
+        <span data-clock>{{format(state().timeMs)}}</span>
+        <span aria-hidden="true">/</span>
+        <span>{{format(controller().duration())}}</span>
+      </span>
+      <span class="seek">
+        <span class="seek-rail" aria-hidden="true"><span [style.width.%]="100 * state().timeMs / controller().duration()"></span></span>
+        <input type="range" [disabled]="blocked()" step="1" min="0" [max]="controller().duration()" [value]="round(state().timeMs)"
         [attr.aria-label]="t('seek')" [attr.aria-valuetext]="format(state().timeMs)" data-seek
         (pointerdown)="!blocked() && controller().pause()" (input)="!blocked() && controller().seek($any($event.target).valueAsNumber)">
-      <span>{{format(controller().duration())}}</span>
+      </span>
     </div>
     <div class="actions">
-      <button uiAction data-stop [disabled]="blocked()" (click)="controller().stop()">{{t('start')}}</button>
-      <button uiAction data-reverse [disabled]="blocked() || controller().media() || controller().reduced()" (click)="controller().play(-1)">{{t('reverse')}}</button>
-      <button uiAction emphasis="primary" data-play [disabled]="blocked() || (controller().reduced() && !state().playing)"
-        (click)="state().playing ? controller().pause() : controller().play()">{{t(state().playing?'pause':'play')}}</button>
+      <div class="transport">
+        <button uiAction emphasis="tertiary" data-stop [title]="t('start')" [disabled]="blocked()" (click)="controller().stop()">
+          <svg uiActionIcon viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg>
+          <span class="ui-sr-only">{{t('start')}}</span>
+        </button>
+        <button uiAction emphasis="tertiary" data-reverse [title]="t('reverse')" [disabled]="blocked() || controller().media() || controller().reduced()" (click)="controller().play(-1)">
+          <svg uiActionIcon viewBox="0 0 24 24"><path d="M19 4 5 12l14 8Z"/></svg>
+          <span class="ui-sr-only">{{t('reverse')}}</span>
+        </button>
+        <button uiAction emphasis="primary" data-play [disabled]="blocked() || (controller().reduced() && !state().playing)"
+          (click)="state().playing ? controller().pause() : controller().play()">
+          <svg uiActionIcon viewBox="0 0 24 24"><path [attr.d]="state().playing?'M5 4h5v16H5zM14 4h5v16h-5z':'M5 4l14 8-14 8Z'"/></svg>
+          {{t(state().playing?'pause':'play')}}
+        </button>
+      </div>
       @if(controller().document().scenes.length > 1){
-        <button uiAction (click)="jump(-1)" [disabled]="blocked() || index()===0">{{t('prev')}}</button>
-        <button uiAction (click)="jump(1)" [disabled]="blocked() || index()===controller().document().scenes.length-1">{{t('next')}}</button>
+        <div class="transport">
+          <button uiAction emphasis="tertiary" [title]="t('prev')" (click)="jump(-1)" [disabled]="blocked() || index()===0">
+            <svg uiActionIcon viewBox="0 0 24 24"><path d="M4 4h3v16H4zM20 4 8 12l12 8Z"/></svg>
+            <span class="ui-sr-only">{{t('prev')}}</span>
+          </button>
+          <button uiAction emphasis="tertiary" [title]="t('next')" (click)="jump(1)" [disabled]="blocked() || index()===controller().document().scenes.length-1">
+            <svg uiActionIcon viewBox="0 0 24 24"><path d="M17 4h3v16h-3zM4 4l12 8-12 8Z"/></svg>
+            <span class="ui-sr-only">{{t('next')}}</span>
+          </button>
+        </div>
       }
-      <span class="ui-select-control"><select class="ui-field-control" data-speed [disabled]="blocked()" [attr.aria-label]="t('speed')" (change)="!blocked() && controller().setSpeed(+$any($event.target).value)">
+      <span class="ui-select-control" dir="ltr"><select class="ui-field-control" data-speed [disabled]="blocked()" [attr.aria-label]="t('speed')" (change)="!blocked() && controller().setSpeed(+$any($event.target).value)">
         @for(rate of rates; track rate){<option [value]="rate" [selected]="rate===state().speed">{{rate}}×</option>}
       </select></span>
       @if (!controller().media()){

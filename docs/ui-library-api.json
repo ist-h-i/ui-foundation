@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source": "templates/angular",
   "purpose": "Import public_exports from angular/<entry>. also_from lists other supported paths. The files array includes internal declarations. Check inferred types and inherited bindings in the consumer.",
-  "source_count": 254,
+  "source_count": 256,
   "public_exports": [
     {
       "name": "Accordion",
@@ -3366,6 +3366,24 @@
       ]
     },
     {
+      "name": "ReadingPlot",
+      "entry": "display",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ReadingPoint",
+      "entry": "display",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
       "name": "ResizeHandle",
       "entry": "interaction",
       "kind": "value",
@@ -6638,6 +6656,12 @@
       "tier": "basic",
       "path": "templates/angular/page-frame.ts",
       "declaration": "PageFrame"
+    },
+    "ReadingPlot": {
+      "entry": "display",
+      "tier": "basic",
+      "path": "templates/angular/reading-plot.ts",
+      "declaration": "ReadingPlot"
     },
     "ActionControl": {
       "entry": "action-control",
@@ -12591,7 +12615,7 @@
     },
     {
       "path": "templates/angular/data-table.ts",
-      "sha256": "314afe2ac624bc934bacc65aa56cbb4e077602aa8dd5f9a5bf35433751b31895",
+      "sha256": "f566e58c4c81b64ce784d5da4b0a2ed0480e3d79415c8f0f3e9b7879bb17e3ba",
       "declarations": [
         {
           "name": "TableContainer",
@@ -14253,7 +14277,7 @@
     },
     {
       "path": "templates/angular/display.ts",
-      "sha256": "0b4d0e6c6e3f102567f3e21f6b8eeb35c0d601befeb12d1334f9c5b359f67749",
+      "sha256": "09ffbc7df38518a81ddeddb653f3b9150ed15a1411c2f7d014f10f21a2d52a54",
       "declarations": [
         {
           "name": "Typography",
@@ -14944,6 +14968,10 @@
         {
           "kind": "export",
           "declaration": "export type { DisplayTone, MeterSegment } from './display-model';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { ReadingPlot, type ReadingPoint } from './reading-plot';"
         }
       ]
     },
@@ -15770,7 +15798,7 @@
     },
     {
       "path": "templates/angular/drawing-surface.ts",
-      "sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
+      "sha256": "14fcf59b057f42fe12d84736474ea2e4e6eb321e8591a73474169f6019a2df45",
       "declarations": [
         {
           "name": "DrawingSurface",
@@ -16955,7 +16983,7 @@
     },
     {
       "path": "templates/angular/feedback.ts",
-      "sha256": "a69ca1d1724cf3cbe18a9a7fd0651f96ba81a05f5d15c93a911768c044a935e5",
+      "sha256": "8f90b37053ba1ee6e642ea1fcc1f19764abb84a4063f390ae19191d9de3b9753",
       "declarations": [
         {
           "names": [
@@ -20490,11 +20518,15 @@
     },
     {
       "path": "templates/angular/index.ts",
-      "sha256": "744acd15170699290d00c9b7e7e27902abd75bb9f9dae4ae596cfc0ed5ed6504",
+      "sha256": "bd137836b0c89492f83741591a08ede81ce51f20c10f1bbd145b27c4102bf90c",
       "declarations": [
         {
           "kind": "export",
           "declaration": "export { PageFrame } from './page-frame';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { ReadingPlot, type ReadingPoint } from './reading-plot';"
         },
         {
           "kind": "export",
@@ -25300,7 +25332,7 @@
     },
     {
       "path": "templates/angular/playback-controls.ts",
-      "sha256": "9adf1c39fab715172686d8938fe39f55bdea8125302a661c2141fd915c5c4ecf",
+      "sha256": "08a76ddf6e61bfcd2e106572ee8486257bfe766eb9729596aea5ff69daf7ade4",
       "declarations": [
         {
           "name": "PlaybackControls",
@@ -26606,6 +26638,105 @@
               "kind": "property",
               "declaration": "readonly descriptionIds = computed(() => {\n    const ids: string[] = [];\n    if (this.hint()) ids.push(`${this.name()}-hint`);\n    if (this.hasError()) ids.push(`${this.name()}-error`);\n    return ids.join(' ') || null;\n  });",
               "initializer": "computed(() => {\n    const ids: string[] = [];\n    if (this.hint()) ids.push(`${this.name()}-hint`);\n    if (this.hasError()) ids.push(`${this.name()}-error`);\n    return ids.join(' ') || null;\n  })"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/reading-plot-model.ts",
+      "sha256": "5a49bc6158f49e1506c11e78bd67706ec9c5719bbb043b95e2ea921add011138",
+      "declarations": [
+        {
+          "names": [
+            "ReadingPoint"
+          ],
+          "kind": "interface",
+          "declaration": "export interface ReadingPoint {\n  readonly value: number;\n  readonly label: string;\n  readonly tick: string;\n  readonly description: string;\n}"
+        },
+        {
+          "names": [
+            "plotTicks"
+          ],
+          "kind": "function",
+          "declaration": "export function plotTicks(maximum: number, steps: 2 | 5): number[]"
+        },
+        {
+          "names": [
+            "formatPlotTicks"
+          ],
+          "kind": "function",
+          "declaration": "export function formatPlotTicks(maximum: number, steps: 2 | 5, locale: string): string[]"
+        },
+        {
+          "names": [
+            "plotGeometry"
+          ],
+          "kind": "function",
+          "declaration": "export function plotGeometry(points: readonly ReadingPoint[], maximum: number)"
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/reading-plot.ts",
+      "sha256": "8b095641bb6747d42815401f4a0d282dd0b011a27a796b1c6d2488422e481303",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export type { ReadingPoint } from './reading-plot-model';"
+        },
+        {
+          "name": "ReadingPlot",
+          "kind": "class",
+          "decorators": [
+            {
+              "name": "Component",
+              "selector": "'ui-reading-plot'"
+            }
+          ],
+          "extends": [],
+          "members": [
+            {
+              "name": "points",
+              "kind": "input",
+              "declaration": "readonly points = input.required<readonly ReadingPoint[]>();",
+              "initializer": "input.required<readonly ReadingPoint[]>()"
+            },
+            {
+              "name": "label",
+              "kind": "input",
+              "declaration": "readonly label = input.required<string>();",
+              "initializer": "input.required<string>()"
+            },
+            {
+              "name": "unavailableLabel",
+              "kind": "input",
+              "declaration": "readonly unavailableLabel = input.required<string>();",
+              "initializer": "input.required<string>()"
+            },
+            {
+              "name": "maximum",
+              "kind": "input",
+              "declaration": "readonly maximum = input.required<number>();",
+              "initializer": "input.required<number>()"
+            },
+            {
+              "name": "kind",
+              "kind": "input",
+              "declaration": "readonly kind = input<'line' | 'bar'>('bar');",
+              "initializer": "input<'line' | 'bar'>('bar')"
+            },
+            {
+              "name": "selected",
+              "kind": "input",
+              "declaration": "readonly selected = input.required<number>();",
+              "initializer": "input.required<number>()"
+            },
+            {
+              "name": "selectedChange",
+              "kind": "output",
+              "declaration": "readonly selectedChange = output<number>();",
+              "initializer": "output<number>()"
             }
           ]
         }

@@ -1,36 +1,45 @@
-<main [attr.data-ui-profile]="profile()">
-  <div class="shell">
-    <header>
-      <div class="brand">
-        <svg viewBox="0 0 44 44" aria-hidden="true" fill="none" stroke="currentColor" stroke-linecap="round">
-          <path d="M39 19a17.5 17.5 0 1 1-15-14M6 29Q15 20 23 24T38 26M10 35Q17 29 24 32T35 32"/>
-          <path d="M31 2Q32 10 40 11Q32 12 31 20Q30 12 22 11Q30 10 31 2" fill="currentColor" stroke="none"/>
-          <circle cx="15" cy="16" r="2" fill="currentColor" stroke="none"/>
-        </svg>
-        {{ t('島の観測所', 'Island Observatory') }}
-      </div>
-      <nav [attr.aria-label]="t('体験する画面', 'Scenes')">
-        @for (item of scenes; track item.id) {
-          <button type="button" [attr.aria-pressed]="scene() === item" (click)="open(item)"
-              [attr.aria-label]="item.title.includes(item.short) ? item.title : item.title + ' · ' + item.short">
-            <span class="full">{{item.title}}</span><span class="short">{{item.short}}</span>
+<main class="ui-composition" [attr.data-ui-profile]="profile()" [attr.data-scene]="scene()">
+  @if (openedEditor()) {
+    <application-editor [hidden]="scene() !== 'edit'" [profile]="profile()" (settings)="openSettings()" />
+  }
+  @if (scene() !== 'edit') {
+    <div class="shell ui-scene">
+      <header class="masthead ui-scene-header">
+        <div class="brand ui-scene-brand">
+          <svg viewBox="-1 -1 35 36" aria-hidden="true" stroke="currentColor" fill="none" stroke-linecap="round">
+            <path d="M30 13A16 16 0 1 1 18 1M1 18q6-5 15 0t16 0M4 25q4-4 12-1q6 3 12 0"/>
+            <path d="M24 0Q24 6 30 6Q24 6 24 12Q24 6 18 6Q24 6 24 0Z" fill="currentColor" stroke="none"/>
+            <circle cx="12" cy="10" r="1.8" fill="currentColor" stroke="none"/>
+          </svg>
+          {{ t('島の観測所', 'Island Observatory') }}
+        </div>
+        <div class="ui-view-dock">
+          <nav class="ui-view-links" [attr.data-indicator]="profile() === 'coast' ? null : 'line'"
+              [attr.aria-label]="t('体験する画面', 'Scenes')">
+            @for (item of observation; track item.id) {
+              <button type="button" class="ui-entry" [attr.aria-pressed]="scene() === item.id" (click)="open(item.id)"
+                  [attr.aria-label]="item.title.includes(item.short) ? item.title : item.title + ' · ' + item.short">
+                <sample-glyph [name]="item.icon"/><span>{{item.short}}</span>
+              </button>
+            }
+          </nav>
+        </div>
+        <div class="utility ui-scene-tools">
+          <a class="directory" [href]="directory" target="_blank" rel="noopener">{{t('サンプル一覧','Samples')}}</a>
+          <button type="button" class="settings" [attr.aria-label]="t('表示設定', 'Profile')"
+            [title]="t('表示設定', 'Profile')" [attr.aria-expanded]="settings()" aria-haspopup="dialog"
+            aria-controls="settings" (click)="openSettings()">
+            <sample-glyph name="settings"/>
           </button>
+        </div>
+      </header>
+      @switch (scene()) {
+        @case ('signal') {
+          <island-weather [state]="weather" [profile]="profile()" (open)="open($event)" />
         }
-      </nav>
-      <button type="button" #gear class="settings" [attr.aria-label]="t('表示設定', 'Profile')"
-          [title]="t('表示設定', 'Profile')" [attr.aria-expanded]="settings()" aria-controls="settings"
-          (click)="settings.set(!settings())" (keydown.escape)="settings.set(false)">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/>
-        </svg>
-      </button>
-      <div id="settings" class="compare" [hidden]="!settings()" (keydown.escape)="settings.set(false); gear.focus()">
-        <label for="display-profile" id="profile-label">{{t('表示設定', 'Profile')}}</label>
-        <ui-select controlId="display-profile" presentation="standalone" labelledBy="profile-label"
-          [options]="profiles" [value]="profile()" (valueChange)="compare($event)" />
-      </div>
-    </header>
-    @switch (scene().id) {
+        @case ('dense') {
+          <island-weather [state]="weather" [profile]="profile()" [stationsOnly]="true" (open)="open($event)" />
+        }
       @case ('guided') {
         <section class="visit spread">
           <img class="print" src="assets/observatory/observatory.webp" width="1122" height="1402"
@@ -76,7 +85,7 @@
               </div>
             }
             <div class="review">
-              <button uiAction variant="primary" width="full" [iconPosition]="review() ? 'start' : 'end'" (click)="toggleReview()">
+              <button uiAction variant="primary" [width]="'full'" [iconPosition]="review() ? 'start' : 'end'" (click)="toggleReview()">
                 {{review() ? t('選び直す', 'Edit visit') : t('内容を確認', 'Review visit')}}
                 <svg uiActionIcon class="icon" viewBox="0 0 24 24" aria-hidden="true">
                   <path [attr.d]="review() ? 'M20 12H4m7-7-7 7 7 7' : 'M4 12h16m-7-7 7 7-7 7'"/>
@@ -97,17 +106,17 @@
             <div>
               <div class="kicker">
                 <span>{{t('八月十二日', 'August 12')}}</span><span aria-hidden="true">／</span>
-                <span>{{story().name}}{{t('（全三話）', ' · 3 entries')}}</span>
+                <span>{{story().period}}{{t('（全三話）', ' · 3 entries')}}</span>
               </div>
               <h1 aria-live="polite">{{story().title}}</h1>
             </div>
-            <p>{{story().body}}</p>
+            <p>{{story().paragraphs[0]}}</p>
             <ui-radio-group name="chapter" [label]="t('目次', 'Chapters')"
                 requirementDisplay="none" [value]="chapter()" (valueChange)="chapter.set($event)">
               @for (item of chapters; track item.id) {
                 <label class="ui-radio-option chapter">
                   <input uiRadioOption [value]="item.id">
-                  <span>{{item.name}}</span>
+                  <span>{{item.period}}</span>
                   <span class="chapter-title">{{item.title}}</span>
                   <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
                     @switch (item.id) {
@@ -119,64 +128,9 @@
                 </label>
               }
             </ui-radio-group>
-          </div>
-        </section>
-      }
-      @case ('signal') {
-        <section class="signal">
-          <div class="heading">
-            <div>
-              <div class="kicker" id="wind-context">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h10a3 3 0 1 0-3-3M1 12h18a3 3 0 1 0-2.8-4M5 16h8a3 3 0 1 1-3 3"/></svg>
-                <span>{{stations[0].name}}</span><span class="data-note">{{t('架空データ', 'Sample data')}}</span>
-              </div>
-              <h1 tabindex="-1" aria-describedby="wind-context">{{t('毎時の風速', 'Hourly wind')}}</h1>
-            </div>
-            <p>{{t('8月12日', 'Aug 12')}}　<span class="time">8:00 – 19:00</span></p>
-          </div>
-          <div class="statistics">
-            <div class="readout" role="status" aria-atomic="true">
-              <span class="time">{{reading().time}}</span>
-              <strong>{{reading().wind}} <span>m/s</span></strong>
-            </div>
-            <div class="benchmarks">
-              <div>
-                <span>{{t('最高', 'Peak')}} · <span class="time">{{peak.time}}</span></span>
-                <strong>{{peak.wind}} <span>m/s</span></strong>
-              </div>
-              <div>
-                <span>{{t('平均', 'Average')}}</span>
-                <strong>{{mean}} <span>m/s</span></strong>
-              </div>
-            </div>
-          </div>
-          <div class="graph" (focusout)="keepHourFocus($event)">
-            <div class="vertical-scale" aria-hidden="true">
-              @for (tick of ticks; track tick) { <div><span>{{tick}}</span></div> }
-            </div>
-            <div class="bars">
-              @for (tick of ticks; track tick) {
-                <div class="grid-line" [style.bottom.%]="tick*10" aria-hidden="true"></div>
-              }
-              @for (item of readings; track item.time) {
-                <div class="sample" [class.current]="hour() === $index">
-                  <div class="mark" [style.height.%]="item.wind * 10" aria-hidden="true"><span>{{item.wind}}</span></div>
-                  <span class="tick" aria-hidden="true">{{8 + $index}}</span>
-                  <button type="button" [attr.aria-pressed]="hour() === $index" (click)="hour.set($index)"
-                    [attr.aria-label]="item.time + ' · ' + item.wind + ' m/s'"></button>
-                </div>
-              }
-            </div>
-            <div class="scrub">
-              <input #windTime type="range" min="0" [max]="readings.length-1" step="1" [value]="hour()"
-                [attr.aria-label]="t('観測時刻', 'Observation time')" [attr.aria-valuetext]="reading().time + ' · ' + reading().wind + ' m/s'"
-                (input)="hour.set(windTime.valueAsNumber)">
-            </div>
-          </div>
-          <div class="related">
-            <p class="chart-help">{{t('棒を選ぶと、その時刻の風速を確認できます。', 'Select a bar to read the wind for that hour.')}}</p>
-            <p class="scrub-help">{{t('スライダーで時刻を選べます。', 'Move the slider to choose an hour.')}}</p>
-            <button type="button" (click)="compareReading('dense')">{{t('14時の5地点を比べる', 'Compare all stations at 14:00')}} →</button>
+            <a class="edition" [href]="edition() + (chapter() === 'dawn' ? '' : '#' + chapter())" target="_blank" rel="noopener">
+              {{t('全三話を静的ページで読む', 'Read the static edition')}} <sample-glyph name="up"/>
+            </a>
           </div>
         </section>
       }
@@ -192,7 +146,7 @@
             </div>
             <p>{{t('最高仰角', 'Peak elevation')}} {{peakAngle}}° · <span class="time">21:06</span></p>
           </div>
-          <div class="sky" data-ui-profile="orbit" aria-hidden="true">
+          <div class="sky" data-ui-profile="flow" aria-hidden="true">
             <img src="assets/observatory/sky.webp" width="2098" height="749" alt="">
             <div class="trajectory">
               <svg viewBox="0 0 100 100" preserveAspectRatio="none" fill="none">
@@ -236,107 +190,54 @@
           <p>{{t('衛星が島の上空を通過する12分間。時刻を動かすと、そのときの仰角を確認できます。', 'Follow a 12-minute pass over the island. Move the slider to check the elevation at any time.')}}</p>
         </section>
       }
-      @case ('dense') {
-        <section class="dense">
-          <div class="heading">
-            <div>
-              <div class="kicker" id="station-context">
-                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 5 9 3l6 3 6.5-2v15L15 21l-6-3-6.5 2zM9 3v15m6-12v15"/></svg>
-                <span>{{stations.length}}{{t('地点', ' stations')}}</span><span class="data-note">{{t('架空データ', 'Sample data')}}</span>
-              </div>
-              <h1 tabindex="-1" aria-describedby="station-context">{{t('観測地点', 'Station readings')}}</h1>
-            </div>
-            <p>{{t('8月12日', 'Aug 12')}}　<span class="time">14:00</span></p>
-          </div>
-          <div class="network">
-            <div class="station-table">
-              <table>
-                <thead><tr>
-                  <th scope="col">{{t('地点', 'Station')}}</th>
-                  <th scope="col" [attr.aria-sort]="descending() ? 'descending' : 'ascending'">
-                    <button type="button" (click)="descending.set(!descending())">{{t('風速', 'Wind')}}
-                      <svg class="icon" viewBox="0 0 24 24" aria-hidden="true">
-                        <path [attr.d]="descending() ? 'M12 4v16m-6-6 6 6 6-6' : 'M12 20V4m-6 6 6-6 6 6'"/>
-                      </svg>
-                    </button>
-                  </th>
-                  <th scope="col">{{t('気温', 'Temp')}}</th>
-                </tr></thead>
-                <tbody>
-                  @for (station of sorted(); track station.name) {
-                    <tr [class.current]="selected() === station">
-                      <th scope="row"><button type="button" [attr.aria-pressed]="selected() === station" (click)="selected.set(station)">{{station.name}}</button></th>
-                      <td><span class="speed" aria-hidden="true"><span [style.width.%]="station.wind * 10"></span></span>{{station.wind}} m/s</td>
-                      <td>{{station.temp}} °C</td>
-                    </tr>
-                  }
-                </tbody>
-              </table>
-              <div class="related">
-                <p>{{selected().name}} · {{t('風速', 'Wind rank ')}}{{windRank()}}{{t('位', '')}}</p>
-                @if (selected() === stations[0]) {
-                  <button type="button" (click)="compareReading('signal')">{{t('14時の前後を見る', 'Explore wind around 14:00')}} →</button>
-                } @else {
-                  <p>{{t('この地点の記録は14時のみです。', 'Only the 14:00 reading is available here.')}}</p>
-                }
-              </div>
-            </div>
-            <div class="locator">
-              <div class="map" role="group" [attr.aria-label]="t('観測地点の略図', 'Station map')">
-                <svg class="relief" viewBox="0 0 480 360" aria-hidden="true">
-                  <defs>
-                    <pattern id="mesh" width="40" height="40" patternUnits="userSpaceOnUse">
-                      <path d="M0 40V0H40" fill="none" stroke="currentColor" stroke-opacity=".17"/>
-                    </pattern>
-                    <path id="coast" d="M47 156l8-11 23-4 13-14 1-8 18-9 9-19 10-3 3-13 16-3 14 13 13-2 7-11-3-15 9-7 5-15 14-6 15 8 9 17 11 7 5 16 21 3 10-9 12 6 3 9 13 3 1 11 28-4 8 15 21 9 5 13 20-7 16 11-1 9 17 4 13 11-17 9-11-2-16 10-33 3-7 9-16-3-16 11-11-2-12 13-1 13-12 11 10 21-12 7 1 17 8 5-1 21-9 9-12-3-3-14-18-14-8-22-14-8-20-4-9 15-12 2-16-9-16 3-29-12-9-19Q76 192 87 177l-13-8-10 3-9-9z"/>
-                  </defs>
-                  <rect width="480" height="360" fill="url(#mesh)"/>
-                  <g stroke="currentColor" fill="none" stroke-linejoin="round">
-                    <g stroke-opacity=".08">
-                      <use href="#coast" stroke-width="36"/>
-                      <use href="#coast" stroke-width="14"/>
-                    </g>
-                    <use href="#coast" fill="var(--ui-color-surface)" stroke-opacity=".43"/>
-                    <g fill="currentColor" fill-opacity=".11" stroke-opacity=".2">
-                      <path d="M100 148q3-21 22-29 26-36 47-19 33 1 33-45l17 13 14 34 41-11 21 18 39 9 19 27q47-11 51 12-46 4-62 18l-34-1-27 23-19 38-15 2-27-15q-22-3-43 14-45 0-64-47z"/>
-                      <path d="M127 166q9-43 38-47 39-4 59-21l9 12q28-15 52 5l44 17 14 33q-43-8-74 19-31 30-60 24-62 37-82-42Z"/>
-                      <path d="M145 156q25-46 63-31 23 2 30-7 18-7 35 9l43 23q-32 0-63 22l-15 22-39 3q-48 25-54-41Z"/>
-                      <path d="M163 155q9-15 28-14 39 15 57-9l21 14q-23 2-49 31l-28-5q-33 19-29-17Z"/>
-                      <path d="M188 152q31 15 45-2l-10 14-36-2zM79 250l11-10 9 5 4 17-13 4zM114 275l6 2-5 7-5 1zM340 64l13-7 15 9-8 12-21 3zM401 116l9-7 6 7-7 3z"/>
-                    </g>
-                    <path d="M100 210Q115 164 155 178T241 168Q260 144 321 151T399 160M177 82q41 15 64 86-31 55 2 76t34 49" stroke-dasharray="3 4" stroke-opacity=".6"/>
-                    <path d="M437 53l7-22 7 22-7-5zM440 25V15l8 10V15" stroke-width="1.6"/>
-                  </g>
-                </svg>
-                @for (station of stations; track station.name) {
-                  <div class="pin" [style.left.%]="station.x / 480 * 100" [style.top.%]="station.y / 360 * 100">
-                    <button type="button" [attr.aria-label]="station.name" [title]="station.name"
-                      [attr.aria-pressed]="selected() === station" (click)="selected.set(station)">
-                      <svg viewBox="-22 -22 44 44" fill="currentColor" aria-hidden="true">
-                        @if (selected() === station) {
-                          <circle r="21" opacity=".14"/>
-                          <circle r="16" fill="none" stroke="currentColor" stroke-width="2"/>
-                        }
-                        <circle [attr.r]="selected() === station ? 10 : 7" stroke="var(--ui-color-surface)" stroke-width="3"/>
-                      </svg>
-                      <span aria-hidden="true">{{station.name}}</span>
-                    </button>
-                  </div>
-                }
-              </div>
-              <div role="status" aria-atomic="true">
-                <strong>{{selected().name}}</strong>
-                <span>{{selected().wind}} m/s</span>
-                <span>{{selected().temp}} °C</span>
-              </div>
-            </div>
-          </div>
-        </section>
       }
-    }
-    <footer>
-      <span>UI Foundation · {{t('架空の観測データ', 'Sample observations')}}</span>
-      <a [href]="t('/catalog/integration/', '/catalog/integration/?lang=en')" target="_blank" rel="noopener">{{t('動的UIの実装例を開く', 'Explore dynamic apps')}} ↗</a>
-    </footer>
-  </div>
+    </div>
+  }
+
+  <dialog uiDialog id="settings" [open]="settings()" (openChange)="settings.set($event)" (closed)="closed()"
+      [closeOnOutsideClick]="true" [showFooter]="false" [closable]="false" [label]="t('表示設定','Profile')">
+    <div class="settings-title">
+      <h2>{{t('表示設定','Profile')}}</h2>
+      <button class="dismiss" type="button" [attr.aria-label]="t('閉じる','Close')" (click)="settings.set(false)">
+        <sample-glyph name="close"/>
+      </button>
+    </div>
+    <ui-radio-group name="gallery-style" [label]="t('デザイン', 'Design')" [value]="profile()"
+      (valueChange)="compare($event)" requirementDisplay="none" direction="horizontal">
+      @for (item of profiles; track item.id) {
+        <label class="ui-radio-option swatch">
+          <input uiRadioOption [value]="item.id">
+          <span class="strip" [attr.data-ui-profile]="item.id">
+            <img [src]="'assets/observatory/' + item.id + (item.id === 'flow' ? '.svg' : '.webp')" alt="">
+          </span>
+          <span><b>{{item.key}}</b> {{item.title}}</span>
+        </label>
+      }
+    </ui-radio-group>
+    <h3>{{t('サンプル一覧', 'Samples')}}</h3>
+    <div class="scenes">
+      @for (item of scenes; track item.id) {
+        <button type="button" class="ui-entry" [attr.aria-current]="item.id === scene() ? 'page' : null" (click)="open(item.id)">
+          <sample-glyph [name]="item.icon"/>
+          <span>{{item.title}}@if (item.id === 'orbit') {<small>{{t('アニメーション', 'Animation')}}</small>}</span>
+          <sample-glyph name="chevron"/>
+        </button>
+      }
+      <a class="ui-entry" target="_blank" rel="noopener" [href]="edition()">
+        <sample-glyph name="book"/>
+        <span>{{t('手帖の全三話', 'Full journal')}}<small>{{t('静的ページ', 'Static page')}}</small></span>
+        <sample-glyph name="up"/>
+      </a>
+      <a class="ui-entry" target="_blank" rel="noopener" [href]="directory">
+        <sample-glyph name="list"/>
+        <span>{{t('全作例と設定値','Gallery and tokens')}}</span>
+        <sample-glyph name="up"/>
+      </a>
+    </div>
+    <div class="local">
+      <p>{{t('架空のデータを使用しています。入力内容はこのページを開いている間だけ残ります。',
+        'Fictional data. Drafts last until you reload or leave this page.')}}</p>
+      <a [href]="translation()" target="_blank" rel="noopener">{{t('English', '日本語')}}<sample-glyph name="up"/></a>
+    </div>
+  </dialog>
 </main>

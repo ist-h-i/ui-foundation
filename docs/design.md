@@ -146,13 +146,51 @@ registryなしの従来v1は同じoutputでのsyncで更新する。初回更新
 | 任意の役割 | 同じプロファイルでの代替役割 |
 | --- | --- |
 | `color.card-surface` | `color.surface` |
+| `color.canvas` | `color.surface` |
 | `color.field-surface` | `color.surface` |
 | `color.secondary-action-surface` | `color.surface` |
 | `color.popup-surface` | `color.surface` |
 | `color.indicator-surface` | `color.background` |
+| `color.divider` | `color.border` |
+| `color.line` | `color.divider` |
+| `color.selected-surface` | `color.surface` |
+| `color.selected-text` | `color.link` |
+| `color.cursor-surface` | `color.selected-surface` |
+| `color.cursor-text` | `color.selected-text` |
+| `font.heading` | `font.body` |
+| `font.measure` | `font.body` |
 | `text.page-title` | `text.heading` |
 | `text.section-title` | `text.heading` |
 | `text.subheading` | `text.body` |
+| `text.caption` | `text.small` |
+| `text.label` | `text.body` |
+| `text.micro` | `text.small` |
+| `text.brand` | `text.subheading` |
+| `weight.medium` | `weight.control` |
+| `space.navigation-gap` | `space.control-gap` |
+| `space.frame-narrow` | `space.control-x` |
+| `border.current` | `border.focus` |
+| `text.measure` | `text.heading` |
+| `text.measure-wide` | `text.heading` |
+| `radius.action` | `radius.control` |
+| `radius.choice` | `radius.control` |
+| `size.workspace` | `size.content` |
+| `size.inspector` | `size.sidebar` |
+| `color.series` | `color.text` |
+| `color.series-end` | `color.text` |
+| `leading.solid` | `leading.heading` |
+| `radius.pill` | `radius.surface` |
+| `radius.mark` | `radius.control` |
+| `size.chart` | `size.visualization-viewport` |
+| `size.chart-small` | `size.table-column-min` |
+| `size.bar` | `size.icon` |
+| `size.progress` | `size.icon` |
+| `size.masthead` | `size.navigation-rail` |
+| `size.action` | `size.control` |
+| `size.nav-height` | `size.navigation-rail` |
+| `size.nav-item` | `size.table-column-min` |
+| `opacity.series` | `opacity.map-region` |
+| `opacity.guide` | `opacity.map-region` |
 
 明示した設定が優先されます。見出しに使う役割は、見出し用の行高と太さを共有します。PageFrameのタイトルは `page-title` を参照します。Container、Card、Dialog、Drawer、フローティングパネル、メガメニュー、フィードバック、通知センター、ツアー、Scheduler、Wizardの段階の組込み見出しは `section-title` を参照します。Statisticの数値は、数値の強調に従来の `heading` を使います。
 
@@ -179,13 +217,13 @@ registryなしの従来v1は同じoutputでのsyncで更新する。初回更新
 
 全5プロファイルの余白は **8・12・16・24・32 CSS px** から選びます。余白なしは0です。部品とページのコードでは表の役割を使い、値を直接記述しません。
 
-| 用途 | 役割 | guided・orbit・journal | dense | signal |
+| 用途 | 役割 | guided | dense | coast・flow・print |
 | --- | --- | ---: | ---: | ---: |
 | ラベルと入力、関連操作の間 | `space.control-gap` | 12 | 8 | 8 |
-| 項目間 | `space.field` | 24 | 16 | 16 |
-| 節間 | `space.section` | 32 | 24 | 24 |
+| 項目間 | `space.field` | 24 | 16 | 24 |
+| 節間 | `space.section` | 32 | 24 | 32 |
 | ページ外周 | `space.page` | 32 | 16 | 32 |
-| 操作の内側、横／縦 | `space.control-x` ／ `space.control-y` | 24／12 | 16／8 | 12／8 |
+| 操作の内側、横／縦 | `space.control-x` ／ `space.control-y` | 16／8 | 12／8 | 16／8 |
 | 表のセル、横／縦 | `space.table-x` ／ `space.table-y` | 16／12 | 12／8 | 16／12 |
 | 画面をまたぐ外周、通常／狭幅 | `space.frame` ／ `space.frame-narrow` | 32／16 | 32／16 | 32／16 |
 | 共通ナビの間隔、通常／狭幅 | `space.navigation` ／ `space.navigation-gap` | 24／12 | 24／12 | 24／12 |
@@ -197,15 +235,21 @@ registryなしの従来v1は同じoutputでのsyncで更新する。初回更新
 ### 文字とグリッド
 
 - 操作や選択を下線で示すときは、漢字の下端や英字の下に伸びる部分と線を離します。ボタンとナビの下線には `text-underline-position: under` を使い、文字を拡大しても文字と線が重ならず、線が操作領域から切れないか実画面で確認します。
-- 文書構造に沿って見出しを付けます。ページ・節・小見出し・本文・補足の順に、guided は 1.75／1.5／1.25／1.125／1rem、dense は 1.5／1.25／1.125／1／0.875rem です。本文行高は順に1.6と1.5、見出しは1.35です。ギャラリーの orbit・journal は広い画面で3remのページ見出しを使い、狭幅では `text.heading` に切り替えます。
+- ページ・節・小見出し・本文・補足の順に、guided は 2／1.5／1.25／1.125／1rem、dense は 1.625／1.25／1.125／1／0.875rem、3つの作例設定は 2／1.5／1.25／1／0.875rem です。本文行高は guided が1.6、他は1.5、見出しの行高は1.35です。手帖と観測会では広い画面の主題を3remで示し、狭い画面では `text.heading` に切り替えます。
 - 一列から始め、内容の最小幅の合計と列間が収まるときだけ横に並べます。標準の本文領域の上限は `size.content`（1120px）、同等の項目の基準幅は `size.grid-item`（256px）です。例えば項目間24pxなら、内幅536pxで2項目、816pxで3項目が入ります。長いラベルや拡大した文字に必要な幅がこれを超えるときは先に折り返します。
 - 比較の要らない情報は読み順を保って縦に並べます。時刻、数値、短い識別子は途中で分割せず、説明との境界で折り返します。表や図で二次元の移動が必要な場合はその領域に限り、キーボードでも内容に到達できるようにします。選択欄の表示が切れる場合は、選択内容の全文を近くで読めるようにします。
 
 ### 同じ製品で見せ方を変えるとき
 
-ギャラリーでは、外枠とナビを同じ位置に保ち、本文の密度や書体を切り替えます。共通外周の内側にページの外周を重ねません。主題が観測会や手帖なら見出しに、毎時の風速なら選んだ値に `text.display` を使います。地名と測定値を見渡したい表では通常のページ見出しにします。細い区切り線 `color.divider` は装飾用です。入力の境界やフォーカスの識別には専用の役割を使います。
+3つの設定のうち、A（`coast`）は写真と白い面をつなぎ、青で現在位置を示します。B（`flow`）は暗い背景に淡い紫の系列を置き、黄緑を選択と確定に使います。C（`print`）は明朝の見出し、罫線、朱の印で情報を分けます。色以外にもチェック印、下線、現在時刻の文字を添えます。いずれも入力欄は編集状態を保ち、余白の尺度は同じです。
 
-追加の役割は設定例で定義しています。既存の利用アプリへ新たな必須項目は加えていません。ソースを取得すると、`examples/gallery/README.md` で5つの作例、`docs/verification/observatory-design.ja.md` で設計判断と出典を確認できます。
+- トークンを読み込んだ親に `ui-composition` を指定します。`ui-workspace` はコンテナ幅が56rem以上のとき、主欄の横に `size.inspector` の補助欄を置きます。狭いときは主欄から順に縦へ並べます。
+- `ui-scene` ではナビのDOMを共有します。幅56rem未満で操作を下端に移し、16rem以下で固定を解除します。見出しを移すときも、非表示の操作にフォーカスを残さないようにします。
+- 風速は数値に `text.measure` と `text.measure-wide` を使います。選択時刻は `color.cursor-text` と `color.cursor-surface`、データの系列は `color.series` と `color.series-end` です。軸の間隔はデータから計算します。表と地図の番号は並べ替えても変えません。
+- 申請では入力欄と保存前後の差を隣に置きます。狭いときは縦に読み、一覧と詳細を行き来できます。主操作は1つに絞ります。データを送信する製品では保存中、失敗、結果不明を区別し、確認できるまで入力を消しません。
+- 細い `color.divider` は装飾用です。入力の境界とフォーカスには専用の色を使います。図版に文字を重ねる場合は、実際の画像、切り取り位置、文字拡大時の背景を確認します。
+
+新しい共通の役割は任意です。古い設定で省略した場合は、各プロファイル内の役割から値を補います。リポジトリの `examples/gallery/README.md` で操作画面6種と静的版、`docs/verification/observatory-design.ja.md` で設計判断と出典を確認できます。
 
 ### 操作と確認
 

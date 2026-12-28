@@ -4,7 +4,14 @@ h1,h2,p {margin:0}
 h1,strong {color:var(--ui-color-link)}
 strong {font-size:var(--ui-text-heading);font-variant-numeric:tabular-nums}
 .row {display:flex;flex-wrap:wrap;gap:var(--ui-space-control-gap);align-items:center}
-.grow {flex:1 1 auto;font-size:var(--ui-text-small);color:var(--ui-color-muted)}
+header h1 {font-size:var(--ui-text-page-title);color:var(--ui-color-text)}
+header button.ui-action:not([data-save]) {padding-inline:var(--ui-space-control-gap)}
+/* A blur commit can change the status and draft count during a pointer press.
+   Let the status wrap inside its own space without reflowing the action row. */
+.save-state {display:flex;align-items:center;gap:var(--ui-space-control-gap);flex:1 1 calc(var(--ui-size-grid-item) + var(--ui-size-control) * 2);
+  min-block-size:var(--ui-size-control);font-size:var(--ui-text-small);line-height:var(--ui-leading-control);color:var(--ui-color-muted)}
+[data-save-status] {flex:1 1 auto;min-inline-size:0}
+[data-review] {flex:0 0 auto;max-inline-size:min(100%, var(--ui-size-form-label));font-variant-numeric:tabular-nums}
 .bar {background:var(--ui-color-background);padding:var(--ui-space-control-gap);border-radius:var(--ui-radius-control)}
 button.ui-action,select.ui-field-control {font-size:var(--ui-text-small)}
 button[aria-pressed=true] {background:var(--ui-color-action);color:var(--ui-color-on-action)}

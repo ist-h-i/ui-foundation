@@ -322,9 +322,12 @@ for(const drawing of [false,true])test('a late composing input keeps the new tar
   await open(page);
   if(drawing)await page.locator('[data-mode=base]').click();
   const field=drawing?page.locator('[data-field=width]'):scene(page);
-  const select=(first:boolean)=>drawing
-    ?page.locator('[data-object-id='+(first?'packet':'caption')+']').click()
-    :page.locator('#example').selectOption(first?'product':'lesson');
+  const select=async(first:boolean)=>{
+    if(!drawing)return page.locator('#example').selectOption(first?'product':'lesson');
+    const target=page.locator('[data-object-id='+(first?'packet':'caption')+']');
+    await target.click();
+    await expect(target).toHaveAttribute('aria-pressed','true');
+  };
   if(drawing)await select(true);
   await compose(field,'途中');
   await select(false);
@@ -359,7 +362,16 @@ for(const drawing of [false,true])test('a late composing input keeps the new tar
   await compose(field,'62');
   await field.dispatchEvent('compositionend');
   await expect(field).toHaveValue('62');
-  await select(true);
+  if(drawing){
+    // Keep the pointer down through the blur commit. Its status update must not
+    // move the packet button out from under the pointer before release.
+    const packet=page.locator('[data-object-id=packet]');
+    await packet.hover();
+    await page.mouse.down();
+    await expect(status(page)).toHaveText('未保存・未確定の入力あり');
+    await page.mouse.up();
+    await expect(packet).toHaveAttribute('aria-pressed','true');
+  }else await select(true);
   await expect(field).toHaveValue('途中');
 });
 

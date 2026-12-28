@@ -6,13 +6,16 @@
 
 色・文字・余白・寸法・角丸などをYAMLで定義し、UI部品、Tailwindテーマ、AIの開発指針、検査設定へまとめて反映できます。
 
-## 5つの画面で違いを試す
+## 同じ画面を3つのデザインで試す
 
-[![島の観測所で衛星の軌道を再生する画面](https://raw.githubusercontent.com/ist-h-i/ui-foundation/v0.9.0/examples/gallery/orbit.png)](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery)
+![光と余白を使った東の岬の風速、時間別グラフと5地点の地図](examples/gallery/overview.jpg)
 
-衛星の軌道を再生する、島の手帖を読む、風速を比べる、見学内容を確認する、観測一覧を並べ替える。5つの画面で、同じ部品を異なる目的に合わせて使っています。「表示設定」を切り替えると、入力や再生位置を保ったまま書体、配色、余白を比較できます。
+「光と余白」「風の軌跡」「版画と活字」を、風速・申請の編集・衛星の軌道・島の手帖・観測地点・観測会の6画面で切り替えられます。衛星は再生と時刻指定、手帖はJavaScriptを使わない静的版と印刷も試せます。各言語で操作画面18通りと静的版3通りを用意しました。
 
-[ソースと操作例](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery)を取得し、リポジトリ直下で `npm ci` と `npm start` を実行して `http://127.0.0.1:4183/gallery.html` を開いてください。ギャラリーの設定は `examples/ui.config.gallery.yaml` で、画面構成や再生操作は Angular と `PlaybackController` で実装しています。
+このソースツリーのルートで `npm ci` と `npm start` を実行し、[サンプル一覧](http://127.0.0.1:4183/samples.html)を開きます。ビルド後は `dist/samples/index.html` からオフラインでも使えます。
+
+- **画面ごと使う**　このソースツリーで `npm run samples:starter` を実行すると、ローカル版のライブラリ、設定、編集可能なAngularアプリ、図版を新しいフォルダに書き出します。出力先のREADMEに沿ってビルドできます。
+- **設定だけ試す**　[3デザインの単一YAML](examples/ui.config.showcase.yaml)と[利用ガイド](docs/ui-library-consumer-guide.ja.md#3つのデザインを使う)を参照してください。通常の `init` は案内重視の `guided` と密度重視の `dense` から始まります。
 
 ## できること
 

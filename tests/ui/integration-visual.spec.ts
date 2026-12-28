@@ -1,0 +1,151 @@
+import {randomUUID} from 'node:crypto';
+import {expect, test} from './catalog-test';
+
+test.use({viewport:{width:1360,height:900},reducedMotion:'no-preference'});
+
+test('switching jobs after reflow keeps both dependency diagrams and the selected check in view',async({page})=>{
+  await page.goto('/catalog/integration/agents?actor='+randomUUID());
+  await page.locator('[data-ready=true]').waitFor();
+  const note=page.locator('[data-comment]');
+  await note.fill('日程を確認');
+  await page.locator('[data-select=evidence]').press('Enter');
+  await note.fill('領収書を確認');
+  const taxi=page.locator('[data-node=taxi]');
+  await taxi.press('Enter');
+  await expect(taxi).toHaveAttribute('aria-pressed','true');
+  await page.setViewportSize({width:320,height:844});
+  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  const checkDiagram=async(ids:string[])=>{
+    await expect.poll(()=>page.locator('[data-surface]').evaluate((surface,ids)=>{
+      const box=surface.getBoundingClientRect();
+      return ids.every(id=>{
+        const node=surface.querySelector('[data-object="'+id+'"]');
+        const rect=node?.getBoundingClientRect();
+        return !!rect && !!node?.querySelector('text') && rect.width>0 && rect.height>0 &&
+          rect.left>=box.left && rect.right<=box.right && rect.top>=box.top && rect.bottom<=box.bottom;
+      });
+    },ids)).toBe(true);
+  };
+  await checkDiagram(['source','rail','hotel','taxi']);
+  await page.locator('[data-select=brief]').press('Enter');
+  await expect(note).toHaveValue('日程を確認');
+  await checkDiagram(['source','dates','policy']);
+  await page.locator('[data-select=evidence]').press('Enter');
+  await expect(note).toHaveValue('領収書を確認');
+  await expect(taxi).toHaveAttribute('aria-pressed','true');
+  await checkDiagram(['source','rail','hotel','taxi']);
+});
+
+test('a priority change keeps the amount, missing quotation and note with the same request',async({page})=>{
+  await page.goto('/catalog/integration/business?lang=en&profile=dense&actor='+randomUUID());
+  await page.locator('[data-ready=true]').waitFor();
+  const note=page.locator('[data-note=B]');
+  const request=page.getByRole('button',{name:'B · Equipment',exact:true});
+  await note.fill('Check with purchasing');
+  await request.press('Enter');
+  await expect(request).toHaveAccessibleDescription('¥18,200');
+  await expect(request.getByText('2',{exact:true})).toBeVisible();
+  const move=page.locator('[data-item-key=B] [data-collection-control]').first();
+  await move.press('Enter');
+  await move.press('ArrowUp');
+  await move.press('Enter');
+  await expect(request.getByText('1',{exact:true})).toBeVisible();
+  const detail=page.getByRole('region',{name:'Request details'});
+  const amount=detail.getByText('¥18,200',{exact:true});
+  const lines=()=>amount.evaluate(el=>{
+    const range=document.createRange();
+    range.selectNodeContents(el);
+    return range.getClientRects().length;
+  });
+  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  await page.getByRole('separator').press('End');
+  await expect(page.getByRole('separator')).toHaveAttribute('aria-valuenow','75');
+  await expect.poll(lines).toBe(1);
+  await page.setViewportSize({width:320,height:844});
+  await expect(request).toHaveAttribute('aria-pressed','true');
+  await expect(page.locator('main header')).toContainText('¥18,200');
+  await expect(amount).toBeVisible();
+  await expect.poll(lines).toBe(1);
+  await detail.locator('summary').press('Enter');
+  await expect(detail.getByText('The quotation is missing.')).toBeVisible();
+  await detail.locator('[data-close-detail]').press('Enter');
+  await expect(request).toBeFocused();
+  await expect(note).toHaveValue('Check with purchasing');
+});
+
+test('a note being edited stays visible and keeps its selection when the queue reflows',async({page})=>{
+  await page.goto('/catalog/integration/business?actor='+randomUUID());
+  await page.locator('[data-ready=true]').waitFor();
+  await page.locator('[data-detail=B]').press('Enter');
+  const note=page.locator('[data-note=B]');
+  await note.fill('見積書を依頼済み');
+  await note.evaluate((field:HTMLInputElement)=>field.setSelectionRange(2,5));
+  for(const width of [390,320]){
+    await page.setViewportSize({width,height:844});
+    if(width===320)await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+    await expect(note).toBeInViewport({ratio:1});
+    await expect(note).toBeFocused();
+    await expect(note).toHaveValue('見積書を依頼済み');
+    expect(await note.evaluate((field:HTMLInputElement)=>[field.selectionStart,field.selectionEnd])).toEqual([2,5]);
+  }
+});
+
+test('the plot uses a common baseline and supports direct picks before and after a gap and reflow',async({page})=>{
+  await page.goto('/catalog/integration/analysis');
+  const surface=page.locator('[data-surface]');
+  const point=page.locator('[data-point="2000"]');
+  const bar=page.locator('[data-object=bar2000]');
+  const pick=async(id:string)=>{
+    const object=page.locator('[data-object="'+id+'"]');
+    await object.scrollIntoViewIfNeeded();
+    const box=await object.boundingBox();
+    if (!box) throw new Error('Missing plot target '+id);
+    await page.mouse.click(box.x+box.width/2,box.y+box.height/2);
+    await expect(point).toHaveAttribute('aria-pressed','true');
+    await expect(page.locator('[data-seek]')).toHaveValue('2000');
+  };
+  await expect(bar).toBeVisible();
+  await expect.poll(()=>surface.evaluate(el=>{
+    const bars=Array.from(el.querySelectorAll('[data-object^=bar]'),b=>b.getBoundingClientRect());
+    const readings=[12,24,32,49,53];
+    return bars.length===readings.length && bars[0].height>0 && bars.every((box,i)=>
+      Math.abs(box.bottom-bars[0].bottom)<1 && Math.abs(box.height/bars[0].height-readings[i]/readings[0])<.01);
+  })).toBe(true);
+  await pick('bar2000');
+  await expect(page.locator('[data-reading]')).toHaveText('32');
+  await page.setViewportSize({width:320,height:844});
+  await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+  await page.locator('[data-gap]').press('Enter');
+  await page.locator('[data-live]').press('Enter');
+  await expect(bar).toHaveCount(0);
+  await pick('value2000');
+  await expect(page.locator('[data-reading]')).toHaveText('—');
+  await expect(page.getByRole('row').filter({has:point}).getByRole('cell')).toHaveText('欠測');
+});
+
+test('static and animated chapters place the drop over the same sea, cloud and river',async({page})=>{
+  await page.setViewportSize({width:320,height:844});
+  for(const animated of [true,false]){
+    await page.goto('/catalog/integration/site'+(animated?'':'?static=1'));
+    await page.evaluate(()=>{document.documentElement.style.fontSize='200%';});
+    const progress=page.getByRole('progressbar',{name:'水滴の位置'});
+    await expect(progress).toHaveCount(animated?1:0);
+    const chapters=['sea','cloud','rain'];
+    for(const [index,id] of chapters.entries()){
+      const link=page.locator('[data-chapter='+id+']');
+      await link.press('Enter');
+      await expect(page.locator('#'+id)).toBeFocused();
+      await expect(page.locator('figcaption')).toContainText((await link.innerText()).trim());
+      if(animated)await expect(progress).toHaveJSProperty('value',index*50);
+      await expect.poll(()=>page.locator('[data-drop]').evaluate(el=>{
+        const figure=el.closest('svg')!.getBoundingClientRect(),drop=el.getBoundingClientRect();
+        const x=(drop.x+drop.width/2-figure.x)/figure.width;
+        const y=(drop.y+drop.height/2-figure.y)/figure.height;
+        if(x<.1 || x>.9 || y<.1 || y>.9)return 'outside';
+        if(y<.4)return 'cloud';
+        if(y<.65)return 'in transit';
+        return x<.4?'sea':'rain';
+      })).toBe(id);
+    }
+  }
+});

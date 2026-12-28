@@ -1,72 +1,92 @@
-# 島の観測所 / Island Observatory
+# 島の観測所と申請の編集 / Island Observatory and request editor
 
-UI Foundation の Angular 部品と分割設定を使った、架空の観測所のデモです。リポジトリ直下で以下を実行します。
+[日本語の一覧](http://127.0.0.1:4183/samples.html) · [English directory](http://127.0.0.1:4183/samples-en.html) · [デザイン設定 / YAML](../ui.config.showcase.yaml) · [比較と設計判断 / Design research](../../docs/verification/observatory-design.ja.md)
+
+6つの操作画面と手帖の静的版を3つのデザインで試せます。各言語で21通りです。リポジトリのルートで次のコマンドを実行します。
 
 ```sh
 npm ci
 npm start
 ```
 
-[日本語で開く](http://127.0.0.1:4183/gallery.html) · [Open in English](http://127.0.0.1:4183/gallery.html?lang=en)
+ビルド後は `dist/samples/index.html` を直接開くこともできます。渡す場合は `dist/samples` フォルダ全体をコピーします。設定画面を開くと再生を一時停止します。同じ操作画面でデザインを切り替えると、入力、時刻、選択中の地点を保ちます。別ページへの移動と再読み込みでは下書きが消えます。データは架空で、保存や予約の外部送信はありません。
 
-上部のメニューで画面と推奨プロファイルを一緒に切り替えます。右上の「表示設定」を開くと、同じ画面で5つのプロファイルを比較できます。Escで閉じます。入力内容と選択は再読み込みまで保持します。実際の予約は送信しません。
+Run the commands above in the source checkout. Open the directory or open `dist/samples/samples-en.html` offline. Share the whole `dist/samples` folder. Changing the design in **Profile** keeps the current selection, time and edits in this app. Opening settings pauses playback. Leaving or reloading the page clears drafts. All data is fictional and stays in the browser.
 
-Run the commands above from the source checkout. Choose a scene to load its suggested design. Use **Profile** to restyle that scene with any of the five profiles. This demo uses fictional data and keeps changes in memory. Refreshing the page resets the session.
+| デザイン / Design | 用途と表現 / Direction | 設計意図 / Context | 設定値 / Tokens |
+| --- | --- | --- | --- |
+| A　光と余白 / Daylight | 写真と白い面の間で主要数値を読む。青で現在位置を示す。 / Daylight photography, large readings and blue selection. | [coast](../ui/context/profiles/coast.yaml) | [coast](../ui/tokens/profiles/coast.yaml) |
+| B　風の軌跡 / Slipstream | 暗い背景に軌道と変化量を描き、選択と確定を黄緑で示す。 / Violet traces and a lime focus on the active decision. | [flow](../ui/context/profiles/flow.yaml) | [flow](../ui/tokens/profiles/flow.yaml) |
+| C　版画と活字 / Woodcut | 版画、活字、罫線と朱の印で読む順序を伝える。 / Illustrations, serif headings, rules and vermilion marks. | [print](../ui/context/profiles/print.yaml) | [print](../ui/tokens/profiles/print.yaml) |
 
-[分割設定 / Configuration](../ui.config.gallery.yaml) · [画面構成 / Templates](gallery.html) · [状態と再生 / Interaction](main.ts) · [操作試験 / Browser tests](../../tests/ui/profile-gallery.spec.ts) · [設計判断と出典 / Sources (Japanese)](../../docs/verification/observatory-design.ja.md)
+## [毎時の風速 / Hourly wind](http://127.0.0.1:4183/gallery.html?scene=signal&profile=coast)
 
-## [衛星の軌道 / Satellite](http://127.0.0.1:4183/gallery.html?scene=orbit)
+東の岬の8時から19時までを同じ尺度で比較します。PCでは時刻ごとのボタン、狭い表示ではグラフ上のスライダーで選びます。14時は9.2 m/sです。別地点には14時の値だけを表示します。
 
-横軸は時刻、縦軸は仰角です。12分間の通過を12秒に縮めた模式図で、21時06分に最高点の62°に達します。動き低減時もスライダーで時刻を指定できます。
+Select a reading from 08:00 to 19:00 at East cape. The plot switches from buttons to a slider in a narrow pane. Other stations only have a 14:00 reading.
 
-Play a simulated 12-minute pass in 12 seconds. The marker, path and readout share one clock. Seek to 21:06 to see the maximum elevation of 62°. Manual seeking also works with reduced motion.
+![東の岬と毎時の風速 / East cape and hourly wind](signal.png)
 
-[設計意図 / Context](../ui/context/profiles/orbit.yaml) · [設定値 / Tokens](../ui/tokens/profiles/orbit.yaml)
+## [申請の編集 / Edit a request](http://127.0.0.1:4183/gallery.html?scene=edit&profile=flow)
 
-![夜空の衛星の軌道 / Satellite path](orbit.png)
+申請の区分や補足を変更し、保存前後の値を比べます。別の下書きに切り替えてから戻り、未保存の内容を確認できます。小さな画面では一覧と編集を行き来します。
 
-## [島の手帖 / Journal](http://127.0.0.1:4183/gallery.html?scene=journal)
+Change a category or note, inspect the difference, switch drafts and return to the unfinished edit. Narrow screens separate the list from the editor.
 
-目次で朝・昼・夕を選ぶと文章と挿絵が変わります。Choose Dawn, Day or Dusk to change the story, illustration and alt text.
+![申請一覧、編集中の下書きと変更内容 / Request list, draft and changes](edit.png)
 
-[設計意図 / Context](../ui/context/profiles/journal.yaml) · [設定値 / Tokens](../ui/tokens/profiles/journal.yaml)
+## [衛星の軌道 / Satellite animation](http://127.0.0.1:4183/gallery.html?scene=orbit&profile=flow)
 
-![灯台のある岬 / Field journal](journal.png)
+「再生」で12分間の通過を12秒に縮めた模式図が動きます。一時停止後も時刻を指定できます。21時06分の最高仰角は62°です。動きを減らす設定では手動で移動できます。
 
-## [毎時の風速 / Hourly wind](http://127.0.0.1:4183/gallery.html?scene=signal)
+Play or pause a simulated 12-minute pass in 12 seconds. Seek to 21:06 for the maximum elevation of 62°. Manual seeking works with reduced motion.
 
-8時から19時までの値を同じ目盛りで比較できます。狭い画面では下のスライダーで時刻を選びます。Compare twelve hourly readings on one scale. Select a bar or use the time slider on narrow screens.
+![時刻と仰角が連動する衛星の軌道 / Satellite pass with time and elevation](orbit.png)
 
-[設計意図 / Context](../ui/context/profiles/signal.yaml) · [設定値 / Tokens](../ui/tokens/profiles/signal.yaml)
+## [静的版　島の手帖・夏号 / Static summer edition](http://127.0.0.1:4183/journal-print-ja.html)
 
-![時間別風速 / Wind speed by hour](signal.png)
+全三話を一続きのHTMLで読みます。目次から各章へ移動し、JavaScriptを切ったまま配色と言語を切り替えられます。印刷はブラウザーの印刷機能を使います。
 
-## [夜の観測会 / Star party](http://127.0.0.1:4183/gallery.html?scene=guided)
+Read all three chapters in one HTML document. Use the contents, change design or language and print from the browser with JavaScript disabled. [English edition](http://127.0.0.1:4183/journal-print-en.html)
 
-集合場所と開始時刻を確かめて、日付と人数を選びます。「選び直す」で選択中の日付に戻ります。Check the meeting point and start time, then choose a date and group size. Editing returns focus to the selected date.
+![印刷できる手帖の目次と朝の章 / Contents and first chapter of the printable journal](static.png)
 
-[設計意図 / Context](../ui/context/profiles/guided.yaml) · [設定値 / Tokens](../ui/tokens/profiles/guided.yaml)
+## [観測地点 / Station readings](http://127.0.0.1:4183/gallery.html?scene=dense&profile=print)
 
-![観測会の確認 / Observatory visit](guided.png)
+地図と表から同じ5地点を選べます。並べ替えても地点番号と選択を維持します。
 
-## [観測地点 / Station readings](http://127.0.0.1:4183/gallery.html?scene=dense)
+Select from the map or table. Sorting keeps the same station numbers and selection.
 
-表と略図のどちらからでも地点を選べます。風速順に並べ替えても選択を保持します。東の岬だけは14時前後の記録も確認できます。Select a station on the map or in the table. Sorting keeps that selection. Only East cape has observations beyond the 14:00 snapshot.
+![地図と観測値の比較 / Station map and readings](dense.png)
 
-[設計意図 / Context](../ui/context/profiles/dense.yaml) · [設定値 / Tokens](../ui/tokens/profiles/dense.yaml)
+## [夜の観測会 / Star party](http://127.0.0.1:4183/gallery.html?scene=guided&profile=coast)
 
-![観測値の一覧 / Station readings](dense.png)
+集合場所と開始時刻を確かめ、日付と人数を選びます。「選び直す」で選択中の日付に戻ります。
 
-## アプリへの取り込み / Reuse
+Check the meeting point and start time, then choose a date and group size. Going back restores focus to the selected date.
 
-挿絵はこの架空の島のために画像生成ツールで作成したものです。地図と軌道はSVGとHTMLです。プロファイルや部品を導入しても、これらの素材はアプリに組み込まれません。
+![観測会の日付と人数 / Date and group size for the visit](guided.png)
 
-The illustrations were generated for this fictional island. The map and trajectory use SVG and HTML. These assets stay in the gallery when you reuse a profile or component.
+## [島の手帖 / Interactive journal](http://127.0.0.1:4183/gallery.html?scene=journal&profile=print)
 
-新規アプリでは `guided` と `dense` が生成されます。追加するプロファイルの設計意図と設定値を対応する `ui/` 配下にコピーし、設定の入口の `sources.profiles` に2つの参照を追加します。
+目次で朝・昼・夕を選ぶと、見出し、本文、挿絵、代替テキストが連動します。静的版と同じ[原稿](edition/chapters.ts)を使います。
 
-既存アプリでは[プリミティブ](../ui/tokens/primitives.yaml)と[共通の役割](../ui/tokens/semantic.yaml)を照合し、既存値を保って不足分を補います。追加先の全プロファイルで各役割を解決できるようにします。例えば、旧版の設定に `orbit` や `journal` を加えるときは、未定義なら共通の設定に `color.divider: disabled-wash` を追加します。生成前に `ui-foundation sync --dry-run` で確認します。
+Choose a time of day to change the heading, story, illustration and alt text. Both editions share the same entries.
 
-New apps start with `guided` and `dense`. Copy the two YAML files for each additional profile under the corresponding `ui/` folders and add their paths under `sources.profiles` in your root configuration.
+![灯台のある岬 / Journal entry with a lighthouse](journal.png)
 
-For existing apps, check both the [primitives](../ui/tokens/primitives.yaml) and the [base semantic mapping](../ui/tokens/semantic.yaml). Add missing definitions without overwriting existing values. Every profile must resolve every role. For example, when adding `orbit` or `journal` to an older starter, add `color.divider: disabled-wash` to the base mapping if the role is missing. Preview with `ui-foundation sync --dry-run`. The app owns the scenes, state and animation.
+## 画面ごと使う / Rebuild the full app
+
+`npm run samples:starter` で作業用フォルダを新規に書き出します。出力先にはこのソース版のCLIを収めたローカルパッケージ、依存関係のロック、設定、Angularの画面、図版、静的版のビルド処理があります。別の場所へコピーし、そこで `npm ci` と `npm run build` を実行します。`dist/index.html` を開きます。
+
+Run `npm run samples:starter` from the library checkout. It exports a fresh folder with a local package, dependency lock, settings, Angular sources, artwork and static publishing code. Copy it to your workspace and run `npm ci` and `npm run build` there. Open `dist/samples-en.html`.
+
+## 設定を使う / Reuse the design settings
+
+[分割した設定](../ui.config.gallery.yaml)から `npm run config:examples` で[単一ファイル](../ui.config.showcase.yaml)を作成します。設定例の値は作例と共通です。ダウンロード用のファイルでは検査先を `src` とし、この作例に限った検査例外を外します。通常の `init` は `guided` と `dense` を生成します。既存の設定に取り込む場合は[利用ガイド](../../docs/ui-library-consumer-guide.ja.md#3つのデザインを使う)を参照してください。
+
+The download uses the same values as the split gallery configuration. It scans `src` and omits this app's exceptions. The standard CLI starter still generates `guided` and `dense`. See the [consumer guide](../../docs/ui-library-consumer-guide.en.md#use-the-three-designs).
+
+[画面構成](../../templates/angular/composition.css)と[グラフ](../../templates/angular/reading-plot.ts)は生成対象です。[状態と再生](main.ts)、[申請](applications/editor.ts)、[地図](weather/weather.html)、画像生成ツールで制作した島の[挿絵と素材](art/)は作例側にあります。
+
+The generator supplies the layout rules and reading plot. The sample owns the state, editorial content, art and map. [Interaction checks](../../tests/ui/gallery-experience.spec.ts) · [Offline checks](../../tests/ui/gallery-directory.spec.ts) · [Static edition checks](../../tests/ui/gallery-static.spec.ts)

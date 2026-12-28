@@ -179,7 +179,13 @@ export class ResultState {
       @if(cancelLabel()){<button uiAction [busy]="cancelBusy()" [disabled]="disabled()" (click)="requestCancel()">{{cancelLabel()}}</button>}
     `, styles: common + `
       label{display:block;font-weight:var(--ui-weight-control);}
-      progress{display:block;inline-size:100%;block-size:var(--ui-size-icon);accent-color:var(--ui-color-action);}
+      progress{display:block;inline-size:100%;block-size:var(--ui-size-progress);accent-color:var(--ui-color-action);}
+      @media (forced-colors:none) {
+        progress[value]{appearance:none;border:none;border-radius:var(--ui-radius-pill);background:var(--ui-color-divider);}
+        progress[value]::-webkit-progress-bar{border-radius:var(--ui-radius-pill);background:var(--ui-color-divider);}
+        progress[value]::-webkit-progress-value{border-radius:var(--ui-radius-pill);background:var(--ui-color-action);}
+        progress[value]::-moz-progress-bar{border-radius:var(--ui-radius-pill);background:var(--ui-color-action);}
+      }
       :host([data-presentation="inline"]){display:flex;align-items:center;flex-wrap:wrap;gap:var(--ui-space-control-gap);}
       :host([data-presentation="inline"]) progress{flex:1 1 var(--ui-size-form-label);min-inline-size:var(--ui-size-icon);}
       :host([data-presentation="inline"]) p{margin:0;}

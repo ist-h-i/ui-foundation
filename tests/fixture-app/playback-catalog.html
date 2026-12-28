@@ -8,16 +8,18 @@
     <span class="ui-select-control"><select class="ui-field-control" id="example" [attr.aria-label]="t('教材と実例','Examples')" (change)="change($any($event.target).value)">
       @for(k of cases;track k){<option [value]="k" [selected]="active()===k">{{names[k][english()?1:0]}}</option>}
     </select></span>
-    <span class="grow" data-save-status role="status">{{status()}}</span>
-    @if(fields().length){
-      <button uiAction data-review (click)="request('review')">{{t('未確定の入力','Drafts')}} ({{fields().length}})</button>
-    }
-    <button uiAction data-action="undo" [disabled]="!workspace().past.length" (click)="apply({type:'undo'})">{{t('元に戻す','Undo')}}</button>
-    <button uiAction data-action="redo" [disabled]="!workspace().future.length" (click)="apply({type:'redo'})">{{t('やり直す','Redo')}}</button>
+    <div class="save-state">
+      <span data-save-status role="status">{{status()}}</span>
+      @if(fields().length){
+        <button uiAction emphasis="tertiary" data-review (click)="request('review')">{{t('未確定の入力','Drafts')}} ({{fields().length}})</button>
+      }
+    </div>
+    <button uiAction emphasis="tertiary" data-action="undo" [disabled]="!workspace().past.length" (click)="apply({type:'undo'})">{{t('元に戻す','Undo')}}</button>
+    <button uiAction emphasis="tertiary" data-action="redo" [disabled]="!workspace().future.length" (click)="apply({type:'redo'})">{{t('やり直す','Redo')}}</button>
     <button uiAction emphasis="primary" data-save [disabled]="!!session().blockedReason() || (!session().dirty() && phase()!=='unknown' && !session().conflict())"
       [busy]="pending()" [retainFocusWhileBusy]="true" (click)="save()">
       {{phase()==='unknown'?t('保存結果を照会','Check outcome'):session().conflict()?t('手元の版で上書き','Overwrite with local version'):phase()==='failed'?t('再試行','Retry'):t('保存','Save')}}</button>
-    @if(integration){<button uiAction data-leave (click)="request('leave')">{{t('一覧へ戻る','Back to applications')}}</button>}
+    @if(integration){<button uiAction emphasis="tertiary" data-leave (click)="request('leave')">{{t('一覧へ戻る','Back to applications')}}</button>}
   </header>
   @if(session().blockedReason(); as reason){
     <div class="row" role="alert">
