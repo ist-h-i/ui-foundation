@@ -62,6 +62,36 @@ async function checkWrappedFocus(page:Page,buttons:Locator,context:Context,label
  await page.keyboard.press('Home');
  await expect(buttons.first()).toBeFocused();
 }
+async function checkOverflowFocus(page:Page,toolbar:Locator,label:string){
+ const width=page.getByLabel('操作帯の幅',{exact:true});
+ const first=toolbar.getByRole('button',{name:'最新の申請を取得',exact:true});
+ const more=toolbar.getByRole('button',{name:'その他の操作',exact:true});
+ const resize=async(value:'1000'|'160')=>{
+  // Apply a host resize without moving focus into the width control.
+  await width.evaluate((node,value)=>{
+   (node as HTMLSelectElement).value=value;
+   node.dispatchEvent(new Event('change',{bubbles:true}));
+  },value);
+  await settle(page);
+ };
+ await resize('1000');
+ await expect(first).toBeVisible();
+ await nativeEntry(page,first);
+ // The trigger may wrap onto a second line even when the original action fits.
+ await first.evaluate(node=>{
+  const rect=node.getBoundingClientRect();
+  window.scrollBy({top:rect.bottom-innerHeight+16,behavior:'instant'});
+ });
+ await settle(page);
+ await focusCheck(first,label+'-wide');
+ await resize('160');
+ await expect(more).toBeFocused();
+ await focusCheck(more,label+'-collapsed');
+ await completeText(more,label+'-collapsed-text');
+ await resize('1000');
+ await expect(first).toBeFocused();
+ await focusCheck(first,label+'-restored');
+}
 async function textMetric(target:Locator){return target.evaluate(el=>{const walker=document.createTreeWalker(el,NodeFilter.SHOW_TEXT),parts=[];let node:Node|null;while((node=walker.nextNode())){if(!node.textContent?.trim()||node.parentElement?.closest('[aria-hidden=true]'))continue;const range=document.createRange();range.selectNodeContents(node);const clip={left:0,right:innerWidth,top:0,bottom:innerHeight};for(let p=node.parentElement;p;p=p.parentElement){const s=getComputedStyle(p),r=p.getBoundingClientRect();if(/auto|scroll|hidden|clip/.test(s.overflowX)){clip.left=Math.max(clip.left,r.left+p.clientLeft);clip.right=Math.min(clip.right,r.left+p.clientLeft+p.clientWidth);}if(/auto|scroll|hidden|clip/.test(s.overflowY)){clip.top=Math.max(clip.top,r.top+p.clientTop);clip.bottom=Math.min(clip.bottom,r.top+p.clientTop+p.clientHeight);}}const parent=node.parentElement!;parts.push({text:node.textContent,lines:[...range.getClientRects()].filter(r=>r.width>0&&r.height>0).map((r,index)=>{const hit=document.elementFromPoint((r.left+r.right)/2,(r.top+r.bottom)/2);return {index,rect:r.toJSON(),clip,inside:r.left>=clip.left-1&&r.right<=clip.right+1&&r.top>=clip.top-1&&r.bottom<=clip.bottom+1&&!!hit&&(parent===hit||parent.contains(hit))};})});}return parts;});}
 async function completeText(target:Locator,label:string,required=true){const parts=await textMetric(target);expect(parts.length,'nonempty text nodes').toBeGreaterThan(0);expect(parts.every(p=>p.lines.length>0),'each nonempty text node has actual Range lines').toBe(true);await record(label,{required,parts,allVisible:parts.every(p=>p.lines.every(l=>l.inside))});if(required)expect(parts.every(p=>p.lines.every(l=>l.inside)),label+': each full text line fits its clips and is not occluded').toBe(true);}
 async function allErrorLines(page:Page,error:Locator,label:string){
@@ -108,7 +138,9 @@ for(const c of contexts){
   for(const [phase,context]of [['initial',c],['environment',changed(c)]]as const){if(phase==='environment')await catalogEnvironment(page,context);const enabled=toolbar.locator('button[data-toolbar-action]:not(:disabled)');await expect(enabled).toHaveCount(4);await nativeEntry(page,toolbar.locator('button[data-toolbar-action][tabindex="0"]'));await page.keyboard.press('Home');const visited=new Set<string>();for(let i=0;i<4;i++){const focused=toolbar.locator('button:focus');await expect(focused).toHaveCount(1);visited.add((await focused.getAttribute('data-toolbar-action'))!);await focusCheck(focused,'toolbar-'+phase+'-'+i+'-'+c.name);await completeText(focused,'toolbar-'+phase+'-text-'+i+'-'+c.name);await page.keyboard.press(context.dir==='rtl'?'ArrowLeft':'ArrowRight');}expect(visited.size).toBe(4);
    if(context.width===320)await checkWrappedFocus(page,enabled,context,'toolbar-edge-'+phase+'-'+c.name);
    await record('toolbar-wrap-'+phase+'-'+c.name,{visited:[...visited],rect:await toolbar.boundingBox()});}
-  await page.getByLabel('退避せず折り返す',{exact:true}).uncheck();await expect(toolbar).toHaveAttribute('data-overflow','menu');await expect(toolbar.getByRole('button',{name:'その他の操作',exact:true})).toBeVisible();await finishNative(page,'toolbar-'+c.name);
+  await page.getByLabel('退避せず折り返す',{exact:true}).uncheck();await expect(toolbar).toHaveAttribute('data-overflow','menu');await expect(toolbar.getByRole('button',{name:'その他の操作',exact:true})).toBeVisible();
+  if(changed(c).width===1280)await checkOverflowFocus(page,toolbar,'toolbar-overflow-'+c.name);
+  await finishNative(page,'toolbar-'+c.name);
  });
  test(`reassessment navigation fixture-anchor-css-lease ${c.name}: fixed static environment heading focus exact priority restoration`,async({page})=>{
   await openCatalog(page,'/catalog/navigation',c);await page.evaluate(()=>document.documentElement.style.setProperty('scroll-padding-block-start','17px','important'));const mode=page.getByRole('combobox',{name:'ページ内移動の固定',exact:true}),nav=page.getByRole('navigation',{name:'ページ内の見出し',exact:true});
