@@ -67,6 +67,20 @@ test('a lost registration response keeps the draft and blocks resubmission until
   await page.keyboard.press('Escape');
   await opener.press('Enter');
   await expect(save).toBeDisabled();
+  // A second activation can arrive after native close() has restored focus
+  // but before its deferred close event has updated the parent.
+  await opener.evaluate(button=>{
+    const panel=document.querySelector<HTMLDialogElement>('dialog[uiDialog]')!;
+    panel.dispatchEvent(new Event('cancel',{cancelable:true}));
+    if (panel.open) throw new Error('Cancel did not close the registration');
+    if (!(button instanceof HTMLButtonElement)) throw new Error('Expected a registration button');
+    button.click();
+  });
+  await expect(dialog).toBeVisible();
+  await expect(name).toHaveValue('Demo');
+  await expect(notice).toContainText('Check whether “Demo” was saved');
+  await expect(save).toBeDisabled();
+  expect(attempts).toEqual(['Demo']);
   await dialog.getByRole('button', {name: 'Not saved', exact: true}).press('Enter');
   await expect(save).toBeEnabled();
   await expect(name).toHaveValue('Demo');

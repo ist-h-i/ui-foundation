@@ -17,7 +17,7 @@ export class RegistrationInput {
   template: `
     <main class="fixture-main" [uiLocale]="{locale: 'en-US'}">
       <h1>Item registration</h1>
-      <button uiAction type="button" [disabled]="openerDisabled()" (click)="open.set(true)">New registration</button>
+      <button uiAction type="button" [disabled]="openerDisabled()" (click)="startRegistration()">New registration</button>
       <dialog uiDialog label="Register item" [open]="open()" (openChange)="open.set($event)" [busy]="saving()">
         <form class="registration" (submit)="$event.preventDefault(); save()">
           <fixture-retry-input [(value)]="name" />
@@ -47,7 +47,25 @@ export class DialogRetryExample {
 
   private readonly submitButton = viewChild('submitButton', {read: ElementRef<HTMLButtonElement>});
 
+  private readonly panel = viewChild.required(Dialog);
+  private readonly nativePanel = viewChild.required(Dialog, {read: ElementRef<HTMLDialogElement>});
+  private reopenRequested = false;
+
+  protected startRegistration() {
+    if (this.nativePanel().nativeElement.open) return;
+    // The native close can restore focus before openChange reaches this component.
+    // Retain that activation across the intervening closed render.
+    if (this.panel().open()) this.reopenRequested = true;
+    else this.open.set(true);
+  }
+
   constructor() {
+    afterRenderEffect(() => {
+      if (!this.panel().open() && this.reopenRequested) {
+        this.reopenRequested = false;
+        this.open.set(true);
+      }
+    });
     afterRenderEffect(() => {
       const failed = this.failed();
       const notice = this.notice()?.nativeElement;
