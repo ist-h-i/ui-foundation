@@ -218,3 +218,32 @@ for(const profile of uiProfiles.profiles){
   });
  });
 }
+
+for (const moment of ['close event', 'focus return']) {
+  test('an immediate reopen on ' + moment + ' retains the draft and releases the previous dialog', async ({page}) => {
+    await page.goto('/catalog');
+    const opener = page.getByRole('button', {name:'編集Dialogを開く', exact:true});
+    const dialog = page.getByRole('dialog', {name:'申請の編集'});
+    const result = page.getByTestId('dialog-result');
+    await opener.press('Enter');
+    const draft = dialog.getByLabel('Dialogの入力');
+    await draft.fill('一度閉じても残す下書き');
+    const origin = await opener.elementHandle();
+    await dialog.evaluate((el, {origin, moment}) => {
+      const activate = () => (origin as HTMLElement).click();
+      if (moment === 'close event') el.addEventListener('close', activate, {once:true, capture:true});
+      else origin.addEventListener('focus', activate, {once:true});
+    }, {origin, moment});
+    await dialog.getByRole('button', {name:'入力値で終了'}).press('Enter');
+    await expect(result).toHaveText('終了: programmatic / ');
+    await expect(draft).toBeFocused();
+    await expect(draft).toHaveValue('一度閉じても残す下書き');
+    await page.keyboard.press('Escape');
+    await expect(dialog).toBeHidden();
+    await expect(result).toHaveText('終了: escape / ');
+    await expect(opener).toBeFocused();
+    expect(await opener.evaluate(el => el.dispatchEvent(
+      new KeyboardEvent('keydown', {key:'Escape', bubbles:true, cancelable:true}),
+    ))).toBe(true);
+  });
+}

@@ -2,7 +2,7 @@ import type { Locator } from '@playwright/test';
 import { expect, test } from './catalog-test';
 import { readSelectGeometry } from './select-geometry';
 
-async function checkFit(select: Locator) {
+async function checkFit(select: Locator, direction?: 'ltr' | 'rtl') {
   const metrics = await select.evaluate(node => {
     if (!(node instanceof HTMLSelectElement)) throw new Error('Expected select');
     const css = getComputedStyle(node);
@@ -18,6 +18,7 @@ async function checkFit(select: Locator) {
     return { direction: css.direction === 'rtl' ? 'rtl' as const : 'ltr' as const, longest,
       available: node.clientWidth - parseFloat(css.paddingInlineStart) - parseFloat(css.paddingInlineEnd) };
   });
+  if (direction) expect(metrics.direction).toBe(direction);
   const geometry = await select.evaluate(readSelectGeometry, metrics.direction);
   expect(geometry.arrowInset).toBeGreaterThanOrEqual(15);
   expect(geometry.padding).toBeGreaterThanOrEqual(geometry.arrowInset + geometry.arrowWidth);
@@ -27,22 +28,32 @@ async function checkFit(select: Locator) {
 test('connection markers and port names fit beside the common indicator', async ({page}) => {
   await page.setViewportSize({ width: 1280, height: 860 });
   await page.goto('/catalog/drawing?probe=1');
+  const main = page.locator('main[data-selected]');
+  const connections = async () => JSON.parse((await page.locator('#drawing-state').getAttribute('data-value'))!)
+    .pages[0].connections as {id: string}[];
   const objects = page.locator('ui-drawing-object-list');
   await objects.locator('button[data-object-id="router"]').press('Enter');
   await objects.locator('button[data-object-id="switch"]').press('Shift+Enter');
+  await expect(main).toHaveAttribute('data-selected', 'router,switch');
+  const before = await connections();
   const toolbar = page.locator('ui-drawing-toolbar');
   await toolbar.locator('[data-drawing-edit]').selectOption('connect');
   await toolbar.locator('[data-action="apply"]').press('Enter');
-  const state = JSON.parse((await page.locator('#drawing-state').getAttribute('data-value'))!);
-  const id = state.pages[0].connections.at(-1).id;
+  await expect.poll(async () => (await connections()).length).toBe(before.length + 1);
+  const id = (await connections()).find(item => !before.some(old => item.id === old.id))!.id;
   await objects.locator('button[data-object-id="' + id + '"]').click();
+  await expect(main).toHaveAttribute('data-selected', id);
   for (const english of [false, true]) {
     if (english) {
       await page.locator('#lang').click();
       await page.locator('#rtl').click();
     }
+    const direction = english ? 'rtl' : 'ltr';
+    await expect(main).toHaveAttribute('lang', english ? 'en' : 'ja');
+    await expect(main).toHaveAttribute('dir', direction);
+    await expect(page.locator('#rtl')).toHaveAttribute('aria-pressed', String(english));
     for (const field of ['start', 'end', 'startMarker', 'endMarker']) {
-      await checkFit(page.locator('ui-drawing-inspector select[data-field="' + field + '"]'));
+      await checkFit(page.locator('ui-drawing-inspector select[data-field="' + field + '"]'), direction);
     }
   }
 });

@@ -445,3 +445,33 @@ test('the edit command stays beside its value at large text and has a visible ac
   await input.press('Escape');
   await expect(edit).toBeFocused();
 });
+
+for (const via of ['button', 'Escape']) {
+  test('gallery keeps a settings activation during close via ' + via, async ({page}) => {
+    await page.goto('/gallery.html?lang=ja');
+    const opener = page.locator('button.settings');
+    const dialog = page.getByRole('dialog');
+    await opener.press('Enter');
+    const choice = dialog.getByRole('radio').nth(1);
+    await choice.press('Space');
+    await expect(choice).toBeChecked();
+    await dialog.evaluate(el => el.addEventListener('close', () => {
+      const button = document.querySelector<HTMLButtonElement>('button.settings')!;
+      button.click();
+      button.dataset.reactivated = 'true';
+    }, {once:true, capture:true}));
+    if (via === 'button') await dialog.locator('.dismiss').press('Enter');
+    else await page.keyboard.press('Escape');
+    await expect(opener).toHaveAttribute('data-reactivated', 'true');
+    await expect(dialog).toBeVisible();
+    await expect(choice).toBeChecked();
+    await expect.poll(() => dialog.evaluate(el => el.contains(document.activeElement))).toBe(true);
+    const other = dialog.getByRole('radio').nth(2);
+    await other.press('Space');
+    await expect(other).toBeChecked();
+    await dialog.locator('.dismiss').press('Enter');
+    await expect(dialog).toBeHidden();
+    await expect(opener).toBeFocused();
+    await expect(page.getByRole('main')).toHaveAttribute('data-ui-profile', 'print');
+  });
+}

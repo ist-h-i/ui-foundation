@@ -1,5 +1,5 @@
 import {
-  afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, Injector, signal, viewChild,
+  afterNextRender, afterRenderEffect, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, Injector, signal, viewChild,
 } from '@angular/core';
 import { bootstrapApplication } from '@angular/platform-browser';
 import { provideUiLocale } from '../../.ui/generated/angular/core';
@@ -42,6 +42,9 @@ class Gallery {
   readonly openedEditor = signal(this.initial.scene === 'edit');
   private readonly editor = viewChild(ApplicationEditor);
   readonly settings = signal(false);
+  private readonly preferences = viewChild.required(Dialog);
+  private readonly nativePreferences = viewChild.required(Dialog, {read: ElementRef<HTMLDialogElement>});
+  private reopenSettings = false;
   readonly weather = new WeatherState();
   private readonly injector = inject(Injector);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
@@ -87,6 +90,12 @@ class Gallery {
     document.documentElement.lang = english ? 'en' : 'ja';
     this.present();
     this.clock.seek(4400);
+    afterRenderEffect(() => {
+      if (!this.preferences().open() && this.reopenSettings) {
+        this.reopenSettings = false;
+        this.settings.set(true);
+      }
+    });
     inject(DestroyRef).onDestroy(() => this.clock.destroy());
   }
 
@@ -124,6 +133,7 @@ class Gallery {
 
   private display(scene: Scene) {
     this.clock.pause();
+    this.reopenSettings = false;
     this.settings.set(false);
     if (scene === 'edit') this.openedEditor.set(true);
     else this.editor()?.dismissOverlays();
@@ -141,7 +151,11 @@ class Gallery {
 
   openSettings() {
     this.clock.pause();
-    this.settings.set(true);
+    if (this.nativePreferences().nativeElement.open) return;
+    // Escape and native close can return focus before openChange arrives.
+    // Keep this activation until the closed input has reached the dialog.
+    if (this.preferences().open()) this.reopenSettings = true;
+    else this.settings.set(true);
   }
 
   closed() {

@@ -26,6 +26,11 @@
   "geometry": {
     "prior_audit_sha256": "f2856285690603600dde15e382c6861c0b7d754ebb84944257dc6fc941082140",
     "dependencies": {
+      "templates/angular/dialog.ts": {
+        "prior_sha256": "6bf079e4a53b0d244ca62ac86cf2bb908c88e9b9e392174fd30cd22cf3200de7",
+        "current_sha256": "cdc10ffe30f88f8003393798393d8f6731ac4b0f5df3856beac70cc4ab443f0c",
+        "judgment": "N004. The input close releases the overlay before focus returns. A following open waits for completion. Neither lifecycle operation supplies dimensions. The same layout site still applies only the saved or preview rectangle from the existing move and resize handles, and clears that placement while maximized."
+      },
       "templates/angular/menu.ts": {
         "prior_sha256": "456b2f2e5ad101cc95f83c6d566c428567654ee70822029c2f4b6007547cfca3",
         "current_sha256": "bfdac220f873d18d9e00fe4690bd96493e713415ac0f12b665b73d9a661c5f60",
