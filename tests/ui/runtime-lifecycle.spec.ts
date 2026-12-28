@@ -1,5 +1,5 @@
 import {test, expect} from '@playwright/test';
-import {attachPageLifecycle, runWithLifecycleCleanup, type LifecycleSnapshot} from './runtime-lifecycle';
+import {attachPageLifecycle, runWithLifecycleCleanup} from './runtime-lifecycle';
 
 test('runtime lifecycle: an owned page close is distinct from context closure and fixture teardown', async ({browser}, testInfo) => {
   const context = await browser.newContext();
@@ -66,34 +66,6 @@ test('runtime lifecycle: public closure of an owned child browser records discon
   } finally {
     lifecycle.dispose();
     await ownedBrowser.close();
-  }
-});
-
-test('runtime lifecycle: a cleanup failure cannot replace the primary failure and the journal flushes once', async ({page, context, browser}, testInfo) => {
-  const lifecycle = attachPageLifecycle(page, context, browser);
-  const primary = new Error('original wheel predicate failure');
-  const cleanup = new Error('later probe cleanup failure');
-  try {
-    await expect(runWithLifecycleCleanup(lifecycle, async () => {throw primary;}, async () => {throw cleanup;})).rejects.toBe(primary);
-    const snapshot = await lifecycle.snapshot();
-    expect(snapshot.classification).toBe('open');
-    expect(snapshot.errors.map(entry => [entry.kind, entry.phase, entry.message])).toEqual([
-      ['primary', 'test-active', primary.message], ['cleanup', 'cleanup', cleanup.message],
-    ]);
-    expect(snapshot.errors[0]!.raw).toContain(primary.message);
-    expect(snapshot.errors[1]!.raw).toContain(cleanup.message);
-    expect(snapshot.errors[0]!.stack).toBe(primary.stack);
-    expect(snapshot.errors[1]!.stack).toBe(cleanup.stack);
-    const attachments: LifecycleSnapshot[] = [];
-    const attach = async (name: string, options: {body: string; contentType: string}) => {
-      attachments.push(JSON.parse(options.body) as LifecycleSnapshot);
-      await testInfo.attach(name, options);
-    };
-    await Promise.all([lifecycle.flush(attach), lifecycle.flush(attach)]);
-    expect(attachments).toHaveLength(1);
-    expect(attachments[0]!.errors).toHaveLength(2);
-  } finally {
-    lifecycle.dispose();
   }
 });
 

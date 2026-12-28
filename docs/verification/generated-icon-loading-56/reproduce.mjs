@@ -17,6 +17,7 @@ import { run as runProcess } from '../../../scripts/package-verification/run.mjs
 
 const { values: options } = parseArgs({ options: {
   candidate: { type: 'boolean' },
+  'all-entries': { type: 'boolean' },
   angular: { type: 'string', default: '22' },
   'angular-node': { type: 'string' },
   workspace: { type: 'string' },
@@ -27,9 +28,8 @@ const { values: options } = parseArgs({ options: {
 assert.ok(['21', '22', 'both'].includes(options.angular), 'Choose --angular 21, 22 or both.');
 assert.ok(options.candidate || options.angular === '22', 'The recorded comparison uses Angular 22.');
 assert.ok(options.angular !== 'both' || !options['angular-node'], 'Choose one Angular version when specifying its Node runtime.');
-const formMessages = options['form-messages'];
-const actionEntry = options['action-entry'];
-const additionalSuites = [options.layout, formMessages, actionEntry].filter(Boolean).length;
+const allEntries = options['all-entries'];
+const additionalSuites = [options.layout, options['form-messages'], options['action-entry'], allEntries].filter(Boolean).length;
 assert.ok(additionalSuites <= 1, 'Choose one additional probe suite.');
 assert.ok(!additionalSuites || options.candidate, 'Additional probe suites require --candidate');
 const angularNode = options['angular-node'] ? resolve(options['angular-node']) : process.execPath;
@@ -43,7 +43,7 @@ const generator = 'node_modules/@hiroshi.inoue/ui-foundation/dist/cli.js';
 
 const build = {
   builder: '@angular/build:application',
-  options: { browser: 'src/main.ts', index: 'src/index.html', tsConfig: 'tsconfig.app.json', outputPath: 'dist', ...(additionalSuites ? { styles: ['.ui/generated/tokens.css', '.ui/generated/angular/styles.css'] } : {}) },
+  options: { browser: 'src/main.ts', index: 'src/index.html', tsConfig: 'tsconfig.app.json', outputPath: 'dist' },
   configurations: {
     development: { optimization: false, sourceMap: true },
     production: { optimization: true, sourceMap: false, outputHashing: 'all', extractLicenses: false },
@@ -145,10 +145,17 @@ function run(cwd, executable, args) {
   execFileSync(executable, args, { cwd, env: environment, stdio: 'inherit' });
 }
 
-async function setUp(name, major, candidate) {
-  const app = join(workspace, candidate ? 'candidate-angular' + major : name);
+async function configureStyles(app, styled) {
+  const config = structuredClone(angular);
+  if (styled) config.projects.probe.architect.build.options.styles = ['.ui/generated/tokens.css', '.ui/generated/angular/styles.css'];
+  await writeFile(join(app, 'angular.json'), JSON.stringify(config, null, 2) + '\n');
+}
+
+async function setUp(name, major, candidate, suite) {
+  const folder = candidate ? 'candidate-angular' + major : name;
+  const app = join(workspace, allEntries ? folder + '-' + suite : folder);
   await mkdir(join(app, 'src'), { recursive: true });
-  const lock = JSON.parse(gunzipSync(await readFile(new URL(`./angular${formMessages && major === '21' ? '21.2' : major}-lock.json.gz`, import.meta.url))));
+  const lock = JSON.parse(gunzipSync(await readFile(new URL(`./angular${suite === 'form' && major === '21' ? '21.2' : major}-lock.json.gz`, import.meta.url))));
   if (name === 'prototype' || candidate) {
     delete lock.packages[''].dependencies['@lucide/angular'];
     delete lock.packages['node_modules/@lucide/angular'];
@@ -157,7 +164,7 @@ async function setUp(name, major, candidate) {
     delete lock.packages[''].dependencies['@hiroshi.inoue/ui-foundation'];
     delete lock.packages['node_modules/@hiroshi.inoue/ui-foundation'];
   }
-  if (options.layout) {
+  if (suite === 'layout') {
     delete lock.packages[''].dependencies['@angular/cdk'];
     delete lock.packages['node_modules/@angular/cdk'];
   }
@@ -166,8 +173,10 @@ async function setUp(name, major, candidate) {
     ...tsconfig,
     angularCompilerOptions: { strictTemplates: true, strictInjectionParameters: true, strictInputAccessModifiers: true, typeCheckHostBindings: true },
   } : tsconfig;
+
+  await configureStyles(app, suite !== 'icons');
   for (const [file, value] of Object.entries({
-    'package.json': manifest, 'package-lock.json': lock, 'angular.json': angular, 'tsconfig.app.json': compiler,
+    'package.json': manifest, 'package-lock.json': lock, 'tsconfig.app.json': compiler,
   })) await writeFile(join(app, file), JSON.stringify(value, null, 2) + '\n');
   await writeFile(join(app, 'src/index.html'), '<!doctype html><html><head><meta charset="utf-8"><base href="/"></head><body><app-root></app-root></body></html>\n');
   // Mount the public icon example as the app root for the source check. The
@@ -189,11 +198,11 @@ async function setUp(name, major, candidate) {
   }
   run(app, process.execPath, [generator, 'init', '--language', 'ja']);
   run(app, process.execPath, [generator, 'sync']);
-  if (options.layout) {
+  if (suite === 'layout') {
     for (const dependency of ['@angular/cdk', '@lucide/angular', 'qrcode', 'jsbarcode', 'echarts', '@codemirror/state']) {
       await assert.rejects(access(join(app, 'node_modules', dependency)), { code: 'ENOENT' });
     }
-  } else if (candidate && !formMessages) run(app, process.execPath, [generator, 'check']);
+  } else if (candidate && suite !== 'form') run(app, process.execPath, [generator, 'check']);
   return app;
 }
 
@@ -425,18 +434,38 @@ const candidate = options.candidate ? await prepareCandidate({
   repository, root: workspace, execute: (file, args, cwd) => runProcess(file, args, { cwd }),
 }) : undefined;
 const majors = options.angular === 'both' ? ['21', '22'] : [options.angular];
-const variants = actionEntry ? { candidate: ['action-core', 'action-control'] }
-  : formMessages ? { candidate: ['form-core', 'form-forms', 'form-core-locale'] } : options.layout ? { candidate: ['layout'] } : candidate ? { candidate: ['empty', 'selected', 'defaults', 'split', 'basics'] }
+const suites = {
+  icons: ['empty', 'selected', 'defaults', 'split', 'basics'],
+  action: ['action-core', 'action-control'],
+  form: ['form-core', 'form-forms', 'form-core-locale'],
+  layout: ['layout'],
+};
+function suiteFor(label) {
+  return Object.keys(suites).find(key => suites[key].includes(label));
+}
+const selected = options.layout ? 'layout' : options['form-messages'] ? 'form' : options['action-entry'] ? 'action' : 'icons';
+const variants = candidate ? { candidate: allEntries ? Object.values(suites).flat() : suites[selected] }
   : { published: ['empty', 'direct', 'core'], prototype: ['core', 'selected', 'defaults'] };
 const browser = await chromium.launch({ channel: 'chromium' });
 try {
   for (const major of majors) {
     for (const [name, labels] of Object.entries(variants)) {
-      const app = await setUp(name, major, candidate);
-      const angularVersion = JSON.parse(await readFile(join(app, 'node_modules/@angular/core/package.json'), 'utf8')).version;
-      const nodeVersion = execFileSync(angularNode, ['--version'], { encoding: 'utf8' }).trim();
       const records = {};
+      // Reuse only identical dependency graphs. Layout removes CDK and the
+      // Angular 21 form fixture uses its own 21.2 lockfile. Each entry still
+      // gets a cold CLI server, browser context and production build.
+      const nodeVersion = execFileSync(angularNode, ['--version'], { encoding: 'utf8' }).trim();
+      let app, angularVersion, actionApp;
       for (const label of labels) {
+        if (!app || label === 'layout' || (major === '21' && label === 'form-core')) {
+          const suite = allEntries ? suiteFor(label) : selected;
+          app = await setUp(name, major, candidate, suite);
+          angularVersion = JSON.parse(await readFile(join(app, 'node_modules/@angular/core/package.json'), 'utf8')).version;
+        }
+        if (label === 'action-core') {
+          actionApp = app;
+          if (allEntries) await configureStyles(app, true);
+        }
         await writeFile(join(app, 'src/main.ts'), label === 'split' ? splitShell : shell);
         await writeFile(join(app, 'src/probe.ts'), probe(cases[label]));
         if (label === 'layout') {
@@ -471,7 +500,8 @@ try {
         await writeFile(join(app, label + '.json'), JSON.stringify(record, null, 2) + '\n');
         console.log('Measured', JSON.stringify(record));
       }
-      if (actionEntry) {
+      if (records['action-control']) {
+        const app = actionApp;
         const core = records['action-core'].development;
         const narrow = records['action-control'].development;
         assert.ok(narrow.initial.total + narrow.route.total <= core.initial.total + core.route.total);
@@ -489,7 +519,7 @@ try {
         assert.ok(report.valid && report.source.checked > 0);
         assert.deepEqual(report.source.diagnostics.filter(diagnostic => diagnostic.rule === 'generated-internal-import'), []);
       }
-      if (candidate && !additionalSuites) enforceBudgets(records);
+      if (candidate && records.empty) enforceBudgets(records);
     }
   }
   if (candidate) await assertFrozenCandidate(candidate);

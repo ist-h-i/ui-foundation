@@ -122,7 +122,11 @@ for(const profile of ['guided','dense'] as const){
  });
 
  test(profile+': actual play completion restores owned focus and cannot replace a newer play or external input focus',async({page})=>{
-  await openMedia(page,profile);await delayActualPlay(page);
+  await openMedia(page,profile);
+  // The PDF above the player expands when its worker finishes the first page.
+  // Settle the surrounding layout before measuring focus during playback.
+  await expect(page.getByTestId('pdf').locator('canvas')).toBeVisible();
+  await delayActualPlay(page);
   const audio=page.getByTestId('audio'),player=audio.locator('ui-audio-player'),status=player.locator('[data-media-status]'),play=player.getByRole('button',{name:'再生',exact:true}),pause=player.getByRole('button',{name:'一時停止',exact:true}),stop=player.getByRole('button',{name:'停止',exact:true});
   await play.focus();await page.keyboard.press('Enter');
   await expect.poll(()=>page.evaluate(()=>window.nativePlayProbe.pending.length)).toBe(1);
