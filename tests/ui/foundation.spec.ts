@@ -288,6 +288,16 @@ for (const profile of ['guided', 'dense'] as const) {
       const link = links.nth(index);
       await expect(link).toHaveCSS('font-size', profile === 'guided' ? '36px' : '32px');
       await expect(link).toHaveAttribute('href', fragment);
+      await link.scrollIntoViewIfNeeded();
+      // The rectangle alone still passes if a transparent overlay intercepts taps.
+      const missed = await link.evaluate(element => {
+        const {left, top, width, height} = element.getBoundingClientRect();
+        // Center and the four corners inset 1px from a centered 44px target.
+        return [[0, 0], [-21, -21], [21, -21], [-21, 21], [21, 21]].filter(([dx, dy]) =>
+          !element.contains(document.elementFromPoint(left + width / 2 + dx, top + height / 2 + dy))
+        );
+      });
+      expect(missed, fragment + ' must receive pointer input').toEqual([]);
       await link.focus();
       await expect(link).toBeFocused();
       await link.press('Enter');
