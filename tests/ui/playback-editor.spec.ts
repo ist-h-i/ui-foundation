@@ -389,6 +389,37 @@ test('moving and duplicating a selection commits one edit each and rejects colli
   await expect.poll(() => times(page)).toEqual([500,1000,4500,5000,8000]);
 });
 
+test('marker keys use the last accepted selection before the next render',async({page})=>{
+  await open(page);
+  const timeline=editor(page).locator('ui-playback-timeline');
+  // Dispatch the burst in one task so a render cannot hide a stale selection.
+  const burst=(commands: [string,number,string,boolean?][])=>timeline.evaluate((host,items)=>{
+    for(const [track,time,key,shiftKey=false] of items){
+      const marker=host.querySelector<HTMLElement>('[data-lane="'+track+'"] [data-key="'+time+'"]');
+      if (!marker) throw new Error('Missing marker '+track+' '+time);
+      marker.dispatchEvent(new KeyboardEvent('keydown',{key,shiftKey,bubbles:true,cancelable:true}));
+    }
+  },commands);
+  const pressed=timeline.locator('[data-key][aria-pressed="true"]');
+  await burst([['transfer',0,'Enter'],['transfer',4000,'Enter',true]]);
+  await expect(pressed).toHaveCount(2);
+  await expect(key(page,0)).toHaveAttribute('aria-pressed','true');
+  await expect(key(page,4000)).toHaveAttribute('aria-pressed','true');
+
+  await burst([['caption',0,'Enter',true],['caption',1000,' ',true],['caption',0,'Enter',true]]);
+  await expect(pressed).toHaveCount(1);
+  await expect(key(page,1000,'caption')).toHaveAttribute('aria-pressed','true');
+  await expect(main(page)).toHaveAttribute('data-revision','0');
+
+  await burst([['transfer',0,'Enter'],['transfer',4000,'Enter',true],['transfer',4000,'ArrowRight']]);
+  await expect.poll(()=>times(page)).toEqual([100,4100,8000]);
+  await expect(main(page)).toHaveAttribute('data-revision','1');
+  await expect(key(page,100)).toHaveAttribute('aria-pressed','true');
+  await expect(key(page,4100)).toHaveAttribute('aria-pressed','true');
+  await undo(page);
+  await expect.poll(()=>times(page)).toEqual([0,4000,8000]);
+});
+
 test('drag preview is reversible, snapping uses lane geometry, and keyboard nudges keep focus', async ({page}) => {
   await open(page);
   const marker = key(page,4000);

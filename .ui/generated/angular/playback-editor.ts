@@ -53,7 +53,7 @@ function message(error: unknown): EditorLabel {
           <ui-playback-track-list [scene]="current" [selectedTrack]="trackId()" [targets]="targets()" [session]="session()"
             [disabled]="disabled()" (trackSelected)="selectTrack($event)" (edit)="submit($event)" />
         </div>
-        <ui-playback-timeline [scene]="current" [timeMs]="local()" [selectedTrack]="trackId()" [selection]="selection()"
+        <ui-playback-timeline [scene]="current" [timeMs]="local()" [selectedTrack]="trackId" [selection]="selection"
           [session]="session()" [disabled]="disabled()" (keysSelected)="pick($event)"
           (seek)="seek.emit(start()+$event)" (edit)="submit($event)" />
         <ui-keyframe-inspector [document]="document()" [scene]="current" [timeMs]="local()" [selectedTrack]="trackId()" [selection]="selection()"

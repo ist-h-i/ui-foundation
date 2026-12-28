@@ -1,6 +1,6 @@
 import {
   afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef,
-  inject, Injector, input, linkedSignal, output, signal,
+  inject, Injector, input, isSignal, linkedSignal, output, type Signal, signal,
 } from '@angular/core';
 import {ActionControl} from './action-control';
 import {InteractionSession, type InteractionCancelReason} from './interaction-model';
@@ -138,8 +138,18 @@ export class PlaybackTimeline {
   readonly scene = input.required<PlaybackScene>();
   readonly session = input<object|string>('');
   readonly timeMs = input.required<number>();
-  readonly selectedTrack = input.required<string|null>();
-  readonly selection = input.required<readonly number[]>();
+  // Selection belongs to the parent. A second key event in the same frame
+  // must see what it accepted, including a rejected toggle or a track switch.
+  readonly selectedTrackSource = input.required<string|null|Signal<string|null>>({alias:'selectedTrack'});
+  readonly selectionSource = input.required<readonly number[]|Signal<readonly number[]>>({alias:'selection'});
+  readonly selectedTrack = computed(() => {
+    const source = this.selectedTrackSource();
+    return isSignal(source) ? source() : source;
+  });
+  readonly selection = computed(() => {
+    const source = this.selectionSource();
+    return isSignal(source) ? source() : source;
+  });
   readonly disabled = input(false);
   readonly seek = output<number>();
   readonly keysSelected = output<PlaybackKeySelection>();

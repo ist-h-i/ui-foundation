@@ -2,10 +2,11 @@ import '@angular/compiler';
 import {after, test} from 'node:test';
 import assert from 'node:assert/strict';
 import {Window} from 'happy-dom';
-import {bootstrapApplication} from '@angular/platform-browser';
-import {destroyPlatform, ErrorHandler} from '@angular/core';
+import {bootstrapApplication, createApplication} from '@angular/platform-browser';
+import {createComponent, destroyPlatform, ErrorHandler, signal} from '@angular/core';
 import {provideUiIcons} from '../../build/compiled/.ui/generated/angular/icons/defaults.js';
 import {shape as folder} from '../../build/compiled/.ui/generated/angular/icons/folder.js';
+import {PlaybackTimeline} from '../../build/compiled/.ui/generated/angular/playback-editor.js';
 import {ChoiceCatalog} from '../../build/compiled/tests/fixture-app/choice-catalog.js';
 import {CollectionCatalog} from '../../build/compiled/tests/fixture-app/collection-catalog.js';
 import {DisplayCatalog} from '../../build/compiled/tests/fixture-app/display-catalog.js';
@@ -163,4 +164,52 @@ test('destroyed scheduler rejects its old move response', async t => {
   await act('#move-old');
   assert.equal(element('#result').textContent.trim(), 'false');
   assert.equal(element('#cancel-count').textContent.trim(), '0');
+});
+
+test('a standalone timeline follows value inputs and only accepted signal changes', async t => {
+  const errors = [];
+  const app = await createApplication({providers: [
+    provideUiIcons(folder),
+    {provide: ErrorHandler, useValue: {handleError(error) { errors.push(error); }}},
+  ]});
+  const ref = createComponent(PlaybackTimeline, {environmentInjector: app.injector});
+  const host = ref.location.nativeElement;
+  t.after(() => {
+    ref.destroy();
+    host.remove();
+    app.destroy();
+    assert.deepEqual(errors, []);
+  });
+  document.body.replaceChildren(host);
+  const track = signal('wind');
+  const times = signal([0]);
+  ref.setInput('scene', {id:'day', name:'Day', durationMs:2000, tracks:[
+    {id:'wind', name:'Wind', target:'flag', property:'x', kind:'number',
+      keys:[0,1000,2000].map(timeMs => ({timeMs, value:timeMs / 100}))},
+  ]});
+  ref.setInput('timeMs', 0);
+  ref.setInput('selectedTrack', track());
+  ref.setInput('selection', times());
+  ref.changeDetectorRef.detectChanges();
+  const changes = [];
+  ref.instance.keysSelected.subscribe(event => changes.push(event));
+  const toggle = time => element('[data-lane="wind"] [data-key="' + time + '"]').dispatchEvent(
+    new KeyboardEvent('keydown', {key:'Enter', shiftKey:true, bubbles:true, cancelable:true}));
+  toggle(1000);
+  assert.deepEqual(changes.pop(), {trackId:'wind', times:[1000,0]});
+  assert.deepEqual(ref.instance.selection(), [0]);
+
+  ref.setInput('selectedTrack', track.asReadonly());
+  ref.setInput('selection', times.asReadonly());
+  ref.changeDetectorRef.detectChanges();
+  toggle(1000); // Parent rejects this request.
+  toggle(2000);
+  assert.deepEqual(changes.splice(0), [
+    {trackId:'wind', times:[1000,0]}, {trackId:'wind', times:[2000,0]},
+  ]);
+  times.set([2000,0]); // Parent accepts the second request before the next render.
+  toggle(0);
+  track.set(null);
+  toggle(1000);
+  assert.deepEqual(changes, [{trackId:'wind', times:[2000]}, {trackId:'wind', times:[1000]}]);
 });

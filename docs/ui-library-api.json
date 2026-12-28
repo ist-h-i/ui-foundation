@@ -25541,7 +25541,7 @@
     },
     {
       "path": "templates/angular/playback-editor-lists.ts",
-      "sha256": "ee7646112d354d5b49ee74bdf840b2474ffd3cb89411b027b0d019a490742545",
+      "sha256": "88744f84c0fa53c88bd78cf2b022bffa466f327a8f721e1ce37f1d9e04fa7cb8",
       "declarations": [
         {
           "name": "SceneList",
@@ -25771,7 +25771,7 @@
     },
     {
       "path": "templates/angular/playback-editor-timeline.ts",
-      "sha256": "02fcf44f098674ffe958fd57069fd14e18a058a379d89674c7454a7931cc9adc",
+      "sha256": "5b0c15b1a19e84b57ce0daf011550af3d683e2a36a6019fafca86dd8504723f4",
       "declarations": [
         {
           "name": "PlaybackTimeline",
@@ -25803,16 +25803,28 @@
               "initializer": "input.required<number>()"
             },
             {
-              "name": "selectedTrack",
+              "name": "selectedTrackSource",
               "kind": "input",
-              "declaration": "readonly selectedTrack = input.required<string|null>();",
-              "initializer": "input.required<string|null>()"
+              "declaration": "readonly selectedTrackSource = input.required<string|null|Signal<string|null>>({alias:'selectedTrack'});",
+              "initializer": "input.required<string|null|Signal<string|null>>({alias:'selectedTrack'})"
+            },
+            {
+              "name": "selectionSource",
+              "kind": "input",
+              "declaration": "readonly selectionSource = input.required<readonly number[]|Signal<readonly number[]>>({alias:'selection'});",
+              "initializer": "input.required<readonly number[]|Signal<readonly number[]>>({alias:'selection'})"
+            },
+            {
+              "name": "selectedTrack",
+              "kind": "property",
+              "declaration": "readonly selectedTrack = computed(() => {\n    const source = this.selectedTrackSource();\n    return isSignal(source) ? source() : source;\n  });",
+              "initializer": "computed(() => {\n    const source = this.selectedTrackSource();\n    return isSignal(source) ? source() : source;\n  })"
             },
             {
               "name": "selection",
-              "kind": "input",
-              "declaration": "readonly selection = input.required<readonly number[]>();",
-              "initializer": "input.required<readonly number[]>()"
+              "kind": "property",
+              "declaration": "readonly selection = computed(() => {\n    const source = this.selectionSource();\n    return isSignal(source) ? source() : source;\n  });",
+              "initializer": "computed(() => {\n    const source = this.selectionSource();\n    return isSignal(source) ? source() : source;\n  })"
             },
             {
               "name": "disabled",
@@ -25844,7 +25856,7 @@
     },
     {
       "path": "templates/angular/playback-editor.ts",
-      "sha256": "2d96112fa13b2f6d5b0bdf716436434995fe9bd83f9af3102b7056217888a64a",
+      "sha256": "11c8acb69e869fc236c4c7c7b5d065c5b888469ec0e6d7fd894682fbfafba762",
       "declarations": [
         {
           "kind": "export",
