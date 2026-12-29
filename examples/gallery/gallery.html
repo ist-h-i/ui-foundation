@@ -81,7 +81,7 @@
               <div class="summary" role="status" tabindex="-1">
                 <h2>{{t('参加内容の確認', 'Visit details')}}</h2>
                 <p>{{dateLabel()}}　<span class="time">19:00</span>　{{visitors()}}{{t('名', visitors() === '1' ? ' guest' : ' guests')}}</p>
-                <p>{{t('体験はここまでです。予約は送信されません。', 'This completes the demo. No booking will be sent.')}}</p>
+                <p>{{t('予約は送信されません。', 'No booking will be sent.')}}</p>
               </div>
             }
             <div class="review">
@@ -92,7 +92,7 @@
                 </svg>
               </button>
               @if (!review()) {
-                <p>{{t('デモのため、予約は送信されません。', 'Demo only. No booking will be sent.')}}</p>
+                <p>{{t('予約は送信されません。', 'No booking will be sent.')}}</p>
               }
             </div>
           </div>
@@ -237,8 +237,8 @@
       </a>
     </div>
     <div class="local">
-      <p>{{t('架空のデータを使用しています。入力内容はこのページを開いている間だけ残ります。',
-        'Fictional data. Drafts last until you reload or leave this page.')}}</p>
+      <p>{{t('入力内容はページを離れるか再読み込みすると消えます。',
+        'Drafts last until you reload or leave this page.')}}</p>
       <a [href]="translation()" target="_blank" rel="noopener">{{t('English', '日本語')}}<sample-glyph name="up"/></a>
     </div>
   </dialog>

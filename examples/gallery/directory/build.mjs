@@ -84,8 +84,8 @@ function page(lang) {
     </section>
   </main>
   <footer>
-    <p>${t('データは架空です。保存した申請は、ページを閉じるか再読み込みすると消えます。',
-      'Sample data is fictional. Saved requests last until you leave or reload the page.')}</p>
+    <p>${t('保存した申請はページを離れるか再読み込みすると消えます。',
+      'Saved requests last until you leave or reload the page.')}</p>
     <a href="#top">${t('先頭へ', 'Back to top')}${arrow('M12 20V4m-6 6 6-6 6 6')}</a>
   </footer>
 </body>
