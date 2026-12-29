@@ -1,0 +1,19 @@
+{
+  "contract": "ask.decision-change@0.2.0",
+  "case_id": "business",
+  "as_of": "2026-12-16",
+  "source_fingerprint": "0f323b227643586f49d97f08d27057eb031cbb422f70e846e91a30801c5cc85f",
+  "deltas": [
+    {
+      "subject": {
+        "namespace": "orders",
+        "kind": "requirement",
+        "artifact_id": "order__confirmed-total--requirement",
+        "observed_revision": 2
+      },
+      "operation": "modify",
+      "aspect": "outcome",
+      "description": "確認画面で概算額を提示し、注文完了時との金額差を認める。"
+    }
+  ]
+}

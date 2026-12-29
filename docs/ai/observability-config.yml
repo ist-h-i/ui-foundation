@@ -1,0 +1,54 @@
+# Local AI observability config template.
+# Copy into an adopting project and keep project-specific data local by default.
+
+enabled: true
+
+storage:
+  event_store: ask-runtime/metrics/events.jsonl
+  report_dir: docs/ai/reports
+  improvement_ledger: docs/ai/improvement-ledger.md
+
+capture:
+  task_boundary_required: true
+  allow_session_id_task_boundary: true
+  task_boundary_source: session_id
+  record_file_change_events: true
+  record_verification_attempts: true
+  record_command_attempts: true
+  record_task_stop_candidates: true
+  record_command_hash: false
+  record_command_preview: false
+  max_paths_per_event: 50
+
+privacy:
+  raw_prompt_storage: false
+  secrets_storage: false
+  customer_data_storage: false
+  personal_data_storage: false
+  full_file_contents: false
+  full_command_output: false
+
+external_publication:
+  enabled: false
+  destination: null
+
+safety:
+  http_hooks_enabled: false
+  webhook_hooks_enabled: false
+  block_on_record_failure: false
+
+lifecycle:
+  enforcement: runtime_deduplication_plus_policy
+  commit_events_to_git: false
+  retention_days: 90
+  rotate_when_bytes: 5242880
+  schema_mismatch_action: quarantine
+  quarantine_dir: ask-runtime/metrics/quarantine
+  deduplication_key: event_id
+  schema_migration: manual_review_required
+  report_retention_days: 180
+  opt_out: detach_preserves_project_data; purge_runtime_data_is_a_separate_approved_manual_action
+
+runtime_health:
+  freshness_hours: 24
+  max_entries: 100

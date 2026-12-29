@@ -1,0 +1,22 @@
+{
+  "contract": "ask.decision-change@0.2.0",
+  "case_id": "design",
+  "as_of": "2026-12-16",
+  "source_fingerprint": "0f323b227643586f49d97f08d27057eb031cbb422f70e846e91a30801c5cc85f",
+  "deltas": [
+    {
+      "subject": {
+        "namespace": "orders",
+        "kind": "adr",
+        "artifact_id": "order__price-calculation--adr-placement",
+        "observed_revision": 1
+      },
+      "operation": "modify",
+      "aspect": "boundary",
+      "description": "画面側でも価格と割引額から表示額を計算する。",
+      "targets": [
+        "web"
+      ]
+    }
+  ]
+}
