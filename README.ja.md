@@ -4,7 +4,7 @@
 
 YAMLで色・書体・余白を一度設定すると、AngularのUI部品、Tailwindテーマ、デザインの検査に同じ設定が反映されます。
 
-![同じ風速を「光と余白」「風の軌跡」「版画と活字」で表示](examples/gallery/overview.jpg)
+![上段は「光と余白」「風の軌跡」「島の手帖」。下段は申請の編集と衛星の軌道。](examples/gallery/overview.jpg)
 
 6つの画面を3つのデザインで試せます。衛星の軌道を再生したり、申請を編集したりできます。島の手帖はJavaScriptなしでも読めます。 [PC版を見る](examples/gallery/overview-en.jpg)
 

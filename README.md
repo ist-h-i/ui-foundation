@@ -4,7 +4,7 @@
 
 Angular UI components styled from one YAML file. Define colors, typography and spacing once for your components, Tailwind theme and design checks.
 
-![The same wind chart in Daylight, Slipstream and Woodcut](examples/gallery/overview.jpg)
+![Top row: Daylight and Slipstream wind charts, then Island Journal. Bottom row: request editor and satellite pass.](examples/gallery/overview.jpg)
 
 Explore six screens in three designs. Play a satellite pass or edit a request. The journal also works without JavaScript. [Desktop view](examples/gallery/overview-en.jpg)
 
