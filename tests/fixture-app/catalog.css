@@ -68,4 +68,18 @@ fixture-app > main > a {
   fixture-app > .frame > :is(header, main) {
     padding-inline: var(--ui-space-frame-narrow);
   }
+
+  /* Horizontal overflow would make each list row a native Tab stop in
+     Firefox. Keep both editors above the two controls skipped by Tab. */
+  runtime-fast-tab ui-virtual-list .fast-tab-controls:has(> .ui-select-control) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  runtime-fast-tab ui-virtual-list .fast-tab-controls > .ui-select-control {
+    grid-area: 1 / 2;
+  }
+  runtime-fast-tab ui-virtual-list .fast-tab-controls > :is([data-fast-control=disabled], [data-fast-control=negative]) {
+    font-size: var(--ui-text-caption);
+    line-height: var(--ui-leading-heading);
+  }
 }
