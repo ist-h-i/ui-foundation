@@ -48,11 +48,18 @@ export function assertStage(state, { stage, previousLatest, publishTag }) {
   }
   assert.equal(stage, 'before-publish', 'Unsupported stage');
   assert.equal(publishTag, 'latest', 'publishConfig.tag must be latest');
-  assert.match(state.target, /^\d+\.\d+\.\d+$/, 'Direct latest publication requires a stable target');
+  const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+  assert.match(state.target, stable, 'Direct latest publication requires a stable target');
   assert.ok(typeof previousLatest === 'string' && previousLatest.length > 0, 'Explicit --previous-latest is required');
   assert.notEqual(previousLatest, state.target, 'Previous latest must differ from target');
   assert.equal(state.latest, previousLatest === 'none' ? null : previousLatest, 'latest changed unexpectedly');
   assert.equal(state.targetState, 'unpublished', 'Target is already published');
+  const target = state.target.split('.').map(BigInt);
+  for (const version of state.versions.filter(v => stable.test(v))) {
+    const parts = version.split('.').map(BigInt);
+    const index = parts.findIndex((part, i) => part !== target[i]);
+    assert.ok(index < 0 || parts[index] < target[index], `Registry already contains a newer stable version: ${version}`);
+  }
 }
 
 export function candidateInput(values) {

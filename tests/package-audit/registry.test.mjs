@@ -45,6 +45,10 @@ test('direct latest publication requires an unpublished stable version and uncha
   assert.throws(() => assertStage(unpublished, { ...before, previousLatest: 'none' }), /latest changed/);
   assert.throws(() => assertStage(unpublished, { ...before, publishTag: 'next' }), /publishConfig/);
   assert.throws(() => assertStage({ ...unpublished, target: '1.0.0-rc.1' }, before), /stable/);
+  const newer = state({ latest: previousLatest }, { [previousLatest]: old, '0.10.0': next });
+  assert.throws(() => assertStage(newer, before), /newer stable/);
+  assertStage({ ...newer, target: '0.11.0' }, before);
+  assertStage({ ...unpublished, target: '0.10.0' }, before);
   const published = state({ latest: previousLatest }, { [previousLatest]: old, [target]: next });
   assert.throws(() => assertStage(published, before), /already published/);
   assert.throws(() => assertStage(published, { stage: 'latest' }), /latest must point/);
