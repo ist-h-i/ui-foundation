@@ -18,15 +18,15 @@
 
 ### パッケージを導入する
 
-新規導入ではアプリのルートで次のコマンドを実行します。既存アプリでは[初期化を省いて更新](#npm-080-からの移行)します。`package.json` と `package-lock.json` を一緒に Git へ登録すると、開発環境や CI で `npm ci` を使って同じ版を導入できます。
+新規導入ではアプリのルートで次のコマンドを実行します。既存アプリでは[初期化を省いて更新](#npm-090-からの移行)します。`package.json` と `package-lock.json` を一緒に Git へ登録すると、開発環境や CI で `npm ci` を使って同じ版を導入できます。
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.9.0
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.10.0
 ./node_modules/.bin/ui-foundation --help
 ./node_modules/.bin/ui-foundation init --language ja
 ```
 
-CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.9.0` の検証環境は Node.js 26.14.0、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。**生成 UI に必要な依存関係は、アプリ側で導入します。** 全件入口を使う場合は、画面で使う部品の数にかかわらず、専門部品のエンジンまで型解決できる必要があります。 [依存関係](#依存関係) · [利用契約](npm-beta-readiness.ja.md)
+CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.10.0` の検証環境は Node.js 26.15.1、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。**生成 UI に必要な依存関係は、アプリ側で導入します。** 全件入口を使う場合は、画面で使う部品の数にかかわらず、専門部品のエンジンまで型解決できる必要があります。 [依存関係](#依存関係) · [利用契約](npm-beta-readiness.ja.md)
 
 npm install後は`node_modules/@hiroshi.inoue/ui-foundation/docs/`で、導入した版の利用者文書を読めます。`sync` するとリリースノートを除く利用者文書が `.agents/skills/project-ui/references/docs/` へコピーされ、アプリ用のSkillと`project-context.md`も生成されます。開発元の計画・ADR・要求マトリクス・監査・検証履歴は配布せず、導入時の必須入力にはしません。
 
@@ -295,14 +295,23 @@ Tailwind v4を処理するビルド環境が必要です。生成部品のTypeSc
 
 ## 公開入口と Angular のビルド
 
-新規開発では部品・サービス・型を用途別の公開入口から読み込みます。次の例は **0.9.0** で生成先が既定の場合の `src/app.ts` です。
+新規開発では部品・サービス・型を用途別の公開入口から読み込みます。次の例は **0.10.0** で生成先が既定の場合の `src/app.ts` です。
 
 ```ts
 import { Tooltip, type PopupTrigger } from '../.ui/generated/angular/popup';
 import { Snackbar, NotificationHost, NotificationService, type NotificationOptions } from '../.ui/generated/angular/notification';
 ```
 
-`ui-foundation inspect component Tooltip` や `ui-foundation inspect component Snackbar` で入口を確認できます。0.9.0 の全公開 API は [API 目録](ui-library-api.json) の `public_exports` で `name` を検索してください。推奨パスは `angular/<entry>` です。`kind: "type"` は `import type` で読み込みます。`also_from` は同じ定義を公開する他の入口です。アイコンの `shape` や `provideUiIcons` のように同名で定義が異なる場合は `entry` も確認します。`files` には内部実装も含まれます。
+`ui-foundation inspect component Tooltip` や `ui-foundation inspect component Snackbar` で入口を確認できます。0.10.0 の全公開 API は [API 目録](ui-library-api.json) の `public_exports` で `name` を検索してください。推奨パスは `angular/<entry>` です。`kind: "type"` は `import type` で読み込みます。`also_from` は同じ定義を公開する他の入口です。アイコンの `shape` や `provideUiIcons` のように同名で定義が異なる場合は `entry` も確認します。`files` には内部実装も含まれます。
+
+### npm 0.9.0 からの移行
+
+1. アプリのコード、依存定義、ロックファイル、ローカルアーカイブ、設定、生成物、Skill をまとめて Git に保存します。
+2. `npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.10.0` を実行します。数式・QR・バーコードを使う場合は[対応するアーカイブ](#専門機能ごとの追加依存)も 0.10.0 にそろえます。
+3. 既存の設定で `sync --dry-run` の差分を確認し、`sync` と `check` を実行します。`init` は不要です。
+4. `PlaybackTimeline` の `selectedTrack` と `selection` を `InputSignal<T>` として保持している場合は、値の読み取りに `Signal<T>` を使います。入力自体は `selectedTrackSource` と `selectionSource` で参照できます。テンプレートの入力名は変わりません。型検査とビルドを実行し、選択とキーボード操作を確認します。
+
+0.9.0 に戻すには、手順1で保存した一式を復元し、`npm ci`、`check`、ビルドを再実行します。
 
 ### npm 0.8.0 からの移行
 
@@ -741,7 +750,7 @@ import { shape as search } from '../.ui/generated/angular/icons/search';
 
 ## 依存関係
 
-`0.9.0` の検証構成は Angular/CDK `22.3.2`、RxJS `7.8.2`、`@lucide/angular@1.52.0`、TypeScript `6.0.3` を使用します。Node の要求版は `package.json` の `engines` に従います。Tailwindを使う場合の検証版は`tailwindcss@4.3.0`です。リポジトリ上の `devDependencies` 分類だけを見て生成部品の runtime engine を省かないでください。利用する生成ソースをアプリで解決できる依存と、再現可能な lockfile が必要です。
+`0.10.0` の検証構成は Angular/CDK `22.3.2`、RxJS `7.8.2`、`@lucide/angular@1.52.0`、TypeScript `6.0.3` を使用します。Node の要求版は `package.json` の `engines` に従います。Tailwindを使う場合の検証版は`tailwindcss@4.3.0`です。リポジトリ上の `devDependencies` 分類だけを見て生成部品の runtime engine を省かないでください。利用する生成ソースをアプリで解決できる依存と、再現可能な lockfile が必要です。
 
 ### 専門機能ごとの追加依存
 
@@ -762,7 +771,7 @@ import { shape as search } from '../.ui/generated/angular/icons/search';
 | `angular/qr-code` | `@hiroshi.inoue/ui-foundation-qr-code` (`qrcode`) |
 | `angular/barcode` | `@hiroshi.inoue/ui-foundation-barcode` (`jsbarcode`) |
 
-数式・QR・バーコードには、CLI と同じ版のローカル npm アーカイブを使います。CLI をビルドしたチェックアウトで `node --import tsx scripts/pack-engines.ts` を実行し、`dist/optional` から必要なものだけを利用先の `vendor` にコピーしてください。例えば 0.9.0 の QR 用なら `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.9.0.tgz` を実行し、選んだアーカイブと lockfile を一緒に管理します。これらの追加パッケージは `private: true` で作成されます。
+数式・QR・バーコードには、CLI と同じ版のローカル npm アーカイブを使います。CLI をビルドしたチェックアウトで `node --import tsx scripts/pack-engines.ts` を実行し、`dist/optional` から必要なものだけを利用先の `vendor` にコピーしてください。例えば 0.10.0 の QR 用なら `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.10.0.tgz` を実行し、選んだアーカイブと lockfile を一緒に管理します。これらの追加パッケージは `private: true` で作成されます。
 
 上表の用途別入口を使います。全件入口は未使用機能の依存解決も必要になる場合があります。`angular/engines` には型宣言と、同じ版を指定する短い ESM ファイルを生成します。欠落や版違いはバンドル時に失敗します。型検査だけでは導入を確認できません。`ngc` の出力を別途バンドルする場合は `angular/engines` をコンパイル先の同じ相対位置にコピーします。撤去時は利用箇所・ワーカー・配布資産を先に外します。配布する各アーカイブの原文と生成先の通知を保持してください。リポジトリ内の検証アプリでは同じエンジン本体を直接使います。
 

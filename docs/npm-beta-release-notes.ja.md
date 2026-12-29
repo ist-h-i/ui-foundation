@@ -2,7 +2,13 @@
 
 [English](npm-beta-release-notes.en.md)
 
-`@hiroshi.inoue/ui-foundation@0.9.0` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+`@hiroshi.inoue/ui-foundation@0.10.0` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+
+## 0.10.0
+
+- [ReadingPlot](ui-components.md#readingplot) で等間隔の測定値を折れ線や棒で表示し、ボタンやスライダーで値を選べます。通知をページ内に配置するには `<ui-notification-host inline />` を使います。
+- npm パッケージに3デザインの設定例とプレビュー画像を追加しました。作例アプリはリポジトリから起動できます。
+- `PlaybackTimeline` の `selectedTrack` と `selection` を TypeScript で参照する場合は、[更新手順](ui-library-consumer-guide.ja.md#npm-090-からの移行)で型の変更を確認してください。
 
 ## 0.9.0
 

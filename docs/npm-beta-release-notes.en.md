@@ -2,7 +2,13 @@
 
 [Japanese](npm-beta-release-notes.ja.md)
 
-Consumer changes through `@hiroshi.inoue/ui-foundation@0.9.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+Consumer changes through `@hiroshi.inoue/ui-foundation@0.10.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+
+## 0.10.0
+
+- [ReadingPlot](ui-components.en.md#readingplot) shows evenly spaced readings as a line or bars. Select a value with buttons or a slider. Use `<ui-notification-host inline />` to place notifications in the page flow.
+- The npm package now includes the three-design YAML and preview images. Run the sample app from the repository.
+- If you access `PlaybackTimeline.selectedTrack` or `selection` in TypeScript, check the [type changes and upgrade steps](ui-library-consumer-guide.en.md#upgrade-from-npm-090).
 
 ## 0.9.0
 
