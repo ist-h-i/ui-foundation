@@ -2,15 +2,11 @@
 
 [English](README.md) · [日本語](README.ja.md)
 
-Angular UI components and a configurable design foundation, generated from YAML settings. Build forms, tables, navigation, dialogs, schedules, media viewers and editors with working interactions, state and events.
+Angular UI components styled from one YAML file. Define colors, typography and spacing once for your components, Tailwind theme and design checks.
 
-Define colors, typography, spacing, dimensions and shapes once. Generate Angular source, two-layer design tokens, a Tailwind theme, AI development guidance and a source checker together.
+![The same wind chart in Daylight, Slipstream and Woodcut](examples/gallery/overview.jpg)
 
-## Try three designs on the same screen
-
-![Daylight showing hourly wind and a five-station map at East cape](examples/gallery/overview-en.jpg)
-
-Switch between **Daylight**, **Slipstream** and **Woodcut** on six screens. Compare hourly readings, edit a request, play a satellite pass, read a journal, locate stations or plan a visit. Each language has 18 interactive examples and three static editions of the complete journal that work with JavaScript disabled.
+Explore six screens in three designs. Play a satellite pass, edit a request or read the journal without JavaScript. [Desktop view](examples/gallery/overview-en.jpg)
 
 From this source tree, run `npm ci` and `npm start`, then open the [sample directory](http://127.0.0.1:4183/samples-en.html). After the build, open `dist/samples/samples-en.html` to explore offline.
 
