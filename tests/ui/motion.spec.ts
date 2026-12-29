@@ -652,10 +652,14 @@ test('removing the dragged row frees keyboard and button operations on the survi
   await survivor.press('Enter');
   await expect(page.locator('#order')).toHaveText('2,1');
   await movedOnce(page);
+  // The keyboard commit can still be animating if both keys land in one
+  // frame. Let it finish before measuring the reverse move from the button.
+  await idle(page);
   await slow(page);
   await page.locator(row(2)).locator('button').last().press('Enter');
-  await sample(page.locator(row(2)), .4);
   await expect(page.locator('#order')).toHaveText('1,2');
+  expect((await sample(page.locator(row(2)), .4)).duration).toBe(5000);
+  await expect(page.locator('#changes')).toHaveText('2');
   await expect(page.locator('#moves')).toHaveText('2');
   await expect(page.locator('#requests')).toHaveText('2');
 });
