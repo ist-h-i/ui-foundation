@@ -6,7 +6,7 @@ Angular UI components styled from one YAML file. Define colors, typography and s
 
 ![The same wind chart in Daylight, Slipstream and Woodcut](examples/gallery/overview.jpg)
 
-Explore six screens in three designs. Play a satellite pass, edit a request or read the journal without JavaScript. [Desktop view](examples/gallery/overview-en.jpg)
+Explore six screens in three designs. Play a satellite pass or edit a request. The journal also works without JavaScript. [Desktop view](examples/gallery/overview-en.jpg)
 
 From this source tree, run `npm ci` and `npm start`, then open the [sample directory](http://127.0.0.1:4183/samples-en.html). After the build, open `dist/samples/samples-en.html` to explore offline.
 
