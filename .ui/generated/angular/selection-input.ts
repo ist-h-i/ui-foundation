@@ -146,7 +146,7 @@ export class Combobox extends PresentableFieldValueControl<string|null> implemen
  readonly placement=input<OverlayPlacement>('bottom-start');protected readonly optionTemplate=contentChild(ComboboxOption);private readonly popup=viewChild<ElementRef<HTMLElement>>('popup');private readonly registry=inject(OverlayRegistry);
  private cleanupPopup:(()=>void)|null=null;
  readonly queryChange=output<{query:string;requestId:number}>();private readonly requestId=signal(0);
- protected readonly open=signal(false);protected readonly active=signal<string|null>(null);private readonly editor=viewChild<ElementRef<HTMLInputElement>>('editor');
+ private readonly requested=signal(false);protected readonly active=signal<string|null>(null);private readonly editor=viewChild<ElementRef<HTMLInputElement>>('editor');
  private readonly editing=signal(false);private validatorChanged:()=>void=()=>{};
  protected readonly query=linkedSignal<{value:string|null;options:readonly SelectOption[];freeInput:boolean;editing:boolean},string>({source:()=>({value:this.current(),options:this.options(),freeInput:this.freeInput(),editing:this.editing()}),computation:(source,previous)=>source.editing?previous?.value??'':source.options.find(o=>o.value===source.value)?.label??(source.freeInput?source.value??'':'')});
  protected readonly filtered=computed(()=>this.optionsQuery()!==null&&this.optionsQuery()!==this.query()||this.optionsRequestId()!==null&&this.optionsRequestId()!==this.requestId()?[]:this.options().filter(o=>o.label.toLocaleLowerCase(this.effectiveLocale()).includes(this.query().toLocaleLowerCase(this.effectiveLocale()))));
@@ -154,32 +154,55 @@ export class Combobox extends PresentableFieldValueControl<string|null> implemen
  protected coerce(value:unknown):string|null{return typeof value==='string'&&value?value:null;}
  constructor(){super();effect(()=>{this.options();this.freeInput();this.required();this.validatorChanged();});
   afterRenderEffect(onCleanup=>{const open=this.open(),blocked=this.blocked()||this.readonly(),popup=this.popup()?.nativeElement,anchor=this.editor()?.nativeElement,placement=this.placement();if(!popup||!anchor)return;
-   if(!open||blocked){if(popup.matches(':popover-open'))popup.hidePopover();if(blocked){this.open.set(false);this.active.set(null);}return;}
-   if(!availableOverlayAnchor(anchor)){this.open.set(false);return;}
+   if(!open||blocked){if(popup.matches(':popover-open'))popup.hidePopover();if(blocked){this.requested.set(false);this.active.set(null);}return;}
+   if(!availableOverlayAnchor(anchor)){this.requested.set(false);return;}
    popup.showPopover();const cleanup=this.registry.register({element:popup,anchor,kind:'popup',outside:true,dismiss:()=>this.closePopup()});
    const resize=observeOverlay(popup,anchor,()=>{popup.style.inlineSize=anchor.getBoundingClientRect().width+'px';positionOverlay(popup,anchor,placement);});
    const release=()=>{cleanup();resize();if(popup.matches(':popover-open'))popup.hidePopover();if(this.cleanupPopup===release)this.cleanupPopup=null;};this.cleanupPopup=release;onCleanup(release);
   });
+  // Scrolling the focused editor out of a clipping ancestor suspends the
+  // top-layer popup. A blur or dismissal still ends the request entirely.
+  afterRenderEffect(onCleanup=>{
+   const anchor=this.editor()?.nativeElement;
+   if(!this.requested()||!anchor||typeof IntersectionObserver==='undefined')return;
+   let disposed=false;
+   // Edge contact alone can count as intersecting. A positive threshold
+   // also delivers the transition between zero and visible area.
+   const observer=new IntersectionObserver(entries=>{
+    const entry=entries.at(-1);
+    if(!disposed&&entry)this.clipped.set(!entry.isIntersecting||entry.intersectionRatio===0);
+   },{threshold:Number.EPSILON});
+   observer.observe(anchor);
+   onCleanup(()=>{disposed=true;observer.disconnect();this.clipped.set(false);});
+  });
   afterRenderEffect(()=>{const id=this.activeId();if(id)this.editor()?.nativeElement.ownerDocument.getElementById(id)?.scrollIntoView({block:'nearest'});});
  }
+ private readonly clipped=signal(false);
+ protected readonly open=computed(()=>this.requested()&&!this.clipped());
  registerOnValidatorChange(callback:()=>void):void{this.validatorChanged=callback;}
  override writeValue(value:unknown):void{this.editing.set(false);super.writeValue(value);this.query.set(this.options().find(o=>o.value===this.current())?.label??(this.freeInput()?this.current()??'':''));}
  validate(control:AbstractControl):ValidationErrors|null{const value=control.value as string|null;if(!value)return this.required()?{required:true}:!this.freeInput()&&this.query()?{option:true}:null;return !this.freeInput()&&!this.options().some(option=>option.value===value&&!option.disabled)?{option:true}:null;}
  protected optionId(value:string):string{return this.controlId()+'-option-'+encodeURIComponent(value);}
- protected show():void{if(!this.blocked()&&!this.readonly())this.open.set(true);}
- private closePopup():void{this.cleanupPopup?.();this.open.set(false);this.active.set(null);}
+ protected show():void{if(!this.blocked()&&!this.readonly())this.requested.set(true);}
+ private revealEditor():void{
+  // Typing and navigating are explicit editing actions. Merely moving the
+  // page or focusing with preventScroll must not pull the reader back.
+  this.editor()?.nativeElement.scrollIntoView({block:'nearest',inline:'nearest'});
+  this.requested.set(true);
+ }
+ private closePopup():void{this.cleanupPopup?.();this.requested.set(false);this.active.set(null);}
  protected leave():void{this.closePopup();this.touch();}
- protected changed(event:Event):void{if(this.blocked()||this.readonly())return;const query=this.text(event);this.editing.set(true);this.query.set(query);this.commit(this.freeInput()?query||null:null);this.active.set(null);this.open.set(true);this.validatorChanged();this.requestId.update(id=>id+1);this.queryChange.emit({query,requestId:this.requestId()});}
+ protected changed(event:Event):void{if(this.blocked()||this.readonly())return;const query=this.text(event);this.editing.set(true);this.query.set(query);this.commit(this.freeInput()?query||null:null);this.active.set(null);this.revealEditor();this.validatorChanged();this.requestId.update(id=>id+1);this.queryChange.emit({query,requestId:this.requestId()});}
  protected clear():void{if(this.blocked()||this.readonly())return;this.editing.set(false);this.commit(null);this.query.set('');this.active.set(null);this.validatorChanged();this.requestId.update(id=>id+1);this.queryChange.emit({query:'',requestId:this.requestId()});this.editor()?.nativeElement.focus();}
- protected choose(option:SelectOption):void{if(this.blocked()||this.readonly()||option.disabled)return;this.editing.set(false);this.commit(option.value);this.query.set(option.label);this.closePopup();this.validatorChanged();this.touch();}
+ protected choose(option:SelectOption):void{if(!this.open()||this.blocked()||this.readonly()||option.disabled)return;this.editing.set(false);this.commit(option.value);this.query.set(option.label);this.closePopup();this.validatorChanged();this.touch();}
  protected key(event:KeyboardEvent):void{
   if(this.blocked()||this.readonly()||event.isComposing||event.keyCode===229)return;
   const options=this.filtered().filter(o=>!o.disabled);const index=options.findIndex(o=>o.value===this.active());
-  if(event.key==='Escape'){if(this.open()){event.preventDefault();this.closePopup();}return;}
+  if(event.key==='Escape'){if(this.requested()){event.preventDefault();this.closePopup();}return;}
   if(event.key==='Tab'){this.closePopup();return;}
-  if(event.key==='Enter'){if(this.open()){event.preventDefault();const option=options.find(o=>o.value===this.active());if(option)this.choose(option);}return;}
+  if(event.key==='Enter'){if(this.requested()){event.preventDefault();if(!this.open())return;const option=options.find(o=>o.value===this.active());if(option)this.choose(option);}return;}
   if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)&&(event.key==='ArrowDown'||event.key==='ArrowUp'||this.open())){
-   event.preventDefault();this.open.set(true);const next=event.key==='Home'?0:event.key==='End'?options.length-1:event.key==='ArrowDown'?(index+1)%options.length:(index<0?options.length-1:(index-1+options.length)%options.length);
+   event.preventDefault();this.revealEditor();const next=event.key==='Home'?0:event.key==='End'?options.length-1:event.key==='ArrowDown'?(index+1)%options.length:(index<0?options.length-1:(index-1+options.length)%options.length);
    this.active.set(options[next]?.value??null);const id=this.activeId();if(id)this.editor()?.nativeElement.ownerDocument.getElementById(id)?.scrollIntoView({block:'nearest'});
   }
  }

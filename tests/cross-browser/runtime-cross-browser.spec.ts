@@ -42,8 +42,8 @@ for(const profile of ['guided','dense'] as const){
   await trigger.focus();await trigger.press('ArrowDown');await expect(file).toBeFocused();await file.press('ArrowLeft');await expect(next).toBeFocused();await next.press('ArrowLeft');await expect(root.getByRole('menuitem',{name:'申請を作成',exact:true})).toBeFocused();await page.keyboard.press('Tab');await expect(page.getByRole('button',{name:'Menuの次の操作',exact:true})).toBeFocused();await expect(root).toBeHidden();
   await trigger.focus();await trigger.press('ArrowDown');await expect(file).toBeFocused();await file.press('ArrowLeft');await expect(next).toBeFocused();await page.keyboard.press('End');await expect(root.locator('[data-menu-back=file]')).toBeFocused();await page.keyboard.press('Shift+Tab');await expect(page.getByLabel('Menu無効',{exact:true})).toBeFocused();await expect(root).toBeHidden();
   await trigger.focus();await trigger.press('ArrowDown');await expect(file).toBeFocused();await trigger.focus();await trigger.press('Tab');await expect(page.getByRole('button',{name:'Menuの次の操作',exact:true})).toBeFocused();await expect(root).toBeHidden();
-  const hoverTrigger=page.getByRole('button',{name:'hoverメニュー',exact:true});await hoverTrigger.focus();await hoverTrigger.hover();const hoverRoot=page.locator('#hover-menu');await expect(hoverRoot).toBeVisible();await expect(hoverRoot.locator('button[tabindex="0"]')).toHaveCount(1);await expect(hoverTrigger).toBeFocused();await hoverTrigger.press('Tab');await expect(page.getByRole('button',{name:'対象の操作',exact:true})).toBeFocused();await expect(hoverRoot).toBeHidden();await page.mouse.move(0,0);
-  const context=page.locator('ui-context-menu .ui-menu__context');await context.focus();await context.press('Shift+F10');await expect(page.locator('#context-menu').getByRole('menuitem',{name:'ファイル',exact:true})).toBeFocused();await context.focus();await context.press('Tab');await expect(page.getByRole('button',{name:'別scopeの操作',exact:true})).toBeFocused();await expect(page.locator('#context-menu')).toBeHidden();
+  const hoverTrigger=page.getByRole('button',{name:'hoverメニュー',exact:true});await hoverTrigger.focus();await hoverTrigger.hover();const hoverRoot=page.locator('#hover-menu');await expect(hoverRoot).toBeVisible();await expect(hoverRoot.locator('button[tabindex="0"]')).toHaveCount(1);await expect(hoverTrigger).toBeFocused();await hoverTrigger.press('Tab');await expect(page.getByRole('button',{name:'ファイル操作',exact:true})).toBeFocused();await expect(hoverRoot).toBeHidden();await page.mouse.move(0,0);
+  const context=page.getByRole('group',{name:'ファイル操作の対象',exact:true});await context.focus();await context.press('Shift+F10');await expect(page.locator('#context-menu').getByRole('menuitem',{name:'ファイル',exact:true})).toBeFocused();await context.focus();await context.press('Tab');await expect(page.getByRole('button',{name:'別scopeの操作',exact:true})).toBeFocused();await expect(page.locator('#context-menu')).toBeHidden();
  });
  test(`DateRange ${profile}: invalid draft, locale/profile, keyboard calendar and focus`,async({page},info)=>{
   await foundation(page,profile);const range=page.locator('#range-case'),start=range.locator('input').first(),picker=range.locator('ui-date-picker').first();
@@ -88,3 +88,41 @@ for(const profile of ['guided','dense'] as const){
   await page.clock.runFor(0);await info.attach('notification-resume',{body:JSON.stringify(await notice.evaluate(surface=>({virtualNow:performance.now(),hover:surface.matches(':hover'),focusInNotice:surface.contains(document.activeElement),visible:!(surface as HTMLElement).hidden}))),contentType:'application/json'});await page.clock.runFor(2900);await expect(notice).toBeVisible();await page.clock.runFor(100);await expect(notice).toBeHidden();
  });
 }
+
+test('Combobox follows scroll and suspends suggestions outside the viewport without losing the draft',async({page})=>{
+ await page.goto('/catalog');
+ const editor=page.locator('#request-owner'), popup=page.locator('#request-owner-list');
+ const center=()=>editor.evaluate(e=>e.scrollIntoView({block:'center'}));
+ const gap=()=>editor.evaluate(e=>{
+  const field=e.getBoundingClientRect(), list=document.getElementById(e.id+'-list')!.getBoundingClientRect();
+  return Math.min(Math.abs(list.top-field.bottom),Math.abs(list.bottom-field.top));
+ });
+ await editor.fill('営業');await expect(editor).toBeInViewport();
+ await center();await editor.press('ArrowDown');
+ await expect(editor).toHaveAttribute('aria-activedescendant','request-owner-option-sales');
+ await page.evaluate(()=>window.scrollBy(0,64));
+ await expect.poll(gap).toBeLessThanOrEqual(1);
+ // Align fractional field positions with the exact viewport edge.
+ await editor.evaluate(e=>{
+  const bottom=e.getBoundingClientRect().bottom;
+  e.style.translate=`0 ${Math.round(bottom)-bottom}px`;
+  window.scrollBy(0,Math.round(bottom));
+ });
+ await expect.poll(()=>editor.evaluate(e=>e.getBoundingClientRect().bottom)).toBe(0);
+ await expect(popup).toBeHidden();
+ await page.keyboard.press('Enter');await expect(editor).toHaveValue('営業');
+ await page.evaluate(()=>window.scrollBy(0,-1));await expect(popup).toBeVisible();
+ await editor.evaluate(e=>e.style.removeProperty('translate'));
+ await page.evaluate(()=>window.scrollBy(0,innerHeight));
+ await expect.poll(()=>editor.evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThan(0);
+ await expect(popup).toBeHidden();
+ await expect(editor).toHaveAttribute('aria-expanded','false');
+ await expect(editor).not.toHaveAttribute('aria-activedescendant');
+ await expect(editor).toBeFocused();
+ await page.keyboard.press('Enter');
+ await expect(editor).toHaveValue('営業');
+ await center();await expect(popup).toBeVisible();await expect.poll(gap).toBeLessThanOrEqual(1);
+ await expect(editor).toHaveAttribute('aria-activedescendant','request-owner-option-sales');
+ await page.keyboard.press('Enter');await expect(editor).toHaveValue('営業部');
+ await expect(popup).toBeHidden();
+});

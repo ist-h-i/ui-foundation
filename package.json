@@ -18,6 +18,9 @@
     "templates/angular/engines/*.d.mts",
     "skills/ui-development/",
     "examples/ui.config.example.yaml",
+    "examples/ui.config.showcase.yaml",
+    "examples/gallery/overview.jpg",
+    "examples/gallery/overview-en.jpg",
     "assets/pdf-source/",
     "assets/third-party/",
     "docs/commands.ja.md",
@@ -77,7 +80,7 @@
     "node": "^22.22.3 || ^24.15.0 || ^26.0.0"
   },
   "scripts": {
-    "package:build": "node scripts/render-icon-data.mjs --check && npm run config:examples -- --check && npm run docs:tokens -- --check && node scripts/catalog-message-arguments.mjs --check && tsx scripts/build-package.ts",
+    "package:build": "node scripts/catalog-api.mjs --check && node scripts/render-icon-data.mjs --check && npm run config:examples -- --check && npm run docs:tokens -- --check && node scripts/catalog-message-arguments.mjs --check && tsx scripts/build-package.ts",
     "prepack": "npm run package:build",
     "test:entries": "node scripts/package-verification/entry-matrix.mjs",
     "test:package": "node scripts/test-package.mjs tests/package/*.test.mjs",
@@ -87,7 +90,8 @@
     "typecheck": "npm run typecheck:tests && ngc -p tsconfig.json --noEmit",
     "typecheck:tests": "tsc -p tsconfig.tools.json && npm run typecheck:ui:media && npm run typecheck:ui:runtime",
     "build": "npm run ui:check && ngc -p tsconfig.json && npm run bundle:fixture",
-    "bundle:fixture": "tsx scripts/build.mjs && tailwindcss -i tests/fixture-app/styles.css -o dist/fixture-app/styles.css",
+    "bundle:fixture": "npm run config:examples -- --check && tsx scripts/build.mjs && tailwindcss -i tests/fixture-app/styles.css -o dist/fixture-app/styles.css",
+    "samples:starter": "node scripts/export-sample-source.mjs",
     "start": "npm run build && node scripts/serve.mjs",
     "test": "node scripts/test.mjs",
     "test:model": "node scripts/catalog-message-arguments.mjs --check && tsx --test tests/model/*.test.ts",

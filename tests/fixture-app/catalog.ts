@@ -56,7 +56,6 @@ interface RecordRow { id: number; name: string; amount: number | null; date: str
  `,
  styles: `
   .catalog { padding: var(--ui-space-page); max-inline-size: var(--ui-size-content); margin-inline: auto; color: var(--ui-color-text); background: var(--ui-color-surface); font-family: var(--ui-font-body); font-size: var(--ui-text-body); line-height: var(--ui-leading-body); overflow-wrap: anywhere; }
-  h1 { font-size: var(--ui-text-heading); line-height: var(--ui-leading-heading); }
   .catalog-options { display: flex; flex-wrap: wrap; gap: var(--ui-space-field); margin-block: var(--ui-space-section); }
   .catalog-options > label { display: flex; align-items:center; min-block-size:var(--ui-size-control); gap: var(--ui-space-control-gap); max-inline-size: 100%; }
   .catalog-options input[type="checkbox"] { inline-size: var(--ui-size-icon); block-size: var(--ui-size-icon); }

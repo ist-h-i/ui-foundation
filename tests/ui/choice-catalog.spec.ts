@@ -19,7 +19,17 @@ for(const profile of ['guided','dense'])test.describe(`choice catalog ${profile}
    await page.locator('#bad-amount').click();await expect(page.locator('#amount-model')).toHaveText('11');await expect(page.locator('#amount')).toHaveAttribute('aria-invalid','true');await expect(page.locator('ui-slider')).toContainText('刻み');await page.locator('#invalid-domain').click();await expect(page.locator('#amount')).toBeDisabled();await expect(page.locator('#amount-model')).toHaveText('11');await expect(page.locator('ui-slider')).toContainText('最小値・最大値・正の刻み');await page.locator('#invalid-domain').click();await expect(page.locator('#amount')).toBeEnabled();await page.locator('#amount').focus();await page.keyboard.press('End');await expect(page.locator('#amount-model')).toHaveText('30');await expect(page.locator('#amount')).not.toHaveAttribute('aria-invalid','true');
   });
   test('min anchored decimal ranges keep exact user values and upper/lower bounds',async({page})=>{
-   await page.locator('#decimal-domain').click();const slider=page.locator('#amount');await slider.focus();await page.keyboard.press('ArrowRight');await expect(page.locator('#amount-model')).toHaveText('0.2');await page.keyboard.press('End');await expect(page.locator('#amount-model')).toHaveText('0.3');await page.keyboard.press('Home');await expect(page.locator('#amount-model')).toHaveText('-0.3');await expect(slider).not.toHaveAttribute('aria-invalid','true');
+   const slider=page.locator('#amount'),model=page.locator('#amount-model');
+   await page.locator('#decimal-domain').click();
+   await expect(slider).toHaveValue('0.1');
+   await slider.focus();
+   await page.keyboard.press('ArrowRight');
+   await expect(model).toHaveText('0.2');
+   await page.keyboard.press('End');
+   await expect(model).toHaveText('0.3');
+   await page.keyboard.press('Home');
+   await expect(model).toHaveText('-0.3');
+   await expect(slider).not.toHaveAttribute('aria-invalid','true');
   });
   test('native large-number arrows retain each representable integer step',async({page})=>{
    await page.locator('#large-domain').click();const slider=page.locator('#amount');await expect(slider).toHaveValue('1000000000000000');await slider.focus();await page.keyboard.press('ArrowRight');await expect(page.locator('#amount-model')).toHaveText('1000000000000001');await page.keyboard.press('ArrowRight');await expect(page.locator('#amount-model')).toHaveText('1000000000000002');await page.keyboard.press('End');await expect(page.locator('#amount-model')).toHaveText('1000000000000010');await expect(slider).not.toHaveAttribute('aria-invalid','true');

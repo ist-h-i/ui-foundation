@@ -15,7 +15,7 @@ export class CalendarDay{readonly template=inject<TemplateRef<CalendarDayContext
    <h3 [id]="controlId()+'-heading'" aria-live="polite" aria-atomic="true">{{heading()}}</h3>
    <button uiAction [disabled]="blocked() || nextMonth()===month()" [attr.aria-label]="('uiFoundation.calendar.nextMonthForLabel' | uiStableMessage:{label:label()})" (click)="navigate(1)">{{'uiFoundation.calendar.nextMonthForCalendar' | uiStableMessage}}</button></div>
   @if(view()==='year'){
-   <div class="ui-calendar__months" [attr.aria-label]="('uiFoundation.calendar.selectMonthForLabel' | uiStableMessage:{label:label()})">@for(item of months;track item){<button uiAction [disabled]="blocked()" [attr.aria-pressed]="month().endsWith('-'+item)" (click)="setMonth(month().slice(0,4)+'-'+item)">{{'uiFoundation.calendar.monthNumber' | uiStableMessage:{month:Number(item)} }}</button>}</div>
+   <div class="ui-calendar__months" role="group" [attr.aria-label]="('uiFoundation.calendar.selectMonthForLabel' | uiStableMessage:{label:label()})">@for(item of months;track item){<button uiAction [disabled]="blocked()" [attr.aria-pressed]="month().endsWith('-'+item)" (click)="setMonth(month().slice(0,4)+'-'+item)">{{'uiFoundation.calendar.monthNumber' | uiStableMessage:{month:Number(item)} }}</button>}</div>
   }
   <div class="ui-calendar__days" role="region" [attr.aria-label]="('uiFoundation.calendar.datesForLabel' | uiStableMessage:{label:label()})" tabindex="0"><table role="grid" [attr.aria-labelledby]="controlId()+'-heading'" [attr.aria-readonly]="readonly()">
    <thead><tr>@for(day of weekdays();track day.long){<th scope="col" [abbr]="day.long">{{day.short}}</th>}</tr></thead>

@@ -1,3 +1,4 @@
+import { ActionControl } from '../../.ui/generated/angular/action-control';
 import { ChangeDetectionStrategy, Component, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { COMPOSITION_BUFFER_MODE, FormControl, ReactiveFormsModule } from '@angular/forms';
@@ -12,30 +13,35 @@ function compositionProviders() {
 @Component({
   selector: 'fixture-app',
   standalone: true,
-  imports: [ReactiveFormsModule, TextInput, Textarea],
+  imports: [ActionControl, ReactiveFormsModule, TextInput, Textarea],
   providers: compositionProviders(),
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (multiline) {
-      <ui-textarea controlId="reactive" label="説明" showCount autoResize [formControl]="control"
-        [readonly]="readOnly()" (valueChange)="recordChange($event)" />
-      <ui-textarea controlId="controlled" label="別の説明" showCount
-        [value]="external()" (valueChange)="acceptExternal($event)" />
-    } @else {
-      <ui-text-input controlId="reactive" label="件名" showCount clearable [formControl]="control"
-        [readonly]="readOnly()" (valueChange)="recordChange($event)" />
-      <ui-text-input controlId="controlled" label="別の件名" showCount
-        [value]="external()" (valueChange)="acceptExternal($event)" />
-    }
-    <button type="button" (click)="control.reset()">初期化</button>
-    <button type="button" (click)="setDisabled()">有効状態を切り替える</button>
-    <button type="button" (click)="readOnly.set(!readOnly())">読み取り専用を切り替える</button>
-    <button type="button" (click)="external.set('外部の更新')">別の欄を更新</button>
-    <button type="button" (click)="acceptEdits.set(true)">次の入力を受け入れる</button>
-    <output id="form-changes">{{ stringify(formChanges()) }}</output>
-    <output id="value-changes">{{ stringify(valueChanges()) }}</output>
-    <output id="controlled-changes">{{ stringify(externalChanges()) }}</output>
-    <output id="controlled-value">{{ external() }}</output>
+    <main class="fixture-main" lang="ja">
+      <h1>文字入力の確認</h1>
+      @if (multiline) {
+        <ui-textarea controlId="reactive" label="説明" showCount autoResize [formControl]="control"
+          [readonly]="readOnly()" (valueChange)="recordChange($event)" />
+        <ui-textarea controlId="controlled" label="別の説明" showCount
+          [value]="external()" (valueChange)="acceptExternal($event)" />
+      } @else {
+        <ui-text-input controlId="reactive" label="件名" showCount clearable [formControl]="control"
+          [readonly]="readOnly()" (valueChange)="recordChange($event)" />
+        <ui-text-input controlId="controlled" label="別の件名" showCount
+          [value]="external()" (valueChange)="acceptExternal($event)" />
+      }
+      <div class="catalog-actions">
+        <button uiAction type="button" (click)="control.reset()">初期化</button>
+        <button uiAction type="button" (click)="setDisabled()">有効状態を切り替える</button>
+        <button uiAction type="button" (click)="readOnly.set(!readOnly())">読み取り専用を切り替える</button>
+        <button uiAction type="button" (click)="external.set('外部の更新')">別の欄を更新</button>
+        <button uiAction type="button" (click)="acceptEdits.set(true)">次の入力を受け入れる</button>
+      </div>
+      <output id="form-changes">{{ stringify(formChanges()) }}</output>
+      <output id="value-changes">{{ stringify(valueChanges()) }}</output>
+      <output id="controlled-changes">{{ stringify(externalChanges()) }}</output>
+      <output id="controlled-value">{{ external() }}</output>
+    </main>
   `,
 })
 export class TextCompositionCatalog {

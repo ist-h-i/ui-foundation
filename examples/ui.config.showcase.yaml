@@ -1,0 +1,557 @@
+# 光と余白・風の軌跡・版画と活字。利用先の設定例。
+# 編集元は examples/ui.config.gallery.yaml とその参照先。
+
+schema_version: 1
+context:
+  product: 島の観測所と申請の編集
+  goals:
+    - 同じ内容を3つのデザインで比べ、幅が変わったときの情報の残り方を試す
+  constraints:
+    - 架空の記録と下書きを使い、操作はブラウザ内で完結する
+    - 画面や設定の切り替えでは、下書き、選択、再生位置を保つ
+    - 操作で進められるアニメーションと、スクリプトがなくても読める記事を用意する
+output: .ui/generated
+default_profile: coast
+primitives:
+  action: { type: length, value: 56px }
+  avatar-dense: { type: length, value: 48px }
+  avatar-guided: { type: length, value: 64px }
+  backdrop: { type: color, value: '#172033' }
+  bar: { type: length, value: 30px }
+  blue: { type: color, value: '#005ce9' }
+  blue-hover: { type: color, value: '#064eba' }
+  bold: { type: number, value: 700 }
+  border-thin: { type: length, value: 1px }
+  brand: { type: length, value: 1.375rem }
+  canvas: { type: color, value: '#f5f7fa' }
+  caption: { type: length, value: 0.8125rem }
+  chapter: { type: length, value: 36rem }
+  chart: { type: length, value: 220px }
+  chart-small: { type: length, value: 136px }
+  coast-active: { type: color, value: '#0a4494' }
+  coast-air: { type: color, value: '#dbedff' }
+  coast-alternate: { type: color, value: '#8436ab' }
+  coast-contour: { type: color, value: '#408678' }
+  coast-inspector: { type: color, value: '#f5f8fc' }
+  coast-lilac: { type: color, value: '#f4e6fa' }
+  coast-pin: { type: color, value: '#265e79' }
+  coast-sea: { type: color, value: '#e2f2ff' }
+  coast-shore: { type: color, value: '#ebf6e3' }
+  coast-sky: { type: color, value: '#ddecff' }
+  coast-sun: { type: color, value: '#cc6500' }
+  coast-tint: { type: color, value: '#dceaff' }
+  code-font:
+    {
+      type: fontFamily,
+      value: 'ui-monospace, "SFMono-Regular", Consolas, monospace'
+    }
+  collection-item-dense: { type: length, value: 4rem }
+  collection-item-guided: { type: length, value: 5rem }
+  collection-viewport-dense: { type: length, value: 16rem }
+  collection-viewport-guided: { type: length, value: 20rem }
+  comparison: { type: length, value: 400px }
+  content: { type: length, value: 1120px }
+  control-minimum: { type: length, value: 44px }
+  dense-canvas: { type: color, value: '#f0f5f4' }
+  dense-disabled: { type: color, value: '#deebe6' }
+  dense-font:
+    {
+      type: fontFamily,
+      value: 'Arial, "Hiragino Sans", "Yu Gothic", "Noto Sans CJK JP", system-ui,
+        sans-serif'
+    }
+  dense-ink: { type: color, value: '#142523' }
+  dense-leading: { type: number, value: 1.5 }
+  dense-muted: { type: color, value: '#4b615d' }
+  dense-outline: { type: color, value: '#74827e' }
+  dense-rule: { type: color, value: '#d5e1de' }
+  dense-selection: { type: color, value: '#e5f2ee' }
+  dense-shadow: { type: color, value: '#b7cbc4' }
+  dense-surface: { type: color, value: '#fcfefd' }
+  dialog: { type: length, value: 640px }
+  dialog-min: { type: length, value: 280px }
+  disabled-wash: { type: color, value: '#e7ebf0' }
+  display-font: { type: fontFamily, value: 'Baskerville, "Times New Roman", serif' }
+  display-title: { type: length, value: 3rem }
+  drawer-block-dense: { type: length, value: 400px }
+  drawer-block-guided: { type: length, value: 480px }
+  drawer-inline-dense: { type: length, value: 320px }
+  drawer-inline-guided: { type: length, value: 384px }
+  duration: { type: duration, value: 180ms }
+  easing: { type: easing, value: ease-out }
+  elevation-blur: { type: length, value: 12px }
+  error-wash: { type: color, value: '#fff0ef' }
+  flow-alternate: { type: color, value: '#e7c3ff' }
+  flow-base: { type: color, value: '#0b0e18' }
+  flow-border: { type: color, value: '#8999b6' }
+  flow-contour: { type: color, value: '#7c92ff' }
+  flow-danger: { type: color, value: '#ffb79f' }
+  flow-error: { type: color, value: '#44212e' }
+  flow-forest: { type: color, value: '#15312b' }
+  flow-hover: { type: color, value: '#c6f142' }
+  flow-ink: { type: color, value: '#f3f6ff' }
+  flow-inspector: { type: color, value: '#141a27' }
+  flow-lilac: { type: color, value: '#b5c1ff' }
+  flow-lime: { type: color, value: '#d3fa63' }
+  flow-line: { type: color, value: '#303849' }
+  flow-measure: { type: length, value: 6.25rem }
+  flow-muted: { type: color, value: '#a7b4ca' }
+  flow-panel: { type: color, value: '#171d2b' }
+  flow-peak: { type: color, value: '#9faaff' }
+  flow-plum: { type: color, value: '#32203e' }
+  flow-rail: { type: color, value: '#101521' }
+  flow-sea: { type: color, value: '#121e32' }
+  flow-shore: { type: color, value: '#202e50' }
+  flow-sky: { type: color, value: '#1a1e42' }
+  flow-success: { type: color, value: '#8ff3d0' }
+  flow-tint: { type: color, value: '#283041' }
+  flow-trough: { type: color, value: '#4853ab' }
+  flow-warm: { type: color, value: '#3d2d16' }
+  flow-warning: { type: color, value: '#f5da81' }
+  focus-offset: { type: length, value: 3px }
+  focus-ring: { type: length, value: 4px }
+  focus-width: { type: length, value: 3px }
+  form-label-dense: { type: length, value: 9rem }
+  form-label-guided: { type: length, value: 12rem }
+  green: { type: color, value: '#006853' }
+  green-hover: { type: color, value: '#005141' }
+  grid-item: { type: length, value: 256px }
+  guide-density: { type: number, value: 0.58 }
+  guided-canvas: { type: color, value: '#f3f5f9' }
+  guided-disabled: { type: color, value: '#e5e9ef' }
+  guided-font:
+    {
+      type: fontFamily,
+      value: '-apple-system, BlinkMacSystemFont, system-ui, "Hiragino Sans", "Yu
+        Gothic UI", sans-serif'
+    }
+  guided-ink: { type: color, value: '#111e30' }
+  guided-muted: { type: color, value: '#586575' }
+  guided-outline: { type: color, value: '#7c8796' }
+  guided-rule: { type: color, value: '#dae1ea' }
+  guided-selection: { type: color, value: '#eaf2ff' }
+  guided-shadow: { type: color, value: '#b7c4d6' }
+  heading-dense: { type: length, value: 1.5rem }
+  heading-guided: { type: length, value: 1.75rem }
+  hero: { type: length, value: 300px }
+  icon: { type: length, value: 20px }
+  icon-stroke: { type: length, value: 2px }
+  ink: { type: color, value: '#1c293d' }
+  input-max-height: { type: length, value: 320px }
+  inspector: { type: length, value: 312px }
+  knob-dense: { type: length, value: 128px }
+  knob-guided: { type: length, value: 160px }
+  label: { type: length, value: 0.9375rem }
+  landscape-forest: { type: color, value: '#143b46' }
+  landscape-sky: { type: color, value: '#438ee8' }
+  landscape-sun: { type: color, value: '#ffb450' }
+  landscape-water: { type: color, value: '#0b677f' }
+  leading-body: { type: number, value: 1.6 }
+  leading-control: { type: number, value: 1.5 }
+  leading-heading: { type: number, value: 1.35 }
+  map-region-opacity: { type: number, value: 0.25 }
+  masthead: { type: length, value: 88px }
+  measure: { type: length, value: 5.125rem }
+  measure-wide: { type: length, value: 6.9375rem }
+  media: { type: length, value: 20px }
+  medium: { type: number, value: 500 }
+  mega-menu-dense: { type: length, value: 768px }
+  mega-menu-guided: { type: length, value: 960px }
+  micro: { type: length, value: 0.75rem }
+  muted: { type: color, value: '#526075' }
+  nav-height: { type: length, value: 68px }
+  nav-item: { type: length, value: 96px }
+  navigation-column-dense: { type: length, value: 160px }
+  navigation-column-guided: { type: length, value: 192px }
+  navigation-rail-dense: { type: length, value: 64px }
+  navigation-rail-guided: { type: length, value: 72px }
+  outline: { type: color, value: '#778496' }
+  overlay-min: { type: length, value: 192px }
+  page-dense: { type: length, value: 1.625rem }
+  page-guided: { type: length, value: 2rem }
+  pill: { type: length, value: 100rem }
+  plot-density: { type: number, value: 0.26 }
+  press: { type: length, value: 3px }
+  print-accent: { type: color, value: '#b83214' }
+  print-border: { type: color, value: '#777b71' }
+  print-contour: { type: color, value: '#204548' }
+  print-disabled: { type: color, value: '#eae4d5' }
+  print-ink: { type: color, value: '#132e36' }
+  print-line: { type: color, value: '#ccc8b9' }
+  print-measure: { type: length, value: 4.5rem }
+  print-muted: { type: color, value: '#5a615f' }
+  print-paper: { type: color, value: '#fbf6eb' }
+  print-rail: { type: color, value: '#f1ecdd' }
+  print-sea: { type: color, value: '#ebe7d6' }
+  print-shore: { type: color, value: '#f9f4e8' }
+  print-tint: { type: color, value: '#f2dfce' }
+  rail: { type: length, value: 316px }
+  reading: { type: number, value: 1.85 }
+  red: { type: color, value: '#a32121' }
+  red-hover: { type: color, value: '#801919' }
+  regular: { type: number, value: 400 }
+  round-dense: { type: length, value: 8px }
+  round-guided: { type: length, value: 12px }
+  section-title-dense: { type: length, value: 1.25rem }
+  section-title-guided: { type: length, value: 1.5rem }
+  semibold: { type: number, value: 600 }
+  sidebar: { type: length, value: 256px }
+  small-dense: { type: length, value: 0.875rem }
+  small-guided: { type: length, value: 1rem }
+  space-12: { type: length, value: 12px }
+  space-16: { type: length, value: 16px }
+  space-24: { type: length, value: 24px }
+  space-32: { type: length, value: 32px }
+  space-8: { type: length, value: 8px }
+  square: { type: length, value: 0px }
+  station: { type: length, value: 22px }
+  subheading-dense: { type: length, value: 1.125rem }
+  subheading-guided: { type: length, value: 1.25rem }
+  success-wash: { type: color, value: '#eaf6ef' }
+  surface-dense: { type: length, value: 12px }
+  surface-guided: { type: length, value: 24px }
+  system-font:
+    {
+      type: fontFamily,
+      value: 'system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif'
+    }
+  table-column-min: { type: length, value: 128px }
+  table-viewport: { type: length, value: 480px }
+  text-dense: { type: length, value: 1rem }
+  text-guided: { type: length, value: 1.125rem }
+  tight: { type: number, value: 1 }
+  titling-font:
+    {
+      type: fontFamily,
+      value: '"Hiragino Mincho ProN", "Yu Mincho", YuMincho, "Noto Serif CJK JP",
+        Georgia, serif'
+    }
+  warning-ink: { type: color, value: '#694700' }
+  warning-wash: { type: color, value: '#fff4d6' }
+  watermark-opacity: { type: number, value: 0.12 }
+  white: { type: color, value: '#ffffff' }
+  workspace: { type: length, value: 1360px }
+semantic:
+  border.control: border-thin
+  border.current: focus-ring
+  border.focus: focus-width
+  border.focus-offset: focus-offset
+  border.icon: icon-stroke
+  color.accent-ink: blue
+  color.accent-soft: guided-selection
+  color.action: blue
+  color.action-hover: blue-hover
+  color.air: coast-air
+  color.alternate-ink: coast-alternate
+  color.alternate-soft: coast-lilac
+  color.backdrop: backdrop
+  color.background: canvas
+  color.border: outline
+  color.canvas: white
+  color.contour: coast-contour
+  color.danger: red
+  color.danger-hover: red-hover
+  color.disabled-surface: disabled-wash
+  color.divider: disabled-wash
+  color.error-surface: error-wash
+  color.focus: blue
+  color.inspector: canvas
+  color.landscape-forest: landscape-forest
+  color.landscape-sky: landscape-sky
+  color.landscape-sun: landscape-sun
+  color.landscape-water: landscape-water
+  color.line: disabled-wash
+  color.link: blue
+  color.muted: muted
+  color.on-accent: white
+  color.on-action: white
+  color.on-danger: white
+  color.on-station: white
+  color.pending: coast-sun
+  color.rail: canvas
+  color.rail-end: canvas
+  color.sea: coast-sea
+  color.series: blue
+  color.series-end: blue
+  color.shadow: outline
+  color.shore: coast-shore
+  color.station: coast-pin
+  color.success: green
+  color.success-surface: success-wash
+  color.surface: white
+  color.tab-selected: blue
+  color.text: ink
+  color.warning: warning-ink
+  color.warning-surface: warning-wash
+  font.body: system-font
+  font.code: code-font
+  leading.body: leading-body
+  leading.control: leading-control
+  leading.heading: leading-heading
+  leading.reading: reading
+  leading.solid: tight
+  motion.duration: duration
+  motion.easing: easing
+  opacity.guide: guide-density
+  opacity.map-region: map-region-opacity
+  opacity.series: plot-density
+  opacity.watermark: watermark-opacity
+  radius.control: round-guided
+  radius.mark: round-dense
+  radius.media: media
+  radius.pill: pill
+  radius.surface: surface-guided
+  size.action: action
+  size.avatar: avatar-guided
+  size.bar: bar
+  size.chapter: chapter
+  size.chart: chart
+  size.chart-small: chart-small
+  size.collection-item: collection-item-guided
+  size.collection-viewport: collection-viewport-guided
+  size.comparison: comparison
+  size.comparison-narrow: input-max-height
+  size.comparison-wide: table-viewport
+  size.content: content
+  size.control: control-minimum
+  size.dialog: dialog
+  size.dialog-min: dialog-min
+  size.drawer-block: drawer-block-guided
+  size.drawer-inline: drawer-inline-guided
+  size.elevation-blur: elevation-blur
+  size.excerpt: drawer-inline-guided
+  size.form-column: dialog
+  size.form-label: form-label-guided
+  size.grid-item: grid-item
+  size.hero: hero
+  size.hero-compact: grid-item
+  size.hero-portrait: input-max-height
+  size.icon: icon
+  size.input-max-height: input-max-height
+  size.inspector: inspector
+  size.knob: knob-guided
+  size.masthead: masthead
+  size.media-viewport: table-viewport
+  size.mega-menu: mega-menu-guided
+  size.nav-height: nav-height
+  size.nav-item: nav-item
+  size.navigation-column: navigation-column-guided
+  size.navigation-rail: navigation-rail-guided
+  size.option: form-label-dense
+  size.overlay-min: overlay-min
+  size.progress: space-8
+  size.reading-column: table-viewport
+  size.sidebar: sidebar
+  size.station: station
+  size.table-column-min: table-column-min
+  size.table-viewport: table-viewport
+  size.visualization-viewport: table-viewport
+  size.workspace: workspace
+  space.control-gap: space-12
+  space.control-x: space-16
+  space.control-y: space-8
+  space.field: space-24
+  space.frame: space-32
+  space.frame-narrow: space-16
+  space.navigation: space-24
+  space.navigation-gap: space-12
+  space.page: space-32
+  space.section: space-32
+  space.table-x: space-16
+  space.table-y: space-12
+  text.avatar: avatar-guided
+  text.body: text-guided
+  text.brand: subheading-guided
+  text.caption: caption
+  text.display: display-title
+  text.heading: heading-guided
+  text.label: label
+  text.measure: measure
+  text.measure-wide: measure-wide
+  text.micro: micro
+  text.page-title: page-guided
+  text.section-title: section-title-guided
+  text.small: small-guided
+  text.subheading: subheading-guided
+  weight.body: regular
+  weight.control: semibold
+  weight.heading: bold
+  weight.medium: medium
+profiles:
+  coast:
+    label: 光と余白
+    context:
+      audience:
+        - スマートフォンとPCで同じ作業を続ける人
+      usage: 図と一覧を照らし合わせ、選んだ値を読み、下書きを編集する
+      goals:
+        - 選択中の対象と次に実行できる操作をすぐに見つける
+      constraints:
+        - 写真上の文字の背後には読みやすい明るさを確保する
+    guidance: 光のある写真と白い面をつなぎ、青を選択と主操作に使う。狭い幅では操作を手元に寄せ、関連する欄を一枚の面にまとめる。
+    semantic:
+      color.accent-ink: coast-active
+      color.accent-soft: coast-tint
+      color.background: guided-canvas
+      color.border: guided-outline
+      color.disabled-surface: guided-disabled
+      color.divider: guided-rule
+      color.inspector: coast-inspector
+      color.line: guided-rule
+      color.muted: guided-muted
+      color.rail: coast-sky
+      color.rail-end: guided-canvas
+      color.selected-surface: guided-selection
+      color.shadow: guided-shadow
+      color.text: guided-ink
+      font.body: guided-font
+      leading.body: dense-leading
+      radius.action: pill
+      radius.choice: round-guided
+      size.form-label: form-label-dense
+      size.sidebar: rail
+      space.control-gap: space-8
+      text.body: text-dense
+      text.brand: brand
+      text.small: small-dense
+      text.subheading: subheading-guided
+  flow:
+    label: 風の軌跡
+    context:
+      audience:
+        - 暗い環境で変化を追いかける人
+      usage: 軌跡や時刻を追い、選択中の値と保存前の変更を確かめる
+      goals:
+        - 注目すべき値と変わる前の値を同時に把握する
+      constraints:
+        - 動きを減らす設定でも時刻の移動と数値の比較ができる
+    guidance: 藍の背景と淡い紫の系列に対して、黄緑は現在位置と確定操作に絞る。形、文字、チェック印でも選択を示し、光の軌跡を文字に重ねない。
+    semantic:
+      color.accent-ink: flow-lilac
+      color.accent-soft: flow-sky
+      color.action: flow-lime
+      color.action-hover: flow-hover
+      color.air: flow-base
+      color.alternate-ink: flow-alternate
+      color.alternate-soft: flow-plum
+      color.backdrop: flow-base
+      color.background: flow-base
+      color.border: flow-border
+      color.canvas: flow-base
+      color.contour: flow-contour
+      color.danger: flow-danger
+      color.danger-hover: flow-ink
+      color.disabled-surface: flow-tint
+      color.divider: flow-line
+      color.error-surface: flow-error
+      color.focus: flow-lime
+      color.inspector: flow-inspector
+      color.line: flow-line
+      color.link: flow-lime
+      color.muted: flow-muted
+      color.on-accent: flow-base
+      color.on-action: flow-base
+      color.on-danger: flow-base
+      color.on-station: flow-base
+      color.pending: flow-lime
+      color.rail: flow-rail
+      color.rail-end: flow-rail
+      color.sea: flow-sea
+      color.selected-surface: flow-tint
+      color.series: flow-peak
+      color.series-end: flow-trough
+      color.shadow: flow-base
+      color.shore: flow-shore
+      color.station: flow-lilac
+      color.success: flow-success
+      color.success-surface: flow-forest
+      color.surface: flow-panel
+      color.tab-selected: flow-lime
+      color.text: flow-ink
+      color.warning: flow-warning
+      color.warning-surface: flow-warm
+      font.body: guided-font
+      leading.body: dense-leading
+      radius.action: round-guided
+      radius.choice: round-dense
+      radius.surface: surface-dense
+      size.form-label: form-label-dense
+      size.sidebar: rail
+      space.control-gap: space-8
+      text.body: text-dense
+      text.brand: brand
+      text.measure: flow-measure
+      text.small: small-dense
+      text.subheading: subheading-guided
+  print:
+    label: 版画と活字
+    context:
+      audience:
+        - 文章と数値を落ち着いて読み比べる人
+      usage: 余白をたどり、記録や申請書の区切りと注記を確かめる
+      goals:
+        - 見出しと罫線を手がかりに読み返す箇所をすぐに探す
+      constraints:
+        - 細い書体は大きな見出しに限り、入力欄と本文は広い字面で表示する
+    guidance: 生成りの紙色と墨色を基調にする。版画、明朝の見出し、罫線で視線を導き、選択を朱と印で示す。カードを重ねず文字と余白で階層を表す。
+    semantic:
+      color.accent-ink: print-accent
+      color.accent-soft: print-disabled
+      color.action: print-ink
+      color.action-hover: print-contour
+      color.air: print-paper
+      color.alternate-ink: print-ink
+      color.alternate-soft: print-paper
+      color.background: print-paper
+      color.border: print-border
+      color.canvas: print-paper
+      color.contour: print-contour
+      color.cursor-surface: print-accent
+      color.cursor-text: print-paper
+      color.disabled-surface: print-disabled
+      color.divider: print-line
+      color.focus: print-accent
+      color.inspector: print-paper
+      color.line: print-ink
+      color.link: print-accent
+      color.muted: print-muted
+      color.on-accent: print-paper
+      color.on-action: print-paper
+      color.on-station: print-paper
+      color.pending: print-accent
+      color.rail: print-rail
+      color.rail-end: print-rail
+      color.sea: print-sea
+      color.selected-surface: print-tint
+      color.series: print-ink
+      color.series-end: print-ink
+      color.shadow: print-line
+      color.shore: print-shore
+      color.station: print-ink
+      color.surface: print-paper
+      color.tab-selected: print-accent
+      color.text: print-ink
+      font.body: guided-font
+      font.heading: titling-font
+      font.measure: display-font
+      leading.body: dense-leading
+      radius.action: press
+      radius.choice: square
+      radius.control: square
+      radius.mark: square
+      radius.media: square
+      radius.surface: square
+      size.form-label: form-label-dense
+      size.sidebar: rail
+      space.control-gap: space-8
+      text.body: text-dense
+      text.brand: brand
+      text.measure: print-measure
+      text.small: small-dense
+      text.subheading: subheading-guided
+checks:
+  source_roots:
+    - src
+  approved_components: []
+  exceptions: []
+default_language: ja

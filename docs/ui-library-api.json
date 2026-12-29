@@ -2,7 +2,7 @@
   "schema_version": 1,
   "source": "templates/angular",
   "purpose": "Import public_exports from angular/<entry>. also_from lists other supported paths. The files array includes internal declarations. Check inferred types and inherited bindings in the consumer.",
-  "source_count": 254,
+  "source_count": 256,
   "public_exports": [
     {
       "name": "Accordion",
@@ -3366,6 +3366,24 @@
       ]
     },
     {
+      "name": "ReadingPlot",
+      "entry": "display",
+      "kind": "value",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
+      "name": "ReadingPoint",
+      "entry": "display",
+      "kind": "type",
+      "tier": "basic",
+      "also_from": [
+        "index"
+      ]
+    },
+    {
       "name": "ResizeHandle",
       "entry": "interaction",
       "kind": "value",
@@ -6639,6 +6657,12 @@
       "path": "templates/angular/page-frame.ts",
       "declaration": "PageFrame"
     },
+    "ReadingPlot": {
+      "entry": "display",
+      "tier": "basic",
+      "path": "templates/angular/reading-plot.ts",
+      "declaration": "ReadingPlot"
+    },
     "ActionControl": {
       "entry": "action-control",
       "tier": "basic",
@@ -8077,7 +8101,7 @@
     },
     {
       "path": "templates/angular/action-control.ts",
-      "sha256": "75c03e908c3479f331ccb7396c4249796070647229902bb28c04c52c828777c5",
+      "sha256": "63ea70c0d322351f672f183a7ab9f5afe56f137c4229057db75c3b709877b1ad",
       "declarations": [
         {
           "names": [
@@ -9159,7 +9183,7 @@
     },
     {
       "path": "templates/angular/calendar.ts",
-      "sha256": "dcd6d24fbb562281cf035f51e47084f132b5a497c302dd0c1aa48268c02536ab",
+      "sha256": "9561c843d40242c81e0a80c6e5d9f61165d03fb8135831e5c415968471f39ad5",
       "declarations": [
         {
           "names": [
@@ -9676,7 +9700,7 @@
     },
     {
       "path": "templates/angular/chart-options.ts",
-      "sha256": "53c8f4bfaa871bff1fee7970eb794179a28166b97ed8583b6b1ed83138e50a73",
+      "sha256": "d7d95c1243f56d438b06f953878f44b8f24a998714227a6ff10f6bd23423afc9",
       "declarations": [
         {
           "names": [
@@ -9725,7 +9749,7 @@
             "chartPlotLayout"
           ],
           "kind": "function",
-          "declaration": "export function chartPlotLayout(kind:ChartKind,series:readonly ChartSeries[],x:ChartAxis,y:ChartAxis,legend:boolean,compact:boolean,theme:SpecialistTheme,geometry:ChartGeometry,presentation:ChartPresentation):ChartPlotLayout"
+          "declaration": "export function chartPlotLayout(kind:ChartKind,series:readonly ChartSeries[],x:ChartAxis,y:ChartAxis,legend:boolean,compact:boolean,theme:SpecialistTheme,geometry:ChartGeometry,presentation:ChartPresentation,visibleSeries:readonly ChartSeries[]=series):ChartPlotLayout"
         },
         {
           "names": [
@@ -9738,7 +9762,7 @@
     },
     {
       "path": "templates/angular/chart.ts",
-      "sha256": "894f8170dcf72eec37c4bc5aa631c704a03b9e68d7d7c0cf2fefb545bd164d24",
+      "sha256": "f0202f90170ace40d9c0c817cca7574f4772eb327afb99899d884540f4316f96",
       "declarations": [
         {
           "name": "Chart",
@@ -9978,7 +10002,7 @@
     },
     {
       "path": "templates/angular/chat.ts",
-      "sha256": "8d9e5feb2424ae3dfe320859e1a42808ba91bd79bc7ecd5bf851eb6cc2cfc694",
+      "sha256": "0c5d4ef73043a1fca4966d1b34f62e2fc9cec0debab29e4fe5ad22019e7cb830",
       "declarations": [
         {
           "names": [
@@ -12591,7 +12615,7 @@
     },
     {
       "path": "templates/angular/data-table.ts",
-      "sha256": "314afe2ac624bc934bacc65aa56cbb4e077602aa8dd5f9a5bf35433751b31895",
+      "sha256": "f566e58c4c81b64ce784d5da4b0a2ed0480e3d79415c8f0f3e9b7879bb17e3ba",
       "declarations": [
         {
           "name": "TableContainer",
@@ -12974,7 +12998,7 @@
     },
     {
       "path": "templates/angular/date-range-picker.ts",
-      "sha256": "fc5bc242d9e6712de046346dc64e18cde91702b3430d6cac2d623464796efade",
+      "sha256": "c863192fc24b66567a6c132eaf2dd1f0a37cea5ea87095a6a3e22452fbd42596",
       "declarations": [
         {
           "names": [
@@ -13458,7 +13482,7 @@
     },
     {
       "path": "templates/angular/dialog.ts",
-      "sha256": "6bf079e4a53b0d244ca62ac86cf2bb908c88e9b9e392174fd30cd22cf3200de7",
+      "sha256": "cdc10ffe30f88f8003393798393d8f6731ac4b0f5df3856beac70cc4ab443f0c",
       "declarations": [
         {
           "names": [
@@ -14253,7 +14277,7 @@
     },
     {
       "path": "templates/angular/display.ts",
-      "sha256": "0b4d0e6c6e3f102567f3e21f6b8eeb35c0d601befeb12d1334f9c5b359f67749",
+      "sha256": "09ffbc7df38518a81ddeddb653f3b9150ed15a1411c2f7d014f10f21a2d52a54",
       "declarations": [
         {
           "name": "Typography",
@@ -14944,6 +14968,10 @@
         {
           "kind": "export",
           "declaration": "export type { DisplayTone, MeterSegment } from './display-model';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { ReadingPlot, type ReadingPoint } from './reading-plot';"
         }
       ]
     },
@@ -15662,7 +15690,7 @@
     },
     {
       "path": "templates/angular/drawing-surface-gesture.ts",
-      "sha256": "29597d7cfd0fcd3b8510744f867a00b74e76d8199ac2dfd72dbd40878ade42d2",
+      "sha256": "a4de072e0063890a42bd7074ea3457eb56604c4c33949351ea1e6cd3429436a7",
       "declarations": [
         {
           "names": [
@@ -15770,7 +15798,7 @@
     },
     {
       "path": "templates/angular/drawing-surface.ts",
-      "sha256": "9d63bbce1ed26fb38c0efa69541e194a23c49082d915890d5b1035f538ac11da",
+      "sha256": "f7288743a02d7926c6ce4abddbda0da601870d40f76e7672d8793e94da3761c6",
       "declarations": [
         {
           "name": "DrawingSurface",
@@ -15855,6 +15883,12 @@
               "name": "zoomAt",
               "kind": "method",
               "declaration": "zoomAt(zoom: number): void"
+            },
+            {
+              "name": "navigationState",
+              "kind": "input",
+              "declaration": "readonly navigationState=input<Signal<DrawingState>>();",
+              "initializer": "input<Signal<DrawingState>>()"
             }
           ]
         }
@@ -15882,7 +15916,7 @@
     },
     {
       "path": "templates/angular/drawing-tools-controls.ts",
-      "sha256": "641c7e45b7b8f390aada32a9bbb61f727d96035d4c9f36830fce0d2693c63b89",
+      "sha256": "4d8de518699164ce3dfc871734b0f01bd70f107bbd13890aebd4599076303782",
       "declarations": [
         {
           "names": [
@@ -15910,7 +15944,7 @@
             "panelStyles"
           ],
           "kind": "variable",
-          "declaration": "export const panelStyles = `\n  :host, .stack { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--ui-space-control-gap); }\n  :host { min-inline-size: 0; max-inline-size: 100%; color: var(--ui-color-text); overflow-wrap: anywhere; }\n  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--ui-size-control) * 2), 100%), 1fr)); gap: var(--ui-space-control-gap); }\n  .pair:has(> ui-drawing-choice) { display: flex; flex-wrap: wrap; }\n  .pair > ui-drawing-choice { flex: 1 1 max-content; }\n  .row { display: flex; flex-wrap: wrap; gap: calc(var(--ui-space-control-gap) / 2); align-items: center; }\n  .row > * { max-inline-size: 100%; }\n  .row > .grow { flex: 1 1 calc(var(--ui-size-control) * 2); min-inline-size: 0; }\n  .ui-action, .ui-field-control {\n    min-block-size: var(--ui-size-control);\n    font-size: var(--ui-text-small);\n    padding: calc(var(--ui-space-control-y) / 2) var(--ui-space-control-gap);\n  }\n  .ui-action[aria-pressed=\"true\"]:enabled { border-color: var(--ui-color-action); background: var(--ui-color-action); color: var(--ui-color-on-action); }\n  p, h2, h3 { margin: 0; }\n  h2 { font-size: var(--ui-text-body); font-weight: var(--ui-weight-heading); }\n  h3 { font-size: var(--ui-text-small); font-weight: var(--ui-weight-heading); }\n  .section { border-block-start: var(--ui-border-control) solid var(--ui-color-border); padding-block-start: var(--ui-space-control-gap); }\n  label, .muted { font-size: var(--ui-text-small); color: var(--ui-color-muted); }\n  label { display: grid; gap: calc(var(--ui-space-control-gap) / 4); grid-template-columns: minmax(0, 1fr); }\n  input, select, textarea { min-inline-size: 0; }\n  textarea { resize: vertical; }\n`;"
+          "declaration": "export const panelStyles = `\n  :host, .stack { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--ui-space-control-gap); }\n  :host { min-inline-size: 0; max-inline-size: 100%; color: var(--ui-color-text); overflow-wrap: anywhere; }\n  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--ui-size-control) * 3), 100%), 1fr)); gap: var(--ui-space-control-gap); }\n  .pair:has(> ui-drawing-choice) { display: flex; flex-wrap: wrap; }\n  .pair > ui-drawing-choice { flex: 1 1 max-content; }\n  .row { display: flex; flex-wrap: wrap; gap: var(--ui-space-control-gap); align-items: center; }\n  .row > * { max-inline-size: 100%; }\n  .row > .grow { flex: 1 1 calc(var(--ui-size-control) * 2); min-inline-size: 0; }\n  .ui-action, .ui-field-control {\n    min-block-size: var(--ui-size-control);\n    font-size: var(--ui-text-small);\n  }\n  .ui-action, label.compact .ui-field-control { padding-inline: var(--ui-space-control-gap); }\n  .ui-action[aria-pressed=\"true\"]:enabled { text-decoration: underline; border-color: var(--ui-color-action); background: var(--ui-color-action); color: var(--ui-color-on-action); }\n  p, h2, h3 { margin: 0; }\n  h2 { font-size: var(--ui-text-body); font-weight: var(--ui-weight-heading); }\n  h3 { font-size: var(--ui-text-small); font-weight: var(--ui-weight-heading); }\n  .section { border-block-start: var(--ui-border-control) solid var(--ui-color-border); padding-block-start: var(--ui-space-control-gap); }\n  label, .muted { font-size: var(--ui-text-small); color: var(--ui-color-muted); }\n  label { display: grid; gap: var(--ui-space-control-gap); grid-template-columns: minmax(0, 1fr); }\n  input, select, textarea { min-inline-size: 0; }\n  textarea { resize: vertical; }\n`;"
         },
         {
           "names": [
@@ -16206,7 +16240,7 @@
     },
     {
       "path": "templates/angular/drawing-tools.ts",
-      "sha256": "72d7d3b87ec8021c3dd2c542b4a6782a838e9ccab8f80b71c6da1186872e4852",
+      "sha256": "1a994617c5eba356f47bf758b405b9eaa9a40e80e8865d9eab8a7d9a8ea645a7",
       "declarations": [
         {
           "kind": "export",
@@ -16955,7 +16989,7 @@
     },
     {
       "path": "templates/angular/feedback.ts",
-      "sha256": "a69ca1d1724cf3cbe18a9a7fd0651f96ba81a05f5d15c93a911768c044a935e5",
+      "sha256": "8f90b37053ba1ee6e642ea1fcc1f19764abb84a4063f390ae19191d9de3b9753",
       "declarations": [
         {
           "names": [
@@ -20490,11 +20524,15 @@
     },
     {
       "path": "templates/angular/index.ts",
-      "sha256": "744acd15170699290d00c9b7e7e27902abd75bb9f9dae4ae596cfc0ed5ed6504",
+      "sha256": "bd137836b0c89492f83741591a08ede81ce51f20c10f1bbd145b27c4102bf90c",
       "declarations": [
         {
           "kind": "export",
           "declaration": "export { PageFrame } from './page-frame';"
+        },
+        {
+          "kind": "export",
+          "declaration": "export { ReadingPlot, type ReadingPoint } from './reading-plot';"
         },
         {
           "kind": "export",
@@ -22180,7 +22218,7 @@
     },
     {
       "path": "templates/angular/listbox.ts",
-      "sha256": "329e13451d9dfc54a0239112823401c7194bf169d6f479decf633d6df4f4473a",
+      "sha256": "1ed83ed2092654742f1ba11aacd4fcbd42b3e90a4011e0f67ae646c9d99751df",
       "declarations": [
         {
           "names": [
@@ -23041,7 +23079,7 @@
     },
     {
       "path": "templates/angular/mega-menu.ts",
-      "sha256": "46b448b7b856e396ecc21b24c47f4ec977f0c622c86936458837de243301f762",
+      "sha256": "6c566972ca6ff52bd15117fe6903e4496d3abff61c034c52b2ac03185f11fd8b",
       "declarations": [
         {
           "name": "MegaMenu",
@@ -23159,7 +23197,7 @@
     },
     {
       "path": "templates/angular/menu.ts",
-      "sha256": "456b2f2e5ad101cc95f83c6d566c428567654ee70822029c2f4b6007547cfca3",
+      "sha256": "bfdac220f873d18d9e00fe4690bd96493e713415ac0f12b665b73d9a661c5f60",
       "declarations": [
         {
           "kind": "export",
@@ -23718,7 +23756,7 @@
     },
     {
       "path": "templates/angular/navigation-tree.ts",
-      "sha256": "aeb649ea404a8891ef3e8a139a0e15be067e0f2d5366d06b2edf6ddc235fa48a",
+      "sha256": "4bb41146c2ae482b4ad182e21d6efcff4d42a2f3d4bb7f26a60d8b6276583351",
       "declarations": [
         {
           "name": "SideNav",
@@ -23852,7 +23890,7 @@
     },
     {
       "path": "templates/angular/navigation.ts",
-      "sha256": "29a0bcf6f36ce0eee35c4903928dbbe229a477f8592bf0cfb25b0c4cefd22eb3",
+      "sha256": "bf492eb80269a0ca4f6f992c01e278bee07117ae9d2142f674a4ac2fe7483d14",
       "declarations": [
         {
           "name": "NavigationItem",
@@ -24248,7 +24286,7 @@
     },
     {
       "path": "templates/angular/notifications.ts",
-      "sha256": "29e1f44aa04c5304964a7fa7d10af57b411c907eab303a5393b31b9896d2f5c1",
+      "sha256": "3bc0ff624dab73809fd4d605727001d567eff6325cac7dfac3681b2e95e69a6d",
       "declarations": [
         {
           "kind": "export",
@@ -24437,6 +24475,12 @@
           "extends": [],
           "members": [
             {
+              "name": "inline",
+              "kind": "input",
+              "declaration": "readonly inline = input(false, { transform: booleanAttribute });",
+              "initializer": "input(false, { transform: booleanAttribute })"
+            },
+            {
               "name": "maxConcurrency",
               "kind": "input",
               "declaration": "readonly maxConcurrency = input(1);",
@@ -24558,7 +24602,7 @@
     },
     {
       "path": "templates/angular/overlay.ts",
-      "sha256": "cb525ece71402ced6235553344dc3d157491cbe6b83efb89e5c716b3ff0fd982",
+      "sha256": "47dffee751781ff665f31e56cda9b4a8e75980039bc0db3bb9703ec9b40083af",
       "declarations": [
         {
           "names": [
@@ -24868,7 +24912,7 @@
     },
     {
       "path": "templates/angular/panels.ts",
-      "sha256": "72c5dd17322a20bd6e910b515273b5b06a0e39d924067428c568b0c1853d3e03",
+      "sha256": "457a9bfe2b9a148739e8c946fb4bf67b9424c43c724ebcb5cddb6678aaa1304c",
       "declarations": [
         {
           "name": "Panel",
@@ -25294,7 +25338,7 @@
     },
     {
       "path": "templates/angular/playback-controls.ts",
-      "sha256": "33b6b8c9d2cfa2277d714af97d89b58ab1e50bdd8d5dfd307799fabc97a1082d",
+      "sha256": "8e6b296d5999d3842584d197415bb9078390168386f170aec643e402c116a806",
       "declarations": [
         {
           "name": "PlaybackControls",
@@ -25497,7 +25541,7 @@
     },
     {
       "path": "templates/angular/playback-editor-lists.ts",
-      "sha256": "ee7646112d354d5b49ee74bdf840b2474ffd3cb89411b027b0d019a490742545",
+      "sha256": "88744f84c0fa53c88bd78cf2b022bffa466f327a8f721e1ce37f1d9e04fa7cb8",
       "declarations": [
         {
           "name": "SceneList",
@@ -25644,7 +25688,7 @@
     },
     {
       "path": "templates/angular/playback-editor-model.ts",
-      "sha256": "db0008e2efd17b45ac13e6d24cb0e53143dd06d0a51dd2307746266c9221213a",
+      "sha256": "fbd7e0f1a03a106ff386d572d15bd0f4e7b4f183c61b687730712ae168d39668",
       "declarations": [
         {
           "names": [
@@ -25662,6 +25706,13 @@
         },
         {
           "names": [
+            "keyEditApplied"
+          ],
+          "kind": "function",
+          "declaration": "export function keyEditApplied(before: PlaybackScene, current: PlaybackScene, edit: KeyEdit)"
+        },
+        {
+          "names": [
             "applyPlaybackEdit"
           ],
           "kind": "function",
@@ -25671,7 +25722,7 @@
     },
     {
       "path": "templates/angular/playback-editor-shared.ts",
-      "sha256": "573cb30b6b37854be6641b9336f97987dad2d11848e956f0de0d83dec74bcbd0",
+      "sha256": "8ebadb806511041e128542e0374b97fc93fe4128c71e0dd8f202fe2cf83ea533",
       "declarations": [
         {
           "names": [
@@ -25699,7 +25750,7 @@
             "editorStyles"
           ],
           "kind": "variable",
-          "declaration": "export const editorStyles = `\n  :host { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr);\n    min-inline-size: 0; gap: var(--ui-space-control-gap); color: var(--ui-color-text); overflow-wrap: anywhere; }\n  .row, .bar { display: flex; flex-wrap: wrap; align-items: center; gap: calc(var(--ui-space-control-gap) / 2); }\n  .bar { align-items: end; }\n  .row > *, .bar > * { min-inline-size: 0; max-inline-size: 100%; }\n  .grow { flex: 1 1 var(--ui-size-grid-item); }\n  .short { flex: 1 1 calc(var(--ui-size-control) * 2); }\n  .short:has(> .ui-select-control) { flex-basis: max-content; }\n  .ui-action, .ui-field-control {\n    min-block-size: var(--ui-size-control); font-size: var(--ui-text-small);\n    padding: calc(var(--ui-space-control-y) / 2) var(--ui-space-control-gap);\n  }\n  .ui-field-control { inline-size: 100%; min-inline-size: 0; }\n  .ui-action[aria-pressed=\"true\"]:enabled { border-color: var(--ui-color-action); background: var(--ui-color-action); color: var(--ui-color-on-action); }\n  label { display: grid; gap: calc(var(--ui-space-control-gap) / 4); font-size: var(--ui-text-small); }\n  p, h3 { margin: 0; }\n  h3, summary { font-size: var(--ui-text-body); font-weight: var(--ui-weight-heading); }\n  summary { cursor: pointer; align-content: center; min-block-size: var(--ui-size-control); }\n  details[open] > summary { margin-block-end: var(--ui-space-control-gap); }\n  .stack { display: grid; gap: var(--ui-space-control-gap); grid-template-columns: minmax(0,1fr); }\n  .note, .error { font-size: var(--ui-text-small); }\n  .note { color: var(--ui-color-muted); }\n  .error { color: var(--ui-color-danger); }\n  [aria-invalid=\"true\"] { border-color: var(--ui-color-danger); }\n`;"
+          "declaration": "export const editorStyles = `\n  :host { display: grid; align-content: start; grid-template-columns: minmax(0, 1fr);\n    min-inline-size: 0; gap: var(--ui-space-control-gap); color: var(--ui-color-text); overflow-wrap: anywhere; }\n  .row, .bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--ui-space-control-gap); }\n  .bar { align-items: end; }\n  .row > *, .bar > * { min-inline-size: 0; max-inline-size: 100%; }\n  .grow { flex: 1 1 var(--ui-size-grid-item); }\n  .short { flex: 1 1 calc(var(--ui-text-small) * 5 + 2 * var(--ui-space-control-x) + 2 * var(--ui-border-control)); }\n  .short:has(> .ui-select-control) { flex-basis: max-content; }\n  .ui-action, .ui-field-control {\n    min-block-size: var(--ui-size-control); font-size: var(--ui-text-small);\n  }\n  .ui-field-control { inline-size: 100%; min-inline-size: 0; }\n  .ui-action { padding-inline: var(--ui-space-control-gap); }\n  .ui-action[aria-pressed=\"true\"]:enabled { text-decoration: underline; border-color: var(--ui-color-action); background: var(--ui-color-action); color: var(--ui-color-on-action); }\n  label { display: grid; gap: var(--ui-space-control-gap); font-size: var(--ui-text-small); }\n  p, h3 { margin: 0; }\n  h3, summary { font-size: var(--ui-text-body); font-weight: var(--ui-weight-heading); }\n  summary { cursor: pointer; align-content: center; min-block-size: var(--ui-size-control); }\n  details[open] > summary { margin-block-end: var(--ui-space-control-gap); }\n  .stack { display: grid; gap: var(--ui-space-control-gap); grid-template-columns: minmax(0,1fr); }\n  .note, .error { font-size: var(--ui-text-small); }\n  .note { color: var(--ui-color-muted); }\n  .error { color: var(--ui-color-danger); }\n  [aria-invalid=\"true\"] { border-color: var(--ui-color-danger); }\n`;"
         },
         {
           "names": [
@@ -25727,7 +25778,7 @@
     },
     {
       "path": "templates/angular/playback-editor-timeline.ts",
-      "sha256": "42c473b2b0c2ef5ab43f3d0e34a464b04d611315e88d18953c8a12ce1d141f4d",
+      "sha256": "d2ccaf5f2e5491970748293cd4a67ff8d67d0656fac496ceccb3d3d44eccd4e8",
       "declarations": [
         {
           "name": "PlaybackTimeline",
@@ -25759,16 +25810,28 @@
               "initializer": "input.required<number>()"
             },
             {
-              "name": "selectedTrack",
+              "name": "selectedTrackSource",
               "kind": "input",
-              "declaration": "readonly selectedTrack = input.required<string|null>();",
-              "initializer": "input.required<string|null>()"
+              "declaration": "readonly selectedTrackSource = input.required<string|null|Signal<string|null>>({alias:'selectedTrack'});",
+              "initializer": "input.required<string|null|Signal<string|null>>({alias:'selectedTrack'})"
+            },
+            {
+              "name": "selectionSource",
+              "kind": "input",
+              "declaration": "readonly selectionSource = input.required<readonly number[]|Signal<readonly number[]>>({alias:'selection'});",
+              "initializer": "input.required<readonly number[]|Signal<readonly number[]>>({alias:'selection'})"
+            },
+            {
+              "name": "selectedTrack",
+              "kind": "property",
+              "declaration": "readonly selectedTrack = computed(() => {\n    const source = this.selectedTrackSource();\n    return isSignal(source) ? source() : source;\n  });",
+              "initializer": "computed(() => {\n    const source = this.selectedTrackSource();\n    return isSignal(source) ? source() : source;\n  })"
             },
             {
               "name": "selection",
-              "kind": "input",
-              "declaration": "readonly selection = input.required<readonly number[]>();",
-              "initializer": "input.required<readonly number[]>()"
+              "kind": "property",
+              "declaration": "readonly selection = computed(() => {\n    const source = this.selectionSource();\n    return isSignal(source) ? source() : source;\n  });",
+              "initializer": "computed(() => {\n    const source = this.selectionSource();\n    return isSignal(source) ? source() : source;\n  })"
             },
             {
               "name": "disabled",
@@ -25800,7 +25863,7 @@
     },
     {
       "path": "templates/angular/playback-editor.ts",
-      "sha256": "2d96112fa13b2f6d5b0bdf716436434995fe9bd83f9af3102b7056217888a64a",
+      "sha256": "9d6478670178142737a48ecb5fcaf25be8d9ce9f3de75c103b204815193c485d",
       "declarations": [
         {
           "kind": "export",
@@ -26606,6 +26669,105 @@
       ]
     },
     {
+      "path": "templates/angular/reading-plot-model.ts",
+      "sha256": "5a49bc6158f49e1506c11e78bd67706ec9c5719bbb043b95e2ea921add011138",
+      "declarations": [
+        {
+          "names": [
+            "ReadingPoint"
+          ],
+          "kind": "interface",
+          "declaration": "export interface ReadingPoint {\n  readonly value: number;\n  readonly label: string;\n  readonly tick: string;\n  readonly description: string;\n}"
+        },
+        {
+          "names": [
+            "plotTicks"
+          ],
+          "kind": "function",
+          "declaration": "export function plotTicks(maximum: number, steps: 2 | 5): number[]"
+        },
+        {
+          "names": [
+            "formatPlotTicks"
+          ],
+          "kind": "function",
+          "declaration": "export function formatPlotTicks(maximum: number, steps: 2 | 5, locale: string): string[]"
+        },
+        {
+          "names": [
+            "plotGeometry"
+          ],
+          "kind": "function",
+          "declaration": "export function plotGeometry(points: readonly ReadingPoint[], maximum: number)"
+        }
+      ]
+    },
+    {
+      "path": "templates/angular/reading-plot.ts",
+      "sha256": "fefc760c17916ce1c2aad7209fbb583fb251304750e6f9cfa7bd26de5da860aa",
+      "declarations": [
+        {
+          "kind": "export",
+          "declaration": "export type { ReadingPoint } from './reading-plot-model';"
+        },
+        {
+          "name": "ReadingPlot",
+          "kind": "class",
+          "decorators": [
+            {
+              "name": "Component",
+              "selector": "'ui-reading-plot'"
+            }
+          ],
+          "extends": [],
+          "members": [
+            {
+              "name": "points",
+              "kind": "input",
+              "declaration": "readonly points = input.required<readonly ReadingPoint[]>();",
+              "initializer": "input.required<readonly ReadingPoint[]>()"
+            },
+            {
+              "name": "label",
+              "kind": "input",
+              "declaration": "readonly label = input.required<string>();",
+              "initializer": "input.required<string>()"
+            },
+            {
+              "name": "unavailableLabel",
+              "kind": "input",
+              "declaration": "readonly unavailableLabel = input.required<string>();",
+              "initializer": "input.required<string>()"
+            },
+            {
+              "name": "maximum",
+              "kind": "input",
+              "declaration": "readonly maximum = input.required<number>();",
+              "initializer": "input.required<number>()"
+            },
+            {
+              "name": "kind",
+              "kind": "input",
+              "declaration": "readonly kind = input<'line' | 'bar'>('bar');",
+              "initializer": "input<'line' | 'bar'>('bar')"
+            },
+            {
+              "name": "selected",
+              "kind": "input",
+              "declaration": "readonly selected = input.required<number>();",
+              "initializer": "input.required<number>()"
+            },
+            {
+              "name": "selectedChange",
+              "kind": "output",
+              "declaration": "readonly selectedChange = output<number>();",
+              "initializer": "output<number>()"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "path": "templates/angular/rich-text-editor.ts",
       "sha256": "3d8502595f2f67ba10ce7af7117935b66003ddbc881c2cd0e17d001f8ee7421f",
       "declarations": [
@@ -27085,7 +27247,7 @@
     },
     {
       "path": "templates/angular/scheduler-view.ts",
-      "sha256": "5c699c3ee1c5fcf7cd575e59fbe0594268556e9a3048ee8ea50a5d138f34e074",
+      "sha256": "ed2526eede0cd6722e496a707491dad07b95adae1fed5e803b592711480d9b83",
       "declarations": [
         {
           "names": [
@@ -27099,7 +27261,7 @@
             "schedulerStyles"
           ],
           "kind": "variable",
-          "declaration": "export const schedulerStyles=`:host{display:block;min-inline-size:0;max-inline-size:100%;font-family:var(--ui-font-body);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);color:var(--ui-color-text);}:host([hidden]),[hidden]{display:none!important;}h2,h3,p{overflow-wrap:anywhere;}h2{font-size:var(--ui-text-section-title);}h3{font-size:var(--ui-text-body);margin-block:0 var(--ui-space-control-gap);}p{margin-block:var(--ui-space-control-gap);}button,input,select{box-sizing:border-box;max-inline-size:100%;min-block-size:var(--ui-size-control);font:inherit;color:var(--ui-color-text);background:var(--ui-color-surface);border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-control);padding:var(--ui-space-control-y) var(--ui-space-control-gap);overflow-wrap:anywhere;}button:disabled,input:disabled,select:disabled{background:var(--ui-color-disabled-surface);color:var(--ui-color-muted);}button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:var(--ui-border-focus) solid var(--ui-color-focus);outline-offset:var(--ui-border-focus-offset);}input[type='checkbox']{inline-size:var(--ui-size-icon);block-size:var(--ui-size-icon);min-block-size:0;accent-color:var(--ui-color-action);}fieldset{min-inline-size:0;max-inline-size:100%;border:var(--ui-border-control) solid var(--ui-color-border);padding:var(--ui-space-control-gap);}label{overflow-wrap:anywhere;}.ui-scheduler-toolbar,.ui-scheduler-resources,.ui-scheduler-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ui-space-control-gap);}.ui-scheduler-toolbar h2{flex-basis:100%;}.ui-scheduler-caption,.ui-scheduler-status{font-size:var(--ui-text-small);color:var(--ui-color-muted);}.ui-scheduler-error{color:var(--ui-color-danger);}.ui-scheduler-status:empty{margin:0;}.ui-scheduler-viewport{max-inline-size:100%;overflow:auto;overscroll-behavior-inline:contain;border:var(--ui-border-control) solid var(--ui-color-border);padding:var(--ui-space-control-gap);box-sizing:border-box;}.ui-scheduler-plane{display:grid;gap:var(--ui-space-control-gap);list-style:none;padding:0;margin:0;align-items:start;}.ui-scheduler-day,.ui-scheduler-event{min-inline-size:0;padding:var(--ui-space-control-gap);box-sizing:border-box;border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-surface);background:var(--ui-color-surface);}.ui-scheduler-day{font-size:var(--ui-text-small);background:var(--ui-color-background);}.ui-scheduler-day[aria-current=date]{border-color:var(--ui-color-action);color:var(--ui-color-text)}.ui-scheduler-day[data-outside-month='true']{color:var(--ui-color-muted);}.ui-scheduler-target-time{display:block;}.ui-scheduler-time{font-size:var(--ui-text-small);}.ui-scheduler-move{margin-block-start:var(--ui-space-field);}.ui-scheduler-move>fieldset{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-space-control-gap);}.ui-scheduler-move fieldset fieldset label{display:block;}.ui-scheduler-plane[data-scheduler-view='list']{display:flex;flex-direction:column;}.ui-scheduler-plane[data-scheduler-view='list']>.ui-scheduler-event{inline-size:100%;}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;}}`;"
+          "declaration": "export const schedulerStyles=`:host{display:block;min-inline-size:0;max-inline-size:100%;font-family:var(--ui-font-body);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);color:var(--ui-color-text);}:host([hidden]),[hidden]{display:none!important;}h2,h3,p{overflow-wrap:anywhere;}h2{font-size:var(--ui-text-section-title);}h3{font-size:var(--ui-text-body);margin-block:0 var(--ui-space-control-gap);}p{margin-block:var(--ui-space-control-gap);}button,input,select{box-sizing:border-box;max-inline-size:100%;min-block-size:var(--ui-size-control);font:inherit;color:var(--ui-color-text);background:var(--ui-color-surface);border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-control);padding:var(--ui-space-control-y) var(--ui-space-control-gap);overflow-wrap:anywhere;}button:disabled,input:disabled,select:disabled{background:var(--ui-color-disabled-surface);color:var(--ui-color-muted);}button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:var(--ui-border-focus) solid var(--ui-color-focus);outline-offset:var(--ui-border-focus-offset);}input[type='checkbox']{inline-size:var(--ui-size-icon);block-size:var(--ui-size-icon);min-block-size:0;accent-color:var(--ui-color-action);}fieldset{min-inline-size:0;max-inline-size:100%;border:var(--ui-border-control) solid var(--ui-color-border);padding:var(--ui-space-control-gap);}label{overflow-wrap:anywhere;}.ui-scheduler-toolbar,.ui-scheduler-resources,.ui-scheduler-actions{display:flex;flex-wrap:wrap;align-items:center;gap:var(--ui-space-control-gap);}.ui-scheduler-toolbar h2{flex-basis:100%;margin:0;}.ui-scheduler-caption,.ui-scheduler-status{font-size:var(--ui-text-small);color:var(--ui-color-muted);}.ui-scheduler-error{color:var(--ui-color-danger);}.ui-scheduler-status:empty{margin:0;}.ui-scheduler-viewport{max-inline-size:100%;overflow:auto;overscroll-behavior-inline:contain;border:var(--ui-border-control) solid var(--ui-color-border);padding:var(--ui-space-control-gap);box-sizing:border-box;}.ui-scheduler-plane{display:grid;gap:var(--ui-space-control-gap);list-style:none;padding:0;margin:0;align-items:start;}.ui-scheduler-day,.ui-scheduler-event{min-inline-size:0;padding:var(--ui-space-control-gap);box-sizing:border-box;border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-surface);background:var(--ui-color-surface);}.ui-scheduler-day{font-size:var(--ui-text-small);background:var(--ui-color-background);}.ui-scheduler-day[aria-current=date]{border-color:var(--ui-color-action);color:var(--ui-color-text)}.ui-scheduler-day[data-outside-month='true']{color:var(--ui-color-muted);}.ui-scheduler-target-time{display:block;}.ui-scheduler-time{font-size:var(--ui-text-small);}.ui-scheduler-move{margin-block-start:var(--ui-space-field);}.ui-scheduler-move>fieldset{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--ui-space-control-gap);}.ui-scheduler-move fieldset fieldset label{display:block;}.ui-scheduler-plane[data-scheduler-view='list']{display:flex;flex-direction:column;}.ui-scheduler-plane[data-scheduler-view='list']>.ui-scheduler-event{inline-size:100%;}@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;}}`;"
         }
       ]
     },
@@ -27140,7 +27302,7 @@
     },
     {
       "path": "templates/angular/selection-input.ts",
-      "sha256": "440428849501cb9b387aa5e78f381a1607d8fc72895fb15d645dfd627056c3b4",
+      "sha256": "bad7a4d3ec059a035689189678d91eff413bad7d41e0c2efc1c4898f800663e8",
       "declarations": [
         {
           "names": [
@@ -28236,7 +28398,7 @@
     },
     {
       "path": "templates/angular/spreadsheet.ts",
-      "sha256": "ab013475694b4ad4a9b7a6b74bfac97979cfdabdc9e243df32d3cdebb3d9927a",
+      "sha256": "7e941be6c8c2e2fdd1874365baeb1756cd4f751fb4dbc024c7f8865214a0fe74",
       "declarations": [
         {
           "names": [
@@ -29575,7 +29737,7 @@
     },
     {
       "path": "templates/angular/table-editors.ts",
-      "sha256": "3a96ae985928069c9906dffe6f4695fc13afbc54ef4b2d668ca61d331e1793e4",
+      "sha256": "688a5009fd2b8b13670b7d248d9a6b4cf9975e5f10efaa66c8ce3cac1e96d77e",
       "declarations": [
         {
           "name": "TableEditorSession",
@@ -30692,7 +30854,7 @@
     },
     {
       "path": "templates/angular/toolbar.ts",
-      "sha256": "b2e7c43e06d3440230da4b15a4884a4618995aa95ca33be87f28a79403b157a7",
+      "sha256": "04e4b8df50fbb2dcc79370c8797f3eb458eefedc0ff3bb86e39d96b2613f2e34",
       "declarations": [
         {
           "names": [

@@ -145,6 +145,51 @@ The generated TypeScript contains inline templates, so include it in Tailwind's 
 
 `tokens.css` applies the default profile at `:root`. To apply another configured profile to a region, set `data-ui-profile` on that region. For a runtime switcher, use the generated `uiProfiles` export from `profiles.ts` to obtain the valid IDs and labels. Keep the form DOM, focus, and active requests when switching profiles. The app owns persistence for a user's profile choice.
 
+### Use the three designs
+
+The [sample settings](../examples/ui.config.showcase.yaml) in this source version include Daylight (`coast`, the default), Slipstream (`flow`) and Woodcut (`print`). The usual `init` command still provides `guided` and `dense` for applications.
+
+**To try the whole app**, run `npm ci` and `npm run samples:starter` in this library checkout. Copy the printed output folder to your workspace. Run `npm ci` and `npm run build` there, then open `dist/samples-en.html`. The build generates and checks the foundation before compiling Angular. It uses the local package, configuration, artwork, six interactive screens and a printable static edition. You can rebuild without editing generated files.
+
+**To use the settings**, install the package built from this source version in a fresh Angular app. Save the single file above as `ui.config.yaml` and skip `init`. The default scan root is `src`. Compare the result in a separate directory before integrating into an existing project. The download omits application-specific exceptions.
+
+```sh
+./node_modules/.bin/ui-foundation sync
+./node_modules/.bin/ui-foundation check
+```
+
+For the optional layouts, add this global import immediately after `angular/styles.css`. The app supplies art, text, values, selection and save behavior.
+
+```css
+@import "../.ui/generated/angular/composition.css";
+```
+
+Bind the heading, value, unit and summary in the app. At a container width of 56rem or more the summary sits beside the main content. Below that width it follows the main content.
+
+```html
+<main class="ui-composition" data-ui-profile="coast">
+  <div class="ui-workspace">
+    <section class="ui-panel">
+      <h1 class="ui-title">{{ title }}</h1>
+      <div class="ui-reading"><strong>{{ value }}</strong><span>{{ unit }}</span></div>
+    </section>
+    <aside class="ui-panel">{{ summary }}</aside>
+  </div>
+</main>
+```
+
+The `ui-reading` class presents a value. Use [ReadingPlot](ui-components.en.md#readingplot) for an interactive series. When changing the profile on a form, update `data-ui-profile` on the same parent to preserve unfinished edits and focus.
+
+### Keep playback controls in place
+
+With `angular/composition.css`, set `data-ui-reserve` to a sample as wide as the largest expected value in the chosen typeface. Put the displayed value in a single child `span`. The browser uses the hidden sample to size the cell.
+
+```html
+<strong data-ui-reserve="00°"><span>{{ elevation }}°</span></strong>
+```
+
+For numbers, apply `font-variant-numeric: tabular-nums` after any `font` shorthand. The satellite example reserves space for the time, elevation, and localized Play and Pause labels. At each text size and in each language, check that you can pause at the original pointer position when the reading loses a digit.
+
 ## Import generated components
 
 For new code, import each component, service and type from its generated feature entry. This example uses `src/app.ts` and the default output path in **0.9.0**.
@@ -374,6 +419,8 @@ export class Player {
 - Use `play(-1)`, `pause()`, `seek(ms)`, `stop()`, `setSpeed(rate)` and `setLoop({startMs,endMs})`. Attach `[uiPlaybackScroll]="player"` to a focusable scroll region. Explicit commands take priority. Use scene navigation and the range when motion is reduced.
 - `player.receive(data)` accepts a newer immutable version. Call `goLive()` to follow it. Seeking or pausing pins the current version. A missing reading stays null. Never send a request from a frame evaluation.
 - Use `PlaybackEditor` from `angular/playback-editor` with document, timeMs, session and targets. Handle edit, seek and trackSelected. Update the accepted document with `player.replace(next)`. Keep time drafts on rejection. Tracks with a pageId refer to a drawing on that page, others to app values.
+- `PlaybackEditor` uses the last accepted selection for consecutive keystrokes. For the same behavior in a standalone `PlaybackTimeline`, bind the signals themselves to `[selectedTrack]` and `[selection]`. Update both when accepting `keysSelected` and leave them unchanged on rejection. Plain values still work once Angular applies the inputs. The editor preserves a newer selection after a move. It only seeks to the new key position when the parent document reflects that move. Selection and deselection remain available while moving keys. The timeline ignores another move or deletion on that track until the next render, so a reused timestamp cannot target a different key.
+- `PlaybackTimeline` keeps the existing template input names and the return types of `selectedTrack()` and `selection()`. If your TypeScript code stores those members as `InputSignal<T>`, use `Signal<T>` to read their current values. `selectedTrackSource` and `selectionSource` expose the actual inputs as `InputSignal<T | Signal<T>>`.
 - Use `angular/playback-drawing` to createPlaybackWorkspace, applyPlaybackProjectIntent, projectDrawing and markPlaybackSaved. Pass the projection to DrawingSurface. Forward edits to the original workspace. Persist only playbackProject(state) and match a successful response to the sent contentId. Pass drawingCanvas to the surface only when needed. Set `[showHistory]="false"` on the drawing toolbar and offer undo and redo for the entire project.
 - Apply `{type:'capture', data}` to the project to persist a chosen snapshot. Duplicating a position driven by a data series is rejected to avoid overlap. Under reduced motion the user can still listen via the media controls and inspect the linked scene with manual seeks.
 - For one existing audio or video player, import MediaPlaybackSync from `angular/playback-media` and bind `[uiPlaybackMedia]="player"`. Observe mediaSyncChange. The actual position drives playback. Reverse and looping controls are unavailable while attached. Use pause and seek to inspect an earlier frame. Handle permissions, storage, request outcomes and recovery in the app.
@@ -397,6 +444,12 @@ Update reordering from `itemsChange` and avoid saving twice from `moved`. The ap
 - **Output height.** Let an empty output grow with its contents. Use `font-size: var(--ui-text-body)` for text and `min-block-size: var(--ui-size-control)` when aligning the output with a control. The two lengths have different roles.
 - **After reflow.** Switch the chart off, block its load and remove it. Check that the standard graphic and table still share the corrected data and retain selection and notes. If enlarged labels overlap or clip at the edges, put them in wrapping text outside the plot. After following a chapter link, change width and text size. Check the visible heading and focus before interacting again. Respect a reader who has since moved away.
 - **Static reading.** Keep the full text and diagrams in the document. Link `<a href="#methods">Methods</a>` to `<h2 id="methods" tabindex="-1">Methods</h2>`. Check the fragment, current chapter, visible heading and focus on entry, link activation, Back and Forward. After rendering, bring the target below any sticky header and focus it with `preventScroll: true`. Avoid adding a history entry during restoration. Test manual static mode, a change to `prefers-reduced-motion` alone, and both together. Automatic movement stops while links and the full text remain usable even if animation loading fails.
+
+### Link a read-only chart to a table
+
+When a table, chart and playback slider share one observation, keep the accepted selection and viewport in one `Signal<DrawingState>` in the parent. For example, bind `[readonly]="true" [state]="diagram()" [navigationState]="diagram"` on `DrawingSurface`. Update that same signal when accepting an `intent`. Leave it unchanged on rejection. PageDown and PageUp can then use the most recently accepted position even after a table click or several keys while zoomed in, before the next render. If a table or slider selects an item whose center is outside the chart, the surface emits a `viewport` intent to reveal it. Update the viewport in the parent only if you accept the move. Return a new `selection` object for each accepted choice, including reselection of the same time. Keep that object unchanged during pan and zoom so users can inspect a different area.
+
+Use a stable ID for each observation. A null selection starts at the first item. Relative navigation pauses if the current item cannot be found or the session or page has changed. Editing and surfaces without `navigationState` use `state`. Without attached audio or video, `PlaybackControls` realigns the thumb with the accepted time even when several inputs return to the original time before the next render.
 
 ### Drawing editor
 

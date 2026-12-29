@@ -145,6 +145,7 @@ URL・現在地・履歴と Angular Router の設定はアプリが所有しま�
 | `Typography` / `Icon` | native タグの意味を保つ文字表現、登録した Lucide アイコン。 | [文字・情報・数値表示](ui-components.md#文字情報数値表示)・[Icon](ui-components.md#gridlist-と-icon) |
 | `Badge` / `Tag` / `Avatar` / `AvatarGroup` | 件数・状態、選択・削除要求、人物画像と代替表示・上限外の氏名。 | [文字・情報・数値表示](ui-components.md#文字情報数値表示) |
 | `Descriptions` / `Statistic` / `Meter` / `MeterGroup` | 項目と値、数値と比較、範囲値・内訳。0・欠損・比較不能を区別。 | [文字・情報・数値表示](ui-components.md#文字情報数値表示) |
+| `ReadingPlot` / `ReadingPoint` | 等間隔の1系列を棒か折れ線で示し、時刻や項目を選ぶ。操作領域が狭いときはスライダーに切り替える。 | [ReadingPlot](ui-components.md#readingplot) |
 | `HelpText` / `ShortcutHint` / `ReadMore` | 常設説明、キー表示、実際にあふれた文章の展開。 | [文字・情報・数値表示](ui-components.md#文字情報数値表示) |
 | `CodeBlock` / `InlineCode` / `Watermark` | コードの文字表示・コピー、装飾用の透かし。 | [文字・情報・数値表示](ui-components.md#文字情報数値表示) |
 

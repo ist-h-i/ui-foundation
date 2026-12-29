@@ -16,7 +16,7 @@ interface Item{id:number;name:string;state:string}
   </ui-grid-list>
   <p data-testid="grid-selection">選択: {{selected().join(',')}}</p><p data-testid="grid-action">申請: {{action()}}</p>
   <div class="icons"><ui-icon name="circle-check" [decorative]="false" label="確認済み" severity="success" /><ui-icon name="circle-alert" [decorative]="false" label="確認が必要" severity="warning" size="large" /><ui-icon name="search" size="small" /><button uiAction><ui-icon name="plus" />申請を追加</button></div>
- </section>`,styles:`:host{display:block;min-inline-size:0;max-inline-size:100%;}h2{font-size:var(--ui-text-heading);}h3{font-size:var(--ui-text-body);display:flex;align-items:center;gap:var(--ui-space-control-gap);}.icons{display:flex;align-items:center;flex-wrap:wrap;gap:var(--ui-space-field);}`})
+ </section>`,styles:`:host{display:block;min-inline-size:0;max-inline-size:100%;}h3{display:flex;align-items:center;gap:var(--ui-space-control-gap);}.icons{display:flex;align-items:center;flex-wrap:wrap;gap:var(--ui-space-field);}`})
 export class GridCatalog{
  readonly columns=signal<number|null>(null);readonly compact=signal(false);readonly empty=signal(false);readonly busy=signal(false);readonly mode=signal<'none'|'single'|'multiple'>('multiple');readonly selected=signal<readonly TableKey[]>([]);readonly action=signal<number|null>(null);
  readonly items:Item[]=[{id:1,name:'備品購入',state:'下書き'},{id:2,name:'出張旅費',state:'確認中'},{id:3,name:'確認済みの申請',state:'承認済み'}];readonly eligible=(item:Item)=>item.id!==3;readonly visible=computed(()=>this.empty()?[]:this.items);

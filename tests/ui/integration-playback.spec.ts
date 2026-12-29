@@ -86,6 +86,13 @@ test('chapter takes over from scrolling, back restores focus, motion reduction s
   await expect(scroller).toHaveCount(0);
   await expect(page.locator('#cloud')).toBeFocused();
   await expect(page).toHaveURL(/#cloud$/);
+  await page.emulateMedia({reducedMotion:'no-preference'});
+  await expect(scroller).toBeVisible();
+  await expect.poll(()=>scroller.evaluate(el=>el.scrollHeight-el.clientHeight-el.scrollTop)).toBeLessThanOrEqual(1);
+  await scroller.press('ArrowDown');
+  await expect(progress).toHaveText('100');
+  await page.emulateMedia({reducedMotion:'reduce'});
+  await expect(scroller).toHaveCount(0);
   await page.locator('[data-chapter="sea"]').click();
   await expect(page.locator('#sea')).toBeFocused();
   await page.emulateMedia({reducedMotion:'no-preference'});

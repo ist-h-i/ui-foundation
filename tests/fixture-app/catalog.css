@@ -18,7 +18,8 @@
   vertical-align: middle;
 }
 .fixture-select > select { min-inline-size: 0; }
-.catalog-settings > .catalog-setting { margin: 0; }
+.catalog-settings > .catalog-setting,
+.catalog-settings > .catalog-actions { margin: 0; }
 .catalog-settings > label:has(> input[type="checkbox"]),
 fixture-app > main > label:has(> input[type="checkbox"]),
 fixture-app > main > section > label:has(> input[type="checkbox"]) {
@@ -27,6 +28,9 @@ fixture-app > main > section > label:has(> input[type="checkbox"]) {
   gap: var(--ui-space-control-gap);
   min-block-size: var(--ui-size-control);
   max-inline-size: 100%;
+}
+fixture-app > main > label:has(> input[type="checkbox"]),
+fixture-app > main > section > label:has(> input[type="checkbox"]) {
   margin-inline-end: var(--ui-space-control-gap);
 }
 .catalog-settings input[type="checkbox"],
@@ -55,4 +59,27 @@ fixture-app > main > a {
   color: var(--ui-color-on-action);
   background: var(--ui-color-action);
   border-color: var(--ui-color-action);
+}
+
+/* Keep the catalog frame aligned with the gallery. The application form,
+   editor canvases and runtime measurements have their own layouts. */
+@media (max-width: 46rem) {
+  fixture-app > main:not(.fixture-main):not(.fixture-custom-frame),
+  fixture-app > .frame > :is(header, main) {
+    padding-inline: var(--ui-space-frame-narrow);
+  }
+
+  /* Horizontal overflow would make each list row a native Tab stop in
+     Firefox. Keep both editors above the two controls skipped by Tab. */
+  runtime-fast-tab ui-virtual-list .fast-tab-controls:has(> .ui-select-control) {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  }
+  runtime-fast-tab ui-virtual-list .fast-tab-controls > .ui-select-control {
+    grid-area: 1 / 2;
+  }
+  runtime-fast-tab ui-virtual-list .fast-tab-controls > :is([data-fast-control=disabled], [data-fast-control=negative]) {
+    font-size: var(--ui-text-caption);
+    line-height: var(--ui-leading-heading);
+  }
 }

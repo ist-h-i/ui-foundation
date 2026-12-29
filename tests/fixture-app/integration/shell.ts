@@ -31,7 +31,7 @@ const pages = [
     details {min-inline-size:0;max-inline-size:100%}
     summary {box-sizing:border-box;padding-block:var(--ui-space-control-y);cursor:pointer}
     a:focus-visible,summary:focus-visible {outline:var(--ui-border-focus) solid var(--ui-color-focus);outline-offset:var(--ui-border-focus-offset)}
-    h1 {font-size:var(--ui-text-heading);font-weight:var(--ui-weight-heading)}
+    h1 {font-size:var(--ui-text-page-title);font-weight:var(--ui-weight-heading)}
     ol {list-style:none;padding:0}
     ol li > a {padding-block:var(--ui-space-field);display:flex;align-items:baseline;gap:var(--ui-space-field);flex-wrap:wrap;border-block-end:var(--ui-border-control) solid var(--ui-color-border);text-decoration:none}
     ol li > a:hover strong {text-decoration:underline}

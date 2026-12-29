@@ -94,8 +94,8 @@ test('the approved example resolves explicit profile differences and preserves c
   const result = resolve();
   assert.equal(result.default_profile, 'guided');
   assert.equal(result.output, '.ui/generated');
-  assert.equal(result.profiles.guided.semantic['color.action'].value, '#1856a6');
-  assert.equal(result.profiles.dense.semantic['color.action'].value, '#175c3a');
+  assert.equal(result.profiles.guided.semantic['color.action'].value, '#005ce9');
+  assert.equal(result.profiles.dense.semantic['color.action'].value, '#006853');
   for (const role of ['color.link', 'color.tab-selected']) {
     assert.equal(result.profiles.guided.semantic[role].reference, 'blue');
     assert.equal(result.profiles.dense.semantic[role].reference, 'green');
@@ -103,7 +103,7 @@ test('the approved example resolves explicit profile differences and preserves c
   assert.equal(result.profiles.guided.semantic['text.body'].value, '1.125rem');
   assert.equal(result.profiles.dense.semantic['text.body'].value, '1rem');
   assert.equal(result.profiles.guided.semantic['radius.control'].value, '12px');
-  assert.equal(result.profiles.dense.semantic['radius.control'].value, '4px');
+  assert.equal(result.profiles.dense.semantic['radius.control'].value, '8px');
   assert.equal(result.profiles.guided.semantic['size.control'].value, '44px');
   assert.equal(result.profiles.dense.semantic['size.control'].value, '44px');
   assert.equal(result.profiles.dense.semantic['space.page'].reference, 'space-16');
@@ -141,7 +141,7 @@ test('root defaults and every nested profile emit all roles rather than partial 
   const blocks = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)];
   const root = blocks.find((block) => block[1].trim() === ':root');
   assert.ok(root);
-  assert.match(root[2], /--ui-p-blue: #1856a6;/);
+  assert.match(root[2], /--ui-p-blue: #005ce9;/);
   assert.match(root[2], /--ui-color-action: var\(--ui-p-blue\);/);
   for (const id of ['guided', 'dense']) {
     const block = blocks.find((block) => block[1].trim() === `[data-ui-profile="${id}"]`);
@@ -435,7 +435,7 @@ test('default_language is optional for existing YAML and accepts only explicit E
 
 test('optional visual hierarchy roles resolve independently and keep older YAML valid', () => {
   const next = resolve();
-  assert.equal(next.profiles.guided.semantic['text.page-title'].value, '1.75rem');
+  assert.equal(next.profiles.guided.semantic['text.page-title'].value, '2rem');
   assert.equal(next.profiles.guided.semantic['text.section-title'].value, '1.5rem');
   assert.equal(next.profiles.dense.semantic['text.subheading'].value, '1.125rem');
   assert.equal(next.profiles.guided.semantic['space.section'].value, '32px');
@@ -491,4 +491,41 @@ test('application column and content widths use typed semantic roles in every pr
    assert.equal(profile.semantic['size.app-reading-width'].value, profile.semantic['size.content'].value);
  }
  rejects(edited(config => { config.semantic['size.app-action-column'] = 'ink'; }), /size.app-action-column/);
+});
+
+test('workspace and type roles use effective nested references even for an unmodified consumer', () => {
+  const defaults = {
+    'color.divider': 'color.border', 'color.selected-surface': 'color.surface',
+    'color.selected-text': 'color.link', 'font.heading': 'font.body', 'font.measure': 'font.body',
+    'text.caption': 'text.small', 'text.measure': 'text.heading', 'text.measure-wide': 'text.heading',
+    'size.workspace': 'size.content', 'size.inspector': 'size.sidebar',
+    'radius.action': 'radius.control', 'radius.choice': 'radius.control',
+    'color.series': 'color.text', 'color.series-end': 'color.text', 'leading.solid': 'leading.heading',
+    'radius.pill': 'radius.surface', 'radius.mark': 'radius.control', 'size.chart': 'size.visualization-viewport',
+    'size.chart-small': 'size.table-column-min', 'size.bar': 'size.icon',
+    'opacity.series': 'opacity.map-region', 'opacity.guide': 'opacity.map-region',
+  };
+  const config = resolve(edited(input => {
+    for (const role of Object.keys(defaults)) {
+      delete input.semantic[role];
+      for (const profile of Object.values(input.profiles) as any[]) delete profile.semantic[role];
+    }
+    input.profiles.dense.semantic['color.selected-text'] = 'dense-ink';
+    input.profiles.dense.semantic['font.measure'] = 'code-font';
+  }));
+  for (const [role, fallback] of Object.entries(defaults)) {
+    const outer = config.profiles.guided.semantic, nested = config.profiles.dense.semantic;
+    assert.deepEqual(outer[role], outer[fallback], role);
+    if (!['color.selected-text', 'font.measure'].includes(role)) {
+      assert.deepEqual(nested[role], nested[fallback], role);
+    }
+  }
+  assert.equal(config.profiles.dense.semantic['color.selected-text'].reference, 'dense-ink');
+  assert.equal(config.profiles.dense.semantic['font.measure'].reference, 'code-font');
+  assert.match(renderTokens(config), /--ui-font-measure: var\(--ui-p-code-font\)/);
+  assert.match(renderTailwind(config), /--radius-choice: var\(--ui-radius-choice\)/);
+  rejects(edited(input => {
+    input.profiles.dense.semantic['color.selected-text'] = 'white';
+    input.profiles.dense.semantic['color.selected-surface'] = 'white';
+  }), /dense.*selected-text.*selected-surface.*4\.5/);
 });

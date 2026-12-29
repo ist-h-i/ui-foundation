@@ -210,7 +210,7 @@ const pageSize = 20;
   selector: 'ui-drawing-object-list', standalone: true, imports: [ActionControl],
   changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [panelStyles, `
-    ol { display: grid; margin: 0; padding: 0; gap: calc(var(--ui-space-control-gap) / 2); list-style: none; }
+    ol { display: grid; margin: 0; padding: 0; gap: var(--ui-space-control-gap); list-style: none; }
     li { min-inline-size: 0; }
     li .ui-action { inline-size: 100%; justify-content: start; text-align: start; }
     strong, small { display: block; }

@@ -171,3 +171,14 @@ test('a group turn adds no phantom coordinates on a locked axis',()=>{
   assert.deepEqual(edited.scenes[0].tracks.map(t=>t.property),['y','rotation','rotation']);
   assert.equal(edited.scenes[0].tracks[0],doc.scenes[0].tracks[0]);
 });
+
+test('a repeat pick can seek on a read-only figure without collapsing an editor or multi-selection',()=>{
+  const state={...source(),viewport:{x:0,y:0,zoom:1}};
+  const single=applyDrawingIntent(state,{type:'select',ids:['a']}).state;
+  const event={pointerId:1,pointerType:'mouse',button:0,timeStamp:0,shiftKey:false,ctrlKey:false,metaKey:false} as PointerEvent;
+  const scene=new DrawingSceneCache().get(currentPage(state));
+  const gesture=(readOnly:boolean,initial=single)=>new DrawingGesture(initial,scene,event,{x:40,y:40},[],undefined,undefined,readOnly,44);
+  assert.equal(gesture(false).preview(true).intent,null);
+  assert.equal(gesture(true,state).preview(true).intent,null);
+  assert.deepEqual(gesture(true).preview(true).intent,{type:'select',ids:['a'],toggle:false});
+});

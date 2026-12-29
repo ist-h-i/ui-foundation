@@ -1,6 +1,6 @@
 import {
   afterNextRender, afterRenderEffect, booleanAttribute, ChangeDetectionStrategy, Component, computed,
-  DestroyRef, ElementRef, inject, Injector, input, NgZone, output, signal, untracked, viewChild,
+  DestroyRef, ElementRef, inject, Injector, input, NgZone, output, signal, type Signal, untracked, viewChild,
 } from '@angular/core';
 import {InteractionSession, type InteractionCancelReason} from './interaction-model';
 import {injectUiMessageText} from './locale';
@@ -45,6 +45,9 @@ const directions: Record<string,DrawingPoint> = {
       user-select: none; -webkit-user-select: none; touch-action: none;
     }
     [data-surface]::before { content: ''; display: block; block-size: var(--ui-size-visualization-viewport); }
+    :host(.ui-drawing-figure) [data-surface].read-only { background: transparent; }
+    :host(.ui-drawing-figure) [data-surface].read-only:not(:focus-visible) { outline: none; }
+    :host(.ui-drawing-figure) .read-only > .page-guides { display: none; }
     [data-surface]:focus-visible { outline: var(--ui-border-focus) solid var(--ui-color-focus);
       outline-offset: calc(-1 * var(--ui-border-focus)); }
     [data-surface][aria-disabled=true] { touch-action: auto; cursor: not-allowed; }
@@ -63,7 +66,7 @@ const directions: Record<string,DrawingPoint> = {
       font-size: var(--ui-text-small); pointer-events: none; overflow-wrap: anywhere; }
   `,
   template:`
-    <div #surface data-surface role="region" [attr.tabindex]="disabled()?-1:0"
+    <div #surface data-surface role="region" [class.read-only]="readonly()" [attr.tabindex]="disabled()?-1:0"
       [attr.aria-label]="label().trim() || text('uiFoundation.drawing.surfaceLabel')"
       [attr.aria-describedby]="helpId" [attr.aria-disabled]="blocked()" [attr.aria-busy]="busy()"
       [attr.data-renderer]="usingCanvas()?'canvas':'svg'" [attr.data-preview]="previewing()"
@@ -71,7 +74,7 @@ const directions: Record<string,DrawingPoint> = {
       (pointercancel)="abort($event,'pointercancel')" (lostpointercapture)="abort($event,'capture-lost')"
       (blur)="cancel('blur')" (window:blur)="cancel('blur')" (window:pagehide)="cancel('blur')" (document:visibilitychange)="visibility()"
       (wheel)="wheel($event)">
-      <svg aria-hidden="true">
+      <svg aria-hidden="true" class="page-guides">
         <defs><pattern #grid [attr.id]="gridId" patternUnits="userSpaceOnUse"><circle/></pattern></defs>
         <rect #paper data-paper/>
         <rect #dots [attr.fill]="'url(#'+gridId+')'"/>
@@ -177,6 +180,7 @@ export class DrawingSurface {
           (press.state!==state && !isFieldCommit(press.state,state))) {
           this.cancel(this.blocked()?'disabled':'replaced',false);
         }
+        const previous=this.rendered;
         this.rendered=state;
         if (this.factory!==factory) {
           this.painter?.destroy();
@@ -186,6 +190,7 @@ export class DrawingSurface {
         }
         if (!this.theme) this.refresh();
         else this.paint();
+        this.revealSelection(previous,state);
       });
     });
     inject(DestroyRef).onDestroy(()=>{
@@ -248,7 +253,8 @@ export class DrawingSurface {
   }
   zoomAt(zoom: number): void {
     const {width,height}=this.contentSize();
-    if (Number.isFinite(zoom)) this.view(zoomAbout(this.state().viewport,zoom,{x:width/2,y:height/2}));
+    const current=this.currentNavigation();
+    if (current && Number.isFinite(zoom)) this.view(zoomAbout(current.viewport,zoom,{x:width/2,y:height/2}));
   }
   private fitted?: DrawingViewport;
   private fitBounds(b: DrawingBox) {
@@ -496,9 +502,58 @@ export class DrawingSurface {
   protected wheel(event: WheelEvent) {
     if (this.blocked() || !(event.ctrlKey||event.metaKey) || this.session.active) return;
     event.preventDefault();
-    const rect=this.surface().nativeElement.getBoundingClientRect(),v=this.state().viewport;
+    const current=this.currentNavigation();
+    if (!current) return;
+    const rect=this.surface().nativeElement.getBoundingClientRect(),v=current.viewport;
     const unit=event.deltaMode===1?16:event.deltaMode===2?rect.height:1;
     this.view(zoomAbout(v,v.zoom*Math.exp(-event.deltaY*unit*.003),{x:event.clientX-rect.left,y:event.clientY-rect.top}));
+  }
+
+  /** For a read-only chart, pass the same signal that supplies [state]="chart()". */
+  readonly navigationState=input<Signal<DrawingState>>();
+
+  private currentNavigation():DrawingState|undefined {
+    const displayed=this.state();
+    const current=this.readonly()?this.navigationState()?.():undefined;
+    if (!current) return displayed;
+    return current.session===displayed.session && current.pageId===displayed.pageId?current:undefined;
+  }
+
+  private revealSelection(previous:DrawingState|undefined,state:DrawingState) {
+    // Use the accepted selection, including an explicit return to the same ID.
+    // Pan and zoom preserve the selection object, so inspecting another area is safe.
+    if (!previous || !this.readonly() || !this.navigationState() || this.blocked() ||
+      state.session!==previous.session || state.pageId!==previous.pageId ||
+      state.selection===previous.selection || !state.selection.primary) return;
+    const {items,unit}=this.navigationItems(state);
+    const item=items.get(unit(state.selection.primary));
+    if (item) this.revealItem(item,state.viewport);
+  }
+
+  private revealItem(item:DrawingItem,viewport:DrawingViewport) {
+    const center=toScreen({x:item.bounds.x+item.bounds.width/2,y:item.bounds.y+item.bounds.height/2},viewport);
+    const {width,height}=this.size;
+    if (width && height && (center.x<0 || center.y<0 || center.x>width || center.y>height)) {
+      this.intent.emit({type:'viewport',viewport:{...viewport,x:viewport.x+width/2-center.x,y:viewport.y+height/2-center.y}});
+    }
+  }
+
+  private navigationItems(state:DrawingState) {
+    const page=currentPage(state);
+    const scene=this.cache.get(page);
+    const index=drawingIndex(page);
+    const unit=(id:string)=>{
+      const group=index.objects.get(id)?.groupId;
+      return group?index.root(group):id;
+    };
+    // A selected group's primary can be its last child even when traversal entered at its first.
+    const items=new Map<string,DrawingItem>();
+    for (const item of scene.items) {
+      if (scene.locked.has(item.id)) continue;
+      const id=unit(item.id);
+      if (!items.has(id)) items.set(id,item);
+    }
+    return {items,unit};
   }
 
   protected key(event: KeyboardEvent) {
@@ -556,35 +611,30 @@ export class DrawingSurface {
     }
     if (key==='+' || key==='=' || key==='-') {
       event.preventDefault();
-      this.zoomAt(state.viewport.zoom*(key==='-'?.8:1.25));
+      const current=this.currentNavigation();
+      if (current) this.zoomAt(current.viewport.zoom*(key==='-'?.8:1.25));
       return;
     }
     if (['Home','End','PageDown','PageUp'].includes(key)) {
-      const scene=this.cache.get(page);
-      const index=drawingIndex(page);
-      const unit=(id:string)=>{
-        const group=index.objects.get(id)?.groupId;
-        return group?index.root(group):id;
-      };
-      // A selected group's primary is its last child even when traversal entered at its first child.
-      const items=new Map<string,DrawingItem>();
-      for (const item of scene.items) {
-        if (scene.locked.has(item.id)) continue;
-        const id=unit(item.id);
-        if (!items.has(id)) items.set(id,item);
-      }
+      // A table click or an earlier keystroke can change both selection and zoomed
+      // viewport before the next render. Never carry a key across a page or load.
+      const active=this.currentNavigation();
+      if (!active) return;
+      const linked=this.readonly() && !!this.navigationState();
+      const {items,unit}=this.navigationItems(active);
       if (!items.size) return;
       const order=[...items.keys()];
-      const current=state.selection.primary?order.indexOf(unit(state.selection.primary)):-1;
+      const primary=active.selection.primary;
+      const current=primary?order.indexOf(unit(primary)):-1;
+      if (linked && primary!==null && current<0 && (key==='PageDown' || key==='PageUp')) return;
       const next=key==='Home'?0:key==='End'?items.size-1:
         Math.max(0,Math.min(items.size-1,current+(key==='PageDown'?1:-1)));
-      const item=items.get(order[next])!;
+      const target=order[next];
+      const item=items.get(target)!;
       edit({type:'select',ids:[item.id],toggle:event.shiftKey});
-      const center=toScreen({x:item.bounds.x+item.bounds.width/2,y:item.bounds.y+item.bounds.height/2},state.viewport);
-      const {width,height}=this.size;
-      if (center.x<0 || center.y<0 || center.x>width || center.y>height) {
-        edit({type:'viewport',viewport:{...state.viewport,x:state.viewport.x+width/2-center.x,y:state.viewport.y+height/2-center.y}});
-      }
+      // Linked charts reveal only the final selection. An earlier choice can be
+      // refused or superseded by a table or slider input in the same frame.
+      if (!linked) this.revealItem(item,state.viewport);
       return;
     }
     if (this.readonly() || !ids.length || ids.some(id=>drawingLocked(page,id))) return;

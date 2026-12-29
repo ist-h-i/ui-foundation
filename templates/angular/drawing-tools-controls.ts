@@ -21,24 +21,24 @@ export function decimal(value: number): string {
 export const panelStyles = `
   :host, .stack { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--ui-space-control-gap); }
   :host { min-inline-size: 0; max-inline-size: 100%; color: var(--ui-color-text); overflow-wrap: anywhere; }
-  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--ui-size-control) * 2), 100%), 1fr)); gap: var(--ui-space-control-gap); }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(calc(var(--ui-size-control) * 3), 100%), 1fr)); gap: var(--ui-space-control-gap); }
   .pair:has(> ui-drawing-choice) { display: flex; flex-wrap: wrap; }
   .pair > ui-drawing-choice { flex: 1 1 max-content; }
-  .row { display: flex; flex-wrap: wrap; gap: calc(var(--ui-space-control-gap) / 2); align-items: center; }
+  .row { display: flex; flex-wrap: wrap; gap: var(--ui-space-control-gap); align-items: center; }
   .row > * { max-inline-size: 100%; }
   .row > .grow { flex: 1 1 calc(var(--ui-size-control) * 2); min-inline-size: 0; }
   .ui-action, .ui-field-control {
     min-block-size: var(--ui-size-control);
     font-size: var(--ui-text-small);
-    padding: calc(var(--ui-space-control-y) / 2) var(--ui-space-control-gap);
   }
-  .ui-action[aria-pressed="true"]:enabled { border-color: var(--ui-color-action); background: var(--ui-color-action); color: var(--ui-color-on-action); }
+  .ui-action, label.compact .ui-field-control { padding-inline: var(--ui-space-control-gap); }
+  .ui-action[aria-pressed="true"]:enabled { text-decoration: underline; border-color: var(--ui-color-action); background: var(--ui-color-action); color: var(--ui-color-on-action); }
   p, h2, h3 { margin: 0; }
   h2 { font-size: var(--ui-text-body); font-weight: var(--ui-weight-heading); }
   h3 { font-size: var(--ui-text-small); font-weight: var(--ui-weight-heading); }
   .section { border-block-start: var(--ui-border-control) solid var(--ui-color-border); padding-block-start: var(--ui-space-control-gap); }
   label, .muted { font-size: var(--ui-text-small); color: var(--ui-color-muted); }
-  label { display: grid; gap: calc(var(--ui-space-control-gap) / 4); grid-template-columns: minmax(0, 1fr); }
+  label { display: grid; gap: var(--ui-space-control-gap); grid-template-columns: minmax(0, 1fr); }
   input, select, textarea { min-inline-size: 0; }
   textarea { resize: vertical; }
 `;
@@ -230,10 +230,10 @@ function applied(before: EditOrigin, after: DrawingState, field: string, value: 
 @Component({
   selector: 'ui-drawing-value', standalone: true, changeDetection: ChangeDetectionStrategy.OnPush,
   styles: [panelStyles, `
-    .color { grid-template-columns: var(--ui-size-control) minmax(0, 1fr); align-items: end; gap: calc(var(--ui-space-control-gap) / 2); }
+    .color { grid-template-columns: var(--ui-size-control) minmax(0, 1fr); align-items: end; gap: var(--ui-space-control-gap); }
     input.ui-field-control[type="color"] { padding: 0; cursor: pointer; block-size: var(--ui-size-control); }
     .error { color: var(--ui-color-danger); font-size: var(--ui-text-small); }
-    label.compact { display: flex; align-items: center; gap: calc(var(--ui-space-control-gap) / 2); }
+    label.compact { display: flex; align-items: center; }
   `],
   template: `
     <div class="stack" [class.color]="kind() === 'color'">

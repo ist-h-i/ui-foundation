@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, ElementRef, computed, signal, viewChild } from '@angular/core';
 import { ActionControl } from '../../.ui/generated/angular/action-control';
 import { ToggleButton } from '../../.ui/generated/angular/action-tools';
 import { Disclosure } from '../../.ui/generated/angular/disclosure';
@@ -30,7 +30,7 @@ type Application = typeof applications[number];
           <ui-form-field controlId="note" label="担当者への補足">
             <input uiFieldControl [value]="note()" (input)="note.set(read($event))">
           </ui-form-field>
-          <button uiAction id="close-inside" (click)="expanded.set(false)">メモを閉じる</button>
+          <button uiAction id="close-inside" (click)="setMemoOpen(false)">メモを閉じる</button>
         </ui-disclosure>
         <section aria-labelledby="queue-title">
           <h2 id="queue-title">確認待ちの申請</h2>
@@ -61,7 +61,7 @@ type Application = typeof applications[number];
           <button uiToggleButton id="horizontal" label="横並び" onLabel="オン" offLabel="オフ" [(checked)]="horizontal"></button>
         </div>
         <div class="fixture-actions">
-          <button uiAction id="external" (click)="expanded.set(!expanded())">外部から開閉</button>
+          <button uiAction id="external" (click)="setMemoOpen()">外部から開閉</button>
           <button uiAction id="rotate" (click)="rotate()">先頭を末尾へ</button>
           <button uiAction id="remove" (click)="remove()">末尾を除外</button>
           <button uiAction id="add" [disabled]="added()" (click)="add()">申請を追加</button>
@@ -107,6 +107,21 @@ export class MotionCatalog {
   protected readonly toggles = signal(0);
   protected readonly moves = signal(0);
   protected readonly request = signal(0);
+
+  private readonly disclosure = viewChild(Disclosure);
+  private readonly memo = viewChild(Disclosure, {read: ElementRef<HTMLElement>});
+
+  protected setMemoOpen(open?: boolean): void {
+    const details = this.memo()?.nativeElement.querySelector('details');
+    // Native activation precedes the toggle event and Angular's input update.
+    // During that gap writing the old input again cannot close the visible field.
+    if (details && details.open !== this.disclosure()?.open()) {
+      if (details.open !== open) details.querySelector('summary')?.click();
+      this.expanded.set(details.open);
+      return;
+    }
+    this.expanded.set(open ?? !this.expanded());
+  }
 
   protected toggle(open: boolean): void {
     this.expanded.set(open);

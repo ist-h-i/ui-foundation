@@ -147,7 +147,11 @@ for(const profile of ['guided','dense']){
    await combo.press('ArrowDown');await expect(combo).toHaveAttribute('aria-activedescendant','request-owner-option-sales');await combo.press('Enter');await expectValues(page,{owner:'sales'});await expect(combo).toHaveAttribute('aria-expanded','false');
    await page.getByRole('button',{name:'担当部署をクリア',exact:true}).click();await combo.press('ArrowDown');await combo.press('Escape');await expect(combo).toBeFocused();await expect(combo).toHaveAttribute('aria-expanded','false');
    await root.getByLabel('非同期候補',{exact:true}).check();await combo.fill('総務');await root.getByRole('button',{name:'古い候補応答を適用',exact:true}).click();await combo.focus();await expect(page.locator('ui-combobox').getByRole('option')).toHaveCount(0);
-   await root.getByRole('button',{name:'現在の候補応答を適用',exact:true}).click();await combo.focus();await combo.press('ArrowDown');await combo.press('Enter');await expectValues(page,{owner:'general'});await expect(combo).toHaveValue('総務部');
+   await root.getByRole('button',{name:'現在の候補応答を適用',exact:true}).click();await combo.focus();
+   await expect(page.locator('ui-combobox').getByRole('option',{name:'総務部',exact:true})).toBeVisible();
+   await combo.press('ArrowDown');
+   await expect(combo).toHaveAttribute('aria-activedescendant','request-owner-option-general');
+   await combo.press('Enter');await expectValues(page,{owner:'general'});await expect(combo).toHaveValue('総務部');
    await combo.fill('総務');await root.getByRole('button',{name:'同じ条件の古い応答を適用',exact:true}).click();await combo.focus();await expect(page.locator('ui-combobox').getByRole('option')).toHaveCount(0);await root.getByRole('button',{name:'現在の候補応答を適用',exact:true}).click();await combo.focus();await expect(page.locator('ui-combobox').getByRole('option')).toHaveCount(1);
    await root.getByLabel('自由入力を許可',{exact:true}).check();await expect(page.locator('ui-combobox')).toContainText('自由に入力できます。');await combo.fill('未登録の部署');await expectValues(page,{owner:'未登録の部署'});await combo.press('Tab');await expect(combo).toHaveAttribute('aria-expanded','false');
   });

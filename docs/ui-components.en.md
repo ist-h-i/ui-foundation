@@ -133,6 +133,15 @@ AsyncRegion/ActionFeedback retain initially empty live regions even in ready/idl
 
 Project native same-name radios inside `<ui-radio-group name="priority" label="Priority" [value]="priority()" (valueChange)="priority.set($event)" [required]="true" hint="…" [error]="error()">`, for example `<label class="ui-radio-option"><input uiRadioOption value="normal">Normal</label>`. Uses native fieldset/legend. Name is app-unique/whitespace-free; label nonempty. Value:string|null; valueChange:string. Group/individual RadioOption can disable. App owns value/validation; native arrow selection remains.
 
+For a short set of comparable choices, add `ui-radio-option--choice` to every projected label. Horizontal options share the available width. The native radio remains visible, and the selection border and keyboard focus outline are distinct. Stack the entire group if long labels or enlarged text no longer fit. Plain radio labels need no changes.
+
+```html
+<ui-radio-group name="visit" label="Date" direction="horizontal" [value]="day()" (valueChange)="day.set($event)">
+  <label class="ui-radio-option ui-radio-option--choice"><input uiRadioOption value="12">Aug 12</label>
+  <label class="ui-radio-option ui-radio-option--choice"><input uiRadioOption value="13">Aug 13</label>
+</ui-radio-group>
+```
+
 ### Navigation / Breadcrumb / NavigationItem
 
 Project native ul/li/links into `<nav uiNavigation label="Main pages">`. Direction horizontal|vertical and narrow wrap|scroll choose layout; icons can project inside links. Navigation requires label; Breadcrumb uses the shared breadcrumb label by default. `<a uiNavigationItem href="…" [currentPage]="true">` uses aria-current=page. App owns URLs/current page. Angular Router composition is unverified.
@@ -320,6 +329,8 @@ Snackbar selectors ui-snackbar/ui-toast take open/openChange/message/severity/au
 
 NotificationService.notify(request) enqueues FIFO. NotificationHost maxConcurrency/dedup:ignore|replace|allow/position configure delivery. Queued timers start only when rendered. Identity uses dedupKey or message/severity/position. Replace increments same-ID revision/restarts display duration; stale action/timeout cannot dismiss replacement. Dismiss(id)/clear explicitly end. Six top-bottom/start-center-end positions use logical start/end in RTL.
 
+If a fixed notification could cover a focused button when text grows, place `<ui-notification-host inline />` near that button. Requests without a `position` then take up space in the document flow, overriding the host’s default position. An explicit request position still uses its viewport edge. The default is `inline=false`. With large text in a short dialog, press Tab and check the entire focus ring on the notice action. Dismiss it and check that the return target is visible. Background notifications should leave unrelated editors in place.
+
 Centered positions support nested mixed directions. Long notifications scroll within available space with body/actions reachable. Dismiss/clear restores focus only from that scope's active notification, not another scope. IDs are local to NotificationService.
 
 Notifications requeued by reduced concurrency or rerendered after position changes restart configured duration on next display: this is not an elapsed-global-time TTL. Use one host per service. Actionable modal notifications need uiNotificationScope or a dedicated provider and NotificationHost inside that modal DOM. Notifications outside native modals remain inert background; do not enable background interaction. Real undo/backend persistence/message business meaning/dedup-key design belong to the app.
@@ -332,7 +343,7 @@ Container (ui-container/ui-section) supports content/full/explicit-pixel maximum
 
 Grid has columns/rows/gap/container-width breakpoints. Boundaries are inclusive; highest matching minWidth wins. uiGridCell has column/row/columnSpan/rowSpan/width-based placements; spans fit current columns/explicit rows. ResizeObserver updates placement without recreating inputs. Reject duplicate breakpoints, empty/fractional row-column counts and negative widths/positions.
 
-Panel (ui-panel/ui-fieldset) has title/uiPanelActions/bordered/collapsible/collapsed/collapsedChange/disabled. Native body fieldset/inert plus action-region inert express disabled; collapse/disable retain projected inputs. Accordion/AccordionItem support single/multiple, initialExpanded or expanded/expandedChange, itemId/title/icons/disabled. Nested items belong to nearest Accordion. Enter/Space toggle; Up/Down/Home/End navigate enabled headings. Move body-owned focus to heading before hiding. Mark only needed items as regions to avoid excess landmarks.
+Panel (ui-panel/ui-fieldset) has title/uiPanelActions/bordered/collapsible/collapsed/collapsedChange/disabled. Native body fieldset/inert plus action-region inert express disabled; collapse/disable retain projected inputs. Accordion/AccordionItem support single/multiple, initialExpanded or expanded/expandedChange, itemId/title/icons/disabled. Nested items belong to nearest Accordion. Enter/Space toggle; Up/Down/Home/End navigate enabled headings. Move body-owned focus to heading before hiding. An expanded panel is a `group` named by its heading. Set `[region]="true"` only when a landmark helps navigation, such as for a nested list.
 
 Splitter retains uiSplitPrimary/body regions, horizontal left-right or vertical top-bottom, initialRatio or ratio/ratioChange, minRatio/maxRatio/step/height/resizable/disabled/collapsible/collapsed/collapsedChange. Ratios are percentages excluding the handle; min/max form a valid0–100 interval; collapse makes primary0. Zero/100 regions hide/remove tab access while retaining contents. Expanding0 restores last positive ratio, or valid initialRatio/range midpoint if untouched. Handle pointer capture/cancel/destruction/direction changes and provide arrows/shrink-grow/toggle alternatives. Horizontal Left/Right are physical RTL-aware; vertical Up/Down move; Home/End use bounds; Enter collapses/restores. Retain ratio while collapsed; explicit app ratio updates win.
 
@@ -425,6 +436,27 @@ Additional required roles are font.code/size.avatar/opacity.watermark, resolved 
 
 References: [HTML meter](https://html.spec.whatwg.org/multipage/form-elements.html#the-meter-element), [code/kbd](https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-code-element), [APG disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/), [bidi isolation](https://www.w3.org/International/articles/inline-bidi-markup/).
 
+### ReadingPlot
+
+Use `ui-reading-plot` to compare a single evenly sampled series against zero. Use `Chart` for irregular intervals or multiple series. Preserve gaps in time and keep missing samples distinct from zero.
+
+From `src/app.ts`, use the feature entry below and add `ReadingPlot` to the standalone component's `imports`. Here `readings` is a `readonly ReadingPoint[]` and `selected` is a writable signal containing the selected index.
+
+```ts
+import { ReadingPlot, type ReadingPoint } from '../.ui/generated/angular/display';
+```
+
+```html
+<ui-reading-plot label="Observation time" kind="line" [points]="readings" [maximum]="10"
+  [selected]="selected()" (selectedChange)="selected.set($event)"
+  unavailableLabel="No observations for this period." />
+```
+
+- Each point has a `value`, a short selected `label`, a compact `tick` and a spoken `description` including the time, value and unit. Example point `{ value: 9.2, label: '14:00', tick: '14', description: '14:00, wind 9.2 m/s' }`.
+- Supply a finite positive `maximum` and a valid zero-based integer `selected`. Fewer than two points, out-of-range or non-finite values, blank point text and invalid selection replace the controls with `unavailableLabel`. Zero is valid.
+- The default `kind` is `bar`. The `line` curve passes through each reading without adding peaks or troughs. Tick formatting uses the app locale. Time runs from left to right.
+- Up to 12 points use individual buttons when the plot is wider than 44rem. Other layouts use a native slider supporting arrow keys and touch. `selectedChange` emits the new index. Also show the selected value and unit as visible text in the app.
+
 ## Edge regions and floating content
 
 In 0.9.0, import `Drawer` and `BottomSheet` from `angular/drawer`. Use `angular/popup` for `Popover`, `Tooltip`, `HoverCard`, `ConfirmPopover`, `PopupTemplate` and public popup types.
@@ -496,7 +528,7 @@ List/ui-list, Masonry/ui-masonry and DataView/ui-data-view have items/keyField/l
 
 DataView state/stateChange:CollectionViewState holds query/sort/page/pageSize/layout. Configure locale/searchable/sortable/paginated/pageSizes/disabled/busy. Disabled features stop processing those conditions while preserving app state; unused pager configuration is not validated. In client mode, active out-of-range pages emit the nearest valid page. Context index is absolute filtered/sorted index; pageIndex is page-local. Layout-only changes retain stable-key input DOM.
 
-Listbox/ui-listbox and SelectionList/ui-selection-list are one CVA. ListChoice has value/label/disabled?/group?; single value string|null, multiple readonly string[]|null. Inputs multiple/searchable/showSelectAll/maxSelected/clearable/locale/virtual/itemHeight/height/overscan/shared ValueControl. uiListChoice exposes $implicit/selected/active/index for display-only projection. Selection/focus differ: arrows/Home/End/typeahead focus; Space/Enter select; Ctrl/Meta+A selects visible enabled candidates. Retain hidden/disabled selections; removing entries repairs over-limit restored values. Invalid shape/duplicates/unknown values remain validation errors until explicit form.reset repair, not automatic normalization. Virtual group metadata owns rendered options and exposes no unrendered active IDs. Virtual rows match public viewport clientWidth; long default labels truncate within row width. Ordinary width follows parent. Null itemHeight measures default group/option lines/padding with size.collection-item minimum and one shared row height, remeasuring profile/text/group changes. Explicit heights/projected fixed-row content are app contracts; oversized content scrolls inside rows.
+Listbox/ui-listbox and SelectionList/ui-selection-list are one CVA. ListChoice has value/label/disabled?/group?; single value string|null, multiple readonly string[]|null. Inputs multiple/searchable/showSelectAll/maxSelected/clearable/locale/virtual/itemHeight/height/overscan/shared ValueControl. uiListChoice exposes $implicit/selected/active/index for display-only projection. A trailing check marks each selected row. The outline follows keyboard focus. The listbox draws the check even for a custom template. Arrows, Home, End and typeahead move focus. Space and Enter select. Ctrl/Meta+A selects visible enabled candidates. Retain hidden/disabled selections; removing entries repairs over-limit restored values. Invalid shape/duplicates/unknown values remain validation errors until explicit form.reset repair, not automatic normalization. Virtual group metadata owns rendered options and exposes no unrendered active IDs. Virtual rows match public viewport clientWidth; long default labels truncate within row width. Ordinary width follows parent. Null itemHeight measures default group/option lines/padding with size.collection-item minimum and one shared row height, remeasuring profile/text/group changes. Explicit heights/projected fixed-row content are app contracts; oversized content scrolls inside rows.
 
 VirtualList takes items/keyField/labelField/label/itemHeight/height/overscan/emptyLabel/radioGroups, emits rangeChange/positionChange and exposes scrollToIndex/scrollToOffset. Null dimensions use measured semantics. Typed ng-template uiVirtualItem [uiVirtualItemOf]=items exposes $implicit/index/count. Fixed-height interiors scroll locally; app stores editor state by stable key. Recycling owned-focused rows transfers to viewport without stealing external focus. ResizeObserver measures public clientWidth and modifies only owned row widths. Long default labels truncate; oversized projected content scrolls inside rows. Do not alter CDK internal elements/CSS.
 
@@ -555,6 +587,7 @@ The [drawing editor example](ui-library-consumer-guide.en.md#drawing-editor) com
 - `DrawingLayers` switches the current page and layer. Hiding or locking a layer clears its items from the selection.
 - `DrawingInspector` edits names, coordinates, text, colors, points and connection ports. Clear the selection to edit page dimensions, margins and grid spacing. Commit names and numbers with Enter or by leaving the field. Escape cancels a draft. Use Ctrl / Cmd + Enter to commit multiline text.
 - On the surface, arrows move the selection. Press Space before using arrows to preview a move. Press Enter to commit or Escape to cancel.
+- On a read-only surface with one selected item, picking it again emits `select`. For example, a timeline can seek to the start of the selected second. This preserves editor drags and multiple selections.
 
 ## Extended APIs across all categories
 

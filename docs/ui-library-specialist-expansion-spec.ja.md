@@ -33,6 +33,8 @@ Rich/Markdown/Codeは共通SpecialistEditorControlのlabel/value/valueChange/rea
 
 Chartはline/bar/area/pie/doughnut/scatter/heatmap/radar/gauge/treemapを実EChartsで描画。Pointはraw id/label/value、scatter/heatmapはx/y、treemapはchildren。valueは有限数またはnull、重複ID/不正座標/循環/矛盾軸を診断する。time軸は明示timezoneを要求し、Intlで原値を変換しない。物理rendererの局所LTRと周囲RTL操作を分け、軸名/凡例/目盛は文字を保った局所scrollで到達可能にする。全文値表・native選択を実描画と併用。Sparklineはfirst/last/delta/missingを表示し0/欠損を分ける。
 
+時間軸の範囲は明示した端点を優先し、それ以外は表示中の系列の座標で決める。両端と時間的な中点を目盛りの候補にして、表示が端点と同じになる中点や重なる目盛りは省く。目盛りは観測点を示すものではない。日付と時刻を合わせた表示がスクロール枠に収まらない場合は、軸全体で改行する。長い日付は単語の境界や「年」の後でも折り返し、日付の数字と「日」は離さない。時間軸とカテゴリ軸を併用するときは、系列を隠しても表示されるカテゴリ名をすべて幅の計算に含める。通常表示と `compact` のどちらも表に全件を残し、時間軸に対応する値には指定地域の日時とミリ秒の原値を併記する。散布図の縦軸は `y`、折れ線・面・棒グラフの縦軸は `value` を参照する。タイムゾーンの指定漏れはエラーとして示し、表には原値を保つ。端末の設定や、割合など通常の数値の書式は適用しない。
+
 Mapのlongitude/latitude、閉じたpolygon rings、cameraを実MapLibre canvas/GeoJSON/Markerへ反映する。baseStyle/tile/font provider/帰属/network/provider契約はアプリが指定。既定は外部tileなし。v6 worker/shared ESM/CSSはexact版で配信し同一appのworker URLを統一する。障害でも原一覧とエラーを保つ。
 
 GanttTaskはcivil ISO start/end、progress0〜100またはnull、dependenciesは既存ID。未知依存/循環/不正期間を診断し実task bars・依存線・day/week/monthとnative期間/進捗編集を接続する。日付とタスク名は意味tokenの書体・文字サイズ・行高で実測し、目盛り間隔と描画寸法を決める。狭幅・文字拡大では名前付き局所scrollで軸ラベルを読めるようにし、nativeタスク表は同じ値と編集経路を保つ。時間の座標はLTR、civil日付はアプリのlocale/formatを使う。KanbanはCDK drag/dropとnative列/順序移動。移動先selectの現在値はカードの所在列と一致し、移動後に列が作り直されても保持する。順序移動で元のbuttonが無効化・除去される場合は、移動したカードの見出しへ自前focusを保持し、見出しの文字とfocus枠を局所scroll領域内へ表示し、そのカード内からTab操作を続けられるようにする。BoardMoveのcardId/fromColumn/toColumn/index、readonly/disabled/limitを検証してintentを返す。

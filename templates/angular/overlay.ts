@@ -117,10 +117,25 @@ export function observeOverlay(element: HTMLElement, anchor: HTMLElement, update
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
     observer?.observe(element);
     observer?.observe(anchor);
+    // Multiple viewport and ancestor scrolls can land in one paint. Keep
+    // initial placement synchronous and drop pending work on dismissal.
+    let frame: number | null = null;
+    const scroll = () => {
+        if (view && frame === null) {
+            frame = view.requestAnimationFrame(() => { frame = null; update(); });
+        }
+    };
     view?.addEventListener('resize', update);
-    view?.addEventListener('scroll', update, true);
+    view?.addEventListener('scroll', scroll, true);
     view?.visualViewport?.addEventListener('resize', update);
-    view?.visualViewport?.addEventListener('scroll', update);
+    view?.visualViewport?.addEventListener('scroll', scroll);
     update();
-    return () => { observer?.disconnect(); view?.removeEventListener('resize', update); view?.removeEventListener('scroll', update, true); view?.visualViewport?.removeEventListener('resize', update); view?.visualViewport?.removeEventListener('scroll', update); };
+    return () => {
+        if (frame !== null) view?.cancelAnimationFrame(frame);
+        observer?.disconnect();
+        view?.removeEventListener('resize', update);
+        view?.removeEventListener('scroll', scroll, true);
+        view?.visualViewport?.removeEventListener('resize', update);
+        view?.visualViewport?.removeEventListener('scroll', scroll);
+    };
 }

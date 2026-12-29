@@ -2,17 +2,16 @@
 
 [English](README.md) · [日本語](README.ja.md)
 
-Angular UI components and a configurable design foundation, generated from YAML settings. Build forms, tables, navigation, dialogs, schedules, media viewers and editors with working interactions, state and events.
+Angular UI components styled from one YAML file. Define colors, typography and spacing once for your components, Tailwind theme and design checks.
 
-Define colors, typography, spacing, dimensions and shapes once. Generate Angular source, two-layer design tokens, a Tailwind theme, AI development guidance and a source checker together.
+![Top row: Daylight and Slipstream wind charts, then Island Journal. Bottom row: request editor and satellite pass.](examples/gallery/overview.jpg)
 
-## Try five interactive designs
+Explore six screens in three designs. Play a satellite pass or edit a request. The journal also works without JavaScript. [Desktop view](examples/gallery/overview-en.jpg)
 
-[![Orbit playback in the Island Observatory demo](https://raw.githubusercontent.com/ist-h-i/ui-foundation/v0.9.0/examples/gallery/orbit.png)](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery)
+From this source tree, run `npm ci` and `npm start`, then open the [sample directory](http://127.0.0.1:4183/samples-en.html). After the build, open `dist/samples/samples-en.html` to explore offline.
 
-Play or scrub a satellite pass, turn the pages of a field journal, compare hourly observations, review a visit and sort a station table. Change **Profile** on the same screen to compare type, surfaces and spacing while keeping your input. Angular and `PlaybackController` implement the interactions.
-
-In the [source checkout](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery) run `npm ci` and `npm start`, then open `http://127.0.0.1:4183/gallery.html?lang=en`. The gallery uses five profiles from `examples/ui.config.gallery.yaml`. New apps start with the two smaller examples, `guided` and `dense`.
+- **Use the whole app.** Run `npm run samples:starter` from this checkout to export the local library, editable Angular app, artwork and configuration into a new folder. Follow its README to build it.
+- **Use the settings.** See the [three-design YAML](examples/ui.config.showcase.yaml) and [consumer guide](docs/ui-library-consumer-guide.en.md#use-the-three-designs). The normal `init` command still starts with the two application profiles `guided` and `dense`.
 
 ## Get started
 
@@ -73,13 +72,30 @@ If Git has already normalized managed files, first save a recovery point. Restor
 
 ## Configure and verify
 
+The [sample settings](examples/ui.config.showcase.yaml) define three profiles. Each column shows the resolved values after applying that profile to the shared settings.
+
+| Role | Daylight `coast` | Slipstream `flow` | Woodcut `print` |
+| --- | --- | --- | --- |
+| Background `color.background` | `#f3f5f9` | `#0b0e18` | `#fbf6eb` |
+| Primary action `color.action` | `#005ce9` | `#d3fa63` | `#132e36` |
+| Accent text `color.accent-ink` | `#0a4494` | `#b5c1ff` | `#b83214` |
+| Surface radius `radius.surface` | `24px` | `12px` | `0px` |
+| Primary action radius `radius.action` | `100rem` | `12px` | `3px` |
+| Control size `size.control` | `44px` | `44px` | `44px` |
+
+Open **Satellite** in Daylight from the sample directory or visit `gallery.html?scene=orbit&profile=coast&lang=en`. Pick a time, open **Profile** and switch to Slipstream. The panel behind the time changes from white to deep navy. The selected time and the lime satellite on the night sky stay the same.
+
+The interactive screens use the `profile` in the URL. Without it, Satellite opens in `flow`, Journal in `print` and the other four interactive screens in `coast`. Switching designs in the gallery leaves the YAML file unchanged.
+
+**In your own app**, follow the [consumer guide](docs/ui-library-consumer-guide.en.md#use-the-three-designs) to install the three profiles. For example, set `default_profile` to `flow` and run `sync` to make Slipstream the default. Regions with an explicit `data-ui-profile` keep their selected profile.
+
 Primitives hold concrete values. Semantic tokens describe their uses. Named profiles assign values and design guidance for different contexts. The bundled `guided` and `dense` profiles are editable examples; they do not automatically restructure screens.
 
 Edit YAML, preview `sync --dry-run`, run `sync`, then `check`. Keep generated files under generator ownership and place application code outside managed directories. Static checks detect generation mismatches and supported source deviations; verify interactions, accessibility, layout and recovery in the app as well.
 
 - [English CLI reference](docs/commands.en.md) · [日本語CLI](docs/commands.ja.md)
 - [English usage](docs/ui-library-consumer-guide.en.md) · [日本語usage](docs/ui-library-consumer-guide.ja.md)
-- [Token and generation contracts](docs/design.en.md)
+- [Spacing, type, layout and token generation contracts](docs/design.en.md)
 - [Detailed component contracts](docs/ui-components.en.md)
 - [Static-check scope and limits](docs/static-checks.en.md)
 - [Release notes](docs/npm-beta-release-notes.en.md) · [Compatibility and recovery](docs/npm-beta-readiness.en.md)

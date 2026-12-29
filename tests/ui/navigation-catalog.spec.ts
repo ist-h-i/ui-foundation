@@ -207,7 +207,20 @@ for(const profile of ['guided','dense'])test.describe(`navigation catalog ${prof
  });
  if (profile === 'guided') {
   test('anchor cleanup preserves app replacements to target attributes and unrelated focus',async({page})=>{
-   await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('navigation',{name:'ページ内の見出し',exact:true}).getByRole('link',{name:'確認内容へ',exact:true}).click();const target=page.locator('#navigation-details');await expect(target).toBeFocused();await target.evaluate(element=>{element.setAttribute('tabindex','0');(element as HTMLElement).style.scrollMarginBlockStart='13px';});await page.getByTestId('anchors-destroy').click();await expect(target).toHaveAttribute('tabindex','0');expect(await target.evaluate(element=>(element as HTMLElement).style.scrollMarginBlockStart)).toBe('13px');await expect(page.getByTestId('anchors-destroy')).toBeFocused();
+   await page.emulateMedia({reducedMotion:'reduce'});
+   const nav=page.getByRole('navigation',{name:'ページ内の見出し',exact:true});
+   const target=page.locator('#navigation-details'),toggle=page.getByTestId('anchors-destroy');
+   await nav.getByRole('link',{name:'確認内容へ',exact:true}).click();
+   await expect(target).toBeFocused();
+   await target.evaluate(element=>{
+    element.setAttribute('tabindex','0');
+    (element as HTMLElement).style.scrollMarginBlockStart='13px';
+   });
+   await toggle.click();
+   await expect(page.locator('.anchor-layout ui-anchor-navigation')).toHaveCount(0);
+   await expect(target).toHaveAttribute('tabindex','0');
+   expect(await target.evaluate(element=>(element as HTMLElement).style.scrollMarginBlockStart)).toBe('13px');
+   await expect(toggle).toBeFocused();
   });
   test('anchor release preserves inline priority and application changes to priority only',async({page})=>{
    const toggle=page.getByTestId('anchors-destroy'),target=page.locator('#navigation-intro');

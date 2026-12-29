@@ -1,9 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, signal } from '@angular/core';
+import { afterNextRender, ChangeDetectionStrategy, Component, computed, ElementRef, inject, Injector, signal, viewChild } from '@angular/core';
+import { LucideCheck, LucideFileText, LucideFolder, LucidePackage, LucidePencil, LucideRotateCcw, LucideSend } from '@lucide/angular';
 import { uiProfiles } from '../../.ui/generated/profiles';
 import { ActionControl, ActionLink } from '../../.ui/generated/angular/action-control';
 import { ActionFeedback, type ActionFeedbackState } from '../../.ui/generated/angular/action-feedback';
 import { AsyncRegion, type AsyncRegionState } from '../../.ui/generated/angular/async-region';
 import { FieldControl, FormField } from '../../.ui/generated/angular/core';
+import { FormLayout } from '../../.ui/generated/angular/form-workflow';
+import { Icon } from '../../.ui/generated/angular/icons';
+import { provideUiIcons } from '../../.ui/generated/angular/icons/defaults';
 import { PageFrame } from '../../.ui/generated/angular/page-frame';
 import { BasicPartsFixture } from './basic-parts';
 import { LayoutRegressionsFixture } from './layout-regressions';
@@ -38,39 +42,56 @@ const REGION_MESSAGES: Record<Exclude<RegionKind, 'ready'>, string> = {
 @Component({
   selector: 'fixture-app',
   host: { '[attr.data-ui-profile]': 'profile()' },
-  imports: [PageFrame, ActionControl, ActionLink, FormField, FieldControl, AsyncRegion, ActionFeedback, BasicPartsFixture, LayoutRegressionsFixture],
+  providers: [provideUiIcons(LucideCheck, LucideFileText, LucideFolder, LucidePackage, LucidePencil, LucideRotateCcw, LucideSend)],
+  imports: [PageFrame, Icon, ActionControl, ActionLink, FormLayout, FormField, FieldControl, AsyncRegion, ActionFeedback, BasicPartsFixture, LayoutRegressionsFixture],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main id="main-content" class="fixture-main" [attr.data-ui-profile]="profile()">
       <ui-page-frame title="申請の編集">
-        <p uiPageContext class="fixture-context">{{ selectedApplication()?.name || '削除済みの申請' }} · {{ selectedApplication()?.approved ? '承認済み' : '下書き' }}の内容を確認して保存します。</p>
+        <p uiPageContext class="fixture-context">
+          @if (selectedApplication(); as application) {
+            <span class="fixture-phase">
+              <ui-icon [name]="application.approved ? 'circle-check' : 'pencil'" size="small" />
+              {{ application.approved ? '承認済み' : '下書き' }}
+            </span>
+            <span>{{ application.name }}</span>
+            @if (hasDraftChanges() && !saving() && !unresolved()) {
+              <strong class="fixture-draft">未保存の変更</strong>
+            }
+          } @else {
+            削除済みの申請
+          }
+        </p>
         <div uiPageActions class="fixture-actions">
-          <button uiAction variant="primary" type="submit" form="application-form"
-            [busy]="saving()" [disabled]="saveDisabled()">変更を保存</button>
-          <a uiAction href="#application-details" [disabled]="linksDisabled()" [busy]="linksBusy()"
+          <button uiAction variant="primary" icon="check" type="submit" form="application-form"
+            retainFocusWhileBusy [busy]="saving()" [disabled]="saveDisabled()">変更を保存</button>
+          <a uiAction emphasis="tertiary" href="#application-details" [disabled]="linksDisabled()" [busy]="linksBusy()"
             (click)="countLink()" (auxclick)="countLink()">申請の詳細</a>
         </div>
 
-        <div class="fixture-display-settings">
-          <div class="fixture-control-label">
-            <div class="catalog-setting"><label for="display-profile">表示設定</label><span class="ui-select-control fixture-select"><select id="display-profile" class="ui-field-control" [value]="profile()" (change)="changeProfile($event)">
-              @for (option of displayProfiles; track option.id) {
-                <option [value]="option.id" [selected]="option.id === profile()">{{ option.label }}</option>
-              }
-            </select><svg class="ui-select-control__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true" focusable="false"><path d="m6 9 6 6 6-6" /></svg></span></div>
-          </div>
-          <p data-testid="profile-utility" class="bg-color-action text-color-on-action px-control-x py-control-y font-family-body text-size-body rounded-control">選んだ設定で編集を続けられます。</p>
-        </div>
+        <ui-action-feedback #saveResult class="fixture-save-result" data-testid="save-feedback" [state]="saveFeedback()"
+          [recoveryLabel]="unresolved() ? '保存先を確認' : ''" [recoveryBusy]="confirming()" (recover)="confirmSave()" />
 
         <div class="fixture-workspace">
-          <section class="fixture-editor" aria-labelledby="editor-title">
-            <h2 id="editor-title">編集内容</h2>
-            <form id="application-form" novalidate (submit)="save($event)" (reset)="resetForm($event)">
+          <section class="fixture-editor ui-panel" aria-labelledby="editor-title">
+            <div class="fixture-panel-header">
+              <h2 id="editor-title">編集内容</h2>
+              <div class="fixture-display-settings">
+                <label for="display-profile">表示設定</label>
+                <span class="ui-select-control">
+                  <select id="display-profile" class="ui-field-control" [value]="profile()" (change)="changeProfile($event)">
+                    @for (option of displayProfiles; track option.id) {
+                      <option [value]="option.id" [selected]="option.id === profile()">{{ option.label }}</option>
+                    }
+                  </select>
+                </span>
+              </div>
+            </div>
+            <form uiFormLayout id="application-form" novalidate (submit)="save($event)" (reset)="resetForm($event)">
               <ui-form-field controlId="application-name" label="申請名" [required]="true"
                 hint="一覧で内容が分かる名前を付けてください。" [error]="nameError()" describedBy="name-policy">
-                <input uiFieldControl name="applicationName" autocomplete="off" [value]="name()" (input)="name.set(value($event))">
+                <input uiFieldControl class="fixture-application-name" name="applicationName" autocomplete="off" [value]="name()" (input)="name.set(value($event))">
               </ui-form-field>
-              <p id="name-policy" class="fixture-secondary">保存すると、一覧にも変更が反映されます。</p>
 
               <ui-form-field controlId="application-category" label="申請区分">
                 <span class="ui-select-control fixture-select"><select class="ui-field-control" uiFieldControl name="category" [value]="category()" (change)="changeCategory($event)">
@@ -86,20 +107,22 @@ const REGION_MESSAGES: Record<Exclude<RegionKind, 'ready'>, string> = {
                 <input uiFieldControl type="checkbox" name="verified" [checked]="verified()" (change)="verified.set(checked($event))">
               </ui-form-field>
 
-              <div class="fixture-actions">
-                <div class="catalog-actions"><button uiAction type="reset" [disabled]="saving() || unresolved()">入力を戻す</button>
-                <button uiAction variant="danger" [disabled]="saving() || unresolved() || !selectedApplication()" (click)="deleteApplication()">申請を削除</button></div>
+              <div class="fixture-form-footer">
+                <div class="fixture-actions">
+                  <button uiAction type="reset" icon="rotate-ccw" [disabled]="saving() || unresolved()">入力を戻す</button>
+                  <button uiAction emphasis="secondary" tone="danger" [disabled]="saving() || unresolved() || !selectedApplication()" (click)="deleteApplication()">申請を削除</button>
+                </div>
+                <p class="fixture-secondary">一覧から削除した申請は「元に戻す」で復元できます。</p>
               </div>
-              <p class="fixture-secondary">削除すると一覧からも消えます。「元に戻す」で削除前のデータを復元できます。</p>
             </form>
 
-            <ui-action-feedback data-testid="save-feedback" [state]="saveFeedback()"
-              [recoveryLabel]="unresolved() ? '保存先を確認' : ''" [recoveryBusy]="confirming()" (recover)="confirmSave()" />
             <ui-action-feedback data-testid="delete-feedback" [state]="deleteFeedback()"
               [recoveryLabel]="deleted() ? '元に戻す' : ''" (recover)="undoDelete()" />
+          </section>
 
-            <section id="application-details" class="fixture-saved" aria-labelledby="saved-title">
-              <h3 id="saved-title">現在の保存内容</h3>
+          <div class="fixture-overview">
+            <section id="application-details" class="fixture-saved ui-panel" aria-labelledby="saved-title">
+              <h3 id="saved-title">{{ unresolved() ? '前回確認した保存内容' : '現在の保存内容' }}</h3>
               @if (selectedApplication(); as application) {
                 <dl>
                   <div><dt>申請名</dt><dd data-testid="saved-name">{{ application.name }}</dd></div>
@@ -110,30 +133,48 @@ const REGION_MESSAGES: Record<Exclude<RegionKind, 'ready'>, string> = {
               } @else {
                 <p>この申請は一覧から削除されています。</p>
               }
+              <p id="name-policy" class="fixture-secondary">保存すると、一覧にも変更が反映されます。</p>
             </section>
-          </section>
 
-          <section class="fixture-list" aria-labelledby="list-title">
-            <h2 id="list-title">申請一覧</h2>
-            <ui-async-region data-testid="list-region" [state]="listState()" [retryAvailable]="listState().kind !== 'ready' && listState().kind !== 'empty'"
-              [retryBusy]="retrying()" retryLabel="一覧を再取得" (retry)="retryList()">
-              <ui-form-field controlId="list-filter" label="一覧を絞り込む">
-                <input uiFieldControl type="search" [value]="filter()" (input)="filter.set(value($event))">
-              </ui-form-field>
-              <ul class="fixture-application-list">
-                @for (application of filteredApplications(); track application.id) {
-                  <li data-testid="application-row">
-                    <span>{{ application.name }}</span>
-                    <small>{{ application.approved ? '承認済み' : '下書き' }}</small>
-                  </li>
-                } @empty {
-                  <li>条件に一致する申請はありません。</li>
+            <section class="fixture-list ui-panel" aria-labelledby="list-title">
+              <div class="fixture-panel-header">
+                <h2 id="list-title"><ui-icon name="folder" />申請一覧</h2>
+                @if (listState().kind === 'ready') {
+                  <small>{{ filteredApplications().length }}件</small>
                 }
-              </ul>
-              <button uiAction [disabled]="approvalDisabled()" (click)="approve()">承認へ進む</button>
-              <p class="fixture-secondary">承認には最新の確認者情報が必要です。</p>
-            </ui-async-region>
-          </section>
+              </div>
+              <ui-async-region data-testid="list-region" [state]="listState()" [retryAvailable]="listState().kind !== 'ready' && listState().kind !== 'empty'"
+                [retryBusy]="retrying()" retryLabel="一覧を再取得" (retry)="retryList()">
+                <ui-form-field controlId="list-filter" label="一覧を絞り込む">
+                  <input uiFieldControl type="search" [value]="filter()" (input)="filter.set(value($event))">
+                </ui-form-field>
+                <ul class="fixture-application-list">
+                  @for (application of filteredApplications(); track application.id) {
+                    <li data-testid="application-row" [attr.aria-current]="application.id === selectedApplication()?.id ? 'true' : null">
+                      <ui-icon [name]="categoryIcons[application.category]" />
+                      <div>
+                        <span>{{ application.name }}</span>
+                        <small>
+                          {{ categoryLabel(application.category) }} · {{ application.approved ? '承認済み' : '下書き' }}
+                          @if (application.id === selectedApplication()?.id) { · 編集中 }
+                        </small>
+                      </div>
+                    </li>
+                  } @empty {
+                    <li>条件に一致する申請はありません。</li>
+                  }
+                </ul>
+                <button uiAction [disabled]="approvalDisabled()" aria-describedby="approval-policy" (click)="approve()">承認へ進む</button>
+                <p id="approval-policy" class="fixture-secondary">
+                  @if (selectedApplication(); as application) {
+                    「{{ application.name }}」の保存内容が対象です。承認には最新の確認者情報が必要です。
+                  } @else {
+                    削除した申請は承認できません。
+                  }
+                </p>
+              </ui-async-region>
+            </section>
+          </div>
         </div>
 
         <section class="fixture-purge" aria-labelledby="purge-title">
@@ -151,6 +192,8 @@ const REGION_MESSAGES: Record<Exclude<RegionKind, 'ready'>, string> = {
 
         <section class="fixture-profile-examples" aria-labelledby="profile-examples-title">
           <h2 id="profile-examples-title">表示設定の比較</h2>
+          <p data-testid="profile-utility" class="bg-color-action text-color-on-action px-control-x py-control-y font-family-body text-size-body rounded-control">選択中の表示設定「{{ profileLabel() }}」</p>
+          <p><a uiAction emphasis="secondary" href="/samples.html" target="_blank" rel="noopener">デザインサンプルを別のタブで開く</a></p>
           <div class="fixture-profile-scope" data-ui-profile="dense" data-testid="nested-dense-outer">
             <button uiAction variant="primary" data-testid="nested-dense-action">密度重視の操作</button>
             <div class="fixture-profile-scope" data-ui-profile="guided" data-testid="nested-guided-inner">
@@ -189,7 +232,7 @@ const REGION_MESSAGES: Record<Exclude<RegionKind, 'ready'>, string> = {
               <input id="link-busy" type="checkbox" [checked]="linksBusy()" (change)="linksBusy.set(checked($event))">詳細リンクを処理中にする
             </label>
           </div>
-          <div class="fixture-counters" aria-label="実行した操作の回数">
+          <div class="fixture-counters" role="group" aria-label="実行した操作の回数">
             <p data-testid="save-count">保存要求: {{ saveCount() }}</p>
             <p data-testid="retry-count">一覧再取得: {{ retryCount() }}</p>
             <p data-testid="link-count">リンク操作: {{ linkCount() }}</p>
@@ -200,8 +243,10 @@ const REGION_MESSAGES: Record<Exclude<RegionKind, 'ready'>, string> = {
   `,
 })
 export class FixtureApp {
+  readonly categoryIcons: Record<Category, string> = { general: 'file-text', equipment: 'package', travel: 'send' };
   readonly displayProfiles = uiProfiles.profiles;
   readonly profile = signal<DisplayProfile>(uiProfiles.defaultProfile);
+  readonly profileLabel = computed(() => this.displayProfiles.find(option => option.id === this.profile())?.label);
   readonly applications = signal<Application[]>(structuredClone(INITIAL_APPLICATIONS));
   readonly name = signal(INITIAL_APPLICATIONS[0]!.name);
   readonly category = signal<Category>(INITIAL_APPLICATIONS[0]!.category);
@@ -221,10 +266,17 @@ export class FixtureApp {
   readonly retrying = signal(false);
   readonly deleted = signal<{ application: Application; index: number } | null>(null);
   readonly purgeAcknowledged = signal(false);
+  private readonly injector = inject(Injector);
+  private readonly saveResult = viewChild.required('saveResult', {read: ElementRef<HTMLElement>});
   readonly saveFeedback = signal<ActionFeedbackState>({ kind: 'idle' });
   readonly deleteFeedback = signal<ActionFeedbackState>({ kind: 'idle' });
   readonly purgeFeedback = signal<ActionFeedbackState>({ kind: 'idle' });
   readonly selectedApplication = computed(() => this.applications().find((application) => application.id === 1));
+  readonly hasDraftChanges = computed(() => {
+    const saved = this.selectedApplication();
+    return saved !== undefined && (this.name().trim() !== saved.name || this.category() !== saved.category ||
+      this.notes() !== saved.notes || this.verified() !== saved.verified);
+  });
   readonly nameError = computed(() => this.name().trim() ? null : '申請名を入力してください。');
   readonly saveDisabled = computed(() => !!this.nameError() || this.unresolved() || !this.selectedApplication());
   readonly approvalDisabled = computed(() => this.listState().kind !== 'ready' || !this.selectedApplication() || this.saving() || this.unresolved());
@@ -253,27 +305,46 @@ export class FixtureApp {
   save(event: Event): void {
     event.preventDefault();
     if (this.saving() || this.saveDisabled()) return;
+    const submitter = (event as SubmitEvent).submitter;
     const outcome = this.saveOutcome();
     const current = this.selectedApplication()!;
     const update: Application = { ...current, name: this.name().trim(), category: this.category(), notes: this.notes(), verified: this.verified() };
     this.saving.set(true);
     this.saveCount.update((count) => count + 1);
-    this.saveFeedback.set({ kind: 'idle' });
+    this.showSaveFeedback({ kind: 'idle' });
     window.setTimeout(() => {
       if (outcome === 'error') {
-        this.saveFeedback.set({ kind: 'error', message: '保存できませんでした。入力は保持されています。' });
+        this.showSaveFeedback({ kind: 'error', message: '保存できませんでした。入力は保持されています。' });
       } else {
         this.storedApplications = this.storedApplications.map((application) => application.id === update.id ? update : application);
         if (outcome === 'unknown') {
           this.unresolved.set(true);
-          this.saveFeedback.set({ kind: 'unknown', message: '保存の応答を確認できません。重複保存を避けるため、保存先の状態を確認してください。' });
+          this.showSaveFeedback({ kind: 'unknown', message: '保存の応答を確認できません。重複保存を避けるため、保存先の状態を確認してください。' }, submitter);
         } else {
           this.applications.set(structuredClone(this.storedApplications));
-          this.saveFeedback.set({ kind: 'success', message: `${update.name}を保存しました。` });
+          this.showSaveFeedback({ kind: 'success', message: `${update.name}を保存しました。` });
         }
       }
       this.saving.set(false);
     }, 550);
+  }
+
+  private showSaveFeedback(state: ActionFeedbackState, submitter?: HTMLElement | null): void {
+    const active = document.activeElement;
+    const bounds = active?.getBoundingClientRect();
+    const visible = bounds && bounds.bottom > 0 && bounds.top < window.innerHeight;
+    this.saveFeedback.set(state);
+    if (!active || active === document.body) return;
+    afterNextRender(() => {
+      // Only follow a disabled submitter. Another field may own the current draft.
+      if (state.kind === 'unknown' && active === submitter &&
+          (document.activeElement === active || document.activeElement === document.body)) {
+        this.saveResult().nativeElement.querySelector('button')?.focus();
+      } else if (visible && document.activeElement === active) {
+        // A changed title or result above the field can move it outside the viewport.
+        active.scrollIntoView({block: 'nearest', inline: 'nearest'});
+      }
+    }, {injector: this.injector});
   }
 
   confirmSave(): void {
@@ -282,7 +353,7 @@ export class FixtureApp {
     window.setTimeout(() => {
       this.applications.set(structuredClone(this.storedApplications));
       const application = this.selectedApplication();
-      this.saveFeedback.set(application
+      this.showSaveFeedback(application
         ? { kind: 'success', message: `保存先で${application.name}の反映を確認しました。` }
         : { kind: 'error', message: '保存先に対象の申請がありません。' });
       this.unresolved.set(false);

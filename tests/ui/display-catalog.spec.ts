@@ -63,9 +63,11 @@ for(const profile of ['guided','dense'])test.describe('表示カタログ '+prof
   const active=profile==='guided'?'dense':'guided';
   {
    await page.getByLabel('プロファイル',{exact:true}).selectOption(active);
-   const expected=active==='guided'?{page:28,section:20,subheading:18,wide:32,normal:16}:{page:24,section:24,subheading:20,wide:24,normal:24};
+   const expected=active==='guided'
+    ? {page:32,legacy:28,section:20,subheading:18,wide:32,normal:16}
+    : {page:26,legacy:24,section:24,subheading:20,wide:24,normal:24};
    await expect(title).toHaveCSS('font-size',expected.page+'px');
-   await expect(legacy).toHaveCSS('font-size',expected.page+'px');
+   await expect(legacy).toHaveCSS('font-size',expected.legacy+'px');
    await expect(section).toHaveCSS('font-size',expected.section+'px');
    await expect(subheading).toHaveCSS('font-size',expected.subheading+'px');
    await expect(region).toHaveCSS('row-gap',expected.wide+'px');

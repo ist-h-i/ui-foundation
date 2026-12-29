@@ -202,3 +202,5 @@ export class HelpText {readonly position=input<'inline'|'above'|'below'>('below'
 export class ShortcutHint {readonly keys=input.required<readonly string[]>();readonly label=input<string|null>(null);readonly position=input<'inline'|'below'>('inline');constructor(){effect(()=>{if(!this.keys().length||this.keys().some(key=>!key.trim())||this.label()!==null&&!this.label()!.trim())throw new Error('ShortcutHint needs nonempty keys and an optional nonempty spoken label.');});}}
 
 export type { DisplayTone, MeterSegment } from './display-model';
+
+export { ReadingPlot, type ReadingPoint } from './reading-plot';

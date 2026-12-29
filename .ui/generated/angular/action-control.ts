@@ -51,6 +51,7 @@ function guardActivation(isBlocked: () => boolean): void {
 
 // Keep the action name and accessories together when the status needs its own row.
 const actionContentStyles = `
+  :host { text-underline-position: under; }
   :host(.ui-action--busy) { flex-wrap: wrap; }
   .ui-action-content {
     display: inline-flex;
@@ -59,6 +60,7 @@ const actionContentStyles = `
     max-inline-size: 100%;
     gap: inherit;
   }
+  .ui-action-label { text-wrap: balance; }
   .ui-action-busy { max-inline-size: 100%; white-space: normal; overflow-wrap: anywhere; }
 `;
 

@@ -170,13 +170,15 @@ function candidateId(t: PlaybackTrackTarget | PlaybackTrack) {
   changeDetection: ChangeDetectionStrategy.OnPush, styles: [editorStyles],
   template: `
     @let active = track();
+    <!-- Bind the live selected property of all three placeholders. With a static
+         attribute WebKit can display a neighbour after the active option leaves. -->
     <label>{{t('track')}}
       <span class="ui-select-control"><select #picker class="ui-field-control" data-track [disabled]="disabled() || !matches().length"
         (change)="select(picker)">
         @if (!matches().length) {
           <option value="">{{t(scene().tracks.length ? 'noResults' : 'empty')}}</option>
         } @else if (!includesActive()) {
-          <option value="" selected disabled>{{t('selection')}}</option>
+          <option value="" disabled [selected]="true">{{t('selection')}}</option>
         }
         @for (track of matches(); track track.id) {
           <option [value]="track.id" [selected]="track === active">{{track.name}}
@@ -234,7 +236,7 @@ function candidateId(t: PlaybackTrackTarget | PlaybackTrack) {
             <label>{{t('object')}}
               <span class="ui-select-control"><select #object class="ui-field-control" data-target-object [disabled]="disabled() || !groups().length"
                 (change)="choose(object.value)">
-                @if (!selected) { <option value="" disabled selected>{{t('selection')}}</option> }
+                @if (!selected) { <option value="" disabled [selected]="true">{{t('selection')}}</option> }
                 @for (group of visibleGroups(); track group.id) {
                   <option [value]="group.id" [selected]="group.id === selected?.group">{{group.label}}</option>
                 }
@@ -244,7 +246,7 @@ function candidateId(t: PlaybackTrackTarget | PlaybackTrack) {
               <label>{{t('target')}}
                 <span class="ui-select-control"><select #property class="ui-field-control" data-target [disabled]="disabled()"
                   (change)="choice.set({group:current.id, property:property.value})">
-                  @if (!selected?.property) { <option value="" disabled selected>{{t('selection')}}</option> }
+                  @if (!selected?.property) { <option value="" disabled [selected]="true">{{t('selection')}}</option> }
                   @for (candidate of current.properties; track candidate.id) {
                     <option [value]="candidate.id" [selected]="candidate.id === selected?.property">{{candidate.target.name}}</option>
                   }

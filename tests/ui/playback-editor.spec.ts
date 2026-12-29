@@ -51,8 +51,17 @@ test('keyboard scene changes reject truncation and preserve a draft across a lan
 test('track search, visibility, locks, ordering and an empty scene with a new target', async ({page}) => {
   await open(page);
   await editor(page).locator('ui-playback-track-list summary').click();
-  await field(page,'track-search').fill('transfer');
-  await expect(field(page,'track').locator('option')).toHaveCount(1);
+  const picker=field(page,'track'), search=field(page,'track-search');
+  for (const id of ['caption','color']) {
+    await search.fill(id);
+    await expect(picker.locator('option:enabled')).toHaveCount(1);
+    await expect(picker.locator('option:enabled')).toHaveJSProperty('value',id);
+    await expect(picker).toHaveValue('');
+    await expect(action(page,'lock')).toHaveCount(0);
+  }
+  await search.fill('transfer');
+  await expect(picker).toHaveValue('transfer');
+  await expect(picker.locator('option')).toHaveCount(1);
   await action(page,'lock').click();
   await expect(action(page,'down')).toBeDisabled();
   await key(page,4000).press('ArrowRight');
@@ -167,6 +176,9 @@ test('a hidden or missing target never falls through to the neighbouring propert
   await expect(property).toHaveValue('');
   await expect(action(page,'add-track')).toBeDisabled();
   expect((await read(page)).scenes[0].tracks.at(-1)).toMatchObject({target:'node0',property:'y'});
+  await property.selectOption(JSON.stringify(['network','node0','x']));
+  await expect(action(page,'add-track')).toBeEnabled();
+  await expect(main(page)).toHaveAttribute('data-revision','1');
 });
 
 test('losing all candidates requires a fresh selection when the only object returns',async({page})=>{
@@ -375,6 +387,106 @@ test('moving and duplicating a selection commits one edit each and rejects colli
   await expect.poll(() => times(page)).toEqual([500,4500,8000]);
   await undo(page);
   await expect.poll(() => times(page)).toEqual([500,1000,4500,5000,8000]);
+});
+
+type MarkerInput = [track:string, time:number, key:string, shift?:boolean];
+// Keep the entire sequence in one task so a render cannot hide a stale selection.
+function burst(page: Page, commands: MarkerInput[]) {
+  return editor(page).locator('ui-playback-timeline').evaluate(async (host,items)=>{
+    for(const [track,time,key,shiftKey=false] of items){
+      const marker=host.querySelector<HTMLElement>('[data-lane="'+track+'"] [data-key="'+time+'"]');
+      if (!marker) throw new Error('Missing marker '+track+' '+time);
+      marker.focus({preventScroll:true});
+      marker.dispatchEvent(new KeyboardEvent('keydown',{key,shiftKey,bubbles:true,cancelable:true}));
+    }
+    // Observe state after both the edit and its deferred selection have rendered.
+    await new Promise<void>(done=>requestAnimationFrame(()=>requestAnimationFrame(()=>requestAnimationFrame(()=>done()))));
+  },commands);
+}
+
+test('marker keys use the last accepted selection before the next render',async({page})=>{
+  await open(page);
+  const pressed=editor(page).locator('ui-playback-timeline [data-key][aria-pressed="true"]');
+  await burst(page,[['transfer',0,'Enter'],['transfer',4000,'Enter',true]]);
+  await expect(pressed).toHaveCount(2);
+  await expect(key(page,0)).toHaveAttribute('aria-pressed','true');
+  await expect(key(page,4000)).toHaveAttribute('aria-pressed','true');
+
+  await burst(page,[['caption',0,'Enter',true],['caption',1000,' ',true],['caption',0,'Enter',true]]);
+  await expect(pressed).toHaveCount(1);
+  await expect(key(page,1000,'caption')).toHaveAttribute('aria-pressed','true');
+  await expect(main(page)).toHaveAttribute('data-revision','0');
+
+  await burst(page,[['transfer',0,'Enter'],['transfer',4000,'Enter',true],['transfer',4000,'ArrowRight']]);
+  await expect.poll(()=>times(page)).toEqual([100,4100,8000]);
+  await expect(main(page)).toHaveAttribute('data-revision','1');
+  await expect(key(page,100)).toHaveAttribute('aria-pressed','true');
+  await expect(key(page,4100)).toHaveAttribute('aria-pressed','true');
+  await undo(page);
+  await expect.poll(()=>times(page)).toEqual([0,4000,8000]);
+});
+
+test('a deferred move respects a newer selection or deselection and its focus', async ({page}) => {
+  await open(page);
+  const move: MarkerInput[] = [['transfer',0,'Enter'],['transfer',4000,'Enter',true],['transfer',4000,'ArrowRight']];
+  await burst(page, [...move,['caption',1000,'Enter']]);
+  await expect.poll(()=>times(page)).toEqual([100,4100,8000]);
+  await expect(main(page)).toHaveAttribute('data-time','1000');
+  await expect(key(page,1000,'caption')).toHaveAttribute('aria-pressed','true');
+  await expect(key(page,1000,'caption')).toBeFocused();
+  await undo(page);
+  await expect.poll(()=>times(page)).toEqual([0,4000,8000]);
+  await burst(page, [...move,['transfer',4000,'Enter',true],['transfer',0,'Enter',true]]);
+  await expect.poll(()=>times(page)).toEqual([100,4100,8000]);
+  await expect(editor(page).locator('[data-key-count]')).toHaveAttribute('data-key-count','0');
+  await expect(main(page)).toHaveAttribute('data-time','0');
+  await expect(key(page,100)).toBeFocused();
+});
+
+test('partial selection follows the original keys when one moves into a former position', async ({page}) => {
+  await open(page);
+  const document = await project(page);
+  const transfer = document.playback.scenes[0].tracks.find((t:{id:string}) => t.id === 'transfer');
+  transfer.keys[1].timeMs = 100;
+  await load(page,document);
+  const move: MarkerInput[] = [['transfer',0,'Enter'],['transfer',100,'Enter',true],['transfer',100,'ArrowRight']];
+  await burst(page, [...move,['transfer',0,'Enter',true]]);
+  await expect.poll(()=>times(page)).toEqual([100,200,8000]);
+  await expect(key(page,100)).toHaveAttribute('aria-pressed','false');
+  await expect(key(page,200)).toHaveAttribute('aria-pressed','true');
+  await expect(field(page,'key-value')).toHaveValue('450');
+  await expect(main(page)).toHaveAttribute('data-time','200');
+  await expect(key(page,100)).toBeFocused();
+  await undo(page);
+  await expect.poll(()=>times(page)).toEqual([0,100,8000]);
+  await burst(page, [...move,['transfer',8000,'Enter',true]]);
+  await expect.poll(()=>times(page)).toEqual([100,200,8000]);
+  await expect(editor(page).locator('[data-key-count]')).toHaveAttribute('data-key-count','3');
+  await expect(main(page)).toHaveAttribute('data-time','8000');
+  await expect(key(page,8000)).toBeFocused();
+  await undo(page);
+  await expect.poll(()=>times(page)).toEqual([0,100,8000]);
+  for (const action of ['ArrowRight','Delete']) {
+    await burst(page,[...move,['caption',1000,'Enter'],['caption',1000,action],['transfer',100,'Enter']]);
+    await expect.poll(()=>times(page)).toEqual([100,200,8000]);
+    await expect(key(page,1000,'caption')).toHaveCount(0);
+    if (action === 'ArrowRight') await expect(key(page,1100,'caption')).toBeVisible();
+    await expect(key(page,200)).toHaveAttribute('aria-pressed','true');
+    await expect(key(page,200)).toBeFocused();
+    await expect(main(page)).toHaveAttribute('data-time','200');
+    await undo(page);
+    await expect(key(page,1000,'caption')).toBeVisible();
+    await undo(page);
+    await expect.poll(()=>times(page)).toEqual([0,100,8000]);
+  }
+  // A queued delete at the reused timestamp must not erase a different key.
+  await burst(page, [...move,['transfer',100,'Enter'],['transfer',100,'Delete']]);
+  await expect.poll(()=>times(page)).toEqual([100,200,8000]);
+  await expect(key(page,200)).toHaveAttribute('aria-pressed','true');
+  await expect(key(page,200)).toBeFocused();
+  await key(page,200).press('Delete');
+  await expect.poll(()=>times(page)).toEqual([100,8000]);
+  await expect(key(page,100)).toHaveAccessibleName(/90$/);
 });
 
 test('drag preview is reversible, snapping uses lane geometry, and keyboard nudges keep focus', async ({page}) => {

@@ -22,7 +22,7 @@ export interface ToolbarItem {
  <div class="ui-toolbar-controls"><ng-content select="[uiToolbarControls]" /></div>
  <div #bar class="ui-toolbar-inner" role="toolbar" [hidden]="!available().length" [attr.aria-label]="label()" [attr.aria-orientation]="direction()" [attr.data-direction]="direction()" [attr.data-overflow]="overflow()" (keydown)="key($event)">
  @for(item of shown();track item.id){@if(item.type==='separator'){<span class="ui-toolbar-separator" role="separator" [attr.aria-orientation]="direction()==='horizontal'?'vertical':'horizontal'"></span>}@else{<button uiAction [attr.data-toolbar-action]="item.id" [attr.tabindex]="tabId()===item.id?0:-1" [icon]="item.icon??null" [emphasis]="item.emphasis??null" [tone]="item.tone??null" [disabled]="disabled()||!!item.disabled" (focus)="activeId.set(item.id)" (click)="choose(item)">{{item.label}}</button>}}
- <ui-menu #more [hidden]="!overflowed().length" [menuId]="controlId()+'-more'" [label]="uiEffective_overflowLabel()" [items]="menuItems()" [disabled]="disabled()" [triggerTabIndex]="tabId()==='__more'?0:-1" [open]="menuOpen()" (openChange)="menuOpen.set($event)" (focusin)="activeId.set('__more')" (selected)="chooseMenu($event)" />
+ <ui-menu [hidden]="!overflowed().length" [menuId]="controlId()+'-more'" [label]="uiEffective_overflowLabel()" [items]="menuItems()" [disabled]="disabled()" [triggerTabIndex]="tabId()==='__more'?0:-1" [open]="menuOpen()" (openChange)="menuOpen.set($event)" (focusin)="activeId.set('__more')" (selected)="chooseMenu($event)" />
  </div></div>
  <div #measure class="ui-toolbar-measure" aria-hidden="true" inert>@for(item of available();track item.id){@if(item.type==='separator'){<span class="ui-toolbar-separator" [attr.data-measure-item]="item.id"></span>}@else{<button uiAction tabindex="-1" [attr.data-measure-item]="item.id" [icon]="item.icon??null" [emphasis]="item.emphasis??null" [tone]="item.tone??null">{{item.label}}</button>}}<button uiAction data-measure-more tabindex="-1">{{uiEffective_overflowLabel()}}</button></div>`,
     styles: `:host{display:block;box-sizing:border-box;min-inline-size:0;max-inline-size:100%;padding:var(--ui-space-control-gap);background:var(--ui-color-surface);color:var(--ui-color-text);border:var(--ui-border-control) solid var(--ui-color-border);border-radius:var(--ui-radius-control);font-family:var(--ui-font-body);font-size:var(--ui-text-body);line-height:var(--ui-leading-body);}:host([hidden]),[hidden]{display:none!important;}:host([data-appearance='plain']){border-color:transparent;padding:0;background:transparent;}:host([data-appearance='plain'][data-fixed]:not([data-fixed='none'])){background:var(--ui-color-background);}:host([data-fixed="top"]){position:sticky;inset-block-start:0;z-index:1;}:host([data-fixed="bottom"]){position:sticky;inset-block-end:0;z-index:1;}.ui-toolbar-layout{display:flex;flex-wrap:wrap;align-items:end;gap:var(--ui-space-control-gap);}.ui-toolbar-layout[data-direction="vertical"]{display:block;}.ui-toolbar-controls{flex:1 1 var(--ui-size-form-label);min-inline-size:0;max-inline-size:100%;}.ui-toolbar-controls:empty{display:none;}.ui-toolbar-inner{flex:3 1 var(--ui-size-form-label);display:flex;flex-wrap:wrap;align-items:center;gap:var(--ui-space-control-gap);min-inline-size:0;}.ui-toolbar-inner[data-overflow="wrap"]{flex-wrap:wrap;}.ui-toolbar-inner[data-direction="vertical"]{flex-direction:column;align-items:stretch;}.ui-toolbar-inner>button{flex:0 1 auto;}.ui-toolbar-inner>ui-menu{min-inline-size:0;flex:0 1 auto;}.ui-toolbar-separator{align-self:stretch;min-inline-size:var(--ui-border-control);background:var(--ui-color-border);}.ui-toolbar-inner[data-direction="vertical"]>.ui-toolbar-separator{min-block-size:var(--ui-border-control);}.ui-toolbar-measure{position:fixed;inset-block-start:0;inset-inline-start:0;display:flex;align-items:center;gap:var(--ui-space-control-gap);inline-size:max-content;visibility:hidden;pointer-events:none;}.ui-toolbar-measure>*{flex:0 0 auto;max-inline-size:none;}` })
@@ -43,7 +43,6 @@ export class Toolbar {
     private readonly fitting = signal<ReadonlySet<string>>(new Set());
     private readonly bar = viewChild<ElementRef<HTMLElement>>('bar');
     private readonly measure = viewChild<ElementRef<HTMLElement>>('measure');
-    private readonly more = viewChild(Menu);
     private readonly element = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
     private readonly injector = inject(Injector);
     private focusJob: AfterRenderRef | null = null;
@@ -160,13 +159,19 @@ export class Toolbar {
     } }, { injector: this.injector }); }
     private buttons(): HTMLButtonElement[] { const bar = this.bar()?.nativeElement; return bar ? Array.from(bar.querySelectorAll<HTMLButtonElement>('button[data-toolbar-action],ui-menu>button')).filter(button => !button.disabled && !!button.getClientRects().length) : []; }
     private focusId(id: string | null): boolean {
-        if (id === '__more') {
-            this.more()?.focusTrigger();
-            return !!this.bar()?.nativeElement.querySelector('ui-menu')?.contains(this.element.ownerDocument.activeElement);
-        }
-        const button = this.buttons().find(button => button.dataset['toolbarAction'] === id);
-        button?.focus();
-        return !!button && this.element.ownerDocument.activeElement === button;
+        const button = this.buttons().find(candidate => id === '__more'
+            ? candidate.matches('ui-menu > button')
+            : candidate.dataset['toolbarAction'] === id);
+        return !!button && this.focusButton(button);
+    }
+    private focusButton(button: HTMLButtonElement): boolean {
+        button.focus({ preventScroll: true });
+        if (this.element.ownerDocument.activeElement !== button)
+            return false;
+        // A partly visible action may be left clipped by native focus scrolling.
+        // The action's scroll margin includes its focus ring.
+        button.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+        return true;
     }
     protected choose(item: ToolbarItem): void {
         if (!this.disabled() && !item.disabled && item.type !== 'separator')
@@ -215,6 +220,8 @@ export class Toolbar {
             default: return;
         }
         event.preventDefault();
-        buttons[(next + buttons.length) % buttons.length]?.focus();
+        const target = buttons[(next + buttons.length) % buttons.length];
+        if (target)
+            this.focusButton(target);
     }
 }

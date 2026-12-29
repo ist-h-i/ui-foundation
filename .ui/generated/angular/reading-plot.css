@@ -1,0 +1,233 @@
+/* A sequence of real buttons on a wide plot, one native slider at touch widths.
+   The slider thumb's centre follows the same interval as the line and bar marks. */
+:host {
+  display: block;
+  min-inline-size: 0;
+  container: ui-readings / inline-size;
+  font: var(--ui-weight-body) var(--ui-text-small)/var(--ui-leading-control) var(--ui-font-body);
+  color: var(--ui-color-text);
+  font-variant-numeric: tabular-nums;
+}
+:host([hidden]):not([hidden="until-found" i]) { display: none; }
+* { box-sizing: border-box; }
+.graph {
+  padding-block-start: max(var(--ui-space-field), var(--ui-text-caption));
+  color: var(--ui-color-muted);
+}
+.plot {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  grid-template-rows: var(--ui-size-chart) max(var(--ui-size-control), calc(var(--ui-text-small) * 2.5));
+  position: relative;
+}
+/* Axis text sizes its own track. A localized decimal or scientific notation
+   can be wider than a two-digit integer without covering a mark. */
+.axes {
+  grid-area: 1 / 1 / 2 / 3;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-content: space-between;
+}
+.grid-line {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: subgrid;
+  grid-template-rows: 0;
+  align-items: center;
+  font-size: var(--ui-text-caption);
+}
+.grid-line::before {
+  content: "";
+  grid-area: 1 / 2;
+  border-block-end: var(--ui-border-control) dashed var(--ui-color-divider);
+}
+.grid-line span {
+  grid-area: 1 / 1;
+  min-inline-size: calc(var(--ui-text-caption) * 3);
+  text-align: end;
+  padding-inline-end: var(--ui-space-control-x);
+  white-space: nowrap;
+}
+.grid-line.narrow, .scrub { display: none; }
+.line {
+  grid-area: 1 / 2;
+  position: relative;
+  justify-self: center;
+  block-size: 100%;
+  overflow: visible;
+  color: var(--ui-color-series);
+  stroke-width: var(--ui-border-focus);
+}
+.wash {
+  opacity: var(--ui-opacity-series);
+  mask-image: linear-gradient(currentColor, transparent);
+}
+.bars {
+  grid-area: 1 / 2 / 3 / 3;
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+}
+.sample {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: subgrid;
+  grid-row: span 2;
+  position: relative;
+  min-inline-size: 0;
+}
+.measure {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  position: relative;
+}
+.measure::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  border-block-end: var(--ui-border-control) solid var(--ui-color-divider);
+}
+.mark {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 0;
+  place-items: center;
+  inline-size: min(100%, var(--ui-size-bar));
+  border-radius: var(--ui-radius-mark) var(--ui-radius-mark) 0 0;
+  background: linear-gradient(var(--ui-color-series), var(--ui-color-series-end));
+}
+.current .mark { background: var(--ui-color-link); }
+.curve { font-weight: var(--ui-weight-medium); }
+.curve .mark { background: none; }
+.curve .mark::before, .curve .current .mark::after {
+  content: "";
+  grid-area: 1 / 1;
+  inline-size: calc(var(--ui-border-focus) * 3);
+  aspect-ratio: 1;
+  border-radius: var(--ui-radius-pill);
+  border: var(--ui-border-icon, var(--ui-border-control)) solid var(--ui-color-series);
+  background: var(--ui-color-surface);
+}
+.curve .current .mark::before {
+  inline-size: calc(var(--ui-border-focus) * 6);
+  border: var(--ui-border-focus) solid var(--ui-color-link);
+  box-shadow: 0 0 0 var(--ui-space-control-y) color-mix(in srgb, var(--ui-color-link) calc(var(--ui-opacity-series) * var(--ui-opacity-guide) * 100%), transparent);
+}
+.curve .current .mark::after { background: var(--ui-color-link); border: 0; }
+.curve .current .measure::before {
+  content: "";
+  position: absolute;
+  inset-block: calc(-1 * var(--ui-space-control-y)) 0;
+  border-inline-start: var(--ui-border-control) solid var(--ui-color-link);
+  opacity: var(--ui-opacity-guide);
+}
+.curve .current .mark { position: relative; }
+.tick { display: grid; align-items: center; justify-content: center; white-space: nowrap; }
+.current .tick bdi {
+  font-weight: var(--ui-weight-heading);
+  color: var(--ui-color-cursor-text);
+  background: var(--ui-color-cursor-surface);
+  border-radius: var(--ui-radius-choice);
+  padding: 0 var(--ui-space-control-gap);
+  line-height: calc(var(--ui-leading-control) + 0.4);
+}
+button {
+  cursor: pointer;
+  position: absolute;
+  inset: 0;
+  inline-size: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  border-radius: var(--ui-radius-choice);
+}
+.sample:has(button:hover) .tick { text-decoration: underline; }
+button:focus-visible, .graph:has(input:focus-visible) {
+  outline: var(--ui-border-focus) solid var(--ui-color-focus);
+  outline-offset: var(--ui-border-focus-offset);
+}
+.scrub {
+  grid-area: 1 / 2 / 3 / 3;
+  justify-self: center;
+  align-items: stretch;
+  justify-items: center;
+  position: relative;
+}
+.scrub input[type="range"] {
+  display: block;
+  inline-size: calc(100% + var(--ui-size-icon));
+  block-size: 100%;
+  margin: 0;
+  appearance: none;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: ew-resize;
+  touch-action: pan-y;
+  outline: none;
+}
+.scrub input::-webkit-slider-thumb {
+  appearance: none;
+  inline-size: var(--ui-size-icon);
+  block-size: var(--ui-size-icon);
+  background: transparent;
+}
+.scrub input::-moz-range-thumb {
+  inline-size: var(--ui-size-icon);
+  block-size: var(--ui-size-icon);
+  border: 0;
+  background: transparent;
+}
+.scrub input::-moz-range-track { background: transparent; }
+/* The range thumb extends half its own width beyond each endpoint. Keep it
+   inside the plot. A dense line only needs a circle at the selected point. */
+.dense .plot { padding-inline: calc(var(--ui-size-icon) / 2); }
+.curve.dense .sample:not(.current) .mark::before { content: none; }
+.dense .scrub { display: grid; }
+.dense button, .dense .secondary { display: none; }
+/* A dense series has less than one time label per cell. Let the ticks in
+   the outer eighth grow toward the middle, including the second time slot. */
+.dense .tick.leading { justify-content: start; }
+.dense .tick.trailing { justify-content: end; }
+@container ui-readings (max-width: 44rem) {
+  /* Reserve room for adjacent measurements on a narrow slider. */
+  .curve { font-weight: inherit; }
+  .curve .mark::before, .curve .current .mark::after { inline-size: calc(var(--ui-border-focus) * 2); }
+  .curve .sample:not(.current) .mark::before { border-width: var(--ui-border-control); }
+  .curve .current .mark::before { inline-size: calc(var(--ui-border-focus) * 5); }
+  .plot { grid-template-columns: minmax(0, 1fr) max-content; grid-template-rows: var(--ui-size-chart-small) max(var(--ui-size-control), calc(var(--ui-text-small) * 2.5)); }
+  .grid-line.wide, .secondary, button { display: none; }
+  .grid-line.narrow { display: grid; }
+  .grid-line::before, .line, .bars, .scrub { grid-column: 1; }
+  .grid-line span {
+    grid-column: 2;
+    min-inline-size: calc(var(--ui-text-caption) * 2);
+    padding-inline: var(--ui-space-control-gap) 0;
+  }
+  .scrub { display: grid; }
+  .mark { inline-size: min(100%, calc(var(--ui-size-bar) / 2)); }
+  .tick { font-size: var(--ui-text-caption); }
+  .current { z-index: 1; }
+  .scrub { z-index: 2; }
+  .current:first-child .tick { justify-content: start; }
+  .current:last-child .tick { justify-content: end; }
+}
+@container ui-readings (max-width: 18rem) {
+  .sample:not(.current) .tick { display: none; }
+  .tick { font-size: var(--ui-text-small); }
+  .bars { position: relative; }
+  .current { position: static; }
+  .bars .current .tick { position: absolute; inset: var(--ui-size-chart-small) 0 0; justify-content: center; }
+}
+@media (forced-colors: active) {
+  .line { color: currentColor; }
+  .wash { display: none; }
+  /* Borders would add height to zero and very small readings. */
+  .graph:not(.curve) .mark { forced-color-adjust: none; background: CanvasText; }
+  .graph:not(.curve) .current .mark { background: Highlight; }
+  .current .tick bdi { text-decoration: underline; }
+  .scrub { opacity: 0; }
+}

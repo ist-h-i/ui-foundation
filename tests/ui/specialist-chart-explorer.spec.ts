@@ -3,6 +3,203 @@ import {openSpecialistCatalog,openSpecialistSurface,profiles} from './specialist
 
 test.use({reducedMotion:'reduce'});
 
+test('the chart table uses y for scatter times and value for line times, preserving missing values', async ({page}) => {
+  await page.goto('/catalog/static-runtime');
+  const id = await page.evaluate(() => (window as any).__runtime.create('Chart', {
+    kind:'scatter', locale:'en-GB', timeZone:'UTC', dateTimeOptions:{hour:'2-digit',minute:'2-digit',hourCycle:'h23'},
+    yAxis:{type:'time',label:'Time'}, series:[{id:'s',label:'Series',points:[
+      {id:'a',label:'First',x:1,y:1791248400000,value:7}, {id:'b',label:'Second',x:2,y:1791252000000,value:9},
+    ]}],
+  }));
+  const chart = page.locator(`[data-runtime-id="${id}"]`);
+  const cells = chart.locator('tbody tr').first().locator('td');
+  await expect(cells.nth(1)).toHaveText('7');
+  await expect(cells.nth(2)).toContainText('01:00');
+  await expect(cells.nth(2)).toContainText('1791248400000');
+  await page.evaluate(id => (window as any).__runtime.update(id, {
+    kind:'line', series:[{id:'s',label:'Series',points:[
+      {id:'a',label:'First',value:1791252000000}, {id:'b',label:'Missing',value:null},
+    ]}],
+  }), id);
+  await expect(cells.nth(1)).toContainText('02:00');
+  await expect(cells.nth(1)).toContainText('1791252000000');
+  await expect(cells.nth(2)).not.toContainText(/\d:\d\d/);
+  await expect(chart.locator('tbody tr').nth(1)).not.toContainText(/\d:\d\d/);
+  await expect(chart.locator('svg')).toBeVisible();
+  await expect(chart.getByRole('alert')).toHaveCount(0);
+  await page.evaluate(id => (window as any).__runtime.update(id, {
+    timeZone:'', numberOptions:{style:'percent'},
+  }), id);
+  await expect(chart.getByRole('alert')).toBeVisible();
+  await expect(cells.nth(1)).toHaveText('1791252000000');
+  await page.evaluate(id => (window as any).__runtime.update(id, {compact:true}), id);
+  await expect.soft(cells.nth(1)).toHaveText('1791252000000');
+  await page.evaluate(id => (window as any).__runtime.update(id, {timeZone:'UTC'}), id);
+  await expect.soft(cells.nth(1)).toContainText('1791252000000');
+  await expect(cells.nth(1)).toContainText('02:00');
+  await expect(chart.getByRole('alert')).toHaveCount(0);
+  expect(await page.evaluate(id => (window as any).__runtime.inspect(id).errors, id)).toEqual([]);
+});
+
+test('time axes preserve irregular endpoints when the calendar suggests a nearby tick', async ({page}) => {
+  await page.setViewportSize({width:320, height:800});
+  await page.goto('/catalog/static-runtime');
+  const id = await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+    const start = Date.UTC(2026,9,6,1), end = Date.UTC(2026,9,6,5,20);
+    return (window as any).__runtime.create('Chart', {
+      kind:'line', locale:'ja-JP', timeZone:'Asia/Tokyo', legend:false,
+      dateTimeOptions:{year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'},
+      xAxis:{type:'time',label:'X',min:start,max:end}, yAxis:{type:'value',label:'Y'},
+      series:[{id:'s',label:'Series',points:[
+        {id:'a',label:'First',x:start,value:1},{id:'b',label:'Last',x:end,value:2},
+      ]}],
+    });
+  });
+  const chart = page.locator(`[data-runtime-id="${id}"]`);
+  await expect(chart.locator('svg')).toBeVisible();
+  const labels = chart.locator('svg text').filter({hasText:/\d:\d\d/});
+  for (const kind of ['line','bar']) {
+    await page.evaluate(({id,kind}) => (window as any).__runtime.update(id,{kind}), {id,kind});
+    for (const time of ['10:00','14:20']) await expect.soft(labels.filter({hasText:time}),kind).toHaveCount(1);
+  }
+  await page.evaluate(id => {
+    const start = Date.UTC(2026,4,1), end = Date.UTC(2026,9,1);
+    (window as any).__runtime.update(id, {
+      kind:'line', locale:'en-US', timeZone:'UTC', xAxis:{type:'time',label:'X'},
+      dateTimeOptions:{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'},
+      series:[{id:'s',label:'Months',points:[
+        {id:'a',label:'First',x:start,value:1},{id:'b',label:'Last',x:end,value:2},
+      ]}],
+    });
+  }, id);
+  const days = ['May 1, 2026','October 1, 2026'];
+  const words = async () => (await chart.locator('svg text').allTextContents()).join(' ');
+  for (const day of days) await expect.poll(words).toContain(day);
+  const report = await chart.evaluate(host => {
+    const nodes = Array.from(host.querySelectorAll('svg text'));
+    const frame = host.querySelector('.ui-specialist-plot-scroll')!.clientWidth;
+    const bounds = nodes.map(node => node.getBoundingClientRect());
+    return {
+      words: nodes.map(node => node.textContent).join(' '),
+      oversized: bounds.filter(box => box.width > frame + 1).length,
+      overlap: bounds.some((a, index) => bounds.slice(index+1).some(b =>
+        a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1)),
+    };
+  });
+  for (const day of days) expect(report.words).toContain(day);
+  expect(report).toMatchObject({oversized:0, overlap:false});
+  await expect(chart.locator('tbody tr')).toHaveCount(2);
+  await expect(chart.getByRole('alert')).toHaveCount(0);
+  expect(await page.evaluate(id => (window as any).__runtime.inspect(id).errors, id)).toEqual([]);
+});
+
+test('a compact time plot keeps one minute much shorter than four hours', async ({page}) => {
+  await page.setViewportSize({width:1280, height:720});
+  await page.goto('/catalog/static-runtime');
+  const id = await page.evaluate(() => {
+    const start = Date.UTC(2026,9,6,1);
+    return (window as any).__runtime.create('Chart', {
+      kind:'line', compact:true, locale:'ja-JP', timeZone:'Asia/Tokyo',
+      dateTimeOptions:{hour:'2-digit',minute:'2-digit',hourCycle:'h23'},
+      xAxis:{type:'time',label:'Time',min:start-600000,max:start+250*60000},
+      yAxis:{type:'value',label:'Value',min:0,max:10},
+      series:[{id:'s',label:'Readings',points:[0,1,240].map((minutes,i) => ({
+        id:String(i),label:'Reading '+i,x:start+minutes*60000,value:[2,8,5][i],
+      }))}],
+    });
+  });
+  const chart = page.locator(`[data-runtime-id="${id}"]`);
+  for (const time of ['10:00','10:01','14:00']) await expect(chart.locator('tbody')).toContainText(time);
+  await expect(chart.locator('svg')).toBeVisible();
+  await expect(chart.locator('svg text')).toHaveCount(0);
+  const centers = await chart.evaluate(host => Array.from(host.querySelectorAll('svg path'))
+    .map(p => p.getBoundingClientRect())
+    .filter(box => box.width > 0 && box.height > 0 && Math.abs(box.width-box.height) < 0.1)
+    .map(box => box.left+box.width/2).sort((a,b) => a-b));
+  expect(centers).toHaveLength(3);
+  const [first, next, last] = centers;
+  expect(last-first).toBeGreaterThan(240);
+  expect((next-first)/(last-first)).toBeCloseTo(1/240, 3);
+});
+
+test('a time axis follows visible series while the category axis retains all of its labels', async ({page}) => {
+  await page.setViewportSize({width:320,height:800});
+  await page.goto('/catalog/static-runtime');
+  const id = await page.evaluate(() => {
+    document.documentElement.style.fontSize = '200%';
+    const start = Date.UTC(2026,9,6,1);
+    return (window as any).__runtime.create('Chart', {
+      kind:'line', locale:'ja-JP', timeZone:'Asia/Tokyo', legend:false,
+      xAxis:{type:'category',label:'Group'}, yAxis:{type:'time',label:'Time'},
+      dateTimeOptions:{year:'numeric',month:'long',day:'numeric',hour:'2-digit',minute:'2-digit',hourCycle:'h23'},
+      hiddenSeries:['other'], series:[
+        {id:'visible',label:'Visible',points:Array.from('ABCDEFGH', (label,i) => ({id:label,label,value:start+i*3600000/7}))},
+        {id:'other',label:'Other',points:Array.from({length:2},(_,i) => ({
+          id:String(i),label:'Hidden category #'+i,value:0,
+        }))},
+      ],
+    });
+  });
+  const chart = page.locator(`[data-runtime-id="${id}"]`);
+  const labels = chart.locator('svg text');
+  await expect(labels.filter({hasText:/^[A-H]$/})).toHaveCount(8);
+  const words = await labels.allTextContents();
+  for (const i of [0,1]) expect(words.join(' ').replace(/\s+/g,' ')).toContain('Hidden category #'+i);
+  for (const time of ['10:00','11:00']) await expect(labels.filter({hasText:time})).toHaveCount(1);
+  await expect.soft(labels.filter({hasText:/6日/}).first()).toBeVisible();
+  await expect.soft(labels.filter({hasText:/1970/})).toHaveCount(0);
+  const bounds = await chart.evaluate(host => {
+    const svg = host.querySelector('svg')!;
+    const plot = svg.getBoundingClientRect();
+    const frame = svg.closest('.ui-specialist-plot-scroll')!.clientWidth;
+    const nodes = Array.from(svg.querySelectorAll('text'));
+    const boxes = nodes.map(node => node.getBoundingClientRect());
+    return {
+      categories:nodes.filter(node => /^[A-H]$/.test(node.textContent ?? '')).length,
+      clipped:boxes.some(r => r.width > frame+1 || r.left < plot.left-1 || r.right > plot.right+1 || r.top < plot.top-1 || r.bottom > plot.bottom+1),
+      overlap:boxes.some((a,i) => boxes.slice(i+1).some(b =>
+        a.left < b.right-1 && b.left < a.right-1 && a.top < b.bottom-1 && b.top < a.bottom-1)),
+    };
+  });
+  expect(bounds).toEqual({categories:8,clipped:false,overlap:false});
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+});
+
+test('heatmap labels fit in numeric order regardless of point insertion order', async ({page}) => {
+  await page.setViewportSize({width:320,height:830});
+  await page.goto('/catalog/static-runtime');
+  const render = async (sorted:boolean) => {
+    const id = await page.evaluate(sorted => {
+      document.documentElement.style.fontSize = '200%';
+      const xs = [0,1000000001,1,1000000000,...Array.from({length:16},(_,i) => i+2)];
+      if (sorted) xs.sort((a,b) => a-b);
+      return (window as any).__runtime.create('Chart', {
+        kind:'heatmap',legend:false,xAxis:{type:'category',label:'X'},yAxis:{type:'category',label:'Y'},
+        series:[{id:'s',label:'Readings',points:xs.map(x => ({id:String(x),label:'Group '+x,x,y:21,value:x%3+1}))}],
+      });
+    }, sorted);
+    const chart = page.locator(`[data-runtime-id="${id}"]`);
+    const ticks = ['1000000000','1000000001'];
+    for (const tick of ticks) await expect(chart.locator('svg').getByText(tick,{exact:true})).toHaveCount(1);
+    // A resize can replace individual SVG labels. Query and measure in the same browser task.
+    const result = await chart.evaluate((host, ticks) => {
+      const svg = host.querySelector('svg')!;
+      const nodes = Array.from(svg.querySelectorAll('text'));
+      const [a,b] = ticks.map(tick => nodes.find(n => n.textContent === tick)!.getBoundingClientRect());
+      return {width:svg.getBoundingClientRect().width, gap:b.left-a.right, minTick:Math.min(a.width,b.width)};
+    }, ticks);
+    expect(result.minTick).toBeGreaterThan(0);
+    expect(result.gap).toBeGreaterThan(0);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+    await page.evaluate(id => (window as any).__runtime.destroy(id),id);
+    return result.width;
+  };
+  const mixed = await render(false);
+  const ordered = await render(true);
+  expect(mixed).toEqual(ordered);
+});
+
 for(const profile of profiles){
  test(profile+': heatmap paints real cells, rejects an incompatible explicit axis, and restores the same data',async({page},info)=>{
   await openSpecialistCatalog(page,profile);

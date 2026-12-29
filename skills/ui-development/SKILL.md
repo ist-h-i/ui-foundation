@@ -37,11 +37,14 @@ Keep the current format during routine work. Version 0.9.0 accepts existing v1 a
 
 ## Design and synchronize
 
+Use [one spacing scale and a content-driven grid](references/token-design.md#apply-a-single-scale-across-pages-and-components) for each page and component. Check the current project roles before adding styles.
+
 Check [text and box size](references/component-checks.md#text-and-box-size) before styling even an empty output. Use `font-size: var(--ui-text-body)` for text. Omit unnecessary minimums or use a size role such as `min-block-size: var(--ui-size-control)` for a control. Check the CSS property against the token category.
 
 When planning a screen, changing a workflow or selecting components, read the [screen design and component selection guide](references/screen-design.md). For a localized implementation fix, read only the relevant existing contracts and checks. Confirm that the installed version exposes the APIs used in the design.
 
 1. Identify the user's immediate task, the information they need to decide, and the actions and recovery paths they need. Determine the expected devices and usage conditions from app context.
+   Sketch the first view at a wide and narrow width. Name its [visual focus](references/screen-design.md#give-the-task-a-visual-focus) and the facts someone should see before acting. Compare the rendered views with those choices after implementing them.
 2. Reuse the app's components and choose a valid profile. Apply a profile to a particular region with `data-ui-profile`. Keep focus, form input, and active requests when the profile changes.
 3. Use primitive values in YAML and refer to semantic roles from application styles. Use `bg-color-action` for an action background, `text-color-on-action` for its text, and `text-size-body` for a text size. Create a separate semantic role when two uses have different meanings, even if their current values match.
 4. For a design configuration change, edit the app's YAML. Review `sync --dry-run`, run `sync`, then run `check` with the installed CLI from the app root. Keep business logic in app-owned code and managed output under generator ownership.

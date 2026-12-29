@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import {test} from 'node:test';
 import {validatePlayback, evaluatePlayback, type PlaybackDocument, type PlaybackTrack} from '../../templates/angular/playback-model.ts';
-import {applyPlaybackEdit, type PlaybackEdit} from '../../templates/angular/playback-editor-model.ts';
+import {applyPlaybackEdit, keyEditApplied, type PlaybackEdit} from '../../templates/angular/playback-editor-model.ts';
 
 const motion: PlaybackTrack = {
   id: 't', name: 'Move', property: 'x', target: 'node', pageId: 'a', kind: 'number',
@@ -80,4 +80,32 @@ test('an invalid inspector value or a colliding time cannot overwrite a previous
   assert.equal(evaluatePlayback(inserted,6).samples[0].value,2);
   assert.throws(() => applyPlaybackEdit(inserted,{...ids,type:'add-key',key}), /collision/);
   assert.deepEqual(times(doc),[0,5,8]);
+});
+
+test('selection follows only the affected keys of an adopted edit', () => {
+  const doc = documentOf(), original = doc.scenes[0];
+  const apply = (command: PlaybackEdit) => applyPlaybackEdit(doc,command).scenes[0];
+  const group = {...ids,type:'move-keys',times:[0,5],deltaMs:5} as const;
+  assert.equal(keyEditApplied(original,apply(group),group),true);
+  const move = {...group,deltaMs:1};
+  const copy = {...move,type:'duplicate-keys'} as const;
+  const shifted = apply(move), duplicated = apply(copy);
+  assert.equal(keyEditApplied(original,duplicated,copy),true);
+  assert.equal(keyEditApplied(original,duplicated,move),false);
+  assert.equal(keyEditApplied(original,shifted,copy),false);
+  assert.equal(keyEditApplied(original,apply({...move,times:[0]}),move),false);
+  const key = {timeMs:3,value:4,curve:'step'} as const;
+  const add = {...ids,type:'add-key',key} as const;
+  const update = {...ids,type:'update-key',timeMs:5,key} as const;
+  const remove = {...ids,type:'remove-keys',times:[0,5]} as const;
+  assert.equal(keyEditApplied(original,apply(add),add),true);
+  assert.equal(keyEditApplied(original,apply(update),update),true);
+  assert.equal(keyEditApplied(original,apply(add),update),false);
+  assert.equal(keyEditApplied(original,apply({...update,key:{...key,curve:'ease'}}),update),false);
+  assert.equal(keyEditApplied(original,apply({...update,key:{...key,value:2}}),update),false);
+  assert.equal(keyEditApplied(original,apply(remove),remove),true);
+  assert.equal(keyEditApplied(original,apply({...remove,times:[0]}),remove),false);
+  assert.equal(keyEditApplied(original,{...shifted,id:'other'},move),false);
+  const concurrent = applyPlaybackEdit(applyPlaybackEdit(doc,move),add).scenes[0];
+  assert.equal(keyEditApplied(original,concurrent,move),true);
 });

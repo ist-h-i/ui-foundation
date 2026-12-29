@@ -1,0 +1,36 @@
+/* The shell and the script-free journal share the exact same profile CSS. */
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  background: var(--ui-color-canvas);
+  scroll-padding-block: var(--ui-space-field) calc(var(--ui-space-frame) + var(--ui-size-nav-height));
+}
+body { margin: 0; }
+[hidden]:not([hidden="until-found" i]) { display: none !important; }
+:where(button, a, input, textarea, select, summary) {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+:where(button, input, textarea, select) {
+  font: inherit;
+  color: inherit;
+}
+:where(button, a, summary) { cursor: pointer; }
+:where(button, summary, a, [tabindex], input, textarea, select):focus-visible {
+  outline: var(--ui-border-focus) solid var(--ui-color-focus);
+  outline-offset: var(--ui-border-focus-offset);
+}
+:where(h1, h2, h3, p, figure, ul, ol) { margin: 0; }
+:where(h1, h2, h3) {
+  font-family: var(--ui-font-heading);
+  line-height: var(--ui-leading-heading);
+  font-weight: var(--ui-weight-heading);
+}
+:where(h2) { font-size: var(--ui-text-section-title); }
+:where(h3) { font-size: var(--ui-text-subheading); }
+:where(a) { color: var(--ui-color-link); }
+:where(button:disabled) { cursor: not-allowed; }
+[data-ui-profile="flow"] { color-scheme: dark; }
+[data-ui-profile="coast"], [data-ui-profile="print"] { color-scheme: light; }
+@media (forced-colors: active) {
+  :where(button, a, [tabindex], input):focus-visible { outline-color: currentColor; }
+}

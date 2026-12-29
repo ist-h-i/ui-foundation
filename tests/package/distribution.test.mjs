@@ -39,8 +39,11 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   assert.ok(manifest.publishConfig.tag && manifest.publishConfig.tag !== 'latest', 'A separate candidate tag is required');
   assert.equal(manifest.bin['ui-foundation'], 'dist/cli.js');
   for (const name of ['README.md', 'README.ja.md', 'LICENSE', 'dist/cli.js', 'dist/check-ui.cjs', 'dist/CLI-NOTICE.txt', 'dist/CHECKER-NOTICE.txt', 'dist/CLI-DEPENDENCIES.json',
-    'templates/angular/index.ts', 'templates/angular/stable-messages.ts', 'skills/ui-development/SKILL.md', 'skills/ui-development/references/examples/locale-adapter.ts', 'docs/commands.en.md', 'docs/components.en.md', 'docs/ui-library-consumer-guide.en.md',
-    'examples/ui.config.example.yaml', 'examples/ui.config.example.en.yaml', 'assets/pdf-source/FONT-MAPPING.json', 'assets/third-party/THIRD-PARTY-NOTICES.txt',
+    'templates/angular/index.ts', 'templates/angular/composition.css', 'templates/angular/reading-plot.ts',
+    'templates/angular/reading-plot-model.ts', 'templates/angular/reading-plot.css', 'templates/angular/stable-messages.ts', 'skills/ui-development/SKILL.md', 'skills/ui-development/references/examples/locale-adapter.ts', 'docs/commands.en.md', 'docs/components.en.md', 'docs/ui-library-consumer-guide.en.md',
+    'examples/ui.config.example.yaml', 'examples/ui.config.example.en.yaml', 'examples/ui.config.showcase.yaml',
+    'examples/gallery/overview.jpg', 'examples/gallery/overview-en.jpg',
+    'assets/pdf-source/FONT-MAPPING.json', 'assets/third-party/THIRD-PARTY-NOTICES.txt',
     'assets/third-party/FOUNDATION-NOTICES.txt', 'docs/ui-library-api.json', 'docs/components.ja.md', 'docs/ui-library-consumer-guide.ja.md', 'docs/npm-beta-readiness.ja.md', 'docs/npm-beta-release-notes.ja.md', 'docs/commands.ja.md']) {
     assert.ok(paths.includes(name), `missing package resource: ${name}`);
   }
@@ -52,7 +55,7 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   const checkerModules = paths.filter(path => /^dist\/checker\/(?:vendor\/)?[a-z0-9-]+\.cjs$/.test(path));
   assert.ok(checkerModules.includes('dist/checker/scanner.cjs'));
   assert.ok(checkerModules.includes('dist/checker/vendor/tailwindcss.cjs'));
-  for (const path of paths) assert.ok(allowedDocs.includes(path) || checkerModules.includes(path) || /^(?:package\.json|README(?:\.ja)?\.md|LICENSE|dist\/(?:cli\.js|check-ui\.cjs|CLI-NOTICE\.txt|CHECKER-NOTICE\.txt|CLI-DEPENDENCIES\.json)|templates\/angular\/.*|skills\/ui-development\/.*|examples\/ui\.config\.example(?:\.en)?\.yaml|assets\/(?:pdf-source|third-party)\/.*)$/.test(path), `unexpected packed file: ${path}`);
+  for (const path of paths) assert.ok(allowedDocs.includes(path) || checkerModules.includes(path) || /^(?:package\.json|README(?:\.ja)?\.md|LICENSE|dist\/(?:cli\.js|check-ui\.cjs|CLI-NOTICE\.txt|CHECKER-NOTICE\.txt|CLI-DEPENDENCIES\.json)|templates\/angular\/.*|skills\/ui-development\/.*|examples\/gallery\/overview(?:-en)?\.jpg|examples\/ui\.config\.(?:example(?:\.en)?|showcase)\.yaml|assets\/(?:pdf-source|third-party)\/.*)$/.test(path), `unexpected packed file: ${path}`);
   const consumer = resolve(root, 'consumer'); await mkdir(consumer);
   await writeFile(resolve(consumer, 'package.json'), '{"private":true,"type":"module"}');
   run('npm', ['install', '--offline', '--ignore-scripts', '--omit=dev', '--no-audit', '--no-fund', '--package-lock=false', candidate.tarball], consumer);
@@ -97,6 +100,18 @@ test('packed CLI works offline without checkout dependencies and preserves gener
     assert.throws(() => cli(command, flag), /Unknown option/);
   }
   assert.throws(() => cli('migrate'), /requires --split/);
+  // Install the downloadable single-file settings in a fresh consumer.
+  // They must reproduce all three designs without changing init's defaults.
+  const samples = resolve(root, 'sample-consumer');
+  await mkdir(resolve(samples,'src'), { recursive: true });
+  await cp(resolve(installed, 'examples/ui.config.showcase.yaml'), resolve(samples, 'ui.config.yaml'));
+  run(bin, ['sync'], samples);
+  const sampleTokens = await readFile(resolve(samples, '.ui/generated/tokens.css'), 'utf8');
+  for (const id of ['coast','flow','print']) assert.ok(sampleTokens.includes(`[data-ui-profile="${id}"]`), id);
+  for (const file of ['composition.css', 'reading-plot.ts', 'reading-plot.css', 'reading-plot-model.ts']) {
+    assert.deepEqual(await readFile(resolve(samples, '.ui/generated/angular', file)),
+      await readFile(resolve(installed, 'templates/angular', file)), file);
+  }
   cli('init');
   cli('init', '--language', 'ja', '--config', 'japanese/app.yml');
   await assert.rejects(async () => cli('init'), /already exists/i);

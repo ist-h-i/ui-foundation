@@ -133,6 +133,15 @@ AsyncRegionとActionFeedbackは、初期のready/idleでも空のlive regionを�
 
 `<ui-radio-group name="priority" label="優先度" [value]="priority()" (valueChange)="priority.set($event)" [required]="true" hint="…" [error]="error()">` 内で `<label class="ui-radio-option"><input uiRadioOption value="normal">通常</label>` を投影する。native fieldset/legendと同じnameのradioを使う。`name` はアプリ内で一意、空白なし、labelは空にしない。valueはstring|null、valueChangeはstring。disabledをグループまたは個別RadioOptionに指定できる。値と検証の所有者はアプリで、ネイティブの矢印キー選択を使う。
 
+少数の候補を見比べる場合、各ラベルに `ui-radio-option--choice` を追加できます。横並びでは同じ幅になり、選択中の枠とキーボードフォーカスの外枠を分けて表示します。標準のラジオボタンは残ります。長い説明や文字拡大で収まらない場合はグループ全体を縦に並べます。通常のラベルにこのクラスは不要です。
+
+```html
+<ui-radio-group name="visit" label="参加日" direction="horizontal" [value]="day()" (valueChange)="day.set($event)">
+  <label class="ui-radio-option ui-radio-option--choice"><input uiRadioOption value="12">8月12日</label>
+  <label class="ui-radio-option ui-radio-option--choice"><input uiRadioOption value="13">8月13日</label>
+</ui-radio-group>
+```
+
 ### Navigation / Breadcrumb / NavigationItem
 
 `<nav uiNavigation label="主要画面">`へnative ul/li/linkを投影する。`direction='horizontal'|'vertical'`、`narrow='wrap'|'scroll'`で方向と狭幅時の配置を指定する。アイコンもリンク内へ投影できる。Navigationはlabel必須、Breadcrumbは既定label「パンくず」。`<a uiNavigationItem href="…" [currentPage]="true">` は現在地をaria-current="page"で示す。リンク先と現在のページはアプリが決定する。Angular Routerとの合成は未検証。
@@ -322,6 +331,8 @@ Snackbarは`ui-snackbar/ui-toast`。`open/openChange/message/severity/autoDismis
 
 NotificationService.notify(request)で通知をFIFOへ追加し、NotificationHostのmaxConcurrency、dedup=ignore|replace|allow、positionを設定します。queuedの通知は描画されるまでタイマーを開始しません。dedupKey、未指定時はmessage/severity/positionの組合せで同一とみなします。replaceは同じIDのrevisionを更新して表示時間を再開し、古いaction/timeoutの終了が新しい通知を消しません。dismiss(id)とclearで明示終了できます。位置はtop/bottomとstart/center/endの六種類で、start/endはRTLの論理方向です。
 
+拡大時に通知が操作中のボタンを覆う場合は、ボタンの近くに `<ui-notification-host inline />` を置きます。リクエストの `position` を省略すると、ホストの既定位置を使わず、本文中に通知の場所を確保します。リクエストで位置を指定した通知は従来どおり画面の端に表示します。既定は `inline=false` です。文字を拡大し、横向きの低いダイアログでも、Tab で移ったボタンの輪郭と、通知を閉じた後の戻り先が見えることを確認してください。背景通知で編集中の欄をスクロールさせないでください。
+
 中央配置は入れ子の異なるdirにも対応します。画面より長い通知は表示領域内でスクロールでき、本文と操作へ到達できます。dismiss/clearは自scopeで操作中の通知からだけfocusを復帰し、別scopeの通知操作へ干渉しません。IDはNotificationServiceごとのローカル識別子です。
 
 同時表示数を減らして待機へ戻した通知や位置の変更で描画し直した通知は、次の表示で設定時間から開始します。これらは全体の経過時間を保証するTTLではありません。同じNotificationServiceに一つのhostを置きます。modal内の操作付き通知はuiNotificationScopeまたは専用NotificationService providerと、そのDOM内のNotificationHostを使います。native modalの外の通知は背景として扱い、背景操作を許可しません。実際のUndo、バックエンド保存、通知本文の業務意味、重複キーの設計はアプリが所有します。
@@ -334,7 +345,7 @@ NotificationService.notify(request)で通知をFIFOへ追加し、NotificationHo
 
 `Grid`はcolumns/rows/gapとコンテナ幅別の`breakpoints`を持つ。幅の境界は含み、該当する最大のminWidthを使用する。`uiGridCell`はcolumn/row/columnSpan/rowSpanと幅別placementsを持ち、結合は現在の列数・明示行数に収める。入力をDOMに保持したままResizeObserverで配置を更新する。breakpointの重複、空/小数の列行数、負の幅・位置は拒否する。
 
-`Panel`（`ui-panel` / `ui-fieldset`）はtitle、`uiPanelActions`、bordered、collapsible/collapsed/collapsedChange、disabledを持つ。本文のnative fieldsetとinert、操作領域のinertで無効状態を表し、collapseとdisableで投影した入力を保持する。`Accordion` / `AccordionItem`はsingle/multiple、initialExpandedまたはexpanded/expandedChange、itemId/title、開閉アイコン、disabledを持つ。入れ子のitemは直近のAccordionに属する。Enter/Spaceで開閉し、Up/Down/Home/Endは利用可能な見出しへ移動する。非表示前に本文focusを見出しへ戻す。regionは必要なitemだけ明示してlandmarkの増殖を避ける。
+`Panel`（`ui-panel` / `ui-fieldset`）はtitle、`uiPanelActions`、bordered、collapsible/collapsed/collapsedChange、disabledを持つ。本文のnative fieldsetとinert、操作領域のinertで無効状態を表し、collapseとdisableで投影した入力を保持する。`Accordion` / `AccordionItem`はsingle/multiple、initialExpandedまたはexpanded/expandedChange、itemId/title、開閉アイコン、disabledを持つ。入れ子のitemは直近のAccordionに属する。Enter/Spaceで開閉し、Up/Down/Home/Endは利用可能な見出しへ移動する。非表示前に本文focusを見出しへ戻す。展開した本文は見出しを名前とする`group`になる。入れ子の一覧など、目印が必要な項目だけ`[region]="true"`を指定し、ランドマークの増えすぎを避ける。
 
 `Splitter`は`uiSplitPrimary`と本文の2領域を保持し、horizontal（左右）/vertical（上下）、initialRatioまたはratio/ratioChange、minRatio/maxRatio、step、height、resizable、disabled、collapsible/collapsed/collapsedChangeを扱う。比率はハンドルを除いた利用可能領域の百分率。min/maxは0〜100の有効区間で、collapse時はprimaryを0とする。ratioが0/100の領域はhiddenにしてfocusから除外し、内容を保持する。0%からの展開は直前の正の比率（未操作なら有効なinitialRatioまたは範囲の中間）へ戻す。pointer capture・cancel/destroyと操作中の方向変更を扱い、キーと縮小/拡大/開閉ボタンを代替操作にする。左右分割のLeft/RightはRTLの物理方向、上下分割のUp/Down、Home/Endは境界、Enterはcollapseと保持比率への復帰。折畳み中もratioを保持し、利用アプリからの明示ratio更新を優先する。
 
@@ -426,6 +437,27 @@ NotificationService.notify(request)で通知をFIFOへ追加し、NotificationHo
 追加の必須役割はfont.code、size.avatar、opacity.watermarkです。設定正本から両profileへ解決し、code書体/avatar寸法はTailwindの対応namespaceへ、opacityはsemantic CSSへ直接接続します。
 
 参考: [HTML meter](https://html.spec.whatwg.org/multipage/form-elements.html#the-meter-element)、[HTML code/kbd](https://html.spec.whatwg.org/multipage/text-level-semantics.html#the-code-element)、[APG disclosure](https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/)、[W3C bidi isolation](https://www.w3.org/International/articles/inline-bidi-markup/)。
+### ReadingPlot
+
+`ui-reading-plot` は、0を基準に比較する等間隔の1系列用です。時刻が不規則な系列や複数系列は `Chart` を使います。未取得の点を除いて間隔を詰めたり、欠測をゼロに変えたりしないでください。
+
+`src/app.ts` から次の公開入口を読み込み、スタンドアロン部品の `imports` に `ReadingPlot` を加えます。例では `readings` が `readonly ReadingPoint[]`、`selected` が選択位置を持つ書き込み可能なシグナルです。
+
+```ts
+import { ReadingPlot, type ReadingPoint } from '../.ui/generated/angular/display';
+```
+
+```html
+<ui-reading-plot label="観測時刻" kind="line" [points]="readings" [maximum]="10"
+  [selected]="selected()" (selectedChange)="selected.set($event)"
+  unavailableLabel="この期間の記録はありません。" />
+```
+
+- 各点には `value`（値）、`label`（選択時の短い表示）、`tick`（省略目盛り）、`description`（時刻・値・単位を含む読み上げ）を指定します。例は `{ value: 9.2, label: '14:00', tick: '14時', description: '14時、風速 9.2 m/s' }` です。
+- `maximum` は正の有限値、`selected` は0から始まる有効な整数位置です。点が2つ未満、範囲外、非有限値、空の文言、選択位置の不整合がある場合は、操作を外し `unavailableLabel` を表示します。0は有効な値です。
+- `kind` の既定値は `bar` です。`line` では各点を通り、区間外の山や谷を描かない曲線にします。軸は利用先のロケールで整形し、時刻は左から右へ進みます。
+- 12点以下で幅が44remを超えるときは各点がボタンになります。それ以外は矢印キーやタッチで選べるスライダーです。`selectedChange` は新しい位置を通知します。選択中の値と単位はアプリ側でも見える場所に表示します。
+
 ## 端の領域と浮動表示
 
 0.9.0 では `Drawer` と `BottomSheet` は `angular/drawer`、`Popover`、`Tooltip`、`HoverCard`、`ConfirmPopover`、`PopupTemplate` とポップアップの型は `angular/popup` から読み込みます。
@@ -497,7 +529,7 @@ List/ui-list、Masonry/ui-masonry、DataView/ui-data-viewは`items`、`keyField`
 
 DataViewの`state/stateChange: CollectionViewState`はquery/sort/page/pageSize/layoutを保持する。`locale/searchable/sortable/paginated/pageSizes/disabled/busy`を設定。機能OFFはその条件を実処理から外し、保存値はapp stateへ残す。未使用pager設定は検証しない。clientモードでページ分割が有効な場合は、範囲外のpageを最寄りの有効なpageに補正してstateChangeへ返す。serverモードではアプリがページを管理する。context indexはfiltered/sorted一覧の絶対index、pageIndexはページ内index。layoutだけ変えた場合は安定keyの同じ入力DOMを保持する。
 
-Listbox/ui-listboxとSelectionList/ui-selection-listは同じCVA部品。`ListChoice {value,label,disabled?,group?}`、single値string|null、multiple値readonly string[]|null。`multiple/searchable/showSelectAll/maxSelected/clearable/locale/virtual/itemHeight/height/overscan`と共通ValueControl入力を使う。`uiListChoice`のcontextは`$implicit/selected/active/index`、表示内容だけを差替える。選択とfocusは独立、矢印/Home/End/文字検索でfocus、Space/Enterで選択、Ctrl/Meta+Aで可視の有効候補を選択。hidden/disabled選択は残す。max超過の復元値は解除で修復できる。不正shape/重複/unknownは検証errorに残し、アプリが明示form.resetで修復する。仮想group metadataは描画済optionを所有し、未描画active IDを公開しない。仮想行の幅は公開viewportのclientWidthへ合わせ、長い既定ラベルをその幅内で省略表示する。通常表示の行幅は親領域に従う。`itemHeight=null`の仮想行高はsize.collection-itemを下限とし、既定のグループ名と選択肢の文字行・paddingを実測して全行へ同じ高さを適用する。profile・文字サイズ・グループ有無の変更で再測定する。明示itemHeightと投影内容の固定行高はアプリの契約であり、大きい内容は行内でスクロールできる。
+Listbox/ui-listboxとSelectionList/ui-selection-listは同じCVA部品。`ListChoice {value,label,disabled?,group?}`、single値string|null、multiple値readonly string[]|null。`multiple/searchable/showSelectAll/maxSelected/clearable/locale/virtual/itemHeight/height/overscan`と共通ValueControl入力を使う。`uiListChoice`のcontextは`$implicit/selected/active/index`、表示内容だけを差し替える。選択中の行は末尾のチェック、操作中の行は枠で示す。チェックは部品が描くため、テンプレートに重ねて追加しない。矢印/Home/End/文字検索でfocus、Space/Enterで選択、Ctrl/Meta+Aで可視の有効候補を選択。hidden/disabled選択は残す。max超過の復元値は解除で修復できる。不正shape/重複/unknownは検証errorに残し、アプリが明示form.resetで修復する。仮想group metadataは描画済optionを所有し、未描画active IDを公開しない。仮想行の幅は公開viewportのclientWidthへ合わせ、長い既定ラベルをその幅内で省略表示する。通常表示の行幅は親領域に従う。`itemHeight=null`の仮想行高はsize.collection-itemを下限とし、既定のグループ名と選択肢の文字行・paddingを実測して全行へ同じ高さを適用する。profile・文字サイズ・グループ有無の変更で再測定する。明示itemHeightと投影内容の固定行高はアプリの契約であり、大きい内容は行内でスクロールできる。
 
 VirtualListは`items/keyField/labelField/label/itemHeight/height/overscan/emptyLabel/radioGroups`と`rangeChange/positionChange`、公開`scrollToIndex/scrollToOffset`を使う。寸法nullは意味tokenの測定。`ng-template uiVirtualItem [uiVirtualItemOf]=items`のcontextは`$implicit/index/count`。固定高さの内部は局所scroll、editor stateはappが安定keyに接続する。仮想化で自前focus行が消えた場合はviewportへ移し、外部focusを奪わない。公開viewportのclientWidthをResizeObserverで測り、自前の行幅だけに適用する。長い既定ラベルは行内で省略し、アプリの大きな投影内容は行内でスクロールできる。CDK内部の要素やCSSを変更しない。
 
@@ -556,6 +588,7 @@ Timeline / ActivityLog
 - `DrawingLayers` で編集中のページとレイヤーを切り替えます。レイヤーを隠すかロックすると、そのレイヤーの対象は選択から外れます。
 - `DrawingInspector` では対象の名前、座標、文字、色、頂点、接続位置などを変更できます。対象が未選択のときは用紙寸法、余白、グリッド間隔を編集します。数値や名前の入力は Enter またはフォーカス移動で確定し、Escape で取り消します。複数行の文字は Ctrl / Cmd + Enter で確定できます。
 - 編集領域では矢印キーで移動し、Space を押してから矢印キーを使うと位置を仮調整できます。Enter で確定、Escape で取消しです。
+- 読み取り専用の図で1件だけを選択しているときは、その対象をもう一度押しても `select` が届きます。時系列の図では、選択中の時刻を押してその秒の先頭に戻す操作に使えます。編集用のドラッグと複数選択の扱いは変わりません。
 
 ## 全カテゴリの拡張API
 

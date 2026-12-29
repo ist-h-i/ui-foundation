@@ -1,11 +1,11 @@
 import {
   afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef,
-  inject, Injector, input, linkedSignal, output, signal,
+  inject, Injector, input, isSignal, linkedSignal, output, type Signal, signal,
 } from '@angular/core';
 import {ActionControl} from './action-control';
 import {InteractionSession, type InteractionCancelReason} from './interaction-model';
 import type {PlaybackScene, PlaybackTrack} from './playback-model';
-import type {PlaybackEdit} from './playback-editor-model';
+import {keyEditApplied, type PlaybackEdit} from './playback-editor-model';
 import {editorStyles, injectEditorText, type PlaybackKeySelection} from './playback-editor-shared';
 
 interface Drag extends PlaybackKeySelection {
@@ -58,7 +58,7 @@ function sliceAt(track: PlaybackTrack, t: number) {
     .lane::before { position: absolute; content: ""; inset-inline: 0; inset-block-start: 50%;
       border-block-start: var(--ui-border-control) solid var(--ui-color-border); }
     .selected::before { border-color: var(--ui-color-action); }
-    .rails p { padding-block-start: calc(var(--ui-space-control-gap) / 2); }
+    .rails p { padding-block-start: var(--ui-space-control-gap); }
     .playhead { position: absolute; inset-block: 0; pointer-events: none; z-index: 1;
       border-inline-start: var(--ui-border-focus) solid var(--ui-color-action); }
     .ui-action.marker { position: absolute; z-index: 2; inset-block-start: 0; transform: translateX(-50%);
@@ -138,8 +138,18 @@ export class PlaybackTimeline {
   readonly scene = input.required<PlaybackScene>();
   readonly session = input<object|string>('');
   readonly timeMs = input.required<number>();
-  readonly selectedTrack = input.required<string|null>();
-  readonly selection = input.required<readonly number[]>();
+  // Selection belongs to the parent. A second key event in the same frame
+  // must see what it accepted, including a rejected toggle or a track switch.
+  readonly selectedTrackSource = input.required<string|null|Signal<string|null>>({alias:'selectedTrack'});
+  readonly selectionSource = input.required<readonly number[]|Signal<readonly number[]>>({alias:'selection'});
+  readonly selectedTrack = computed(() => {
+    const source = this.selectedTrackSource();
+    return isSignal(source) ? source() : source;
+  });
+  readonly selection = computed(() => {
+    const source = this.selectionSource();
+    return isSignal(source) ? source() : source;
+  });
   readonly disabled = input(false);
   readonly seek = output<number>();
   readonly keysSelected = output<PlaybackKeySelection>();
@@ -169,6 +179,10 @@ export class PlaybackTimeline {
 
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   private readonly injector = inject(Injector);
+  // One timestamp can name a different key in the accepted document. Keep
+  // selection responsive, but never edit stale markers during that render.
+  private readonly moving = new Set<string>();
+  private focusRequest?: {trackId:string, time:number, element:Element|null};
   private readonly movement = new InteractionSession<number>();
   private readonly drag = signal<Drag|null>(null);
   private readonly displacement = signal(0);
@@ -204,7 +218,13 @@ export class PlaybackTimeline {
     const delta = current?.trackId === track.id && current.times.includes(time) ? this.displacement() : 0;
     return (time + delta) / this.scene().durationMs * 100;
   }
+  private rememberMarker(trackId: string, time: number) {
+    if (this.moving.size) {
+      this.focusRequest = {trackId, time, element:this.host.nativeElement.ownerDocument.activeElement};
+    }
+  }
   private select(trackId: string, time: number, toggle: boolean) {
+    this.rememberMarker(trackId,time);
     const before = trackId === this.selectedTrack() ? this.selection() : [];
     const times = !toggle ? [time] : before.includes(time) ? before.filter(t => t !== time) : [time, ...before];
     this.keysSelected.emit({trackId,times});
@@ -225,19 +245,36 @@ export class PlaybackTimeline {
     if (track.locked || track.seriesId || event.ctrlKey || event.metaKey) return;
     if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight' && event.key !== 'Delete') return;
     event.preventDefault();
+    // Deleting on a different track must not cancel focus restoration if
+    // the user returns to a moving marker before the next render.
+    this.rememberMarker(track.id,time);
+    if (this.moving.has(track.id)) return;
     const times = this.selected(track,time) ? this.selection() : [time];
-    const ids = {sceneId:this.scene().id, trackId:track.id, times};
-    if (event.key === 'Delete') this.edit.emit({...ids, type:'remove-keys'});
-    else {
+    if (event.key === 'Delete') {
+      this.edit.emit({type:'remove-keys', sceneId:this.scene().id, trackId:track.id, times});
+    } else {
       const deltaMs = (event.key === 'ArrowLeft' ? -1 : 1) * (this.snap() || 1) * (event.shiftKey ? 10 : 1);
-      this.edit.emit({...ids, type:'move-keys', deltaMs});
-      this.restoreFocus(track.id,time + deltaMs);
+      this.move(track.id,times,time,deltaMs);
     }
   }
-  private restoreFocus(trackId: string, time: number) {
-    const before = this.scene(), session = this.session();
+  private move(trackId: string, times: readonly number[], anchor: number, deltaMs: number) {
+    if (this.moving.has(trackId)) return;
+    this.moving.add(trackId);
+    const before = this.scene(), session = this.session(), doc = this.host.nativeElement.ownerDocument;
+    const selectedBefore = this.selectedTrack();
+    this.rememberMarker(trackId,anchor);
+    const command = {type:'move-keys' as const, sceneId:before.id, trackId, times, deltaMs};
+    this.edit.emit(command);
     afterNextRender(() => {
-      if (this.scene() === before || this.scene().id !== before.id || this.session() !== session) return;
+      this.moving.delete(trackId);
+      const request = this.focusRequest;
+      if (!this.moving.size) this.focusRequest = undefined;
+      if (this.selectedTrack() !== selectedBefore && this.selectedTrack() !== trackId) return;
+      if (!request || this.disabled() || this.session() !== session || request.trackId !== trackId ||
+          !times.includes(request.time) || !keyEditApplied(before,this.scene(),command)) return;
+      // A replaced marker can leave focus on the body. Never take it from another control.
+      if (doc.activeElement !== request.element && doc.activeElement !== doc.body) return;
+      const time = request.time + deltaMs;
       const lanes = this.host.nativeElement.querySelectorAll<HTMLElement>('[data-lane]');
       const lane = Array.from(lanes).find(l => l.dataset['lane'] === trackId);
       lane?.querySelector<HTMLButtonElement>('[data-key="' + time + '"]')?.focus();
@@ -292,8 +329,7 @@ export class PlaybackTimeline {
     const commit = this.movement.commit(drag.id);
     this.release(drag);
     if (!commit) { this.select(drag.trackId,drag.anchor,drag.multiple); return; }
-    this.edit.emit({type:'move-keys',sceneId:drag.scene.id,trackId:drag.trackId,times:drag.times,deltaMs:commit.value});
-    this.restoreFocus(drag.trackId,drag.anchor + commit.value);
+    this.move(drag.trackId,drag.times,drag.anchor,commit.value);
   }
   protected lost(event: PointerEvent, reason: InteractionCancelReason) {
     if (event.pointerId === this.drag()?.pointer) this.cancel(reason);

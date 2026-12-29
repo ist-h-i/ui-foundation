@@ -64,8 +64,11 @@ const anchorAudit: Pick<CurrentAudit, 'dependencies'> & {
   prior_reasoned_audit_sha256: string;
   reasoned_positions: Record<string, Pick<Diagnostic, 'line' | 'column'>>;
 } = JSON.parse(await readFile(resolve(root, 'tests/fixtures/static-checks/warning-followup/anchor-navigation-reaudit.json'), 'utf8'));
+const entryAuditBytes = await readFile(resolve(currentEvidence, 'public-entries-reaudit.json'));
 const entryAudit: Pick<typeof formAudit, 'site' | 'dependency'> & Pick<CurrentAudit, 'dependencies'> =
-  JSON.parse(await readFile(resolve(currentEvidence, 'public-entries-reaudit.json'), 'utf8'));
+  JSON.parse(entryAuditBytes.toString('utf8'));
+const timeChartAudit: Pick<CurrentAudit, 'dependencies'> & {prior_audit_sha256: string} =
+  JSON.parse(await readFile(resolve(currentEvidence, 'chart-time-reaudit.json'), 'utf8'));
 const {reasoned: compositionAudit}: {reasoned: Pick<CurrentAudit, 'dependencies'> & {
   prior_audit_sha256: string;
   sites: Record<string, Pick<Diagnostic, 'line' | 'column'> & Partial<Pick<Diagnostic, 'source'>>>;
@@ -80,6 +83,12 @@ const codeCopyAudit: Pick<CurrentAudit, 'dependencies'> = JSON.parse(
 );
 const fixtureImports: Pick<CurrentAudit, 'dependencies'> & {lines: Record<string, number>} = JSON.parse(
   await readFile(resolve(root, 'tests/fixtures/static-checks/warning-followup/fixture-imports-reaudit.json'), 'utf8'),
+);
+const catalogSpacingAudit: Pick<CurrentAudit, 'dependencies'> = JSON.parse(
+  await readFile(resolve(root, 'tests/fixtures/static-checks/warning-followup/catalog-spacing-reaudit.json'), 'utf8'),
+);
+const {reasoned: observatoryAudit}: {reasoned: Pick<CurrentAudit, 'dependencies'>} = JSON.parse(
+  await readFile(resolve(root, 'tests/fixtures/static-checks/warning-followup/observatory-reaudit.json'), 'utf8'),
 );
 // 09ee596c removed both the diagram renderer and its three position/zoom exceptions.
 // Keep the frozen purpose evidence, but never transfer those permissions to the new surface.
@@ -132,7 +141,7 @@ async function validateProofDependencies(item: Pick<Approval, 'id' | 'proof_sha2
       assert.ok(dependency.judgment.trim(), `${item.id}: relocation requires a purpose judgment`);
       reviewedHash = dependency.current_sha256;
     }
-    for (const audit of [formAppearanceAudit, compositionAudit, interactionAudit, drawingAudit, codeCopyAudit, fixtureImports]) {
+    for (const audit of [formAppearanceAudit, compositionAudit, interactionAudit, drawingAudit, codeCopyAudit, fixtureImports, timeChartAudit, catalogSpacingAudit, observatoryAudit]) {
       const update = audit.dependencies[currentFile];
       if (!update) continue;
       assert.equal(update.prior_sha256, reviewedHash, `${item.id}: re-audit must match the prior proof dependency`);
@@ -173,6 +182,14 @@ test('project exceptions retain one-site scope, legacy purposes and separately r
   assert.equal(sha256(formAuditBytes), actionAppearanceAudit.prior_audit_sha256, 'historical form dictionary audit changed');
   assert.equal(sha256(formAuditBytes), formAppearanceAudit.prior_audit_sha256, 'historical form dictionary audit changed');
   assert.equal(sha256(formAppearanceAuditBytes), compositionAudit.prior_audit_sha256, 'prior form appearance audit changed');
+  assert.equal(sha256(entryAuditBytes), timeChartAudit.prior_audit_sha256, 'prior chart entry audit changed');
+  assert.deepEqual(Object.keys(timeChartAudit.dependencies), ['templates/angular/chart.ts']);
+  assert.deepEqual(Object.keys(catalogSpacingAudit.dependencies).sort(), [
+    'templates/angular/mega-menu.ts', 'templates/angular/scheduler-view.ts', 'tests/fixture-app/table-catalog.ts',
+  ]);
+  assert.deepEqual(Object.keys(observatoryAudit.dependencies).sort(), [
+    'templates/angular/display.ts', 'templates/angular/selection-input.ts', 'tests/fixture-app/table-catalog.ts',
+  ]);
   assert.equal(sha256(layoutAuditBytes), formAudit.prior_audit_sha256, 'historical layout entry audit changed');
   assert.equal(sha256(iconAuditBytes), layoutAudit.prior_audit_sha256, 'historical generated-icon audit changed');
   assert.equal(sha256(angularAuditBytes), iconAudit.prior_audit_sha256, 'historical Angular 22 audit changed');

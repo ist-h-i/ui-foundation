@@ -2,17 +2,16 @@
 
 [English](README.md)
 
-動作を実装したAngularのUI部品と、設定ファイルで見た目を調整できる仕組みを提供するnpmパッケージです。フォーム、表、ナビゲーション、ダイアログなどの部品を組み合わせて、アプリの画面を作れます。
+YAMLで色・書体・余白を一度設定すると、AngularのUI部品、Tailwindテーマ、デザインの検査に同じ設定が反映されます。
 
-色・文字・余白・寸法・角丸などをYAMLで定義し、UI部品、Tailwindテーマ、AIの開発指針、検査設定へまとめて反映できます。
+![上段は「光と余白」「風の軌跡」「島の手帖」。下段は申請の編集と衛星の軌道。](examples/gallery/overview.jpg)
 
-## 5つの画面で違いを試す
+6つの画面を3つのデザインで試せます。衛星の軌道を再生したり、申請を編集したりできます。島の手帖はJavaScriptなしでも読めます。 [PC版を見る](examples/gallery/overview-en.jpg)
 
-[![島の観測所で衛星の軌道を再生する画面](https://raw.githubusercontent.com/ist-h-i/ui-foundation/v0.9.0/examples/gallery/orbit.png)](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery)
+このソースツリーのルートで `npm ci` と `npm start` を実行し、[サンプル一覧](http://127.0.0.1:4183/samples.html)を開きます。ビルド後は `dist/samples/index.html` からオフラインでも使えます。
 
-衛星の軌道を再生する、島の手帖を読む、風速を比べる、見学内容を確認する、観測一覧を並べ替える。5つの画面で、同じ部品を異なる目的に合わせて使っています。「表示設定」を切り替えると、入力や再生位置を保ったまま書体、配色、余白を比較できます。
-
-[ソースと操作例](https://github.com/ist-h-i/ui-foundation/tree/v0.9.0/examples/gallery)を取得し、リポジトリ直下で `npm ci` と `npm start` を実行して `http://127.0.0.1:4183/gallery.html` を開いてください。ギャラリーの設定は `examples/ui.config.gallery.yaml` で、画面構成や再生操作は Angular と `PlaybackController` で実装しています。
+- **画面ごと使う**　このソースツリーで `npm run samples:starter` を実行すると、ローカル版のライブラリ、設定、編集可能なAngularアプリ、図版を新しいフォルダに書き出します。出力先のREADMEに沿ってビルドできます。
+- **設定だけ試す**　[3デザインの単一YAML](examples/ui.config.showcase.yaml)と[利用ガイド](docs/ui-library-consumer-guide.ja.md#3つのデザインを使う)を参照してください。通常の `init` は案内重視の `guided` と密度重視の `dense` から始まります。
 
 ## できること
 
@@ -41,19 +40,24 @@
 
 具体値を定義する「プリミティブ」と、その値をどこで使うかを定義する「セマンティック」を分けています。「プロファイル」は、この対応関係を名前付きでまとめた設定集です。独自の値とプロファイルを定義でき、決まったテーマから選ぶ方式には限定されません。
 
-新規アプリの `guided` は一件ずつ内容を確認する画面、`dense` は繰り返し比較する一覧を想定した設定例です。ギャラリーには夜間の動く図解 `orbit`、読み物 `journal`、分析画面 `signal` もあります。いずれも任意の名前で定義した設定です。
+ギャラリーでは、[作例の設定ファイル](examples/ui.config.showcase.yaml)の `profiles` に3案を定義しています。表の値は、各案の指定を共通設定に重ねた結果です。
 
-| 設定例の違い | `guided` | `dense` |
-| --- | --- | --- |
-| 主操作色 | 青 | 緑 |
-| 背景と面 | 淡い青に白い面 | 緑に薄い緑の面 |
-| 書体 | 丸ゴシック系 | 角ゴシック系 |
-| 面の角丸 | 24px | 4px |
-| 本文サイズ | 1.125rem | 1rem |
-| ページ余白 | 32px | 16px |
-| 操作部品の角丸 | 12px | 4px |
+| 用途 | 光と余白 `coast` | 風の軌跡 `flow` | 版画と活字 `print` |
+| --- | --- | --- | --- |
+| 背景 `color.background` | `#f3f5f9` | `#0b0e18` | `#fbf6eb` |
+| 主操作 `color.action` | `#005ce9` | `#d3fa63` | `#132e36` |
+| 強調文字 `color.accent-ink` | `#0a4494` | `#b5c1ff` | `#b83214` |
+| 面の角丸 `radius.surface` | `24px` | `12px` | `0px` |
+| 主操作の角丸 `radius.action` | `100rem` | `12px` | `3px` |
+| 操作部品の基準寸法 `size.control` | `44px` | `44px` | `44px` |
 
-`guided`を選ぶだけで画面が手順型になる、といった自動変換は行いません。画面構成や操作経路は、開発者やAIがアプリの目的に合わせて実装します。サンプル画面の「表示設定」は生成済みの設定を比較するもので、選択をYAMLへ保存する機能ではありません。実際のアプリでは一つのプロファイルに固定することもできます。
+「衛星の軌道」を「光と余白」で開くには、作例一覧からA案を選ぶか、`gallery.html?scene=orbit&profile=coast` を開きます。時刻を選び、「表示設定」で「風の軌跡」に切り替えてください。時刻欄の背景が白から濃紺に変わります。選んだ時刻と、夜空に重なる黄緑の衛星はそのままです。
+
+操作画面はURLの `profile` を優先し、省略時は画面ごとの初期設定を使います。衛星は `flow`、手帖は `print`、ほかの4画面は `coast` で開きます。表示設定を変えてもYAMLには保存されません。
+
+**自分のアプリで使う場合**は、[利用ガイド](docs/ui-library-consumer-guide.ja.md#3つのデザインを使う)に沿って3案の設定を導入します。例えば `default_profile` を `flow` にして `sync` を実行すると、「風の軌跡」が既定になります。`data-ui-profile` を指定した領域は、その指定が優先されます。
+
+`init --language ja` が作る[日本語版の初期設定](examples/ui.config.example.yaml)には、一件ずつ確認する画面向けの `guided` と、一覧で比較する画面向けの `dense` があります。アプリ側で画面構成と操作の流れを決め、用途に合わせて設定を選べます。
 
 ## 提供範囲
 
@@ -95,7 +99,7 @@ CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 
 | 版ごとの変更点を調べる | [リリースノート](docs/npm-beta-release-notes.ja.md) |
 | コマンド、引数、結果、エラー対処を調べる | [CLIコマンド一覧](docs/commands.ja.md) |
 | prop・イベントなどの詳細を調べる | [部品API](docs/ui-components.md) |
-| 設定の構造と生成の契約を調べる | [設計](docs/design.md) |
+| 余白・文字・配置の共通基準と設定・生成の契約を調べる | [設計](docs/design.md) |
 | 静的検査の対象と限界を調べる | [静的検査](docs/static-checks.ja.md) |
 
 ### 設定ファイルの構成

@@ -6,6 +6,7 @@ Import components, services and types from [generated feature entries](ui-librar
 
 | Area | Public components and capabilities |
 | --- | --- |
+| Reading a series | [`ReadingPlot` and `ReadingPoint`](ui-components.en.md#readingplot) display one evenly sampled series as a line or bars. Select a reading with buttons or a compact slider. |
 | Layout | `PageFrame`, `Container`, `Stack`, `Grid`, `Panel`, `Splitter`, `Divider`, `Spacer`, `ScrollArea`, `StickyRegion`, `AspectRatio`, `ResponsiveVisibility`: semantic layout, local scrolling, resizing and visibility |
 | Cards | `Card`, `CardHeader`, `CardBody`, `CardFooter`, `CardMedia`, `CardActions`, `CardTemplate`: content regions, variants, collapse and loading |
 | Actions | `ActionControl`, `ActionLink`, `IconButton`, `ButtonGroup`, `ToggleButton`, `SegmentedControl`, `SplitButton`, `FloatingActionButton`, `Toolbar`, `CopyButton`: native actions/links, selection, menus and copy feedback |

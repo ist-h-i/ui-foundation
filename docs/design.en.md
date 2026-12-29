@@ -146,14 +146,113 @@ Choose the native HTML heading level from the document outline. Use `page-title`
 | Optional role | Fallback in the same profile |
 | --- | --- |
 | `color.card-surface` | `color.surface` |
+| `color.canvas` | `color.surface` |
 | `color.field-surface` | `color.surface` |
 | `color.secondary-action-surface` | `color.surface` |
 | `color.popup-surface` | `color.surface` |
 | `color.indicator-surface` | `color.background` |
+| `color.divider` | `color.border` |
+| `color.line` | `color.divider` |
+| `color.selected-surface` | `color.surface` |
+| `color.selected-text` | `color.link` |
+| `color.cursor-surface` | `color.selected-surface` |
+| `color.cursor-text` | `color.selected-text` |
+| `font.heading` | `font.body` |
+| `font.measure` | `font.body` |
 | `text.page-title` | `text.heading` |
 | `text.section-title` | `text.heading` |
 | `text.subheading` | `text.body` |
+| `text.caption` | `text.small` |
+| `text.label` | `text.body` |
+| `text.micro` | `text.small` |
+| `text.brand` | `text.subheading` |
+| `weight.medium` | `weight.control` |
+| `space.navigation-gap` | `space.control-gap` |
+| `space.frame-narrow` | `space.control-x` |
+| `border.current` | `border.focus` |
+| `text.measure` | `text.heading` |
+| `text.measure-wide` | `text.heading` |
+| `radius.action` | `radius.control` |
+| `radius.choice` | `radius.control` |
+| `size.workspace` | `size.content` |
+| `size.inspector` | `size.sidebar` |
+| `color.series` | `color.text` |
+| `color.series-end` | `color.text` |
+| `leading.solid` | `leading.heading` |
+| `radius.pill` | `radius.surface` |
+| `radius.mark` | `radius.control` |
+| `size.chart` | `size.visualization-viewport` |
+| `size.chart-small` | `size.table-column-min` |
+| `size.bar` | `size.icon` |
+| `size.progress` | `size.icon` |
+| `size.masthead` | `size.navigation-rail` |
+| `size.action` | `size.control` |
+| `size.nav-height` | `size.navigation-rail` |
+| `size.nav-item` | `size.table-column-min` |
+| `opacity.series` | `opacity.map-region` |
+| `opacity.guide` | `opacity.map-region` |
 
 Explicit mappings take precedence. Heading roles share the heading line height and weight. PageFrame titles use `page-title`. Container, Card, Dialog and Drawer titles, floating and mega menu headings, feedback and notification center headings, tour titles, scheduler titles, and Wizard step headings use `section-title`. The Statistic value retains the legacy `heading` size for numerical emphasis.
 
 Use `space.control-gap` within related controls, `space.field` between items and `space.section` between sections or around a contained section. The new starters separate field and section spacing in both profiles. Existing apps keep their YAML and continue to resolve their own spacing and heading mappings.
+
+## Design rules for every page and component
+
+People need to identify their task, understand the relevant information, check the result and resume work after an interruption. Follow [Apple HIG layout](https://developer.apple.com/design/human-interface-guidelines/layout) by establishing priority and alignment first. Change the arrangement when text grows. Preserve this reading order as profiles vary in density and appearance.
+
+### How the six systems inform these rules
+
+| System and official sources | Spacing and grids | Type and adaptation | Decision for UI Foundation |
+| --- | --- | --- | --- |
+| Apple HIG [Layout](https://developer.apple.com/design/human-interface-guidelines/layout), [Typography](https://developer.apple.com/design/human-interface-guidelines/typography), [Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility) | Align related edges and show relationships through indentation and proximity | Stack elements and let rows grow with Dynamic Type | Keep decision-critical values visible. Disclose supporting details as needed |
+| Google Material 3 [Spacing](https://m3.material.io/foundations/layout/grids-spacing/spacing), [Grids](https://m3.material.io/foundations/layout/grids-spacing/grids), [Type scale](https://m3.material.io/styles/typography/type-scale-tokens) | Use space to show grouping. [Android guidance](https://developer.android.com/design/ui/mobile/guides/layout-and-content/grids-and-units) uses 8dp for layout and 4dp for details | Use type roles and adapt to [available window space](https://developer.android.com/develop/ui/compose/layouts/adaptive/use-window-size-classes) | Place actions close to their targets. Choose columns from available width |
+| Microsoft Fluent 2 [Layout](https://fluent2.microsoft.design/layout), [Typography](https://fluent2.microsoft.design/typography) | A 4px base, optical adjustments for icons and an optional 12-column grid | Web Body 1 uses 14px with a 20px line height. Adapt margins and layout to the region | Distinguish gutters from outer margins. Keep optical adjustments specific to icons |
+| IBM Carbon [Spacing](https://carbondesignsystem.com/elements/spacing/overview/), [2x Grid](https://carbondesignsystem.com/elements/2x-grid/overview/), [Typography](https://carbondesignsystem.com/elements/typography/overview/) | An 8px base grid with up to 16 columns on wide layouts | Distinct productive and expressive type systems. Column counts depend on width | Vary the density and heading hierarchy of lists and articles within one scale |
+| Atlassian [Spacing](https://atlassian.design/foundations/spacing/), [Grid](https://atlassian.design/foundations/grid/), [Typography](https://atlassian.design/foundations/typography/) | An 8px token base with 2, 6 or 12 columns in the main area | Separate heading, body and code roles. Gaps and columns change with width | Align sections at the page level. Use semantic spacing inside components |
+| Ant Design [Layout](https://ant.design/docs/spec/layout/), [Grid](https://ant.design/components/grid/), [Font](https://ant.design/docs/spec/font/) | A base unit of 8 and a 24-column grid | A 14px base font with a 22px line height and responsive column spans | Align columns and numeric values. Keep comparisons available at narrow widths |
+
+These platform values provide context. Points, dp and CSS pixels use different units. The dimensions below are web design choices for the examples in this repository.
+
+### One spacing scale
+
+All five example profiles use **8, 12, 16, 24 and 32 CSS pixels** for spacing. Use zero for no space. Reference semantic roles in components and pages.
+
+| Purpose | Role | guided | dense | coast, flow, print |
+| --- | --- | ---: | ---: | ---: |
+| Label to control, related actions | `space.control-gap` | 12 | 8 | 8 |
+| Between items | `space.field` | 24 | 16 | 24 |
+| Between sections | `space.section` | 32 | 24 | 32 |
+| Page edge | `space.page` | 32 | 16 | 32 |
+| Control insets, inline / block | `space.control-x` / `space.control-y` | 16 / 8 | 12 / 8 | 16 / 8 |
+| Table cell insets, inline / block | `space.table-x` / `space.table-y` | 16 / 12 | 12 / 8 | 16 / 12 |
+| Shared frame, regular / narrow | `space.frame` / `space.frame-narrow` | 32 / 16 | 32 / 16 | 32 / 16 |
+| Navigation gaps, regular / narrow | `space.navigation` / `space.navigation-gap` | 24 / 12 | 24 / 12 | 24 / 12 |
+
+- Increase the gap from related controls to items to sections. Stack uses the same progression for `compact`, `normal` and `wide`. When a parent such as FormLayout sets a gap, remove the child's standalone end margin.
+- Narrow page edges, inline cell insets and short editor buttons can use `space.control-gap`. Avoid dividing a token or using a border width for spacing. Reserve space for focus rings, select indicators, tree indentation, drawing coordinates and virtual rows according to their geometry.
+- Preserve the scale in an existing app. Regression tests check scale membership and the increasing gaps between controls, items and sections in the starters and gallery. Custom scales and equal role values in existing apps remain valid.
+
+### Type and grids
+
+- For page, section and subsection titles, body and supporting text, guided uses 2, 1.5, 1.25, 1.125 and 1rem. Dense uses 1.625, 1.25, 1.125, 1 and 0.875rem. The three gallery designs use 2, 1.5, 1.25, 1 and 0.875rem. Body line height is 1.6 for guided and 1.5 for the others. Heading line height is 1.35. The journal and visit use 3rem display headings on wide screens and `text.heading` on narrow screens.
+- Start with one column. Add columns only when the minimum content widths plus gutters fit. The default content limit is `size.content` (1120px), and equal items use `size.grid-item` (256px) as a guide. With a 24px gap, two items need 536px and three need 816px of inner width. Wrap earlier when long labels or enlarged text require more room.
+- Stack independent information in reading order. Keep a time, number or short identifier together and wrap at its boundary with the description. Confine any essential two-dimensional scrolling to the relevant table or diagram and preserve keyboard access. Provide wrapping text nearby if a selected option can be clipped.
+
+### Different tasks in one product
+
+A (`coast`) carries daylight photography into a white working surface and marks the current selection in blue. B (`flow`) uses lavender series on a dark background, reserving lime for current values and confirmation. C (`print`) uses serif headings, rules and vermilion marks. Check marks, underlines and explicit times give another way to identify the selection. All three keep edits intact and use the same spacing scale.
+
+- Give the pane that loads the tokens the `ui-composition` class. At a container width of 56rem, `ui-workspace` places a `size.inspector` column beside the primary task. Smaller panes place it after the task.
+- `ui-scene` uses a single set of navigation controls. Below 56rem the controls move to the bottom. At 16rem or less the bar scrolls with the content. Keep focus on a visible control after reflow.
+- For find-in-page, put `hidden="until-found"` on a non-interactive wrapper such as `div`, `header` or `nav` around the button or link. Hiding the control itself can prevent a match on its direct text.
+- Use `text.measure` and `text.measure-wide` for the current wind reading, `color.cursor-text` and `color.cursor-surface` for the selected time, and `color.series` and `color.series-end` for the data. Calculate axis positions from the values. Station numbers stay the same after a sort.
+- Place edits beside their before-and-after comparison. In narrow panes, stack the comparison and let users move between the list and the editor. Keep one primary action. In a product that sends requests, distinguish pending, failed and unknown outcomes and preserve the draft until confirmed.
+- Reserve `color.divider` for decoration. Use dedicated control borders and focus colors. Check the actual crop and contrast of text over artwork, including enlarged text.
+
+The additional shared roles are optional. Omitted roles resolve within each profile. The source checkout includes six interactive examples and a static edition in `examples/gallery/README.md` and the design rationale in `docs/verification/observatory-design.ja.md`.
+
+### Input and verification
+
+1. Allow primary controls at least 44 by 44 CSS pixels and let them grow with the text. Apple uses 44pt as a default on iOS. [WCAG 2.2 minimum target size](https://www.w3.org/WAI/WCAG22/Understanding/target-size-minimum.html) specifies 24 CSS pixels with exceptions.
+2. Check [normal text contrast](https://www.w3.org/WAI/WCAG22/Understanding/contrast-minimum.html) of at least 4.5 to 1. Indicate selection, errors and progress with text or shape as well as color. Keep [keyboard focus visible](https://www.w3.org/WAI/WCAG22/Understanding/focus-visible.html). Verify that reduced motion preserves information and that switching layout or profile preserves input and results.
+3. Check [reflow at 320 CSS pixels](https://www.w3.org/WAI/WCAG22/Understanding/reflow.html) and [text at 200%](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html) separately and together. Inspect the document width, broken values, overlapping controls, heading order, selection and recovery actions. Record automated findings separately from visual inspection and interaction tests.

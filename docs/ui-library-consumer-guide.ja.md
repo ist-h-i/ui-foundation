@@ -248,6 +248,51 @@ AIの作業後は、アプリの差分、採用した設定、実行した型検
 
 Tailwind v4を処理するビルド環境が必要です。生成部品のTypeScript内にもinline templateがあるので、アプリのHTMLだけでなく生成ソースも`@source`に含めます。Tailwindを使わないアプリは、Tailwind用のimportと`@source`を省き、`tokens.css`と`angular/styles.css`をグローバルCSSとして取り込み、画面のCSSから同じセマンティック変数を使います。専門部品の追加CSSやworkerは[CSSと配布資産](#css-と配布資産)を確認してください。
 
+### 3つのデザインを使う
+
+このソース版の[デザイン設定例](../examples/ui.config.showcase.yaml)は `coast`（光と余白）、`flow`（風の軌跡）、`print`（版画と活字）の3つを収録しています。初期値は `coast` です。通常の `init` で作る `guided` と `dense` は、業務画面の出発点として引き続き使えます。
+
+**画面ごと試す場合**は、UI Foundation のソースツリーで `npm ci`、`npm run samples:starter` を実行します。表示された出力先を作業用にコピーし、そこで `npm ci` と `npm run build` を実行します。生成・静的検査・Angularのコンパイルが終わったら `dist/index.html` を開きます。生成物を直接調整する手順はありません。ローカルパッケージ、設定、6画面の実装、挿絵、静的版の原稿が揃っています。
+
+**設定を使う場合**は、このソース版のパッケージを入れた新しいAngularアプリで、上の単一ファイルを `ui.config.yaml` として保存します。この場合は `init` を省きます。検査先の初期値は `src` です。既存の設定は上書きせず、別フォルダで生成結果を比較してください。ダウンロード用設定には作例固有の検査例外を含めません。
+
+```sh
+./node_modules/.bin/ui-foundation sync
+./node_modules/.bin/ui-foundation check
+```
+
+画面構成を使う場合はグローバルCSSで `angular/styles.css` の直後に次のファイルを読み込みます。写真、原稿、数値、選択や保存の処理は利用アプリが用意します。
+
+```css
+@import "../.ui/generated/angular/composition.css";
+```
+
+次は、見出し、数値、単位、補足をアプリから受け取る例です。コンテナ幅が56rem以上では補足が右側（RTLでは左側）に並び、狭いときは主欄の後に続きます。
+
+```html
+<main class="ui-composition" data-ui-profile="coast">
+  <div class="ui-workspace">
+    <section class="ui-panel">
+      <h1 class="ui-title">{{ title }}</h1>
+      <div class="ui-reading"><strong>{{ value }}</strong><span>{{ unit }}</span></div>
+    </section>
+    <aside class="ui-panel">{{ summary }}</aside>
+  </div>
+</main>
+```
+
+`ui-reading` は値を表示するためのCSSクラスです。時系列を選択するには [ReadingPlot](ui-components.md#readingplot) を使います。画面に入力欄があるときは、同じ親要素の `data-ui-profile` を切り替え、下書きや編集位置を維持します。
+
+### 時刻が進んでも操作位置を保つ
+
+`angular/composition.css` には、内容が変わる部分に幅を確保する `data-ui-reserve` があります。表示する値は子の `span` 1つに入れます。属性には、同じ書体で一番幅の広い表記を入れます。見本はサイズの計算だけに使います。
+
+```html
+<strong data-ui-reserve="00°"><span>{{ elevation }}°</span></strong>
+```
+
+数字には `font-variant-numeric: tabular-nums` を使います。`font` を一括指定する場合は、その後に指定してください。動きのある作例では、時刻・仰角と「再生」「一時停止」のラベルにこの仕組みを使います。言語と文字倍率を変え、桁が減っても同じ場所を押して止められることを確かめます。
+
 ## 公開入口と Angular のビルド
 
 新規開発では部品・サービス・型を用途別の公開入口から読み込みます。次の例は **0.9.0** で生成先が既定の場合の `src/app.ts` です。
@@ -535,6 +580,8 @@ export class Player {
 - 操作には `play(-1)`、`pause()`、`seek(ms)`、`stop()`、`setSpeed(rate)`、`setLoop({startMs,endMs})` を使います。フォーカスできるスクロール領域の `[uiPlaybackScroll]="player"` より直接操作を優先します。動きの低減時は再生位置や場面を選べます。
 - `appendPlaybackData` で検証済みの系列を作り、`player.receive(data)` で新しい版を渡します。`goLive()` は最新を追従し、停止・シークはデータ版を固定します。欠損は null です。フレームの評価から保存や通知を送信しないでください。
 - `angular/playback-editor` の PlaybackEditor には document、timeMs、session、targets を渡し、edit・seek・trackSelected を処理します。受理した文書を `player.replace(next)` で反映し、拒否時は入力を残します。pageId があるトラックはそのページの図形を参照します。
+- `PlaybackEditor` は連続操作でも直前に受け付けた選択を使います。`PlaybackTimeline` を単独で使う場合も、`[selectedTrack]` と `[selection]` にシグナルそのものを渡し、`keysSelected` を受け付けた時点で両方を更新すると、次の描画を待たずに連続選択できます。拒否したときは更新しません。値を渡す従来の書き方では、入力の反映後に選択が切り替わります。移動後に別のキーを選択したときはその選択を守り、親の文書に反映されなかった移動先にはシークしません。移動の反映を待つ間も選択と解除ができます。時刻で別のキーを誤って編集するのを防ぐため、同じトラックでの次の移動や削除は次の描画後に行ってください。
+- `PlaybackTimeline` のテンプレートの入力名と `selectedTrack()`、`selection()` の戻り値は従来どおりです。TypeScript でこの2つのメンバーを `InputSignal<T>` として保持していた場合は、現在値の参照に `Signal<T>` を使ってください。入力自体を参照する `selectedTrackSource` と `selectionSource` は `InputSignal<T | Signal<T>>` です。
 - 図面は `angular/playback-drawing` の createPlaybackWorkspace で開きます。projectDrawing の結果は DrawingSurface の表示専用です。元の状態に applyPlaybackProjectIntent を適用します。playbackProject(state) を保存し、送信した contentId の成功を確認して markPlaybackSaved を呼びます。必要な画面だけ drawingCanvas を渡します。図面のツールバーは `[showHistory]="false"` で履歴ボタンを隠し、プロジェクト単位で元に戻します。
 - 表示中の版を保存するときだけ `{type:'capture', data}` をプロジェクトに適用します。系列が支配する x・y の複製は座標が重なるため拒否されます。動き低減時は媒体自身の操作で音声を再生でき、連動する場面は手動で移動できます。
 - `angular/playback-media` の MediaPlaybackSync を読み込み、既存の音声または動画1本に `[uiPlaybackMedia]="player"` を設定します。mediaSyncChange を監視し、媒体の観測時刻で更新します。接続中に前の時刻を確認するには停止とシークを使います。連続逆再生やループは使えません。保存先・認可・要求結果の照会は利用アプリが担当します。
@@ -558,6 +605,12 @@ export class Player {
 - **出力の高さ**　空の結果欄は内容に応じて伸ばします。文字には `font-size: var(--ui-text-body)`、操作部品に高さをそろえる場合は `min-block-size: var(--ui-size-control)` を使います。両方とも長さですが、用途を分けて指定します。
 - **拡大後の確認**　専門チャートをオフにしたとき、読込失敗時、撤去後のそれぞれで、標準図と表が同じ訂正値、選択、メモを保つことを確認します。図の両端で文字が切れたり重なったりする場合は、ラベルを図の外に配置して折り返せるようにします。章へ移動してから幅や文字サイズを変え、次の操作の前にフォーカスと見出しが画面内にあるか確かめます。読者が別の位置へ移動した後は元の章へ引き戻さないでください。
 - **静的な読み物**　全文と図解を残し、`<a href="#methods">手順</a>` から `<h2 id="methods" tabindex="-1">手順</h2>` に移動できるようにします。初期表示、リンク移動、履歴の戻る・進むごとに URL の断片、現在章、見出しの画面内表示、フォーカスを確認します。描画後に固定ヘッダーの下に対象を表示し、`preventScroll: true` でフォーカスします。履歴の復元中に新しい履歴は追加しません。手動の静的表示、`prefers-reduced-motion` の変更だけ、両方の併用を試します。自動の動きが止まり、アニメーションの読込に失敗してもリンクと全文を利用できることを確認します。
+
+### 読み取り専用のグラフと表を連動させる
+
+表、グラフ、再生位置で同じ観測値を選ぶときは、親で確定した選択と表示範囲を一つの `Signal<DrawingState>` にまとめます。たとえば `DrawingSurface` に `[readonly]="true" [state]="diagram()" [navigationState]="diagram"` と指定します。`intent` を受理したら同じシグナルを更新し、拒否した操作は反映しません。これで、表を選んですぐに PageDown や PageUp を押したときも、拡大中に連続して移動したときも、直前に受理された位置が基準になります。表やスライダーから選択が変わった場合も、確定した対象の中心が図の外にあれば、その対象に移動するための `viewport` を通知します。親は移動を受理するときだけ表示範囲を更新します。同じ時刻を選び直した場合も、受理のたびに新しい `selection` オブジェクトを渡します。拡大・縮小やパンだけのときは同じオブジェクトを保つと、調べている場所に留まれます。
+
+同じ観測値には安定した ID を使います。選択が `null` なら先頭から始まります。移動の基準が見つからない場合や文書のセッション、ページが切り替わった場合は前後への移動を見送ります。編集時と `navigationState` を省略した場合は `state` を使います。音声・動画を接続していない `PlaybackControls` は、描画までに元の時刻に戻った場合も、つまみを確定した時刻に合わせます。
 
 ### 図形編集
 

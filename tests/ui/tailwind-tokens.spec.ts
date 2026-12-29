@@ -34,7 +34,7 @@ test('同じ役割名の色・書体を追加しても文字サイズと太さ�
         const style = getComputedStyle(element);
         return { color: style.color, fontSize: style.fontSize, fontWeight: style.fontWeight, fontFamily: style.fontFamily };
       });
-      expect(body).toMatchObject({ color: 'rgb(24, 86, 166)', fontSize, fontWeight });
+      expect(body).toMatchObject({ color: 'rgb(0, 92, 233)', fontSize, fontWeight });
       expect(body.fontFamily).toContain('system-ui');
       const control = await page.getByTestId('control').evaluate(element => {
         const style = getComputedStyle(element);

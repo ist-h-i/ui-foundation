@@ -71,7 +71,7 @@ import { FieldControl, FormField } from '../../.ui/generated/angular/core';
           <div><a uiAction data-testid="layout-ascii-link" href="#layout-action-destination" [busy]="actionsBusy()"
             (click)="linkCount.update(increment)" (auxclick)="linkCount.update(increment)">ReviewApplicationDetailsBeforeContinuingToTheNextStep</a></div>
         </div>
-        <div class="fixture-counters" aria-label="長いラベルの操作回数">
+        <div class="fixture-counters" role="group" aria-label="長いラベルの操作回数">
           <p data-testid="layout-button-count">ボタン操作: {{ buttonCount() }}</p>
           <p data-testid="layout-link-count">リンク操作: {{ linkCount() }}</p>
         </div>

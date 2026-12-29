@@ -9,8 +9,9 @@ import { readdir, readFile, writeFile } from 'node:fs/promises';
 const directory = 'templates/angular';
 const digest = value => createHash('sha256').update(value).digest('hex');
 const records = [];
-for (const name of (await readdir(directory, { recursive: true })).filter(name => name.endsWith('.ts')).sort()) {
-  const path = `${directory}/${name.split(sep).join('/')}`;
+const paths = (await readdir(directory, { recursive: true })).filter(name => name.endsWith('.ts'))
+  .map(name => directory + '/' + name.split(sep).join('/')).sort();
+for (const path of paths) {
   const text = await readFile(path, 'utf8');
   const source = ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true);
   const declarations = [];
@@ -100,7 +101,16 @@ for (const name of [...routes.keys()].sort()) {
 const index = program.getSourceFile(directory + '/index.ts');
 const public_components = Object.fromEntries(checker.getExportsOfModule(checker.getSymbolAtLocation(index))
   .filter(symbol => components.has(symbol.name)).map(symbol => [symbol.name, components.get(symbol.name)]));
-await writeFile('docs/ui-library-api.json', JSON.stringify({ schema_version: 1, source: directory,
+const output = 'docs/ui-library-api.json';
+const catalog = JSON.stringify({ schema_version: 1, source: directory,
   purpose: 'Import public_exports from angular/<entry>. also_from lists other supported paths. The files array includes internal declarations. Check inferred types and inherited bindings in the consumer.',
-  source_count: records.length, public_exports, public_components, files: records }, null, 2) + '\n');
-console.log(`Recorded ${public_exports.length} public exports in ${records.length} source files in docs/ui-library-api.json`);
+  source_count: records.length, public_exports, public_components, files: records }, null, 2) + '\n';
+const checking = process.argv.includes('--check');
+if (checking) {
+  if (await readFile(output, 'utf8') !== catalog) {
+    throw new Error(`Stale ${output}. Run node scripts/catalog-api.mjs to refresh the API catalog before packing.`);
+  }
+} else {
+  await writeFile(output, catalog);
+}
+console.log(`${checking ? 'Verified' : 'Recorded'} ${public_exports.length} public exports in ${records.length} source files in ${output}`);

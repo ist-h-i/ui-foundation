@@ -1,5 +1,8 @@
-import {ChangeDetectionStrategy, Component, computed, DestroyRef, inject, signal} from '@angular/core';
+import {afterNextRender, ChangeDetectionStrategy, Component, computed, DestroyRef, ElementRef, inject, signal, viewChild} from '@angular/core';
 import {ActionControl, FieldControl, FormField, injectUiLocale} from '../../../.ui/generated/angular/core';
+import {Icon, selected} from '../../../.ui/generated/angular/icons';
+import {shape as info} from '../../../.ui/generated/angular/icons/info';
+import {shape as closeIcon} from '../../../.ui/generated/angular/icons/x';
 import {SortableList, CollectionItem} from '../../../.ui/generated/angular/sortable-list';
 import {Disclosure} from '../../../.ui/generated/angular/disclosure';
 import {DisclosureMotion, SortableListMotion} from '../../../.ui/generated/angular/motion';
@@ -18,54 +21,76 @@ function layout(value:unknown): Layout {
 
 @Component({
   selector:'fixture-business', standalone:true, changeDetection:ChangeDetectionStrategy.OnPush,
-  imports:[ActionControl, FieldControl, FormField, SortableList, CollectionItem, Disclosure,
+  providers:[selected(info, closeIcon)],
+  imports:[ActionControl, FieldControl, FormField, Icon, SortableList, CollectionItem, Disclosure,
     DisclosureMotion, SortableListMotion, Splitter, ExecutionStatus],
   template:`
     <section data-business [attr.data-order]="order().join('')" [attr.data-queued]="queue().length"
       [attr.data-version]="save.version()" [attr.data-ready]="ready()" [attr.data-open]="active()">
-      <header>
-        <div>
-          <h1>{{t('申請の審査','Request review')}}</h1>
-          <p><bdi>{{t('優先順と区切り位置は自動保存。メモはこのタブに残ります。',
-                  'Priority and pane size save automatically. Notes stay in this tab.')}}</bdi></p>
-        </div>
-        <button uiAction data-refresh (click)="refresh()">{{t('権限を確認','Check access')}}</button>
+      <header [class.compact]="narrow()">
+        <h1>{{t('申請の審査','Request review')}}</h1>
+        @if (narrow() && detail(); as item) {
+          <p class="selection">
+            <span>{{t('選択中','Selected')}}</span>
+            <strong><bdi>{{item.id}} · {{item.name}}</bdi></strong>
+            <strong><bdi dir="ltr">{{item.amount}}</bdi></strong>
+          </p>
+        }
+        <p class="priority">{{t('優先順','Priority')}} <bdi dir="ltr">{{order().join(' → ')}}</bdi></p>
       </header>
       <ui-splitter [splitterId]="'review-'+generation()" [primaryLabel]="t('審査一覧','Queue')"
+        [height]="narrow()?paneHeight():'viewport'"
         [secondaryLabel]="t('申請の詳細','Request details')" [orientation]="narrow()?'vertical':'horizontal'"
         [ratio]="ratio()" [minRatio]="30" [maxRatio]="75" [disabled]="!editable()" [collapsible]="false"
         (ratioChange)="ratio.set($event)" (ratioCommitted)="resize($event)">
-        <div uiSplitPrimary>
+        <div #requests uiSplitPrimary [class.condensed]="!narrow() && ratio()<40">
           <ui-sortable-list (focusin)="revealControl($event)" controlId="requests" keyField="id" labelField="name" [label]="t('審査の優先順','Review priority')"
             uiMotion="standard" [items]="rows()" [disabled]="!editable()" (itemsChange)="reorder($event)" (moved)="commit()">
-            <ng-template uiCollectionItem [uiCollectionItemOf]="rows()" let-item>
-              <div class="actions">
-                <button uiAction [attr.data-detail]="item.id" [attr.aria-pressed]="active()===item.id"
-                  aria-controls="review-details" (click)="open(item.id,$event,heading)">
-                  {{item.id}} · {{item.name}}
-                </button>
-                <strong><bdi>{{item.amount}}</bdi></strong>
-              </div>
-              <ui-form-field [controlId]="'note-'+item.id" labelPosition="above" [label]="t('メモ ','Note ')+item.id">
+            <ng-template uiCollectionItem [uiCollectionItemOf]="rows()" let-item let-position="index">
+              <button type="button" [attr.data-detail]="item.id" [attr.aria-pressed]="active()===item.id"
+                [attr.aria-labelledby]="'request-'+item.id" [attr.aria-describedby]="'amount-'+item.id"
+                aria-controls="review-details" (click)="open(item.id,$event,heading)">
+                <span class="identity">
+                  <span class="position" aria-hidden="true">{{position+1}}</span>
+                  <bdi [id]="'request-'+item.id">{{item.id}} · {{item.name}}</bdi>
+                </span>
+                <span class="price">
+                  <bdi dir="ltr" [id]="'amount-'+item.id">{{item.amount}}</bdi>
+                  <ui-icon name="info" />
+                </span>
+              </button>
+              <ui-form-field [controlId]="'note-'+item.id" labelPosition="inline" requirementDisplay="required-only" [label]="t('メモ ','Note ')+item.id">
                 <input uiFieldControl [attr.data-note]="item.id" [value]="notes[item.id]" (input)="note(item.id,$event)" />
               </ui-form-field>
             </ng-template>
           </ui-sortable-list>
         </div>
-        <div id="review-details">
-          <h2 #heading tabindex="-1" [attr.aria-describedby]="save.blockedReason()?'review-access':null">{{detail()?.name??t('申請を選択','Choose a request')}}</h2>
+        <div #details id="review-details">
+          <div class="actions">
+            <h2 #heading tabindex="-1" [attr.aria-describedby]="save.blockedReason()?'review-access':null">{{detail()?.name??t('申請を選択','Choose a request')}}</h2>
+            @if (detail()) {
+              <button uiAction emphasis="tertiary" icon="x" data-close-detail [attr.aria-label]="t('詳細を閉じる','Close details')"
+                (click)="close()"></button>
+            }
+          </div>
           @if (detail(); as item) {
-            <p class="amount"><bdi>{{item.amount}}</bdi></p>
-            <p>{{item.team}}</p>
-            <button uiAction data-close-detail (click)="close()">{{t('詳細を閉じる','Close details')}}</button>
+            <div>
+              <p class="team"><bdi>{{item.id}} · {{item.team}}</bdi></p>
+              <p class="amount" [class.large]="!narrow() && detailWidthEm()>=13" [class.small]="detailWidthEm()<6"><bdi dir="ltr">{{item.amount}}</bdi></p>
+            </div>
+            <p class="check" [class.missing]="item.missing"><bdi>{{item.check}}</bdi></p>
             <ui-disclosure [title]="t('審査の確認事項','Review checklist')" uiMotion="standard"
               [open]="expanded()" (openChange)="expanded.set($event)">
-              <p><bdi>{{item.check}}</bdi></p>
               <p><bdi>{{item.proof}}</bdi></p>
             </ui-disclosure>
           }
         </div>
       </ui-splitter>
+      <div class="settings actions">
+        <p><bdi>{{t('優先順と区切り位置は自動で保存されます。メモはこのタブに残ります。',
+                'Priority and pane size save automatically. Notes stay in this tab.')}}</bdi></p>
+        <button uiAction emphasis="tertiary" size="small" data-refresh (click)="refresh()">{{t('権限を確認','Check access')}}</button>
+      </div>
       @if (save.blockedReason(); as reason) {
         <p id="review-access" role="alert" data-blocked>{{reason==='permission' ?
           t('表示設定は閲覧のみです。変更は送信しません。審査責任者に権限を確認してください。',
@@ -96,21 +121,53 @@ function layout(value:unknown): Layout {
   styles:`
     :host, section { display:block; min-inline-size:0; overflow-wrap:anywhere; }
     section { color:var(--ui-color-text); }
-    header, .actions { display:flex; flex-wrap:wrap; gap:var(--ui-space-control-gap); align-items:center; justify-content:space-between; }
+    header, .actions, .selection, .priority, [data-detail], .identity, .price {
+      display:flex; flex-wrap:wrap; gap:var(--ui-space-control-gap); align-items:center; min-inline-size:0;
+    }
+    header, .actions, [data-detail] { justify-content:space-between; }
     h1, h2, p { margin:0; }
-    h1, h2 { font-weight:var(--ui-weight-heading); line-height:var(--ui-leading-heading); }
+    h1, h2 { font-weight:var(--ui-weight-heading); line-height:var(--ui-leading-heading); text-wrap:balance; }
     h1 { font-size:var(--ui-text-page-title); }
-    h2, .amount { font-size:var(--ui-text-section-title); }
-    h2 { scroll-margin-block:var(--ui-space-control-gap); }
-    h2:focus-visible { outline:var(--ui-border-focus) solid var(--ui-color-focus); }
-    header p { color:var(--ui-color-muted); margin-block-start:var(--ui-space-control-gap); }
-    section > * + * { margin-block-start:var(--ui-space-field); }
+    .compact h1 { font-size:var(--ui-text-heading); }
+    h2 { font-size:var(--ui-text-section-title); scroll-margin-block:var(--ui-space-control-gap); }
+    h2:focus-visible, [data-detail]:focus-visible { outline:var(--ui-border-focus) solid var(--ui-color-focus); outline-offset:var(--ui-border-focus-offset); }
+    .settings, .priority, .selection span, .team { color:var(--ui-color-muted); font-size:var(--ui-text-small); }
+    .priority bdi, .selection strong { color:var(--ui-color-text); font-weight:var(--ui-weight-control); }
+    .selection { flex-basis:100%; font-size:var(--ui-text-small); }
+    .selection strong:last-child { margin-inline-start:auto; }
+    section > * + * { margin-block-start:var(--ui-space-control-gap); }
+    ui-sortable-list { color:var(--ui-color-muted); font-size:var(--ui-text-small); line-height:var(--ui-leading-control); }
+    [data-detail] {
+      inline-size:100%; min-block-size:var(--ui-size-control); padding:var(--ui-space-control-gap);
+      box-sizing:border-box; border:0; border-radius:var(--ui-radius-control); background:var(--ui-color-surface);
+      color:var(--ui-color-text); font:inherit; font-weight:var(--ui-weight-control); font-size:var(--ui-text-subheading);
+      line-height:var(--ui-leading-heading); cursor:pointer; text-align:start; text-wrap:balance; overflow-wrap:anywhere;
+      scroll-margin-block:var(--ui-space-control-gap);
+    }
+    [data-detail]:hover, [data-detail][aria-pressed=true] { background:var(--ui-color-selected-surface); }
+    .position {
+      display:grid; place-items:center; inline-size:var(--ui-size-control); min-block-size:var(--ui-size-control);
+      line-height:var(--ui-leading-heading);
+      font-size:var(--ui-text-small); color:var(--ui-color-muted); background:var(--ui-color-background); border-radius:var(--ui-radius-pill);
+    }
+    [aria-pressed=true] .position { background:var(--ui-color-action); color:var(--ui-color-on-action); }
+    .price { margin-inline-start:auto; font-variant-numeric:tabular-nums; }
+    .price ui-icon { color:var(--ui-color-link); }
+    .condensed [data-detail] { padding-inline:calc(var(--ui-space-control-gap) / 2); }
+    .condensed .price { font-size:var(--ui-text-small); }
+    [aria-pressed=true] .identity bdi { font-weight:var(--ui-weight-heading); color:var(--ui-color-selected-text); }
+    ui-form-field { margin-block:var(--ui-space-control-gap) 0; }
     [role=alert] { background:var(--ui-color-warning-surface); color:var(--ui-color-warning); padding:var(--ui-space-field); }
-    #review-details { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--ui-space-field); padding:var(--ui-space-control-gap); }
-    #review-details button { justify-self:start; }
-    [aria-pressed=true] { border-color:var(--ui-color-tab-selected); color:var(--ui-color-tab-selected); }
-    .amount { font-weight:var(--ui-weight-control); }
-    ui-form-field { margin-block-start:var(--ui-space-control-gap); }
+    #review-details { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--ui-space-control-gap); padding:var(--ui-space-control-gap); }
+    [data-close-detail] { padding:0; }
+    .amount { font-size:var(--ui-text-section-title); font-weight:var(--ui-weight-heading); font-variant-numeric:tabular-nums; }
+    .amount.small { font-size:var(--ui-text-caption); }
+    .amount.large { font-size:var(--ui-text-display); }
+    .check { padding-block:var(--ui-space-control-gap); border-block-start:var(--ui-border-control) solid var(--ui-color-divider); }
+    .check.missing {
+      padding-inline:var(--ui-space-control-gap); border:0; border-radius:var(--ui-radius-control);
+      background:var(--ui-color-warning-surface); color:var(--ui-color-warning); font-weight:var(--ui-weight-control);
+    }
   `,
 })
 export class BusinessApp {
@@ -129,13 +186,13 @@ export class BusinessApp {
   protected readonly editable=computed(()=>this.ready() && !this.paused() && !this.save.blockedReason());
   protected readonly rows=computed(()=>{
     const cases={
-      A:{id:'A' as const,name:this.t('出張費','Travel'),amount:'¥42,600',team:this.t('営業部','Sales'),
+      A:{id:'A' as const,name:this.t('出張費','Travel'),amount:'¥42,600',team:this.t('営業部','Sales'),missing:false,
         check:this.t('出張日と宿泊数を照合してください。','Compare travel dates and nights booked.'),
         proof:this.t('交通費と宿泊費の明細があります。','Rail and hotel receipts attached.')},
-      B:{id:'B' as const,name:this.t('備品購入','Equipment'),amount:'¥18,200',team:this.t('開発部','Engineering'),
+      B:{id:'B' as const,name:this.t('備品購入','Equipment'),amount:'¥18,200',team:this.t('開発部','Engineering'),missing:true,
         check:this.t('見積書が未提出です。','The quotation is missing.'),
         proof:this.t('購入を承認する前に、申請者へ見積書を依頼してください。','Request the quotation before approval.')},
-      C:{id:'C' as const,name:this.t('研修参加','Training'),amount:'¥35,000',team:this.t('人事部','People'),
+      C:{id:'C' as const,name:this.t('研修参加','Training'),amount:'¥35,000',team:this.t('人事部','People'),missing:false,
         check:this.t('受講日と参加者を照合してください。','Check course date and attendees.'),
         proof:this.t('受講案内と参加者名簿があります。','Course invitation and roster attached.')},
     };
@@ -146,6 +203,10 @@ export class BusinessApp {
   protected readonly notes:Record<Id,string>={A:'',B:'',C:''};
   private readonly screen=matchMedia('(max-width: 48rem)');
   protected readonly narrow=signal(this.screen.matches);
+  protected readonly paneHeight=signal(window.innerHeight);
+  private readonly requests=viewChild.required<ElementRef<HTMLElement>>('requests');
+  private readonly details=viewChild.required<ElementRef<HTMLElement>>('details');
+  protected readonly detailWidthEm=signal(0);
   private confirmedRatio=55;
   private attempt?:Identity;
   private queueVersion=0;
@@ -153,11 +214,31 @@ export class BusinessApp {
   private readonly lifetime=new AbortController();
 
   constructor() {
+    window.addEventListener('resize',()=>this.paneHeight.set(window.innerHeight),{signal:this.lifetime.signal});
     this.screen.addEventListener('change',()=>{
       this.invalidate();
       this.narrow.set(this.screen.matches);
     },{signal:this.lifetime.signal});
     inject(DestroyRef).onDestroy(()=>{this.lifetime.abort();this.save.stop();});
+    afterNextRender(()=>{
+      const requests=this.requests().nativeElement,details=this.details().nativeElement;
+      const observer=new ResizeObserver(entries=>{
+        for (const {target,contentRect} of entries) {
+          if(target===details) {
+            this.detailWidthEm.set(contentRect.width/parseFloat(getComputedStyle(details).fontSize));
+          } else {
+            // A row may still be moving when its new size is reported. Respect any intervening focus change.
+            const note=requests.querySelector('[data-note]:focus');
+            if(note)void Promise.allSettled(requests.getAnimations({subtree:true}).map(move=>move.finished)).then(()=>{
+              if(note===document.activeElement)note.scrollIntoView({block:'center',inline:'nearest'});
+            });
+          }
+        }
+      });
+      observer.observe(requests);
+      observer.observe(details);
+      this.lifetime.signal.addEventListener('abort',()=>observer.disconnect(),{once:true});
+    });
     for (const id of ['A','B','C'] as const) this.notes[id]=sessionStorage.getItem(this.save.base+'/note/'+id)??'';
     void this.restore();
   }
@@ -213,8 +294,8 @@ export class BusinessApp {
   protected revealControl(event:FocusEvent) {
     const target=event.target;
     if(target instanceof HTMLElement && target.matches(':focus-visible')) {
-      const move=this.narrow() && target.hasAttribute('data-collection-control');
-      target.scrollIntoView({block:move?'center':'nearest',inline:'nearest'});
+      const center=this.narrow() && target.matches('[data-collection-control],[data-detail]');
+      target.scrollIntoView({block:center?'center':'nearest',inline:'nearest'});
     }
   }
   protected open(id:Id,event:Event,heading:HTMLElement) {

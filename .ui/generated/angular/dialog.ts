@@ -148,6 +148,7 @@ export class Dialog {
     constructor() {
         afterRenderEffect(() => {
             const wanted = this.open(), modal = this.modal(), size = this.size(), position = this.position();
+            const closingFromInput = this.closingFromInput();
             let rect = this.previewRectangle() ?? this.rectangle();
             const max = this.maximized();
             if (!this.label().trim())
@@ -162,7 +163,7 @@ export class Dialog {
                     rect = null;
                 }
                 this.geometrySettings = settings;
-                if (wanted && this.element.isConnected && (!this.element.open || this.element.matches(':modal') !== modal)) {
+                if (wanted && !closingFromInput && this.element.isConnected && (!this.element.open || this.element.matches(':modal') !== modal)) {
                     if (!this.element.open) {
                         this.origin = this.element.ownerDocument.activeElement as HTMLElement | null;
                         this.accepted = false;
@@ -193,9 +194,7 @@ export class Dialog {
                             this.finish(reason); } });
                 }
                 else if (!wanted && this.element.open) {
-                    this.pending = { reason: 'programmatic', value: undefined, returnValue: '' };
-                    this.accepted = true;
-                    this.element.close();
+                    this.closeFromInput();
                 }
                 this.layout(max ? null : rect, size, position, max);
             });
@@ -245,7 +244,8 @@ export class Dialog {
         const result = this.pending ?? { reason: 'native' as const, value: undefined, returnValue: this.element.returnValue };
         this.pending = null;
         this.accepted = false;
-        this.openChange.emit(false);
+        if (!this.closingFromInput()) this.openChange.emit(false);
+        this.closingFromInput.set(false);
         this.closed.emit();
         this.completed.emit(result);
         const active = this.element.ownerDocument.activeElement;
@@ -273,6 +273,20 @@ export class Dialog {
         if (rect && !max) {
             Object.assign(this.element.style, { position: 'fixed', left: rect.left + 'px', top: rect.top + 'px', right: 'auto', bottom: 'auto', margin: '0', width: rect.width + 'px', height: rect.height + 'px' });
         }
+    }
+
+    // Native close restores focus synchronously, then queues a close event.
+    // Acknowledge the input before the invoker can reopen the dialog, and
+    // keep that next open waiting until the previous result has been sent.
+    private readonly closingFromInput = signal(false);
+    private closeFromInput(): void {
+        this.pending = { reason: 'programmatic', value: undefined, returnValue: '' };
+        this.accepted = true;
+        this.closingFromInput.set(true);
+        this.unregister?.();
+        this.unregister = null;
+        this.openChange.emit(false);
+        this.element.close();
     }
 
     // Keep token placement (null) and any saved position separate from a live

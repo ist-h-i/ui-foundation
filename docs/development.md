@@ -84,6 +84,7 @@ http://127.0.0.1:4183 の検証アプリで「表示設定」を切り替える�
 | --- | --- |
 | `npm run ui:sync -- --dry-run` | 生成予定の差分を表示。書き込みなし。 |
 | `npm run ui:sync` | 設定検証、全プロファイルの解決、生成・同期。 |
+| `node scripts/catalog-api.mjs` | Angular のテンプレートを変更したら、配布用の API 一覧とファイルのハッシュを更新する。`--check` は書き込みをせずに差分を検出する。`npm pack` と `npm run samples:starter` は梱包前にこの検査を行う。 |
 | `npm run ui:check` | 設定・生成一致と、設定したソースの静的逸脱検査。違反で失敗、動的な処理など、静的に確認できない箇所は警告。 |
 | `npm run ui:check:warnings` | 本リポジトリの全警告と分類台帳を照合。未分類・消滅・重複・根拠変更で失敗する。 |
 | `npm run typecheck` | 設定/CLIのTypeScript、生成Angular部品のstrictTemplates、下記のMedia/Tree/図形編集の回帰の型検査。 |

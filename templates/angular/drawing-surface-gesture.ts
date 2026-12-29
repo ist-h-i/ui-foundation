@@ -88,7 +88,9 @@ export class DrawingGesture {
     const item=this.handle ? undefined : nearLine?.edge ? nearLine : scene.pick(this.world,this.range);
     const toggle=event.shiftKey || event.ctrlKey || event.metaKey;
     const current=state.selection.ids;
-    if (!this.handle && (!item || toggle || !current.includes(item.id))) {
+    // A read-only diagram may use a repeated pick to seek to the marked
+    // instant. Keep edit drags and existing multi-selections untouched.
+    if (!this.handle && (!item || toggle || !current.includes(item.id) || (readOnly && current.length===1))) {
       this.selection={type:'select',ids:item?[item.id]:[],toggle};
     }
     if (!this.handle && !item) { this.mode='marquee';return; }
