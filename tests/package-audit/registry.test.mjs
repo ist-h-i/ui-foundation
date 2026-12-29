@@ -36,27 +36,22 @@ test('registry lookup distinguishes a missing package from an unavailable regist
     /Malformed registry response/);
 });
 
-test('registry checks distinguish unpublished, candidate and latest', () => {
+test('direct latest publication requires an unpublished stable version and unchanged previous latest', () => {
   const unpublished = state({ latest: previousLatest }, { [previousLatest]: old });
-  assert.equal(unpublished.targetState, 'unpublished');
-  assertStage(unpublished, { stage: 'before-publish', previousLatest, candidateTag });
-  const candidate = state({ latest: previousLatest, [candidateTag]: target }, { [previousLatest]: old, [target]: next });
-  assert.equal(candidate.targetState, 'published');
-  assertStage(candidate, { stage: 'candidate-published', previousLatest, candidateTag });
-  assert.throws(() => assertStage(candidate, { stage: 'latest' }), /latest must point/);
-  assert.throws(() => assertStage(candidate, { stage: 'before-publish', previousLatest, candidateTag }), /already published/);
-  const alreadyLatest = state({ latest: target, [candidateTag]: target }, { [target]: next });
-  assertStage(alreadyLatest, { stage: 'latest' });
-  assert.throws(() => assertStage(alreadyLatest, { stage: 'candidate-published', previousLatest: target, candidateTag }), /Previous latest must differ/);
-  assert.throws(() => assertStage(unpublished, { stage: 'before-publish', previousLatest, candidateTag: 'latest' }), /separate candidate tag/);
-  assert.throws(() => assertStage(unpublished, { stage: 'before-publish', previousLatest: '', candidateTag }), /previous-latest/);
+  const before = { stage: 'before-publish', previousLatest, publishTag: 'latest' };
+  assertStage(unpublished, before);
+  assertStage(state({}, {}), { ...before, previousLatest: 'none' });
+  assert.throws(() => assertStage(unpublished, { ...before, previousLatest: '' }), /previous-latest/);
+  assert.throws(() => assertStage(unpublished, { ...before, previousLatest: 'none' }), /latest changed/);
+  assert.throws(() => assertStage(unpublished, { ...before, publishTag: 'next' }), /publishConfig/);
+  assert.throws(() => assertStage({ ...unpublished, target: '1.0.0-rc.1' }, before), /stable/);
+  const published = state({ latest: previousLatest }, { [previousLatest]: old, [target]: next });
+  assert.throws(() => assertStage(published, before), /already published/);
+  assert.throws(() => assertStage(published, { stage: 'latest' }), /latest must point/);
+  assertStage(state({ latest: target }, { [target]: next }), { stage: 'latest' });
+  assert.throws(() => assertStage(unpublished, { stage: 'candidate-published' }), /Unsupported stage/);
   assert.throws(() => state({ latest: target }, {}), /missing version/);
   assert.throws(() => state({ latest: previousLatest }, { [previousLatest]: old, [target]: null }), /Malformed registry version record/);
-  const noLatest = state({ [candidateTag]: target }, { [target]: next });
-  assertStage(noLatest, { stage: 'candidate-published', previousLatest: 'none', candidateTag });
-  assert.throws(() => assertStage(noLatest, { stage: 'candidate-published', previousLatest: 'none', candidateTag, normalVersion: target }),
-    /normal install already resolves to the candidate/);
-  assert.throws(() => assertStage(state({ latest: previousLatest }, { [previousLatest]: old, [target]: next }), { stage: 'candidate-published', previousLatest, candidateTag }), /Candidate tag/);
 });
 
 test('release gates require the independently recorded candidate digest', () => {

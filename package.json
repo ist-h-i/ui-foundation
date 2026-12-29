@@ -171,6 +171,6 @@
   "publishConfig": {
     "registry": "https://registry.npmjs.org/",
     "access": "public",
-    "tag": "release-candidate"
+    "tag": "latest"
   }
 }
