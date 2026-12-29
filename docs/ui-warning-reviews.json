@@ -9013,7 +9013,7 @@
         {
           "file": "tests/ui/inputs.spec.ts",
           "anchor": "入力欄の幅指定は補助文や操作領域を制限せず",
-          "sha256": "b23b46b5270d29aaecd1283d04d3657a36dc2e93a710b20d9b565f2ab2a3509c",
+          "sha256": "e4ca4f0af5fb4da1a09e12096d3519542669fcf9d348815f4f0b4e1bfc063260",
           "scope": "Regression for editor, select arrow, combobox anchor and popup, and separate text or actions."
         }
       ],
@@ -9066,7 +9066,7 @@
         {
           "file": "tests/ui/inputs.spec.ts",
           "anchor": "入力欄の幅指定は補助文や操作領域を制限せず",
-          "sha256": "b23b46b5270d29aaecd1283d04d3657a36dc2e93a710b20d9b565f2ab2a3509c",
+          "sha256": "e4ca4f0af5fb4da1a09e12096d3519542669fcf9d348815f4f0b4e1bfc063260",
           "scope": "Regression for editor, select arrow, combobox anchor and popup, and separate text or actions."
         }
       ],
@@ -9119,7 +9119,7 @@
         {
           "file": "tests/ui/inputs.spec.ts",
           "anchor": "入力欄の幅指定は補助文や操作領域を制限せず",
-          "sha256": "b23b46b5270d29aaecd1283d04d3657a36dc2e93a710b20d9b565f2ab2a3509c",
+          "sha256": "e4ca4f0af5fb4da1a09e12096d3519542669fcf9d348815f4f0b4e1bfc063260",
           "scope": "Regression for editor, select arrow, combobox anchor and popup, and separate text or actions."
         }
       ],
@@ -9172,7 +9172,7 @@
         {
           "file": "tests/ui/inputs.spec.ts",
           "anchor": "入力欄の幅指定は補助文や操作領域を制限せず",
-          "sha256": "b23b46b5270d29aaecd1283d04d3657a36dc2e93a710b20d9b565f2ab2a3509c",
+          "sha256": "e4ca4f0af5fb4da1a09e12096d3519542669fcf9d348815f4f0b4e1bfc063260",
           "scope": "Regression for editor, select arrow, combobox anchor and popup, and separate text or actions."
         }
       ],
