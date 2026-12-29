@@ -6,9 +6,9 @@ YAMLで色・書体・余白を一度設定すると、AngularのUI部品、Tail
 
 ![上段は「光と余白」「風の軌跡」「島の手帖」。下段は申請の編集と衛星の軌道。](examples/gallery/overview.jpg)
 
-6つの画面を3つのデザインで試せます。衛星の軌道を再生したり、申請を編集したりできます。島の手帖はJavaScriptなしでも読めます。 [PC版を見る](examples/gallery/overview-en.jpg)
+6つの画面を3つのデザインで試せます。衛星の軌道を再生したり、申請を編集したりできます。動きを減らす設定では、スライダーで時刻を選べます。島の手帖はJavaScriptなしでも読めます。 [PC版を見る](examples/gallery/overview-en.jpg)
 
-このソースツリーのルートで `npm ci` と `npm start` を実行し、[サンプル一覧](http://127.0.0.1:4183/samples.html)を開きます。ビルド後は `dist/samples/index.html` からオフラインでも使えます。
+npm パッケージには作例の YAML と画像が入っています。作例アプリを動かすには、[リポジトリ](https://github.com/ist-h-i/ui-foundation/tree/v0.10.0)の `v0.10.0` を取得し、ルートで `npm ci` と `npm start` を実行し、[サンプル一覧](http://127.0.0.1:4183/samples.html)を開きます。ビルド後は `dist/samples/index.html` からオフラインでも使えます。
 
 - **画面ごと使う**　このソースツリーで `npm run samples:starter` を実行すると、ローカル版のライブラリ、設定、編集可能なAngularアプリ、図版を新しいフォルダに書き出します。出力先のREADMEに沿ってビルドできます。
 - **設定だけ試す**　[3デザインの単一YAML](examples/ui.config.showcase.yaml)と[利用ガイド](docs/ui-library-consumer-guide.ja.md#3つのデザインを使う)を参照してください。通常の `init` は案内重視の `guided` と密度重視の `dense` から始まります。
@@ -32,7 +32,7 @@ YAMLで色・書体・余白を一度設定すると、AngularのUI部品、Tail
 | レイアウト・表示 | ページ枠、カード、グリッド、ドロワー、アバター、統計値 |
 | 日程・業務画面 | カレンダー、予定表、ガント、カンバン |
 | ファイル・媒体 | ファイル選択、画像・音声・動画、PDF、QR・バーコード |
-| 可視化・編集 | チャート、地図、表計算、コード・リッチテキスト編集、フロー編集 |
+| 可視化・編集 | [ReadingPlot](docs/ui-components.md#readingplot)、チャート、地図、表計算、コード・リッチテキスト編集、フロー編集 |
 
 部品の公開名、機能、制約は[コンポーネント一覧](docs/components.ja.md)を参照してください。
 
@@ -79,16 +79,16 @@ README、利用ガイド、設計・API資料は日英で用意します。AI向
 
 ## 使い始める
 
-新規導入では Angular アプリのルートで次のコマンドを実行します。既存アプリでは `init` を省き、[0.8.0 からの更新手順](docs/ui-library-consumer-guide.ja.md#npm-080-からの移行)に従ってください。
+新規導入では Angular アプリのルートで次のコマンドを実行します。既存アプリでは `init` を省き、[0.9.0 からの更新手順](docs/ui-library-consumer-guide.ja.md#npm-090-からの移行)に従ってください。
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.9.0
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.10.0
 ./node_modules/.bin/ui-foundation init --language ja
 ./node_modules/.bin/ui-foundation sync --dry-run
 ./node_modules/.bin/ui-foundation sync
 ```
 
-CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.9.0` の検証環境は Node.js 26.14.0、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。対応範囲と更新・復旧の手順は利用契約を参照してください。 [利用契約](docs/npm-beta-readiness.ja.md)
+CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。`0.10.0` の検証環境は Node.js 26.15.1、macOS arm64、Angular/CDK 22.3.2、TypeScript 6.0.3 です。対応範囲と更新・復旧の手順は利用契約を参照してください。 [利用契約](docs/npm-beta-readiness.ja.md)
 
 ソース検査を有効にすると、CLI と生成した検査ツールはアプリまたは上位ワークスペースの `@angular/compiler` 22 系と `typescript` 6.0 系（または 21 系と 5.9 系）を読み込みます。CI でも検査前にアプリの開発用依存関係をインストールしてください。
 
@@ -106,7 +106,7 @@ CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 
 
 新規導入時は `init` が `ui.config.yaml` と、設計指針・トークン・検査設定を分けた `ui/` 配下の各ファイルを作ります。設定本体と参照先をまとめて Git で管理します。ソースが `src` 以外にある場合は `ui/checks/policy.yaml` の `source_roots` を変更し、再度 `sync` してから `check` してください。
 
-既存アプリは従来の設定を使えます。単一ファイルを分割する場合は、Git に現状を保存し、0.9.0 で同期・検査してから `migrate --split --dry-run` で予定を確認します。元に戻すには Git で保存した一式を復元します。[移行と復元の手順](docs/ui-library-consumer-guide.ja.md#設定の分割と復元)
+既存アプリは従来の設定を使えます。単一ファイルを分割する場合は、Git に現状を保存し、0.10.0 で同期・検査してから `migrate --split --dry-run` で予定を確認します。元に戻すには Git で保存した一式を復元します。[移行と復元の手順](docs/ui-library-consumer-guide.ja.md#設定の分割と復元)
 
 ## 生成物をGitで管理する場合
 

@@ -6,15 +6,15 @@ UI Foundation generates Angular components, design tokens, a Tailwind theme, a p
 
 ## Install and generate
 
-For a new setup, run the commands below from your app root. If you already have a configuration, [upgrade without initializing](#upgrade-from-npm-080). Commit `package.json` and `package-lock.json` together so teammates and CI can install the same version with `npm ci`.
+For a new setup, run the commands below from your app root. If you already have a configuration, [upgrade without initializing](#upgrade-from-npm-090). Commit `package.json` and `package-lock.json` together so teammates and CI can install the same version with `npm ci`.
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.9.0
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.10.0
 ./node_modules/.bin/ui-foundation --help
 ./node_modules/.bin/ui-foundation init
 ```
 
-The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.9.0` is Node.js 26.14.0 on macOS arm64, Angular and CDK 22.3.2, and TypeScript 6.0.3. Install the required dependencies before compiling the generated Angular code. [Application dependencies](#application-dependencies) · [Compatibility and recovery](npm-beta-readiness.en.md)
+The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.10.0` is Node.js 26.15.1 on macOS arm64, Angular and CDK 22.3.2, and TypeScript 6.0.3. Install the required dependencies before compiling the generated Angular code. [Application dependencies](#application-dependencies) · [Compatibility and recovery](npm-beta-readiness.en.md)
 
 Basic components need only the installed package and the [app dependencies](#application-dependencies). To build [local archives for formulas, QR codes or barcodes](#specialist-dependencies-by-entry-point), use the source checkout matching the CLI version.
 
@@ -192,14 +192,23 @@ For numbers, apply `font-variant-numeric: tabular-nums` after any `font` shortha
 
 ## Import generated components
 
-For new code, import each component, service and type from its generated feature entry. This example uses `src/app.ts` and the default output path in **0.9.0**.
+For new code, import each component, service and type from its generated feature entry. This example uses `src/app.ts` and the default output path in **0.10.0**.
 
 ```ts
 import { Tooltip, type PopupTrigger } from '../.ui/generated/angular/popup';
 import { Snackbar, NotificationHost, NotificationService, type NotificationOptions } from '../.ui/generated/angular/notification';
 ```
 
-Use `ui-foundation inspect component Tooltip` or `ui-foundation inspect component Snackbar` to find the generated path. For the complete list in 0.9.0, look up `name` in the [API catalog](ui-library-api.json) under `public_exports`. Import from `angular/<entry>` and use `import type` for `kind: "type"`. `also_from` lists other supported entries. Check the entry as well as the name for distinct APIs such as icon `shape` and `provideUiIcons`. The `files` list includes internal declarations.
+Use `ui-foundation inspect component Tooltip` or `ui-foundation inspect component Snackbar` to find the generated path. For the complete list in 0.10.0, look up `name` in the [API catalog](ui-library-api.json) under `public_exports`. Import from `angular/<entry>` and use `import type` for `kind: "type"`. `also_from` lists other supported entries. Check the entry as well as the name for distinct APIs such as icon `shape` and `provideUiIcons`. The `files` list includes internal declarations.
+
+### Upgrade from npm 0.9.0
+
+1. Commit the app code, package manifests, lockfile, local archives, configuration, generated files and Skill together.
+2. Run `npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.10.0`. Match any [local formula, QR or barcode archives](#specialist-dependencies-by-entry-point) to 0.10.0.
+3. Keep your configuration and skip `init`. Review `sync --dry-run`, then run `sync` and `check`.
+4. If you store `PlaybackTimeline.selectedTrack` or `selection` as `InputSignal<T>`, use `Signal<T>` for reads. Access the inputs via `selectedTrackSource` and `selectionSource`. Template input names are unchanged. Typecheck and build the app, then verify selection and keyboard navigation.
+
+To return to 0.9.0, restore the complete checkpoint from step 1 and rerun `npm ci`, `check` and the app build.
 
 ### Upgrade from npm 0.8.0
 
@@ -588,7 +597,7 @@ At the application root, combining plain `selected(...)` with an empty `provideL
 
 ## Application dependencies
 
-The npm package installs the CLI. Install the dependencies for the generated code in the consuming app and record the exact versions in its lockfile. The `0.9.0` verification setup uses Angular and CDK `22.3.2`, RxJS `7.8.2`, `@lucide/angular@1.52.0`, TypeScript `6.0.3`, and, when Tailwind is used, `tailwindcss@4.3.0`. Use your Angular compiler and builder to compile the app.
+The npm package installs the CLI. Install the dependencies for the generated code in the consuming app and record the exact versions in its lockfile. The `0.10.0` verification setup uses Angular and CDK `22.3.2`, RxJS `7.8.2`, `@lucide/angular@1.52.0`, TypeScript `6.0.3`, and, when Tailwind is used, `tailwindcss@4.3.0`. Use your Angular compiler and builder to compile the app.
 
 ### Specialist dependencies by entry point
 
@@ -609,7 +618,7 @@ Install only the packages for the entries you use. The version table below lists
 | `angular/qr-code` | `@hiroshi.inoue/ui-foundation-qr-code` (`qrcode`) |
 | `angular/barcode` | `@hiroshi.inoue/ui-foundation-barcode` (`jsbarcode`) |
 
-For formulas, QR codes and barcodes, use local npm archives that match the CLI version. Run `node --import tsx scripts/pack-engines.ts` in the source checkout used to build the CLI. From `dist/optional`, copy only the archives your app needs into its `vendor` directory. For example, install the QR archive with `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.9.0.tgz` for a local 0.9.0 build. Commit the chosen archives and lockfile together. The script sets `private: true` for these optional packages.
+For formulas, QR codes and barcodes, use local npm archives that match the CLI version. Run `node --import tsx scripts/pack-engines.ts` in the source checkout used to build the CLI. From `dist/optional`, copy only the archives your app needs into its `vendor` directory. For example, install the QR archive with `npm install --offline ./vendor/hiroshi.inoue-ui-foundation-qr-code-0.10.0.tgz` for a local 0.10.0 build. Commit the chosen archives and lockfile together. The script sets `private: true` for these optional packages.
 
 Use the feature entries above. The full index can require resolution of all of them. The generated type declarations and small ESM files under `angular/engines` reference versioned exports. An absent or mismatched engine fails during bundling. A type check alone cannot prove the engine is installed. When bundling `ngc` output separately, copy `angular/engines` alongside the emitted modules before bundling. Remove the feature, worker and deployment assets before uninstalling its engine. Retain the notices of each distributed archive and the generated notices. The repository's own fixture uses the same engine bytes directly for development.
 

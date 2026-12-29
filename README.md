@@ -6,19 +6,19 @@ Angular UI components styled from one YAML file. Define colors, typography and s
 
 ![Top row: Daylight and Slipstream wind charts, then Island Journal. Bottom row: request editor and satellite pass.](examples/gallery/overview.jpg)
 
-Explore six screens in three designs. Play a satellite pass or edit a request. The journal also works without JavaScript. [Desktop view](examples/gallery/overview-en.jpg)
+Explore six screens in three designs. Play a satellite pass or edit a request. With reduced motion enabled, use the slider to choose a time. The journal also works without JavaScript. [Desktop view](examples/gallery/overview-en.jpg)
 
-From this source tree, run `npm ci` and `npm start`, then open the [sample directory](http://127.0.0.1:4183/samples-en.html). After the build, open `dist/samples/samples-en.html` to explore offline.
+The npm package includes the sample YAML and images. To run the app, clone the [source repository](https://github.com/ist-h-i/ui-foundation/tree/v0.10.0), check out `v0.10.0`, run `npm ci` and `npm start`, then open the [sample directory](http://127.0.0.1:4183/samples-en.html). After the build, open `dist/samples/samples-en.html` to explore offline.
 
 - **Use the whole app.** Run `npm run samples:starter` from this checkout to export the local library, editable Angular app, artwork and configuration into a new folder. Follow its README to build it.
 - **Use the settings.** See the [three-design YAML](examples/ui.config.showcase.yaml) and [consumer guide](docs/ui-library-consumer-guide.en.md#use-the-three-designs). The normal `init` command still starts with the two application profiles `guided` and `dense`.
 
 ## Get started
 
-For a new setup, run these commands from the root of your Angular app. If you already use UI Foundation, skip `init` and follow the [upgrade guide for 0.8.0 users](docs/ui-library-consumer-guide.en.md#upgrade-from-npm-080).
+For a new setup, run these commands from the root of your Angular app. If you already use UI Foundation, skip `init` and follow the [upgrade guide for 0.9.0 users](docs/ui-library-consumer-guide.en.md#upgrade-from-npm-090).
 
 ```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.9.0
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.10.0
 ./node_modules/.bin/ui-foundation init
 ./node_modules/.bin/ui-foundation sync --dry-run
 ./node_modules/.bin/ui-foundation sync
@@ -28,13 +28,13 @@ npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.9.0
 
 Follow the [English installation and integration guide](docs/ui-library-consumer-guide.en.md) for Angular dependencies, styles, workers, assets, updates and recovery. [日本語の導入ガイド](docs/ui-library-consumer-guide.ja.md)
 
-The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.9.0` is Node.js 26.14.0, Angular/CDK 22.3.2, and TypeScript 6.0.3 on macOS arm64. The package distributes a CLI and source templates. Your app compiles the generated Angular code and installs its dependencies.
+The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.10.0` is Node.js 26.15.1, Angular/CDK 22.3.2, and TypeScript 6.0.3 on macOS arm64. The package distributes a CLI and source templates. Your app compiles the generated Angular code and installs its dependencies.
 
 When source checks are enabled, the CLI and generated checker load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Install the app’s development dependencies in CI before checking sources.
 
 ### Configuration files
 
-`init` creates `ui.config.yaml` and separates design guidance, token settings and checks under `ui/`. Track the root and its referenced files together. Existing apps can keep their YAML. To split a single file, save a Git checkpoint, run `sync` and `check` with 0.9.0, then preview the one-way migration with `migrate --split --dry-run`. [Migration and recovery](docs/ui-library-consumer-guide.en.md#split-or-restore-yaml)
+`init` creates `ui.config.yaml` and separates design guidance, token settings and checks under `ui/`. Track the root and its referenced files together. Existing apps can keep their YAML. To split a single file, save a Git checkpoint, run `sync` and `check` with 0.10.0, then preview the one-way migration with `migrate --split --dry-run`. [Migration and recovery](docs/ui-library-consumer-guide.en.md#split-or-restore-yaml)
 
 ## Build with components
 
@@ -47,7 +47,7 @@ When source checks are enabled, the CLI and generated checker load `@angular/com
 | Layout and display | Page shell, cards, grids, drawers, avatars, statistics |
 | Scheduling | Calendar, scheduler, agenda, Gantt, Kanban |
 | Files and media | Upload, image/audio/video/PDF viewers, QR and barcode |
-| Visualization and editing | Charts, maps, spreadsheets, code and rich-text editors, flow editor |
+| Visualization and editing | [ReadingPlot](docs/ui-components.en.md#readingplot), charts, maps, spreadsheets, code and rich-text editors, flow editor |
 
 See the [English component overview](docs/components.en.md), [日本語の部品一覧](docs/components.ja.md) and [public API catalog](docs/ui-library-api.json). The app owns screen composition, business logic, routing, HTTP requests, persistence and undo.
 

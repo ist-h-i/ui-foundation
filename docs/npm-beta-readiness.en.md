@@ -2,14 +2,14 @@
 
 [Japanese](npm-beta-readiness.ja.md)
 
-This is the installation, upgrade and recovery contract for `@hiroshi.inoue/ui-foundation@0.9.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms are retained.
+This is the installation, upgrade and recovery contract for `@hiroshi.inoue/ui-foundation@0.10.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms are retained.
 
 ## Tested environment and public contract
 
 | Boundary | Contract |
 | --- | --- |
 | Distribution | The npm package provides a CLI that generates Angular source, CSS, Skill, and a source checker. The app compiles the generated source. |
-| Node and OS | The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. Development baseline is Node.js 26.14.0 on macOS arm64. |
+| Node and OS | The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. Development baseline is Node.js 26.15.1 on macOS arm64. |
 | Consumer | Angular/CDK 22.3.2 and TypeScript 6.0.3. Follow the [dependency guide](ui-library-consumer-guide.en.md#application-dependencies) for foundation and specialist dependencies. |
 | Browser | Focused interactions were verified in Playwright Chromium. Verify other browsers and assistive technology in your app. |
 | API | Single-file YAML (`schema_version: 1`), split settings (`schema_version: 2`), documented CLI commands and flags, explicit exports from the public Angular entries, semantic tokens, and stable message IDs and their named arguments. The CLI manages the manifest, policy, ownership data, and sync lock. |
@@ -19,7 +19,7 @@ The full `angular/index.ts` entry references specialist components, so apps that
 
 ## Installation and documentation
 
-Use the installed CLI. For a new project, `init` creates split v2 settings. Existing projects can keep their YAML and [upgrade from 0.8.0](ui-library-consumer-guide.en.md#upgrade-from-npm-080) without initialization. Follow the [integration guide](ui-library-consumer-guide.en.md#install-and-generate) and provide actual app sources at `checks.source_roots`.
+Use the installed CLI. For a new project, `init` creates split v2 settings. Existing projects can keep their YAML and [upgrade from 0.9.0](ui-library-consumer-guide.en.md#upgrade-from-npm-090) without initialization. Follow the [integration guide](ui-library-consumer-guide.en.md#install-and-generate) and provide actual app sources at `checks.source_roots`.
 
 Consumer API, design, installation and upgrade documents ship in npm `docs/` and generated Skill `references/docs/`. The [release history](npm-beta-release-notes.en.md) ships only in npm. Development plans, ADRs, requirement matrices and audit/verification records do not ship. Do not assume the app root contains authoring-repository docs. Author matrices/evidence do not establish the installed app's successful verification. Historical logs/fixtures outside the package are not required inputs.
 

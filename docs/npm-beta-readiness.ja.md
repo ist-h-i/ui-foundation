@@ -2,14 +2,14 @@
 
 [English](npm-beta-readiness.en.md)
 
-`@hiroshi.inoue/ui-foundation@0.9.0` の導入・更新・復旧の契約です。自作CLI・テンプレート・Skill・生成コードはMIT License（2026 Hiroshi Inoue）で提供し、第三者資産の既存条件を保持します。
+`@hiroshi.inoue/ui-foundation@0.10.0` の導入・更新・復旧の契約です。自作CLI・テンプレート・Skill・生成コードはMIT License（2026 Hiroshi Inoue）で提供し、第三者資産の既存条件を保持します。
 
 ## 検証環境と公開契約
 
 | 対象 | 契約 |
 | --- | --- |
 | 配布 | npm パッケージの CLI が Angular ソース、CSS、Skill、検査器を生成する。生成されたソースはアプリがコンパイルする。 |
-| Node と OS | CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。開発環境は Node.js 26.14.0、macOS arm64。 |
+| Node と OS | CLI と `check-ui.cjs` は Node.js 22.22.3 以降の 22 系、24.15.0 以降の 24 系、26 系に対応します。開発環境は Node.js 26.15.1、macOS arm64。 |
 | 利用アプリ | Angular/CDK 22.3.2、TypeScript 6.0.3。基本・専門部品の依存関係は利用ガイドに従う。 [依存関係](ui-library-consumer-guide.ja.md#依存関係) |
 | ブラウザー | 主な操作は Playwright Chromium で確認済み。その他のブラウザーや支援技術は利用アプリで確認する。 |
 | API | 単一ファイルの YAML（`schema_version: 1`）と分割設定（`schema_version: 2`）、文書化した CLI のコマンドと引数、Angular の公開入口が明示する export、セマンティックトークン、安定メッセージ ID と名前付き引数。manifest、policy、所有権情報、同期ロックは CLI が管理する。 |
@@ -19,7 +19,7 @@
 
 ## 導入と文書
 
-導入した CLI の `init` でバージョン2の分割設定を作成する。既存アプリは初期化を省き、これまでの設定を使って [0.8.0 から更新](ui-library-consumer-guide.ja.md#npm-080-からの移行)できる。[利用ガイドの導入手順](ui-library-consumer-guide.ja.md#導入から画面を作るまで)を参照する。`checks.source_roots`には実際のアプリソースを用意する。
+導入した CLI の `init` でバージョン2の分割設定を作成する。既存アプリは初期化を省き、これまでの設定を使って [0.9.0 から更新](ui-library-consumer-guide.ja.md#npm-090-からの移行)できる。[利用ガイドの導入手順](ui-library-consumer-guide.ja.md#導入から画面を作るまで)を参照する。`checks.source_roots`には実際のアプリソースを用意する。
 
 npm 内の `docs/` と生成 Skill の `references/docs/` に、API・設計・導入・更新などの利用者文書を同梱する。[リリースノート](npm-beta-release-notes.ja.md)は npm パッケージだけに同梱する。開発計画、ADR、要求マトリクス、監査・検証記録は同梱しない。アプリのルートに開発元のdocsがあるとは仮定しない。要求マトリクスや開発元の保存記録は、導入したアプリの検証成功を証明しない。配布外の過去ログやfixtureへの参照は必須入力にしない。
 

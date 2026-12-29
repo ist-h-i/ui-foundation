@@ -14,7 +14,7 @@ For screen design, run `ui-foundation inspect overview`, confirm the active prof
 Read additional material only as needed. Skip full YAML, `resolved.json`, approval lists and exception lists during routine screen design.
 
 - Use `inspect component Dialog` (or another component or directive name) for the feature entry, selector and declared bindings. Check the installed version and sync before relying on the generated path.
-- In 0.9.0, look up components, services, helpers and types by `name` in the installed API catalog's `public_exports`. Import from `angular/<entry>` using `import type` for types. Other supported paths appear in `also_from`. Distinguish names like `shape` and `provideUiIcons` by entry. The `files` list includes internal declarations. With older versions, check the shipped guide for supported entries.
+- In 0.10.0, look up components, services, helpers and types by `name` in the installed API catalog's `public_exports`. Import from `angular/<entry>` using `import type` for types. Other supported paths appear in `also_from`. Distinguish names like `shape` and `provideUiIcons` by entry. The `files` list includes internal declarations. With older versions, check the shipped guide for supported entries.
 - For styling, look up only the roles in use with `inspect token color.action` or another role. For design changes, trace affected roles with `inspect primitive blue` or another primitive. Use `inspect profile <id>` without the flag when you need all explicit overrides. Edit the indicated YAML sections. Keep literal values in primitives and role overrides in profile semantics.
 - For diagnostic work, read the reported rule, affected code and relevant check settings. Look up only matching approvals or exceptions. Never accept new exceptions automatically.
 - For changes to a previously synced configuration, review `diff --format json` before sync. Check source edits, including exception reasons and approvals, separately.
@@ -29,7 +29,7 @@ After sync, the generated Skill and its references are available under `.agents/
 
 ## Migrate configuration only when requested
 
-Keep the current format during routine work. Version 0.9.0 accepts existing v1 and v2 layouts. For new projects, `init` always creates a v2 root with separate context, token and check files. Each profile pairs `context` (label, audience, goals, constraints, usage and guidance) with `semantic` (role overrides). Resolve `sources` relative to the root YAML directory.
+Keep the current format during routine work. Version 0.10.0 accepts existing v1 and v2 layouts. For new projects, `init` always creates a v2 root with separate context, token and check files. Each profile pairs `context` (label, audience, goals, constraints, usage and guidance) with `semantic` (role overrides). Resolve `sources` relative to the root YAML directory.
 
 1. For an existing v1 file, save a Git recovery point, run `sync --dry-run`, update the checker with `sync` and run `check`. Keep the same root `--config` path throughout.
 2. Run `migrate --split --dry-run`, review paths and conflicts, then run `migrate --split`. This conversion is one-way. V2 inputs stay unchanged.
@@ -68,7 +68,7 @@ For adjustable panels and dividers, use `angular/interaction` when available. Sa
 
 When the installed generator exposes them, use `angular/sortable-list` for SortableList and its types and opt in to `DisclosureMotion` or `SortableListMotion` from `angular/motion` only on screens where movement helps track a change. Import the directive and bind `[uiMotion]="'standard'"`. Keep existing roles, semantic timing tokens and native keyboard behavior. Use the [motion checks](references/component-checks.md#optional-motion) for rapid changes, reduced motion, disposal and request ownership. Never treat a visual completion as confirmation of a save.
 
-With the 0.9.0 generator, use `angular/popup` for Tooltip, Popover, HoverCard, ConfirmPopover, PopupTemplate and popup types. Use `angular/notification` for Snackbar, NotificationHost, NotificationService, NotificationScope and notification types. Use `angular/notification-center` for NotificationCenter, `angular/action-feedback` for ActionFeedback and `angular/tour` for Tour. Keep `angular/floating-panel` and `angular/notifications` internal.
+With the 0.10.0 generator, use `angular/popup` for Tooltip, Popover, HoverCard, ConfirmPopover, PopupTemplate and popup types. Use `angular/notification` for Snackbar, NotificationHost, NotificationService, NotificationScope and notification types. Use `angular/notification-center` for NotificationCenter, `angular/action-feedback` for ActionFeedback and `angular/tour` for Tour. Keep `angular/floating-panel` and `angular/notifications` internal.
 
 Use `angular/drawer` for Drawer and BottomSheet and `angular/navigation-menus` for Menu. Import only OverlayHost, OverlayRegistry, OverlayPlacement and OverlayCloseReason by name from `angular/overlay`. Existing imports from `angular/overlays` and `angular/notices` remain supported. Test focus, Escape and notification dismissal after changing imports.
 
@@ -79,7 +79,7 @@ Other entries that use the basic dependencies include:
 - Actions and navigation: `angular/action-tools`, `angular/navigation-menus`, `angular/step-navigation`.
 - Use `angular/containers` for panels and `angular/content` for rich display content.
 - Input and workflow: `angular/form-controls`, `angular/date-controls`, `angular/form-workflow`, `angular/filters`.
-- Use `angular/collections` for lists, `angular/trees` for trees and `angular/advanced-table` for editable grids. Version 0.9.0 exposes `queryTable` through `angular/data-table` for filtering, searching and sorting.
+- Use `angular/collections` for lists, `angular/trees` for trees and `angular/advanced-table` for editable grids. Version 0.10.0 exposes `queryTable` through `angular/data-table` for filtering, searching and sorting.
 - Media and collaboration: `angular/media`, `angular/boards`, `angular/file-browser`, `angular/messaging`.
 - For [drawing and diagram editing](../../docs/ui-library-consumer-guide.en.md#drawing-editor), use `angular/drawing-model` for document state, `angular/drawing` for the surface and `angular/drawing-tools` for panels. Import `angular/drawing-layout` for automatic placement and `angular/drawing-canvas` for optional raster rendering. These five entries require no extra graphics dependency.
   - Route every `intent` through the same owner. Apply `select` before the following `move`. Dragging and arrow keys both emit `move`. Preserve its optional `targets` guard. Property changes, handle adjustments and layout use `update`. Keep the previous state and the draft on rejection. After arranging, call `surface.fit()` and check the outermost label.
@@ -96,7 +96,7 @@ Other entries that use the basic dependencies include:
 - Follow the [graphics and reading checks](references/component-checks.md#graphics-and-reading-after-reflow). Keep the standard diagram and table usable with the chart switched off, failed or uninstalled. Check enlarged labels at the edges. Resize after a chapter jump and verify that the focused destination stays visible before any further interaction.
 
 - For model-only imports such as `ChartSeries`, use `angular/feature-models`.
-- For spreadsheet calculations, QR and barcode rendering, install only the local engine archives you use. Match their version to the CLI (0.9.0 for this guide). Verify a production bundle including the worker when applicable. Type declarations do not establish runtime availability.
+- For spreadsheet calculations, QR and barcode rendering, install only the local engine archives you use. Match their version to the CLI (0.10.0 for this guide). Verify a production bundle including the worker when applicable. Type declarations do not establish runtime availability.
 
 Check [specialist dependencies by entry point](../../docs/ui-library-consumer-guide.en.md#specialist-dependencies-by-entry-point) before using `angular/chart`, `angular/gantt`, `angular/map`, `angular/scheduler`, `angular/agenda`, `angular/code-editor`, `angular/rich-text-editor`, `angular/markdown-editor`, `angular/spreadsheet` or `angular/pdf-viewer`. Keep spreadsheets separate from basic tables and PDF previews separate from file selection. Import `QRCode` from `angular/qr-code`, `Barcode` from `angular/barcode`, and use `angular/diff-viewer` and `angular/json-viewer` independently. Load the global styles described in the consumer guide. For a few icons use `Icon` and `selected` from `angular/icons`, importing each `shape` from its public file such as `angular/icons/search`. Register lazy-route shapes on that route. For the twelve defaults use `provideUiIcons()` from `angular/icons/defaults`. Apps sharing Lucide DI enable `icons.lucide_interop`, sync, and use the providers in `angular/icons/lucide`. [Registration and migration examples](../../docs/ui-library-consumer-guide.en.md#register-icons)
 
