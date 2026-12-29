@@ -5,6 +5,42 @@ import AxeBuilder from '@axe-core/playwright';
 
 test.use({reducedMotion:'reduce'});
 
+// Keyboard and wheel scrolling can continue after scrollLeft first changes.
+// Each action must finish on this plot before the next one starts.
+async function scrollPlot(page:Page,region:Locator,action:'ArrowRight'|number){
+ const end=await region.evaluateHandle(root=>{
+  const before=root.scrollLeft;
+  let position=before;
+  const done=()=>{position=root.scrollLeft;};
+  root.addEventListener('scrollend',done);
+  return {delta:()=>position-before,dispose:()=>root.removeEventListener('scrollend',done)};
+ });
+ try{
+  if(action==='ArrowRight')await region.press(action);
+  else await page.mouse.wheel(action,0);
+  const direction=typeof action==='number'?Math.sign(action):1;
+  await expect.poll(()=>end.evaluate((state,sign)=>state.delta()*sign,direction),{
+   message:'Plot scroll completes in the requested direction for '+action,
+  }).toBeGreaterThan(0);
+ }finally{
+  await end.evaluate(state=>state.dispose());
+  await end.dispose();
+ }
+}
+
+async function exercisePlot(page:Page,region:Locator,wheel:number){
+ await region.evaluate(root=>root.scrollLeft=0);
+ await region.focus();
+ await scrollPlot(page,region,'ArrowRight');
+ const keyboard=await region.evaluate(root=>root.scrollLeft);
+ expect(keyboard).toBeGreaterThan(0);
+ await region.hover();
+ await scrollPlot(page,region,wheel);
+ const result=await region.evaluate(root=>({left:root.scrollLeft,client:root.clientWidth,scroll:root.scrollWidth,role:root.getAttribute('role'),name:root.getAttribute('aria-label')}));
+ expect(result.left).toBeGreaterThan(keyboard);
+ return {...result,keyboard};
+}
+
 async function clickRenderedGaugePointer(page:Page,chart:Locator,label:string):Promise<void>{
  const svg=chart.locator('.ui-specialist-surface svg');
  const index=await svg.evaluate((root,label)=>{
@@ -64,35 +100,29 @@ for(const profile of profiles){
     const geometry=await textGeometry(surface);assertReadable(geometry);expect(geometry.texts.every(text=>text.font===font+'px')).toBe(true);
     if(['line','bar','area'].includes(kind))for(const label of ['受付','承認','差戻し'])expect(geometry.texts.some(text=>text.text===label)).toBe(true);
     let scroll=null;
+    const edges=[];
     if(size==='narrow'){
-     await region.evaluate(root=>root.scrollLeft=0);await region.focus();await region.press('ArrowRight');
-     await expect.poll(()=>region.evaluate(root=>root.scrollLeft)).toBeGreaterThan(0);
-     const keyboard=await region.evaluate(root=>root.scrollLeft);await region.hover();await page.mouse.wheel(240,0);
-     await expect.poll(()=>region.evaluate(root=>root.scrollLeft)).toBeGreaterThan(keyboard);
-     scroll=await region.evaluate(root=>({left:root.scrollLeft,client:root.clientWidth,scroll:root.scrollWidth,role:root.getAttribute('role'),name:root.getAttribute('aria-label')}));
+     scroll=await exercisePlot(page,region,240);
      expect(scroll.role).toBe('region');expect(scroll.name).toBe('申請件数');expect(scroll.scroll).toBeGreaterThan(scroll.client);
      for(const edge of ['left','right']){
-      await region.evaluate((root,edge)=>root.scrollLeft=edge==='left'?0:root.scrollWidth,edge);
+      await scrollPlot(page,region,edge==='left'?-scroll.scroll:scroll.scroll);
       const visible=await region.evaluate((root,edge)=>{
        const bounds=root.getBoundingClientRect(),texts=Array.from(root.querySelectorAll('svg text')).map(text=>({text:text.textContent,box:text.getBoundingClientRect()}));
        texts.sort((a,b)=>edge==='left'?a.box.x-b.box.x:(b.box.right-a.box.right));
-       const text=texts[0]!;return {text:text.text,left:text.box.left-bounds.left,right:text.box.right-bounds.left,client:root.clientWidth};
+       const text=texts[0]!;return {text:text.text,left:text.box.left-bounds.left,right:text.box.right-bounds.left,client:root.clientWidth,offset:root.scrollLeft,limit:root.scrollWidth-root.clientWidth};
       },edge);
+      edges.push({edge,...visible});
+      expect(Math.abs(visible.offset-(edge==='left'?0:visible.limit)),'plot reaches '+edge).toBeLessThanOrEqual(1);
       expect(visible.left,visible.text+' remains reachable at '+edge).toBeGreaterThanOrEqual(-1);expect(visible.right).toBeLessThanOrEqual(visible.client+1);
      }
     }
-    configurations.push({size,kind,geometry,scroll});
+    configurations.push({size,kind,geometry,scroll,edges});
    }
    await page.getByLabel('グラフの種別').selectOption('gauge');
    for(const text of ['受付','承認','差戻し','12','7','3'])await expect(surface.locator('svg text').getByText(text,{exact:true})).toHaveCSS('font-size',font+'px');
    const geometry=await textGeometry(surface);assertReadable(geometry);
    for(const value of Array.from({length:11},(_,index)=>String(index*10)))expect(geometry.texts.filter(text=>text.text===value)).toHaveLength(3);
-   if(size==='narrow'){
-    await region.evaluate(root=>root.scrollLeft=0);await region.focus();await region.press('ArrowRight');
-    await expect.poll(()=>region.evaluate(root=>root.scrollLeft)).toBeGreaterThan(0);
-    const keyboard=await region.evaluate(root=>root.scrollLeft);await region.hover();await page.mouse.wheel(160,0);
-    await expect.poll(()=>region.evaluate(root=>root.scrollLeft)).toBeGreaterThan(keyboard);
-   }
+   const gaugeScroll=size==='narrow'?await exercisePlot(page,region,160):null;
    for(const [label,id] of [['受付','one'],['承認','two'],['差戻し','three']]){
     await clickRenderedGaugePointer(page,chart,label!);await expect(page.locator('[data-chart-selection]')).toHaveText(id!);
    }
@@ -102,7 +132,7 @@ for(const profile of profiles){
    await chart.getByRole('checkbox',{name:'今回の系列を表示',exact:true}).check();await expect(surface.locator('svg text').getByText('承認',{exact:true})).toBeVisible();
    const ax=await chart.ariaSnapshot(),axe=await new AxeBuilder({page}).include('#chart > ui-chart').analyze();expect(ax).toContain('承認を選択');expect(axe.violations).toEqual([]);
    const width=await page.evaluate(()=>({client:document.documentElement.clientWidth,scroll:document.documentElement.scrollWidth}));expect(width.scroll).toBeLessThanOrEqual(width.client);
-   configurations.push({size,kind:'gauge',geometry,ax,violations:axe.violations,incomplete:axe.incomplete,width});
+   configurations.push({size,kind:'gauge',geometry,scroll:gaugeScroll,ax,violations:axe.violations,incomplete:axe.incomplete,width});
   }
   await info.attach('responsive-chart-evidence',{body:JSON.stringify(configurations),contentType:'application/json'});
  });
