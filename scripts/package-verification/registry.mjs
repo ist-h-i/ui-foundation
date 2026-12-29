@@ -40,22 +40,25 @@ export function assertRegistryUnchanged(before, after) {
   assert.equal(after.publishedAt, before.publishedAt, 'Target publication time changed during verification');
 }
 
-export function assertStage(state, { stage, previousLatest, candidateTag, normalVersion }) {
+export function assertStage(state, { stage, previousLatest, publishTag }) {
   if (stage === 'observe') return;
-  assert.ok(['before-publish', 'candidate-published', 'latest'].includes(stage), 'Unsupported stage');
   if (stage === 'latest') {
     assert.equal(state.latest, state.target, 'latest must point to target');
     return;
   }
-  assert.ok(typeof candidateTag === 'string' && candidateTag.length > 0 && candidateTag !== 'latest', 'A separate candidate tag is required');
+  assert.equal(stage, 'before-publish', 'Unsupported stage');
+  assert.equal(publishTag, 'latest', 'publishConfig.tag must be latest');
+  const stable = /^(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+  assert.match(state.target, stable, 'Direct latest publication requires a stable target');
   assert.ok(typeof previousLatest === 'string' && previousLatest.length > 0, 'Explicit --previous-latest is required');
   assert.notEqual(previousLatest, state.target, 'Previous latest must differ from target');
   assert.equal(state.latest, previousLatest === 'none' ? null : previousLatest, 'latest changed unexpectedly');
-  if (stage === 'before-publish') assert.equal(state.targetState, 'unpublished', 'Target is already published');
-  else {
-    assert.notEqual(state.targetState, 'unpublished', 'Target is not published');
-    assert.equal(state.tags[candidateTag], state.target, 'Candidate tag must point to target');
-    assert.notEqual(normalVersion, state.target, 'A normal install already resolves to the candidate');
+  assert.equal(state.targetState, 'unpublished', 'Target is already published');
+  const target = state.target.split('.').map(BigInt);
+  for (const version of state.versions.filter(v => stable.test(v))) {
+    const parts = version.split('.').map(BigInt);
+    const index = parts.findIndex((part, i) => part !== target[i]);
+    assert.ok(index < 0 || parts[index] < target[index], `Registry already contains a newer stable version: ${version}`);
   }
 }
 
@@ -282,8 +285,8 @@ async function main() {
     report.stage = values.stage;
     report.package = name;
     report.target = target;
-    report.candidateTag = source.publishConfig.tag;
-    assert.ok(['observe', 'before-publish', 'candidate-published', 'latest'].includes(values.stage), 'Unsupported stage');
+    report.publishTag = source.publishConfig.tag;
+    assert.ok(['observe', 'before-publish', 'latest'].includes(values.stage), 'Unsupported stage');
     const input = candidateInput(values);
     root = await mkdtemp(resolve(tmpdir(), 'ui-foundation-registry-'));
     if (input) {
@@ -297,14 +300,13 @@ async function main() {
     const { registryStatus, document } = await readRegistryPackage(name);
     const state = registryState(document, target, registryStatus);
     Object.assign(report, state);
-    const gate = { stage: values.stage, previousLatest: values['previous-latest'], candidateTag: report.candidateTag };
+    const gate = { stage: values.stage, previousLatest: values['previous-latest'], publishTag: report.publishTag };
     assertStage(state, gate);
     if (candidate && state.targetState !== 'unpublished') assert.equal(state.targetIntegrity, report.candidateIntegrity, 'Published bytes differ from frozen candidate');
     report.installs = {};
     if (state.versions.length) {
       report.operation = 'default-install-and-generation';
       report.installs.default = await probe(root, name, name, 'default', state.latest, document, target);
-      assertStage(state, { ...gate, normalVersion: report.installs.default.version });
     }
     if (state.targetState !== 'unpublished') {
       report.operation = 'fixed-install-and-generation';

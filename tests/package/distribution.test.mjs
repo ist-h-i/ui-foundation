@@ -36,7 +36,7 @@ test('packed CLI works offline without checkout dependencies and preserves gener
   assert.equal(manifest.license, 'MIT');
   assert.equal(manifest.publishConfig.registry, 'https://registry.npmjs.org/');
   assert.equal(manifest.publishConfig.access, 'public');
-  assert.ok(manifest.publishConfig.tag && manifest.publishConfig.tag !== 'latest', 'A separate candidate tag is required');
+  assert.equal(manifest.publishConfig.tag, 'latest');
   assert.equal(manifest.bin['ui-foundation'], 'dist/cli.js');
   for (const name of ['README.md', 'README.ja.md', 'LICENSE', 'dist/cli.js', 'dist/check-ui.cjs', 'dist/CLI-NOTICE.txt', 'dist/CHECKER-NOTICE.txt', 'dist/CLI-DEPENDENCIES.json',
     'templates/angular/index.ts', 'templates/angular/composition.css', 'templates/angular/reading-plot.ts',

@@ -1,6 +1,6 @@
 # npm公開の手順
 
-現行の公開手順は本書を入口とする。対象版・候補タグは公開するコミットの `package.json`、過去版と `latest` は公式registryの照合結果から決める。mainにある版は公開済み版を意味しない。npmパッケージのREADMEと同梱文書はそのパッケージ版の契約とし、GitHubのmainは次の候補を含み得る。通常導入版は `latest`、候補版は承認した候補タグまたは固定版で区別する。
+通常の安定版は、検証した固定 tarball を一度の公開で `latest` にする。公開後の検証中にも利用者が新版を取得できるため、公開前に旧版の復旧点を記録する。版は公開コミットの `package.json`、配布状況は公式レジストリで確認する。main の版と公開済みの版が異なることがある。npm パッケージの README と同梱文書はその版の契約とする。
 
 過去の記録: [ベータ公開の手順と記録](npm-beta-publication-history.ja.md) · [初回通常版0.1.0の計画](npm-stable-release-plan.ja.md)。過去の認可・版・タグ・対応環境を次の公開に流用しない。
 
@@ -30,27 +30,39 @@ npm run test:package
 node scripts/package-verification/registry.mjs --stage observe
 ```
 
-通常導入の検証では版を省略し、npmの標準タグ `latest` を使う。公開版が一つでもあれば、`latest` タグがない場合も通常導入を確認する。候補公開の段階で通常導入から候補版を取得できた場合は、配布を候補に限定できていないため検証を失敗とする。検証専用のユーザー設定・グローバル設定・キャッシュを使用し、普段の設定にあるタグやスコープ別レジストリの影響を避ける。lockfileの取得元URLとintegrityは、公式レジストリの対象版と一致することを確認する。
+通常導入の検証では版を省略し、npmの標準タグ `latest` を使う。公開版が一つでもあれば、`latest` タグがない場合も通常導入を確認する。検証専用のユーザー設定・グローバル設定・キャッシュを使用し、普段の設定にあるタグやスコープ別レジストリの影響を避ける。lockfileの取得元URLとintegrityは、公式レジストリの対象版と一致することを確認する。
 
-取得不能は `status: registry-unavailable`、公式registryのHTTP 404は `registryStatus: not-found` として記録する。パッケージを取得できても対象版が存在しない場合は `targetState: unpublished` になる。対象版が公開済みの場合は `targetState` と `targetTags` で通常配布、候補タグ、タグなしの固定版を区別する。通常導入と固定版導入は別の新規プロジェクト・新規キャッシュで確認する。公開済み対象版の同梱文書は実パッケージから確認する。通常導入・固定版導入ごとに取得したCLIでinit・sync・dry-run・checkを実行し、生成Skillの所有権と全管理ファイルのハッシュを照合する。通常の再同期でも変更なしを確認し、シンボリックリンクや不正な所有権記録は拒否する。対象版では同梱文書の許可リスト、生成Skillの文書一覧、英語だけで参照をたどれることも確認する。さらにAPIカタログの各ハッシュを同梱されたテンプレートと照合し、生成コードと生成Skillへの反映を確認する。旧latestには新しい対象版の文書構造を要求せず、取得版自身のCLI・生成契約で検証する。固定候補があるときは `--candidate` と、候補作成時に独立して記録したSHA-256を `--candidate-sha256` で指定し、候補の固定バイト列とregistry integrityを照合する。
+取得不能は `status: registry-unavailable`、公式registryのHTTP 404は `registryStatus: not-found` として記録する。パッケージを取得できても対象版が存在しない場合は `targetState: unpublished` になる。対象版が公開済みの場合は `targetState` と `targetTags` で通常配布、その他のタグ、タグなしの固定版を区別する。通常導入と固定版導入は別の新規プロジェクト・新規キャッシュで確認する。公開済み対象版の同梱文書は実パッケージから確認する。通常導入・固定版導入ごとに取得したCLIでinit・sync・dry-run・checkを実行し、生成Skillの所有権と全管理ファイルのハッシュを照合する。通常の再同期でも変更なしを確認し、シンボリックリンクや不正な所有権記録は拒否する。対象版では同梱文書の許可リスト、生成Skillの文書一覧、英語だけで参照をたどれることも確認する。さらにAPIカタログの各ハッシュを同梱されたテンプレートと照合し、生成コードと生成Skillへの反映を確認する。旧latestには新しい対象版の文書構造を要求せず、取得版自身のCLI・生成契約で検証する。固定候補があるときは `--candidate` と、候補作成時に独立して記録したSHA-256を `--candidate-sha256` で指定し、候補の固定バイト列とregistry integrityを照合する。
 
-公開操作を認可されたリリース担当者は、`previous_latest`（存在しなければ `none`）を観測結果から明示して次のゲートを実行する。すべて同じ固定候補と公開コミットを使用し、`release_sha256` には候補作成時に保存したSHA-256を指定する。候補公開前・公開直後は対象版と異なる旧latestを明示し、候補タグに `latest` を指定しない。
+## 3. 安定版の公開と復旧
+
+### 公開前
+
+対象版と公開先の認可を確認する。公開直前にリモートの main と検証したソース、版、タグ、公開アカウントと権限を再照合する。観測した `latest` を `previous_latest` に指定し、存在しない場合だけ `none` を使う。対象版が公開済み、既存の安定版より古い、または別の公開と競合する場合は停止する。
 
 ```sh
 node scripts/package-verification/registry.mjs --stage before-publish --previous-latest "$previous_latest" --candidate "$release_tarball" --candidate-sha256 "$release_sha256"
-# 認可された公開操作の後
-node scripts/package-verification/registry.mjs --stage candidate-published --previous-latest "$previous_latest" --candidate "$release_tarball" --candidate-sha256 "$release_sha256"
-# 認可されたlatest切り替えの後
+```
+
+### 公開
+
+前節までの検証に合格した同じファイルを使う。認証は有効なログインを再利用し、必要なログインと公開時の本人確認を各1回までとする。追加認証が必要なら自動で再試行せず、実行済みの操作と配布状況を報告する。認証情報は保存しない。
+
+```sh
+npm publish "$release_tarball" --ignore-scripts --tag latest --access public --registry=https://registry.npmjs.org/
+```
+
+### 公開後
+
+通常の公開に別のタグ更新は不要。公開前と同じファイルと SHA-256 を指定する。
+
+```sh
 node scripts/package-verification/registry.mjs --stage latest --candidate "$release_tarball" --candidate-sha256 "$release_sha256"
 ```
 
-候補公開後は対象版・候補タグ・integrityと旧latestの維持を確認する。通常導入先を切り替えた後は対象版がlatestを指し、新規インストールの版・lockfileのintegrityが一致することを確認する。タグを更新する前後で差異があれば停止する。固定版と通常導入を別々に取得するため、候補公開中に旧latestが正当に残ることを異常扱いしない。
+`latest` と対象版の一致、固定版と通常導入の両方の取得・生成・検査、lockfile と公開物の integrity を確認する。公開前後の全タグを比較し、`latest` 以外の変更を見つけたら調査する。受付後や応答不明時はメタデータとファイルの反映に時間差があり得る。再公開や再 pack をせず、読み取り専用の検証だけを間隔を空けて繰り返す。
 
-## 3. 公開と復旧
-
-公開・タグ変更は対象版、タグ、影響、復旧先の明示認可がある場合だけ行う。正規アカウントの認証や2FAは担当者が管理し、認証情報を証跡へ保存しない。候補の固定バイト列を `npm publish "$release_tarball" --ignore-scripts --tag "$candidate_tag" --access public --registry=https://registry.npmjs.org/` で公開する。候補タグは `package.json` と承認済み方針を照合する。公開済み版を上書きしない。
-
-候補の照合・新規取得・既存配布試験が合格した後、認可された場合のみ `npm dist-tag add "$package_name@$release_version" latest --registry=https://registry.npmjs.org/` で切り替える。切り替え前のlatestを再確認する。切り替え後のゲートが失敗した場合は追加公開を止め、記録した旧版へのタグ復旧を判断する。既存アプリは旧パッケージ、lockfile、YAML、生成物、Skillの復旧点へ戻す。同versionの再publishや再packを代用しない。応答不明時はregistryを確認してから次の操作を判断する。
+不一致や導入失敗が確定したら追加の公開を止める。旧版への復旧は別の認可と現在のタグの再確認を要する。後続の公開を上書きしない。既存アプリは旧パッケージ、lockfile、YAML、生成物、Skill を同じ復旧点に戻す。
 
 ## 4. 公開結果と外部掲載の確認
 

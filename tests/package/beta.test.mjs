@@ -94,7 +94,7 @@ test('release tarball is isolated from checkout, upgrades safely, and builds/ope
   assert.equal(manifest.license, 'MIT');
   assert.equal(manifest.publishConfig.registry, 'https://registry.npmjs.org/');
   assert.equal(manifest.publishConfig.access, 'public');
-  assert.ok(manifest.publishConfig.tag && manifest.publishConfig.tag !== 'latest', 'A separate candidate tag is required');
+  assert.equal(manifest.publishConfig.tag, 'latest');
   const ownLicense = await readFile(resolve(repository, 'LICENSE'));
   const profile = checkoutIsolation(repository);
   const execute = (file, args, cwd = consumer, timeout = 120_000) => run(file, args, { cwd, timeout, signal: t.signal });
