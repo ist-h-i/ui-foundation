@@ -159,17 +159,17 @@ class Gallery {
   }
 
   closed() {
-    // Let the native dialog and the shared focus restoration finish first.
-    // On a phone, changing the design can remove the settings shortcut.
-    queueMicrotask(() => {
+    // Escape can return focus to the mobile shortcut just before a profile
+    // change removes it. Check the new layout without overriding a later move.
+    afterNextRender(() => {
       const active = document.activeElement;
       // Some engines still report a control in the closed dialog until blur.
-      if (this.settings() || (active && active !== document.body &&
+      if (this.settings() || this.reopenSettings || (active && active !== document.body &&
           !active.closest('#settings:not([open])'))) return;
       const choices = this.host.nativeElement.querySelectorAll<HTMLElement>(
         'application-editor .more, application-editor .request-list footer button, button.settings');
       Array.from(choices).find(el => el.getClientRects().length)?.focus({ preventScroll: true });
-    });
+    }, { injector: this.injector });
   }
 
   compare(value: string) {

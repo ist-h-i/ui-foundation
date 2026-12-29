@@ -137,6 +137,45 @@ test('狭幅の一覧検索から編集へ戻り、選択、詳細、メニュ�
   await expect(saved).toBeHidden();
 });
 
+for (const moved of [false, true]) {
+  test('配色の描画より先に設定を閉じたとき、' + (moved ? '移動した入力欄にとどまる' : '残るメニューで操作を続けられる'), async ({ page }) => {
+    await page.setViewportSize(phone);
+    await page.goto('/gallery.html?scene=edit&profile=coast');
+    const name = page.getByRole('textbox', { name: /申請名/ });
+    const more = page.getByRole('button', { name: 'その他の操作' });
+    const settings = page.getByRole('button', { name: '表示設定', exact: true });
+    const panel = page.getByRole('dialog', { name: '表示設定' });
+    await name.fill('編集中の申請');
+    await settings.press('Enter');
+    await expect(panel).toBeVisible();
+
+    // Hold the application render while the browser closes the dialog.
+    const time = new Date('2026-10-05T00:00:00Z');
+    await page.clock.install({ time: time.getTime() - 60_000 });
+    await page.clock.pauseAt(time);
+    const closed = await panel.evaluateHandle(dialog => ({
+      done: new Promise<void>(resolve => dialog.addEventListener('close', () => resolve(), { once: true })),
+    }));
+    await panel.getByRole('radio', { name: '風の軌跡' }).press('Space');
+    await page.keyboard.press('Escape');
+    await closed.evaluate(event => event.done);
+    await expect(page.locator('html')).toHaveAttribute('data-ui-profile', 'flow');
+    await expect(settings).toBeVisible();
+    if (moved) await name.focus();
+
+    await page.clock.runFor(100);
+    await page.clock.resume();
+    await expect(page.getByRole('main')).toHaveAttribute('data-ui-profile', 'flow');
+    await expect(settings).toHaveCount(0);
+    await expect(name).toHaveValue('編集中の申請');
+    await expect(moved ? name : more).toBeFocused();
+    if (!moved) {
+      await page.keyboard.press('Enter');
+      await expect(page.getByRole('menuitem', { name: '表示設定' })).toBeVisible();
+    }
+  });
+}
+
 for (const profile of ['coast', 'flow', 'print']) {
   test(`申請編集 ${profile} は広幅と狭幅で操作でき、英語を拡大しても画面内に収まる`, async ({ page }) => {
     const editor = page.locator('application-editor');
