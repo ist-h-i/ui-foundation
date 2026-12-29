@@ -188,7 +188,7 @@ test('project exceptions retain one-site scope, legacy purposes and separately r
     'templates/angular/mega-menu.ts', 'templates/angular/scheduler-view.ts', 'tests/fixture-app/table-catalog.ts',
   ]);
   assert.deepEqual(Object.keys(observatoryAudit.dependencies).sort(), [
-    'templates/angular/display.ts', 'tests/fixture-app/table-catalog.ts',
+    'templates/angular/display.ts', 'templates/angular/selection-input.ts', 'tests/fixture-app/table-catalog.ts',
   ]);
   assert.equal(sha256(layoutAuditBytes), formAudit.prior_audit_sha256, 'historical layout entry audit changed');
   assert.equal(sha256(iconAuditBytes), layoutAudit.prior_audit_sha256, 'historical generated-icon audit changed');

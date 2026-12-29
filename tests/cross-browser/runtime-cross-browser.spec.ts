@@ -88,3 +88,30 @@ for(const profile of ['guided','dense'] as const){
   await page.clock.runFor(0);await info.attach('notification-resume',{body:JSON.stringify(await notice.evaluate(surface=>({virtualNow:performance.now(),hover:surface.matches(':hover'),focusInNotice:surface.contains(document.activeElement),visible:!(surface as HTMLElement).hidden}))),contentType:'application/json'});await page.clock.runFor(2900);await expect(notice).toBeVisible();await page.clock.runFor(100);await expect(notice).toBeHidden();
  });
 }
+
+test('Combobox follows scroll and suspends suggestions outside the viewport without losing the draft',async({page})=>{
+ await page.goto('/catalog');
+ const editor=page.locator('#request-owner'), popup=page.locator('#request-owner-list');
+ const center=()=>editor.evaluate(e=>e.scrollIntoView({block:'center'}));
+ const gap=()=>editor.evaluate(e=>{
+  const field=e.getBoundingClientRect(), list=document.getElementById(e.id+'-list')!.getBoundingClientRect();
+  return Math.min(Math.abs(list.top-field.bottom),Math.abs(list.bottom-field.top));
+ });
+ await editor.fill('営業');await expect(editor).toBeInViewport();
+ await center();await editor.press('ArrowDown');
+ await expect(editor).toHaveAttribute('aria-activedescendant','request-owner-option-sales');
+ await page.evaluate(()=>window.scrollBy(0,64));
+ await expect.poll(gap).toBeLessThanOrEqual(1);
+ await page.evaluate(()=>window.scrollBy(0,innerHeight));
+ await expect.poll(()=>editor.evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThan(0);
+ await expect(popup).toBeHidden();
+ await expect(editor).toHaveAttribute('aria-expanded','false');
+ await expect(editor).not.toHaveAttribute('aria-activedescendant');
+ await expect(editor).toBeFocused();
+ await page.keyboard.press('Enter');
+ await expect(editor).toHaveValue('営業');
+ await center();await expect(popup).toBeVisible();await expect.poll(gap).toBeLessThanOrEqual(1);
+ await expect(editor).toHaveAttribute('aria-activedescendant','request-owner-option-sales');
+ await page.keyboard.press('Enter');await expect(editor).toHaveValue('営業部');
+ await expect(popup).toBeHidden();
+});

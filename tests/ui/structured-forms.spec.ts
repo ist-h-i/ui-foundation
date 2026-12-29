@@ -123,7 +123,18 @@ for(const profile of ['guided','dense'])test.describe(`structured forms ${profil
   const editor=page.locator('#structured-combo');await editor.fill('営業');const popup=page.locator('#structured-combo-list');await expect(popup).toBeVisible();expect(await popup.evaluate(element=>element.matches(':popover-open'))).toBe(true);await expect(popup.getByRole('option',{name:/営業部/})).toContainText('コード sales');await editor.press('ArrowDown');await expect(editor).toHaveAttribute('aria-activedescendant','structured-combo-option-sales');await editor.press('Escape');await expect(popup).toBeHidden();await expect(editor).toBeFocused();await editor.press('ArrowDown');await editor.press('Enter');await expect(editor).toHaveValue('営業部');
  });
  test('combobox outside close and modal scope keep focus with the intended operation',async({page})=>{
-  const editor=page.locator('#structured-combo');await editor.fill('総務');await page.getByTestId('outside').click();await expect(page.locator('#structured-combo-list')).toBeHidden();await expect(page.getByTestId('outside')).toBeFocused();await page.getByRole('button',{name:'候補入りDialogを開く',exact:true}).click();const dialog=page.getByRole('dialog',{name:'部署を選択',exact:true}),inside=page.locator('#dialog-combo');await inside.fill('総務');await expect(dialog.locator('[role="listbox"]')).toBeVisible();await inside.press('ArrowDown');await inside.press('Enter');await expect(inside).toHaveValue('総務部');await inside.focus();await inside.press('ArrowDown');await inside.press('Escape');await expect(dialog).toBeVisible();await inside.press('Escape');await expect(dialog).toBeHidden();
+  const editor=page.locator('#structured-combo'),popup=page.locator('#structured-combo-list'),outside=page.getByTestId('outside');
+  // Compare the same pointer action with suggestions dismissed first.
+  // WebKit can leave native button clicks on the document body.
+  await editor.fill('総務');await editor.press('Escape');await expect(editor).toBeFocused();
+  await outside.click();
+  const pointerTarget=await outside.evaluate(el=>el.ownerDocument.activeElement===el)?outside:page.locator('body');
+  await expect(pointerTarget).toBeFocused();
+  await editor.fill('総務');await expect(popup).toBeVisible();await outside.click();
+  await expect(popup).toBeHidden();await expect(pointerTarget).toBeFocused();
+  await editor.focus();await expect(popup).toBeVisible();await outside.focus();
+  await expect(popup).toBeHidden();await expect(outside).toBeFocused();
+  await page.getByRole('button',{name:'候補入りDialogを開く',exact:true}).click();const dialog=page.getByRole('dialog',{name:'部署を選択',exact:true}),inside=page.locator('#dialog-combo');await inside.fill('総務');await expect(dialog.locator('[role="listbox"]')).toBeVisible();await inside.press('ArrowDown');await inside.press('Enter');await expect(inside).toHaveValue('総務部');await inside.focus();await inside.press('ArrowDown');await inside.press('Escape');await expect(dialog).toBeVisible();await inside.press('Escape');await expect(dialog).toBeHidden();
  });
  test('form actions use native submit/reset, keep busy inputs and emit cancel as intent',async({page})=>{
   await page.locator('#structured-otp').fill('001234');await addTag(page,'申請');await page.getByRole('button',{name:'送信',exact:true}).click();await expect(page.getByTestId('structured-status')).toContainText('送信 1');await page.getByRole('button',{name:'取消',exact:true}).click();await expect(page.getByTestId('structured-status')).toContainText('取消 1');await expectValues(page,{otp:'001234',tags:['申請']});

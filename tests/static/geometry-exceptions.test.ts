@@ -116,7 +116,7 @@ test('only the fourteen audited geometry purposes are configured, retaining Unkn
  assert.equal(digest(messageReviewBytes),palettePaddingReview.prior_audit_sha256,'prior palette geometry audit changed');
  assert.equal(digest(palettePaddingReviewBytes),compositionReview.prior_audit_sha256,'prior palette padding review changed');
  assert.equal(digest(compositionReviewBytes),contextTargetReview.prior_audit_sha256,'prior composition geometry review changed');
- assert.deepEqual(Object.keys(contextTargetReview.dependencies).sort(),['templates/angular/dialog.ts','templates/angular/menu.ts']);
+ assert.deepEqual(Object.keys(contextTargetReview.dependencies).sort(),['templates/angular/dialog.ts','templates/angular/menu.ts','templates/angular/overlay.ts','templates/angular/selection-input.ts']);
  assert.deepEqual(Object.keys(palettePaddingReview.dependencies),['templates/angular/command-palette.ts']);
  assert.deepEqual(Object.keys(palettePaddingReview.positions).sort(),['D014','D015','D016']);
  assert.deepEqual(Object.keys(anchorReview.dependencies),['templates/angular/anchor-navigation.ts']);
