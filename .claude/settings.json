@@ -1,0 +1,52 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -f \"${CLAUDE_PROJECT_DIR}/scripts/ai-metrics-record.mjs\" && node \"${CLAUDE_PROJECT_DIR}/scripts/ai-metrics-record.mjs\" --hook-event PostToolUse --event-kind file_change --non-blocking >/dev/null 2>&1 || true # agent-spectrum-kernel:claude-adapter-hook"
+          }
+        ]
+      },
+      {
+        "matcher": "Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -f \"${CLAUDE_PROJECT_DIR}/scripts/ai-metrics-record.mjs\" && node \"${CLAUDE_PROJECT_DIR}/scripts/ai-metrics-record.mjs\" --hook-event PostToolUse --event-kind file_change --non-blocking >/dev/null 2>&1 || true # agent-spectrum-kernel:claude-adapter-hook"
+          }
+        ]
+      },
+      {
+        "matcher": "MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -f \"${CLAUDE_PROJECT_DIR}/scripts/ai-metrics-record.mjs\" && node \"${CLAUDE_PROJECT_DIR}/scripts/ai-metrics-record.mjs\" --hook-event PostToolUse --event-kind file_change --non-blocking >/dev/null 2>&1 || true # agent-spectrum-kernel:claude-adapter-hook"
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -f \"${CLAUDE_PROJECT_DIR}/scripts/ai-metrics-record.mjs\" && node \"${CLAUDE_PROJECT_DIR}/scripts/ai-metrics-record.mjs\" --hook-event PostToolUse --event-kind command_attempt --non-blocking >/dev/null 2>&1 || true # agent-spectrum-kernel:claude-adapter-hook"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "test -f \"${CLAUDE_PROJECT_DIR}/scripts/ai-metrics-record.mjs\" && node \"${CLAUDE_PROJECT_DIR}/scripts/ai-metrics-record.mjs\" --hook-event Stop --event-kind task_stop --non-blocking >/dev/null 2>&1 || true # agent-spectrum-kernel:claude-adapter-hook"
+          }
+        ]
+      }
+    ]
+  }
+}

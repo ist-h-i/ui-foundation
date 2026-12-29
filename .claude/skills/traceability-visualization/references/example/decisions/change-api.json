@@ -1,0 +1,19 @@
+{
+  "contract": "ask.decision-change@0.2.0",
+  "case_id": "api",
+  "as_of": "2026-12-16",
+  "source_fingerprint": "0f323b227643586f49d97f08d27057eb031cbb422f70e846e91a30801c5cc85f",
+  "deltas": [
+    {
+      "subject": {
+        "namespace": "orders",
+        "kind": "contract",
+        "artifact_id": "order__price-calculation--contract",
+        "observed_revision": 1
+      },
+      "operation": "modify",
+      "aspect": "interface",
+      "description": "注文の応答から確定総額を削除する。"
+    }
+  ]
+}

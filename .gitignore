@@ -27,3 +27,8 @@ blob-report/
 .vscode/
 
 # Future source configuration and generated UI/Skill files must remain tracked.
+
+# Local ASK execution output
+/.agents/runs/
+/.agent-spectrum-kernel/runtime/
+/.agent-spectrum-kernel/runtime-health.jsonl

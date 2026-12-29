@@ -1,0 +1,123 @@
+{
+  "contract": "ask.decision-annotations@0.2.0",
+  "annotations": [
+    {
+      "subject": {
+        "namespace": "orders",
+        "kind": "specification",
+        "artifact_id": "order__confirmed-total--specification",
+        "item_id": "confirm",
+        "observed_revision": 2
+      },
+      "via": "upstream",
+      "basis": {
+        "namespace": "orders",
+        "kind": "requirement",
+        "artifact_id": "order__confirmed-total--requirement",
+        "observed_revision": 2
+      },
+      "meaning": "refines",
+      "standing": "proposed",
+      "source": {
+        "namespace": "orders",
+        "path": "records.json",
+        "anchor": "同じ注文で確認画面と注文完了時の総額が一致する",
+        "sha256": "b43cc8f21054afb9ef518af26586a481b0af2eca48cc308e90d6dd0057eee23d"
+      }
+    },
+    {
+      "subject": {
+        "namespace": "orders",
+        "kind": "adr",
+        "artifact_id": "order__price-calculation--adr-placement",
+        "observed_revision": 1
+      },
+      "via": "unlinked",
+      "basis": {
+        "namespace": "orders",
+        "kind": "requirement",
+        "artifact_id": "order__confirmed-total--requirement",
+        "observed_revision": 2
+      },
+      "meaning": "satisfies",
+      "standing": "proposed",
+      "source": {
+        "namespace": "orders",
+        "path": "price.md",
+        "anchor": "画面側での再計算による金額のずれを防ぐ。",
+        "sha256": "fd0a80252896d2b0cbc1faa031e46a7a0453a554e33aff2cba53544c47b85c59"
+      }
+    },
+    {
+      "subject": {
+        "namespace": "web",
+        "kind": "architecture_constraint",
+        "artifact_id": "order__price-calculation--architecture-constraint",
+        "item_id": "imports",
+        "observed_revision": 2
+      },
+      "via": "constraint",
+      "basis": {
+        "namespace": "orders",
+        "kind": "adr",
+        "artifact_id": "order__price-calculation--adr-placement",
+        "observed_revision": 1
+      },
+      "meaning": "governed_by",
+      "standing": "proposed",
+      "source": {
+        "namespace": "web",
+        "path": "rule.json",
+        "anchor": "表示のモジュールは料金計算に依存しない",
+        "sha256": "c13e401324dfbec0534909514d97bb9521d58d55e57d457ca97cdc5b6cdff9e9"
+      }
+    },
+    {
+      "subject": {
+        "namespace": "api",
+        "kind": "architecture_constraint",
+        "artifact_id": "order__price-calculation--architecture-constraint",
+        "item_id": "imports",
+        "observed_revision": 3
+      },
+      "via": "constraint",
+      "basis": {
+        "namespace": "orders",
+        "kind": "adr",
+        "artifact_id": "order__price-calculation--adr-placement",
+        "observed_revision": 1
+      },
+      "meaning": "governed_by",
+      "standing": "proposed",
+      "source": {
+        "namespace": "api",
+        "path": "rule.json",
+        "anchor": "金額計算の公開入口を一つに限定する",
+        "sha256": "cc8cc92e34dbace8ec58cd9e1bf9c005895b47f8a1719275d264e0ae80a7b584"
+      }
+    },
+    {
+      "subject": {
+        "namespace": "orders",
+        "kind": "contract",
+        "artifact_id": "order__price-calculation--contract",
+        "observed_revision": 1
+      },
+      "via": "upstream",
+      "basis": {
+        "namespace": "orders",
+        "kind": "requirement",
+        "artifact_id": "order__confirmed-total--requirement",
+        "observed_revision": 2
+      },
+      "meaning": "satisfies",
+      "standing": "proposed",
+      "source": {
+        "namespace": "orders",
+        "path": "records.json",
+        "anchor": "注文の応答に確定総額を含める",
+        "sha256": "b43cc8f21054afb9ef518af26586a481b0af2eca48cc308e90d6dd0057eee23d"
+      }
+    }
+  ]
+}

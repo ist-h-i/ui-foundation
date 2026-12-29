@@ -1,0 +1,41 @@
+---
+name: traceability-visualization
+description: Inspect requirements, user requests, ADRs, constraints and their tests across projects. Generate a local traceability matrix, dependency views, history and gap reports. 設計の必然性、採用理由、変更権限をたどり、変更案ごとの影響と検証の不足を比較する。
+---
+
+# Traceability visualization
+
+## Purpose
+
+Help a reader identify what governs a change, which checks apply and where evidence is missing.
+
+## Process
+
+When an operation needs additional context, use the [optional context query](references/context-guide.md) to locate sources. Skip it when common instructions and nearby evidence suffice. For a trusted profile use `--context` with compact bulk results for a small, closely related scope or selective retrieval for sparse or uncertain coverage. When the BEM term is unknown or an exact search misses, request `"view":"vocabulary"` with the operation and any known namespace, domain or kind. Show the relevant registered choices to the agent, choose by meaning and submit the chosen entry’s `query` to retrieve evidence. Verify required references across pages and investigate gaps directly. Retain only relevant references in the existing task context.
+
+Use `scripts/semantic-id.mjs` from the ASK core for `semantic-id/1`. Search the current sources for the same responsibility before calling `formatId({ domain, subject, kind, qualifier })`. For instance, `order__confirmed-total--requirement` and `order__confirmed-total--specification` share a subject. Only explicit references connect them. Keep namespace, item slug and observed revision separate.
+
+For independent additions run `node traceability.mjs profile.json --additions proposals.json` against the latest base with an array of `{namespace, record}` entries. Review matching titles and conflicting definitions with the owner. Reuse an identical definition once and validate the combined tree after resolving Git conflicts. For a diff only, `decision-impact.mjs --before base.json --renames pairs.json` accepts one-to-one pairs with exact `from` and `to` refs and a `reason`. Update all current references at their sources.
+
+1. Identify the question, projects and revisions. Check the existing project profile and the authoritative records. For an ADR inventory alone use the bounded ADR command in the [guide](references/guide.md). For dependencies or coverage, name the expected components, test inputs and missing repositories explicitly. Use a temporary profile when no permanent setup was requested.
+2. Inspect paths and evidence before using the local [report tool](references/traceability.mjs). Run it with Node 24 on trusted local inputs. Never run application code to discover tests, upload data, include raw requests or credentials, or overwrite source documents. Use a new output path outside the input scopes.
+3. For a change, inspect both revisions and follow changed records through their dependents to specific checks. Verify the sources, actual assertions, environment and current execution evidence before drawing a conclusion. Preserve unknowns, including unsupported formats and incomplete project coverage. A linked test or a passing cell cannot establish agreement, sufficient coverage, or release readiness.
+
+## Development graph
+
+With a project-approved root `ask-model.json` and this skill selected, follow the [development graph guide](references/development-graph.md). During implementation, maintain in-scope records, test annotations and code bindings from the task’s actual decisions. Reuse existing IDs. Record unsettled intent as proposed only where authorized. Inspect changed C4 scopes and keep missing links visible. Never promote decisions or write reusable knowledge implicitly.
+
+After successful verification of an ordinary writable implementation, run this skill’s `node <references>/traceability.mjs --sync-graph` at the project root unless the runner owns refresh. Check the summary and report material gaps. Skip writes on review, read-only, stopped, failed and scoped risk runs. Keep the same profile throughout. Use the profile for fresh vocabulary and context queries.
+
+## Design reasons and changes
+
+For “why this way?”, “can we change it?” or conflicting checks, use the [decision guide](references/decision-guide.md) and [decision tool](references/decision-impact.mjs) if the relevant records exist. Start with the smallest versioned item. Derive a temporary change from the request and source fingerprint. Compare explicit alternatives only. Separate a change in outcome from a reassignment of responsibility or a refactor. If unclear, inspect first. Never infer intent from keywords, a test result, or the current implementation.
+
+- State the required property, whether a source specifies the means, the adopted decision, a counterexample or viable alternative, and what would reopen it. Cite the applicable item and revision. Show assumptions and unconfirmed links separately. A team owner alone cannot authorize an exception.
+- Preserve competing bases, dependencies from both sides of a diff, missing consumers and checks. Verify actual callers, tests and runs outside the declared scope directly. Ask only about material unanswered decisions. Continue independent work and avoid repeated questions while evidence is unchanged.
+- For a settled decision, hand off edits, invariants, checks and pending authority to existing scope and verification fields. For changed or missing links show the exact suggested source diff, rationale, contrary evidence and affected checks. Update canonical records only within authorization after the decision. Recompute from the new sources. Never turn generated output into a decision or evidence.
+- If the inputs are informal, give a sourced explanation and mark possible links as proposals. Do not require a profile, a new ledger or bulk backfill. A routine edit with no disputed dependency needs no extra step.
+
+## Output
+
+Give the reader the report location, scope, important discrepancies, responsible owners and next checks. Return conflicts to the relevant decision owner. Keep existing requirements, ADRs, Spec refs and evidence authoritative. Never select a winner by priority or date. The report cannot approve changes, reduce required checks or replace a review.

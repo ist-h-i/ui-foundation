@@ -1,0 +1,27 @@
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "^(Bash|apply_patch)$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel) && test -f \"$root/scripts/codex-metrics-collector.mjs\" && node \"$root/scripts/codex-metrics-collector.mjs\" chat-hook || printf \"{}\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "root=$(git rev-parse --show-toplevel) && test -f \"$root/scripts/codex-metrics-collector.mjs\" && node \"$root/scripts/codex-metrics-collector.mjs\" chat-hook || printf \"{}\"",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}
