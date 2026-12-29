@@ -26,18 +26,32 @@ for (const profile of ['guided', 'dense'] as const) {
     });
 
     test('保存処理中は再操作を抑止し、操作のラベルと結果を残す', async ({ page }) => {
+      // Keep the fixture's completion timer behind the two repeated clicks,
+      // even if the runner pauses between the busy assertions.
+      const time = new Date('2026-10-05T00:00:00Z');
+      await page.clock.install({ time: time.getTime() - 60_000 });
+      await page.clock.pauseAt(time);
+      const submits = await page.locator('#application-form').evaluateHandle((form) => {
+        const events = { count: 0 };
+        form.addEventListener('submit', () => events.count++);
+        return events;
+      });
       const save = page.getByRole('button', { name: '変更を保存', exact: false });
       await page.getByLabel('申請名', { exact: false }).fill('更新した申請');
       await save.click();
+      await page.clock.runFor(20);
       await expect(save).toBeDisabled();
       await expect(save).toHaveAttribute('aria-busy', 'true');
       await expect(save).toContainText('変更を保存');
       await expect(save).toContainText('処理中');
       await save.evaluate((button: HTMLButtonElement) => { button.click(); button.click(); });
       await expect(page.getByTestId('save-count')).toHaveText('保存要求: 1');
+      expect(await submits.evaluate((events) => events.count)).toBe(1);
+      await page.clock.runFor(600);
       await expect(page.getByTestId('save-feedback')).toContainText('更新した申請を保存しました。');
       await expect(save).toBeEnabled();
       await expect(page.getByTestId('saved-name')).toHaveText('更新した申請');
+      await expect(page.getByTestId('save-count')).toHaveText('保存要求: 1');
     });
 
     test('buttonの既定typeと明示したsubmit/resetを保持する', async ({ page }) => {
