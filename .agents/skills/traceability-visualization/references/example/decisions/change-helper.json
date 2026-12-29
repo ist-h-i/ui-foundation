@@ -1,0 +1,20 @@
+{
+  "contract": "ask.decision-change@0.2.0",
+  "case_id": "helper",
+  "as_of": "2026-12-16",
+  "source_fingerprint": "0f323b227643586f49d97f08d27057eb031cbb422f70e846e91a30801c5cc85f",
+  "deltas": [
+    {
+      "subject": {
+        "namespace": "web",
+        "kind": "architecture_constraint",
+        "artifact_id": "order__price-calculation--architecture-constraint",
+        "item_id": "imports",
+        "observed_revision": 2
+      },
+      "operation": "modify",
+      "aspect": "implementation",
+      "description": "確定額を読む関数だけを別ファイルへ移す。設計規則は維持する。"
+    }
+  ]
+}

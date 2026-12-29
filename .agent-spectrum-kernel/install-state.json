@@ -1,0 +1,2168 @@
+{
+  "retained_stale_skills": [],
+  "schema_version": 3,
+  "installer": "agent-spectrum-kernel",
+  "adapter": {
+    "name": "agent-spectrum-kernel",
+    "version": 3
+  },
+  "source": {
+    "name": "agent-spectrum-kernel",
+    "version": "3.0.0",
+    "git_revision": "ec9d1c16b2ba1726da0632107a91e12cc8a65028"
+  },
+  "selected_profile": "core",
+  "installed_skills": [
+    "adr-review",
+    "angular-implementation-architecture",
+    "application-boundary-architecture",
+    "architecture-decision-memory",
+    "architecture-modeling",
+    "ask-japanese-writing",
+    "ask-ui-build",
+    "ask-ui-review",
+    "code-visualization",
+    "controlled-implementation",
+    "documentation-knowledge-compiler",
+    "domain-rule-ledger",
+    "doubt-driven-development",
+    "engineering-capability-evaluation",
+    "engineering-documentation-generation",
+    "engineering-pattern-ledger",
+    "evidence-ledger",
+    "grill-design",
+    "grill-with-docs",
+    "handoff-generation",
+    "implementation-context-generation",
+    "improvement-ledger",
+    "mr-readme-generation",
+    "next-best-change-finder",
+    "operating-mode-router",
+    "planning-with-files",
+    "project-adoption-pack-generation",
+    "refactor-implementation",
+    "release-readiness-gate",
+    "repository-orientation",
+    "requirement-grill",
+    "review-adversarial-risk",
+    "review-ai-quality",
+    "review-architecture-impact",
+    "review-automated-gate",
+    "review-code-health",
+    "review-context-generation",
+    "review-domain-impact",
+    "review-final-merge-gate",
+    "review-finding-compiler",
+    "review-output-quality",
+    "review-router",
+    "review-to-rule-compiler",
+    "risk-gate",
+    "scope-control",
+    "skill-adoption-metrics",
+    "skill-effectiveness-evaluation",
+    "skill-router",
+    "spec-driven-development",
+    "test-first-verification",
+    "traceability-visualization",
+    "ui-ux-design",
+    "verification-pattern-ledger",
+    "work-package-compiler"
+  ],
+  "selected_skills": [
+    "adr-review",
+    "angular-implementation-architecture",
+    "application-boundary-architecture",
+    "architecture-decision-memory",
+    "architecture-modeling",
+    "ask-japanese-writing",
+    "ask-ui-build",
+    "ask-ui-review",
+    "code-visualization",
+    "controlled-implementation",
+    "documentation-knowledge-compiler",
+    "domain-rule-ledger",
+    "doubt-driven-development",
+    "engineering-capability-evaluation",
+    "engineering-documentation-generation",
+    "engineering-pattern-ledger",
+    "evidence-ledger",
+    "grill-design",
+    "grill-with-docs",
+    "handoff-generation",
+    "implementation-context-generation",
+    "improvement-ledger",
+    "mr-readme-generation",
+    "next-best-change-finder",
+    "operating-mode-router",
+    "planning-with-files",
+    "project-adoption-pack-generation",
+    "refactor-implementation",
+    "release-readiness-gate",
+    "repository-orientation",
+    "requirement-grill",
+    "review-adversarial-risk",
+    "review-ai-quality",
+    "review-architecture-impact",
+    "review-automated-gate",
+    "review-code-health",
+    "review-context-generation",
+    "review-domain-impact",
+    "review-final-merge-gate",
+    "review-finding-compiler",
+    "review-output-quality",
+    "review-router",
+    "review-to-rule-compiler",
+    "risk-gate",
+    "scope-control",
+    "skill-adoption-metrics",
+    "skill-effectiveness-evaluation",
+    "skill-router",
+    "spec-driven-development",
+    "test-first-verification",
+    "traceability-visualization",
+    "ui-ux-design",
+    "verification-pattern-ledger",
+    "work-package-compiler"
+  ],
+  "install_status": "installed",
+  "previous_successful_state": null,
+  "target": {
+    "kernel": "AGENTS.md",
+    "copy_paste_kernel": "CUSTOM_INSTRUCTIONS.md",
+    "skills_root": "skills"
+  },
+  "managed_files": {
+    "schemas/review-signal-gate-map.json": {
+      "kind": "signal_registry",
+      "sha256": "9da2bc5d6a87a30c837bade0e9d617991e39a1201d3e41a7949bdb990ab87bf8",
+      "canonical_sha256": "9da2bc5d6a87a30c837bade0e9d617991e39a1201d3e41a7949bdb990ab87bf8"
+    },
+    "docs/adapter-conformance-contract.md": {
+      "kind": "immutable_contract",
+      "asset": "docs/adapter-conformance-contract.md",
+      "sha256": "5713b561e17fcce4bead3dc2b1c711fcecb5deabebddbcc2f81edfbfbcf7e498",
+      "canonical_sha256": "5713b561e17fcce4bead3dc2b1c711fcecb5deabebddbcc2f81edfbfbcf7e498"
+    },
+    "docs/agent-session-state-contract.md": {
+      "kind": "immutable_contract",
+      "asset": "docs/agent-session-state-contract.md",
+      "sha256": "623a46f7eefbe8f5f08b57989b3644a372505ebf54052d2cf8d535e91607a5ff",
+      "canonical_sha256": "623a46f7eefbe8f5f08b57989b3644a372505ebf54052d2cf8d535e91607a5ff"
+    },
+    "docs/claim-evidence-status-contract.md": {
+      "kind": "immutable_contract",
+      "asset": "docs/claim-evidence-status-contract.md",
+      "sha256": "01696b6087f09c8f98232b0f450cd7bc43fd8f2911880821192549afa6ca843c",
+      "canonical_sha256": "01696b6087f09c8f98232b0f450cd7bc43fd8f2911880821192549afa6ca843c"
+    },
+    "docs/debt-lifecycle-contract.md": {
+      "kind": "immutable_contract",
+      "asset": "docs/debt-lifecycle-contract.md",
+      "sha256": "e8c625444b9cbd6daab701fc429b47232889cb156fd9e8e0047d354562aa0558",
+      "canonical_sha256": "e8c625444b9cbd6daab701fc429b47232889cb156fd9e8e0047d354562aa0558"
+    },
+    "docs/execution-envelope-contract.md": {
+      "kind": "immutable_contract",
+      "asset": "docs/execution-envelope-contract.md",
+      "sha256": "429fa068c322b4ce59d7fe20fcb4a4541ffb2e250bc12e3cf21859b7fca33e3a",
+      "canonical_sha256": "429fa068c322b4ce59d7fe20fcb4a4541ffb2e250bc12e3cf21859b7fca33e3a"
+    },
+    "docs/lifecycle-artifact-contract.md": {
+      "kind": "immutable_contract",
+      "asset": "docs/lifecycle-artifact-contract.md",
+      "sha256": "eee42ef3a16615cac54dcfea38c02101865ce395dee92bdb685a5a0b6e7677f2",
+      "canonical_sha256": "eee42ef3a16615cac54dcfea38c02101865ce395dee92bdb685a5a0b6e7677f2"
+    },
+    "docs/lifecycle-traceability-contract.md": {
+      "kind": "immutable_contract",
+      "asset": "docs/lifecycle-traceability-contract.md",
+      "sha256": "15c5d6289ceb2c2d52acdb0142e749924baf6ad3a1a057672accbdb8e9a14c91",
+      "canonical_sha256": "15c5d6289ceb2c2d52acdb0142e749924baf6ad3a1a057672accbdb8e9a14c91"
+    },
+    "docs/metrics-event-contract.md": {
+      "kind": "immutable_contract",
+      "asset": "docs/metrics-event-contract.md",
+      "sha256": "45f03fb1d498b82122ac5f864e88e3b483b37e94062c9689bb60262067faaa9c",
+      "canonical_sha256": "45f03fb1d498b82122ac5f864e88e3b483b37e94062c9689bb60262067faaa9c"
+    },
+    "docs/observability-runtime-contract.md": {
+      "kind": "immutable_contract",
+      "asset": "docs/observability-runtime-contract.md",
+      "sha256": "12da6ff9390f2c87c5b5bebcbd7a63bf280672557b94c51e30a4000cffbd5db4",
+      "canonical_sha256": "12da6ff9390f2c87c5b5bebcbd7a63bf280672557b94c51e30a4000cffbd5db4"
+    },
+    "docs/operation-automation-contract.md": {
+      "kind": "immutable_contract",
+      "asset": "docs/operation-automation-contract.md",
+      "sha256": "8cc9da3d016c4075bd4009ead34a697eb1cf32f2dd2204fc39928869737ac64a",
+      "canonical_sha256": "8cc9da3d016c4075bd4009ead34a697eb1cf32f2dd2204fc39928869737ac64a"
+    },
+    "docs/review-finding-contract.md": {
+      "kind": "immutable_contract",
+      "asset": "docs/review-finding-contract.md",
+      "sha256": "884c4dbd37e3880621b3c219020d50f16dd9e1eff7e1ed9878e1cd10d570bdd7",
+      "canonical_sha256": "884c4dbd37e3880621b3c219020d50f16dd9e1eff7e1ed9878e1cd10d570bdd7"
+    },
+    "docs/skill-effectiveness-evaluation-contract.md": {
+      "kind": "immutable_contract",
+      "asset": "docs/skill-effectiveness-evaluation-contract.md",
+      "sha256": "707d75f85e9df983737c00992ff9fc715119bd9d8ac474d83f41857ae19b304a",
+      "canonical_sha256": "707d75f85e9df983737c00992ff9fc715119bd9d8ac474d83f41857ae19b304a"
+    },
+    "docs/stack-implementation-overlay-contract.md": {
+      "kind": "immutable_contract",
+      "asset": "docs/stack-implementation-overlay-contract.md",
+      "sha256": "9aa97f6c6ee9cca41e3b5b8881354c695777bfa7c5aab7eca578ccd729a5be7a",
+      "canonical_sha256": "9aa97f6c6ee9cca41e3b5b8881354c695777bfa7c5aab7eca578ccd729a5be7a"
+    },
+    "docs/verification-proof-policy-contract.md": {
+      "kind": "immutable_contract",
+      "asset": "docs/verification-proof-policy-contract.md",
+      "sha256": "1d9cd7147b3fd7c95bb0097c2209a5e5cff7fd33b8a0f0d5d0a85e7a01539fcb",
+      "canonical_sha256": "1d9cd7147b3fd7c95bb0097c2209a5e5cff7fd33b8a0f0d5d0a85e7a01539fcb"
+    },
+    "schemas/adapter-runtime-event.schema.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/adapter-runtime-event.schema.json",
+      "sha256": "6a460e4dff6c468a59b5f910b167a0ddc23cdedac57ffb58b9d46f57d2e36ac6",
+      "canonical_sha256": "6a460e4dff6c468a59b5f910b167a0ddc23cdedac57ffb58b9d46f57d2e36ac6"
+    },
+    "schemas/architecture-model.schema.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/architecture-model.schema.json",
+      "sha256": "344a5150af0fd12e108bd857616901dc5e9702e01dd9c93884c1a9a830af60b1",
+      "canonical_sha256": "344a5150af0fd12e108bd857616901dc5e9702e01dd9c93884c1a9a830af60b1"
+    },
+    "schemas/claim-evidence-status.schema.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/claim-evidence-status.schema.json",
+      "sha256": "be0ad5f23e3eeae32ac80f9e27e05a4dc397c479cd3719692764609569690098",
+      "canonical_sha256": "be0ad5f23e3eeae32ac80f9e27e05a4dc397c479cd3719692764609569690098"
+    },
+    "schemas/compact-profile-control-map.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/compact-profile-control-map.json",
+      "sha256": "cc3c2d2093c36eb57366f6c573453b8964fc48f50c73b6da575384115689c5da",
+      "canonical_sha256": "cc3c2d2093c36eb57366f6c573453b8964fc48f50c73b6da575384115689c5da"
+    },
+    "schemas/fixed-entry-profile-registry.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/fixed-entry-profile-registry.json",
+      "sha256": "065bf20f6af19d3b9d48ad5680a31033b20997ced1c2913826946209272a830c",
+      "canonical_sha256": "065bf20f6af19d3b9d48ad5680a31033b20997ced1c2913826946209272a830c"
+    },
+    "schemas/metrics-event.schema.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/metrics-event.schema.json",
+      "sha256": "765fa0116c94d29fe298b575554a41173755fbcf36106144c7174cffe6f3da4d",
+      "canonical_sha256": "765fa0116c94d29fe298b575554a41173755fbcf36106144c7174cffe6f3da4d"
+    },
+    "schemas/execution-envelope.schema.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/execution-envelope.schema.json",
+      "sha256": "23708f54ac8f443f2c27c9c478b8b6a653444071e9a4d34aa4adc0fc1baa3492",
+      "canonical_sha256": "23708f54ac8f443f2c27c9c478b8b6a653444071e9a4d34aa4adc0fc1baa3492"
+    },
+    "schemas/execution-envelope-record.schema.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/execution-envelope-record.schema.json",
+      "sha256": "ca41a93812a1510536272a01046fc69f3fca03c870fcf712c3b548534fdfc6a7",
+      "canonical_sha256": "ca41a93812a1510536272a01046fc69f3fca03c870fcf712c3b548534fdfc6a7"
+    },
+    "schemas/codex-risk-action.schema.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/codex-risk-action.schema.json",
+      "sha256": "ef7f3cd48c15f6326f95778af188602a5d5f0519dbad85046773c3f8a94791c5",
+      "canonical_sha256": "ef7f3cd48c15f6326f95778af188602a5d5f0519dbad85046773c3f8a94791c5"
+    },
+    "schemas/codex-risk-approval-request.schema.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/codex-risk-approval-request.schema.json",
+      "sha256": "2c5f93979639b6696d8e28e470ab2360f1f4bd9fedbd39f719608dcd0a4e1103",
+      "canonical_sha256": "2c5f93979639b6696d8e28e470ab2360f1f4bd9fedbd39f719608dcd0a4e1103"
+    },
+    "schemas/codex-risk-approval.schema.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/codex-risk-approval.schema.json",
+      "sha256": "6ce413128e4e6b64add184453804ec0ac71f4b7f7063912ee13450b557b48b71",
+      "canonical_sha256": "6ce413128e4e6b64add184453804ec0ac71f4b7f7063912ee13450b557b48b71"
+    },
+    "schemas/effectiveness-decision-vocabulary.schema.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/effectiveness-decision-vocabulary.schema.json",
+      "sha256": "74dc6195472de9c0ccdc56208bdca3fdac5a4a66884b542d04eefefe8c9f0648",
+      "canonical_sha256": "74dc6195472de9c0ccdc56208bdca3fdac5a4a66884b542d04eefefe8c9f0648"
+    },
+    "schemas/normalized-event-schema-registry.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/normalized-event-schema-registry.json",
+      "sha256": "337a71c2b081a26fb3a29813c275dabb5298a162576c03326e3032248b83c739",
+      "canonical_sha256": "337a71c2b081a26fb3a29813c275dabb5298a162576c03326e3032248b83c739"
+    },
+    "schemas/review-finding.schema.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/review-finding.schema.json",
+      "sha256": "dc79a584e051fd8a0971ecdc3ebbbe613360f7715c623af0eee194de84b10deb",
+      "canonical_sha256": "dc79a584e051fd8a0971ecdc3ebbbe613360f7715c623af0eee194de84b10deb"
+    },
+    "schemas/skill-effectiveness-outcome.schema.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/skill-effectiveness-outcome.schema.json",
+      "sha256": "c98f4ca04f2f579df5b37d23e994d71f194087b12b618ec99eb480a8df83bf44",
+      "canonical_sha256": "c98f4ca04f2f579df5b37d23e994d71f194087b12b618ec99eb480a8df83bf44"
+    },
+    "schemas/verification-proof-policy.schema.json": {
+      "kind": "immutable_contract",
+      "asset": "schemas/verification-proof-policy.schema.json",
+      "sha256": "22886eaaf4627116aadc3bf6f0955c789f105680c8b139c9bf8e91906823edd9",
+      "canonical_sha256": "22886eaaf4627116aadc3bf6f0955c789f105680c8b139c9bf8e91906823edd9"
+    },
+    "scripts/json-schema-validation.mjs": {
+      "kind": "immutable_runtime",
+      "asset": "scripts/json-schema-validation.mjs",
+      "sha256": "fcfb5083ebc5a151c48ae40574c29cb3a14461642b481a0c8f92602b910b09b7",
+      "canonical_sha256": "fcfb5083ebc5a151c48ae40574c29cb3a14461642b481a0c8f92602b910b09b7"
+    },
+    "scripts/semantic-id.mjs": {
+      "kind": "immutable_runtime",
+      "asset": "scripts/semantic-id.mjs",
+      "sha256": "7dc02d86e13a3a6802744442bc225d5cf8728a18053816fa45a9375eacbc1253",
+      "canonical_sha256": "7dc02d86e13a3a6802744442bc225d5cf8728a18053816fa45a9375eacbc1253"
+    },
+    "scripts/skill-effectiveness-outcome.mjs": {
+      "kind": "immutable_runtime",
+      "asset": "scripts/skill-effectiveness-outcome.mjs",
+      "sha256": "8df6c881034ccdcbacbb1c29cde3cbab0a69e230097794331ea177c76e05b1a9",
+      "canonical_sha256": "8df6c881034ccdcbacbb1c29cde3cbab0a69e230097794331ea177c76e05b1a9"
+    },
+    "skills/adr-review/SKILL.md": {
+      "kind": "skill",
+      "skill": "adr-review",
+      "sha256": "5e72604157bb42d6c25a52b7e24cfc52066067b2762a2021cbf48101e0cc7998",
+      "canonical_sha256": "5e72604157bb42d6c25a52b7e24cfc52066067b2762a2021cbf48101e0cc7998"
+    },
+    "skills/angular-implementation-architecture/SKILL.md": {
+      "kind": "skill",
+      "skill": "angular-implementation-architecture",
+      "sha256": "29abfa73ed583a79a153ebf194f9b309683d813048bacc3935919513b9738c1c",
+      "canonical_sha256": "29abfa73ed583a79a153ebf194f9b309683d813048bacc3935919513b9738c1c"
+    },
+    "skills/application-boundary-architecture/SKILL.md": {
+      "kind": "skill",
+      "skill": "application-boundary-architecture",
+      "sha256": "dc63ce5330d5cd10715e40336310e5918095bdd7f57b2439ee200768359a0c66",
+      "canonical_sha256": "dc63ce5330d5cd10715e40336310e5918095bdd7f57b2439ee200768359a0c66"
+    },
+    "skills/architecture-decision-memory/SKILL.md": {
+      "kind": "skill",
+      "skill": "architecture-decision-memory",
+      "sha256": "dfe0864d937e0813b4bef3aff7cfcd8151888310f3c84c3e382969076910e1fd",
+      "canonical_sha256": "dfe0864d937e0813b4bef3aff7cfcd8151888310f3c84c3e382969076910e1fd"
+    },
+    "skills/architecture-modeling/SKILL.md": {
+      "kind": "skill",
+      "skill": "architecture-modeling",
+      "sha256": "b0b5be5400002a28032f8377a771216942b6e0211fc9d788becbb0cfd83e7f1a",
+      "canonical_sha256": "b0b5be5400002a28032f8377a771216942b6e0211fc9d788becbb0cfd83e7f1a"
+    },
+    "skills/architecture-modeling/references/architecture-model.mjs": {
+      "kind": "skill",
+      "skill": "architecture-modeling",
+      "sha256": "33b4ebb58e8f2406cc211d207248c036fdf7616ceb07faebaf38b40100966c74",
+      "canonical_sha256": "33b4ebb58e8f2406cc211d207248c036fdf7616ceb07faebaf38b40100966c74"
+    },
+    "skills/architecture-modeling/references/last-seat.json": {
+      "kind": "skill",
+      "skill": "architecture-modeling",
+      "sha256": "30ac96ccce3391e92c61c5ebc56a784966d6d56698abca477a6582065382433d",
+      "canonical_sha256": "30ac96ccce3391e92c61c5ebc56a784966d6d56698abca477a6582065382433d"
+    },
+    "skills/architecture-modeling/references/model.md": {
+      "kind": "skill",
+      "skill": "architecture-modeling",
+      "sha256": "dda430b874f18994f0a3d9b2b438d5b99f6058018731cac8d611491e172cf073",
+      "canonical_sha256": "dda430b874f18994f0a3d9b2b438d5b99f6058018731cac8d611491e172cf073"
+    },
+    "skills/architecture-modeling/references/views.md": {
+      "kind": "skill",
+      "skill": "architecture-modeling",
+      "sha256": "d6edc8d451e96ffbddf925066dbd2f878eac1d46230f06721aaf9b4f2ba7297a",
+      "canonical_sha256": "d6edc8d451e96ffbddf925066dbd2f878eac1d46230f06721aaf9b4f2ba7297a"
+    },
+    "skills/architecture-modeling/references/views.mjs": {
+      "kind": "skill",
+      "skill": "architecture-modeling",
+      "sha256": "8de015deeafc018f24aa3b527d10ee1762f397dc9e9e43f93ed26e3db9371638",
+      "canonical_sha256": "8de015deeafc018f24aa3b527d10ee1762f397dc9e9e43f93ed26e3db9371638"
+    },
+    "skills/ask-japanese-writing/SKILL.md": {
+      "kind": "skill",
+      "skill": "ask-japanese-writing",
+      "sha256": "5fa38af33f407bacb206c042fe995f10789d22b405c6da652acd328ab0aaf1f0",
+      "canonical_sha256": "5fa38af33f407bacb206c042fe995f10789d22b405c6da652acd328ab0aaf1f0"
+    },
+    "skills/ask-japanese-writing/references/check.mjs": {
+      "kind": "skill",
+      "skill": "ask-japanese-writing",
+      "sha256": "fe6c6bbe709a60b27957a7767b182c447f75dd3619d76a857e389210c73fc7b2",
+      "canonical_sha256": "fe6c6bbe709a60b27957a7767b182c447f75dd3619d76a857e389210c73fc7b2"
+    },
+    "skills/ask-japanese-writing/references/conversation-and-politeness.md": {
+      "kind": "skill",
+      "skill": "ask-japanese-writing",
+      "sha256": "faab517a6d4e9f29bd63cdf7ef5a4f2c4743e9678c03c21ca3cf72bac4c299cd",
+      "canonical_sha256": "faab517a6d4e9f29bd63cdf7ef5a4f2c4743e9678c03c21ca3cf72bac4c299cd"
+    },
+    "skills/ask-japanese-writing/references/editing-and-translation.md": {
+      "kind": "skill",
+      "skill": "ask-japanese-writing",
+      "sha256": "9eec11c17f474a5cb3bb561fdd6f57f1ba0806338d6e232786f3dc18c89611f3",
+      "canonical_sha256": "9eec11c17f474a5cb3bb561fdd6f57f1ba0806338d6e232786f3dc18c89611f3"
+    },
+    "skills/ask-japanese-writing/references/engineering-documents.md": {
+      "kind": "skill",
+      "skill": "ask-japanese-writing",
+      "sha256": "a3ce0ded5db94250c9f164d0e14fdf7e12badfb56f1a34be224fdecdb8b0c210",
+      "canonical_sha256": "a3ce0ded5db94250c9f164d0e14fdf7e12badfb56f1a34be224fdecdb8b0c210"
+    },
+    "skills/ask-japanese-writing/references/examples-and-counterexamples.md": {
+      "kind": "skill",
+      "skill": "ask-japanese-writing",
+      "sha256": "3809b788407e412bd6e4a50ecd508b8015a72cd2858fac95225eb22ef87b28d0",
+      "canonical_sha256": "3809b788407e412bd6e4a50ecd508b8015a72cd2858fac95225eb22ef87b28d0"
+    },
+    "skills/ask-japanese-writing/references/grammar-and-semantics.md": {
+      "kind": "skill",
+      "skill": "ask-japanese-writing",
+      "sha256": "398956e0d034e716372055457305d0cc373608ce1b9f29c999f8adf7a520c2a6",
+      "canonical_sha256": "398956e0d034e716372055457305d0cc373608ce1b9f29c999f8adf7a520c2a6"
+    },
+    "skills/ask-japanese-writing/references/typography.md": {
+      "kind": "skill",
+      "skill": "ask-japanese-writing",
+      "sha256": "e3c0d7be95e7525e2e0bba2e703b497ca432cb483338976fa0de9a512f076a93",
+      "canonical_sha256": "e3c0d7be95e7525e2e0bba2e703b497ca432cb483338976fa0de9a512f076a93"
+    },
+    "skills/ask-japanese-writing/references/ui-and-notifications.md": {
+      "kind": "skill",
+      "skill": "ask-japanese-writing",
+      "sha256": "dc638d900cd21fc87a531997b64189e2cfce8df9e3c7206c4d9c4fe888cc594c",
+      "canonical_sha256": "dc638d900cd21fc87a531997b64189e2cfce8df9e3c7206c4d9c4fe888cc594c"
+    },
+    "skills/ask-japanese-writing/references/vocabulary-and-phrasing.md": {
+      "kind": "skill",
+      "skill": "ask-japanese-writing",
+      "sha256": "4826dc34f020a01791155776c27176f41c7add757f5c5e7817c770ac0195d57b",
+      "canonical_sha256": "4826dc34f020a01791155776c27176f41c7add757f5c5e7817c770ac0195d57b"
+    },
+    "skills/ask-ui-build/SKILL.md": {
+      "kind": "skill",
+      "skill": "ask-ui-build",
+      "sha256": "b2cb44b6c18ac9b59224a8cf02e0a5f66e36432628d1cc5366c2b71073e1c9a7",
+      "canonical_sha256": "b2cb44b6c18ac9b59224a8cf02e0a5f66e36432628d1cc5366c2b71073e1c9a7"
+    },
+    "skills/ask-ui-build/references/rendered-checks.md": {
+      "kind": "skill",
+      "skill": "ask-ui-build",
+      "sha256": "559a181c60c93dc40367e2643478c12bee69b616d2e4637fdabde6bdecafe9b6",
+      "canonical_sha256": "559a181c60c93dc40367e2643478c12bee69b616d2e4637fdabde6bdecafe9b6"
+    },
+    "skills/ask-ui-review/SKILL.md": {
+      "kind": "skill",
+      "skill": "ask-ui-review",
+      "sha256": "082c4f85a321c20f2e8fdcfd58ccdf628025428249e1fee7994a9436c19b9115",
+      "canonical_sha256": "082c4f85a321c20f2e8fdcfd58ccdf628025428249e1fee7994a9436c19b9115"
+    },
+    "skills/ask-ui-review/references/review-questions.md": {
+      "kind": "skill",
+      "skill": "ask-ui-review",
+      "sha256": "de39f6872061b521cb0d63ab1ba86a3392004d61ed9d8a2ec9acc299c1134d76",
+      "canonical_sha256": "de39f6872061b521cb0d63ab1ba86a3392004d61ed9d8a2ec9acc299c1134d76"
+    },
+    "skills/code-visualization/SKILL.md": {
+      "kind": "skill",
+      "skill": "code-visualization",
+      "sha256": "ab18a94278344a4a230e4f941606d484c6e5f50531101e66cec0b1b480783bb2",
+      "canonical_sha256": "ab18a94278344a4a230e4f941606d484c6e5f50531101e66cec0b1b480783bb2"
+    },
+    "skills/code-visualization/references/design-preview.mjs": {
+      "kind": "skill",
+      "skill": "code-visualization",
+      "sha256": "5f83856e0c991fc3681d55c64092f64c76ea19fd0248c5c2c62f09adce0a6b0c",
+      "canonical_sha256": "5f83856e0c991fc3681d55c64092f64c76ea19fd0248c5c2c62f09adce0a6b0c"
+    },
+    "skills/code-visualization/references/examples/last-seat.json": {
+      "kind": "skill",
+      "skill": "code-visualization",
+      "sha256": "2662d9a043e1544bc63fbad5d6cee4999ba1b1f4f360e2f55bef34a167696d4e",
+      "canonical_sha256": "2662d9a043e1544bc63fbad5d6cee4999ba1b1f4f360e2f55bef34a167696d4e"
+    },
+    "skills/code-visualization/references/examples/pr497.json": {
+      "kind": "skill",
+      "skill": "code-visualization",
+      "sha256": "2472496f5930a72cfa400b3f1f6efbead6fbfecc9ac0b8a30dd74feba9351b0e",
+      "canonical_sha256": "2472496f5930a72cfa400b3f1f6efbead6fbfecc9ac0b8a30dd74feba9351b0e"
+    },
+    "skills/code-visualization/references/examples/skill-assets.json": {
+      "kind": "skill",
+      "skill": "code-visualization",
+      "sha256": "27c8356e9246ee8c807721e20bcbb05e8a9ac53e0c7bc1f124f69a9a6defad7b",
+      "canonical_sha256": "27c8356e9246ee8c807721e20bcbb05e8a9ac53e0c7bc1f124f69a9a6defad7b"
+    },
+    "skills/code-visualization/references/guide-input.md": {
+      "kind": "skill",
+      "skill": "code-visualization",
+      "sha256": "af425b159348ed287ea19332cacba17f59c7a24fec217034e02c640617c59d32",
+      "canonical_sha256": "af425b159348ed287ea19332cacba17f59c7a24fec217034e02c640617c59d32"
+    },
+    "skills/code-visualization/references/render-guide.mjs": {
+      "kind": "skill",
+      "skill": "code-visualization",
+      "sha256": "c1058cf29d6529d784b0a53d97ef7e33e1dfd9084c8d67601bb8f9ef215eda08",
+      "canonical_sha256": "c1058cf29d6529d784b0a53d97ef7e33e1dfd9084c8d67601bb8f9ef215eda08"
+    },
+    "skills/code-visualization/references/scene-model.mjs": {
+      "kind": "skill",
+      "skill": "code-visualization",
+      "sha256": "aed7065db53eed97a415804a4f019ce654195598c602fbfb054618d32070b942",
+      "canonical_sha256": "aed7065db53eed97a415804a4f019ce654195598c602fbfb054618d32070b942"
+    },
+    "skills/code-visualization/references/structure-index.mjs": {
+      "kind": "skill",
+      "skill": "code-visualization",
+      "sha256": "f93c8eb653246dc09566e8f5fe51afe84a8a02adf0927cfb527bec9063391849",
+      "canonical_sha256": "f93c8eb653246dc09566e8f5fe51afe84a8a02adf0927cfb527bec9063391849"
+    },
+    "skills/code-visualization/references/visual-player.js": {
+      "kind": "skill",
+      "skill": "code-visualization",
+      "sha256": "c8ab1e99f791bb314891e7850e9b7ded7899ad7fb1c5049262f9bb41e86848ff",
+      "canonical_sha256": "c8ab1e99f791bb314891e7850e9b7ded7899ad7fb1c5049262f9bb41e86848ff"
+    },
+    "skills/code-visualization/references/visual-surface.css": {
+      "kind": "skill",
+      "skill": "code-visualization",
+      "sha256": "608f027ea9c253944209f468e3881d8c19df7078d6f487e57948ae0506dfca21",
+      "canonical_sha256": "608f027ea9c253944209f468e3881d8c19df7078d6f487e57948ae0506dfca21"
+    },
+    "skills/controlled-implementation/SKILL.md": {
+      "kind": "skill",
+      "skill": "controlled-implementation",
+      "sha256": "0b03f59879ee0249554f3ba4d3caa2d553534dc625e031ae36e054dc10f2b008",
+      "canonical_sha256": "0b03f59879ee0249554f3ba4d3caa2d553534dc625e031ae36e054dc10f2b008"
+    },
+    "skills/documentation-knowledge-compiler/SKILL.md": {
+      "kind": "skill",
+      "skill": "documentation-knowledge-compiler",
+      "sha256": "1e5aaf4db8674df524bab5ec27cfeb70c1f849ac6f774cc08164108a8d9e73b2",
+      "canonical_sha256": "1e5aaf4db8674df524bab5ec27cfeb70c1f849ac6f774cc08164108a8d9e73b2"
+    },
+    "skills/domain-rule-ledger/SKILL.md": {
+      "kind": "skill",
+      "skill": "domain-rule-ledger",
+      "sha256": "f1b9e2f7712d4b445a10fee88eb511f2551e61e7e7a00f662faf2e6937d7526c",
+      "canonical_sha256": "f1b9e2f7712d4b445a10fee88eb511f2551e61e7e7a00f662faf2e6937d7526c"
+    },
+    "skills/doubt-driven-development/SKILL.md": {
+      "kind": "skill",
+      "skill": "doubt-driven-development",
+      "sha256": "fb39c00857ec83e6a504011543cffc5bd55980c317a2c2a61933341659db6118",
+      "canonical_sha256": "fb39c00857ec83e6a504011543cffc5bd55980c317a2c2a61933341659db6118"
+    },
+    "skills/doubt-driven-development/references/measure.mjs": {
+      "kind": "skill",
+      "skill": "doubt-driven-development",
+      "sha256": "9773596ec1f0688f043e883d896ef3e5edd6dd4969b97201d7a04df1c896e665",
+      "canonical_sha256": "9773596ec1f0688f043e883d896ef3e5edd6dd4969b97201d7a04df1c896e665"
+    },
+    "skills/doubt-driven-development/references/measurement.md": {
+      "kind": "skill",
+      "skill": "doubt-driven-development",
+      "sha256": "bff341286ab90274c12819b58f91d984e48e1069be1d9ca2fdf45ff96296f3eb",
+      "canonical_sha256": "bff341286ab90274c12819b58f91d984e48e1069be1d9ca2fdf45ff96296f3eb"
+    },
+    "skills/engineering-capability-evaluation/SKILL.md": {
+      "kind": "skill",
+      "skill": "engineering-capability-evaluation",
+      "sha256": "52d0de5a2980ab46140f1aabd2822933087691983180298a87912a0cfa96b59d",
+      "canonical_sha256": "52d0de5a2980ab46140f1aabd2822933087691983180298a87912a0cfa96b59d"
+    },
+    "skills/engineering-documentation-generation/SKILL.md": {
+      "kind": "skill",
+      "skill": "engineering-documentation-generation",
+      "sha256": "02b65f61dd4f225bcbc28d1f8d11847683a7a1ac41e77e3b7a6b892c9577a0b9",
+      "canonical_sha256": "02b65f61dd4f225bcbc28d1f8d11847683a7a1ac41e77e3b7a6b892c9577a0b9"
+    },
+    "skills/engineering-documentation-generation/references/diagram-selection.md": {
+      "kind": "skill",
+      "skill": "engineering-documentation-generation",
+      "sha256": "ea8859e8e85feae8d253c19bbe1785c12c2c4036b53e81390947866f16f4c1cc",
+      "canonical_sha256": "ea8859e8e85feae8d253c19bbe1785c12c2c4036b53e81390947866f16f4c1cc"
+    },
+    "skills/engineering-documentation-generation/references/document-types.md": {
+      "kind": "skill",
+      "skill": "engineering-documentation-generation",
+      "sha256": "117cb8136a2c46e2bf43fc8d7e3656bee896305d5374c27a4aa545427e98e266",
+      "canonical_sha256": "117cb8136a2c46e2bf43fc8d7e3656bee896305d5374c27a4aa545427e98e266"
+    },
+    "skills/engineering-documentation-generation/references/reservation.md": {
+      "kind": "skill",
+      "skill": "engineering-documentation-generation",
+      "sha256": "67eca0a647ec5298b6abf4d2070377c0a61833eb77bba442c1ed0da16ce040ac",
+      "canonical_sha256": "67eca0a647ec5298b6abf4d2070377c0a61833eb77bba442c1ed0da16ce040ac"
+    },
+    "skills/engineering-documentation-generation/references/update-and-check.md": {
+      "kind": "skill",
+      "skill": "engineering-documentation-generation",
+      "sha256": "dac5b905015ac2fa8d79d24eb941168a29f621705e7cee574810aadd8b1ea036",
+      "canonical_sha256": "dac5b905015ac2fa8d79d24eb941168a29f621705e7cee574810aadd8b1ea036"
+    },
+    "skills/engineering-pattern-ledger/SKILL.md": {
+      "kind": "skill",
+      "skill": "engineering-pattern-ledger",
+      "sha256": "2e8b0ae63e2a6da070a01665f73ec0550a1c8a17b31ca5d8d93e519b683b2f81",
+      "canonical_sha256": "2e8b0ae63e2a6da070a01665f73ec0550a1c8a17b31ca5d8d93e519b683b2f81"
+    },
+    "skills/evidence-ledger/SKILL.md": {
+      "kind": "skill",
+      "skill": "evidence-ledger",
+      "sha256": "e5a1b99897887407b96c1cbf367d46e242115e4f7b94fb885af5980e694d6669",
+      "canonical_sha256": "e5a1b99897887407b96c1cbf367d46e242115e4f7b94fb885af5980e694d6669"
+    },
+    "skills/grill-design/SKILL.md": {
+      "kind": "skill",
+      "skill": "grill-design",
+      "sha256": "9e22f93b5d53e637d25916dead4b2a5f1f4696f8703e13073a16a1b2cdaecb3d",
+      "canonical_sha256": "9e22f93b5d53e637d25916dead4b2a5f1f4696f8703e13073a16a1b2cdaecb3d"
+    },
+    "skills/grill-design/references/batch.mjs": {
+      "kind": "skill",
+      "skill": "grill-design",
+      "sha256": "0f5927ddf9c0ad3abee8fe67cada33d3cb003f0a28ba36ee223a194d05078160",
+      "canonical_sha256": "0f5927ddf9c0ad3abee8fe67cada33d3cb003f0a28ba36ee223a194d05078160"
+    },
+    "skills/grill-design/references/once.mjs": {
+      "kind": "skill",
+      "skill": "grill-design",
+      "sha256": "d2875abef6ab1e784e45ebf80724e3595745b1e97015c30d314b468e8c4b90af",
+      "canonical_sha256": "d2875abef6ab1e784e45ebf80724e3595745b1e97015c30d314b468e8c4b90af"
+    },
+    "skills/grill-design/references/prototype.md": {
+      "kind": "skill",
+      "skill": "grill-design",
+      "sha256": "72bc292664fb057107f1bea6efa33b111a05492d4a7104f541be8dc469fc4348",
+      "canonical_sha256": "72bc292664fb057107f1bea6efa33b111a05492d4a7104f541be8dc469fc4348"
+    },
+    "skills/grill-design/references/prototype.mjs": {
+      "kind": "skill",
+      "skill": "grill-design",
+      "sha256": "cf7e2dfbf8ac951512b22845f6943630a72ccfc2947daf8ba4796a5d58a757e9",
+      "canonical_sha256": "cf7e2dfbf8ac951512b22845f6943630a72ccfc2947daf8ba4796a5d58a757e9"
+    },
+    "skills/grill-with-docs/SKILL.md": {
+      "kind": "skill",
+      "skill": "grill-with-docs",
+      "sha256": "e5e05cef0591a94a63b26ac90e286439098bda10ba1bfc65fe42bf52ecb77f38",
+      "canonical_sha256": "e5e05cef0591a94a63b26ac90e286439098bda10ba1bfc65fe42bf52ecb77f38"
+    },
+    "skills/handoff-generation/SKILL.md": {
+      "kind": "skill",
+      "skill": "handoff-generation",
+      "sha256": "8ae68c3b1973033ff3fe66c6126bc4bfe40825393c5566458f2dfa2f3e385bba",
+      "canonical_sha256": "8ae68c3b1973033ff3fe66c6126bc4bfe40825393c5566458f2dfa2f3e385bba"
+    },
+    "skills/implementation-context-generation/SKILL.md": {
+      "kind": "skill",
+      "skill": "implementation-context-generation",
+      "sha256": "56e8e0c58fb95342afc5a1bc36a1a5b5c2071222af12650a64346b5320b6e269",
+      "canonical_sha256": "56e8e0c58fb95342afc5a1bc36a1a5b5c2071222af12650a64346b5320b6e269"
+    },
+    "skills/improvement-ledger/SKILL.md": {
+      "kind": "skill",
+      "skill": "improvement-ledger",
+      "sha256": "46b809b54db9755d1263c0ea4019a38b5da58a1b78e368934576e4625e591ed0",
+      "canonical_sha256": "46b809b54db9755d1263c0ea4019a38b5da58a1b78e368934576e4625e591ed0"
+    },
+    "skills/mr-readme-generation/SKILL.md": {
+      "kind": "skill",
+      "skill": "mr-readme-generation",
+      "sha256": "bab881c9e3c5244059c43c37811c805a6df337ed6fecced60eb9ce820ef3e3d0",
+      "canonical_sha256": "bab881c9e3c5244059c43c37811c805a6df337ed6fecced60eb9ce820ef3e3d0"
+    },
+    "skills/next-best-change-finder/SKILL.md": {
+      "kind": "skill",
+      "skill": "next-best-change-finder",
+      "sha256": "b160d57604b95a7bbbbf6f15ffeb7a12dcff8933e6175fe7850df8cfae6f6de5",
+      "canonical_sha256": "b160d57604b95a7bbbbf6f15ffeb7a12dcff8933e6175fe7850df8cfae6f6de5"
+    },
+    "skills/operating-mode-router/SKILL.md": {
+      "kind": "skill",
+      "skill": "operating-mode-router",
+      "sha256": "a9ee474ffa64d61e36bfe4978885ee40e3930045d7f2a41d7eb41bda0872348c",
+      "canonical_sha256": "a9ee474ffa64d61e36bfe4978885ee40e3930045d7f2a41d7eb41bda0872348c"
+    },
+    "skills/planning-with-files/SKILL.md": {
+      "kind": "skill",
+      "skill": "planning-with-files",
+      "sha256": "270655509ab476a66e47258fbc1c6bbfd41a0a870b1a691e040e5917e0a7cc80",
+      "canonical_sha256": "270655509ab476a66e47258fbc1c6bbfd41a0a870b1a691e040e5917e0a7cc80"
+    },
+    "skills/project-adoption-pack-generation/SKILL.md": {
+      "kind": "skill",
+      "skill": "project-adoption-pack-generation",
+      "sha256": "77c5e8cd2eed48f6f4307709ccfdc9cad5ffa4a28314ec0499d3bb6f2ee31e54",
+      "canonical_sha256": "77c5e8cd2eed48f6f4307709ccfdc9cad5ffa4a28314ec0499d3bb6f2ee31e54"
+    },
+    "skills/refactor-implementation/SKILL.md": {
+      "kind": "skill",
+      "skill": "refactor-implementation",
+      "sha256": "5a7b11bd6b960c78575e4cad7a4ae7d0f60c8f38761cbc76c48a2a2b3c8bd4ed",
+      "canonical_sha256": "5a7b11bd6b960c78575e4cad7a4ae7d0f60c8f38761cbc76c48a2a2b3c8bd4ed"
+    },
+    "skills/release-readiness-gate/SKILL.md": {
+      "kind": "skill",
+      "skill": "release-readiness-gate",
+      "sha256": "5661ea55ff6f6de1ca4000f6d645f57df54b84004e56c0248bf6dee89b0181a2",
+      "canonical_sha256": "5661ea55ff6f6de1ca4000f6d645f57df54b84004e56c0248bf6dee89b0181a2"
+    },
+    "skills/repository-orientation/SKILL.md": {
+      "kind": "skill",
+      "skill": "repository-orientation",
+      "sha256": "8f7a313ab4d5a1c8c8e1d4d268fc89b1b6c726d4d6650b24ac6aadb3014fe8ce",
+      "canonical_sha256": "8f7a313ab4d5a1c8c8e1d4d268fc89b1b6c726d4d6650b24ac6aadb3014fe8ce"
+    },
+    "skills/requirement-grill/SKILL.md": {
+      "kind": "skill",
+      "skill": "requirement-grill",
+      "sha256": "2ab9ca6eff5b3abf1e0b89da11e51136e442c0944564cf7253ca6295d3772fec",
+      "canonical_sha256": "2ab9ca6eff5b3abf1e0b89da11e51136e442c0944564cf7253ca6295d3772fec"
+    },
+    "skills/review-adversarial-risk/SKILL.md": {
+      "kind": "skill",
+      "skill": "review-adversarial-risk",
+      "sha256": "d74482857cceed63f73f135ac89a028bf4851d85ca3876c72ef4a2d2e01d22ca",
+      "canonical_sha256": "d74482857cceed63f73f135ac89a028bf4851d85ca3876c72ef4a2d2e01d22ca"
+    },
+    "skills/review-ai-quality/SKILL.md": {
+      "kind": "skill",
+      "skill": "review-ai-quality",
+      "sha256": "a4de18751b2408c200076a19364810a3b78af4add3ee6839be22c7ff010a9496",
+      "canonical_sha256": "a4de18751b2408c200076a19364810a3b78af4add3ee6839be22c7ff010a9496"
+    },
+    "skills/review-architecture-impact/SKILL.md": {
+      "kind": "skill",
+      "skill": "review-architecture-impact",
+      "sha256": "163a003fb38258bbc7c8dc521463058e1fe76063f1c0448d0d1a20db69141d20",
+      "canonical_sha256": "163a003fb38258bbc7c8dc521463058e1fe76063f1c0448d0d1a20db69141d20"
+    },
+    "skills/review-automated-gate/SKILL.md": {
+      "kind": "skill",
+      "skill": "review-automated-gate",
+      "sha256": "b89fb5605de1564599ee3758196f2e3a7e121efa940e27627edfdb33ab41b149",
+      "canonical_sha256": "b89fb5605de1564599ee3758196f2e3a7e121efa940e27627edfdb33ab41b149"
+    },
+    "skills/review-code-health/SKILL.md": {
+      "kind": "skill",
+      "skill": "review-code-health",
+      "sha256": "61606a85bc2e8644b643f9c908920965139b6ce90dbda31e99653d7e07c5c2bf",
+      "canonical_sha256": "61606a85bc2e8644b643f9c908920965139b6ce90dbda31e99653d7e07c5c2bf"
+    },
+    "skills/review-code-health/references/prevention.md": {
+      "kind": "skill",
+      "skill": "review-code-health",
+      "sha256": "b3435ce4df5a165c8ef09b7e46a4ceeb2df12aeb37682422214aad2b85bfce1f",
+      "canonical_sha256": "b3435ce4df5a165c8ef09b7e46a4ceeb2df12aeb37682422214aad2b85bfce1f"
+    },
+    "skills/review-context-generation/SKILL.md": {
+      "kind": "skill",
+      "skill": "review-context-generation",
+      "sha256": "a3802b42fcf293deb3f395ec248c0950b8216691428e26ecfe2d6e7d2e0ed96e",
+      "canonical_sha256": "a3802b42fcf293deb3f395ec248c0950b8216691428e26ecfe2d6e7d2e0ed96e"
+    },
+    "skills/review-domain-impact/SKILL.md": {
+      "kind": "skill",
+      "skill": "review-domain-impact",
+      "sha256": "9debdb526689c9834650e662d3536a904a932d99b8840a5ceea0ff69d371e28c",
+      "canonical_sha256": "9debdb526689c9834650e662d3536a904a932d99b8840a5ceea0ff69d371e28c"
+    },
+    "skills/review-final-merge-gate/SKILL.md": {
+      "kind": "skill",
+      "skill": "review-final-merge-gate",
+      "sha256": "b9736403a1929fa819491621fa7c84edcfb1837a0714bc35ec54cf44f1f1fb04",
+      "canonical_sha256": "b9736403a1929fa819491621fa7c84edcfb1837a0714bc35ec54cf44f1f1fb04"
+    },
+    "skills/review-finding-compiler/SKILL.md": {
+      "kind": "skill",
+      "skill": "review-finding-compiler",
+      "sha256": "71c1ee8d8db859ac0eedeb513f5c49fabb52b0ce54e470009621692699259ccc",
+      "canonical_sha256": "71c1ee8d8db859ac0eedeb513f5c49fabb52b0ce54e470009621692699259ccc"
+    },
+    "skills/review-output-quality/SKILL.md": {
+      "kind": "skill",
+      "skill": "review-output-quality",
+      "sha256": "4f4a08a5fa53656b679800faa46eddb45ba168a5166d8af964bb22fdcceab44a",
+      "canonical_sha256": "4f4a08a5fa53656b679800faa46eddb45ba168a5166d8af964bb22fdcceab44a"
+    },
+    "skills/review-router/SKILL.md": {
+      "kind": "skill",
+      "skill": "review-router",
+      "sha256": "dda99f737a4d106cd422d5dd55350bde1961ff4677245e93d08fa975c529f4c3",
+      "canonical_sha256": "dda99f737a4d106cd422d5dd55350bde1961ff4677245e93d08fa975c529f4c3"
+    },
+    "skills/review-to-rule-compiler/SKILL.md": {
+      "kind": "skill",
+      "skill": "review-to-rule-compiler",
+      "sha256": "e7298131950c78d8f5f8d9c5cafc4a2269b0a1597de74e4e7d01939f44cd1ba4",
+      "canonical_sha256": "e7298131950c78d8f5f8d9c5cafc4a2269b0a1597de74e4e7d01939f44cd1ba4"
+    },
+    "skills/risk-gate/SKILL.md": {
+      "kind": "skill",
+      "skill": "risk-gate",
+      "sha256": "4ff0ef2cbc3f8c0c366526d6f5ddc8ef110c49e13552d2194134b6285e27584a",
+      "canonical_sha256": "4ff0ef2cbc3f8c0c366526d6f5ddc8ef110c49e13552d2194134b6285e27584a"
+    },
+    "skills/scope-control/SKILL.md": {
+      "kind": "skill",
+      "skill": "scope-control",
+      "sha256": "efe2efed46bd0ae2eaf45fa3105343f780b6e08cb13ce676a1d5bf661bfbba8f",
+      "canonical_sha256": "efe2efed46bd0ae2eaf45fa3105343f780b6e08cb13ce676a1d5bf661bfbba8f"
+    },
+    "skills/skill-adoption-metrics/SKILL.md": {
+      "kind": "skill",
+      "skill": "skill-adoption-metrics",
+      "sha256": "3d9e5e5afce9d3db2ddc212147c43a774e2790457adc99cee284317d38913d58",
+      "canonical_sha256": "3d9e5e5afce9d3db2ddc212147c43a774e2790457adc99cee284317d38913d58"
+    },
+    "skills/skill-effectiveness-evaluation/SKILL.md": {
+      "kind": "skill",
+      "skill": "skill-effectiveness-evaluation",
+      "sha256": "c52394d55f82fd44bbecc91d4b5f2187238919d106da580255cb4934e0013c4f",
+      "canonical_sha256": "c52394d55f82fd44bbecc91d4b5f2187238919d106da580255cb4934e0013c4f"
+    },
+    "skills/skill-effectiveness-evaluation/references/ablation.md": {
+      "kind": "skill",
+      "skill": "skill-effectiveness-evaluation",
+      "sha256": "1663b7b7d5b6131c0717ab85f692f3f24a1840623fbb9886b059ac4f56ba1302",
+      "canonical_sha256": "1663b7b7d5b6131c0717ab85f692f3f24a1840623fbb9886b059ac4f56ba1302"
+    },
+    "skills/skill-effectiveness-evaluation/references/practical-evaluation.md": {
+      "kind": "skill",
+      "skill": "skill-effectiveness-evaluation",
+      "sha256": "af56bcc0cd6b5515a1657dea5401514b7c42ae998064738856d3ac00b783d824",
+      "canonical_sha256": "af56bcc0cd6b5515a1657dea5401514b7c42ae998064738856d3ac00b783d824"
+    },
+    "skills/skill-router/SKILL.md": {
+      "kind": "skill",
+      "skill": "skill-router",
+      "sha256": "112773809673954de99b585b0952d70f00322ed946fe15da3cb92ee2dbc43150",
+      "canonical_sha256": "112773809673954de99b585b0952d70f00322ed946fe15da3cb92ee2dbc43150"
+    },
+    "skills/spec-driven-development/SKILL.md": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "378d48b63f3ff2e0c8ea01d7870725d1e2ea0da9b6e48c2da80bd5e1339d8dc3",
+      "canonical_sha256": "378d48b63f3ff2e0c8ea01d7870725d1e2ea0da9b6e48c2da80bd5e1339d8dc3"
+    },
+    "skills/spec-driven-development/references/context-retrieval.md": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "dac51a92eda17e435332c2c7c97c9e3489d2e4574ef1e982841e4953c7e5ec81",
+      "canonical_sha256": "dac51a92eda17e435332c2c7c97c9e3489d2e4574ef1e982841e4953c7e5ec81"
+    },
+    "skills/spec-driven-development/references/decision-led-test-strategy.md": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "c948ac4913f563ee63a1691281f97b0ed7196eea2c8b150d831ae952c789d846",
+      "canonical_sha256": "c948ac4913f563ee63a1691281f97b0ed7196eea2c8b150d831ae952c789d846"
+    },
+    "skills/spec-driven-development/references/examples/domain-context.md": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "744cf2c888cfaa2638e59f6ad21837380933d8c04079b71766e75841bb1c28f1",
+      "canonical_sha256": "744cf2c888cfaa2638e59f6ad21837380933d8c04079b71766e75841bb1c28f1"
+    },
+    "skills/spec-driven-development/references/examples/javascript/candidate-preview.mjs": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "d3ab0fc87a0602ac587565efa832745cff6b974cf48b9ff805526ea0152eb023",
+      "canonical_sha256": "d3ab0fc87a0602ac587565efa832745cff6b974cf48b9ff805526ea0152eb023"
+    },
+    "skills/spec-driven-development/references/examples/javascript/reservation.cases.mjs": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "f6ec7bded4905cf9da94e6aa52f25e79507d8adeae625d7df3e4aa5712fd7db8",
+      "canonical_sha256": "f6ec7bded4905cf9da94e6aa52f25e79507d8adeae625d7df3e4aa5712fd7db8"
+    },
+    "skills/spec-driven-development/references/examples/javascript/reservation.mjs": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "612248cb93c856d9d8898b8cbd5cef46712ae7a236f34e620f6035c418fb754a",
+      "canonical_sha256": "612248cb93c856d9d8898b8cbd5cef46712ae7a236f34e620f6035c418fb754a"
+    },
+    "skills/spec-driven-development/references/examples/javascript/reservation.test.mjs": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "8bdea26540790da649a1d2c32b0adf3fe87fb6a869e0c9ad5ac6dbd329487dd3",
+      "canonical_sha256": "8bdea26540790da649a1d2c32b0adf3fe87fb6a869e0c9ad5ac6dbd329487dd3"
+    },
+    "skills/spec-driven-development/references/examples/javascript/scenario-observer.mjs": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "5c6594a83068e3ca52f2dc7e515a143cb6bd9500b6a44feb5f5668e67f432979",
+      "canonical_sha256": "5c6594a83068e3ca52f2dc7e515a143cb6bd9500b6a44feb5f5668e67f432979"
+    },
+    "skills/spec-driven-development/references/examples/javascript/scenario-player.html": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "57dde5a362f7e55f1e86cb648ea2dde95b267a3729de32d4c651e81a4b8609f7",
+      "canonical_sha256": "57dde5a362f7e55f1e86cb648ea2dde95b267a3729de32d4c651e81a4b8609f7"
+    },
+    "skills/spec-driven-development/references/examples/javascript/scenario-review.mjs": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "58a3059b334c5b8a6544d8bb16a796509767aa955b79d3cdad32193f79dcf4a5",
+      "canonical_sha256": "58a3059b334c5b8a6544d8bb16a796509767aa955b79d3cdad32193f79dcf4a5"
+    },
+    "skills/spec-driven-development/references/examples/python/reservation.py": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "3a21a98528cae2a1bac6ee2e79b9f1a40b0c6e4c1a005c65fe13f7bef94f3fa3",
+      "canonical_sha256": "3a21a98528cae2a1bac6ee2e79b9f1a40b0c6e4c1a005c65fe13f7bef94f3fa3"
+    },
+    "skills/spec-driven-development/references/examples/python/test_reservation.py": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "543e29f0dec4308538aaed014eac4e6f13af718a67c1866c3096688206addd57",
+      "canonical_sha256": "543e29f0dec4308538aaed014eac4e6f13af718a67c1866c3096688206addd57"
+    },
+    "skills/spec-driven-development/references/examples/quote-reissue/confirmed-quote.mjs": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "411b031f1cccf8118ccfab8e16fe17418fbcc7746bcf4a81cf55e3db1e757dc6",
+      "canonical_sha256": "411b031f1cccf8118ccfab8e16fe17418fbcc7746bcf4a81cf55e3db1e757dc6"
+    },
+    "skills/spec-driven-development/references/examples/quote-reissue/confirmed-quote.test.mjs": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "d3852fab569ffc4bdc7d2a34e82a612f52cdef4460b0cc65a60109e4fd928759",
+      "canonical_sha256": "d3852fab569ffc4bdc7d2a34e82a612f52cdef4460b0cc65a60109e4fd928759"
+    },
+    "skills/spec-driven-development/references/examples/quote-reissue/decision-record.md": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "e5501187ef242738d35915159021b25fd302d5a8363d3eae2136d6975318cd6a",
+      "canonical_sha256": "e5501187ef242738d35915159021b25fd302d5a8363d3eae2136d6975318cd6a"
+    },
+    "skills/spec-driven-development/references/examples/quote-reissue/quote-reissue.mjs": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "a9b7b7ca7f1c72067f5ce8b12c98de9166bcd1b45d07a0e5e9f1f16d9442a3df",
+      "canonical_sha256": "a9b7b7ca7f1c72067f5ce8b12c98de9166bcd1b45d07a0e5e9f1f16d9442a3df"
+    },
+    "skills/spec-driven-development/references/examples/quote-reissue/quote-reissue.test.mjs": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "b21887db86e6dc9180b8e28dff99654976dcc6b370f0ea3de8fb5b7119ad13a7",
+      "canonical_sha256": "b21887db86e6dc9180b8e28dff99654976dcc6b370f0ea3de8fb5b7119ad13a7"
+    },
+    "skills/spec-driven-development/references/executable-spec-workflow.md": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "a3c1794d1c38c859800a829e988c7e7e4087b41f5b25ff8a66276bb0e1c2f7d8",
+      "canonical_sha256": "a3c1794d1c38c859800a829e988c7e7e4087b41f5b25ff8a66276bb0e1c2f7d8"
+    },
+    "skills/spec-driven-development/references/project-templates.md": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "f90c776deae526dc75019610b64f198ff25045a838c4105071bc875d2b5804d8",
+      "canonical_sha256": "f90c776deae526dc75019610b64f198ff25045a838c4105071bc875d2b5804d8"
+    },
+    "skills/spec-driven-development/references/quote-reissue-decision.md": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "478ff36041c26a5046ff8096ec74859a3562cdf8b402ac7f36430f3c9bfbf612",
+      "canonical_sha256": "478ff36041c26a5046ff8096ec74859a3562cdf8b402ac7f36430f3c9bfbf612"
+    },
+    "skills/spec-driven-development/references/scenario-visual-review.md": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "bed7d018766d34a6d8178c6dcf36965d86214e38451d3c3a4a2f4c48b15e023b",
+      "canonical_sha256": "bed7d018766d34a6d8178c6dcf36965d86214e38451d3c3a4a2f4c48b15e023b"
+    },
+    "skills/spec-driven-development/references/spec-index.md": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "694868a003fcebecb2f6831f1de35beaee2c67e96b6e82fbe3df3b785f3e0263",
+      "canonical_sha256": "694868a003fcebecb2f6831f1de35beaee2c67e96b6e82fbe3df3b785f3e0263"
+    },
+    "skills/spec-driven-development/references/spec-writing-conventions.md": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "d7af2509b8c43bc9307c980bb0d582161ea7abd1a365f62961d4ca4812121c99",
+      "canonical_sha256": "d7af2509b8c43bc9307c980bb0d582161ea7abd1a365f62961d4ca4812121c99"
+    },
+    "skills/spec-driven-development/references/verification-selection.md": {
+      "kind": "skill",
+      "skill": "spec-driven-development",
+      "sha256": "827a89b199a7da2e566c3f27de7b8c1b1a00937d9e580d9f50f137e3bfdf3cc9",
+      "canonical_sha256": "827a89b199a7da2e566c3f27de7b8c1b1a00937d9e580d9f50f137e3bfdf3cc9"
+    },
+    "skills/test-first-verification/SKILL.md": {
+      "kind": "skill",
+      "skill": "test-first-verification",
+      "sha256": "77106ea8ce9782fe0bba413c20bbc96e826cbe70d5a5aec9be54b675e74b5a70",
+      "canonical_sha256": "77106ea8ce9782fe0bba413c20bbc96e826cbe70d5a5aec9be54b675e74b5a70"
+    },
+    "skills/test-first-verification/references/engineering-checks.md": {
+      "kind": "skill",
+      "skill": "test-first-verification",
+      "sha256": "7006ba4a10643af58069910c12d7a31731603acbaa55e714844335c139eed5af",
+      "canonical_sha256": "7006ba4a10643af58069910c12d7a31731603acbaa55e714844335c139eed5af"
+    },
+    "skills/test-first-verification/references/last-seat/acceptance.json": {
+      "kind": "skill",
+      "skill": "test-first-verification",
+      "sha256": "cce3012d955fb53c9ef3bb08f979103ba4e3b456ae2cf5b8c35594461f08092b",
+      "canonical_sha256": "cce3012d955fb53c9ef3bb08f979103ba4e3b456ae2cf5b8c35594461f08092b"
+    },
+    "skills/test-first-verification/references/last-seat/booking.mjs": {
+      "kind": "skill",
+      "skill": "test-first-verification",
+      "sha256": "15df48ea22dd8e4f0cae3fcfe219fcf3a1d9d02abbf2c4b0f6cfb1cba8517f0e",
+      "canonical_sha256": "15df48ea22dd8e4f0cae3fcfe219fcf3a1d9d02abbf2c4b0f6cfb1cba8517f0e"
+    },
+    "skills/test-first-verification/references/last-seat/model.mjs": {
+      "kind": "skill",
+      "skill": "test-first-verification",
+      "sha256": "08e2cdfd2b23efed8caf18089e34b15e405d12bd5bf81119e4ebeab753b80755",
+      "canonical_sha256": "08e2cdfd2b23efed8caf18089e34b15e405d12bd5bf81119e4ebeab753b80755"
+    },
+    "skills/test-first-verification/references/runtime-check.mjs": {
+      "kind": "skill",
+      "skill": "test-first-verification",
+      "sha256": "9e14ee4976eee13fe90a9b9315182adb53612d5281a43ac97375744ce9e16c34",
+      "canonical_sha256": "9e14ee4976eee13fe90a9b9315182adb53612d5281a43ac97375744ce9e16c34"
+    },
+    "skills/test-first-verification/references/state-space.mjs": {
+      "kind": "skill",
+      "skill": "test-first-verification",
+      "sha256": "2774ba0367e3b64fb3cb7509e9748acd67a68c81022a76d3d868751de544a700",
+      "canonical_sha256": "2774ba0367e3b64fb3cb7509e9748acd67a68c81022a76d3d868751de544a700"
+    },
+    "skills/traceability-visualization/SKILL.md": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "7905730fd6520ce2276f5079a2c28c25bca4954d8c76c1ef22167241a23e5529",
+      "canonical_sha256": "7905730fd6520ce2276f5079a2c28c25bca4954d8c76c1ef22167241a23e5529"
+    },
+    "skills/traceability-visualization/references/context-architecture.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "c44d10a63d9ced623b04de4abe240d76d20d46ed47d28a2c07640f5d4af962ca",
+      "canonical_sha256": "c44d10a63d9ced623b04de4abe240d76d20d46ed47d28a2c07640f5d4af962ca"
+    },
+    "skills/traceability-visualization/references/context-guide.md": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "56572dbb02f5ac84efd5abb4a96612d77ca2f7c0c16f1582d89f92f36eac503e",
+      "canonical_sha256": "56572dbb02f5ac84efd5abb4a96612d77ca2f7c0c16f1582d89f92f36eac503e"
+    },
+    "skills/traceability-visualization/references/context-query.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "07e4ca0944dc03402a17fae7ca30b6727774429af123b7569678517eea5e76c7",
+      "canonical_sha256": "07e4ca0944dc03402a17fae7ca30b6727774429af123b7569678517eea5e76c7"
+    },
+    "skills/traceability-visualization/references/decision-evaluation.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "7d0a090a57892cdf308a29dbca8819e4445493c3f75bbfd118c6215260968cc9",
+      "canonical_sha256": "7d0a090a57892cdf308a29dbca8819e4445493c3f75bbfd118c6215260968cc9"
+    },
+    "skills/traceability-visualization/references/decision-graph.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "fdf838088cf0d7cb5d8491bc50a4a6cb09a36779f02d639a5446d064daea1cb8",
+      "canonical_sha256": "fdf838088cf0d7cb5d8491bc50a4a6cb09a36779f02d639a5446d064daea1cb8"
+    },
+    "skills/traceability-visualization/references/decision-guide.md": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "8562266ffe79845ab34c62d639e0ab1b92dbd27ae13192d24b03246ac46f4c5b",
+      "canonical_sha256": "8562266ffe79845ab34c62d639e0ab1b92dbd27ae13192d24b03246ac46f4c5b"
+    },
+    "skills/traceability-visualization/references/decision-impact.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "c3b2abf6c5a9af5f4c71a58e1333e7289e00d0e396b5feba0de3748a73461b26",
+      "canonical_sha256": "c3b2abf6c5a9af5f4c71a58e1333e7289e00d0e396b5feba0de3748a73461b26"
+    },
+    "skills/traceability-visualization/references/decision-input.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "5d809bbdb45bc977a64282aecd7db9e29d44a079c1991d1ba2a9922a11fd20c9",
+      "canonical_sha256": "5d809bbdb45bc977a64282aecd7db9e29d44a079c1991d1ba2a9922a11fd20c9"
+    },
+    "skills/traceability-visualization/references/decision-report.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "74ab922a863884a9c7108546b50596628ebf8c8f6f11147664797229ef23354e",
+      "canonical_sha256": "74ab922a863884a9c7108546b50596628ebf8c8f6f11147664797229ef23354e"
+    },
+    "skills/traceability-visualization/references/decision-view.css": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "f99d39341e0957faebea6544fcd64afb25eea977ec92ea3183a8342bce0bfd6a",
+      "canonical_sha256": "f99d39341e0957faebea6544fcd64afb25eea977ec92ea3183a8342bce0bfd6a"
+    },
+    "skills/traceability-visualization/references/decision-view.js": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "244042aaef30378aad8d4cb5424f1b579e3e6c7a20e0bb5d98734c4d7ffc53b1",
+      "canonical_sha256": "244042aaef30378aad8d4cb5424f1b579e3e6c7a20e0bb5d98734c4d7ffc53b1"
+    },
+    "skills/traceability-visualization/references/development-graph.md": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "e664e626ae588e9cf715700eb480379e7854829c2e1dbebe722394cd0be72827",
+      "canonical_sha256": "e664e626ae588e9cf715700eb480379e7854829c2e1dbebe722394cd0be72827"
+    },
+    "skills/traceability-visualization/references/development-graph.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "1c98eb0d7079541580540bb2c87e6868c1067636fb1ac89e504c50771cc1ff1d",
+      "canonical_sha256": "1c98eb0d7079541580540bb2c87e6868c1067636fb1ac89e504c50771cc1ff1d"
+    },
+    "skills/traceability-visualization/references/example/api/boundary.test.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "b25d07121eb9ca3e89ba6559f52db22605453ff33512038b1106ea8309f94e74",
+      "canonical_sha256": "b25d07121eb9ca3e89ba6559f52db22605453ff33512038b1106ea8309f94e74"
+    },
+    "skills/traceability-visualization/references/example/api/order.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "d410f778728c54a8c6ead8a38c4eb42df31acd77e31ac3b46a938d83e3ea9475",
+      "canonical_sha256": "d410f778728c54a8c6ead8a38c4eb42df31acd77e31ac3b46a938d83e3ea9475"
+    },
+    "skills/traceability-visualization/references/example/api/rule.json": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "cc8cc92e34dbace8ec58cd9e1bf9c005895b47f8a1719275d264e0ae80a7b584",
+      "canonical_sha256": "cc8cc92e34dbace8ec58cd9e1bf9c005895b47f8a1719275d264e0ae80a7b584"
+    },
+    "skills/traceability-visualization/references/example/decisions/annotations.json": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "ed4777035802c1bf7b13d20dec0c2b01617160b699ca0dc28254f0ace24fdf85",
+      "canonical_sha256": "ed4777035802c1bf7b13d20dec0c2b01617160b699ca0dc28254f0ace24fdf85"
+    },
+    "skills/traceability-visualization/references/example/decisions/change-api.json": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "c0410d4aaf720393ed96d9cb01ce0895e5b4c123873c391dc543f3d2e7422614",
+      "canonical_sha256": "c0410d4aaf720393ed96d9cb01ce0895e5b4c123873c391dc543f3d2e7422614"
+    },
+    "skills/traceability-visualization/references/example/decisions/change-business.json": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "36fadb0d01ad6f6a9cd46f522b0e66298fe5e0d5c8af7fd05e98b1a5a38196bb",
+      "canonical_sha256": "36fadb0d01ad6f6a9cd46f522b0e66298fe5e0d5c8af7fd05e98b1a5a38196bb"
+    },
+    "skills/traceability-visualization/references/example/decisions/change-design.json": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "21bb995e5cb1904cb9486c35a7e29d4df46e8998ef9a7d867e4969a6e62b8278",
+      "canonical_sha256": "21bb995e5cb1904cb9486c35a7e29d4df46e8998ef9a7d867e4969a6e62b8278"
+    },
+    "skills/traceability-visualization/references/example/decisions/change-helper.json": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "a6e8cd4719b712a0b2c385d93c6be45fa8233598c147567b2e9fda5702e9c5a4",
+      "canonical_sha256": "a6e8cd4719b712a0b2c385d93c6be45fa8233598c147567b2e9fda5702e9c5a4"
+    },
+    "skills/traceability-visualization/references/example/decisions/ref.json": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "b6ccd5e84580aa801c8bad0fd296fa710b2f7b8fde9e0f6846a95f931930614f",
+      "canonical_sha256": "b6ccd5e84580aa801c8bad0fd296fa710b2f7b8fde9e0f6846a95f931930614f"
+    },
+    "skills/traceability-visualization/references/example/demo.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "59d53e8463805c93c3dffa826ad4e1f645cc01b947910bb6c18253a9cf4cdc89",
+      "canonical_sha256": "59d53e8463805c93c3dffa826ad4e1f645cc01b947910bb6c18253a9cf4cdc89"
+    },
+    "skills/traceability-visualization/references/example/projects.json": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "257b667db5218fe910f7226c4ef19d63c0db63818b4afeffbe55bdd57bbce0a8",
+      "canonical_sha256": "257b667db5218fe910f7226c4ef19d63c0db63818b4afeffbe55bdd57bbce0a8"
+    },
+    "skills/traceability-visualization/references/example/shared/price.md": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "fd0a80252896d2b0cbc1faa031e46a7a0453a554e33aff2cba53544c47b85c59",
+      "canonical_sha256": "fd0a80252896d2b0cbc1faa031e46a7a0453a554e33aff2cba53544c47b85c59"
+    },
+    "skills/traceability-visualization/references/example/shared/records.json": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "b43cc8f21054afb9ef518af26586a481b0af2eca48cc308e90d6dd0057eee23d",
+      "canonical_sha256": "b43cc8f21054afb9ef518af26586a481b0af2eca48cc308e90d6dd0057eee23d"
+    },
+    "skills/traceability-visualization/references/example/web/boundary.test.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "6d7967644d8783cd1976d43b2f410e0dc7ddba34d33136cd4b8745bf30e8b8eb",
+      "canonical_sha256": "6d7967644d8783cd1976d43b2f410e0dc7ddba34d33136cd4b8745bf30e8b8eb"
+    },
+    "skills/traceability-visualization/references/example/web/order.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "44dd7d100aea3381b3927224e095f601ca1af545f94a5714bf146187c99c49d1",
+      "canonical_sha256": "44dd7d100aea3381b3927224e095f601ca1af545f94a5714bf146187c99c49d1"
+    },
+    "skills/traceability-visualization/references/example/web/rule.json": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "c13e401324dfbec0534909514d97bb9521d58d55e57d457ca97cdc5b6cdff9e9",
+      "canonical_sha256": "c13e401324dfbec0534909514d97bb9521d58d55e57d457ca97cdc5b6cdff9e9"
+    },
+    "skills/traceability-visualization/references/guide.md": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "0cf57150d312d7cb3ec0575cac0d98308b7140f2bcc7cff0bcb6d929706485e5",
+      "canonical_sha256": "0cf57150d312d7cb3ec0575cac0d98308b7140f2bcc7cff0bcb6d929706485e5"
+    },
+    "skills/traceability-visualization/references/matrix.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "3b9ccb4557683ccbab249da6d69a34cd5e3c03e19a4516f7616e4a602ca8764b",
+      "canonical_sha256": "3b9ccb4557683ccbab249da6d69a34cd5e3c03e19a4516f7616e4a602ca8764b"
+    },
+    "skills/traceability-visualization/references/report.css": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "87a3631e1ddbcc4c7415f9b8f639f9960711609bfc9c76b0384344c9fd2777fd",
+      "canonical_sha256": "87a3631e1ddbcc4c7415f9b8f639f9960711609bfc9c76b0384344c9fd2777fd"
+    },
+    "skills/traceability-visualization/references/report.js": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "90c6cf2dd318f8cc5c08a9a1f3625e574c863997096c366e3eefe57f30b6dbb7",
+      "canonical_sha256": "90c6cf2dd318f8cc5c08a9a1f3625e574c863997096c366e3eefe57f30b6dbb7"
+    },
+    "skills/traceability-visualization/references/report.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "9b24945cdb855978704a03d32876c0a6a270c16b4f16a02d8fab637cf4f96f32",
+      "canonical_sha256": "9b24945cdb855978704a03d32876c0a6a270c16b4f16a02d8fab637cf4f96f32"
+    },
+    "skills/traceability-visualization/references/schemas/decision-annotations.schema.json": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "a8c1f1bb7cefbf0e97b67537dbb42d23452d440697b22f1c2546d9ddde020026",
+      "canonical_sha256": "a8c1f1bb7cefbf0e97b67537dbb42d23452d440697b22f1c2546d9ddde020026"
+    },
+    "skills/traceability-visualization/references/schemas/decision-change.schema.json": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "17703e07dc20dcd5da0ccb86716497f870832656591ee081996195c2b06eedd0",
+      "canonical_sha256": "17703e07dc20dcd5da0ccb86716497f870832656591ee081996195c2b06eedd0"
+    },
+    "skills/traceability-visualization/references/schemas/decision-impact.schema.json": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "3bf14acd4744881d1cc47cedcb1a1c6a4e7059b04c3acbc55a434414d94afa79",
+      "canonical_sha256": "3bf14acd4744881d1cc47cedcb1a1c6a4e7059b04c3acbc55a434414d94afa79"
+    },
+    "skills/traceability-visualization/references/sources.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "35fd0182b45ccc41902f33f43236beb32f2c3c9260f8f98bb91a28b1b5b4cbc8",
+      "canonical_sha256": "35fd0182b45ccc41902f33f43236beb32f2c3c9260f8f98bb91a28b1b5b4cbc8"
+    },
+    "skills/traceability-visualization/references/traceability.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "e5364b0104bdb5f1ddb4aeaf80f2e15dc7bee2562d5f2c1467e361bf2c80e0f2",
+      "canonical_sha256": "e5364b0104bdb5f1ddb4aeaf80f2e15dc7bee2562d5f2c1467e361bf2c80e0f2"
+    },
+    "skills/ui-ux-design/SKILL.md": {
+      "kind": "skill",
+      "skill": "ui-ux-design",
+      "sha256": "4dc5dd16b5e2d202e0ca0cf2a9a50637a9bd03fc1d14083967fad823df558a8e",
+      "canonical_sha256": "4dc5dd16b5e2d202e0ca0cf2a9a50637a9bd03fc1d14083967fad823df558a8e"
+    },
+    "skills/ui-ux-design/references/anti-patterns.md": {
+      "kind": "skill",
+      "skill": "ui-ux-design",
+      "sha256": "06988d3040ee2bc2aceef61dbc4d4ac8989d68a7a7c15f700d44bd89c29fc33e",
+      "canonical_sha256": "06988d3040ee2bc2aceef61dbc4d4ac8989d68a7a7c15f700d44bd89c29fc33e"
+    },
+    "skills/ui-ux-design/references/decision-patterns.md": {
+      "kind": "skill",
+      "skill": "ui-ux-design",
+      "sha256": "4f039a84ed09205a29be5d7833d1d1800445f9ca309ed2d7fcac77bc43d8462d",
+      "canonical_sha256": "4f039a84ed09205a29be5d7833d1d1800445f9ca309ed2d7fcac77bc43d8462d"
+    },
+    "skills/ui-ux-design/references/principles.md": {
+      "kind": "skill",
+      "skill": "ui-ux-design",
+      "sha256": "b2d93adc5b27aa7b3f207e8fb6fe4cdc1699773aff50170d130b0ed09286e0ee",
+      "canonical_sha256": "b2d93adc5b27aa7b3f207e8fb6fe4cdc1699773aff50170d130b0ed09286e0ee"
+    },
+    "skills/ui-ux-design/references/ui-capability-contract.md": {
+      "kind": "skill",
+      "skill": "ui-ux-design",
+      "sha256": "65e41ccc87ea4a59e0b52bdb38b02e1e27b9dfaae1b180b3e80945d8e04634b7",
+      "canonical_sha256": "65e41ccc87ea4a59e0b52bdb38b02e1e27b9dfaae1b180b3e80945d8e04634b7"
+    },
+    "skills/ui-ux-design/references/working-state.md": {
+      "kind": "skill",
+      "skill": "ui-ux-design",
+      "sha256": "547eef8f8c832dbc94a128493b1df38bd3e885bcdaf7e2a0b70f15cc29139a04",
+      "canonical_sha256": "547eef8f8c832dbc94a128493b1df38bd3e885bcdaf7e2a0b70f15cc29139a04"
+    },
+    "skills/verification-pattern-ledger/SKILL.md": {
+      "kind": "skill",
+      "skill": "verification-pattern-ledger",
+      "sha256": "916efacf5540fbe73986d409c3531c519f9fae43d1bae37d0e2c9da06a686832",
+      "canonical_sha256": "916efacf5540fbe73986d409c3531c519f9fae43d1bae37d0e2c9da06a686832"
+    },
+    "skills/work-package-compiler/SKILL.md": {
+      "kind": "skill",
+      "skill": "work-package-compiler",
+      "sha256": "40ea39c6cd2e450cf595b336a2f80807f85761e0cf996e8ce81e231567b6f99b",
+      "canonical_sha256": "40ea39c6cd2e450cf595b336a2f80807f85761e0cf996e8ce81e231567b6f99b"
+    }
+  },
+  "managed_partial_files": {},
+  "managed_blocks": {
+    "AGENTS.md#agent-spectrum-kernel": {
+      "path": "AGENTS.md",
+      "marker": "agent-spectrum-kernel",
+      "sha256": "7155d96ea759ec9156b3de0f02f4a1d5f92378a56211ddffe1083800118bbaa0",
+      "canonical_sha256": "7155d96ea759ec9156b3de0f02f4a1d5f92378a56211ddffe1083800118bbaa0",
+      "source_sha256": "78d8420ccbf91c562d437c4ee05e76db1798c6d0a907ef698d18a426053cdcfd"
+    }
+  },
+  "managed_hooks": [],
+  "rollback": {
+    "files": {
+      "schemas/review-signal-gate-map.json": {
+        "content": null,
+        "sha256": null
+      },
+      "docs/adapter-conformance-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "docs/agent-session-state-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "docs/claim-evidence-status-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "docs/debt-lifecycle-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "docs/execution-envelope-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "docs/lifecycle-artifact-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "docs/lifecycle-traceability-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "docs/metrics-event-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "docs/observability-runtime-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "docs/operation-automation-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "docs/review-finding-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "docs/skill-effectiveness-evaluation-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "docs/stack-implementation-overlay-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "docs/verification-proof-policy-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/adapter-runtime-event.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/architecture-model.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/claim-evidence-status.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/compact-profile-control-map.json": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/fixed-entry-profile-registry.json": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/metrics-event.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/execution-envelope.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/execution-envelope-record.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/codex-risk-action.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/codex-risk-approval-request.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/codex-risk-approval.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/effectiveness-decision-vocabulary.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/normalized-event-schema-registry.json": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/review-finding.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/skill-effectiveness-outcome.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "schemas/verification-proof-policy.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "scripts/json-schema-validation.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "scripts/semantic-id.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "scripts/skill-effectiveness-outcome.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/adr-review/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/angular-implementation-architecture/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/application-boundary-architecture/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/architecture-decision-memory/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/architecture-modeling/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/architecture-modeling/references/architecture-model.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/architecture-modeling/references/last-seat.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/architecture-modeling/references/model.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/architecture-modeling/references/views.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/architecture-modeling/references/views.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ask-japanese-writing/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ask-japanese-writing/references/check.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ask-japanese-writing/references/conversation-and-politeness.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ask-japanese-writing/references/editing-and-translation.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ask-japanese-writing/references/engineering-documents.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ask-japanese-writing/references/examples-and-counterexamples.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ask-japanese-writing/references/grammar-and-semantics.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ask-japanese-writing/references/typography.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ask-japanese-writing/references/ui-and-notifications.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ask-japanese-writing/references/vocabulary-and-phrasing.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ask-ui-build/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ask-ui-build/references/rendered-checks.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ask-ui-review/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ask-ui-review/references/review-questions.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/code-visualization/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/code-visualization/references/design-preview.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/code-visualization/references/examples/last-seat.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/code-visualization/references/examples/pr497.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/code-visualization/references/examples/skill-assets.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/code-visualization/references/guide-input.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/code-visualization/references/render-guide.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/code-visualization/references/scene-model.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/code-visualization/references/structure-index.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/code-visualization/references/visual-player.js": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/code-visualization/references/visual-surface.css": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/controlled-implementation/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/documentation-knowledge-compiler/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/domain-rule-ledger/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/doubt-driven-development/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/doubt-driven-development/references/measure.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/doubt-driven-development/references/measurement.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/engineering-capability-evaluation/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/engineering-documentation-generation/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/engineering-documentation-generation/references/diagram-selection.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/engineering-documentation-generation/references/document-types.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/engineering-documentation-generation/references/reservation.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/engineering-documentation-generation/references/update-and-check.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/engineering-pattern-ledger/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/evidence-ledger/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/grill-design/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/grill-design/references/batch.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/grill-design/references/once.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/grill-design/references/prototype.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/grill-design/references/prototype.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/grill-with-docs/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/handoff-generation/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/implementation-context-generation/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/improvement-ledger/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/mr-readme-generation/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/next-best-change-finder/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/operating-mode-router/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/planning-with-files/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/project-adoption-pack-generation/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/refactor-implementation/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/release-readiness-gate/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/repository-orientation/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/requirement-grill/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/review-adversarial-risk/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/review-ai-quality/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/review-architecture-impact/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/review-automated-gate/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/review-code-health/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/review-code-health/references/prevention.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/review-context-generation/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/review-domain-impact/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/review-final-merge-gate/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/review-finding-compiler/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/review-output-quality/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/review-router/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/review-to-rule-compiler/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/risk-gate/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/scope-control/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/skill-adoption-metrics/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/skill-effectiveness-evaluation/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/skill-effectiveness-evaluation/references/ablation.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/skill-effectiveness-evaluation/references/practical-evaluation.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/skill-router/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/context-retrieval.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/decision-led-test-strategy.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/examples/domain-context.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/examples/javascript/candidate-preview.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/examples/javascript/reservation.cases.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/examples/javascript/reservation.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/examples/javascript/reservation.test.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/examples/javascript/scenario-observer.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/examples/javascript/scenario-player.html": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/examples/javascript/scenario-review.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/examples/python/reservation.py": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/examples/python/test_reservation.py": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/examples/quote-reissue/confirmed-quote.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/examples/quote-reissue/confirmed-quote.test.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/examples/quote-reissue/decision-record.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/examples/quote-reissue/quote-reissue.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/examples/quote-reissue/quote-reissue.test.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/executable-spec-workflow.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/project-templates.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/quote-reissue-decision.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/scenario-visual-review.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/spec-index.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/spec-writing-conventions.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/spec-driven-development/references/verification-selection.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/test-first-verification/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/test-first-verification/references/engineering-checks.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/test-first-verification/references/last-seat/acceptance.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/test-first-verification/references/last-seat/booking.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/test-first-verification/references/last-seat/model.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/test-first-verification/references/runtime-check.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/test-first-verification/references/state-space.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/context-architecture.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/context-guide.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/context-query.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/decision-evaluation.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/decision-graph.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/decision-guide.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/decision-impact.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/decision-input.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/decision-report.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/decision-view.css": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/decision-view.js": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/development-graph.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/development-graph.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/api/boundary.test.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/api/order.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/api/rule.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/decisions/annotations.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/decisions/change-api.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/decisions/change-business.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/decisions/change-design.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/decisions/change-helper.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/decisions/ref.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/demo.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/projects.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/shared/price.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/shared/records.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/web/boundary.test.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/web/order.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/example/web/rule.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/guide.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/matrix.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/report.css": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/report.js": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/report.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/schemas/decision-annotations.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/schemas/decision-change.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/schemas/decision-impact.schema.json": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/sources.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/traceability-visualization/references/traceability.mjs": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ui-ux-design/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ui-ux-design/references/anti-patterns.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ui-ux-design/references/decision-patterns.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ui-ux-design/references/principles.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ui-ux-design/references/ui-capability-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ui-ux-design/references/working-state.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/verification-pattern-ledger/SKILL.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/work-package-compiler/SKILL.md": {
+        "content": null,
+        "sha256": null
+      }
+    },
+    "blocks": {
+      "AGENTS.md#agent-spectrum-kernel": {
+        "path": "AGENTS.md",
+        "content": null,
+        "sha256": null
+      }
+    },
+    "hooks": {}
+  }
+}
