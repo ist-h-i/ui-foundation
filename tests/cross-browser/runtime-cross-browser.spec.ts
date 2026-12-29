@@ -102,6 +102,17 @@ test('Combobox follows scroll and suspends suggestions outside the viewport with
  await expect(editor).toHaveAttribute('aria-activedescendant','request-owner-option-sales');
  await page.evaluate(()=>window.scrollBy(0,64));
  await expect.poll(gap).toBeLessThanOrEqual(1);
+ // Align fractional field positions with the exact viewport edge.
+ await editor.evaluate(e=>{
+  const bottom=e.getBoundingClientRect().bottom;
+  e.style.translate=`0 ${Math.round(bottom)-bottom}px`;
+  window.scrollBy(0,Math.round(bottom));
+ });
+ await expect.poll(()=>editor.evaluate(e=>e.getBoundingClientRect().bottom)).toBe(0);
+ await expect(popup).toBeHidden();
+ await page.keyboard.press('Enter');await expect(editor).toHaveValue('営業');
+ await page.evaluate(()=>window.scrollBy(0,-1));await expect(popup).toBeVisible();
+ await editor.evaluate(e=>e.style.removeProperty('translate'));
  await page.evaluate(()=>window.scrollBy(0,innerHeight));
  await expect.poll(()=>editor.evaluate(e=>e.getBoundingClientRect().bottom)).toBeLessThan(0);
  await expect(popup).toBeHidden();

@@ -166,10 +166,12 @@ export class Combobox extends PresentableFieldValueControl<string|null> implemen
    const anchor=this.editor()?.nativeElement;
    if(!this.requested()||!anchor||typeof IntersectionObserver==='undefined')return;
    let disposed=false;
+   // Edge contact alone can count as intersecting. A positive threshold
+   // also delivers the transition between zero and visible area.
    const observer=new IntersectionObserver(entries=>{
     const entry=entries.at(-1);
-    if(!disposed&&entry)this.clipped.set(!entry.isIntersecting);
-   });
+    if(!disposed&&entry)this.clipped.set(!entry.isIntersecting||entry.intersectionRatio===0);
+   },{threshold:Number.EPSILON});
    observer.observe(anchor);
    onCleanup(()=>{disposed=true;observer.disconnect();this.clipped.set(false);});
   });

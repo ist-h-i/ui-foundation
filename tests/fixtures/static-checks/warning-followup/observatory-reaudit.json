@@ -18,7 +18,7 @@
       },
       "templates/angular/selection-input.ts": {
         "prior_sha256": "440428849501cb9b387aa5e78f381a1607d8fc72895fb15d645dfd627056c3b4",
-        "current_sha256": "4352b76dfd144e929af4b762a097f300e2cc784a36b65b40197ecf0dd097fb90",
+        "current_sha256": "bad7a4d3ec059a035689189678d91eff413bad7d41e0c2efc1c4898f800663e8",
         "judgment": "R159. Combobox visibility now tracks editor clipping. CheckboxGroup still validates its positive integer column count before it reaches the same grid property. No change to the media query or the group layout."
       },
       "tests/fixture-app/table-catalog.ts": {
@@ -48,7 +48,7 @@
       },
       "templates/angular/selection-input.ts": {
         "prior_sha256": "440428849501cb9b387aa5e78f381a1607d8fc72895fb15d645dfd627056c3b4",
-        "current_sha256": "4352b76dfd144e929af4b762a097f300e2cc784a36b65b40197ecf0dd097fb90",
+        "current_sha256": "bad7a4d3ec059a035689189678d91eff413bad7d41e0c2efc1c4898f800663e8",
         "judgment": "D132. Suspending an offscreen listbox releases the observer. On return the popup still takes the measured width of its own editor before positionOverlay clamps it. Candidate values and query text are not dimensions."
       }
     }
