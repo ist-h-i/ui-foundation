@@ -1,4 +1,4 @@
-<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-handoff-compact-v1","r":"ask-3.0.0","s":"343f3feacbedc8b94cc89bcc72a8c106f787ec08cc3b76c4900eb4f14977aa88","p":"4fa3a17535c5f7288835883158c8c7ba69b630f102241b2b43bd7b77d9ee93e5","rc":"handoff-generation,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
+<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-handoff-compact-v1","r":"ask-3.0.0","s":"7c9ccfa4f956d27e81bdfe7bd6dcedd0696a214b910e8c3e75290e0abe733e5f","p":"80d9ebab5da3993a9a89c3a87596e736f064ae66f793d3d8ad8eb82de175f5e3","rc":"handoff-generation,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
 ---
 description: Produce a bounded handoff with the Codex compact ASK profile.
 ---
@@ -13,8 +13,8 @@ Entry mode: handoff. Primary contract: `handoff-generation`. Stay read-only unle
 - [output] managed: ordinary=>sidecar, stop/handoff=>inline, diagnostic explicit; unmanaged=>one inline; next_action only. Lead with results, checks, gaps and decisions. Detail from records on request. Selection does not prove use.
 
 Conditional (each missing=>`capability_missing`): `formal_claim_audit_required`=>`evidence-ledger`.
-For interactive UI impact only, use `ui-ux-design` if available for affected states (draft loss, retry, focus). Read selected `ask-ui-build` for authorized implementation and `ask-ui-review` for rendered review. Skip these UI steps for interaction-neutral copy-only or machine output. Preserve required gates.
-Independently read selected `ask-japanese-writing` for reader-facing Japanese, including labels, errors and localized JSON values regardless of request language. Leave literal copies and machine fields intact.
+For screen design, static page layout or interactive UI, use selected `ui-ux-design` for composition and affected states (draft loss, retry, focus). Read selected `ask-ui-build` for authorized implementation and `ask-ui-review` for rendered review. Skip UI steps for interaction-neutral copy-only or machine output. Preserve required gates.
+Independently read selected `ask-japanese-writing` for reader-facing Japanese, including labels, errors and localized JSON values regardless of request language. Leave literal copies and machine fields intact. Use the bundled UI and Japanese guidance by default. Consult personal skills only when requested or required by the project.
 For explicit reuse, hand off a domain rule to `domain-rule-ledger`, an implementation pattern to `engineering-pattern-ledger`, or a verification rule to `verification-pattern-ledger`. Preserve entry limits. A missing destination blocks only saving.
 For reusable review findings needing classification, consider `review-finding-compiler` if selected. A local fix alone grants no write to a ledger.
 

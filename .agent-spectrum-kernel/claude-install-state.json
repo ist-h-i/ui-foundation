@@ -123,10 +123,10 @@
         }
       ],
       "canonical_revision": "ask-3.0.0",
-      "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-      "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-      "rendered_sha256": "sha256:45d2b0adcf73bc1e219cb98b90ebf1fe1ec52e54b88aabebd012170516f3d2e5",
-      "rendered_bytes": 5299
+      "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+      "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+      "rendered_sha256": "sha256:d1ecdb11da0a4376285dc6fc12e732a64b717fac3d13d7e1fc053cacbb312d25",
+      "rendered_bytes": 5455
     },
     {
       "schema_version": "1.2.0",
@@ -177,10 +177,10 @@
         }
       ],
       "canonical_revision": "ask-3.0.0",
-      "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-      "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-      "rendered_sha256": "sha256:23b36f37ae4eb89f8624f10dead52c89c375db4dec83787ce3bcadcb6722a1dd",
-      "rendered_bytes": 5477
+      "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+      "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+      "rendered_sha256": "sha256:9aa834795838e4137e9bed0af98a131b5e0c6621dd0034eb7fc38e896b3836fd",
+      "rendered_bytes": 5633
     },
     {
       "schema_version": "1.2.0",
@@ -226,10 +226,10 @@
         }
       ],
       "canonical_revision": "ask-3.0.0",
-      "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-      "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-      "rendered_sha256": "sha256:5d4aace5c32fab5ce0c41997c92a1acb396e3d759e346742d07167a09fb8caa6",
-      "rendered_bytes": 4659
+      "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+      "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+      "rendered_sha256": "sha256:3717e676838bacfa7a25ca608f74d0d99e149db68951fd2956690578a7d9ee89",
+      "rendered_bytes": 4815
     },
     {
       "schema_version": "1.2.0",
@@ -270,10 +270,10 @@
         }
       ],
       "canonical_revision": "ask-3.0.0",
-      "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-      "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-      "rendered_sha256": "sha256:c85e78cefd3539d338589350595e4987b9c35a46afe82ff90b9492f2a8299778",
-      "rendered_bytes": 4760
+      "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+      "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+      "rendered_sha256": "sha256:48f774b686f3dcbbe1118d746c9530d63154461582605e922c00ebe917bceb0f",
+      "rendered_bytes": 4916
     },
     {
       "schema_version": "1.2.0",
@@ -314,10 +314,10 @@
         }
       ],
       "canonical_revision": "ask-3.0.0",
-      "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-      "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-      "rendered_sha256": "sha256:fff57f2af1901ce096d74f09e855fe6be6bd4dd1cd610cac1b602462422be644",
-      "rendered_bytes": 4532
+      "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+      "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+      "rendered_sha256": "sha256:4fca31df30becc009685d1f829114137a34edcd79c6282dfd019271e7d7338f4",
+      "rendered_bytes": 4688
     }
   ],
   "compact_profile_measurements": {
@@ -363,10 +363,10 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-        "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-        "rendered_sha256": "sha256:45d2b0adcf73bc1e219cb98b90ebf1fe1ec52e54b88aabebd012170516f3d2e5",
-        "rendered_bytes": 5299,
+        "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+        "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+        "rendered_sha256": "sha256:d1ecdb11da0a4376285dc6fc12e732a64b717fac3d13d7e1fc053cacbb312d25",
+        "rendered_bytes": 5455,
         "baseline_fixture": "docs/fixtures/claude-pre-fixed-commands/skill-review.md",
         "baseline_bytes": 2633,
         "baseline_route_depth": 1,
@@ -422,10 +422,10 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-        "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-        "rendered_sha256": "sha256:23b36f37ae4eb89f8624f10dead52c89c375db4dec83787ce3bcadcb6722a1dd",
-        "rendered_bytes": 5477,
+        "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+        "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+        "rendered_sha256": "sha256:9aa834795838e4137e9bed0af98a131b5e0c6621dd0034eb7fc38e896b3836fd",
+        "rendered_bytes": 5633,
         "baseline_fixture": "docs/fixtures/claude-pre-fixed-commands/skill-implement.md",
         "baseline_bytes": 2708,
         "baseline_route_depth": 2,
@@ -476,10 +476,10 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-        "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-        "rendered_sha256": "sha256:5d4aace5c32fab5ce0c41997c92a1acb396e3d759e346742d07167a09fb8caa6",
-        "rendered_bytes": 4659,
+        "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+        "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+        "rendered_sha256": "sha256:3717e676838bacfa7a25ca608f74d0d99e149db68951fd2956690578a7d9ee89",
+        "rendered_bytes": 4815,
         "baseline_fixture": "docs/fixtures/claude-pre-fixed-commands/skill-investigate.md",
         "baseline_bytes": 1923,
         "baseline_route_depth": 2,
@@ -525,10 +525,10 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-        "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-        "rendered_sha256": "sha256:c85e78cefd3539d338589350595e4987b9c35a46afe82ff90b9492f2a8299778",
-        "rendered_bytes": 4760,
+        "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+        "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+        "rendered_sha256": "sha256:48f774b686f3dcbbe1118d746c9530d63154461582605e922c00ebe917bceb0f",
+        "rendered_bytes": 4916,
         "baseline_fixture": "docs/fixtures/claude-pre-fixed-commands/skill-verify.md",
         "baseline_bytes": 1777,
         "baseline_route_depth": 1,
@@ -574,10 +574,10 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-        "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-        "rendered_sha256": "sha256:fff57f2af1901ce096d74f09e855fe6be6bd4dd1cd610cac1b602462422be644",
-        "rendered_bytes": 4532,
+        "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+        "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+        "rendered_sha256": "sha256:4fca31df30becc009685d1f829114137a34edcd79c6282dfd019271e7d7338f4",
+        "rendered_bytes": 4688,
         "baseline_fixture": "docs/fixtures/claude-pre-fixed-commands/skill-handoff.md",
         "baseline_bytes": 1618,
         "baseline_route_depth": 1,
@@ -586,11 +586,11 @@
       }
     ],
     "baseline_bytes": 10659,
-    "rendered_bytes": 24727,
+    "rendered_bytes": 25507,
     "baseline_route_depth": 7,
     "route_depth": 5
   },
-  "managed_subset_fingerprint": "sha256:4e1798c5c4e580116e56020629b3e11ced3acbee76b1e70c465779af63da0433",
+  "managed_subset_fingerprint": "sha256:02beec8b77e381d140835232f1323cc896f40651a262e9f6eee88979e0de81be",
   "applied_provenance": {
     "cli_options": {
       "profile": "full",
@@ -600,11 +600,11 @@
       "prune": false,
       "force": false
     },
-    "source_revision": "ec9d1c16b2ba1726da0632107a91e12cc8a65028",
+    "source_revision": "1ec20e44a941b7fa5f46a08a98ed1e8ed1e6d080",
     "previous_managed_state_digest": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
     "partial_file_managed_subset_digest": "sha256:77d959adbac05df3aa6bd7ff5422857071951b51b52c1f0b0f1c185a25ab083d",
     "target_partial_file_state_digest": "sha256:1631517e2408e857ac1e3e0e4d2f5fe011c3a89cbbdc87a073e79109d1b9915e",
-    "fingerprint": "sha256:c82c54f4de950795e307a6ebda479c1a82976b886dd503be900498b7f5e6618b"
+    "fingerprint": "sha256:c3622f62b8937b5086e6ec85b67f91eec7ff6859c59adda476dd2e40830fd719"
   },
   "last_applied_provenance": {
     "cli_options": {
@@ -615,11 +615,11 @@
       "prune": false,
       "force": false
     },
-    "source_revision": "ec9d1c16b2ba1726da0632107a91e12cc8a65028",
+    "source_revision": "1ec20e44a941b7fa5f46a08a98ed1e8ed1e6d080",
     "previous_managed_state_digest": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
     "partial_file_managed_subset_digest": "sha256:77d959adbac05df3aa6bd7ff5422857071951b51b52c1f0b0f1c185a25ab083d",
     "target_partial_file_state_digest": "sha256:1631517e2408e857ac1e3e0e4d2f5fe011c3a89cbbdc87a073e79109d1b9915e",
-    "fingerprint": "sha256:c82c54f4de950795e307a6ebda479c1a82976b886dd503be900498b7f5e6618b"
+    "fingerprint": "sha256:c3622f62b8937b5086e6ec85b67f91eec7ff6859c59adda476dd2e40830fd719"
   },
   "last_changed_provenance": {
     "cli_options": {
@@ -630,14 +630,14 @@
       "prune": false,
       "force": false
     },
-    "source_revision": "ec9d1c16b2ba1726da0632107a91e12cc8a65028",
+    "source_revision": "1ec20e44a941b7fa5f46a08a98ed1e8ed1e6d080",
     "previous_managed_state_digest": "sha256:74234e98afe7498fb5daf1f36ac2d78acc339464f950703b8c019892f982b90b",
     "partial_file_managed_subset_digest": "sha256:77d959adbac05df3aa6bd7ff5422857071951b51b52c1f0b0f1c185a25ab083d",
     "target_partial_file_state_digest": "sha256:1631517e2408e857ac1e3e0e4d2f5fe011c3a89cbbdc87a073e79109d1b9915e",
-    "fingerprint": "sha256:c82c54f4de950795e307a6ebda479c1a82976b886dd503be900498b7f5e6618b"
+    "fingerprint": "sha256:c3622f62b8937b5086e6ec85b67f91eec7ff6859c59adda476dd2e40830fd719"
   },
   "projection_plan": {
-    "fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
+    "fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
     "renderer_id": "install-claude-adapter",
     "renderer_version": "5",
     "renderer_profile": "full",
@@ -646,13 +646,13 @@
       "skip_hooks": false,
       "skip_runtime": false
     },
-    "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
+    "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
     "renderer_inputs": {
       "canonical": [
         {
           "path": "AGENTS.md",
           "role": "contract",
-          "digest": "sha256:78d8420ccbf91c562d437c4ee05e76db1798c6d0a907ef698d18a426053cdcfd"
+          "digest": "sha256:caa09a7969f0a26d7f1d4d884c6ac26e66304d51dd8f4e433c20b9c94b7ed4ad"
         },
         {
           "path": "docs/adapter-runtime-boundary-contract.md",
@@ -867,7 +867,7 @@
         {
           "path": "skills/ask-japanese-writing/SKILL.md",
           "role": "skill",
-          "digest": "sha256:5fa38af33f407bacb206c042fe995f10789d22b405c6da652acd328ab0aaf1f0"
+          "digest": "sha256:a03c964ad7a0b576997554cf5d8ae857392ec1c6f77ec998735d10a771997484"
         },
         {
           "path": "skills/ask-japanese-writing/references/check.mjs",
@@ -882,7 +882,7 @@
         {
           "path": "skills/ask-japanese-writing/references/editing-and-translation.md",
           "role": "skill",
-          "digest": "sha256:9eec11c17f474a5cb3bb561fdd6f57f1ba0806338d6e232786f3dc18c89611f3"
+          "digest": "sha256:8df8ba3c1cfd95be0dc4a49439d25b441cbb7587dfa0d694c083da204d5193f0"
         },
         {
           "path": "skills/ask-japanese-writing/references/engineering-documents.md",
@@ -892,47 +892,57 @@
         {
           "path": "skills/ask-japanese-writing/references/examples-and-counterexamples.md",
           "role": "skill",
-          "digest": "sha256:3809b788407e412bd6e4a50ecd508b8015a72cd2858fac95225eb22ef87b28d0"
+          "digest": "sha256:f00a6218a2781820b0820f4b2729d4e961314ae85308567bdb2864b388d21df4"
         },
         {
           "path": "skills/ask-japanese-writing/references/grammar-and-semantics.md",
           "role": "skill",
-          "digest": "sha256:398956e0d034e716372055457305d0cc373608ce1b9f29c999f8adf7a520c2a6"
+          "digest": "sha256:13f88232648de1503bd276c35cc2b7e877e0f7d6040e9a0ddc7856e1df47b258"
         },
         {
           "path": "skills/ask-japanese-writing/references/typography.md",
           "role": "skill",
-          "digest": "sha256:e3c0d7be95e7525e2e0bba2e703b497ca432cb483338976fa0de9a512f076a93"
+          "digest": "sha256:0c7e7616056e50765c093925db0de25cba1ff173570061f3a17b11d829ac89ae"
         },
         {
           "path": "skills/ask-japanese-writing/references/ui-and-notifications.md",
           "role": "skill",
-          "digest": "sha256:dc638d900cd21fc87a531997b64189e2cfce8df9e3c7206c4d9c4fe888cc594c"
+          "digest": "sha256:9eb8bfc294fdb06359db281b7a011d1ed77eff35e4aa53725fd5ef590064aedc"
         },
         {
           "path": "skills/ask-japanese-writing/references/vocabulary-and-phrasing.md",
           "role": "skill",
-          "digest": "sha256:4826dc34f020a01791155776c27176f41c7add757f5c5e7817c770ac0195d57b"
+          "digest": "sha256:76ba17844e07afa35630c5ada503c72562e52eabb82b9a5ec86233edca5b8d87"
         },
         {
           "path": "skills/ask-ui-build/SKILL.md",
           "role": "skill",
-          "digest": "sha256:b2cb44b6c18ac9b59224a8cf02e0a5f66e36432628d1cc5366c2b71073e1c9a7"
+          "digest": "sha256:04ff02b4aa3b82dc38610da888412fe314e63fa2fbb4fd9a080addb49752067f"
+        },
+        {
+          "path": "skills/ask-ui-build/references/graphics-and-playback.md",
+          "role": "skill",
+          "digest": "sha256:dee9277122b4f6875d803c71252e691296c7f86ed34b97a12a6a01578ad686db"
         },
         {
           "path": "skills/ask-ui-build/references/rendered-checks.md",
           "role": "skill",
-          "digest": "sha256:559a181c60c93dc40367e2643478c12bee69b616d2e4637fdabde6bdecafe9b6"
+          "digest": "sha256:2530a4fcdc14d6af2ca86640298a6e64b9dedde9f5dd42c035e7ddb811dbfc3f"
+        },
+        {
+          "path": "skills/ask-ui-build/references/text-check.mjs",
+          "role": "skill",
+          "digest": "sha256:249713475c042b96f38d618db5662de4cdbce757f1c506d11812b8f33f31c2a4"
         },
         {
           "path": "skills/ask-ui-review/SKILL.md",
           "role": "skill",
-          "digest": "sha256:082c4f85a321c20f2e8fdcfd58ccdf628025428249e1fee7994a9436c19b9115"
+          "digest": "sha256:2e511932c4ed0a44ebea7ccf2ca633e5fc152de8732c224f83f68fd837ed9809"
         },
         {
           "path": "skills/ask-ui-review/references/review-questions.md",
           "role": "skill",
-          "digest": "sha256:de39f6872061b521cb0d63ab1ba86a3392004d61ed9d8a2ec9acc299c1134d76"
+          "digest": "sha256:68a58beb36eb4312332cfc4b015c8fc8744b177734c33e0ffe682d78379689ae"
         },
         {
           "path": "skills/code-visualization/SKILL.md",
@@ -1202,7 +1212,7 @@
         {
           "path": "skills/review-output-quality/SKILL.md",
           "role": "skill",
-          "digest": "sha256:4f4a08a5fa53656b679800faa46eddb45ba168a5166d8af964bb22fdcceab44a"
+          "digest": "sha256:ce93c4bb981aaad30576f41493ce6411fb3549063bca17d90b2e842cc0d7864a"
         },
         {
           "path": "skills/review-router/SKILL.md",
@@ -1247,7 +1257,7 @@
         {
           "path": "skills/skill-router/SKILL.md",
           "role": "skill",
-          "digest": "sha256:112773809673954de99b585b0952d70f00322ed946fe15da3cb92ee2dbc43150"
+          "digest": "sha256:2f46bce49d46a932ddb35ab6e29c79594254c6a8e92fccf8f10125c5bcf6f7e3"
         },
         {
           "path": "skills/spec-driven-development/SKILL.md",
@@ -1612,32 +1622,37 @@
         {
           "path": "skills/ui-ux-design/SKILL.md",
           "role": "skill",
-          "digest": "sha256:4dc5dd16b5e2d202e0ca0cf2a9a50637a9bd03fc1d14083967fad823df558a8e"
+          "digest": "sha256:0731e1da9215515f2995ed796929b5004e2d7df69a44bcf9ec7a37c28b140f75"
         },
         {
           "path": "skills/ui-ux-design/references/anti-patterns.md",
           "role": "skill",
-          "digest": "sha256:06988d3040ee2bc2aceef61dbc4d4ac8989d68a7a7c15f700d44bd89c29fc33e"
+          "digest": "sha256:a1d0d7be1c5de76dfbe712aa153a096bf9ab96e7fa2237a6033231e086699cd0"
         },
         {
           "path": "skills/ui-ux-design/references/decision-patterns.md",
           "role": "skill",
-          "digest": "sha256:4f039a84ed09205a29be5d7833d1d1800445f9ca309ed2d7fcac77bc43d8462d"
+          "digest": "sha256:2ad60d90227ba5d68f59d1955e51a6539b3f1361dd299815ce53672117484b5a"
         },
         {
           "path": "skills/ui-ux-design/references/principles.md",
           "role": "skill",
-          "digest": "sha256:b2d93adc5b27aa7b3f207e8fb6fe4cdc1699773aff50170d130b0ed09286e0ee"
+          "digest": "sha256:38dbcdd0e1905cd4d87370490883c8cb412e246523c09321c76fb8a2cc23c20f"
         },
         {
           "path": "skills/ui-ux-design/references/ui-capability-contract.md",
           "role": "skill",
-          "digest": "sha256:65e41ccc87ea4a59e0b52bdb38b02e1e27b9dfaae1b180b3e80945d8e04634b7"
+          "digest": "sha256:667aed826dad00692003ebace4e8ef548f32fe82165d1c16e711186eb111f640"
+        },
+        {
+          "path": "skills/ui-ux-design/references/visual-direction.md",
+          "role": "skill",
+          "digest": "sha256:40aaf56401183462de9446933a44d5a6ebbaaf3c416b223c74bb36f0a26b6543"
         },
         {
           "path": "skills/ui-ux-design/references/working-state.md",
           "role": "skill",
-          "digest": "sha256:547eef8f8c832dbc94a128493b1df38bd3e885bcdaf7e2a0b70f15cc29139a04"
+          "digest": "sha256:11b0aa2123ec62be063015f2682a1738784c1c137e24b30d678bed83c6bcf3eb"
         },
         {
           "path": "skills/verification-pattern-ledger/SKILL.md",
@@ -1694,7 +1709,7 @@
         {
           "path": "adapters/claude-code/project/.claude/rules/ask-reader-output.md",
           "role": "config_source",
-          "digest": "sha256:81d32f0a477783dc58abecd2051141895fd6094afd9cbe4d7bf23188335d1374"
+          "digest": "sha256:a3ae8d93a1ff5c69b5a22a7ce4b80bc741c0f29e0ac54cbec11bae283008e51a"
         },
         {
           "path": "docs/ai/adoption-report-template.md",
@@ -1799,7 +1814,7 @@
         {
           "path": "scripts/fixed-entry-profile.mjs",
           "role": "renderer",
-          "digest": "sha256:0e96693f2d41841b904ae2980615746ebe84c7eacca8537d1b9ccaa13c6c5df9"
+          "digest": "sha256:0e2aa75b082795e8d610c154d4344526f0abbd144538fefe2493d4e5e49a314c"
         },
         {
           "path": "scripts/install-claude-adapter.mjs",
@@ -2005,7 +2020,19 @@
         "inventory_source_ref": "scripts/install-claude-adapter.mjs"
       },
       {
+        "path": ".claude/skills/ask-ui-build/references/graphics-and-playback.md",
+        "asset_kind": "skills",
+        "ownership_mode": "full_file",
+        "inventory_source_ref": "scripts/install-claude-adapter.mjs"
+      },
+      {
         "path": ".claude/skills/ask-ui-build/references/rendered-checks.md",
+        "asset_kind": "skills",
+        "ownership_mode": "full_file",
+        "inventory_source_ref": "scripts/install-claude-adapter.mjs"
+      },
+      {
+        "path": ".claude/skills/ask-ui-build/references/text-check.mjs",
         "asset_kind": "skills",
         "ownership_mode": "full_file",
         "inventory_source_ref": "scripts/install-claude-adapter.mjs"
@@ -2863,6 +2890,12 @@
         "inventory_source_ref": "scripts/install-claude-adapter.mjs"
       },
       {
+        "path": ".claude/skills/ui-ux-design/references/visual-direction.md",
+        "asset_kind": "skills",
+        "ownership_mode": "full_file",
+        "inventory_source_ref": "scripts/install-claude-adapter.mjs"
+      },
+      {
         "path": ".claude/skills/ui-ux-design/references/working-state.md",
         "asset_kind": "skills",
         "ownership_mode": "full_file",
@@ -3037,10 +3070,10 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-        "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-        "rendered_sha256": "sha256:45d2b0adcf73bc1e219cb98b90ebf1fe1ec52e54b88aabebd012170516f3d2e5",
-        "rendered_bytes": 5299
+        "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+        "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+        "rendered_sha256": "sha256:d1ecdb11da0a4376285dc6fc12e732a64b717fac3d13d7e1fc053cacbb312d25",
+        "rendered_bytes": 5455
       },
       {
         "schema_version": "1.2.0",
@@ -3091,10 +3124,10 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-        "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-        "rendered_sha256": "sha256:23b36f37ae4eb89f8624f10dead52c89c375db4dec83787ce3bcadcb6722a1dd",
-        "rendered_bytes": 5477
+        "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+        "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+        "rendered_sha256": "sha256:9aa834795838e4137e9bed0af98a131b5e0c6621dd0034eb7fc38e896b3836fd",
+        "rendered_bytes": 5633
       },
       {
         "schema_version": "1.2.0",
@@ -3140,10 +3173,10 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-        "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-        "rendered_sha256": "sha256:5d4aace5c32fab5ce0c41997c92a1acb396e3d759e346742d07167a09fb8caa6",
-        "rendered_bytes": 4659
+        "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+        "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+        "rendered_sha256": "sha256:3717e676838bacfa7a25ca608f74d0d99e149db68951fd2956690578a7d9ee89",
+        "rendered_bytes": 4815
       },
       {
         "schema_version": "1.2.0",
@@ -3184,10 +3217,10 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-        "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-        "rendered_sha256": "sha256:c85e78cefd3539d338589350595e4987b9c35a46afe82ff90b9492f2a8299778",
-        "rendered_bytes": 4760
+        "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+        "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+        "rendered_sha256": "sha256:48f774b686f3dcbbe1118d746c9530d63154461582605e922c00ebe917bceb0f",
+        "rendered_bytes": 4916
       },
       {
         "schema_version": "1.2.0",
@@ -3228,10 +3261,10 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-        "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-        "rendered_sha256": "sha256:fff57f2af1901ce096d74f09e855fe6be6bd4dd1cd610cac1b602462422be644",
-        "rendered_bytes": 4532
+        "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+        "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+        "rendered_sha256": "sha256:4fca31df30becc009685d1f829114137a34edcd79c6282dfd019271e7d7338f4",
+        "rendered_bytes": 4688
       }
     ]
   },
@@ -3440,7 +3473,21 @@
       "retained_stale": false
     },
     {
+      "path": ".claude/skills/ask-ui-build/references/graphics-and-playback.md",
+      "asset_kind": "skills",
+      "ownership_mode": "full_file",
+      "inventory_source_ref": "scripts/install-claude-adapter.mjs",
+      "retained_stale": false
+    },
+    {
       "path": ".claude/skills/ask-ui-build/references/rendered-checks.md",
+      "asset_kind": "skills",
+      "ownership_mode": "full_file",
+      "inventory_source_ref": "scripts/install-claude-adapter.mjs",
+      "retained_stale": false
+    },
+    {
+      "path": ".claude/skills/ask-ui-build/references/text-check.mjs",
       "asset_kind": "skills",
       "ownership_mode": "full_file",
       "inventory_source_ref": "scripts/install-claude-adapter.mjs",
@@ -4441,6 +4488,13 @@
       "retained_stale": false
     },
     {
+      "path": ".claude/skills/ui-ux-design/references/visual-direction.md",
+      "asset_kind": "skills",
+      "ownership_mode": "full_file",
+      "inventory_source_ref": "scripts/install-claude-adapter.mjs",
+      "retained_stale": false
+    },
+    {
       "path": ".claude/skills/ui-ux-design/references/working-state.md",
       "asset_kind": "skills",
       "ownership_mode": "full_file",
@@ -4925,7 +4979,7 @@
   "source": {
     "name": "agent-spectrum-kernel",
     "version": "3.0.0",
-    "git_revision": "ec9d1c16b2ba1726da0632107a91e12cc8a65028"
+    "git_revision": "1ec20e44a941b7fa5f46a08a98ed1e8ed1e6d080"
   },
   "selected_profile": "full",
   "installed_skills": [
@@ -5052,8 +5106,8 @@
     ".claude/rules/ask-reader-output.md": {
       "kind": "claude_config",
       "config": "adapters/claude-code/project/.claude/rules/ask-reader-output.md",
-      "sha256": "81d32f0a477783dc58abecd2051141895fd6094afd9cbe4d7bf23188335d1374",
-      "canonical_sha256": "81d32f0a477783dc58abecd2051141895fd6094afd9cbe4d7bf23188335d1374"
+      "sha256": "a3ae8d93a1ff5c69b5a22a7ce4b80bc741c0f29e0ac54cbec11bae283008e51a",
+      "canonical_sha256": "a3ae8d93a1ff5c69b5a22a7ce4b80bc741c0f29e0ac54cbec11bae283008e51a"
     },
     ".claude/skills/adr-review/SKILL.md": {
       "kind": "claude_skill",
@@ -5118,8 +5172,8 @@
     ".claude/skills/ask-japanese-writing/SKILL.md": {
       "kind": "claude_skill",
       "skill": "ask-japanese-writing",
-      "sha256": "5fa38af33f407bacb206c042fe995f10789d22b405c6da652acd328ab0aaf1f0",
-      "canonical_sha256": "5fa38af33f407bacb206c042fe995f10789d22b405c6da652acd328ab0aaf1f0"
+      "sha256": "a03c964ad7a0b576997554cf5d8ae857392ec1c6f77ec998735d10a771997484",
+      "canonical_sha256": "a03c964ad7a0b576997554cf5d8ae857392ec1c6f77ec998735d10a771997484"
     },
     ".claude/skills/ask-japanese-writing/references/check.mjs": {
       "kind": "claude_skill",
@@ -5136,8 +5190,8 @@
     ".claude/skills/ask-japanese-writing/references/editing-and-translation.md": {
       "kind": "claude_skill",
       "skill": "ask-japanese-writing",
-      "sha256": "9eec11c17f474a5cb3bb561fdd6f57f1ba0806338d6e232786f3dc18c89611f3",
-      "canonical_sha256": "9eec11c17f474a5cb3bb561fdd6f57f1ba0806338d6e232786f3dc18c89611f3"
+      "sha256": "8df8ba3c1cfd95be0dc4a49439d25b441cbb7587dfa0d694c083da204d5193f0",
+      "canonical_sha256": "8df8ba3c1cfd95be0dc4a49439d25b441cbb7587dfa0d694c083da204d5193f0"
     },
     ".claude/skills/ask-japanese-writing/references/engineering-documents.md": {
       "kind": "claude_skill",
@@ -5148,56 +5202,68 @@
     ".claude/skills/ask-japanese-writing/references/examples-and-counterexamples.md": {
       "kind": "claude_skill",
       "skill": "ask-japanese-writing",
-      "sha256": "3809b788407e412bd6e4a50ecd508b8015a72cd2858fac95225eb22ef87b28d0",
-      "canonical_sha256": "3809b788407e412bd6e4a50ecd508b8015a72cd2858fac95225eb22ef87b28d0"
+      "sha256": "f00a6218a2781820b0820f4b2729d4e961314ae85308567bdb2864b388d21df4",
+      "canonical_sha256": "f00a6218a2781820b0820f4b2729d4e961314ae85308567bdb2864b388d21df4"
     },
     ".claude/skills/ask-japanese-writing/references/grammar-and-semantics.md": {
       "kind": "claude_skill",
       "skill": "ask-japanese-writing",
-      "sha256": "398956e0d034e716372055457305d0cc373608ce1b9f29c999f8adf7a520c2a6",
-      "canonical_sha256": "398956e0d034e716372055457305d0cc373608ce1b9f29c999f8adf7a520c2a6"
+      "sha256": "13f88232648de1503bd276c35cc2b7e877e0f7d6040e9a0ddc7856e1df47b258",
+      "canonical_sha256": "13f88232648de1503bd276c35cc2b7e877e0f7d6040e9a0ddc7856e1df47b258"
     },
     ".claude/skills/ask-japanese-writing/references/typography.md": {
       "kind": "claude_skill",
       "skill": "ask-japanese-writing",
-      "sha256": "e3c0d7be95e7525e2e0bba2e703b497ca432cb483338976fa0de9a512f076a93",
-      "canonical_sha256": "e3c0d7be95e7525e2e0bba2e703b497ca432cb483338976fa0de9a512f076a93"
+      "sha256": "0c7e7616056e50765c093925db0de25cba1ff173570061f3a17b11d829ac89ae",
+      "canonical_sha256": "0c7e7616056e50765c093925db0de25cba1ff173570061f3a17b11d829ac89ae"
     },
     ".claude/skills/ask-japanese-writing/references/ui-and-notifications.md": {
       "kind": "claude_skill",
       "skill": "ask-japanese-writing",
-      "sha256": "dc638d900cd21fc87a531997b64189e2cfce8df9e3c7206c4d9c4fe888cc594c",
-      "canonical_sha256": "dc638d900cd21fc87a531997b64189e2cfce8df9e3c7206c4d9c4fe888cc594c"
+      "sha256": "9eb8bfc294fdb06359db281b7a011d1ed77eff35e4aa53725fd5ef590064aedc",
+      "canonical_sha256": "9eb8bfc294fdb06359db281b7a011d1ed77eff35e4aa53725fd5ef590064aedc"
     },
     ".claude/skills/ask-japanese-writing/references/vocabulary-and-phrasing.md": {
       "kind": "claude_skill",
       "skill": "ask-japanese-writing",
-      "sha256": "4826dc34f020a01791155776c27176f41c7add757f5c5e7817c770ac0195d57b",
-      "canonical_sha256": "4826dc34f020a01791155776c27176f41c7add757f5c5e7817c770ac0195d57b"
+      "sha256": "76ba17844e07afa35630c5ada503c72562e52eabb82b9a5ec86233edca5b8d87",
+      "canonical_sha256": "76ba17844e07afa35630c5ada503c72562e52eabb82b9a5ec86233edca5b8d87"
     },
     ".claude/skills/ask-ui-build/SKILL.md": {
       "kind": "claude_skill",
       "skill": "ask-ui-build",
-      "sha256": "b2cb44b6c18ac9b59224a8cf02e0a5f66e36432628d1cc5366c2b71073e1c9a7",
-      "canonical_sha256": "b2cb44b6c18ac9b59224a8cf02e0a5f66e36432628d1cc5366c2b71073e1c9a7"
+      "sha256": "04ff02b4aa3b82dc38610da888412fe314e63fa2fbb4fd9a080addb49752067f",
+      "canonical_sha256": "04ff02b4aa3b82dc38610da888412fe314e63fa2fbb4fd9a080addb49752067f"
+    },
+    ".claude/skills/ask-ui-build/references/graphics-and-playback.md": {
+      "kind": "claude_skill",
+      "skill": "ask-ui-build",
+      "sha256": "dee9277122b4f6875d803c71252e691296c7f86ed34b97a12a6a01578ad686db",
+      "canonical_sha256": "dee9277122b4f6875d803c71252e691296c7f86ed34b97a12a6a01578ad686db"
     },
     ".claude/skills/ask-ui-build/references/rendered-checks.md": {
       "kind": "claude_skill",
       "skill": "ask-ui-build",
-      "sha256": "559a181c60c93dc40367e2643478c12bee69b616d2e4637fdabde6bdecafe9b6",
-      "canonical_sha256": "559a181c60c93dc40367e2643478c12bee69b616d2e4637fdabde6bdecafe9b6"
+      "sha256": "2530a4fcdc14d6af2ca86640298a6e64b9dedde9f5dd42c035e7ddb811dbfc3f",
+      "canonical_sha256": "2530a4fcdc14d6af2ca86640298a6e64b9dedde9f5dd42c035e7ddb811dbfc3f"
+    },
+    ".claude/skills/ask-ui-build/references/text-check.mjs": {
+      "kind": "claude_skill",
+      "skill": "ask-ui-build",
+      "sha256": "249713475c042b96f38d618db5662de4cdbce757f1c506d11812b8f33f31c2a4",
+      "canonical_sha256": "249713475c042b96f38d618db5662de4cdbce757f1c506d11812b8f33f31c2a4"
     },
     ".claude/skills/ask-ui-review/SKILL.md": {
       "kind": "claude_skill",
       "skill": "ask-ui-review",
-      "sha256": "082c4f85a321c20f2e8fdcfd58ccdf628025428249e1fee7994a9436c19b9115",
-      "canonical_sha256": "082c4f85a321c20f2e8fdcfd58ccdf628025428249e1fee7994a9436c19b9115"
+      "sha256": "2e511932c4ed0a44ebea7ccf2ca633e5fc152de8732c224f83f68fd837ed9809",
+      "canonical_sha256": "2e511932c4ed0a44ebea7ccf2ca633e5fc152de8732c224f83f68fd837ed9809"
     },
     ".claude/skills/ask-ui-review/references/review-questions.md": {
       "kind": "claude_skill",
       "skill": "ask-ui-review",
-      "sha256": "de39f6872061b521cb0d63ab1ba86a3392004d61ed9d8a2ec9acc299c1134d76",
-      "canonical_sha256": "de39f6872061b521cb0d63ab1ba86a3392004d61ed9d8a2ec9acc299c1134d76"
+      "sha256": "68a58beb36eb4312332cfc4b015c8fc8744b177734c33e0ffe682d78379689ae",
+      "canonical_sha256": "68a58beb36eb4312332cfc4b015c8fc8744b177734c33e0ffe682d78379689ae"
     },
     ".claude/skills/code-visualization/SKILL.md": {
       "kind": "claude_skill",
@@ -5520,8 +5586,8 @@
     ".claude/skills/review-output-quality/SKILL.md": {
       "kind": "claude_skill",
       "skill": "review-output-quality",
-      "sha256": "4f4a08a5fa53656b679800faa46eddb45ba168a5166d8af964bb22fdcceab44a",
-      "canonical_sha256": "4f4a08a5fa53656b679800faa46eddb45ba168a5166d8af964bb22fdcceab44a"
+      "sha256": "ce93c4bb981aaad30576f41493ce6411fb3549063bca17d90b2e842cc0d7864a",
+      "canonical_sha256": "ce93c4bb981aaad30576f41493ce6411fb3549063bca17d90b2e842cc0d7864a"
     },
     ".claude/skills/review-router/SKILL.md": {
       "kind": "claude_skill",
@@ -5574,8 +5640,8 @@
     ".claude/skills/skill-router/SKILL.md": {
       "kind": "claude_skill",
       "skill": "skill-router",
-      "sha256": "112773809673954de99b585b0952d70f00322ed946fe15da3cb92ee2dbc43150",
-      "canonical_sha256": "112773809673954de99b585b0952d70f00322ed946fe15da3cb92ee2dbc43150"
+      "sha256": "2f46bce49d46a932ddb35ab6e29c79594254c6a8e92fccf8f10125c5bcf6f7e3",
+      "canonical_sha256": "2f46bce49d46a932ddb35ab6e29c79594254c6a8e92fccf8f10125c5bcf6f7e3"
     },
     ".claude/skills/spec-driven-development/SKILL.md": {
       "kind": "claude_skill",
@@ -6012,38 +6078,44 @@
     ".claude/skills/ui-ux-design/SKILL.md": {
       "kind": "claude_skill",
       "skill": "ui-ux-design",
-      "sha256": "4dc5dd16b5e2d202e0ca0cf2a9a50637a9bd03fc1d14083967fad823df558a8e",
-      "canonical_sha256": "4dc5dd16b5e2d202e0ca0cf2a9a50637a9bd03fc1d14083967fad823df558a8e"
+      "sha256": "0731e1da9215515f2995ed796929b5004e2d7df69a44bcf9ec7a37c28b140f75",
+      "canonical_sha256": "0731e1da9215515f2995ed796929b5004e2d7df69a44bcf9ec7a37c28b140f75"
     },
     ".claude/skills/ui-ux-design/references/anti-patterns.md": {
       "kind": "claude_skill",
       "skill": "ui-ux-design",
-      "sha256": "06988d3040ee2bc2aceef61dbc4d4ac8989d68a7a7c15f700d44bd89c29fc33e",
-      "canonical_sha256": "06988d3040ee2bc2aceef61dbc4d4ac8989d68a7a7c15f700d44bd89c29fc33e"
+      "sha256": "a1d0d7be1c5de76dfbe712aa153a096bf9ab96e7fa2237a6033231e086699cd0",
+      "canonical_sha256": "a1d0d7be1c5de76dfbe712aa153a096bf9ab96e7fa2237a6033231e086699cd0"
     },
     ".claude/skills/ui-ux-design/references/decision-patterns.md": {
       "kind": "claude_skill",
       "skill": "ui-ux-design",
-      "sha256": "4f039a84ed09205a29be5d7833d1d1800445f9ca309ed2d7fcac77bc43d8462d",
-      "canonical_sha256": "4f039a84ed09205a29be5d7833d1d1800445f9ca309ed2d7fcac77bc43d8462d"
+      "sha256": "2ad60d90227ba5d68f59d1955e51a6539b3f1361dd299815ce53672117484b5a",
+      "canonical_sha256": "2ad60d90227ba5d68f59d1955e51a6539b3f1361dd299815ce53672117484b5a"
     },
     ".claude/skills/ui-ux-design/references/principles.md": {
       "kind": "claude_skill",
       "skill": "ui-ux-design",
-      "sha256": "b2d93adc5b27aa7b3f207e8fb6fe4cdc1699773aff50170d130b0ed09286e0ee",
-      "canonical_sha256": "b2d93adc5b27aa7b3f207e8fb6fe4cdc1699773aff50170d130b0ed09286e0ee"
+      "sha256": "38dbcdd0e1905cd4d87370490883c8cb412e246523c09321c76fb8a2cc23c20f",
+      "canonical_sha256": "38dbcdd0e1905cd4d87370490883c8cb412e246523c09321c76fb8a2cc23c20f"
     },
     ".claude/skills/ui-ux-design/references/ui-capability-contract.md": {
       "kind": "claude_skill",
       "skill": "ui-ux-design",
-      "sha256": "65e41ccc87ea4a59e0b52bdb38b02e1e27b9dfaae1b180b3e80945d8e04634b7",
-      "canonical_sha256": "65e41ccc87ea4a59e0b52bdb38b02e1e27b9dfaae1b180b3e80945d8e04634b7"
+      "sha256": "667aed826dad00692003ebace4e8ef548f32fe82165d1c16e711186eb111f640",
+      "canonical_sha256": "667aed826dad00692003ebace4e8ef548f32fe82165d1c16e711186eb111f640"
+    },
+    ".claude/skills/ui-ux-design/references/visual-direction.md": {
+      "kind": "claude_skill",
+      "skill": "ui-ux-design",
+      "sha256": "40aaf56401183462de9446933a44d5a6ebbaaf3c416b223c74bb36f0a26b6543",
+      "canonical_sha256": "40aaf56401183462de9446933a44d5a6ebbaaf3c416b223c74bb36f0a26b6543"
     },
     ".claude/skills/ui-ux-design/references/working-state.md": {
       "kind": "claude_skill",
       "skill": "ui-ux-design",
-      "sha256": "547eef8f8c832dbc94a128493b1df38bd3e885bcdaf7e2a0b70f15cc29139a04",
-      "canonical_sha256": "547eef8f8c832dbc94a128493b1df38bd3e885bcdaf7e2a0b70f15cc29139a04"
+      "sha256": "11b0aa2123ec62be063015f2682a1738784c1c137e24b30d678bed83c6bcf3eb",
+      "canonical_sha256": "11b0aa2123ec62be063015f2682a1738784c1c137e24b30d678bed83c6bcf3eb"
     },
     ".claude/skills/verification-pattern-ledger/SKILL.md": {
       "kind": "claude_skill",
@@ -6101,13 +6173,13 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-        "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-        "rendered_sha256": "sha256:45d2b0adcf73bc1e219cb98b90ebf1fe1ec52e54b88aabebd012170516f3d2e5",
-        "rendered_bytes": 5299
+        "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+        "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+        "rendered_sha256": "sha256:d1ecdb11da0a4376285dc6fc12e732a64b717fac3d13d7e1fc053cacbb312d25",
+        "rendered_bytes": 5455
       },
-      "sha256": "45d2b0adcf73bc1e219cb98b90ebf1fe1ec52e54b88aabebd012170516f3d2e5",
-      "canonical_sha256": "45d2b0adcf73bc1e219cb98b90ebf1fe1ec52e54b88aabebd012170516f3d2e5"
+      "sha256": "d1ecdb11da0a4376285dc6fc12e732a64b717fac3d13d7e1fc053cacbb312d25",
+      "canonical_sha256": "d1ecdb11da0a4376285dc6fc12e732a64b717fac3d13d7e1fc053cacbb312d25"
     },
     ".claude/commands/skill-implement.md": {
       "kind": "claude_command",
@@ -6161,13 +6233,13 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-        "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-        "rendered_sha256": "sha256:23b36f37ae4eb89f8624f10dead52c89c375db4dec83787ce3bcadcb6722a1dd",
-        "rendered_bytes": 5477
+        "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+        "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+        "rendered_sha256": "sha256:9aa834795838e4137e9bed0af98a131b5e0c6621dd0034eb7fc38e896b3836fd",
+        "rendered_bytes": 5633
       },
-      "sha256": "23b36f37ae4eb89f8624f10dead52c89c375db4dec83787ce3bcadcb6722a1dd",
-      "canonical_sha256": "23b36f37ae4eb89f8624f10dead52c89c375db4dec83787ce3bcadcb6722a1dd"
+      "sha256": "9aa834795838e4137e9bed0af98a131b5e0c6621dd0034eb7fc38e896b3836fd",
+      "canonical_sha256": "9aa834795838e4137e9bed0af98a131b5e0c6621dd0034eb7fc38e896b3836fd"
     },
     ".claude/commands/skill-investigate.md": {
       "kind": "claude_command",
@@ -6216,13 +6288,13 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-        "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-        "rendered_sha256": "sha256:5d4aace5c32fab5ce0c41997c92a1acb396e3d759e346742d07167a09fb8caa6",
-        "rendered_bytes": 4659
+        "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+        "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+        "rendered_sha256": "sha256:3717e676838bacfa7a25ca608f74d0d99e149db68951fd2956690578a7d9ee89",
+        "rendered_bytes": 4815
       },
-      "sha256": "5d4aace5c32fab5ce0c41997c92a1acb396e3d759e346742d07167a09fb8caa6",
-      "canonical_sha256": "5d4aace5c32fab5ce0c41997c92a1acb396e3d759e346742d07167a09fb8caa6"
+      "sha256": "3717e676838bacfa7a25ca608f74d0d99e149db68951fd2956690578a7d9ee89",
+      "canonical_sha256": "3717e676838bacfa7a25ca608f74d0d99e149db68951fd2956690578a7d9ee89"
     },
     ".claude/commands/skill-verify.md": {
       "kind": "claude_command",
@@ -6266,13 +6338,13 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-        "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-        "rendered_sha256": "sha256:c85e78cefd3539d338589350595e4987b9c35a46afe82ff90b9492f2a8299778",
-        "rendered_bytes": 4760
+        "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+        "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+        "rendered_sha256": "sha256:48f774b686f3dcbbe1118d746c9530d63154461582605e922c00ebe917bceb0f",
+        "rendered_bytes": 4916
       },
-      "sha256": "c85e78cefd3539d338589350595e4987b9c35a46afe82ff90b9492f2a8299778",
-      "canonical_sha256": "c85e78cefd3539d338589350595e4987b9c35a46afe82ff90b9492f2a8299778"
+      "sha256": "48f774b686f3dcbbe1118d746c9530d63154461582605e922c00ebe917bceb0f",
+      "canonical_sha256": "48f774b686f3dcbbe1118d746c9530d63154461582605e922c00ebe917bceb0f"
     },
     ".claude/commands/skill-handoff.md": {
       "kind": "claude_command",
@@ -6316,13 +6388,13 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:aaa325ba0ad8b22b97c009638ea73d20ac53d7bcec0357d1581c9691bb38a3f3",
-        "profile_fingerprint": "sha256:9c923205e0fefb38d045ad6e19b4a54fcbc3dfdd8c9a5e462762d0588f3b7979",
-        "rendered_sha256": "sha256:fff57f2af1901ce096d74f09e855fe6be6bd4dd1cd610cac1b602462422be644",
-        "rendered_bytes": 4532
+        "canonical_source_digest": "sha256:948e524a56222aacf94e10ee9e093fbc95b7e10af11b1642b60cdc77425600a0",
+        "profile_fingerprint": "sha256:996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128",
+        "rendered_sha256": "sha256:4fca31df30becc009685d1f829114137a34edcd79c6282dfd019271e7d7338f4",
+        "rendered_bytes": 4688
       },
-      "sha256": "fff57f2af1901ce096d74f09e855fe6be6bd4dd1cd610cac1b602462422be644",
-      "canonical_sha256": "fff57f2af1901ce096d74f09e855fe6be6bd4dd1cd610cac1b602462422be644"
+      "sha256": "4fca31df30becc009685d1f829114137a34edcd79c6282dfd019271e7d7338f4",
+      "canonical_sha256": "4fca31df30becc009685d1f829114137a34edcd79c6282dfd019271e7d7338f4"
     },
     ".claude/commands/skill-report.md": {
       "kind": "claude_command",
@@ -6575,7 +6647,15 @@
         "content": null,
         "sha256": null
       },
+      ".claude/skills/ask-ui-build/references/graphics-and-playback.md": {
+        "content": null,
+        "sha256": null
+      },
       ".claude/skills/ask-ui-build/references/rendered-checks.md": {
+        "content": null,
+        "sha256": null
+      },
+      ".claude/skills/ask-ui-build/references/text-check.mjs": {
         "content": null,
         "sha256": null
       },
@@ -7144,6 +7224,10 @@
         "sha256": null
       },
       ".claude/skills/ui-ux-design/references/ui-capability-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      ".claude/skills/ui-ux-design/references/visual-direction.md": {
         "content": null,
         "sha256": null
       },
