@@ -6,7 +6,7 @@
 
 下表は Angular の公開名です。部品・サービス・型は[生成した用途別の公開入口](ui-library-consumer-guide.ja.md#公開入口と-angular-のビルド)から読み込みます。生成先の既定値は `.ui/generated/` です。必要な standalone 部品と、使う投影用 directive を利用画面の `imports` に追加します。
 
-一覧では用途の近い部品を同じ行にまとめています。0.10.0 では [API 目録](ui-library-api.json) の `public_exports` から型・純関数・サービスを含むすべての公開名を検索できます。新規開発での推奨パスは `angular/<entry>`、同じ定義を公開する他の入口は `also_from` です。入力・イベント・復旧の詳細は各行のリンクを参照してください。
+一覧では用途の近い部品を同じ行にまとめています。0.10.1 では [API 目録](ui-library-api.json) の `public_exports` から型・純関数・サービスを含むすべての公開名を検索できます。新規開発での推奨パスは `angular/<entry>`、同じ定義を公開する他の入口は `also_from` です。入力・イベント・復旧の詳細は各行のリンクを参照してください。
 
 ## 配置・コンテナ
 

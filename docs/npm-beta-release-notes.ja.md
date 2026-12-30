@@ -2,7 +2,12 @@
 
 [English](npm-beta-release-notes.en.md)
 
-`@hiroshi.inoue/ui-foundation@0.10.0` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+`@hiroshi.inoue/ui-foundation@0.10.1` までの利用者向け変更記録です。自作の CLI・テンプレート・Skill・生成コードには MIT License（2026 Hiroshi Inoue）、第三者資産にはそれぞれのライセンスが適用されます。
+
+## 0.10.1
+
+- 日英の README に、Angular テンプレートで申請内容と履歴を開閉する例を追加しました。YAML によるデザインの変更、6 画面と 3 つのデザインの試し方、AI エージェントへの指示、CI での検査までを紹介します。
+- 部品の API や YAML の形式に変更はありません。[0.10.0 からの更新手順](ui-library-consumer-guide.ja.md#npm-0100-からの更新)に沿って再同期し、生成元の版とプロジェクト用スキルの資料を更新してください。
 
 ## 0.10.0
 

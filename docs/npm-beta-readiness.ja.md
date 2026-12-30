@@ -2,7 +2,7 @@
 
 [English](npm-beta-readiness.en.md)
 
-`@hiroshi.inoue/ui-foundation@0.10.0` の導入・更新・復旧の契約です。自作CLI・テンプレート・Skill・生成コードはMIT License（2026 Hiroshi Inoue）で提供し、第三者資産の既存条件を保持します。
+`@hiroshi.inoue/ui-foundation@0.10.1` の導入・更新・復旧の契約です。自作CLI・テンプレート・Skill・生成コードはMIT License（2026 Hiroshi Inoue）で提供し、第三者資産の既存条件を保持します。
 
 ## 検証環境と公開契約
 
@@ -19,7 +19,7 @@
 
 ## 導入と文書
 
-導入した CLI の `init` でバージョン2の分割設定を作成する。既存アプリは初期化を省き、これまでの設定を使って [0.9.0 から更新](ui-library-consumer-guide.ja.md#npm-090-からの移行)できる。[利用ガイドの導入手順](ui-library-consumer-guide.ja.md#導入から画面を作るまで)を参照する。`checks.source_roots`には実際のアプリソースを用意する。
+導入した CLI の `init` でバージョン2の分割設定を作成する。既存アプリは初期化を省き、これまでの設定のまま [0.10.0 から更新](ui-library-consumer-guide.ja.md#npm-0100-からの更新)または [0.9.0 から移行](ui-library-consumer-guide.ja.md#npm-090-からの移行)できる。[利用ガイドの導入手順](ui-library-consumer-guide.ja.md#導入から画面を作るまで)を参照する。`checks.source_roots`には実際のアプリソースを用意する。
 
 npm 内の `docs/` と生成 Skill の `references/docs/` に、API・設計・導入・更新などの利用者文書を同梱する。[リリースノート](npm-beta-release-notes.ja.md)は npm パッケージだけに同梱する。開発計画、ADR、要求マトリクス、監査・検証記録は同梱しない。アプリのルートに開発元のdocsがあるとは仮定しない。要求マトリクスや開発元の保存記録は、導入したアプリの検証成功を証明しない。配布外の過去ログやfixtureへの参照は必須入力にしない。
 

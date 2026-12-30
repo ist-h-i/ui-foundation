@@ -2,7 +2,12 @@
 
 [Japanese](npm-beta-release-notes.ja.md)
 
-Consumer changes through `@hiroshi.inoue/ui-foundation@0.10.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+Consumer changes through `@hiroshi.inoue/ui-foundation@0.10.1`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms apply to their assets.
+
+## 0.10.1
+
+- Both READMEs now show how to build a request accordion in Angular, change its design in YAML, explore six screens in three designs, give an AI coding agent project instructions and check design rules in CI.
+- Component APIs and YAML formats are unchanged. [Upgrade from 0.10.0](ui-library-consumer-guide.en.md#upgrade-from-npm-0100) and run `sync` to refresh the recorded generator version and project Skill documentation.
 
 ## 0.10.0
 
