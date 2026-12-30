@@ -75,7 +75,7 @@ npm start
 
 - **画面を試す**　[サンプル一覧](http://127.0.0.1:4183/samples.html)を開きます。ビルド後は `dist/samples/index.html` からオフラインでも使えます。共有するときは `dist/samples` フォルダ全体をコピーしてください。
 - **アプリごと使う**　リポジトリのルートで `npm run samples:starter` を実行すると、編集できる Angular アプリ、ローカル版のライブラリ、図版、設定を新しいフォルダに書き出します。出力先の README に沿ってビルドします。
-- **デザインを使う**　新しい Angular アプリに CLI を導入し、[3 つのデザインをまとめた YAML](examples/ui.config.showcase.yaml) を `ui.config.yaml` として保存します。`init` を省いて `sync` を実行します。`default_profile: flow` に変更して再同期すると「風の軌跡」が既定になります。[レイアウト用の CSS を組み込む手順](docs/ui-library-consumer-guide.ja.md#3つのデザインを使う)も参照してください。
+- **デザインを使う**　新しい Angular アプリに CLI を導入し、[3 つのデザインをまとめた YAML](examples/ui.config.showcase.yaml) を `ui.config.yaml` として保存します。作例の部品の標準文言と書式は日本語です。英語にする場合は `default_language: ja` を `default_language: en` に変更します。`init` を省いて `sync` を実行します。`default_profile: flow` に変更して再同期すると「風の軌跡」が既定になります。[レイアウト用の CSS を組み込む手順](docs/ui-library-consumer-guide.ja.md#3つのデザインを使う)も参照してください。
 
 「衛星の軌道」を直接開くには `gallery.html?scene=orbit&profile=coast&lang=ja` を使います。URL の `profile` を省くと、衛星は `flow`、手帖は `print`、ほかの 4 画面は `coast` で開きます。画面上で表示設定を変えても YAML には保存されません。
 

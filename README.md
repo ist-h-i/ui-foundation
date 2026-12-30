@@ -75,7 +75,7 @@ npm start
 
 - **Run locally or offline.** Open the [local directory](http://127.0.0.1:4183/samples-en.html) or, after the build, `dist/samples/samples-en.html`. Share the entire `dist/samples` directory for offline use.
 - **Adapt the whole app.** Run `npm run samples:starter` in the checkout to export the editable Angular app, local library, artwork and settings. Follow the exported README to build your copy.
-- **Start from the design.** In a fresh Angular app with the CLI installed, save the [three-profile YAML](examples/ui.config.showcase.yaml) as `ui.config.yaml`, skip `init` and run `sync`. Set `default_profile: flow` and sync again to make Slipstream the default. Follow the [integration guide](docs/ui-library-consumer-guide.en.md#use-the-three-designs) for layout styles.
+- **Start from the design.** In a fresh Angular app with the CLI installed, save the [three-profile YAML](examples/ui.config.showcase.yaml) as `ui.config.yaml` and skip `init`. The sample uses Japanese. For English component text and formatting, change `default_language: ja` to `default_language: en` before running `sync`. To make Slipstream the default design, set `default_profile: flow` and sync again. Follow the [integration guide](docs/ui-library-consumer-guide.en.md#use-the-three-designs) for layout styles.
 
 For a direct comparison, open `gallery.html?scene=orbit&profile=coast&lang=en`. The URL's `profile` takes precedence. Without it, Satellite opens in `flow`, Journal in `print` and the four other screens in `coast`. Switching designs in the gallery leaves the YAML unchanged.
 

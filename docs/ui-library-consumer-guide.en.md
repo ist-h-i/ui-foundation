@@ -151,7 +151,7 @@ The [sample settings](../examples/ui.config.showcase.yaml) in this source versio
 
 **To try the whole app**, run `npm ci` and `npm run samples:starter` in this library checkout. Copy the printed output folder to your workspace. Run `npm ci` and `npm run build` there, then open `dist/samples-en.html`. The build generates and checks the foundation before compiling Angular. It uses the local package, configuration, artwork, six interactive screens and a printable static edition. You can rebuild without editing generated files.
 
-**To use the settings**, install the package built from this source version in a fresh Angular app. Save the single file above as `ui.config.yaml` and skip `init`. The default scan root is `src`. Compare the result in a separate directory before integrating into an existing project. The download omits application-specific exceptions.
+**To use the settings**, install the package built from this source version in a fresh Angular app. Save the single file above as `ui.config.yaml` and skip `init`. The sample specifies `default_language: ja`. For English built-in text and formatting, change it to `default_language: en` before the first sync. The default scan root is `src`. Compare the result in a separate directory before integrating into an existing project. The download omits application-specific exceptions.
 
 ```sh
 ./node_modules/.bin/ui-foundation sync
