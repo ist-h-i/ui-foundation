@@ -2,7 +2,7 @@
 
 [Japanese](npm-beta-readiness.ja.md)
 
-This is the installation, upgrade and recovery contract for `@hiroshi.inoue/ui-foundation@0.10.0`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms are retained.
+This is the installation, upgrade and recovery contract for `@hiroshi.inoue/ui-foundation@0.10.1`. Original CLI/templates/Skill/generated code use the MIT License (2026 Hiroshi Inoue). Existing third-party terms are retained.
 
 ## Tested environment and public contract
 
@@ -19,7 +19,7 @@ The full `angular/index.ts` entry references specialist components, so apps that
 
 ## Installation and documentation
 
-Use the installed CLI. For a new project, `init` creates split v2 settings. Existing projects can keep their YAML and [upgrade from 0.9.0](ui-library-consumer-guide.en.md#upgrade-from-npm-090) without initialization. Follow the [integration guide](ui-library-consumer-guide.en.md#install-and-generate) and provide actual app sources at `checks.source_roots`.
+Use the installed CLI. For a new project, `init` creates split v2 settings. Existing projects can keep their YAML and upgrade from [0.10.0](ui-library-consumer-guide.en.md#upgrade-from-npm-0100) or [0.9.0](ui-library-consumer-guide.en.md#upgrade-from-npm-090) without initialization. Follow the [integration guide](ui-library-consumer-guide.en.md#install-and-generate) and provide actual app sources at `checks.source_roots`.
 
 Consumer API, design, installation and upgrade documents ship in npm `docs/` and generated Skill `references/docs/`. The [release history](npm-beta-release-notes.en.md) ships only in npm. Development plans, ADRs, requirement matrices and audit/verification records do not ship. Do not assume the app root contains authoring-repository docs. Author matrices/evidence do not establish the installed app's successful verification. Historical logs/fixtures outside the package are not required inputs.
 

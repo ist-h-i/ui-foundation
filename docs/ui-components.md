@@ -297,7 +297,7 @@ Iconはname、size=small/medium/large、severity、decorative、label。装飾�
 
 ### MenuとOverlay
 
-`Menu` とその型は `angular/navigation-menus` から読み込みます。0.10.0 では `OverlayHost`、`OverlayRegistry`、`OverlayPlacement`、`OverlayCloseReason` を `angular/overlay` から名前付きで読み込みます。
+`Menu` とその型は `angular/navigation-menus` から読み込みます。0.10.1 では `OverlayHost`、`OverlayRegistry`、`OverlayPlacement`、`OverlayCloseReason` を `angular/overlay` から名前付きで読み込みます。
 
 Menuは`ui-menu/ui-dropdown-menu/ui-context-menu`。`menuId/label`必須、`items`は一意のidを持つ再帰MenuItemで、type=item|checkbox|radio|group|separator、label/icon/disabled/visible/checked/radioGroup/value/childrenを受け取ります。選択は`selected:{item,path}`、チェック変更は`itemsChange`。`open/openChange`、`trigger=click|hover|context`、`placement`、`closeOnSelect`、`disabled`を制御します。radioは明示radioGroup、未指定時は同じ親のグループで排他的に選択します。存在しない/重複ID、循環、空ラベルは拒否します。
 
@@ -390,7 +390,7 @@ NotificationService.notify(request)で通知をFIFOへ追加し、NotificationHo
 
 ## 通知一覧と状態表示
 
-0.10.0 では `NotificationCenter` は `angular/notification-center`、`ActionFeedback` は `angular/action-feedback`、`Tour` は `angular/tour` から読み込みます。
+0.10.1 では `NotificationCenter` は `angular/notification-center`、`ActionFeedback` は `angular/action-feedback`、`Tour` は `angular/tour` から読み込みます。
 
 `NotificationCenter`はcontrolId/label、typed `items`（id/title/message/category/read/severity/disabled/busy）、filter/categoryと変更出力、disabled/loading/hasMore/error、追加取得/再試行の文言を持つ。未読件数と分類を表示し、`readRequested:{id,read}`、`deleteRequested:id`、`loadMoreRequested`を利用アプリへ返す。部品は既読・削除・取得成功を先取りせず、アプリから受け取る一覧を表示する。取得中は既存一覧を保持して連打を抑止し、失敗時は再試行する。行がfilter/削除で消える前、操作がbusyで無効になる前に可視操作または状態説明へfocusを移す。
 
@@ -460,7 +460,7 @@ import { ReadingPlot, type ReadingPoint } from '../.ui/generated/angular/display
 
 ## 端の領域と浮動表示
 
-0.10.0 では `Drawer` と `BottomSheet` は `angular/drawer`、`Popover`、`Tooltip`、`HoverCard`、`ConfirmPopover`、`PopupTemplate` とポップアップの型は `angular/popup` から読み込みます。
+0.10.1 では `Drawer` と `BottomSheet` は `angular/drawer`、`Popover`、`Tooltip`、`HoverCard`、`ConfirmPopover`、`PopupTemplate` とポップアップの型は `angular/popup` から読み込みます。
 
 `dialog[uiDrawer]`のDrawerと`dialog[uiBottomSheet]`のBottomSheetはnative Dialogの実装を継承する。`label`、`open/openChange`、`modal`、`closeOnEscape`、`closeOnOutsideClick`、`closable`、`busy`、終了保留の`closeRequested.preventDefault()`、`completed`の理由/値、`finish()`とアプリの結果後の`complete()`はDialogと同じ。`showHeader`はtrueが既定。`uiDialogTemplate=header/body/footer`のtyped contextと領域の投影をそのまま使う。
 

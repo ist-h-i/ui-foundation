@@ -295,7 +295,7 @@ Projected ui-card-header/body/footer/media/actions accept align:start|center|end
 
 ### Menu and Overlay
 
-Use `angular/navigation-menus` for `Menu` and its types. In 0.10.0, import `OverlayHost`, `OverlayRegistry`, `OverlayPlacement` and `OverlayCloseReason` by name from `angular/overlay`.
+Use `angular/navigation-menus` for `Menu` and its types. In 0.10.1, import `OverlayHost`, `OverlayRegistry`, `OverlayPlacement` and `OverlayCloseReason` by name from `angular/overlay`.
 
 Menu selectors ui-menu/ui-dropdown-menu/ui-context-menu require menuId/label and recursive unique-ID MenuItems with type:item|checkbox|radio|group|separator, label/icon/disabled/visible/checked/radioGroup/value/children. selected returns {item,path}; itemsChange returns checks. Inputs open/openChange/trigger:click|hover|context/placement/closeOnSelect/disabled. Radio exclusivity uses explicit radioGroup or same-parent default. Reject missing/duplicate IDs/cycles/empty labels.
 
@@ -323,7 +323,7 @@ Place DynamicDialogHost before DynamicDialogService.open<T>({component,label,dat
 
 ### Snackbar, Toast and notification host
 
-In 0.10.0, use `angular/notification` for `Snackbar`, `NotificationHost`, `NotificationScope`, `NotificationService` and their public types.
+In 0.10.1, use `angular/notification` for `Snackbar`, `NotificationHost`, `NotificationScope`, `NotificationService` and their public types.
 
 Snackbar selectors ui-snackbar/ui-toast take open/openChange/message/severity/autoDismiss/durationSeconds/position/showCloseButton/actionLabel/pauseOnHover/pauseOnFocus; action and dismissed:close|action|timeout. Enabled auto-dismiss defaults5 finite positive seconds. Disabled does not read seconds or pass0/NaN to timers. Overlapping hover/focus pauses resume remaining duration only after both end. Action/close ends notification and returns owned active focus to caller; focusReturn supplies explicit destination.
 
@@ -388,7 +388,7 @@ References: [APG Button](https://www.w3.org/WAI/ARIA/apg/patterns/button/), [Too
 
 ## Notification lists and status
 
-In 0.10.0, use `angular/notification-center` for `NotificationCenter`, `angular/action-feedback` for `ActionFeedback` and `angular/tour` for `Tour`.
+In 0.10.1, use `angular/notification-center` for `NotificationCenter`, `angular/action-feedback` for `ActionFeedback` and `angular/tour` for `Tour`.
 
 NotificationCenter has controlId/label/typed items:id-title-message-category-read-severity-disabled-busy, filter/category/change outputs, disabled/loading/hasMore/error and load/retry labels. Show unread counts/categories; emit readRequested:{id,read}, deleteRequested:id, loadMoreRequested. Display app-supplied lists without assuming read/delete/fetch success. Retain lists/block repeated loads and allow retry. Before filtering/deletion/disable removes active controls, move owned focus to visible action/status.
 
@@ -459,7 +459,7 @@ import { ReadingPlot, type ReadingPoint } from '../.ui/generated/angular/display
 
 ## Edge regions and floating content
 
-In 0.10.0, import `Drawer` and `BottomSheet` from `angular/drawer`. Use `angular/popup` for `Popover`, `Tooltip`, `HoverCard`, `ConfirmPopover`, `PopupTemplate` and public popup types.
+In 0.10.1, import `Drawer` and `BottomSheet` from `angular/drawer`. Use `angular/popup` for `Popover`, `Tooltip`, `HoverCard`, `ConfirmPopover`, `PopupTemplate` and public popup types.
 
 Drawer (dialog[uiDrawer]) and BottomSheet (dialog[uiBottomSheet]) inherit native Dialog. Label/open-openChange/modal/closeOnEscape/closeOnOutsideClick/closable/busy/closeRequested.preventDefault/completed reason-value/finish()/post-result complete() follow Dialog. ShowHeader defaults true; typed uiDialogTemplate header/body/footer and region projection remain.
 

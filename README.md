@@ -1,80 +1,61 @@
-# ui-foundation
+# UI Foundation
 
 [English](README.md) · [日本語](README.ja.md)
 
-Angular UI components styled from one YAML file. Define colors, typography and spacing once for your components, Tailwind theme and design checks.
+**Define your design in YAML. Build Angular screens with component tags.**
 
-![Top row: Daylight and Slipstream wind charts, then Island Journal. Bottom row: request editor and satellite pass.](examples/gallery/overview.jpg)
+UI Foundation generates Angular UI components, CSS and a Tailwind theme in your app. Compose forms, tables and dialogs in HTML, bind them to your data and let the components handle interactions such as keyboard navigation and focus management.
 
-Explore six screens in three designs. Play a satellite pass or edit a request. With reduced motion enabled, use the slider to choose a time. The journal also works without JavaScript. [Desktop view](examples/gallery/overview-en.jpg)
+The same YAML gives AI coding agents a project guide and your team a script to check design rules in CI.
 
-The npm package includes the sample YAML and images. To run the app, clone the [source repository](https://github.com/ist-h-i/ui-foundation/tree/v0.10.0), check out `v0.10.0`, run `npm ci` and `npm start`, then open the [sample directory](http://127.0.0.1:4183/samples-en.html). After the build, open `dist/samples/samples-en.html` to explore offline.
+[Get started](#get-started) · [Browse components](docs/components.en.md) · [Try six sample screens](#try-six-screens-in-three-designs)
 
-- **Use the whole app.** Run `npm run samples:starter` from this checkout to export the local library, editable Angular app, artwork and configuration into a new folder. Follow its README to build it.
-- **Use the settings.** See the [three-design YAML](examples/ui.config.showcase.yaml) and [consumer guide](docs/ui-library-consumer-guide.en.md#use-the-three-designs). The normal `init` command still starts with the two application profiles `guided` and `dense`.
+![Two versions of the wind chart alongside an illustrated journal, a request editor and a satellite pass.](examples/gallery/overview.jpg)
 
-## Get started
+## Build a screen in HTML
 
-For a new setup, run these commands from the root of your Angular app. If you already use UI Foundation, skip `init` and follow the [upgrade guide for 0.9.0 users](docs/ui-library-consumer-guide.en.md#upgrade-from-npm-090).
+Let reviewers switch between a request and its change history. Add these sections to `src/app.html` and [connect them to your data](#get-started).
 
-```sh
-npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.10.0
-./node_modules/.bin/ui-foundation init
-./node_modules/.bin/ui-foundation sync --dry-run
-./node_modules/.bin/ui-foundation sync
+```html
+<ui-accordion>
+  <ui-accordion-item
+    itemId="details"
+    title="Request details">
+    {{ request.summary }}
+  </ui-accordion-item>
+  <ui-accordion-item
+    itemId="history"
+    title="Change history">
+    {{ request.history }}
+  </ui-accordion-item>
+</ui-accordion>
 ```
 
-`init` writes an English configuration with `default_language: en`, so generated built-in UI text and default formatting start in English without a locale provider. Use `init --language ja` to start with Japanese prose and `default_language: ja`. If your sources are outside `src`, update `source_roots` in `ui/checks/policy.yaml` and run `sync` again before `check`. The CLI runs from the current app root and preserves existing configuration and manually edited generated files.
+Opening one section closes the other. The Up and Down arrow keys move focus between headings. The component updates `aria-expanded` as sections open and close. You can allow several sections to stay open by setting `mode="multiple"` on `ui-accordion`.
 
-Follow the [English installation and integration guide](docs/ui-library-consumer-guide.en.md) for Angular dependencies, styles, workers, assets, updates and recovery. [日本語の導入ガイド](docs/ui-library-consumer-guide.ja.md)
+Your app supplies the data and decides when to fetch, validate or save it. You can listen to `(expandedChange)` if another part of the screen needs to know which sections are open.
 
-The CLI and `check-ui.cjs` support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x. The tested baseline for `0.10.0` is Node.js 26.15.1, Angular/CDK 22.3.2, and TypeScript 6.0.3 on macOS arm64. The package distributes a CLI and source templates. Your app compiles the generated Angular code and installs its dependencies.
+## Change the design in YAML
 
-When source checks are enabled, the CLI and generated checker load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Install the app’s development dependencies in CI before checking sources.
+Keep the template above and change one setting in the `ui.config.yaml` created by `init`.
 
-### Configuration files
-
-`init` creates `ui.config.yaml` and separates design guidance, token settings and checks under `ui/`. Track the root and its referenced files together. Existing apps can keep their YAML. To split a single file, save a Git checkpoint, run `sync` and `check` with 0.10.0, then preview the one-way migration with `migrate --split --dry-run`. [Migration and recovery](docs/ui-library-consumer-guide.en.md#split-or-restore-yaml)
-
-## Build with components
-
-| Area | Examples |
-| --- | --- |
-| Forms | Text, number and date inputs, selections, structured input, wizard, filter builder |
-| Lists and tables | Data tables, editable tables, virtual lists, trees, transfer lists |
-| Navigation | Menus, side navigation, tabs, breadcrumbs, command palette |
-| Actions and feedback | Buttons, dialogs, popovers, notifications, progress |
-| Layout and display | Page shell, cards, grids, drawers, avatars, statistics |
-| Scheduling | Calendar, scheduler, agenda, Gantt, Kanban |
-| Files and media | Upload, image/audio/video/PDF viewers, QR and barcode |
-| Visualization and editing | [ReadingPlot](docs/ui-components.en.md#readingplot), charts, maps, spreadsheets, code and rich-text editors, flow editor |
-
-See the [English component overview](docs/components.en.md), [日本語の部品一覧](docs/components.ja.md) and [public API catalog](docs/ui-library-api.json). The app owns screen composition, business logic, routing, HTTP requests, persistence and undo.
-
-## English and Japanese
-
-Human-facing documentation is available in English and Japanese. After sync, start with the English `.agents/skills/project-ui/SKILL.md`. For screen design, use `inspect overview` and `inspect profile <id> --context-only` or the adjacent `project-context.md`. Look up token values and exceptions only when needed.
-
-New English configurations start with English UI text. Existing configurations that omit `default_language` retain Japanese defaults. Pass the app's locale signal to `provideUiLocale` for live switches. UI Foundation selects its built-in text by locale and accepts app overrides through stable message IDs and named arguments. The app translates its labels, content and backend errors. [Language switching and external translations](docs/ui-library-consumer-guide.en.md#select-english-component-messages) · [Upgrade from beta.4](docs/ui-message-migration.en.md)
-
-## Track generated files in Git
-
-If generated files are committed, preserve their exact bytes across checkout. Before the first `git add` of the generated output and Skill, put these rules **after** broad text rules in the app's root `.gitattributes`:
-
-```gitattributes
-.ui/generated/** -text
-.agents/skills/project-ui/** -text
+```yaml
+default_profile: dense
 ```
 
-Use the configured output directory in the first pattern and in the first path passed to `git check-attr`. The guide shows how to quote paths with spaces or brackets. Commit the rules and check the effective attributes with `git check-attr text -- .ui/generated/CHECKER-NOTICE.txt .agents/skills/project-ui/ownership.json`. Both must report `unset`. Keep other byte-changing filters and encodings off managed files. `CHECKER-NOTICE.txt` can contain original third-party text with mixed line endings, and the manifest hashes the exact bytes. [Git attributes for custom output](docs/ui-library-consumer-guide.en.md#preserve-managed-files-in-git)
+Preview the changes with `./node_modules/.bin/ui-foundation sync --dry-run`, then run `./node_modules/.bin/ui-foundation sync` and rebuild your app. The corner radius of each accordion item changes **from 24px to 12px**. The same change applies wherever you use `radius.surface`. Regions with an explicit `data-ui-profile` keep their selected profile.
 
-If Git has already normalized managed files, first save a recovery point. Restore the exact original files from a verified pre-normalization copy or regenerate in a separate directory with the previously installed, locked package version and configuration. Before replacing any file, compare the recovered files' SHA-256 with the existing manifest and verify that the checkout differs only by line endings. Stop on non-line-ending edits or unverifiable bytes. Do not change manifest hashes to accept local edits. After adding the attributes, stage the restored files, review the diff, and verify `sync --dry-run` and `check` in a fresh checkout. If the ownership registry itself was converted, recover it using the same manifest-hash check. If the manifest was converted, restore a verified original; if no original is available, verify that the regenerated manifest matches the entire recorded manifest after line-ending normalization and that every recovered file matches its recorded hash. If the original bytes cannot be verified, stop and resolve the ownership conflict rather than discarding edits.
+The [starter settings](examples/ui.config.example.en.yaml) pair a spacious `guided` profile with a compact `dense` profile. Define your own colors, fonts, spacing and sizes as **primitives**, assign them to roles such as `radius.surface` with **semantic tokens**, and override those roles per **profile**. The components and Tailwind utilities share those values. Your template controls the layout.
 
-## Configure and verify
+## Try six screens in three designs
 
-The [sample settings](examples/ui.config.showcase.yaml) define three profiles. Each column shows the resolved values after applying that profile to the shared settings.
+[Desktop preview](examples/gallery/overview-en.jpg) · [Sample YAML](examples/ui.config.showcase.yaml) · [Use the designs in your app](docs/ui-library-consumer-guide.en.md#use-the-three-designs)
 
-| Role | Daylight `coast` | Slipstream `flow` | Woodcut `print` |
+Compare hourly wind speeds, select a station, choose a date and review your visit, edit a request, follow a satellite or read the island journal. With reduced motion enabled, use the slider to choose a time. The journal also has a printable edition that works without JavaScript.
+
+**Try the same task in two designs.** Open Satellite in Daylight, choose a time, then switch to Slipstream in **Profile**. The panel behind the time changes from white to deep navy. The selected time and the position of the lime satellite stay the same. The sample app preserves selections and drafts during a profile switch. Its data is fictional and stays in the browser. Reloading clears drafts.
+
+| Design role | Daylight `coast` | Slipstream `flow` | Woodcut `print` |
 | --- | --- | --- | --- |
 | Background `color.background` | `#f3f5f9` | `#0b0e18` | `#fbf6eb` |
 | Primary action `color.action` | `#005ce9` | `#d3fa63` | `#132e36` |
@@ -83,29 +64,120 @@ The [sample settings](examples/ui.config.showcase.yaml) define three profiles. E
 | Primary action radius `radius.action` | `100rem` | `12px` | `3px` |
 | Control size `size.control` | `44px` | `44px` | `44px` |
 
-Open **Satellite** in Daylight from the sample directory or visit `gallery.html?scene=orbit&profile=coast&lang=en`. Pick a time, open **Profile** and switch to Slipstream. The panel behind the time changes from white to deep navy. The selected time and the lime satellite on the night sky stay the same.
+### Run or reuse the samples
 
-The interactive screens use the `profile` in the URL. Without it, Satellite opens in `flow`, Journal in `print` and the other four interactive screens in `coast`. Switching designs in the gallery leaves the YAML file unchanged.
+The npm package includes the sample YAML and preview images. For the runnable app, clone the [source repository](https://github.com/ist-h-i/ui-foundation/tree/v0.10.1), check out `v0.10.1` and run these commands at the repository root.
 
-**In your own app**, follow the [consumer guide](docs/ui-library-consumer-guide.en.md#use-the-three-designs) to install the three profiles. For example, set `default_profile` to `flow` and run `sync` to make Slipstream the default. Regions with an explicit `data-ui-profile` keep their selected profile.
+```sh
+npm ci
+npm start
+```
 
-Primitives hold concrete values. Semantic tokens describe their uses. Named profiles assign values and design guidance for different contexts. The bundled `guided` and `dense` profiles are editable examples; they do not automatically restructure screens.
+- **Run locally or offline.** Open the [local directory](http://127.0.0.1:4183/samples-en.html) or, after the build, `dist/samples/samples-en.html`. Share the entire `dist/samples` directory for offline use.
+- **Adapt the whole app.** Run `npm run samples:starter` in the checkout to export the editable Angular app, local library, artwork and settings. Follow the exported README to build your copy.
+- **Start from the design.** In a fresh Angular app with the CLI installed, save the [three-profile YAML](examples/ui.config.showcase.yaml) as `ui.config.yaml` and skip `init`. The sample uses Japanese. For English component text and formatting, change `default_language: ja` to `default_language: en` before running `sync`. To make Slipstream the default design, set `default_profile: flow` and sync again. Follow the [integration guide](docs/ui-library-consumer-guide.en.md#use-the-three-designs) for layout styles.
 
-Edit YAML, preview `sync --dry-run`, run `sync`, then `check`. Keep generated files under generator ownership and place application code outside managed directories. Static checks detect generation mismatches and supported source deviations; verify interactions, accessibility, layout and recovery in the app as well.
+For a direct comparison, open `gallery.html?scene=orbit&profile=coast&lang=en`. The URL's `profile` takes precedence. Without it, Satellite opens in `flow`, Journal in `print` and the four other screens in `coast`. Switching designs in the gallery leaves the YAML unchanged.
 
-- [English CLI reference](docs/commands.en.md) · [日本語CLI](docs/commands.ja.md)
-- [English usage](docs/ui-library-consumer-guide.en.md) · [日本語usage](docs/ui-library-consumer-guide.ja.md)
-- [Spacing, type, layout and token generation contracts](docs/design.en.md)
-- [Detailed component contracts](docs/ui-components.en.md)
-- [Static-check scope and limits](docs/static-checks.en.md)
-- [Release notes](docs/npm-beta-release-notes.en.md) · [Compatibility and recovery](docs/npm-beta-readiness.en.md)
+## Get started
+
+Use an Angular app with the [required dependencies](docs/ui-library-consumer-guide.en.md#application-dependencies). Your app compiles the source generated by the CLI. The tested baseline for 0.10.1 is Node.js 26.15.1 on macOS arm64, Angular/CDK 22.3.2 and TypeScript 6.0.3. The CLI and generated checker support Node.js 22.22.3+ within 22.x, 24.15.0+ within 24.x, and 26.x.
+
+**Already using UI Foundation?** Save a checkpoint and skip `init`. Follow the upgrade steps for [0.10.0](docs/ui-library-consumer-guide.en.md#upgrade-from-npm-0100) or [0.9.0](docs/ui-library-consumer-guide.en.md#upgrade-from-npm-090).
+
+For a new setup, run these commands from the app root.
+
+```sh
+npm install --save-dev --save-exact @hiroshi.inoue/ui-foundation@0.10.1
+./node_modules/.bin/ui-foundation init
+./node_modules/.bin/ui-foundation sync --dry-run
+./node_modules/.bin/ui-foundation sync
+```
+
+`init` creates `ui.config.yaml` and separates design guidance, tokens and checks under `ui/`. Track these files together. If your sources live outside `src`, adjust `source_roots` in `ui/checks/policy.yaml` and sync again.
+
+For an app without Tailwind, include these global imports in `src/styles.css`.
+
+```css
+@import "../.ui/generated/tokens.css";
+@import "../.ui/generated/angular/styles.css";
+```
+
+Register the stylesheet in your Angular build. For Tailwind v4, follow the [theme and source scan setup](docs/ui-library-consumer-guide.en.md#load-the-theme).
+
+In `src/app.ts`, import the two generated components and supply the data. This example uses the default output directory.
+
+```ts
+import { Component } from '@angular/core';
+import { Accordion, AccordionItem } from '../.ui/generated/angular/containers';
+
+@Component({
+  selector: 'app-root',
+  imports: [Accordion, AccordionItem],
+  templateUrl: './app.html',
+})
+export class App {
+  readonly request = {
+    summary: 'Reserve the meeting room for Friday.',
+    history: 'Changed the start time from 10:00 to 11:00.',
+  };
+}
+```
+
+Build and run your app with the [accordion example](#build-a-screen-in-html). Open **Request details**, press Down and then Enter. You should see the changed start time in **Change history**.
+
+## Choose components for your screen
+
+| Task | Components |
+| --- | --- |
+| Collect and validate input | Text, number and date inputs, selections, structured input, wizard, filter builder |
+| Browse and edit records | Data tables, editable tables, virtual lists, trees, transfer lists |
+| Navigate | Menus, side navigation, tabs, breadcrumbs, command palette |
+| Confirm actions and show results | Buttons, dialogs, popovers, notifications, progress |
+| Arrange content | Page shell, cards, grids, drawers, avatars, statistics |
+| Plan work | Calendar, scheduler, agenda, Gantt, Kanban |
+| Work with files and media | Upload, image, audio, video and PDF viewers, QR and barcode |
+| Explore and edit data | [ReadingPlot](docs/ui-components.en.md#readingplot), charts, maps, spreadsheets, code, rich text and flow editors |
+
+Find a component in the [overview](docs/components.en.md), check its [inputs and events](docs/ui-components.en.md), or look up its import path in the [public API catalog](docs/ui-library-api.json). Some entries need [additional dependencies, workers or assets](docs/ui-library-consumer-guide.en.md#specialist-dependencies-by-entry-point). Your app handles routing, HTTP requests, persistence and undo.
+
+## Give AI coding agents your design rules
+
+Describe the audience, goals and constraints in your YAML. Each `sync` updates the English instructions in `.agents/skills/project-ui/SKILL.md` and the design brief in the adjacent `project-context.md`. Point your agent at the app root and ask it to read the Skill. Try this prompt.
+
+> Read `.agents/skills/project-ui/SKILL.md` and check the active profile. Add a change history section to the request screen using the generated accordion. Keep unsaved edits when switching sections. Run the design checks and report what you verified in the browser.
+
+Use `inspect overview`, `inspect profile <id> --context-only` and `inspect component Accordion` with the installed CLI to look up the guidance and component API. Agent discovery depends on your coding tool. The generated UI runs without an LLM service. [Working with the project Skill](docs/ui-library-consumer-guide.en.md#use-the-english-project-skill)
+
+## Check changes locally and in CI
+
+```sh
+./node_modules/.bin/ui-foundation check --require-source-checks
+```
+
+The CLI checks generated files and the Skill against your YAML. It also scans configured sources for issues such as hard-coded colors or undefined design tokens. The flag makes missing source checks an error. For a separate policy and source check, run `node .ui/generated/check-ui.cjs --config ui.config.yaml`. Use the CLI for full generation consistency.
+
+Install the app's development dependencies in CI. Both checkers load `@angular/compiler` 22.x with `typescript` 6.0.x (or 21.x with 5.9.x) from the app or a parent workspace. Investigate warnings about values that depend on runtime data. Verify layout, keyboard interaction, accessibility and recovery in your running app. [Static check coverage](docs/static-checks.en.md)
+
+## Maintain and distribute your app
+
+- **Languages.** `init` sets `default_language: en` for built-in text and formatting. Use `init --language ja` for Japanese. Older configurations without this field keep Japanese defaults. Pass the app's locale signal to `provideUiLocale` for live switching. Override built-in messages by stable ID and named arguments. Your app translates business labels, content and backend errors. [Translation guide](docs/ui-library-consumer-guide.en.md#select-english-component-messages) · [Migration from beta.4](docs/ui-message-migration.en.md)
+- **Configuration.** Keep app code outside managed directories. Edit YAML, preview with `sync --dry-run`, run `sync`, then `check`. Existing single files still work. To split one, save a Git checkpoint, sync and check with 0.10.1, then preview the one-way migration with `migrate --split --dry-run`. [Split or restore YAML](docs/ui-library-consumer-guide.en.md#split-or-restore-yaml)
+- **Git.** Before staging generated files, preserve the exact bytes of the output and Skill. Put the following rules after broader text rules in the app's root `.gitattributes`. Adjust the first path if you changed the output directory.
+
+```gitattributes
+.ui/generated/** -text
+.agents/skills/project-ui/** -text
+```
+
+Verify with `git check-attr text -- .ui/generated/CHECKER-NOTICE.txt .agents/skills/project-ui/ownership.json`. Both must report `unset`. If Git already changed line endings, save a checkpoint and [recover the original bytes](docs/ui-library-consumer-guide.en.md#preserve-managed-files-in-git) before syncing. Stop if you cannot verify the originals against the manifest. Keep the recorded hashes intact.
+
+[CLI reference](docs/commands.en.md) · [Design tokens and profiles](docs/design.en.md) · [Release notes](docs/npm-beta-release-notes.en.md) · [Compatibility and recovery](docs/npm-beta-readiness.en.md)
 
 ## 日本語の概要
 
-YAMLの設定から、AngularのUI部品、デザイントークン、Tailwindテーマ、AI向けの開発指針と検査器を生成します。標準の文書と新規アプリの部品文言は英語です。`ui-foundation init --language ja` で日本語の設定と部品の既定値を選べます。言語項目のない既存設定は、更新・再同期しても日本語を維持します。
-
-npmから導入したパッケージには、全文の `README.ja.md` と日本語の導入ガイドを同梱しています。利用アプリで依存関係・CSS・workerや資産を組み込み、生成後に実際の操作を検証してください。詳細は[日本語README](README.ja.md)と[日本語の導入ガイド](docs/ui-library-consumer-guide.ja.md)を参照できます。
+YAML でデザインを管理し、Angular のテンプレートに部品を配置して画面を作れます。部品の生成、AI エージェントへの設計指針の共有、ソースの静的検査に同じ設定を使えます。`init --language ja` で日本語の設定と部品の標準文言を選べます。[日本語 README](README.ja.md) · [日本語の導入ガイド](docs/ui-library-consumer-guide.ja.md)
 
 ## License
 
-The original CLI, templates, Skill and generated code use the [MIT License](LICENSE), Copyright © 2026 Hiroshi Inoue. Retain generated `UI-FOUNDATION-LICENSE.txt` files and include the license as `ui-foundation/LICENSE.txt` in distributed app assets. Preserve third-party notices and corresponding sources as described in the [asset guide](docs/ui-library-consumer-guide.en.md#css-and-distribution-assets). Application code and third-party assets retain their respective licenses.
+The original CLI, templates, Skill and generated code use the [MIT License](LICENSE), Copyright © 2026 Hiroshi Inoue. Keep the generated `UI-FOUNDATION-LICENSE.txt` files and include the license as `ui-foundation/LICENSE.txt` in your distributed app. Preserve third-party notices and corresponding sources as described in the [asset guide](docs/ui-library-consumer-guide.en.md#css-and-distribution-assets). Your app code and third-party assets retain their respective licenses.
