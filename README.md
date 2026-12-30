@@ -51,7 +51,7 @@ The [starter settings](examples/ui.config.example.en.yaml) pair a spacious `guid
 
 [Desktop preview](examples/gallery/overview-en.jpg) · [Sample YAML](examples/ui.config.showcase.yaml) · [Use the designs in your app](docs/ui-library-consumer-guide.en.md#use-the-three-designs)
 
-Compare hourly wind speeds, select a station, book a visit, edit a request, follow a satellite or read the island journal. With reduced motion enabled, use the slider to choose a time. The journal also has a printable edition that works without JavaScript.
+Compare hourly wind speeds, select a station, choose a date and review your visit, edit a request, follow a satellite or read the island journal. With reduced motion enabled, use the slider to choose a time. The journal also has a printable edition that works without JavaScript.
 
 **Try the same task in two designs.** Open Satellite in Daylight, choose a time, then switch to Slipstream in **Profile**. The panel behind the time changes from white to deep navy. The selected time and the position of the lime satellite stay the same. The sample app preserves selections and drafts during a profile switch. Its data is fictional and stays in the browser. Reloading clears drafts.
 
