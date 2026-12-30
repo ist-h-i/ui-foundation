@@ -9,7 +9,7 @@
   "source": {
     "name": "agent-spectrum-kernel",
     "version": "3.0.0",
-    "git_revision": "ec9d1c16b2ba1726da0632107a91e12cc8a65028"
+    "git_revision": "1ec20e44a941b7fa5f46a08a98ed1e8ed1e6d080"
   },
   "selected_profile": "core",
   "installed_skills": [
@@ -398,8 +398,8 @@
     "skills/ask-japanese-writing/SKILL.md": {
       "kind": "skill",
       "skill": "ask-japanese-writing",
-      "sha256": "5fa38af33f407bacb206c042fe995f10789d22b405c6da652acd328ab0aaf1f0",
-      "canonical_sha256": "5fa38af33f407bacb206c042fe995f10789d22b405c6da652acd328ab0aaf1f0"
+      "sha256": "a03c964ad7a0b576997554cf5d8ae857392ec1c6f77ec998735d10a771997484",
+      "canonical_sha256": "a03c964ad7a0b576997554cf5d8ae857392ec1c6f77ec998735d10a771997484"
     },
     "skills/ask-japanese-writing/references/check.mjs": {
       "kind": "skill",
@@ -416,8 +416,8 @@
     "skills/ask-japanese-writing/references/editing-and-translation.md": {
       "kind": "skill",
       "skill": "ask-japanese-writing",
-      "sha256": "9eec11c17f474a5cb3bb561fdd6f57f1ba0806338d6e232786f3dc18c89611f3",
-      "canonical_sha256": "9eec11c17f474a5cb3bb561fdd6f57f1ba0806338d6e232786f3dc18c89611f3"
+      "sha256": "8df8ba3c1cfd95be0dc4a49439d25b441cbb7587dfa0d694c083da204d5193f0",
+      "canonical_sha256": "8df8ba3c1cfd95be0dc4a49439d25b441cbb7587dfa0d694c083da204d5193f0"
     },
     "skills/ask-japanese-writing/references/engineering-documents.md": {
       "kind": "skill",
@@ -428,56 +428,68 @@
     "skills/ask-japanese-writing/references/examples-and-counterexamples.md": {
       "kind": "skill",
       "skill": "ask-japanese-writing",
-      "sha256": "3809b788407e412bd6e4a50ecd508b8015a72cd2858fac95225eb22ef87b28d0",
-      "canonical_sha256": "3809b788407e412bd6e4a50ecd508b8015a72cd2858fac95225eb22ef87b28d0"
+      "sha256": "f00a6218a2781820b0820f4b2729d4e961314ae85308567bdb2864b388d21df4",
+      "canonical_sha256": "f00a6218a2781820b0820f4b2729d4e961314ae85308567bdb2864b388d21df4"
     },
     "skills/ask-japanese-writing/references/grammar-and-semantics.md": {
       "kind": "skill",
       "skill": "ask-japanese-writing",
-      "sha256": "398956e0d034e716372055457305d0cc373608ce1b9f29c999f8adf7a520c2a6",
-      "canonical_sha256": "398956e0d034e716372055457305d0cc373608ce1b9f29c999f8adf7a520c2a6"
+      "sha256": "13f88232648de1503bd276c35cc2b7e877e0f7d6040e9a0ddc7856e1df47b258",
+      "canonical_sha256": "13f88232648de1503bd276c35cc2b7e877e0f7d6040e9a0ddc7856e1df47b258"
     },
     "skills/ask-japanese-writing/references/typography.md": {
       "kind": "skill",
       "skill": "ask-japanese-writing",
-      "sha256": "e3c0d7be95e7525e2e0bba2e703b497ca432cb483338976fa0de9a512f076a93",
-      "canonical_sha256": "e3c0d7be95e7525e2e0bba2e703b497ca432cb483338976fa0de9a512f076a93"
+      "sha256": "0c7e7616056e50765c093925db0de25cba1ff173570061f3a17b11d829ac89ae",
+      "canonical_sha256": "0c7e7616056e50765c093925db0de25cba1ff173570061f3a17b11d829ac89ae"
     },
     "skills/ask-japanese-writing/references/ui-and-notifications.md": {
       "kind": "skill",
       "skill": "ask-japanese-writing",
-      "sha256": "dc638d900cd21fc87a531997b64189e2cfce8df9e3c7206c4d9c4fe888cc594c",
-      "canonical_sha256": "dc638d900cd21fc87a531997b64189e2cfce8df9e3c7206c4d9c4fe888cc594c"
+      "sha256": "9eb8bfc294fdb06359db281b7a011d1ed77eff35e4aa53725fd5ef590064aedc",
+      "canonical_sha256": "9eb8bfc294fdb06359db281b7a011d1ed77eff35e4aa53725fd5ef590064aedc"
     },
     "skills/ask-japanese-writing/references/vocabulary-and-phrasing.md": {
       "kind": "skill",
       "skill": "ask-japanese-writing",
-      "sha256": "4826dc34f020a01791155776c27176f41c7add757f5c5e7817c770ac0195d57b",
-      "canonical_sha256": "4826dc34f020a01791155776c27176f41c7add757f5c5e7817c770ac0195d57b"
+      "sha256": "76ba17844e07afa35630c5ada503c72562e52eabb82b9a5ec86233edca5b8d87",
+      "canonical_sha256": "76ba17844e07afa35630c5ada503c72562e52eabb82b9a5ec86233edca5b8d87"
     },
     "skills/ask-ui-build/SKILL.md": {
       "kind": "skill",
       "skill": "ask-ui-build",
-      "sha256": "b2cb44b6c18ac9b59224a8cf02e0a5f66e36432628d1cc5366c2b71073e1c9a7",
-      "canonical_sha256": "b2cb44b6c18ac9b59224a8cf02e0a5f66e36432628d1cc5366c2b71073e1c9a7"
+      "sha256": "04ff02b4aa3b82dc38610da888412fe314e63fa2fbb4fd9a080addb49752067f",
+      "canonical_sha256": "04ff02b4aa3b82dc38610da888412fe314e63fa2fbb4fd9a080addb49752067f"
+    },
+    "skills/ask-ui-build/references/graphics-and-playback.md": {
+      "kind": "skill",
+      "skill": "ask-ui-build",
+      "sha256": "dee9277122b4f6875d803c71252e691296c7f86ed34b97a12a6a01578ad686db",
+      "canonical_sha256": "dee9277122b4f6875d803c71252e691296c7f86ed34b97a12a6a01578ad686db"
     },
     "skills/ask-ui-build/references/rendered-checks.md": {
       "kind": "skill",
       "skill": "ask-ui-build",
-      "sha256": "559a181c60c93dc40367e2643478c12bee69b616d2e4637fdabde6bdecafe9b6",
-      "canonical_sha256": "559a181c60c93dc40367e2643478c12bee69b616d2e4637fdabde6bdecafe9b6"
+      "sha256": "2530a4fcdc14d6af2ca86640298a6e64b9dedde9f5dd42c035e7ddb811dbfc3f",
+      "canonical_sha256": "2530a4fcdc14d6af2ca86640298a6e64b9dedde9f5dd42c035e7ddb811dbfc3f"
+    },
+    "skills/ask-ui-build/references/text-check.mjs": {
+      "kind": "skill",
+      "skill": "ask-ui-build",
+      "sha256": "249713475c042b96f38d618db5662de4cdbce757f1c506d11812b8f33f31c2a4",
+      "canonical_sha256": "249713475c042b96f38d618db5662de4cdbce757f1c506d11812b8f33f31c2a4"
     },
     "skills/ask-ui-review/SKILL.md": {
       "kind": "skill",
       "skill": "ask-ui-review",
-      "sha256": "082c4f85a321c20f2e8fdcfd58ccdf628025428249e1fee7994a9436c19b9115",
-      "canonical_sha256": "082c4f85a321c20f2e8fdcfd58ccdf628025428249e1fee7994a9436c19b9115"
+      "sha256": "2e511932c4ed0a44ebea7ccf2ca633e5fc152de8732c224f83f68fd837ed9809",
+      "canonical_sha256": "2e511932c4ed0a44ebea7ccf2ca633e5fc152de8732c224f83f68fd837ed9809"
     },
     "skills/ask-ui-review/references/review-questions.md": {
       "kind": "skill",
       "skill": "ask-ui-review",
-      "sha256": "de39f6872061b521cb0d63ab1ba86a3392004d61ed9d8a2ec9acc299c1134d76",
-      "canonical_sha256": "de39f6872061b521cb0d63ab1ba86a3392004d61ed9d8a2ec9acc299c1134d76"
+      "sha256": "68a58beb36eb4312332cfc4b015c8fc8744b177734c33e0ffe682d78379689ae",
+      "canonical_sha256": "68a58beb36eb4312332cfc4b015c8fc8744b177734c33e0ffe682d78379689ae"
     },
     "skills/code-visualization/SKILL.md": {
       "kind": "skill",
@@ -800,8 +812,8 @@
     "skills/review-output-quality/SKILL.md": {
       "kind": "skill",
       "skill": "review-output-quality",
-      "sha256": "4f4a08a5fa53656b679800faa46eddb45ba168a5166d8af964bb22fdcceab44a",
-      "canonical_sha256": "4f4a08a5fa53656b679800faa46eddb45ba168a5166d8af964bb22fdcceab44a"
+      "sha256": "ce93c4bb981aaad30576f41493ce6411fb3549063bca17d90b2e842cc0d7864a",
+      "canonical_sha256": "ce93c4bb981aaad30576f41493ce6411fb3549063bca17d90b2e842cc0d7864a"
     },
     "skills/review-router/SKILL.md": {
       "kind": "skill",
@@ -854,8 +866,8 @@
     "skills/skill-router/SKILL.md": {
       "kind": "skill",
       "skill": "skill-router",
-      "sha256": "112773809673954de99b585b0952d70f00322ed946fe15da3cb92ee2dbc43150",
-      "canonical_sha256": "112773809673954de99b585b0952d70f00322ed946fe15da3cb92ee2dbc43150"
+      "sha256": "2f46bce49d46a932ddb35ab6e29c79594254c6a8e92fccf8f10125c5bcf6f7e3",
+      "canonical_sha256": "2f46bce49d46a932ddb35ab6e29c79594254c6a8e92fccf8f10125c5bcf6f7e3"
     },
     "skills/spec-driven-development/SKILL.md": {
       "kind": "skill",
@@ -1292,38 +1304,44 @@
     "skills/ui-ux-design/SKILL.md": {
       "kind": "skill",
       "skill": "ui-ux-design",
-      "sha256": "4dc5dd16b5e2d202e0ca0cf2a9a50637a9bd03fc1d14083967fad823df558a8e",
-      "canonical_sha256": "4dc5dd16b5e2d202e0ca0cf2a9a50637a9bd03fc1d14083967fad823df558a8e"
+      "sha256": "0731e1da9215515f2995ed796929b5004e2d7df69a44bcf9ec7a37c28b140f75",
+      "canonical_sha256": "0731e1da9215515f2995ed796929b5004e2d7df69a44bcf9ec7a37c28b140f75"
     },
     "skills/ui-ux-design/references/anti-patterns.md": {
       "kind": "skill",
       "skill": "ui-ux-design",
-      "sha256": "06988d3040ee2bc2aceef61dbc4d4ac8989d68a7a7c15f700d44bd89c29fc33e",
-      "canonical_sha256": "06988d3040ee2bc2aceef61dbc4d4ac8989d68a7a7c15f700d44bd89c29fc33e"
+      "sha256": "a1d0d7be1c5de76dfbe712aa153a096bf9ab96e7fa2237a6033231e086699cd0",
+      "canonical_sha256": "a1d0d7be1c5de76dfbe712aa153a096bf9ab96e7fa2237a6033231e086699cd0"
     },
     "skills/ui-ux-design/references/decision-patterns.md": {
       "kind": "skill",
       "skill": "ui-ux-design",
-      "sha256": "4f039a84ed09205a29be5d7833d1d1800445f9ca309ed2d7fcac77bc43d8462d",
-      "canonical_sha256": "4f039a84ed09205a29be5d7833d1d1800445f9ca309ed2d7fcac77bc43d8462d"
+      "sha256": "2ad60d90227ba5d68f59d1955e51a6539b3f1361dd299815ce53672117484b5a",
+      "canonical_sha256": "2ad60d90227ba5d68f59d1955e51a6539b3f1361dd299815ce53672117484b5a"
     },
     "skills/ui-ux-design/references/principles.md": {
       "kind": "skill",
       "skill": "ui-ux-design",
-      "sha256": "b2d93adc5b27aa7b3f207e8fb6fe4cdc1699773aff50170d130b0ed09286e0ee",
-      "canonical_sha256": "b2d93adc5b27aa7b3f207e8fb6fe4cdc1699773aff50170d130b0ed09286e0ee"
+      "sha256": "38dbcdd0e1905cd4d87370490883c8cb412e246523c09321c76fb8a2cc23c20f",
+      "canonical_sha256": "38dbcdd0e1905cd4d87370490883c8cb412e246523c09321c76fb8a2cc23c20f"
     },
     "skills/ui-ux-design/references/ui-capability-contract.md": {
       "kind": "skill",
       "skill": "ui-ux-design",
-      "sha256": "65e41ccc87ea4a59e0b52bdb38b02e1e27b9dfaae1b180b3e80945d8e04634b7",
-      "canonical_sha256": "65e41ccc87ea4a59e0b52bdb38b02e1e27b9dfaae1b180b3e80945d8e04634b7"
+      "sha256": "667aed826dad00692003ebace4e8ef548f32fe82165d1c16e711186eb111f640",
+      "canonical_sha256": "667aed826dad00692003ebace4e8ef548f32fe82165d1c16e711186eb111f640"
+    },
+    "skills/ui-ux-design/references/visual-direction.md": {
+      "kind": "skill",
+      "skill": "ui-ux-design",
+      "sha256": "40aaf56401183462de9446933a44d5a6ebbaaf3c416b223c74bb36f0a26b6543",
+      "canonical_sha256": "40aaf56401183462de9446933a44d5a6ebbaaf3c416b223c74bb36f0a26b6543"
     },
     "skills/ui-ux-design/references/working-state.md": {
       "kind": "skill",
       "skill": "ui-ux-design",
-      "sha256": "547eef8f8c832dbc94a128493b1df38bd3e885bcdaf7e2a0b70f15cc29139a04",
-      "canonical_sha256": "547eef8f8c832dbc94a128493b1df38bd3e885bcdaf7e2a0b70f15cc29139a04"
+      "sha256": "11b0aa2123ec62be063015f2682a1738784c1c137e24b30d678bed83c6bcf3eb",
+      "canonical_sha256": "11b0aa2123ec62be063015f2682a1738784c1c137e24b30d678bed83c6bcf3eb"
     },
     "skills/verification-pattern-ledger/SKILL.md": {
       "kind": "skill",
@@ -1343,9 +1361,9 @@
     "AGENTS.md#agent-spectrum-kernel": {
       "path": "AGENTS.md",
       "marker": "agent-spectrum-kernel",
-      "sha256": "7155d96ea759ec9156b3de0f02f4a1d5f92378a56211ddffe1083800118bbaa0",
-      "canonical_sha256": "7155d96ea759ec9156b3de0f02f4a1d5f92378a56211ddffe1083800118bbaa0",
-      "source_sha256": "78d8420ccbf91c562d437c4ee05e76db1798c6d0a907ef698d18a426053cdcfd"
+      "sha256": "0deb4030b965eb99c0d3f44803cf86549c952895ee696086fc2ac2f6b404f6bb",
+      "canonical_sha256": "0deb4030b965eb99c0d3f44803cf86549c952895ee696086fc2ac2f6b404f6bb",
+      "source_sha256": "caa09a7969f0a26d7f1d4d884c6ac26e66304d51dd8f4e433c20b9c94b7ed4ad"
     }
   },
   "managed_hooks": [],
@@ -1571,7 +1589,15 @@
         "content": null,
         "sha256": null
       },
+      "skills/ask-ui-build/references/graphics-and-playback.md": {
+        "content": null,
+        "sha256": null
+      },
       "skills/ask-ui-build/references/rendered-checks.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ask-ui-build/references/text-check.mjs": {
         "content": null,
         "sha256": null
       },
@@ -2140,6 +2166,10 @@
         "sha256": null
       },
       "skills/ui-ux-design/references/ui-capability-contract.md": {
+        "content": null,
+        "sha256": null
+      },
+      "skills/ui-ux-design/references/visual-direction.md": {
         "content": null,
         "sha256": null
       },
