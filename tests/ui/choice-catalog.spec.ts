@@ -57,6 +57,28 @@ for(const profile of ['guided','dense'])test.describe(`choice catalog ${profile}
   test('rating invalid restored values and readonly remain visible without extra actions',async({page})=>{
    await page.locator('#bad-rating').click();const rating=page.locator('ui-rating');await expect(page.locator('#rating-model')).toHaveText('9');await expect(rating).toContainText('範囲');await page.getByLabel('読取り専用',{exact:true}).check();await expect(rating.getByRole('radio').first()).toBeDisabled();await expect(rating.getByRole('button',{name:'評価を解除',exact:true})).toBeDisabled();await expect(page.locator('#rating-model')).toHaveText('9');
   });
+  test('equivalent palette colors report a duplicate and recover the saved selection',async({page})=>{
+   const picker=page.locator('ui-color-picker');
+   const pressed=picker.locator('[aria-pressed=true]');
+   const duplicate=page.getByLabel('赤の別表記を追加');
+   await page.getByLabel('透明度を許可',{exact:true}).uncheck();
+   await picker.getByRole('button',{name:'赤',exact:true}).click();
+   await duplicate.check();
+   await expect(pressed).toHaveCount(0);
+   await expect(page.locator('#color-error')).toContainText('重複');
+   await duplicate.uncheck();
+   await expect(page.locator('#color-error')).toHaveCount(0);
+   await expect(pressed).toHaveAccessibleName('赤');
+   await picker.getByRole('button',{name:'青',exact:true}).press('Space');
+   await expect(pressed).toHaveAccessibleName('青');
+   const input=page.locator('#color-text');
+   await input.fill('#f00');
+   await input.press('Tab');
+   await expect(pressed).toHaveAccessibleName('赤');
+   await input.fill('#abcdef');
+   await input.press('Tab');
+   await expect(pressed).toHaveCount(0);
+  });
   test('color focus and fast fill keep incomplete text, then real palette/alpha recover it',async({page})=>{
    const picker=page.locator('ui-color-picker'),raw=page.locator('#color-text');const handle=await raw.elementHandle();await raw.fill('hsl(');await expect(raw).toHaveValue('hsl(');await expect(page.locator('#color-model')).toHaveText('hsl(');await expect(raw).toHaveAttribute('aria-invalid','true');await page.locator('#outside').focus();await expect(raw).toHaveValue('hsl(');await picker.getByRole('button',{name:'透明な赤',exact:true}).click();await expect(page.locator('#color-model')).toHaveText(/^hsla\(/);await expect(raw).not.toHaveAttribute('aria-invalid','true');const alpha=page.locator('#color-alpha');await alpha.focus();await page.keyboard.press('Home');await expect(page.locator('#color-model')).toHaveText(/^hsla\(.*0\)$/);await page.keyboard.press('End');await expect(page.locator('#color-model')).toHaveText(/^hsl\(/);expect(await raw.evaluate((e,old)=>e===old,handle)).toBe(true);
   });

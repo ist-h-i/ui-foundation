@@ -200,11 +200,14 @@ export class ColorPicker extends ValueControl<string> implements Validator {
   protected readonly display = computed(() => this.editing() ? this.editorText() : this.color() ? formatColor(this.color()!, this.format()) : this.current());
   protected readonly configurationError = computed(() => {
     if (![this.uiEffective_valueLabel(), this.uiEffective_freeLabel(), this.uiEffective_alphaLabel(), this.uiEffective_paletteLabel()].every(value => value.trim()) || !['hex', 'rgb', 'hsl'].includes(this.format())) return this.uiRuntimeText_ColorPicker("uiFoundation.colorPicker.checkTheColorFormatAndControlDescription");
+    const paletteError = () => this.uiRuntimeText_ColorPicker("uiFoundation.colorPicker.checkThePaletteSFormatOpacityAndDescriptionsAndCheckForDuplicates");
     const seen = new Set<string>();
     for (const choice of this.palette()) {
       const color = parseColor(choice.value);
-      if (!color || !this.allowAlpha() && color.alpha < 1 || choice.label !== undefined && !choice.label.trim() || seen.has(choice.value)) return this.uiRuntimeText_ColorPicker("uiFoundation.colorPicker.checkThePaletteSFormatOpacityAndDescriptionsAndCheckForDuplicates");
-      seen.add(choice.value);
+      if (!color || !this.allowAlpha() && color.alpha < 1 || choice.label !== undefined && !choice.label.trim()) return paletteError();
+      const key = formatColor(color, 'hex');
+      if (seen.has(key)) return paletteError();
+      seen.add(key);
     }
     return null;
   });
