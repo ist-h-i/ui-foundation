@@ -42,6 +42,7 @@ test('media and visualization sizes can override the shared viewport independent
   assert.equal(dense['size.table-viewport'].value, '480px');
 });
 
+// @trace {"kind":"specification","artifact_id":"design__profiles--specification","item_id":"profiles","observed_revision":1}
 test('required component dimensions resolve for both profiles and reject missing mappings', () => {
   const result = resolve();
   for (const [name, guided, dense] of [
@@ -124,6 +125,7 @@ test('prose-only edits cannot infer or alter token values', () => {
   assert.equal(renderTailwind(changed), renderTailwind(original));
 });
 
+// @trace {"kind":"specification","artifact_id":"design__tokens--specification","item_id":"tokens","observed_revision":1}
 test('tokens and Tailwind are deterministic and respond to direct primitive references', () => {
   const original = resolve();
   assert.equal(renderTokens(resolve()), renderTokens(original));

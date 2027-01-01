@@ -1,4 +1,4 @@
-<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-review-compact-v1","r":"ask-3.0.0","s":"c662c2a927a527153b0fdaf1d39d179604b5e1ef106fae8ea9d539626542f25a","p":"361ce3501933d60358f66672616d4f4fc7b44a48c5f595c84556df43ab41b127","rc":"review-router,review-ai-quality,review-final-merge-gate,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
+<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-review-compact-v1","r":"ask-3.0.0","s":"1790cce1d4c92843056f0bfce431fce4082e7b5f20fa64224207f4b48619e192","p":"5855ab139ef2a93c79ac32e4df02a1545b062ab63322280753488cd12f2f0a87","rc":"review-router,review-ai-quality,review-final-merge-gate,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
 ---
 description: Review a diff or output with the Codex compact ASK profile.
 ---

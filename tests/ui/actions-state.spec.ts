@@ -5,6 +5,7 @@ for(const profile of ['guided','dense']) test.describe('操作 '+profile,()=>{
    await page.goto('/catalog/actions');
    await page.getByLabel('表示設定',{exact:true}).selectOption(profile);
  });
+ // @trace {"kind":"specification","artifact_id":"actions__busy--specification","item_id":"busy","observed_revision":1,"check_kind":"e2e"}
  test('再取得の処理中もフォーカスと名前を保ち、連打と二重送信を防ぐ', async ({page}) => {
    const retry = page.getByRole('button', {name: '一覧を再取得する', exact: true});
    const finish = page.getByRole('button', {name: '再取得の結果を返す', exact: true});
@@ -93,6 +94,7 @@ for(const profile of ['guided','dense']) test.describe('操作 '+profile,()=>{
    await expect(page.getByTestId('segment-value')).toContainText('"history" / 要確認');
  });
 
+ // @trace {"kind":"specification","artifact_id":"actions__copy--specification","item_id":"copy","observed_revision":1,"check_kind":"e2e"}
  test('CopyButtonは実Clipboard APIを書き、成功と2秒の結果表示を制御',async({page,browserName,headless})=>{
    // The bundled Playwright browsers isolate the clipboard in headless mode.
    expect(headless).toBe(true);

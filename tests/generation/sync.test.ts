@@ -115,6 +115,7 @@ test('default profile and labels are generated as usable application metadata', 
   assert.equal((await checkProject({ root })).valid, true);
 });
 
+// @trace {"kind":"specification","artifact_id":"generation__sync--specification","item_id":"sync","observed_revision":1,"check_kind":"integration"}
 test('manual edits are detected and preserved, including Skill edits', async t => {
   for (const path of ['.ui/generated/angular/styles.css', '.agents/skills/project-ui/SKILL.md']) {
     const { root } = await project(t);
