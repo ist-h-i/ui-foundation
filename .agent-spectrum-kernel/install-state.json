@@ -9,7 +9,7 @@
   "source": {
     "name": "agent-spectrum-kernel",
     "version": "3.0.0",
-    "git_revision": "547c3d79a8ffd5bbd538672d43a42e48a06d644f"
+    "git_revision": "46a29ae5a38b7d552d2c2861da98326334aab815"
   },
   "selected_profile": "core",
   "installed_skills": [
@@ -1417,8 +1417,8 @@
     "skills/traceability-visualization/references/wiki-map.html": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "18eb9b7215169841dbdccae3754e6a7e5535112cd0790fadc44de6a45a20c024",
-      "canonical_sha256": "18eb9b7215169841dbdccae3754e6a7e5535112cd0790fadc44de6a45a20c024"
+      "sha256": "57500be59c17100ecfc6526afbae891fad3d794697138ff1cfdef1ae504f452c",
+      "canonical_sha256": "57500be59c17100ecfc6526afbae891fad3d794697138ff1cfdef1ae504f452c"
     },
     "skills/traceability-visualization/references/wiki-map.js": {
       "kind": "skill",

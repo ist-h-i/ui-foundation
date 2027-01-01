@@ -1,4 +1,4 @@
-<!-- ASK_CLAUDE_FIXED_ENTRY_PROFILE {"v":"1.2","m":"verification","k":"c","r":"ask-3.0.0","p":"e1eff39522abc77f5e3c4d3bcc986687d91e24006f4c624a899594905ec5b113","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
+<!-- ASK_CLAUDE_FIXED_ENTRY_PROFILE {"v":"1.2","m":"verification","k":"c","r":"ask-3.0.0","p":"4c8387e91a761f53a149403b1d0571fb3d415bca24c9fb41d1b750d1465a2e31","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
 ---
 description: Verify behavior through the fixed-entry Agent Spectrum Kernel profile.
 ---
