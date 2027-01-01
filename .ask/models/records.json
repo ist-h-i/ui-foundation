@@ -26,6 +26,12 @@
         "kind": "requirement",
         "artifact_id": "design__profiles--requirement",
         "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "design__sources--contract",
+        "observed_revision": 1
       }
     ],
     "note": "参照元 docs/design.md。検査候補 tests/config/config.test.ts。実行結果は別に確認する。",
@@ -61,7 +67,24 @@
       }
     ],
     "note": "参照元 docs/implementation-plan.md。検査候補 tests/config/config.test.ts。実行結果は別に確認する。",
-    "item_id": "tokens"
+    "item_id": "tokens",
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "design__profiles--specification",
+        "observed_revision": 1,
+        "item_id": "profiles"
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "implementation_constraint",
+        "artifact_id": "design__semantic-use--implementation-constraint",
+        "observed_revision": 1
+      }
+    ]
   },
   {
     "kind": "requirement",
@@ -93,7 +116,32 @@
       }
     ],
     "note": "参照元 docs/implementation-plan.md。検査候補 tests/generation/sync.test.ts。実行結果は別に確認する。",
-    "item_id": "sync"
+    "item_id": "sync",
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "implementation_constraint",
+        "artifact_id": "generation__exclusive-write--implementation-constraint",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "design__tokens--specification",
+        "observed_revision": 1,
+        "item_id": "tokens"
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "generation__commands--contract",
+        "observed_revision": 1
+      }
+    ]
   },
   {
     "kind": "requirement",
@@ -125,7 +173,21 @@
       }
     ],
     "note": "参照元 docs/ui-components.md。検査候補 tests/ui/actions-state.spec.ts。既定の動作には適用しない。",
-    "item_id": "busy"
+    "item_id": "busy",
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "workflow__outcome--domain-rule",
+        "observed_revision": 1
+      }
+    ]
   },
   {
     "kind": "requirement",
@@ -157,7 +219,15 @@
       }
     ],
     "note": "参照元 tests/ui/actions-state.spec.ts。検査候補 tests/ui/actions-state.spec.ts。実行結果は別に確認する。",
-    "item_id": "copy"
+    "item_id": "copy",
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "angular__state-io--adr",
+        "observed_revision": 1
+      }
+    ]
   },
   {
     "kind": "requirement",
@@ -189,6 +259,2560 @@
       }
     ],
     "note": "参照元 tests/ui/layout-catalog.spec.ts。検査候補 tests/ui/layout-catalog.spec.ts。実行結果は別に確認する。",
-    "item_id": "page"
+    "item_id": "page",
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "integration__screen-state--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "adr",
+    "artifact_id": "overlay__escape--adr",
+    "revision": 1,
+    "title": "ADR 0001　子が処理しなかった Escape を最上位だけで扱う",
+    "status": "accepted",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "decided_at": "2026-10-05",
+    "note": "docs/adr/0001-overlay-escape.md。入力の取消しと IME 変換を優先する。キー以外の終了経路は別に確認する。"
+  },
+  {
+    "kind": "adr",
+    "artifact_id": "collections__cdk--adr",
+    "revision": 1,
+    "title": "ADR 0002　仮想化とドラッグには CDK の公開 API を使う",
+    "status": "accepted",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "decided_at": "2026-10-06",
+    "note": "docs/adr/0002-collections-cdk.md。行の高さと選択状態の所有者を明示し、内部 DOM の変更を避ける。"
+  },
+  {
+    "kind": "adr",
+    "artifact_id": "collections__native-tab--adr",
+    "revision": 1,
+    "title": "ADR 0003　編集可能な仮想行でブラウザーの Tab 順を保つ",
+    "status": "accepted",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "decided_at": "2026-10-14",
+    "note": "docs/adr/0003-virtual-native-tab.md。固定行の配置と再測定を担当する。空行をまたぐ探索の負荷は投影内容に依存する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "collections__cdk--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "adr",
+    "artifact_id": "collections__controlled-radio--adr",
+    "revision": 1,
+    "title": "ADR 0004　仮想行のラジオボタンは画面外を含む選択モデルに接続する",
+    "status": "accepted",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "decided_at": "2026-10-14",
+    "note": "docs/adr/0004-virtual-controlled-radio.md。描画済みの行だけでは外部変更や削除後の選択値を決められない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "collections__native-tab--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "adr",
+    "artifact_id": "locale__default-language--adr",
+    "revision": 1,
+    "title": "ADR 0005　生成言語を明示し、既存 YAML の省略時の挙動を保つ",
+    "status": "accepted",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "decided_at": "2026-11-06",
+    "note": "docs/adr/0005-generated-default-language.md。新規 init は英語。既存の default_language 省略時は日本語を維持する。"
+  },
+  {
+    "kind": "adr",
+    "artifact_id": "angular__state-io--adr",
+    "revision": 1,
+    "title": "ADR 0006　モデル、部品と外部入出力の責任を分ける",
+    "status": "accepted",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "decided_at": "2026-11-20",
+    "note": "docs/adr/0006-angular-state-and-io.md。部品が表示やリソースの寿命を管理し、利用アプリが保存や Undo の成否を確かめる。"
+  },
+  {
+    "kind": "adr",
+    "artifact_id": "icons__loading--adr",
+    "revision": 1,
+    "title": "ADR 0007　描画とアイコンのデータを分離する",
+    "status": "accepted",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "decided_at": "2026-11-25",
+    "note": "docs/adr/0007-generated-icon-loading.md。単独利用で必要な形だけを登録できるようにする。"
+  },
+  {
+    "kind": "adr",
+    "artifact_id": "angular__feature-entries--adr",
+    "revision": 1,
+    "title": "ADR 0008　用途と外部依存で Angular の公開入口を分ける",
+    "status": "accepted",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "decided_at": "2026-12-08",
+    "note": "docs/adr/0008-angular-feature-entries.md。遅延読込だけでは TypeScript の型解決に必要な依存を減らせない。",
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "icons__loading--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "adr",
+    "artifact_id": "motion__optional--adr",
+    "revision": 1,
+    "title": "ADR 0009　開閉や並べ替えの動きを画面ごとに選ぶ",
+    "status": "proposed",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "created_at": "2026-12-15",
+    "note": "docs/adr/0009-optional-motion.md。原典の状態は提案。表示の補間と操作の確定が分かれる理由を追う。"
+  },
+  {
+    "kind": "adr",
+    "artifact_id": "interaction__execution--adr",
+    "revision": 1,
+    "title": "ADR 0010　直接操作の確定と非同期処理の結果を区別する",
+    "status": "proposed",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "created_at": "2026-12-16",
+    "note": "docs/adr/0010-interaction-and-execution.md。原典の状態は提案。操作の中断と業務処理の取消しを区別する背景。"
+  },
+  {
+    "kind": "adr",
+    "artifact_id": "drawing__history--adr",
+    "revision": 1,
+    "title": "ADR 0011　図面、履歴と描画方式を分ける",
+    "status": "proposed",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "created_at": "2026-12-16",
+    "note": "docs/adr/0011-drawing-editor.md。原典の状態は提案。SVG と Canvas の描画を同一文書で比較する理由を追う。"
+  },
+  {
+    "kind": "adr",
+    "artifact_id": "playback__clock--adr",
+    "revision": 1,
+    "title": "ADR 0012　同じ時刻から UI、図形、データを再生する",
+    "status": "proposed",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "created_at": "2026-12-16",
+    "note": "docs/adr/0012-playback.md。原典の状態は提案。時刻、表示、文書への反映の違いを追う。"
+  },
+  {
+    "kind": "adr",
+    "artifact_id": "integration__screen-state--adr",
+    "revision": 1,
+    "title": "ADR 0013　複数の画面をまたぐ状態と副作用を分ける",
+    "status": "accepted",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "decided_at": "2026-12-21",
+    "note": "docs/adr/0013-dynamic-ui-integration.md。docs/verification/dynamic-ui-standard.ja.md の開発版の標準例5用途に適用。実サービスでの認可や保存は利用先が担う。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "angular__state-io--adr",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "angular__feature-entries--adr",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "motion__optional--adr",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "interaction__execution--adr",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "drawing__history--adr",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "playback__clock--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "requirement",
+    "artifact_id": "foundation__shared-meaning--requirement",
+    "revision": 1,
+    "title": "利用状況に合わせて画面を変えても、状態や操作、復旧の意味を保つ",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "docs/project-brief.ja.md「維持する意味」。色だけに頼らず、比較に必要な情報と操作先を残す。"
+  },
+  {
+    "kind": "requirement",
+    "artifact_id": "angular__catalog--requirement",
+    "revision": 1,
+    "title": "要求した部品と共通基盤を実際に操作できるようにする",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "docs/project-brief.ja.md と docs/ui-library-matrix.json。原要求181行は制御項目の単位。公開部品数や現行版の試験結果とは別に扱う。"
+  },
+  {
+    "kind": "requirement",
+    "artifact_id": "workflow__continuity--requirement",
+    "revision": 1,
+    "title": "一部の取得や保存に問題があっても、正常な領域と入力を残して復旧できるようにする",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "docs/project-brief.ja.md、docs/implementation-plan.md の「UIの接続と比較」。影響する範囲と継続条件を利用者に伝える。"
+  },
+  {
+    "kind": "domain_rule",
+    "artifact_id": "workflow__outcome--domain-rule",
+    "revision": 1,
+    "title": "応答がなければ結果を保留し、保存、再送、取消しの可否は利用アプリが判断する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "enforcement": "required",
+    "note": "docs/project-brief.ja.md。UI の連打抑止だけでは二重更新を防げない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "workflow__continuity--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "angular__state-io--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "domain_rule",
+    "artifact_id": "workflow__drafts--domain-rule",
+    "revision": 1,
+    "title": "表示中の仮値、編集中の下書き、確定した変更と保存済みの版を区別する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "enforcement": "required",
+    "note": "docs/adr/0013-dynamic-ui-integration.md。対象の置換や削除の前に失う入力を確かめ、破棄を自動保存の契機にしない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "workflow__continuity--requirement",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "integration__screen-state--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "domain_rule",
+    "artifact_id": "accessibility__focus--domain-rule",
+    "revision": 1,
+    "title": "文字を拡大しても現在のフォーカスと操作先を見える状態に保つ",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "enforcement": "required",
+    "note": "docs/design.md「操作と確認」。320 CSS px、文字200%とその組合せで重なりや見切れを調べる。適合の実測結果は条件ごとに必要。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "foundation__shared-meaning--requirement",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "implementation_constraint",
+    "artifact_id": "design__semantic-use--implementation-constraint",
+    "revision": 1,
+    "title": "部品と画面は用途別のセマンティックを参照する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "enforcement": "required",
+    "note": "docs/design.md「生成と利用」。レイアウトの比率や座標と、色や余白の具体値を区別する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "design__tokens--requirement",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "architecture_constraint",
+    "artifact_id": "angular__pure-models--architecture-constraint",
+    "revision": 1,
+    "title": "状態を計算するモデルから Angular と描画エンジンを分離する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "enforcement": "required",
+    "note": "docs/adr/0006-angular-state-and-io.md。ローカル参照を再帰的に調べる。JSON と日付の計算には個別に認められた依存がある。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "angular__state-io--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "architecture_constraint",
+    "artifact_id": "angular__public-imports--architecture-constraint",
+    "revision": 1,
+    "title": "用途別の公開入口から必要な依存だけをたどれるようにする",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "enforcement": "required",
+    "note": "docs/adr/0008-angular-feature-entries.md、src/angular-entries.json。型、再公開、遅延 import、worker も含む。全件入口 index は既存利用向けに残す。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "angular__feature-entries--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "contract",
+    "artifact_id": "design__sources--contract",
+    "revision": 1,
+    "title": "単一 YAML と分割した設定から、全プロファイルと検査方針を同じ規則で解決する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "docs/design.md「分割設定の構成」。設定片は設定本体のディレクトリ以下。出力先と検査対象はアプリのルート基準。参照の入れ子や二重定義は拒否する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "design__profiles--requirement",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "contract",
+    "artifact_id": "generation__commands--contract",
+    "revision": 1,
+    "title": "利用アプリのルートで設定の作成、調査、移行、同期と検査を行う",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "docs/commands.ja.md。init は既存設定を保護し、アプリ固有の検査設定を作る。inspect、diff、explain は読み取り専用。開発元の承認と例外は引き継がない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "generation__sync--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "design__sources--contract",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "locale__default-language--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "implementation_constraint",
+    "artifact_id": "generation__exclusive-write--implementation-constraint",
+    "revision": 1,
+    "title": "同期と移行を同じルートで排他し、中断の跡を時刻や PID だけで消さない",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "enforcement": "required",
+    "note": "docs/design.md と docs/commands.ja.md。dry-run もロックを取る。通常の書き込みエラーでは復元を試みるが、強制終了時の自動復元は保証しない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "generation__sync--requirement",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "generation__split--specification",
+    "item_id": "split",
+    "revision": 1,
+    "title": "移行時に設定と解決結果を照合し、分割先の競合や編集中の変更を保護する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/commands.ja.md「既存設定の分割と復元」。migrate --split は生成物を更新しない。移行後は再同期前に diff と check を比較する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "generation__commands--contract",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "design__sources--contract",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "implementation_constraint",
+        "artifact_id": "generation__exclusive-write--implementation-constraint",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "generation__sync--specification",
+        "observed_revision": 1,
+        "item_id": "sync"
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "generation__inspect--specification",
+    "item_id": "inspect",
+    "revision": 1,
+    "title": "設定値の定義位置、部品の公開入口や前回の同期からの変更を調べる",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/commands.ja.md「設定と変更の影響を調べる」。inspect の直接宣言と継承元、diff と実際の同期結果を区別する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "generation__commands--contract",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "design__profiles--specification",
+        "observed_revision": 1,
+        "item_id": "profiles"
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "generation__sync--specification",
+        "observed_revision": 1,
+        "item_id": "sync"
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "architecture_constraint",
+        "artifact_id": "angular__public-imports--architecture-constraint",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "generation__guidance--specification",
+    "item_id": "guidance",
+    "revision": 1,
+    "title": "採用済みの設定から設計指針と利用先の文脈を生成し、画面の構成は機能ごとに決める",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/design.md「画面構成とAI」、skills/ui-development/SKILL.md。文章からトークン値や業務フローを推定しない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "foundation__shared-meaning--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "design__profiles--specification",
+        "observed_revision": 1,
+        "item_id": "profiles"
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "generation__sync--specification",
+        "observed_revision": 1,
+        "item_id": "sync"
+      }
+    ]
+  },
+  {
+    "kind": "contract",
+    "artifact_id": "checks__source-scope--contract",
+    "revision": 1,
+    "title": "設定したソースだけを検査し、未設定、対象外、既存の指摘と新規違反を区別する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "docs/static-checks.ja.md。check は生成一致も確認する。同梱の check-ui.cjs は設定と生成済み方針を照合してソースを検査する。--baseline は基準を自動更新しない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "generation__commands--contract",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "generation__sync--specification",
+        "observed_revision": 1,
+        "item_id": "sync"
+      }
+    ]
+  },
+  {
+    "kind": "domain_rule",
+    "artifact_id": "checks__uncertainty--domain-rule",
+    "revision": 1,
+    "title": "静的に確定できない値は警告として残し、理由と再確認条件を追う",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "enforcement": "required",
+    "note": "docs/static-checks.ja.md、docs/ui-warning-reviews.ja.md。警告だけでは違反も安全性も確定できない。コードや根拠が変われば以前の分類を見直す。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "checks__source-scope--contract",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "checks__semantic-values--specification",
+    "item_id": "semantic-values",
+    "revision": 1,
+    "title": "テンプレート、TypeScript、CSS と SCSS からデザイン値とその供給元をたどる",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/static-checks.ja.md。構造値、用途別トークン、固定値を区別する。外部スタイルや動的な最終表示はブラウザーで別に確かめる。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "checks__source-scope--contract",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "implementation_constraint",
+        "artifact_id": "design__semantic-use--implementation-constraint",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "checks__uncertainty--domain-rule",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "checks__public-boundary--specification",
+    "item_id": "public-boundary",
+    "revision": 1,
+    "title": "公開入口と生成内部への直接 import、検査範囲外の自作部品と外部部品を区別する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/static-checks.ja.md、docs/commands.ja.md。解決した参照先に基づいて公開入口を案内する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "checks__source-scope--contract",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "architecture_constraint",
+        "artifact_id": "angular__public-imports--architecture-constraint",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "checks__uncertainty--domain-rule",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "checks__translations--specification",
+    "item_id": "translations",
+    "revision": 1,
+    "title": "明示した辞書、関数と pipe で表示文言、ID、引数を検査する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/static-checks.ja.md「翻訳漏れの検査」。アプリの i18n 設定で有効化し、実行時にしか分からない値を警告として残す。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "checks__source-scope--contract",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "checks__uncertainty--domain-rule",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "contract",
+    "artifact_id": "distribution__package--contract",
+    "revision": 1,
+    "title": "配布候補から独立した利用アプリを組み立て、入口の依存、配信資産と同梱文書を照合する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "docs/implementation-plan.md、docs/ui-library-consumer-guide.ja.md。実際の生成先で strict AOT、任意エンジン、worker、ライセンスを確認する。公開状況は別に確かめる。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "architecture_constraint",
+        "artifact_id": "angular__public-imports--architecture-constraint",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "generation__sync--specification",
+        "observed_revision": 1,
+        "item_id": "sync"
+      }
+    ]
+  },
+  {
+    "kind": "contract",
+    "artifact_id": "verification__evidence--contract",
+    "revision": 1,
+    "title": "生成の一致、モデル検査、実操作、描画、アクセシビリティと目視の結果を分ける",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "docs/implementation-plan.md、docs/verification-tools.ja.md。実行版、環境と対象状態を特定する。カタログや自動検査だけでは実利用者の理解を確かめられない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "foundation__shared-meaning--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "checks__source-scope--contract",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "distribution__package--contract",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "contract",
+    "artifact_id": "locale__messages--contract",
+    "revision": 1,
+    "title": "表示言語と方向を切り替えても保持中の値を変えず、安定 ID と名前付き引数で翻訳する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "docs/ui-library-runtime-foundation-spec.ja.md、docs/ui-message-migration.ja.md。新規設定は英語が既定。既存設定で言語を省略した場合は日本語。アプリが渡す本文は利用先が翻訳する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "foundation__shared-meaning--requirement",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "locale__default-language--adr",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "checks__translations--specification",
+        "item_id": "translations",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "contract",
+    "artifact_id": "icons__registry--contract",
+    "revision": 1,
+    "title": "利用する形を登録し、アイコンの名前と描画先を解決する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "docs/adr/0007-generated-icon-loading.md、docs/ui-library-consumer-guide.ja.md「アイコンの登録」。既定セットや Lucide 連携の読込範囲を個別登録と区別する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "icons__loading--adr",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "architecture_constraint",
+        "artifact_id": "angular__public-imports--architecture-constraint",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "contract",
+    "artifact_id": "forms__values--contract",
+    "revision": 1,
+    "title": "フォームの値、入力途中の文字、検証結果とリセットを区別する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "docs/ui-library-runtime-foundation-spec.ja.md。CVA の値、disabled、touched と Validator を結び、部品内の移動で updateOn:blur を確定しない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "workflow__continuity--requirement",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "locale__messages--contract",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "layout__composition--specification",
+    "item_id": "composition",
+    "revision": 1,
+    "title": "領域の幅に応じてカード、列、タブと開閉領域を組み合わせ、入力とフォーカスを保つ",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-components.md「画面内での組み合わせ」「配置とコンテナ」。非表示化する領域のフォーカスを確認する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "implementation_constraint",
+        "artifact_id": "design__semantic-use--implementation-constraint",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "layout__page--specification",
+        "observed_revision": 1,
+        "item_id": "page"
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "actions__appearance--specification",
+    "item_id": "appearance",
+    "revision": 1,
+    "title": "操作の強調度と危険性を別に指定し、折り畳んだメニューにも操作の意味を残す",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-components.md「操作群と退避先の表示」。選択、無効と処理中を区別し、危険色だけで確認を済ませない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "foundation__shared-meaning--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "implementation_constraint",
+        "artifact_id": "design__semantic-use--implementation-constraint",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "actions__busy--specification",
+        "observed_revision": 1,
+        "item_id": "busy"
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "display__content--specification",
+    "item_id": "content",
+    "revision": 1,
+    "title": "コードや長文を必要に応じて展開し、整形できない原文も読めるようにする",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-components.md「文字・情報・数値表示」。CodeBlock はソースを文字として表示する。コピー拒否後の範囲選択は別の課題。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "actions__copy--specification",
+        "observed_revision": 1,
+        "item_id": "copy"
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "display__reading--specification",
+    "item_id": "reading",
+    "revision": 1,
+    "title": "文章、統計値と図の要点を読み、選択した時点を表と照合できるようにする",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-components.md「ReadingPlot」、docs/ui-library-consumer-guide.ja.md。観測値の欠損や訂正をどう扱うかは利用先が決める。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "foundation__shared-meaning--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "implementation_constraint",
+        "artifact_id": "design__semantic-use--implementation-constraint",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "locale__messages--contract",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "navigation__location--specification",
+    "item_id": "location",
+    "revision": 1,
+    "title": "現在地と明示した移動を分け、手動スクロールでフォーカスや履歴を変更しない",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-components.md「Navigation / Breadcrumb / NavigationItem」、docs/adr/0013-dynamic-ui-integration.md。章の表示と章リンクの操作を区別する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "integration__screen-state--adr",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "navigation__menus--specification",
+    "item_id": "menus",
+    "revision": 1,
+    "title": "キーボードで項目を選び、階層を戻ると親項目に復帰する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-components.md「MenuとOverlay」、docs/ui-library-navigation-expansion-spec.ja.md。無効項目は実行せず、RTL では階層の方向を合わせる。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "overlay__escape--adr",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "navigation__location--specification",
+        "item_id": "location",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "domain_rule",
+    "artifact_id": "overlay__dismissal--domain-rule",
+    "revision": 1,
+    "title": "未処理の Escape は最上位だけに渡し、子の取消し、IME 変換と終了保留を尊重する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "enforcement": "required",
+    "note": "docs/adr/0001-overlay-escape.md。終了保留中も下位へ同じキーを流さない。OS からの終了要求には同じ保証を置かない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "overlay__escape--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "overlay__modal--specification",
+    "item_id": "modal",
+    "revision": 1,
+    "title": "ダイアログや引き出しを閉じる前に保留や未保存の有無を判断できるようにする",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-components.md「Dialogの拡張と各種Dialog」「端の領域と浮動表示」。親が終了の可否を決める。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "workflow__continuity--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "overlay__dismissal--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "navigation__menus--specification",
+        "item_id": "menus",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "overlay__floating--specification",
+    "item_id": "floating",
+    "revision": 1,
+    "title": "起点に合わせて補足、確認や案内を表示し、終了時に利用者の移動先を尊重する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-floating-expansion-spec.ja.md。起点の消失、表示待ち、終了保留を各部品の契約で扱う。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "overlay__dismissal--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "overlay__modal--specification",
+        "item_id": "modal",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "feedback__regions--specification",
+    "item_id": "regions",
+    "revision": 1,
+    "title": "空、取得中、失敗、結果不明を区別し、影響する領域だけで復旧方法を示す",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-components.md「AsyncRegion」「ActionFeedback」「通知一覧と状態表示」。再試行や継続の可否はアプリの判断を受け取る。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "workflow__continuity--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "workflow__outcome--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "actions__busy--specification",
+        "observed_revision": 1,
+        "item_id": "busy"
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "feedback__notifications--specification",
+    "item_id": "notifications",
+    "revision": 1,
+    "title": "一時通知の消去条件や停止中の残り時間を管理し、既読の変更を伝える",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-components.md「Snackbar・Toast・通知ホスト」「通知一覧と状態表示」。確認が必要な情報には通知一覧など再確認できる場所を用意する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "feedback__regions--specification",
+        "item_id": "regions",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "forms__fields--specification",
+    "item_id": "fields",
+    "revision": 1,
+    "title": "入力欄の名前、必須条件、ヒントとエラーを同じ操作対象に関連付ける",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-form-expansion-spec.ja.md。狭い幅で縦に並べても入力を移し替えず、修正先をたどれるようにする。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "forms__values--contract",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "forms__structured--specification",
+    "item_id": "structured",
+    "revision": 1,
+    "title": "数値、検索、マスク、ワンタイムコードとタグの未完成入力を勝手に補正しない",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-form-expansion-spec.ja.md、docs/ui-components.md「構造化入力とフォーム操作」。形式に合わない入力と確定値を区別する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "forms__values--contract",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "forms__fields--specification",
+        "item_id": "fields",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "forms__choice--specification",
+    "item_id": "choice",
+    "revision": 1,
+    "title": "範囲や色を入力し、不正な値と選べない候補を識別して修正できるようにする",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-choice-expansion-spec.ja.md。ColorPicker は表記が違っても同じ色の候補を重複として扱う。tests/ui/choice-catalog.spec.ts に復旧例がある。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "forms__values--contract",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "forms__fields--specification",
+        "item_id": "fields",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "forms__selection--specification",
+    "item_id": "selection",
+    "revision": 1,
+    "title": "未選択、選択値と現在の候補を区別し、絞り込んだ後にも選択を追えるようにする",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-components.md「フォームと候補入力」、docs/ui-library-collection-expansion-spec.ja.md。候補の移動と確定、無効と選択上限を別に扱う。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "forms__values--contract",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "overlay__escape--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "forms__steps--specification",
+    "item_id": "steps",
+    "revision": 1,
+    "title": "段階の移動や編集の確定を要求し、保留中は入力と実際の経路を保つ",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-choice-expansion-spec.ja.md。Wizard では移動条件の変更を確かめ、InlineEdit では古い要求の結果を新しい対象に使わない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "forms__values--contract",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "workflow__outcome--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "forms__fields--specification",
+        "item_id": "fields",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "forms__conditions--specification",
+    "item_id": "conditions",
+    "revision": 1,
+    "title": "型に合う条件だけを評価し、保存に失敗しても編集中の条件を残す",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-choice-expansion-spec.ja.md。FilterBuilder の条件データを純粋関数で評価する。検索や永続化の実行は利用先が担う。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "forms__values--contract",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "architecture_constraint",
+        "artifact_id": "angular__pure-models--architecture-constraint",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "workflow__outcome--domain-rule",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "domain_rule",
+    "artifact_id": "dates__civil-values--domain-rule",
+    "revision": 1,
+    "title": "暦日と時刻付きの予定を区別し、日付だけの値にタイムゾーン変換をかけない",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "enforcement": "required",
+    "note": "docs/ui-library-runtime-foundation-spec.ja.md。表示言語、日付の入力書式と実際の時間帯を別々に指定する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "foundation__shared-meaning--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "locale__messages--contract",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "dates__range--specification",
+    "item_id": "range",
+    "revision": 1,
+    "title": "カレンダーと期間入力で未完成の端点を残し、妥当な範囲だけをまとめて確定する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-components.md「Calendar と日付入力」。書式変更だけでは不正入力を解消しない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "forms__values--contract",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "dates__civil-values--domain-rule",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "schedule__events--specification",
+    "item_id": "events",
+    "revision": 1,
+    "title": "時間帯と夏時間を含む予定を表示し、移動要求とアプリの応答を対応付ける",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-scheduler-expansion-spec.ja.md。Scheduler と Agenda はアプリ所有の予定を扱う。readonly でも閲覧操作を残す。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "dates__civil-values--domain-rule",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "workflow__outcome--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "dates__range--specification",
+        "item_id": "range",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "domain_rule",
+    "artifact_id": "collections__identity--domain-rule",
+    "revision": 1,
+    "title": "位置や表示名が変わっても元のキーで選択、編集と取得結果を対応付ける",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "enforcement": "required",
+    "note": "docs/ui-library-collection-expansion-spec.ja.md、docs/ui-library-tree-expansion-spec.ja.md、docs/ui-library-table-expansion-spec.ja.md。DOM 用の識別子への変換と元の値を区別する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "workflow__continuity--requirement",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "collections__views--specification",
+    "item_id": "views",
+    "revision": 1,
+    "title": "一覧の絞り込み、表示切替と項目移動で入力を保ち、追加取得の失敗と終端を区別する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-collection-expansion-spec.ja.md。並べ替えと左右への移動にはドラッグ以外の手段も用意する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "collections__identity--domain-rule",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "collections__cdk--adr",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "forms__selection--specification",
+        "item_id": "selection",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "collections__virtual-rows--specification",
+    "item_id": "virtual-rows",
+    "revision": 1,
+    "title": "固定行の寸法を再測定し、描画範囲をまたぐ Tab 移動とラジオ選択を維持する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-components.md「一覧・選択・仮想化・移動」。全体の選択値と編集内容はアプリ側に保持し、可変行高を前提にしない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "collections__native-tab--adr",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "collections__controlled-radio--adr",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "collections__identity--domain-rule",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "collections__views--specification",
+        "item_id": "views",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "collections__trees--specification",
+    "item_id": "trees",
+    "revision": 1,
+    "title": "階層ごとの展開、選択と遅延読込を区別し、失敗した枝を再取得できるようにする",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-tree-expansion-spec.ja.md。未取得の子、読み込み済みで空の枝、利用できない子を区別する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "collections__identity--domain-rule",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "forms__selection--specification",
+        "item_id": "selection",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "table__view--specification",
+    "item_id": "view",
+    "revision": 1,
+    "title": "比較する列と見出しを保ち、検索、並べ替え、ページや出力対象を選べるようにする",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-table-expansion-spec.ja.md。基本表、DataTableView、グリッドと仮想表で必要な依存と操作を選び分ける。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "collections__identity--domain-rule",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "collections__virtual-rows--specification",
+        "item_id": "virtual-rows",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "collections__trees--specification",
+        "item_id": "trees",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "table__editing--specification",
+    "item_id": "editing",
+    "revision": 1,
+    "title": "行やセルの不正な下書きを残し、妥当な変更だけをアプリに伝える",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-table-expansion-spec.ja.md「編集、応答、入力保持」。入力途中の数値や日付とゼロ、false、null を区別する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "workflow__continuity--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "collections__identity--domain-rule",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "workflow__outcome--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "table__view--specification",
+        "item_id": "view",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "dates__range--specification",
+        "item_id": "range",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "forms__values--contract",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "media__files--specification",
+    "item_id": "files",
+    "revision": 1,
+    "title": "受理したファイルの集合を保持し、一部の拒否と個別の送信要求を区別する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-runtime-foundation-spec.ja.md、docs/ui-library-media-expansion-spec.ja.md。CVA には最後に全件を受理した集合を渡す。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "forms__values--contract",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "workflow__outcome--domain-rule",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "media__viewer--specification",
+    "item_id": "viewer",
+    "revision": 1,
+    "title": "画像の閲覧、切り抜きと音声・動画の操作で対象切替や破棄時に古い資源を解放する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-media-expansion-spec.ja.md。媒体固有の読込、表示や操作の可否は実ブラウザーで確認する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "angular__state-io--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "media__document--specification",
+    "item_id": "document",
+    "revision": 1,
+    "title": "選択中の PDF を表示し、切替、再試行や破棄で古い文書と worker を解放する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/adr/0006-angular-state-and-io.md、docs/ui-library-media-expansion-spec.ja.md。worker や配信資産の不足も確認する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "angular__state-io--adr",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "architecture_constraint",
+        "artifact_id": "angular__public-imports--architecture-constraint",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "media__files--specification",
+        "item_id": "files",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "media__encoding--specification",
+    "item_id": "encoding",
+    "revision": 1,
+    "title": "QR コードとバーコードを別の入口から生成し、符号化結果を読み取って確かめる",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-media-expansion-spec.ja.md、docs/implementation-plan.md。描画に加え、解読した値と元のデータを比較する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "architecture_constraint",
+        "artifact_id": "angular__public-imports--architecture-constraint",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "contract",
+    "artifact_id": "specialist__engines--contract",
+    "revision": 1,
+    "title": "用途ごとに必要な描画、編集と計算エンジンを接続し、実際の入出力を確かめる",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "docs/ui-library-specialist-expansion-spec.ja.md、docs/ui-library-consumer-guide.ja.md。型解決、配信、初期化、代替表示を分けて確認する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "architecture_constraint",
+        "artifact_id": "angular__public-imports--architecture-constraint",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "distribution__package--contract",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "specialist__visualization--specification",
+    "item_id": "visualization",
+    "revision": 1,
+    "title": "グラフ、地図や工程表で値と選択対象を対応付け、描画失敗時も情報を確認できるようにする",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-specialist-expansion-spec.ja.md。Chart と Gantt は ECharts、MapView は MapLibre を利用する。表だけでは描画を検証できない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "specialist__engines--contract",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "display__reading--specification",
+        "item_id": "reading",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "specialist__editors--specification",
+    "item_id": "editors",
+    "revision": 1,
+    "title": "コード、Markdown とリッチテキストの編集を接続し、差分と JSON を個別に閲覧できるようにする",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-specialist-expansion-spec.ja.md。Markdown 編集にはコード編集の依存も必要。差分と JSON の入口を分ける。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "specialist__engines--contract",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "forms__values--contract",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "specialist__calculation--specification",
+    "item_id": "calculation",
+    "revision": 1,
+    "title": "表計算の起動と計算を分け、worker の失敗時も元のセルを保持して再計算できるようにする",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-specialist-expansion-spec.ja.md。古い worker の結果を適用しない。計算用の入口と配信設定を確認する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "specialist__engines--contract",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "workflow__outcome--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "table__editing--specification",
+        "item_id": "editing",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "collections__workspaces--specification",
+    "item_id": "workspaces",
+    "revision": 1,
+    "title": "ボード上のカード移動とファイル一覧の選択や操作要求を親に伝える",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-specialist-expansion-spec.ja.md。Kanban や FileExplorer での表示操作だけでは実データの移動は確定しない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "angular__catalog--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "collections__identity--domain-rule",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "workflow__outcome--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "collections__views--specification",
+        "item_id": "views",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "messaging__send--specification",
+    "item_id": "send",
+    "revision": 1,
+    "title": "送信する本文を保持し、現在の要求の結果が不明な間は二重送信を防ぐ",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-runtime-foundation-spec.ja.md。MessageComposer のフォーム値は編集中の本文であり、添付や保存済みの内容とは独立する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "contract",
+        "artifact_id": "forms__values--contract",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "workflow__outcome--domain-rule",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "motion__transition--specification",
+    "item_id": "transition",
+    "revision": 1,
+    "title": "開閉や並べ替えの動きを任意で加え、動きを減らしても同じ操作に到達できるようにする",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-consumer-guide.ja.md「開閉と並べ替えに動きを付ける」。途中で動きが終わっても操作の意味を変えない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "foundation__shared-meaning--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "motion__optional--adr",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "collections__views--specification",
+        "item_id": "views",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "layout__composition--specification",
+        "item_id": "composition",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "interaction__commit--specification",
+    "item_id": "commit",
+    "revision": 1,
+    "title": "移動や幅調整の仮表示、確定と取消しを区別する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-components.md「InteractionSession」。ポインターとキー操作で、確定した意図だけを親に渡す。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "integration__screen-state--adr",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "accessibility__focus--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "interaction__execution--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "workflow__execution--specification",
+    "item_id": "execution",
+    "revision": 1,
+    "title": "要求、対象の世代、版と権限を確かめ、照会と再実行を分ける",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-components.md「ExecutionStatus」。部分的に完了した結果を保ち、古い承認や応答を次の操作に流用しない。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "integration__screen-state--adr",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "workflow__outcome--domain-rule",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "architecture_constraint",
+        "artifact_id": "angular__pure-models--architecture-constraint",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "feedback__regions--specification",
+        "item_id": "regions",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "interaction__commit--specification",
+        "item_id": "commit",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "interaction__execution--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "drawing__document--specification",
+    "item_id": "document",
+    "revision": 1,
+    "title": "図面の選択、変形と履歴を文書に反映し、SVG と Canvas で同じ図面を描画する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-consumer-guide.ja.md「図形編集」。編集操作と描画処理を分け、Undo と外部保存を区別する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "integration__screen-state--adr",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "workflow__drafts--domain-rule",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "architecture_constraint",
+        "artifact_id": "angular__pure-models--architecture-constraint",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "interaction__commit--specification",
+        "item_id": "commit",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "drawing__history--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "playback__timeline--specification",
+    "item_id": "timeline",
+    "revision": 1,
+    "title": "同期する範囲では一つの時計を使い、表示やシークから保存を発生させない",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-consumer-guide.ja.md「同期再生」。手動操作を優先し、図形や媒体への投影と文書への変更を区別する。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "integration__screen-state--adr",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "workflow__drafts--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "drawing__document--specification",
+        "item_id": "document",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "media__viewer--specification",
+        "item_id": "viewer",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "playback__clock--adr",
+        "observed_revision": 1
+      }
+    ]
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "playback__editing--specification",
+    "item_id": "editing",
+    "revision": 1,
+    "title": "時間軸の編集中に文書を置き換える前に、未確定の入力と未保存の変更を分けて確認する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "note": "docs/ui-library-consumer-guide.ja.md「編集と再生を同じ画面で使う」、docs/verification/dynamic-ui-standard.ja.md。再開時も対象と版を確かめる。",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "integration__screen-state--adr",
+        "observed_revision": 1
+      }
+    ],
+    "constraint_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "workflow__drafts--domain-rule",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "domain_rule",
+        "artifact_id": "workflow__outcome--domain-rule",
+        "observed_revision": 1
+      }
+    ],
+    "related_spec_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "playback__timeline--specification",
+        "item_id": "timeline",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "workflow__execution--specification",
+        "item_id": "execution",
+        "observed_revision": 1
+      }
+    ],
+    "context_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "playback__clock--adr",
+        "observed_revision": 1
+      }
+    ]
   }
 ]

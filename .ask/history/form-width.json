@@ -1,0 +1,29 @@
+{
+  "id": "form-width",
+  "kind": "investigation",
+  "feature": "入力条件と拡大時の項目表示",
+  "models": [
+    {
+      "namespace": "ui-foundation",
+      "kind": "specification",
+      "artifact_id": "forms__fields--specification",
+      "item_id": "fields",
+      "observed_revision": 1
+    }
+  ],
+  "tickets": [
+    "https://github.com/ist-h-i/ui-foundation/issues/71",
+    "https://github.com/ist-h-i/ui-foundation/issues/82"
+  ],
+  "evidence_refs": [
+    "git:957257c12afd5fc38ffea890fda032c4cdacd0ae",
+    ".ask/README.md",
+    "docs/ui-library-form-expansion-spec.ja.md",
+    "templates/angular/form-field.ts",
+    "templates/angular/field-appearance.ts",
+    "tests/ui/form-composition.spec.ts"
+  ],
+  "project": "ui-foundation",
+  "recorded_at": "2027-01-01T07:09:58.616Z",
+  "at": "2027-01-01T07:09:58.616Z"
+}

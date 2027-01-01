@@ -1,0 +1,35 @@
+{
+  "id": "package-recovery",
+  "kind": "investigation",
+  "feature": "配布後の生成物と改行、公開版の照合先",
+  "models": [
+    {
+      "namespace": "ui-foundation",
+      "kind": "contract",
+      "artifact_id": "distribution__package--contract",
+      "observed_revision": 1
+    },
+    {
+      "namespace": "ui-foundation",
+      "kind": "specification",
+      "artifact_id": "generation__sync--specification",
+      "observed_revision": 1,
+      "item_id": "sync"
+    }
+  ],
+  "tickets": [
+    "https://github.com/ist-h-i/ui-foundation/issues/63",
+    "https://github.com/ist-h-i/ui-foundation/issues/64"
+  ],
+  "evidence_refs": [
+    "git:957257c12afd5fc38ffea890fda032c4cdacd0ae",
+    ".ask/README.md",
+    "docs/ui-library-consumer-guide.ja.md",
+    "src/sync.ts",
+    "tests/package/git-checkout.test.mjs",
+    "scripts/package-verification/registry.mjs"
+  ],
+  "project": "ui-foundation",
+  "recorded_at": "2027-01-01T07:09:57.670Z",
+  "at": "2027-01-01T07:09:57.670Z"
+}

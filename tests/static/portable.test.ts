@@ -219,6 +219,7 @@ test('copied checker rejects stale policy and applies a reasoned exception after
   assert.deepEqual(report.exceptions.map((item: { exception: string }) => item.exception), [reason]);
 });
 
+// @trace {"kind":"contract","artifact_id":"checks__source-scope--contract","observed_revision":1,"check_kind":"integration"}
 test('standalone and full CLI share workspace, baseline and required-check results', async t => {
   const source = `import { ActionControl } from '../foundation/angular/action-control';
 import { actionControlMessages } from '../foundation/angular/action-control-messages';

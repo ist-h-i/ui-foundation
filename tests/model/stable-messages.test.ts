@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { resolveUiMessage, type UiMessageRequest } from '../../templates/angular/stable-messages';
 
+// @trace {"kind":"contract","artifact_id":"locale__messages--contract","observed_revision":1,"check_kind":"unit"}
 test('the provider receives the stable ID and named arguments and can fall back while loading', () => {
   const request: UiMessageRequest = { id: 'uiFoundation.collection.selectionLimit', parameters: { limit: 1 } };
   assert.equal(resolveUiMessage(request, 'en-US', (observed, locale) => {

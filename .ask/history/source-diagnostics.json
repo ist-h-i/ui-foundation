@@ -1,0 +1,52 @@
+{
+  "id": "source-diagnostics",
+  "kind": "investigation",
+  "feature": "検査範囲と未検査の部品、構造値、内部参照の診断",
+  "models": [
+    {
+      "namespace": "ui-foundation",
+      "kind": "contract",
+      "artifact_id": "checks__source-scope--contract",
+      "observed_revision": 1
+    },
+    {
+      "namespace": "ui-foundation",
+      "kind": "specification",
+      "artifact_id": "checks__public-boundary--specification",
+      "item_id": "public-boundary",
+      "observed_revision": 1
+    },
+    {
+      "namespace": "ui-foundation",
+      "kind": "specification",
+      "artifact_id": "checks__semantic-values--specification",
+      "item_id": "semantic-values",
+      "observed_revision": 1
+    },
+    {
+      "namespace": "ui-foundation",
+      "kind": "domain_rule",
+      "artifact_id": "checks__uncertainty--domain-rule",
+      "observed_revision": 1
+    }
+  ],
+  "tickets": [
+    "https://github.com/ist-h-i/ui-foundation/issues/32",
+    "https://github.com/ist-h-i/ui-foundation/issues/83",
+    "https://github.com/ist-h-i/ui-foundation/issues/86",
+    "https://github.com/ist-h-i/ui-foundation/issues/93"
+  ],
+  "evidence_refs": [
+    "git:957257c12afd5fc38ffea890fda032c4cdacd0ae",
+    ".ask/README.md",
+    "docs/static-checks.ja.md",
+    "src/check/scanner.ts",
+    "src/check/application.ts",
+    "src/check/generated-imports.ts",
+    "src/check/styles.ts",
+    "tests/static/portable.test.ts"
+  ],
+  "project": "ui-foundation",
+  "recorded_at": "2027-01-01T07:09:56.739Z",
+  "at": "2027-01-01T07:09:56.739Z"
+}

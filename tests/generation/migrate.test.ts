@@ -21,6 +21,7 @@ async function fixture(t: TestContext) {
   return { root, name, original, read, options: { root, configPath: name } };
 }
 
+// @trace {"kind":"specification","artifact_id":"generation__split--specification","item_id":"split","observed_revision":1,"check_kind":"integration"}
 test('split separates profile intent from overrides and preserves settings, comments and the last sync', async t => {
   const { root, options, read, original, name } = await fixture(t);
   const before = await readProjectSettings(options);

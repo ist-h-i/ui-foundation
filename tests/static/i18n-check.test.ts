@@ -67,6 +67,7 @@ test('finds shown text and fixed server-error copy in app UI without flagging da
   assert.ok(findings.every(item => item.file === 'src/order.html' && item.column > 0 && item.suggestion.includes('i18n')));
 });
 
+// @trace {"kind":"specification","artifact_id":"checks__translations--specification","item_id":"translations","observed_revision":1,"check_kind":"integration"}
 test('checks required arguments and literal types on application functions, registered pipes and built-ins', async t => {
   const fixture = await consumer(t, `<span>{{ t('order.count') }}</span>
 <span>{{ 'order.count' | translate:{ count: 'two' } }}</span>

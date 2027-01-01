@@ -83,6 +83,7 @@ for(const applied of [false,true])for(const draft of [false,true]){
   });
 }
 
+// @trace {"kind":"specification","artifact_id":"playback__editing--specification","item_id":"editing","observed_revision":1,"check_kind":"e2e"}
 test('a stale read cannot replace the project even if the draft list became empty again',async({page})=>{
   await saved(page);
   const before=await read(page),stamp=await main(page).getAttribute('data-draft-revision');

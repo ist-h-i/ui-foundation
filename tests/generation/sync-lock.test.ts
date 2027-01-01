@@ -87,6 +87,7 @@ test('[windows] same-root CLI sync and dry-run are excluded before preflight unt
   await lockMissing(root);
 });
 
+// @trace {"kind":"implementation_constraint","artifact_id":"generation__exclusive-write--implementation-constraint","observed_revision":1,"check_kind":"integration"}
 test('SIGKILL after an actual managed write leaves a journal and blocks subsequent sync and dry-run', { timeout: 60_000 }, async t => {
   const root = await project(t);
   const first = pausedSync(t, root, 'writing');

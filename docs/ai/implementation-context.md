@@ -2,7 +2,7 @@
 context_status: initialized
 last_updated: 2027-01-01
 evidence_owner: Codex
-source_scope: "AGENTS.md, 5872fb9276cf, .ask/models/profile.json, .ask/models/records.json"
+source_scope: "AGENTS.md, .ask/README.md, .ask/models/profile.json, .ask/models/records.json"
 ---
 
 # ui-foundation の実装
@@ -11,16 +11,7 @@ Verified — YAML の二段階トークンから Angular 部品、CSS、Tailwind
 
 ## 変更の入口
 
-次の対応は初期分析時に確認した範囲。対象の正本を先に読み、変更があれば実装と検査を照合し、モデルの版と対応先を更新する。
-
-|機能|根拠|実装|確認するテスト|
-|---|---|---|---|
-|プロファイルの設定|docs/design.md|src/config.ts|tests/config/config.test.ts|
-|テーマの生成|docs/implementation-plan.md|src/tokens.ts|tests/config/config.test.ts|
-|生成物の同期|docs/implementation-plan.md|src/sync.ts|tests/generation/sync.test.ts|
-|操作中の状態|tests/ui/actions-state.spec.ts|templates/angular/action-control.ts|tests/ui/actions-state.spec.ts|
-|コピー結果|tests/ui/actions-state.spec.ts|templates/angular/actions.ts|tests/ui/actions-state.spec.ts|
-|画面の固定領域|tests/ui/layout-catalog.spec.ts|templates/angular/page-frame.ts|tests/ui/layout-catalog.spec.ts|
+[開発 Wiki](../../.ask/README.md) で対象の操作、設計上の制約、生成元と検査例を確認する。変更時は正本と実装を照合し、影響する [モデル](../../.ask/models/records.json)、[実装と検査の対応](../../.ask/models/profile.json)、Wiki の該当箇所を更新する。意味や適用範囲が変わったら版を上げる。
 
 ## 検証
 
