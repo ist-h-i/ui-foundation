@@ -1,4 +1,4 @@
-<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-review-compact-v1","r":"ask-3.0.0","s":"3c81e4a45f9711c7c91c298b3f2188cc9728fbd80fab9722ca8d6d649c7a6b17","p":"30335c9897e934c16c3b30c616793626ea12217a312db170f8f2546ea6e2bc98","rc":"review-router,review-ai-quality,review-final-merge-gate,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
+<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-review-compact-v1","r":"ask-3.0.0","s":"518bd795661a3f119903959b087eb5fda90387d96fd198379119e1874da9e87b","p":"f6f52b3114bdcfc5eb4c2d87ab413d7fff1dc471b45cd2579f2517b0dfdfef7a","rc":"review-router,review-ai-quality,review-final-merge-gate,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
 ---
 description: Review a diff or output with the Codex compact ASK profile.
 ---

@@ -1,0 +1,12 @@
+{
+  "id": "ask-model-atlas",
+  "kind": "change",
+  "feature": "モデル図と資料の確認ポイント",
+  "evidence_refs": [
+    ".ask/README.md",
+    "https://github.com/ist-h-i/agent-spectrum-kernel/commit/b95b9119e1033a22a199cdf9ff212f7eced025a8"
+  ],
+  "project": "ui-foundation",
+  "recorded_at": "2027-01-01T18:08:32.552Z",
+  "at": "2027-01-01T18:08:32.552Z"
+}

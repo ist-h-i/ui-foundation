@@ -9,7 +9,7 @@
   "source": {
     "name": "agent-spectrum-kernel",
     "version": "3.0.0",
-    "git_revision": "46a29ae5a38b7d552d2c2861da98326334aab815"
+    "git_revision": "b95b9119e1033a22a199cdf9ff212f7eced025a8"
   },
   "selected_profile": "core",
   "installed_skills": [
@@ -877,8 +877,8 @@
     "skills/skill-router/SKILL.md": {
       "kind": "skill",
       "skill": "skill-router",
-      "sha256": "7747a1b51a246568be2dd6409d98decb0f46f82611cbe6f6f9af54ad31444c9b",
-      "canonical_sha256": "7747a1b51a246568be2dd6409d98decb0f46f82611cbe6f6f9af54ad31444c9b"
+      "sha256": "c83c438b5a32406d5bc130fbfe8e3a77a5e59fe9509c7ed47139a063b6781f5f",
+      "canonical_sha256": "c83c438b5a32406d5bc130fbfe8e3a77a5e59fe9509c7ed47139a063b6781f5f"
     },
     "skills/spec-driven-development/SKILL.md": {
       "kind": "skill",
@@ -1075,8 +1075,8 @@
     "skills/traceability-visualization/SKILL.md": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "aa3e5a1de9fac1965db2928f1d39517859fc50d319592d14a6b742fc57429641",
-      "canonical_sha256": "aa3e5a1de9fac1965db2928f1d39517859fc50d319592d14a6b742fc57429641"
+      "sha256": "6e0a4790fa96c1a54020b0b07499e0ac7047c666a0e4a207d1b522581fd7496f",
+      "canonical_sha256": "6e0a4790fa96c1a54020b0b07499e0ac7047c666a0e4a207d1b522581fd7496f"
     },
     "skills/traceability-visualization/references/context-architecture.mjs": {
       "kind": "skill",
@@ -1327,8 +1327,8 @@
     "skills/traceability-visualization/references/product-evidence.md": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "b521da1ae74ae310350ece499f8216997e4fcfc469d2abebf50cbc2fcaa48017",
-      "canonical_sha256": "b521da1ae74ae310350ece499f8216997e4fcfc469d2abebf50cbc2fcaa48017"
+      "sha256": "c186426095d691e6991dca64277d6041129c9f31c2dd1c9ce2f446e1a3e414a0",
+      "canonical_sha256": "c186426095d691e6991dca64277d6041129c9f31c2dd1c9ce2f446e1a3e414a0"
     },
     "skills/traceability-visualization/references/report.css": {
       "kind": "skill",
@@ -1408,29 +1408,35 @@
       "sha256": "1d2a9e37c6402314f714c9cc0add29c6ad27773d6baa641b67b23fb3d9c26022",
       "canonical_sha256": "1d2a9e37c6402314f714c9cc0add29c6ad27773d6baa641b67b23fb3d9c26022"
     },
+    "skills/traceability-visualization/references/wiki-guide.mjs": {
+      "kind": "skill",
+      "skill": "traceability-visualization",
+      "sha256": "fe08b7339ebca42ebe669dc80ee39d843fca6ee470463d66cca92a918158c8ad",
+      "canonical_sha256": "fe08b7339ebca42ebe669dc80ee39d843fca6ee470463d66cca92a918158c8ad"
+    },
     "skills/traceability-visualization/references/wiki-map.css": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "41861a90e58e6c2cc0183096d691f52dc363d561ebb5519877acd61119c8ad5b",
-      "canonical_sha256": "41861a90e58e6c2cc0183096d691f52dc363d561ebb5519877acd61119c8ad5b"
+      "sha256": "702619ce0fbb8da6e4d4b39f69c298d4ba46238c769097391c89d8046fac8030",
+      "canonical_sha256": "702619ce0fbb8da6e4d4b39f69c298d4ba46238c769097391c89d8046fac8030"
     },
     "skills/traceability-visualization/references/wiki-map.html": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "57500be59c17100ecfc6526afbae891fad3d794697138ff1cfdef1ae504f452c",
-      "canonical_sha256": "57500be59c17100ecfc6526afbae891fad3d794697138ff1cfdef1ae504f452c"
+      "sha256": "14199a5c3083c8e10f7bfe0bfa264f5c4e808957183ec37b7ca492bbf7447e50",
+      "canonical_sha256": "14199a5c3083c8e10f7bfe0bfa264f5c4e808957183ec37b7ca492bbf7447e50"
     },
     "skills/traceability-visualization/references/wiki-map.js": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "6b9e878b601b29315cf9788251fc1b7054267488e41ec7e49883956648259864",
-      "canonical_sha256": "6b9e878b601b29315cf9788251fc1b7054267488e41ec7e49883956648259864"
+      "sha256": "f2927337d04132abee5698ab5b148c67199c8193694f0b1291b56dba2781bd56",
+      "canonical_sha256": "f2927337d04132abee5698ab5b148c67199c8193694f0b1291b56dba2781bd56"
     },
     "skills/traceability-visualization/references/wiki-map.mjs": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "048be314c8d5f5d9ba8e5a567800fb04ce25bb4b41b7032d8baa10f3fdd3a1bb",
-      "canonical_sha256": "048be314c8d5f5d9ba8e5a567800fb04ce25bb4b41b7032d8baa10f3fdd3a1bb"
+      "sha256": "91505388bcaa0dcd4f9d251cb19dcc49d246859edeeeafb06a38b581510d0155",
+      "canonical_sha256": "91505388bcaa0dcd4f9d251cb19dcc49d246859edeeeafb06a38b581510d0155"
     },
     "skills/traceability-visualization/references/work-view.mjs": {
       "kind": "skill",
@@ -1441,14 +1447,14 @@
     "skills/traceability-visualization/references/work.md": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "08cfc7e59c5b63e920182afa3562ef7040543fbdbed7c6e7aeb84d985b726289",
-      "canonical_sha256": "08cfc7e59c5b63e920182afa3562ef7040543fbdbed7c6e7aeb84d985b726289"
+      "sha256": "ba03683cb2ed9fa637b806635134f96b331b5508cbea50c5b9d86282fbdbbbbb",
+      "canonical_sha256": "ba03683cb2ed9fa637b806635134f96b331b5508cbea50c5b9d86282fbdbbbbb"
     },
     "skills/traceability-visualization/references/work.mjs": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "79db9b147c88b68855cc5f72ff946a222bd397cf9bf863ac822fa2519f7fa5c3",
-      "canonical_sha256": "79db9b147c88b68855cc5f72ff946a222bd397cf9bf863ac822fa2519f7fa5c3"
+      "sha256": "c764fa33cfddf92ee67578a545967f6aa3f95cfe782c18d9790959f1519ca958",
+      "canonical_sha256": "c764fa33cfddf92ee67578a545967f6aa3f95cfe782c18d9790959f1519ca958"
     },
     "skills/ui-ux-design/SKILL.md": {
       "kind": "skill",

@@ -60,7 +60,11 @@
 
 ## 複数の部品を組み合わせるとき
 
-[実装計画](../docs/implementation-plan.md)には第6段階を保留した時点の記載があります。その後、2026年12月21日の [ADR 0013](../docs/adr/0013-dynamic-ui-integration.md) と[再評価](../docs/verification/dynamic-ui-standard.ja.md)で、次の5用途を開発版の標準例に採用しました。例の通信と業務データは模擬したものです。[採用範囲を調べた記録](history/dynamic-adoption.json)も参照できます。
+> [!WARNING]
+> **第6段階の標準例** `integration__screen-state--adr`　[実装計画には「保留中」](../docs/implementation-plan.md#L43) とありますが、[再評価で5用途を開発版の標準例に採用](../docs/verification/dynamic-ui-standard.ja.md#L3) しました。
+> **確認事項** 標準例の通信と業務データは模擬したものです。導入先で認可、保存の確定、結果照会をどう接続するか確認してください。
+
+次の5用途は2026年12月21日の [ADR 0013](../docs/adr/0013-dynamic-ui-integration.md#L3) と[採用範囲を調べた記録](history/dynamic-adoption.json)からたどれます。
 
 | 例 | 共通部品が扱うこと | アプリが決めること |
 |---|---|---|
@@ -95,6 +99,26 @@
 
 - **操作と表示**　[#81 フォーカス保持](https://github.com/ist-h-i/ui-foundation/issues/81)、[#103 処理中の折り返し](https://github.com/ist-h-i/ui-foundation/issues/103)、[#119 コピー失敗時の操作位置](https://github.com/ist-h-i/ui-foundation/issues/119)が扱った範囲と、上の5件で残る条件を分けて確認します。[#100 仮想行の末尾](https://github.com/ist-h-i/ui-foundation/issues/100)と[#131 同じ色の重複](https://github.com/ist-h-i/ui-foundation/issues/131)は、寸法の再測定や値の正規化を変えるときの回帰例です。
 - **導入と配布**　[#2 部品の拡張](https://github.com/ist-h-i/ui-foundation/issues/2)、[#37 設定例の分離](https://github.com/ist-h-i/ui-foundation/issues/37)、[#31 翻訳 ID](https://github.com/ist-h-i/ui-foundation/issues/31)、[#32 検査範囲](https://github.com/ist-h-i/ui-foundation/issues/32)、[#121 公開入口](https://github.com/ist-h-i/ui-foundation/issues/121)を起点に、[設定の履歴](history/config-contracts.json)、[検査の履歴](history/source-diagnostics.json)、[配布の履歴](history/angular-dependencies.json)をたどれます。
+
+## モデルマップの領域
+
+| 領域 | モデルIDの接頭辞 |
+| --- | --- |
+| 設計とテーマ | `foundation__`、`design__`、`icons__`、`locale__` |
+| 生成と配布 | `angular__`、`generation__`、`distribution__` |
+| 入力と操作 | `actions__`、`forms__`、`dates__`、`interaction__` |
+| 一覧と表 | `collections__`、`table__`、`schedule__` |
+| 画面構成と移動 | `layout__`、`navigation__`、`overlay__`、`accessibility__`、`display__` |
+| 処理と通知 | `integration__`、`workflow__`、`feedback__`、`messaging__` |
+| 作図・再生・メディア | `drawing__`、`playback__`、`specialist__`、`media__`、`motion__` |
+| 検査の範囲 | `checks__`、`verification__` |
+
+### コピー成功時に完了を表示する条件
+
+| モデル | 条件 | 処理の流れ | テスト |
+| --- | --- | --- | --- |
+| `actions__copy--specification / copy@1` | 対象は同じ | [コピー対象を記憶](../templates/angular/actions.ts#L257) `const target = this.target()` → [書き込みを待つ](../templates/angular/actions.ts#L263) `await this.writer(target.text)` → [結果を表示](../templates/angular/actions.ts#L271) `this.feedback.set({ target, result })` | [完了メッセージを確認](../tests/ui/actions-catalog.spec.ts#L34) |
+| `actions__copy--specification / copy@1` | 処理中に下書きを変更 | [コピー対象を記憶](../templates/angular/actions.ts#L257) `const target = this.target()` → [書き込みを待つ](../templates/angular/actions.ts#L263) `await this.writer(target.text)` → [古い結果を破棄](../templates/angular/actions.ts#L270) `if (target !== this.target()) return` | [A → B → A でも表示なし](../tests/ui/actions-catalog.spec.ts#L30) |
 
 ## 変更と検証を引き継ぐ
 
