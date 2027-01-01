@@ -125,9 +125,9 @@
         }
       ],
       "canonical_revision": "ask-3.0.0",
-      "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-      "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-      "rendered_sha256": "sha256:f1eb0a16eeb56088d81491c6daec68da669d8556a024f3e112a0027abe68e7bf",
+      "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+      "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+      "rendered_sha256": "sha256:7657054002fef7786b6dc88e0c5bd3461407252d5f33b7d5c72672ab17e86b58",
       "rendered_bytes": 5623
     },
     {
@@ -179,9 +179,9 @@
         }
       ],
       "canonical_revision": "ask-3.0.0",
-      "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-      "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-      "rendered_sha256": "sha256:d359936da750b9300b12beb1165164c2a7f8f90c38f20a9c6e4a77aabe30d7c5",
+      "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+      "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+      "rendered_sha256": "sha256:b0167695f4eefe98e3f891559f1b168bf6a786a29452020016f3968090a81913",
       "rendered_bytes": 5643
     },
     {
@@ -228,9 +228,9 @@
         }
       ],
       "canonical_revision": "ask-3.0.0",
-      "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-      "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-      "rendered_sha256": "sha256:717ee176ff63062c92bb3f7524db300cbc6e868801fb329d7267abf735641ddb",
+      "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+      "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+      "rendered_sha256": "sha256:549965a4146816938fc1a5550ffc0c23e2033a0810edde1b97564cafe3402e5c",
       "rendered_bytes": 4815
     },
     {
@@ -272,9 +272,9 @@
         }
       ],
       "canonical_revision": "ask-3.0.0",
-      "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-      "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-      "rendered_sha256": "sha256:12968feab82f27058eddb67f573bf47bf5d4136bf4e135717b7c0fb0a7d12cc5",
+      "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+      "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+      "rendered_sha256": "sha256:a01979725e4f11c4638236d3ea49141d1fe5c30f7af439a6aa995480fb843f30",
       "rendered_bytes": 4916
     },
     {
@@ -316,9 +316,9 @@
         }
       ],
       "canonical_revision": "ask-3.0.0",
-      "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-      "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-      "rendered_sha256": "sha256:69e7983d44d4e576c7c057aab433ac40cc6002715452b4c30850283ee883470d",
+      "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+      "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+      "rendered_sha256": "sha256:b0893e12f9baa25b145328f4aa639611db36b95c72f88fdc88c60bbd9b3096ce",
       "rendered_bytes": 4688
     }
   ],
@@ -365,9 +365,9 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-        "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-        "rendered_sha256": "sha256:f1eb0a16eeb56088d81491c6daec68da669d8556a024f3e112a0027abe68e7bf",
+        "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+        "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+        "rendered_sha256": "sha256:7657054002fef7786b6dc88e0c5bd3461407252d5f33b7d5c72672ab17e86b58",
         "rendered_bytes": 5623,
         "baseline_fixture": "docs/fixtures/claude-pre-fixed-commands/skill-review.md",
         "baseline_bytes": 2633,
@@ -424,9 +424,9 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-        "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-        "rendered_sha256": "sha256:d359936da750b9300b12beb1165164c2a7f8f90c38f20a9c6e4a77aabe30d7c5",
+        "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+        "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+        "rendered_sha256": "sha256:b0167695f4eefe98e3f891559f1b168bf6a786a29452020016f3968090a81913",
         "rendered_bytes": 5643,
         "baseline_fixture": "docs/fixtures/claude-pre-fixed-commands/skill-implement.md",
         "baseline_bytes": 2708,
@@ -478,9 +478,9 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-        "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-        "rendered_sha256": "sha256:717ee176ff63062c92bb3f7524db300cbc6e868801fb329d7267abf735641ddb",
+        "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+        "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+        "rendered_sha256": "sha256:549965a4146816938fc1a5550ffc0c23e2033a0810edde1b97564cafe3402e5c",
         "rendered_bytes": 4815,
         "baseline_fixture": "docs/fixtures/claude-pre-fixed-commands/skill-investigate.md",
         "baseline_bytes": 1923,
@@ -527,9 +527,9 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-        "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-        "rendered_sha256": "sha256:12968feab82f27058eddb67f573bf47bf5d4136bf4e135717b7c0fb0a7d12cc5",
+        "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+        "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+        "rendered_sha256": "sha256:a01979725e4f11c4638236d3ea49141d1fe5c30f7af439a6aa995480fb843f30",
         "rendered_bytes": 4916,
         "baseline_fixture": "docs/fixtures/claude-pre-fixed-commands/skill-verify.md",
         "baseline_bytes": 1777,
@@ -576,9 +576,9 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-        "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-        "rendered_sha256": "sha256:69e7983d44d4e576c7c057aab433ac40cc6002715452b4c30850283ee883470d",
+        "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+        "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+        "rendered_sha256": "sha256:b0893e12f9baa25b145328f4aa639611db36b95c72f88fdc88c60bbd9b3096ce",
         "rendered_bytes": 4688,
         "baseline_fixture": "docs/fixtures/claude-pre-fixed-commands/skill-handoff.md",
         "baseline_bytes": 1618,
@@ -602,11 +602,11 @@
       "prune": false,
       "force": false
     },
-    "source_revision": "05bee5fea3da7131a408c2eab2c096ff5be271bb",
-    "previous_managed_state_digest": "sha256:15795d1372e4a680900fcae871c0f4872ef646116050b3e66119f445f73fb635",
+    "source_revision": "380edf5899354930519d1b1f15a497c4f303273d",
+    "previous_managed_state_digest": "sha256:c4a1434e0093d6e2cc89dff9e172708e27f541f751ef7df629076e7ebeae39da",
     "partial_file_managed_subset_digest": "sha256:77d959adbac05df3aa6bd7ff5422857071951b51b52c1f0b0f1c185a25ab083d",
     "target_partial_file_state_digest": "sha256:948240bb2d55d9419bf045dac342b696e087d45fa2b0b12ee65a32a5c9f91497",
-    "fingerprint": "sha256:a77e3ff693d7abc9dcec8ca32eee3978dfd99d91b507449f58ccf764c9e5709d"
+    "fingerprint": "sha256:1da18f6e8e572d6b272a1e31c78f9c0c835bdcbe8a9e67498c9703489c09ea7f"
   },
   "last_applied_provenance": {
     "cli_options": {
@@ -617,11 +617,11 @@
       "prune": false,
       "force": false
     },
-    "source_revision": "05bee5fea3da7131a408c2eab2c096ff5be271bb",
-    "previous_managed_state_digest": "sha256:15795d1372e4a680900fcae871c0f4872ef646116050b3e66119f445f73fb635",
+    "source_revision": "380edf5899354930519d1b1f15a497c4f303273d",
+    "previous_managed_state_digest": "sha256:c4a1434e0093d6e2cc89dff9e172708e27f541f751ef7df629076e7ebeae39da",
     "partial_file_managed_subset_digest": "sha256:77d959adbac05df3aa6bd7ff5422857071951b51b52c1f0b0f1c185a25ab083d",
     "target_partial_file_state_digest": "sha256:948240bb2d55d9419bf045dac342b696e087d45fa2b0b12ee65a32a5c9f91497",
-    "fingerprint": "sha256:a77e3ff693d7abc9dcec8ca32eee3978dfd99d91b507449f58ccf764c9e5709d"
+    "fingerprint": "sha256:1da18f6e8e572d6b272a1e31c78f9c0c835bdcbe8a9e67498c9703489c09ea7f"
   },
   "last_changed_provenance": {
     "cli_options": {
@@ -632,14 +632,14 @@
       "prune": false,
       "force": false
     },
-    "source_revision": "22098e8d20683662493a46b111cd93eda6e727f3",
-    "previous_managed_state_digest": "sha256:4e2e12f9a134001a87c286774d68e3caf2bf53a0e43f4f60b2c468534c345abb",
+    "source_revision": "380edf5899354930519d1b1f15a497c4f303273d",
+    "previous_managed_state_digest": "sha256:c4a1434e0093d6e2cc89dff9e172708e27f541f751ef7df629076e7ebeae39da",
     "partial_file_managed_subset_digest": "sha256:77d959adbac05df3aa6bd7ff5422857071951b51b52c1f0b0f1c185a25ab083d",
     "target_partial_file_state_digest": "sha256:948240bb2d55d9419bf045dac342b696e087d45fa2b0b12ee65a32a5c9f91497",
-    "fingerprint": "sha256:4922b24d2514de352d0100c574b0823190afa8c35eb749a24070a9bb1519eb2a"
+    "fingerprint": "sha256:1da18f6e8e572d6b272a1e31c78f9c0c835bdcbe8a9e67498c9703489c09ea7f"
   },
   "projection_plan": {
-    "fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
+    "fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
     "renderer_id": "install-claude-adapter",
     "renderer_version": "5",
     "renderer_profile": "full",
@@ -648,7 +648,7 @@
       "skip_hooks": false,
       "skip_runtime": false
     },
-    "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
+    "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
     "renderer_inputs": {
       "canonical": [
         {
@@ -1009,7 +1009,7 @@
         {
           "path": "skills/controlled-implementation/SKILL.md",
           "role": "skill",
-          "digest": "sha256:ade8c974331a5f8c7f47882d307ab6f3d36ab92092d0ccfef8978a6105483822"
+          "digest": "sha256:968927bffc6ddd20ed37af789f442ab619738addfe23217985d7391a41f66c52"
         },
         {
           "path": "skills/documentation-knowledge-compiler/SKILL.md",
@@ -1179,7 +1179,7 @@
         {
           "path": "skills/review-ai-quality/SKILL.md",
           "role": "skill",
-          "digest": "sha256:5705972baf05747d45cdb9ff4a0442ead91ab907a96d9f91ffa6130ff5f0a7ae"
+          "digest": "sha256:73c3d5f3460e4ac379c92cf933983d9d559060768b324b95389ea1c08734d246"
         },
         {
           "path": "skills/review-architecture-impact/SKILL.md",
@@ -1719,7 +1719,7 @@
         {
           "path": "skills/traceability-visualization/references/work.md",
           "role": "skill",
-          "digest": "sha256:a030cfc5f3c26adea31340fbf9f26ed8d268073e840b5d076f9824e65d818a4b"
+          "digest": "sha256:3e8dfd8a29b8eeb7ce8393d2a17672428a9dc4f4ad11a4cf5f7393639303850c"
         },
         {
           "path": "skills/traceability-visualization/references/work.mjs",
@@ -3297,9 +3297,9 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-        "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-        "rendered_sha256": "sha256:f1eb0a16eeb56088d81491c6daec68da669d8556a024f3e112a0027abe68e7bf",
+        "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+        "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+        "rendered_sha256": "sha256:7657054002fef7786b6dc88e0c5bd3461407252d5f33b7d5c72672ab17e86b58",
         "rendered_bytes": 5623
       },
       {
@@ -3351,9 +3351,9 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-        "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-        "rendered_sha256": "sha256:d359936da750b9300b12beb1165164c2a7f8f90c38f20a9c6e4a77aabe30d7c5",
+        "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+        "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+        "rendered_sha256": "sha256:b0167695f4eefe98e3f891559f1b168bf6a786a29452020016f3968090a81913",
         "rendered_bytes": 5643
       },
       {
@@ -3400,9 +3400,9 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-        "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-        "rendered_sha256": "sha256:717ee176ff63062c92bb3f7524db300cbc6e868801fb329d7267abf735641ddb",
+        "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+        "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+        "rendered_sha256": "sha256:549965a4146816938fc1a5550ffc0c23e2033a0810edde1b97564cafe3402e5c",
         "rendered_bytes": 4815
       },
       {
@@ -3444,9 +3444,9 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-        "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-        "rendered_sha256": "sha256:12968feab82f27058eddb67f573bf47bf5d4136bf4e135717b7c0fb0a7d12cc5",
+        "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+        "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+        "rendered_sha256": "sha256:a01979725e4f11c4638236d3ea49141d1fe5c30f7af439a6aa995480fb843f30",
         "rendered_bytes": 4916
       },
       {
@@ -3488,9 +3488,9 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-        "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-        "rendered_sha256": "sha256:69e7983d44d4e576c7c057aab433ac40cc6002715452b4c30850283ee883470d",
+        "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+        "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+        "rendered_sha256": "sha256:b0893e12f9baa25b145328f4aa639611db36b95c72f88fdc88c60bbd9b3096ce",
         "rendered_bytes": 4688
       }
     ]
@@ -5346,7 +5346,7 @@
   "source": {
     "name": "agent-spectrum-kernel",
     "version": "3.0.0",
-    "git_revision": "05bee5fea3da7131a408c2eab2c096ff5be271bb"
+    "git_revision": "380edf5899354930519d1b1f15a497c4f303273d"
   },
   "selected_profile": "full",
   "installed_skills": [
@@ -5700,8 +5700,8 @@
     ".claude/skills/controlled-implementation/SKILL.md": {
       "kind": "claude_skill",
       "skill": "controlled-implementation",
-      "sha256": "ade8c974331a5f8c7f47882d307ab6f3d36ab92092d0ccfef8978a6105483822",
-      "canonical_sha256": "ade8c974331a5f8c7f47882d307ab6f3d36ab92092d0ccfef8978a6105483822"
+      "sha256": "968927bffc6ddd20ed37af789f442ab619738addfe23217985d7391a41f66c52",
+      "canonical_sha256": "968927bffc6ddd20ed37af789f442ab619738addfe23217985d7391a41f66c52"
     },
     ".claude/skills/documentation-knowledge-compiler/SKILL.md": {
       "kind": "claude_skill",
@@ -5904,8 +5904,8 @@
     ".claude/skills/review-ai-quality/SKILL.md": {
       "kind": "claude_skill",
       "skill": "review-ai-quality",
-      "sha256": "5705972baf05747d45cdb9ff4a0442ead91ab907a96d9f91ffa6130ff5f0a7ae",
-      "canonical_sha256": "5705972baf05747d45cdb9ff4a0442ead91ab907a96d9f91ffa6130ff5f0a7ae"
+      "sha256": "73c3d5f3460e4ac379c92cf933983d9d559060768b324b95389ea1c08734d246",
+      "canonical_sha256": "73c3d5f3460e4ac379c92cf933983d9d559060768b324b95389ea1c08734d246"
     },
     ".claude/skills/review-architecture-impact/SKILL.md": {
       "kind": "claude_skill",
@@ -6552,8 +6552,8 @@
     ".claude/skills/traceability-visualization/references/work.md": {
       "kind": "claude_skill",
       "skill": "traceability-visualization",
-      "sha256": "a030cfc5f3c26adea31340fbf9f26ed8d268073e840b5d076f9824e65d818a4b",
-      "canonical_sha256": "a030cfc5f3c26adea31340fbf9f26ed8d268073e840b5d076f9824e65d818a4b"
+      "sha256": "3e8dfd8a29b8eeb7ce8393d2a17672428a9dc4f4ad11a4cf5f7393639303850c",
+      "canonical_sha256": "3e8dfd8a29b8eeb7ce8393d2a17672428a9dc4f4ad11a4cf5f7393639303850c"
     },
     ".claude/skills/traceability-visualization/references/work.mjs": {
       "kind": "claude_skill",
@@ -6659,13 +6659,13 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-        "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-        "rendered_sha256": "sha256:f1eb0a16eeb56088d81491c6daec68da669d8556a024f3e112a0027abe68e7bf",
+        "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+        "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+        "rendered_sha256": "sha256:7657054002fef7786b6dc88e0c5bd3461407252d5f33b7d5c72672ab17e86b58",
         "rendered_bytes": 5623
       },
-      "sha256": "f1eb0a16eeb56088d81491c6daec68da669d8556a024f3e112a0027abe68e7bf",
-      "canonical_sha256": "f1eb0a16eeb56088d81491c6daec68da669d8556a024f3e112a0027abe68e7bf"
+      "sha256": "7657054002fef7786b6dc88e0c5bd3461407252d5f33b7d5c72672ab17e86b58",
+      "canonical_sha256": "7657054002fef7786b6dc88e0c5bd3461407252d5f33b7d5c72672ab17e86b58"
     },
     ".claude/commands/skill-implement.md": {
       "kind": "claude_command",
@@ -6719,13 +6719,13 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-        "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-        "rendered_sha256": "sha256:d359936da750b9300b12beb1165164c2a7f8f90c38f20a9c6e4a77aabe30d7c5",
+        "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+        "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+        "rendered_sha256": "sha256:b0167695f4eefe98e3f891559f1b168bf6a786a29452020016f3968090a81913",
         "rendered_bytes": 5643
       },
-      "sha256": "d359936da750b9300b12beb1165164c2a7f8f90c38f20a9c6e4a77aabe30d7c5",
-      "canonical_sha256": "d359936da750b9300b12beb1165164c2a7f8f90c38f20a9c6e4a77aabe30d7c5"
+      "sha256": "b0167695f4eefe98e3f891559f1b168bf6a786a29452020016f3968090a81913",
+      "canonical_sha256": "b0167695f4eefe98e3f891559f1b168bf6a786a29452020016f3968090a81913"
     },
     ".claude/commands/skill-investigate.md": {
       "kind": "claude_command",
@@ -6774,13 +6774,13 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-        "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-        "rendered_sha256": "sha256:717ee176ff63062c92bb3f7524db300cbc6e868801fb329d7267abf735641ddb",
+        "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+        "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+        "rendered_sha256": "sha256:549965a4146816938fc1a5550ffc0c23e2033a0810edde1b97564cafe3402e5c",
         "rendered_bytes": 4815
       },
-      "sha256": "717ee176ff63062c92bb3f7524db300cbc6e868801fb329d7267abf735641ddb",
-      "canonical_sha256": "717ee176ff63062c92bb3f7524db300cbc6e868801fb329d7267abf735641ddb"
+      "sha256": "549965a4146816938fc1a5550ffc0c23e2033a0810edde1b97564cafe3402e5c",
+      "canonical_sha256": "549965a4146816938fc1a5550ffc0c23e2033a0810edde1b97564cafe3402e5c"
     },
     ".claude/commands/skill-verify.md": {
       "kind": "claude_command",
@@ -6824,13 +6824,13 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-        "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-        "rendered_sha256": "sha256:12968feab82f27058eddb67f573bf47bf5d4136bf4e135717b7c0fb0a7d12cc5",
+        "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+        "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+        "rendered_sha256": "sha256:a01979725e4f11c4638236d3ea49141d1fe5c30f7af439a6aa995480fb843f30",
         "rendered_bytes": 4916
       },
-      "sha256": "12968feab82f27058eddb67f573bf47bf5d4136bf4e135717b7c0fb0a7d12cc5",
-      "canonical_sha256": "12968feab82f27058eddb67f573bf47bf5d4136bf4e135717b7c0fb0a7d12cc5"
+      "sha256": "a01979725e4f11c4638236d3ea49141d1fe5c30f7af439a6aa995480fb843f30",
+      "canonical_sha256": "a01979725e4f11c4638236d3ea49141d1fe5c30f7af439a6aa995480fb843f30"
     },
     ".claude/commands/skill-handoff.md": {
       "kind": "claude_command",
@@ -6874,13 +6874,13 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:10983a23f4f3c351a40f769fb7e9206c994ebfe60cc4b79c5243d929313c2cfb",
-        "profile_fingerprint": "sha256:8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2",
-        "rendered_sha256": "sha256:69e7983d44d4e576c7c057aab433ac40cc6002715452b4c30850283ee883470d",
+        "canonical_source_digest": "sha256:c4d05c684537582c002d44d8ac278160622efea29e96438153182971f8e790b0",
+        "profile_fingerprint": "sha256:7f733f9cf831209fb831ecee84026505c882dcf935f87aa0ed69a7641b9742f5",
+        "rendered_sha256": "sha256:b0893e12f9baa25b145328f4aa639611db36b95c72f88fdc88c60bbd9b3096ce",
         "rendered_bytes": 4688
       },
-      "sha256": "69e7983d44d4e576c7c057aab433ac40cc6002715452b4c30850283ee883470d",
-      "canonical_sha256": "69e7983d44d4e576c7c057aab433ac40cc6002715452b4c30850283ee883470d"
+      "sha256": "b0893e12f9baa25b145328f4aa639611db36b95c72f88fdc88c60bbd9b3096ce",
+      "canonical_sha256": "b0893e12f9baa25b145328f4aa639611db36b95c72f88fdc88c60bbd9b3096ce"
     },
     ".claude/commands/skill-report.md": {
       "kind": "claude_command",

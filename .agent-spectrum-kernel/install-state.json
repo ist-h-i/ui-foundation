@@ -9,7 +9,7 @@
   "source": {
     "name": "agent-spectrum-kernel",
     "version": "3.0.0",
-    "git_revision": "05bee5fea3da7131a408c2eab2c096ff5be271bb"
+    "git_revision": "380edf5899354930519d1b1f15a497c4f303273d"
   },
   "selected_profile": "core",
   "installed_skills": [
@@ -565,8 +565,8 @@
     "skills/controlled-implementation/SKILL.md": {
       "kind": "skill",
       "skill": "controlled-implementation",
-      "sha256": "ade8c974331a5f8c7f47882d307ab6f3d36ab92092d0ccfef8978a6105483822",
-      "canonical_sha256": "ade8c974331a5f8c7f47882d307ab6f3d36ab92092d0ccfef8978a6105483822"
+      "sha256": "968927bffc6ddd20ed37af789f442ab619738addfe23217985d7391a41f66c52",
+      "canonical_sha256": "968927bffc6ddd20ed37af789f442ab619738addfe23217985d7391a41f66c52"
     },
     "skills/documentation-knowledge-compiler/SKILL.md": {
       "kind": "skill",
@@ -769,8 +769,8 @@
     "skills/review-ai-quality/SKILL.md": {
       "kind": "skill",
       "skill": "review-ai-quality",
-      "sha256": "5705972baf05747d45cdb9ff4a0442ead91ab907a96d9f91ffa6130ff5f0a7ae",
-      "canonical_sha256": "5705972baf05747d45cdb9ff4a0442ead91ab907a96d9f91ffa6130ff5f0a7ae"
+      "sha256": "73c3d5f3460e4ac379c92cf933983d9d559060768b324b95389ea1c08734d246",
+      "canonical_sha256": "73c3d5f3460e4ac379c92cf933983d9d559060768b324b95389ea1c08734d246"
     },
     "skills/review-architecture-impact/SKILL.md": {
       "kind": "skill",
@@ -1417,8 +1417,8 @@
     "skills/traceability-visualization/references/work.md": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "a030cfc5f3c26adea31340fbf9f26ed8d268073e840b5d076f9824e65d818a4b",
-      "canonical_sha256": "a030cfc5f3c26adea31340fbf9f26ed8d268073e840b5d076f9824e65d818a4b"
+      "sha256": "3e8dfd8a29b8eeb7ce8393d2a17672428a9dc4f4ad11a4cf5f7393639303850c",
+      "canonical_sha256": "3e8dfd8a29b8eeb7ce8393d2a17672428a9dc4f4ad11a4cf5f7393639303850c"
     },
     "skills/traceability-visualization/references/work.mjs": {
       "kind": "skill",

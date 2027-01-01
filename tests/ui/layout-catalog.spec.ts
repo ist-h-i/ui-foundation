@@ -3,6 +3,7 @@ import {test,expect} from './catalog-test';
 for(const profile of ['guided','dense']){
  test.describe('配置 '+profile,()=>{
   test.beforeEach(async({page})=>{await page.goto('/catalog/layout');await page.getByLabel('表示設定',{exact:true}).selectOption(profile);await expect(page.locator('main')).toHaveAttribute('data-ui-profile',profile);});
+  // @trace {"kind":"specification","artifact_id":"layout__page--specification","item_id":"page","observed_revision":1,"check_kind":"e2e"}
   test('PageFrameの全領域を切替えて下書きを保持し、固定・狭幅でもはみ出さない',async({page})=>{
    const frame=page.locator('ui-page-frame');await page.getByLabel('画面の下書き').fill('保存前の内容');await expect(frame.getByRole('navigation',{name:'申請内の移動'})).toBeVisible();await expect(frame.getByRole('button',{name:'承認前に確認'})).toBeVisible();
    for(const label of ['サイドバーを表示','ヘッダーを表示','フッターを表示','操作領域を表示'])await page.getByLabel(label,{exact:true}).uncheck();await expect(frame.locator('aside')).toBeHidden();await expect(frame.locator('header')).toBeHidden();await expect(frame.locator('footer')).toBeHidden();await expect(page.getByLabel('画面の下書き')).toHaveValue('保存前の内容');

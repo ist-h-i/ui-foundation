@@ -1,0 +1,22 @@
+{
+  "id": "shared-records-merge",
+  "kind": "change",
+  "feature": "モデルと開発履歴の共有",
+  "at": "2027-01-01T01:57:38.000Z",
+  "tickets": [
+    "https://github.com/ist-h-i/ui-foundation/pull/140"
+  ],
+  "people": [
+    {
+      "name": "依頼者",
+      "role": "共有方針の承認"
+    }
+  ],
+  "evidence_refs": [
+    "git:f0a5d2c3c4becc470b528902e16746d00be8d529",
+    "git:2148c42f1abf3744d0e4185a2b8dd0219f654241",
+    "依頼者が承認した共有範囲を main に統合。実装担当者や個人の作業量を示す記録ではない。"
+  ],
+  "project": "ui-foundation",
+  "recorded_at": "2027-01-01T03:44:59.464Z"
+}
