@@ -30,6 +30,13 @@
 
 **同期を中断したとき**　`dry-run` も排他ロックを取ります。通常の書き込みエラーでは復元を試みますが、強制終了後に復元できたとは限りません。残ったロックを PID や経過時間だけで消さず、[復旧手順](../docs/commands.ja.md#同時実行と中断からの復旧)で所有情報、退避ファイルと手元の変更を照合します。[排他処理](../src/sync-lock.ts)と[中断時の試験](../tests/generation/sync-lock.test.ts)を参照してください。
 
+> **照合** 数値
+> **利用ガイドに記載した Angular と CDK の検証版** `distribution__package--contract`
+> [README の検証環境](../README.md#L84) `Angular/CDK {} and`
+> [日本語ガイド](../docs/ui-library-consumer-guide.ja.md#L29) `Angular/CDK {}、`
+> [英語ガイド](../docs/ui-library-consumer-guide.en.md#L17) `Angular and CDK {},`
+> **確認事項** 同じリリースの検証環境を参照しているか確かめる。利用可能な版の範囲とは区別する。
+
 ## 用途から部品と検査を探す
 
 各行の部品名は**生成元の実装**にリンクしています。アプリからの import には[部品一覧](../docs/components.ja.md)と[用途別入口](../docs/ui-library-consumer-guide.ja.md#用途別の入口)を使います。入力・出力の詳細は[公開 API の解説](../docs/ui-components.md)、画面の組み合わせは[カタログ](../tests/fixture-app/catalog.ts)で確認できます。

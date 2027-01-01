@@ -1,0 +1,13 @@
+{
+  "id": "ask-evidence-warnings",
+  "kind": "change",
+  "feature": "実装やレビューと関係図で原典を照合",
+  "evidence_refs": [
+    ".ask/README.md",
+    ".ask/models/profile.json",
+    "https://github.com/ist-h-i/agent-spectrum-kernel/commit/15913d766fe47e966e5aef9ec218cc1bb325d05c"
+  ],
+  "project": "ui-foundation",
+  "recorded_at": "2027-01-01T23:08:08.102Z",
+  "at": "2027-01-01T23:08:08.102Z"
+}

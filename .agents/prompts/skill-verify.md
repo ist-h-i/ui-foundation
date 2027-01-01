@@ -1,4 +1,4 @@
-<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-verification-compact-v1","r":"ask-3.0.0","s":"518bd795661a3f119903959b087eb5fda90387d96fd198379119e1874da9e87b","p":"f6f52b3114bdcfc5eb4c2d87ab413d7fff1dc471b45cd2579f2517b0dfdfef7a","rc":"test-first-verification,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
+<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-verification-compact-v1","r":"ask-3.0.0","s":"d3de09d2c9ca2903f495ce0ffac9b0da964affeaab8ff7506d74980e171c9a1a","p":"fe5a047a1e2ffe32274bb2c552156083e422c2d930c4678cd08f9132f2bd614c","rc":"test-first-verification,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
 ---
 description: Verify behavior with the Codex compact ASK profile.
 ---
