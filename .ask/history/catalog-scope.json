@@ -1,0 +1,34 @@
+{
+  "id": "catalog-scope",
+  "kind": "investigation",
+  "feature": "部品の要求と公開カタログの対応",
+  "models": [
+    {
+      "namespace": "ui-foundation",
+      "kind": "requirement",
+      "artifact_id": "angular__catalog--requirement",
+      "observed_revision": 1
+    },
+    {
+      "namespace": "ui-foundation",
+      "kind": "contract",
+      "artifact_id": "verification__evidence--contract",
+      "observed_revision": 1
+    }
+  ],
+  "tickets": [
+    "https://github.com/ist-h-i/ui-foundation/issues/2"
+  ],
+  "evidence_refs": [
+    "git:957257c12afd5fc38ffea890fda032c4cdacd0ae",
+    ".ask/README.md",
+    "docs/project-brief.ja.md",
+    "docs/ui-library-matrix.json",
+    "docs/ui-library-api.json",
+    "scripts/catalog-api.mjs",
+    ".ask/models/profile.json"
+  ],
+  "project": "ui-foundation",
+  "recorded_at": "2027-01-01T07:09:56.226Z",
+  "at": "2027-01-01T07:09:56.226Z"
+}

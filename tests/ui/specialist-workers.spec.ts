@@ -15,6 +15,7 @@ test.describe('specialist worker loading',()=>{
   await expect(page.locator('#map canvas')).toBeVisible();
   await info.attach('public-worker-observation',{body:JSON.stringify({profile,workerUrls:specialistWorkerUrls(page),workerPath,sharedPath,workerMime:workerResponse.headers()['content-type'],sharedMime:sharedResponse.headers()['content-type']}),contentType:'application/json'});
  });
+ // @trace {"kind":"specification","artifact_id":"specialist__calculation--specification","item_id":"calculation","observed_revision":1,"check_kind":"e2e"}
  test('missing formula worker preserves original CSV/cells and recovers with real recalculation',async({context},info)=>{
   const broken=await context.newPage(),pageErrors:string[]=[],consoleErrors:string[]=[],failedRequests:string[]=[];
   broken.on('pageerror',error=>pageErrors.push(error.message));broken.on('console',message=>{if(message.type()==='error'||message.type()==='warning')consoleErrors.push(message.type()+': '+message.text());});

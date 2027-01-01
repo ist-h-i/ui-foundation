@@ -25,6 +25,7 @@ async function checkModels(directory: string, models: string[]): Promise<void> {
   for (const model of models) await visit(resolve(directory, model), [model]);
 }
 
+// @trace {"kind":"architecture_constraint","artifact_id":"angular__pure-models--architecture-constraint","observed_revision":1,"check_kind":"unit"}
 test('generated domain models depend only on other pure modules and the reviewed libraries', async () => {
   const directory = fileURLToPath(new URL('../../.ui/generated/angular/', import.meta.url));
   const models = (await readdir(directory)).filter(name => name.endsWith('-model.ts'));

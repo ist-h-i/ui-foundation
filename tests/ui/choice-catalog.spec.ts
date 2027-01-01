@@ -57,6 +57,7 @@ for(const profile of ['guided','dense'])test.describe(`choice catalog ${profile}
   test('rating invalid restored values and readonly remain visible without extra actions',async({page})=>{
    await page.locator('#bad-rating').click();const rating=page.locator('ui-rating');await expect(page.locator('#rating-model')).toHaveText('9');await expect(rating).toContainText('範囲');await page.getByLabel('読取り専用',{exact:true}).check();await expect(rating.getByRole('radio').first()).toBeDisabled();await expect(rating.getByRole('button',{name:'評価を解除',exact:true})).toBeDisabled();await expect(page.locator('#rating-model')).toHaveText('9');
   });
+  // @trace {"kind":"specification","artifact_id":"forms__choice--specification","item_id":"choice","observed_revision":1,"check_kind":"e2e"}
   test('equivalent palette colors report a duplicate and recover the saved selection',async({page})=>{
    const picker=page.locator('ui-color-picker');
    const pressed=picker.locator('[aria-pressed=true]');

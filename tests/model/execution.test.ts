@@ -32,6 +32,7 @@ test('progress is a per-request snapshot, independent of arrival order and other
   assert.deepEqual(executionActions(done, all), []);
 });
 
+// @trace {"kind":"specification","artifact_id":"workflow__execution--specification","item_id":"execution","observed_revision":1,"check_kind":"unit"}
 test('the current generation, review revision and permission must all match before sending a decision', () => {
   const review = update(running, 'review', 1);
   assert.deepEqual(executionActions(review, ['return', 'approve', 'return']), ['approve', 'return']);

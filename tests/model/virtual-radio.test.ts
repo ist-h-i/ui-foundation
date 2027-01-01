@@ -5,6 +5,7 @@ const group:VirtualRadioGroup={name:'decision',value:'yes',members:[{key:0,value
 test('virtual radio accepts a canonical selection including hidden or disabled members without clearing it',()=>{
  for(const value of ['yes','no',null])assert.equal(virtualRadioProblem([{...group,value,members:group.members.map(member=>({...member,disabled:true,hidden:true}))}],[0,499]),null);
 });
+// @trace {"kind":"specification","artifact_id":"collections__virtual-rows--specification","item_id":"virtual-rows","observed_revision":1,"check_kind":"unit"}
 test('virtual radio rejects stale members and selected values instead of inventing a replacement',()=>{
  assert.ok(virtualRadioProblem([group],[499]));assert.ok(virtualRadioProblem([{...group,value:'gone'}],[0,499]));assert.equal(group.value,'yes');
 });

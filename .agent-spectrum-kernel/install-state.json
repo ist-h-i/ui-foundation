@@ -9,7 +9,7 @@
   "source": {
     "name": "agent-spectrum-kernel",
     "version": "3.0.0",
-    "git_revision": "380edf5899354930519d1b1f15a497c4f303273d"
+    "git_revision": "af0c4c8e24def56261a9b4533ea32635f4d56203"
   },
   "selected_profile": "core",
   "installed_skills": [
@@ -565,8 +565,8 @@
     "skills/controlled-implementation/SKILL.md": {
       "kind": "skill",
       "skill": "controlled-implementation",
-      "sha256": "968927bffc6ddd20ed37af789f442ab619738addfe23217985d7391a41f66c52",
-      "canonical_sha256": "968927bffc6ddd20ed37af789f442ab619738addfe23217985d7391a41f66c52"
+      "sha256": "d1c720b0dcbb5c8397048bd91a2637a5f2eef3065d25a47b371f47f69dca228e",
+      "canonical_sha256": "d1c720b0dcbb5c8397048bd91a2637a5f2eef3065d25a47b371f47f69dca228e"
     },
     "skills/documentation-knowledge-compiler/SKILL.md": {
       "kind": "skill",
@@ -715,8 +715,8 @@
     "skills/operating-mode-router/SKILL.md": {
       "kind": "skill",
       "skill": "operating-mode-router",
-      "sha256": "c39c2d68fed067171ddf9e34876345d667609c205a8a8b5c4bc1827e6344c3e2",
-      "canonical_sha256": "c39c2d68fed067171ddf9e34876345d667609c205a8a8b5c4bc1827e6344c3e2"
+      "sha256": "2ce5f3d7db9f9f76cd50ce48d5b0416f0bb8fcb7768f4cb8ff4e798ae177d135",
+      "canonical_sha256": "2ce5f3d7db9f9f76cd50ce48d5b0416f0bb8fcb7768f4cb8ff4e798ae177d135"
     },
     "skills/planning-with-files/SKILL.md": {
       "kind": "skill",
@@ -727,8 +727,8 @@
     "skills/project-adoption-pack-generation/SKILL.md": {
       "kind": "skill",
       "skill": "project-adoption-pack-generation",
-      "sha256": "77c5e8cd2eed48f6f4307709ccfdc9cad5ffa4a28314ec0499d3bb6f2ee31e54",
-      "canonical_sha256": "77c5e8cd2eed48f6f4307709ccfdc9cad5ffa4a28314ec0499d3bb6f2ee31e54"
+      "sha256": "9aeac2f363ec1f7a884c11f3563e3e8870cb659266e98d7e27b8eeb59e6ab1b3",
+      "canonical_sha256": "9aeac2f363ec1f7a884c11f3563e3e8870cb659266e98d7e27b8eeb59e6ab1b3"
     },
     "skills/refactor-implementation/SKILL.md": {
       "kind": "skill",
@@ -769,8 +769,8 @@
     "skills/review-ai-quality/SKILL.md": {
       "kind": "skill",
       "skill": "review-ai-quality",
-      "sha256": "73c3d5f3460e4ac379c92cf933983d9d559060768b324b95389ea1c08734d246",
-      "canonical_sha256": "73c3d5f3460e4ac379c92cf933983d9d559060768b324b95389ea1c08734d246"
+      "sha256": "d09d894b9a5da1217611a8106e92fa13cbe7b830ced2d0688e2e4d81ae8a8ca0",
+      "canonical_sha256": "d09d894b9a5da1217611a8106e92fa13cbe7b830ced2d0688e2e4d81ae8a8ca0"
     },
     "skills/review-architecture-impact/SKILL.md": {
       "kind": "skill",
@@ -877,8 +877,8 @@
     "skills/skill-router/SKILL.md": {
       "kind": "skill",
       "skill": "skill-router",
-      "sha256": "c2e88fffbcd5c3153645d973df8b7acc39d1115c3e6ae427b95abbbf9cb3cfcb",
-      "canonical_sha256": "c2e88fffbcd5c3153645d973df8b7acc39d1115c3e6ae427b95abbbf9cb3cfcb"
+      "sha256": "4f9abe5a0ca3bdaaccd8fde52e1eb31dae5105d4c8d725ee7897757c8f9721af",
+      "canonical_sha256": "4f9abe5a0ca3bdaaccd8fde52e1eb31dae5105d4c8d725ee7897757c8f9721af"
     },
     "skills/spec-driven-development/SKILL.md": {
       "kind": "skill",
@@ -1075,8 +1075,8 @@
     "skills/traceability-visualization/SKILL.md": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "0d3a201aaff4fee9bc73f0455cc41bfc8c15f9caee006668186083b5bc4f150b",
-      "canonical_sha256": "0d3a201aaff4fee9bc73f0455cc41bfc8c15f9caee006668186083b5bc4f150b"
+      "sha256": "4975c01308d025eb4b63f435c9b3d8767bdb277c17c144435186996016024d67",
+      "canonical_sha256": "4975c01308d025eb4b63f435c9b3d8767bdb277c17c144435186996016024d67"
     },
     "skills/traceability-visualization/references/context-architecture.mjs": {
       "kind": "skill",
@@ -1093,8 +1093,8 @@
     "skills/traceability-visualization/references/context-query.mjs": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "6141737401e029815e5ebf74d14e629da7bb034d1585103327e58fb6ea927b3a",
-      "canonical_sha256": "6141737401e029815e5ebf74d14e629da7bb034d1585103327e58fb6ea927b3a"
+      "sha256": "1b7b5114269e8af00e12fa1df02da1552efc311c9714d78635591d4a41cf790d",
+      "canonical_sha256": "1b7b5114269e8af00e12fa1df02da1552efc311c9714d78635591d4a41cf790d"
     },
     "skills/traceability-visualization/references/decision-evaluation.mjs": {
       "kind": "skill",
@@ -1159,8 +1159,8 @@
     "skills/traceability-visualization/references/development-graph.mjs": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "eede4f2f12792a28e99f581ef2efbd425bff10767ca704e8696af72057d46ae0",
-      "canonical_sha256": "eede4f2f12792a28e99f581ef2efbd425bff10767ca704e8696af72057d46ae0"
+      "sha256": "6ec516a12f1fef66bc4228a0dda37f99984628f0325bbd54d065301c2b129a7c",
+      "canonical_sha256": "6ec516a12f1fef66bc4228a0dda37f99984628f0325bbd54d065301c2b129a7c"
     },
     "skills/traceability-visualization/references/example/api/boundary.test.mjs": {
       "kind": "skill",
@@ -1417,14 +1417,14 @@
     "skills/traceability-visualization/references/work.md": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "3e8dfd8a29b8eeb7ce8393d2a17672428a9dc4f4ad11a4cf5f7393639303850c",
-      "canonical_sha256": "3e8dfd8a29b8eeb7ce8393d2a17672428a9dc4f4ad11a4cf5f7393639303850c"
+      "sha256": "0cc23b4bfb998e24344e8b8c686351b6a4ed1d802f04e151b3742f7bd15010cd",
+      "canonical_sha256": "0cc23b4bfb998e24344e8b8c686351b6a4ed1d802f04e151b3742f7bd15010cd"
     },
     "skills/traceability-visualization/references/work.mjs": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "198167c2b9f89d15c70eedfd359bf1eca503f6bb721c61a1926e89830d0c2ba5",
-      "canonical_sha256": "198167c2b9f89d15c70eedfd359bf1eca503f6bb721c61a1926e89830d0c2ba5"
+      "sha256": "0ce4b38b2e777cef5686ab8e65fa4b642cf75e12b6b81faa512dfe47d1063dc4",
+      "canonical_sha256": "0ce4b38b2e777cef5686ab8e65fa4b642cf75e12b6b81faa512dfe47d1063dc4"
     },
     "skills/ui-ux-design/SKILL.md": {
       "kind": "skill",
@@ -1486,9 +1486,9 @@
     "AGENTS.md#agent-spectrum-kernel": {
       "path": "AGENTS.md",
       "marker": "agent-spectrum-kernel",
-      "sha256": "31ffb06418d69af0c2e829bac1581fe0bf520dfffa8854e48c1100cb1d4291cf",
-      "canonical_sha256": "31ffb06418d69af0c2e829bac1581fe0bf520dfffa8854e48c1100cb1d4291cf",
-      "source_sha256": "618a293540bbbc3591adce88013671009049cf198450de0ff9bdc77967d9d19d"
+      "sha256": "dbedd11d228fef2937b70ddad97e9cb71c2efedc90054441a3bc180e7c242456",
+      "canonical_sha256": "dbedd11d228fef2937b70ddad97e9cb71c2efedc90054441a3bc180e7c242456",
+      "source_sha256": "811e9990556e1aa4043e59112dde8d144e298a9106ad6b00dbd47bb4e9e54400"
     }
   },
   "managed_hooks": []

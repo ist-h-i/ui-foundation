@@ -1,0 +1,27 @@
+{
+  "id": "copy-order",
+  "kind": "investigation",
+  "feature": "連続コピーの成功表示と完了順、失敗時の対象",
+  "models": [
+    {
+      "namespace": "ui-foundation",
+      "kind": "specification",
+      "artifact_id": "actions__copy--specification",
+      "observed_revision": 1,
+      "item_id": "copy"
+    }
+  ],
+  "tickets": [
+    "https://github.com/ist-h-i/ui-foundation/issues/122"
+  ],
+  "evidence_refs": [
+    "git:957257c12afd5fc38ffea890fda032c4cdacd0ae",
+    ".ask/README.md",
+    "templates/angular/actions.ts",
+    "templates/angular/clipboard.ts",
+    "tests/ui/actions-state.spec.ts"
+  ],
+  "project": "ui-foundation",
+  "recorded_at": "2027-01-01T07:10:00.201Z",
+  "at": "2027-01-01T07:10:00.201Z"
+}

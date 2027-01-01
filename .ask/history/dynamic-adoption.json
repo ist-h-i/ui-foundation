@@ -1,0 +1,44 @@
+{
+  "id": "dynamic-adoption",
+  "kind": "investigation",
+  "feature": "実装計画の保留記載と後続の標準例5用途の採用範囲",
+  "models": [
+    {
+      "namespace": "ui-foundation",
+      "kind": "adr",
+      "artifact_id": "integration__screen-state--adr",
+      "observed_revision": 1
+    },
+    {
+      "namespace": "ui-foundation",
+      "kind": "domain_rule",
+      "artifact_id": "workflow__drafts--domain-rule",
+      "observed_revision": 1
+    },
+    {
+      "namespace": "ui-foundation",
+      "kind": "specification",
+      "artifact_id": "workflow__execution--specification",
+      "item_id": "execution",
+      "observed_revision": 1
+    },
+    {
+      "namespace": "ui-foundation",
+      "kind": "specification",
+      "artifact_id": "playback__editing--specification",
+      "item_id": "editing",
+      "observed_revision": 1
+    }
+  ],
+  "evidence_refs": [
+    "git:957257c12afd5fc38ffea890fda032c4cdacd0ae",
+    ".ask/README.md",
+    "docs/implementation-plan.md",
+    "docs/adr/0013-dynamic-ui-integration.md",
+    "docs/verification/dynamic-ui-standard.ja.md",
+    "tests/ui/integration-drafts.spec.ts"
+  ],
+  "project": "ui-foundation",
+  "recorded_at": "2027-01-01T07:10:02.432Z",
+  "at": "2027-01-01T07:10:02.432Z"
+}

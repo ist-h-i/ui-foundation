@@ -39,6 +39,7 @@ function dependencies(entry: string): string[] {
   return [...packages].sort();
 }
 
+// @trace {"kind":"architecture_constraint","artifact_id":"angular__public-imports--architecture-constraint","observed_revision":1,"check_kind":"integration"}
 test('public Angular entries reach only their own specialist dependencies', () => {
   const code = ['autocomplete', 'commands', 'lang-javascript', 'lang-json', 'lang-markdown', 'state', 'view']
     .map(name => '@codemirror/' + name);

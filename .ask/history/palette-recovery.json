@@ -1,0 +1,27 @@
+{
+  "id": "palette-recovery",
+  "kind": "investigation",
+  "feature": "同色の候補の識別と修正後の選択復帰",
+  "models": [
+    {
+      "namespace": "ui-foundation",
+      "kind": "specification",
+      "artifact_id": "forms__choice--specification",
+      "item_id": "choice",
+      "observed_revision": 1
+    }
+  ],
+  "tickets": [
+    "https://github.com/ist-h-i/ui-foundation/issues/131"
+  ],
+  "evidence_refs": [
+    "git:957257c12afd5fc38ffea890fda032c4cdacd0ae",
+    ".ask/README.md",
+    "templates/angular/choice-controls.ts",
+    "templates/angular/choice-model.ts",
+    "tests/ui/choice-catalog.spec.ts"
+  ],
+  "project": "ui-foundation",
+  "recorded_at": "2027-01-01T07:09:59.713Z",
+  "at": "2027-01-01T07:09:59.713Z"
+}

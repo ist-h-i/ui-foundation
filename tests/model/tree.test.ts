@@ -12,6 +12,7 @@ test('accepted UTF16 IDs keep raw selection/path/check values and distinct safe 
  assert.deepEqual(treeEntries(accepted).map(entry=>entry.node.id),ids);
 });
 
+// @trace {"kind":"specification","artifact_id":"collections__trees--specification","item_id":"trees","observed_revision":1,"check_kind":"unit"}
 test('branch, loaded-empty and unavailable descendants retain separate meanings',()=>{
  assert.equal(treeBranch(nodes[1]!),true);assert.equal(treeComplete(nodes[1]!),false);assert.equal(treeBranch({id:'empty',label:'取得済み',hasChildren:true,children:[]}),false);assert.equal(treeComplete({id:'empty',label:'取得済み',hasChildren:true,children:[]}),true);
  assert.equal(treeEntries(nodes).find(entry=>entry.node.id==='locked-child')!.disabled,true);

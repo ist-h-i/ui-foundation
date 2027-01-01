@@ -11,6 +11,7 @@ const rows:readonly Row[]=[{id:1,name:'備品, "A"',amount:0,date:'2026-10-01',a
 const columns:readonly TableEditableColumn<Row>[]=[{id:'name',field:'name',header:'申請名',type:'text',required:true},{id:'amount',field:'amount',header:'金額',type:'number',minimum:0},{id:'date',field:'date',header:'申請日',type:'date'},{id:'active',field:'active',header:'承認',type:'boolean'},{id:'department',field:'department',header:'部署',options:[{value:'総務',label:'総務'},{value:'経理',label:'経理'}]}];
 const groups:readonly TableHeaderGroup[]=[{id:'request',label:'申請',children:['name',{id:'detail',label:'詳細',children:['amount','date']}]},{id:'owner',label:'所属',children:['department']}];
 
+// @trace {"kind":"specification","artifact_id":"table__editing--specification","item_id":"editing","observed_revision":1,"check_kind":"unit"}
 test('drafts preserve zero/false/nullable and reject incomplete numeric and impossible civil dates',()=>{
  assert.equal(tableDraft(0),'0');assert.equal(tableDraft(false),'false');assert.equal(tableDraft(null),'');
  assert.deepEqual(parseTableDraft('0',columns[1],rows[0]),{valid:true,value:0});assert.deepEqual(parseTableDraft('false',columns[3],rows[0]),{valid:true,value:false});

@@ -243,6 +243,7 @@ test('read-only inspection distinguishes base, override, fallback and effective 
   assert.deepEqual(await readdir(root), ['config']);
 });
 
+// @trace {"kind":"specification","artifact_id":"generation__inspect--specification","item_id":"inspect","observed_revision":1,"check_kind":"integration"}
 test('component metadata follows public entries, keeping private exports out', async t => {
   const { options } = await fixture(t);
   for (const [name, entry, tier] of [['Dialog', 'dialog', 'basic'], ['ConfirmDialog', 'dialog-variants', 'basic'],
