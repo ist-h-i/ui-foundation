@@ -166,9 +166,9 @@
         }
       ],
       "canonical_revision": "ask-3.0.0",
-      "canonical_source_digest": "sha256:3c81e4a45f9711c7c91c298b3f2188cc9728fbd80fab9722ca8d6d649c7a6b17",
-      "profile_fingerprint": "sha256:30335c9897e934c16c3b30c616793626ea12217a312db170f8f2546ea6e2bc98",
-      "rendered_sha256": "sha256:993187719006c17dd13c2508dca5e89899edbe321d7dfcdbc30cab4fa50f912f",
+      "canonical_source_digest": "sha256:518bd795661a3f119903959b087eb5fda90387d96fd198379119e1874da9e87b",
+      "profile_fingerprint": "sha256:f6f52b3114bdcfc5eb4c2d87ab413d7fff1dc471b45cd2579f2517b0dfdfef7a",
+      "rendered_sha256": "sha256:0f7886a99428d94d88fddfde788e9b45a7bf41afae738619c6516b03b79ff6a8",
       "rendered_bytes": 5557
     },
     {
@@ -215,9 +215,9 @@
         }
       ],
       "canonical_revision": "ask-3.0.0",
-      "canonical_source_digest": "sha256:3c81e4a45f9711c7c91c298b3f2188cc9728fbd80fab9722ca8d6d649c7a6b17",
-      "profile_fingerprint": "sha256:30335c9897e934c16c3b30c616793626ea12217a312db170f8f2546ea6e2bc98",
-      "rendered_sha256": "sha256:1998f1eb3d608ee21f60229cba7debc1a2fd310573d821e1da77cabb72524af4",
+      "canonical_source_digest": "sha256:518bd795661a3f119903959b087eb5fda90387d96fd198379119e1874da9e87b",
+      "profile_fingerprint": "sha256:f6f52b3114bdcfc5eb4c2d87ab413d7fff1dc471b45cd2579f2517b0dfdfef7a",
+      "rendered_sha256": "sha256:4e680dbebbe4e130fc9052a1a77454299b974e414b44b4035c418b64297fa2b4",
       "rendered_bytes": 4857
     },
     {
@@ -261,9 +261,9 @@
         }
       ],
       "canonical_revision": "ask-3.0.0",
-      "canonical_source_digest": "sha256:3c81e4a45f9711c7c91c298b3f2188cc9728fbd80fab9722ca8d6d649c7a6b17",
-      "profile_fingerprint": "sha256:30335c9897e934c16c3b30c616793626ea12217a312db170f8f2546ea6e2bc98",
-      "rendered_sha256": "sha256:f47d08a3867ef2b117ee8827edfff24bf1b180311ead8445ee7e2e3757a5c6d4",
+      "canonical_source_digest": "sha256:518bd795661a3f119903959b087eb5fda90387d96fd198379119e1874da9e87b",
+      "profile_fingerprint": "sha256:f6f52b3114bdcfc5eb4c2d87ab413d7fff1dc471b45cd2579f2517b0dfdfef7a",
+      "rendered_sha256": "sha256:777fdb9efbb2e117ae8970377a6869eba388249be1c4850dc54ef2a1c82dbe9c",
       "rendered_bytes": 6031
     },
     {
@@ -305,9 +305,9 @@
         }
       ],
       "canonical_revision": "ask-3.0.0",
-      "canonical_source_digest": "sha256:3c81e4a45f9711c7c91c298b3f2188cc9728fbd80fab9722ca8d6d649c7a6b17",
-      "profile_fingerprint": "sha256:30335c9897e934c16c3b30c616793626ea12217a312db170f8f2546ea6e2bc98",
-      "rendered_sha256": "sha256:aa54996eff3831452176096b096b91b997de5b4907e6040c559ae7223af20491",
+      "canonical_source_digest": "sha256:518bd795661a3f119903959b087eb5fda90387d96fd198379119e1874da9e87b",
+      "profile_fingerprint": "sha256:f6f52b3114bdcfc5eb4c2d87ab413d7fff1dc471b45cd2579f2517b0dfdfef7a",
+      "rendered_sha256": "sha256:d0c12ba4e09f80ad128172af4330f6c6bda60a2019cc96120ef7ded6fa88ad29",
       "rendered_bytes": 4926
     },
     {
@@ -349,9 +349,9 @@
         }
       ],
       "canonical_revision": "ask-3.0.0",
-      "canonical_source_digest": "sha256:3c81e4a45f9711c7c91c298b3f2188cc9728fbd80fab9722ca8d6d649c7a6b17",
-      "profile_fingerprint": "sha256:30335c9897e934c16c3b30c616793626ea12217a312db170f8f2546ea6e2bc98",
-      "rendered_sha256": "sha256:57facad5bdd35d2ed0b239f0c066bec35ae1e1eb88873f2da737b597ac2ee8b1",
+      "canonical_source_digest": "sha256:518bd795661a3f119903959b087eb5fda90387d96fd198379119e1874da9e87b",
+      "profile_fingerprint": "sha256:f6f52b3114bdcfc5eb4c2d87ab413d7fff1dc471b45cd2579f2517b0dfdfef7a",
+      "rendered_sha256": "sha256:bc2982cbe028ea4e40b635a12ea7461ae486ec81428fe88b61f8e85bc93858a6",
       "rendered_bytes": 4571
     }
   ],
@@ -391,11 +391,11 @@
       "prune": false,
       "force": false
     },
-    "source_revision": "46a29ae5a38b7d552d2c2861da98326334aab815",
-    "previous_managed_state_digest": "sha256:a7aca05504353a3dd840e162b12ffa7e7d9075a41257992e7e9055b05e2f2848",
+    "source_revision": "b95b9119e1033a22a199cdf9ff212f7eced025a8",
+    "previous_managed_state_digest": "sha256:61d32f5ec5c5c5ae6fe835a46f0d5dd047bc0e87c70b25a6a489517a46619ccb",
     "partial_file_managed_subset_digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
     "target_partial_file_state_digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-    "fingerprint": "sha256:3496d0d049b21f823f76163538249a661cbe715a046468135a67e022a9972500"
+    "fingerprint": "sha256:2c3349257ddd41c9429d95fb92815ad86ccd428e10409d2ca47ee5d1f490e3d8"
   },
   "last_applied_provenance": {
     "cli_options": {
@@ -407,11 +407,11 @@
       "prune": false,
       "force": false
     },
-    "source_revision": "46a29ae5a38b7d552d2c2861da98326334aab815",
-    "previous_managed_state_digest": "sha256:a7aca05504353a3dd840e162b12ffa7e7d9075a41257992e7e9055b05e2f2848",
+    "source_revision": "b95b9119e1033a22a199cdf9ff212f7eced025a8",
+    "previous_managed_state_digest": "sha256:61d32f5ec5c5c5ae6fe835a46f0d5dd047bc0e87c70b25a6a489517a46619ccb",
     "partial_file_managed_subset_digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
     "target_partial_file_state_digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-    "fingerprint": "sha256:3496d0d049b21f823f76163538249a661cbe715a046468135a67e022a9972500"
+    "fingerprint": "sha256:2c3349257ddd41c9429d95fb92815ad86ccd428e10409d2ca47ee5d1f490e3d8"
   },
   "last_changed_provenance": {
     "cli_options": {
@@ -423,15 +423,15 @@
       "prune": false,
       "force": false
     },
-    "source_revision": "46a29ae5a38b7d552d2c2861da98326334aab815",
-    "previous_managed_state_digest": "sha256:a7aca05504353a3dd840e162b12ffa7e7d9075a41257992e7e9055b05e2f2848",
+    "source_revision": "b95b9119e1033a22a199cdf9ff212f7eced025a8",
+    "previous_managed_state_digest": "sha256:61d32f5ec5c5c5ae6fe835a46f0d5dd047bc0e87c70b25a6a489517a46619ccb",
     "partial_file_managed_subset_digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
     "target_partial_file_state_digest": "sha256:44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
-    "fingerprint": "sha256:3496d0d049b21f823f76163538249a661cbe715a046468135a67e022a9972500"
+    "fingerprint": "sha256:2c3349257ddd41c9429d95fb92815ad86ccd428e10409d2ca47ee5d1f490e3d8"
   },
-  "managed_subset_fingerprint": "sha256:65e5fb3e61ebb50cd22d3ea53837bd2994aa3602c7d1f2ca4ec8484108cdb0ca",
+  "managed_subset_fingerprint": "sha256:2fbbe96f471758f594fef9544ee8da7322815a6cb78c319296085cad119c47e8",
   "projection_plan": {
-    "fingerprint": "sha256:30335c9897e934c16c3b30c616793626ea12217a312db170f8f2546ea6e2bc98",
+    "fingerprint": "sha256:f6f52b3114bdcfc5eb4c2d87ab413d7fff1dc471b45cd2579f2517b0dfdfef7a",
     "renderer_id": "install-codex-adapter",
     "renderer_version": "9",
     "renderer_profile": "full",
@@ -440,7 +440,7 @@
       "skip_prompts": false,
       "skip_command": false
     },
-    "canonical_source_digest": "sha256:3c81e4a45f9711c7c91c298b3f2188cc9728fbd80fab9722ca8d6d649c7a6b17",
+    "canonical_source_digest": "sha256:518bd795661a3f119903959b087eb5fda90387d96fd198379119e1874da9e87b",
     "renderer_inputs": {
       "canonical": [
         {
@@ -1091,7 +1091,7 @@
         {
           "path": "skills/skill-router/SKILL.md",
           "role": "skill",
-          "digest": "sha256:7747a1b51a246568be2dd6409d98decb0f46f82611cbe6f6f9af54ad31444c9b"
+          "digest": "sha256:c83c438b5a32406d5bc130fbfe8e3a77a5e59fe9509c7ed47139a063b6781f5f"
         },
         {
           "path": "skills/spec-driven-development/SKILL.md",
@@ -1256,7 +1256,7 @@
         {
           "path": "skills/traceability-visualization/SKILL.md",
           "role": "skill",
-          "digest": "sha256:aa3e5a1de9fac1965db2928f1d39517859fc50d319592d14a6b742fc57429641"
+          "digest": "sha256:6e0a4790fa96c1a54020b0b07499e0ac7047c666a0e4a207d1b522581fd7496f"
         },
         {
           "path": "skills/traceability-visualization/references/context-architecture.mjs",
@@ -1466,7 +1466,7 @@
         {
           "path": "skills/traceability-visualization/references/product-evidence.md",
           "role": "skill",
-          "digest": "sha256:b521da1ae74ae310350ece499f8216997e4fcfc469d2abebf50cbc2fcaa48017"
+          "digest": "sha256:c186426095d691e6991dca64277d6041129c9f31c2dd1c9ce2f446e1a3e414a0"
         },
         {
           "path": "skills/traceability-visualization/references/report.css",
@@ -1534,24 +1534,29 @@
           "digest": "sha256:1d2a9e37c6402314f714c9cc0add29c6ad27773d6baa641b67b23fb3d9c26022"
         },
         {
+          "path": "skills/traceability-visualization/references/wiki-guide.mjs",
+          "role": "skill",
+          "digest": "sha256:fe08b7339ebca42ebe669dc80ee39d843fca6ee470463d66cca92a918158c8ad"
+        },
+        {
           "path": "skills/traceability-visualization/references/wiki-map.css",
           "role": "skill",
-          "digest": "sha256:41861a90e58e6c2cc0183096d691f52dc363d561ebb5519877acd61119c8ad5b"
+          "digest": "sha256:702619ce0fbb8da6e4d4b39f69c298d4ba46238c769097391c89d8046fac8030"
         },
         {
           "path": "skills/traceability-visualization/references/wiki-map.html",
           "role": "skill",
-          "digest": "sha256:57500be59c17100ecfc6526afbae891fad3d794697138ff1cfdef1ae504f452c"
+          "digest": "sha256:14199a5c3083c8e10f7bfe0bfa264f5c4e808957183ec37b7ca492bbf7447e50"
         },
         {
           "path": "skills/traceability-visualization/references/wiki-map.js",
           "role": "skill",
-          "digest": "sha256:6b9e878b601b29315cf9788251fc1b7054267488e41ec7e49883956648259864"
+          "digest": "sha256:f2927337d04132abee5698ab5b148c67199c8193694f0b1291b56dba2781bd56"
         },
         {
           "path": "skills/traceability-visualization/references/wiki-map.mjs",
           "role": "skill",
-          "digest": "sha256:048be314c8d5f5d9ba8e5a567800fb04ce25bb4b41b7032d8baa10f3fdd3a1bb"
+          "digest": "sha256:91505388bcaa0dcd4f9d251cb19dcc49d246859edeeeafb06a38b581510d0155"
         },
         {
           "path": "skills/traceability-visualization/references/work-view.mjs",
@@ -1561,12 +1566,12 @@
         {
           "path": "skills/traceability-visualization/references/work.md",
           "role": "skill",
-          "digest": "sha256:08cfc7e59c5b63e920182afa3562ef7040543fbdbed7c6e7aeb84d985b726289"
+          "digest": "sha256:ba03683cb2ed9fa637b806635134f96b331b5508cbea50c5b9d86282fbdbbbbb"
         },
         {
           "path": "skills/traceability-visualization/references/work.mjs",
           "role": "skill",
-          "digest": "sha256:79db9b147c88b68855cc5f72ff946a222bd397cf9bf863ac822fa2519f7fa5c3"
+          "digest": "sha256:c764fa33cfddf92ee67578a545967f6aa3f95cfe782c18d9790959f1519ca958"
         },
         {
           "path": "skills/ui-ux-design/SKILL.md",
@@ -2838,6 +2843,12 @@
       },
       {
         "path": ".agents/skills/traceability-visualization/references/traceability.mjs",
+        "asset_kind": "skills",
+        "ownership_mode": "full_file",
+        "inventory_source_ref": "scripts/install-codex-adapter.mjs"
+      },
+      {
+        "path": ".agents/skills/traceability-visualization/references/wiki-guide.mjs",
         "asset_kind": "skills",
         "ownership_mode": "full_file",
         "inventory_source_ref": "scripts/install-codex-adapter.mjs"
@@ -4349,6 +4360,13 @@
       "retained_stale": false
     },
     {
+      "path": ".agents/skills/traceability-visualization/references/wiki-guide.mjs",
+      "asset_kind": "skills",
+      "ownership_mode": "full_file",
+      "inventory_source_ref": "scripts/install-codex-adapter.mjs",
+      "retained_stale": false
+    },
+    {
       "path": ".agents/skills/traceability-visualization/references/wiki-map.css",
       "asset_kind": "skills",
       "ownership_mode": "full_file",
@@ -4962,7 +4980,7 @@
   "source": {
     "name": "agent-spectrum-kernel",
     "version": "3.0.0",
-    "git_revision": "46a29ae5a38b7d552d2c2861da98326334aab815"
+    "git_revision": "b95b9119e1033a22a199cdf9ff212f7eced025a8"
   },
   "selected_profile": "full",
   "installed_skills": [
@@ -5622,8 +5640,8 @@
     ".agents/skills/skill-router/SKILL.md": {
       "kind": "codex_skill",
       "skill": "skill-router",
-      "sha256": "7747a1b51a246568be2dd6409d98decb0f46f82611cbe6f6f9af54ad31444c9b",
-      "canonical_sha256": "7747a1b51a246568be2dd6409d98decb0f46f82611cbe6f6f9af54ad31444c9b"
+      "sha256": "c83c438b5a32406d5bc130fbfe8e3a77a5e59fe9509c7ed47139a063b6781f5f",
+      "canonical_sha256": "c83c438b5a32406d5bc130fbfe8e3a77a5e59fe9509c7ed47139a063b6781f5f"
     },
     ".agents/skills/spec-driven-development/SKILL.md": {
       "kind": "codex_skill",
@@ -5820,8 +5838,8 @@
     ".agents/skills/traceability-visualization/SKILL.md": {
       "kind": "codex_skill",
       "skill": "traceability-visualization",
-      "sha256": "aa3e5a1de9fac1965db2928f1d39517859fc50d319592d14a6b742fc57429641",
-      "canonical_sha256": "aa3e5a1de9fac1965db2928f1d39517859fc50d319592d14a6b742fc57429641"
+      "sha256": "6e0a4790fa96c1a54020b0b07499e0ac7047c666a0e4a207d1b522581fd7496f",
+      "canonical_sha256": "6e0a4790fa96c1a54020b0b07499e0ac7047c666a0e4a207d1b522581fd7496f"
     },
     ".agents/skills/traceability-visualization/references/context-architecture.mjs": {
       "kind": "codex_skill",
@@ -6072,8 +6090,8 @@
     ".agents/skills/traceability-visualization/references/product-evidence.md": {
       "kind": "codex_skill",
       "skill": "traceability-visualization",
-      "sha256": "b521da1ae74ae310350ece499f8216997e4fcfc469d2abebf50cbc2fcaa48017",
-      "canonical_sha256": "b521da1ae74ae310350ece499f8216997e4fcfc469d2abebf50cbc2fcaa48017"
+      "sha256": "c186426095d691e6991dca64277d6041129c9f31c2dd1c9ce2f446e1a3e414a0",
+      "canonical_sha256": "c186426095d691e6991dca64277d6041129c9f31c2dd1c9ce2f446e1a3e414a0"
     },
     ".agents/skills/traceability-visualization/references/report.css": {
       "kind": "codex_skill",
@@ -6153,29 +6171,35 @@
       "sha256": "1d2a9e37c6402314f714c9cc0add29c6ad27773d6baa641b67b23fb3d9c26022",
       "canonical_sha256": "1d2a9e37c6402314f714c9cc0add29c6ad27773d6baa641b67b23fb3d9c26022"
     },
+    ".agents/skills/traceability-visualization/references/wiki-guide.mjs": {
+      "kind": "codex_skill",
+      "skill": "traceability-visualization",
+      "sha256": "fe08b7339ebca42ebe669dc80ee39d843fca6ee470463d66cca92a918158c8ad",
+      "canonical_sha256": "fe08b7339ebca42ebe669dc80ee39d843fca6ee470463d66cca92a918158c8ad"
+    },
     ".agents/skills/traceability-visualization/references/wiki-map.css": {
       "kind": "codex_skill",
       "skill": "traceability-visualization",
-      "sha256": "41861a90e58e6c2cc0183096d691f52dc363d561ebb5519877acd61119c8ad5b",
-      "canonical_sha256": "41861a90e58e6c2cc0183096d691f52dc363d561ebb5519877acd61119c8ad5b"
+      "sha256": "702619ce0fbb8da6e4d4b39f69c298d4ba46238c769097391c89d8046fac8030",
+      "canonical_sha256": "702619ce0fbb8da6e4d4b39f69c298d4ba46238c769097391c89d8046fac8030"
     },
     ".agents/skills/traceability-visualization/references/wiki-map.html": {
       "kind": "codex_skill",
       "skill": "traceability-visualization",
-      "sha256": "57500be59c17100ecfc6526afbae891fad3d794697138ff1cfdef1ae504f452c",
-      "canonical_sha256": "57500be59c17100ecfc6526afbae891fad3d794697138ff1cfdef1ae504f452c"
+      "sha256": "14199a5c3083c8e10f7bfe0bfa264f5c4e808957183ec37b7ca492bbf7447e50",
+      "canonical_sha256": "14199a5c3083c8e10f7bfe0bfa264f5c4e808957183ec37b7ca492bbf7447e50"
     },
     ".agents/skills/traceability-visualization/references/wiki-map.js": {
       "kind": "codex_skill",
       "skill": "traceability-visualization",
-      "sha256": "6b9e878b601b29315cf9788251fc1b7054267488e41ec7e49883956648259864",
-      "canonical_sha256": "6b9e878b601b29315cf9788251fc1b7054267488e41ec7e49883956648259864"
+      "sha256": "f2927337d04132abee5698ab5b148c67199c8193694f0b1291b56dba2781bd56",
+      "canonical_sha256": "f2927337d04132abee5698ab5b148c67199c8193694f0b1291b56dba2781bd56"
     },
     ".agents/skills/traceability-visualization/references/wiki-map.mjs": {
       "kind": "codex_skill",
       "skill": "traceability-visualization",
-      "sha256": "048be314c8d5f5d9ba8e5a567800fb04ce25bb4b41b7032d8baa10f3fdd3a1bb",
-      "canonical_sha256": "048be314c8d5f5d9ba8e5a567800fb04ce25bb4b41b7032d8baa10f3fdd3a1bb"
+      "sha256": "91505388bcaa0dcd4f9d251cb19dcc49d246859edeeeafb06a38b581510d0155",
+      "canonical_sha256": "91505388bcaa0dcd4f9d251cb19dcc49d246859edeeeafb06a38b581510d0155"
     },
     ".agents/skills/traceability-visualization/references/work-view.mjs": {
       "kind": "codex_skill",
@@ -6186,14 +6210,14 @@
     ".agents/skills/traceability-visualization/references/work.md": {
       "kind": "codex_skill",
       "skill": "traceability-visualization",
-      "sha256": "08cfc7e59c5b63e920182afa3562ef7040543fbdbed7c6e7aeb84d985b726289",
-      "canonical_sha256": "08cfc7e59c5b63e920182afa3562ef7040543fbdbed7c6e7aeb84d985b726289"
+      "sha256": "ba03683cb2ed9fa637b806635134f96b331b5508cbea50c5b9d86282fbdbbbbb",
+      "canonical_sha256": "ba03683cb2ed9fa637b806635134f96b331b5508cbea50c5b9d86282fbdbbbbb"
     },
     ".agents/skills/traceability-visualization/references/work.mjs": {
       "kind": "codex_skill",
       "skill": "traceability-visualization",
-      "sha256": "79db9b147c88b68855cc5f72ff946a222bd397cf9bf863ac822fa2519f7fa5c3",
-      "canonical_sha256": "79db9b147c88b68855cc5f72ff946a222bd397cf9bf863ac822fa2519f7fa5c3"
+      "sha256": "c764fa33cfddf92ee67578a545967f6aa3f95cfe782c18d9790959f1519ca958",
+      "canonical_sha256": "c764fa33cfddf92ee67578a545967f6aa3f95cfe782c18d9790959f1519ca958"
     },
     ".agents/skills/ui-ux-design/SKILL.md": {
       "kind": "codex_skill",
@@ -6252,8 +6276,8 @@
     ".agents/prompts/skill-implement.md": {
       "kind": "codex_prompt",
       "prompt": "skill-implement.md",
-      "sha256": "993187719006c17dd13c2508dca5e89899edbe321d7dfcdbc30cab4fa50f912f",
-      "canonical_sha256": "993187719006c17dd13c2508dca5e89899edbe321d7dfcdbc30cab4fa50f912f",
+      "sha256": "0f7886a99428d94d88fddfde788e9b45a7bf41afae738619c6516b03b79ff6a8",
+      "canonical_sha256": "0f7886a99428d94d88fddfde788e9b45a7bf41afae738619c6516b03b79ff6a8",
       "required_skills": [
         "application-boundary-architecture",
         "controlled-implementation",
@@ -6319,17 +6343,17 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:3c81e4a45f9711c7c91c298b3f2188cc9728fbd80fab9722ca8d6d649c7a6b17",
-        "profile_fingerprint": "sha256:30335c9897e934c16c3b30c616793626ea12217a312db170f8f2546ea6e2bc98",
-        "rendered_sha256": "sha256:993187719006c17dd13c2508dca5e89899edbe321d7dfcdbc30cab4fa50f912f",
+        "canonical_source_digest": "sha256:518bd795661a3f119903959b087eb5fda90387d96fd198379119e1874da9e87b",
+        "profile_fingerprint": "sha256:f6f52b3114bdcfc5eb4c2d87ab413d7fff1dc471b45cd2579f2517b0dfdfef7a",
+        "rendered_sha256": "sha256:0f7886a99428d94d88fddfde788e9b45a7bf41afae738619c6516b03b79ff6a8",
         "rendered_bytes": 5557
       }
     },
     ".agents/prompts/skill-investigate.md": {
       "kind": "codex_prompt",
       "prompt": "skill-investigate.md",
-      "sha256": "1998f1eb3d608ee21f60229cba7debc1a2fd310573d821e1da77cabb72524af4",
-      "canonical_sha256": "1998f1eb3d608ee21f60229cba7debc1a2fd310573d821e1da77cabb72524af4",
+      "sha256": "4e680dbebbe4e130fc9052a1a77454299b974e414b44b4035c418b64297fa2b4",
+      "canonical_sha256": "4e680dbebbe4e130fc9052a1a77454299b974e414b44b4035c418b64297fa2b4",
       "required_skills": [
         "application-boundary-architecture",
         "controlled-implementation",
@@ -6385,17 +6409,17 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:3c81e4a45f9711c7c91c298b3f2188cc9728fbd80fab9722ca8d6d649c7a6b17",
-        "profile_fingerprint": "sha256:30335c9897e934c16c3b30c616793626ea12217a312db170f8f2546ea6e2bc98",
-        "rendered_sha256": "sha256:1998f1eb3d608ee21f60229cba7debc1a2fd310573d821e1da77cabb72524af4",
+        "canonical_source_digest": "sha256:518bd795661a3f119903959b087eb5fda90387d96fd198379119e1874da9e87b",
+        "profile_fingerprint": "sha256:f6f52b3114bdcfc5eb4c2d87ab413d7fff1dc471b45cd2579f2517b0dfdfef7a",
+        "rendered_sha256": "sha256:4e680dbebbe4e130fc9052a1a77454299b974e414b44b4035c418b64297fa2b4",
         "rendered_bytes": 4857
       }
     },
     ".agents/prompts/skill-review.md": {
       "kind": "codex_prompt",
       "prompt": "skill-review.md",
-      "sha256": "f47d08a3867ef2b117ee8827edfff24bf1b180311ead8445ee7e2e3757a5c6d4",
-      "canonical_sha256": "f47d08a3867ef2b117ee8827edfff24bf1b180311ead8445ee7e2e3757a5c6d4",
+      "sha256": "777fdb9efbb2e117ae8970377a6869eba388249be1c4850dc54ef2a1c82dbe9c",
+      "canonical_sha256": "777fdb9efbb2e117ae8970377a6869eba388249be1c4850dc54ef2a1c82dbe9c",
       "required_skills": [
         "evidence-ledger",
         "review-ai-quality",
@@ -6454,17 +6478,17 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:3c81e4a45f9711c7c91c298b3f2188cc9728fbd80fab9722ca8d6d649c7a6b17",
-        "profile_fingerprint": "sha256:30335c9897e934c16c3b30c616793626ea12217a312db170f8f2546ea6e2bc98",
-        "rendered_sha256": "sha256:f47d08a3867ef2b117ee8827edfff24bf1b180311ead8445ee7e2e3757a5c6d4",
+        "canonical_source_digest": "sha256:518bd795661a3f119903959b087eb5fda90387d96fd198379119e1874da9e87b",
+        "profile_fingerprint": "sha256:f6f52b3114bdcfc5eb4c2d87ab413d7fff1dc471b45cd2579f2517b0dfdfef7a",
+        "rendered_sha256": "sha256:777fdb9efbb2e117ae8970377a6869eba388249be1c4850dc54ef2a1c82dbe9c",
         "rendered_bytes": 6031
       }
     },
     ".agents/prompts/skill-verify.md": {
       "kind": "codex_prompt",
       "prompt": "skill-verify.md",
-      "sha256": "aa54996eff3831452176096b096b91b997de5b4907e6040c559ae7223af20491",
-      "canonical_sha256": "aa54996eff3831452176096b096b91b997de5b4907e6040c559ae7223af20491",
+      "sha256": "d0c12ba4e09f80ad128172af4330f6c6bda60a2019cc96120ef7ded6fa88ad29",
+      "canonical_sha256": "d0c12ba4e09f80ad128172af4330f6c6bda60a2019cc96120ef7ded6fa88ad29",
       "required_skills": [
         "evidence-ledger",
         "risk-gate",
@@ -6510,17 +6534,17 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:3c81e4a45f9711c7c91c298b3f2188cc9728fbd80fab9722ca8d6d649c7a6b17",
-        "profile_fingerprint": "sha256:30335c9897e934c16c3b30c616793626ea12217a312db170f8f2546ea6e2bc98",
-        "rendered_sha256": "sha256:aa54996eff3831452176096b096b91b997de5b4907e6040c559ae7223af20491",
+        "canonical_source_digest": "sha256:518bd795661a3f119903959b087eb5fda90387d96fd198379119e1874da9e87b",
+        "profile_fingerprint": "sha256:f6f52b3114bdcfc5eb4c2d87ab413d7fff1dc471b45cd2579f2517b0dfdfef7a",
+        "rendered_sha256": "sha256:d0c12ba4e09f80ad128172af4330f6c6bda60a2019cc96120ef7ded6fa88ad29",
         "rendered_bytes": 4926
       }
     },
     ".agents/prompts/skill-handoff.md": {
       "kind": "codex_prompt",
       "prompt": "skill-handoff.md",
-      "sha256": "57facad5bdd35d2ed0b239f0c066bec35ae1e1eb88873f2da737b597ac2ee8b1",
-      "canonical_sha256": "57facad5bdd35d2ed0b239f0c066bec35ae1e1eb88873f2da737b597ac2ee8b1",
+      "sha256": "bc2982cbe028ea4e40b635a12ea7461ae486ec81428fe88b61f8e85bc93858a6",
+      "canonical_sha256": "bc2982cbe028ea4e40b635a12ea7461ae486ec81428fe88b61f8e85bc93858a6",
       "required_skills": [
         "evidence-ledger",
         "handoff-generation",
@@ -6566,9 +6590,9 @@
           }
         ],
         "canonical_revision": "ask-3.0.0",
-        "canonical_source_digest": "sha256:3c81e4a45f9711c7c91c298b3f2188cc9728fbd80fab9722ca8d6d649c7a6b17",
-        "profile_fingerprint": "sha256:30335c9897e934c16c3b30c616793626ea12217a312db170f8f2546ea6e2bc98",
-        "rendered_sha256": "sha256:57facad5bdd35d2ed0b239f0c066bec35ae1e1eb88873f2da737b597ac2ee8b1",
+        "canonical_source_digest": "sha256:518bd795661a3f119903959b087eb5fda90387d96fd198379119e1874da9e87b",
+        "profile_fingerprint": "sha256:f6f52b3114bdcfc5eb4c2d87ab413d7fff1dc471b45cd2579f2517b0dfdfef7a",
+        "rendered_sha256": "sha256:bc2982cbe028ea4e40b635a12ea7461ae486ec81428fe88b61f8e85bc93858a6",
         "rendered_bytes": 4571
       }
     },
