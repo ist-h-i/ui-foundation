@@ -1,4 +1,4 @@
-<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-implementation-compact-v1","r":"ask-3.0.0","s":"7c9ccfa4f956d27e81bdfe7bd6dcedd0696a214b910e8c3e75290e0abe733e5f","p":"80d9ebab5da3993a9a89c3a87596e736f064ae66f793d3d8ad8eb82de175f5e3","rc":"controlled-implementation,test-first-verification,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
+<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-implementation-compact-v1","r":"ask-3.0.0","s":"c662c2a927a527153b0fdaf1d39d179604b5e1ef106fae8ea9d539626542f25a","p":"361ce3501933d60358f66672616d4f4fc7b44a48c5f595c84556df43ab41b127","rc":"controlled-implementation,test-first-verification,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
 ---
 description: Implement a scoped change with the Codex compact ASK profile.
 ---
@@ -18,7 +18,7 @@ Independently read selected `ask-japanese-writing` for reader-facing Japanese, i
 After independent work, only for explicit durable reuse: domain rule `explicit_knowledge_promotion`=>`domain-rule-ledger`; implementation pattern `explicit_engineering_pattern`=>`engineering-pattern-ledger`; verification rule `explicit_verification_pattern`=>`verification-pattern-ledger`. Local regression alone needs no write. Missing destination stops only saving (`capability_missing`). Report completed checks separately. Preserve explicit prerequisites.
 For reusable review findings needing classification, consider `review-finding-compiler` if selected. A local fix alone grants no write to a ledger.
 
-With a trusted `ask-model.json` and selected `traceability-visualization`, follow its development graph procedure for this change. Let a managed runner own refresh when indicated.
+With a trusted `.ask/models/profile.json` and selected `traceability-visualization`, follow its development graph procedure for this change. Let a managed runner own refresh when indicated.
 
 [agent_activity] opt-in; S/C/F counts.
 

@@ -1,0 +1,194 @@
+[
+  {
+    "kind": "requirement",
+    "artifact_id": "design__profiles--requirement",
+    "revision": 1,
+    "title": "プロファイルの設定",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "参照元 docs/design.md。原典の意味を確認するための索引。"
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "design__profiles--specification",
+    "revision": 1,
+    "title": "各プロファイルで必須の意味トークンと参照先の型を検査する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "design__profiles--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "note": "参照元 docs/design.md。検査候補 tests/config/config.test.ts。実行結果は別に確認する。",
+    "item_id": "profiles"
+  },
+  {
+    "kind": "requirement",
+    "artifact_id": "design__tokens--requirement",
+    "revision": 1,
+    "title": "テーマの生成",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "参照元 docs/implementation-plan.md。原典の意味を確認するための索引。"
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "design__tokens--specification",
+    "revision": 1,
+    "title": "プロファイルごとに CSS と Tailwind の参照を同じ解決結果から生成する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "design__tokens--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "note": "参照元 docs/implementation-plan.md。検査候補 tests/config/config.test.ts。実行結果は別に確認する。",
+    "item_id": "tokens"
+  },
+  {
+    "kind": "requirement",
+    "artifact_id": "generation__sync--requirement",
+    "revision": 1,
+    "title": "生成物の同期",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "参照元 docs/implementation-plan.md。原典の意味を確認するための索引。"
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "generation__sync--specification",
+    "revision": 1,
+    "title": "未所有ファイルを保護し、同期漏れや手編集を検出する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "generation__sync--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "note": "参照元 docs/implementation-plan.md。検査候補 tests/generation/sync.test.ts。実行結果は別に確認する。",
+    "item_id": "sync"
+  },
+  {
+    "kind": "requirement",
+    "artifact_id": "actions__busy--requirement",
+    "revision": 1,
+    "title": "操作中の状態",
+    "status": "unknown",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "参照元 tests/ui/actions-state.spec.ts。既存の操作テストから抽出。正式な要求の承認状況は未確認。"
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "actions__busy--specification",
+    "revision": 1,
+    "title": "retainFocusWhileBusy を指定した再試行ボタンでは処理中も名前とフォーカスを保ち、再操作を抑止する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "actions__busy--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "note": "参照元 docs/ui-components.md。検査候補 tests/ui/actions-state.spec.ts。既定の動作には適用しない。",
+    "item_id": "busy"
+  },
+  {
+    "kind": "requirement",
+    "artifact_id": "actions__copy--requirement",
+    "revision": 1,
+    "title": "コピー結果",
+    "status": "unknown",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "参照元 tests/ui/actions-state.spec.ts。既存の操作テストから抽出。正式な要求の承認状況は未確認。"
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "actions__copy--specification",
+    "revision": 1,
+    "title": "クリップボードへの書き込み結果を表示する",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "actions__copy--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "note": "参照元 tests/ui/actions-state.spec.ts。検査候補 tests/ui/actions-state.spec.ts。実行結果は別に確認する。",
+    "item_id": "copy"
+  },
+  {
+    "kind": "requirement",
+    "artifact_id": "layout__page--requirement",
+    "revision": 1,
+    "title": "画面の固定領域",
+    "status": "unknown",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "note": "参照元 tests/ui/layout-catalog.spec.ts。既存の操作テストから抽出。正式な要求の承認状況は未確認。"
+  },
+  {
+    "kind": "specification",
+    "artifact_id": "layout__page--specification",
+    "revision": 1,
+    "title": "画面構成を切り替えても下書きを保ち、狭い領域で操作できるようにする",
+    "status": "active",
+    "applies_to": [
+      "ui-foundation"
+    ],
+    "lifetime": "implementation",
+    "upstream_refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "requirement",
+        "artifact_id": "layout__page--requirement",
+        "observed_revision": 1
+      }
+    ],
+    "note": "参照元 tests/ui/layout-catalog.spec.ts。検査候補 tests/ui/layout-catalog.spec.ts。実行結果は別に確認する。",
+    "item_id": "page"
+  }
+]

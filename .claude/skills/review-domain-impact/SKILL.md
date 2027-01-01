@@ -1,6 +1,6 @@
 ---
 name: review-domain-impact
-description: Review whether a code change introduces, modifies, or removes business behavior, domain rules, workflow responsibility, state semantics, operational meaning, reporting meaning, notification timing, permissions, approval/completion criteria, or generated text used for business judgment. Use before technical review when domain impact may exist.
+description: Review whether a code change introduces, modifies, or removes business behavior, domain rules, workflow responsibility, state semantics, operational meaning, reporting meaning, notification timing, permissions, approval/completion criteria, or generated text used for business judgment. Use after the review-ai-quality baseline when review-router identifies a mapped domain signal.
 ---
 
 # Domain Impact Review
@@ -11,7 +11,7 @@ Determine what business reality the change modifies and whether that domain chan
 
 ## Use when
 
-A change affects or may affect:
+After the baseline, use this gate for exact signals mapped by `schemas/review-signal-gate-map.json`. Inspect the affected business meaning, for example:
 - business workflow,
 - business rules,
 - permissions or responsibility,
@@ -26,10 +26,7 @@ A change affects or may affect:
 
 ## Do not use when
 
-- The change is purely mechanical formatting.
-- The change is internal refactoring with verified unchanged behavior and no domain meaning change.
-- The change only improves local readability.
-- Domain behavior is already explicitly unchanged and verified.
+- No mapped domain signal is present, including a mechanical edit or internal refactor with verified unchanged meaning. A preservation goal alone proves nothing. If evidence is missing, report the affected judgment as `insufficient_evidence` through `review-router`.
 - The task is to create or modify domain rules. Use `domain-rule-ledger` or `review-to-rule-compiler`.
 
 ## Process
@@ -46,6 +43,14 @@ Domain input sources:
 ```
 
 Treat missing, template, stale, or contradicted inputs as evidence limitations. Do not infer confirmed business truth from placeholders.
+
+Compare the same input before and after the change independently of its declared category. Follow consumers through defaults, zero and empty values, exceptions, data loss and authorization. Check observed outcomes against the current acceptance example.
+
+For a calculation, compare results across versions and reconcile what the user sees with the authoritative result for the same transaction within each version. A discrepancy can persist across versions, and two matching values can change together. If observations are missing, specify both comparisons in the investigation and identify who can run them. Leave the affected judgment unverified.
+
+A demonstrated violation stops the affected change for repair even if tests pass or a rule change is pending. Keep the counterexample in this review. Separately, cite the request or changed premise and refer that decision to its authorized owner. For a new scope, confirm the applicable rule and who can decide it before treating a difference as a violation. Record an unregistered decision as a candidate.
+
+With `traceability-visualization` selected, its `decision-impact.mjs --observations` input in `decision-guide.md` accepts these comparisons. Otherwise record the same evidence directly. Preserve topic ID, revision, evidence references, checked consumers including unchanged cases, and missing or stale observations. Limit conclusions to inspected cases.
 
 Where an architecture view identifies affected actors or owners, follow its references to the current Spec and applicable domain rules. Check the behavior in the diff and its consumers. Structural ownership alone cannot decide a business promise or waive a risk gate.
 
@@ -132,7 +137,7 @@ Domain rule checks:
 
 10. Decide required action.
    - pass,
-   - pass with domain note,
+   - pass_with_comments for a non-blocking domain note,
    - request domain clarification,
    - require product/domain owner approval,
    - require ADR/domain decision record,
@@ -145,25 +150,19 @@ Any actionable domain finding follows `ask.review-finding@1.0.0` in `docs/review
 
 ## Output
 
+Use the `review-router` report format. Summarize these working notes in one Additional required gates entry with the exact signal IDs. Report missing inputs under Missing evidence.
+
 Use the shared `Execution Envelope` from `docs/execution-envelope-contract.md` for route, evidence, stop reason, and next action. This skill emits a gate result, not final merge approval.
 
 ```text
 Domain impact gate:
-- Gate status: pass | pass with note | fail | insufficient evidence
+- Gate status: pass | pass_with_comments | fail | insufficient_evidence
+- Evidence: checked target, supporting facts and any residual risk
+- Actionable findings: shared fields, optional category `domain`
 - Classification and business before/after:
 - Domain sources and rule checks:
 - Decision / responsibility boundary:
 - Missing evidence or required approval:
-
-Findings:
-- Finding ID:
-  Severity:
-  Merge blocker:
-  Practical impact:
-  Trigger or failure trace:
-  Evidence location:
-  Required post-fix condition:
-  Category: domain
 ```
 
 ## Exit criteria

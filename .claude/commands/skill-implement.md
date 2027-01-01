@@ -1,4 +1,4 @@
-<!-- ASK_CLAUDE_FIXED_ENTRY_PROFILE {"v":"1.2","m":"implementation","k":"c","r":"ask-3.0.0","p":"996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
+<!-- ASK_CLAUDE_FIXED_ENTRY_PROFILE {"v":"1.2","m":"implementation","k":"c","r":"ask-3.0.0","p":"8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
 ---
 description: Implement a scoped change through the fixed-entry Agent Spectrum Kernel profile.
 ---
@@ -18,7 +18,7 @@ Independently read selected `ask-japanese-writing` for reader-facing Japanese, i
 After independent work, only for explicit durable reuse: domain rule `explicit_knowledge_promotion`=>`domain-rule-ledger`; implementation pattern `explicit_engineering_pattern`=>`engineering-pattern-ledger`; verification rule `explicit_verification_pattern`=>`verification-pattern-ledger`. Local regression alone needs no write. Missing destination stops only saving (`capability_missing`). Report completed checks separately. Preserve explicit prerequisites.
 For reusable review findings needing classification, consider `review-finding-compiler` if selected. A local fix alone grants no write to a ledger.
 
-With a trusted `ask-model.json` and selected `traceability-visualization`, follow its development graph procedure for this change. Let a managed runner own refresh when indicated.
+With a trusted `.ask/models/profile.json` and selected `traceability-visualization`, follow its development graph procedure for this change. Let a managed runner own refresh when indicated.
 
 [agent_activity] opt-in; report started/completed/failed.
 

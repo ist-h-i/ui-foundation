@@ -1,4 +1,4 @@
-<!-- ASK_CLAUDE_FIXED_ENTRY_PROFILE {"v":"1.2","m":"review","k":"c","r":"ask-3.0.0","p":"996b0b508cdca49b5f90995f2ea5c21c3a26171fe32e5854fc490ff511274128","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
+<!-- ASK_CLAUDE_FIXED_ENTRY_PROFILE {"v":"1.2","m":"review","k":"c","r":"ask-3.0.0","p":"8b52d0442acdd4c0faf78249a04596e7cb99d777b2791f0bd37562a09e8861a2","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
 ---
 description: Review a target through the fixed-entry Agent Spectrum Kernel profile.
 ---
@@ -6,6 +6,8 @@ description: Review a target through the fixed-entry Agent Spectrum Kernel profi
 Fixed review entry. Primary contract: `review-router`. Read `schemas/review-signal-gate-map.json`.
 
 Produce one `review-ai-quality` baseline. Add gates only for exact signals; run `review-final-merge-gate` last only when `$ARGUMENTS` requests a final decision. Keep one impact-ordered Findings list.
+
+For an explicit code-health audit, use `code_health_review_requested` even with zero findings. Cite the checked scope. Reserve `duplication` for observed duplication.
 
 - [scope] inspect relevant repo/code/tests/docs/API; derive sufficient scope for the authorized outcome from current requirements/contracts/invariants and evidenced affected owners/providers/consumers; for interacting observed constraints, check the highest-impact incompatible outcome at the first useful boundary; no imagined failures or extra steps for simple direct changes; missing=>stop dependent action/claim|insufficient; continue independent authorized outcomes; read-only entries do not edit; among sufficient options minimize maintenance burden, then diff; include cleanup and retirement required by this change; check consumers before retiring obsolete paths/state/config; retain only with a current compatibility/rollout reason and retirement condition; unrelated cleanup separate. Honor explicit limits and compatible methods in dependency order. Use low-cost aids in scope. Offer only decision-changing extras once with evidence and cost. Skip declined or irrelevant extras.
 - [verification] ask.verification-proof-policy@1.0.0: compact_proof|formal_verification_contract before claim; verify the consumer-facing requested outcome with the smallest discriminating check; derive expectations from contract/consumer/independent observable, not the tested implementation or incidental sequence; accept alternative valid mechanisms; reuse same-task proof only for unchanged artifact/inputs/environment/claim, recheck material change/contradiction/required gate; simple direct proof needs no extra tests/docs/agents; shape/sample checks are not behavioral proof; static checks are not runtime proof; unknown limits the supported claim; focused->risk-based; exact; trigger=>formal.
