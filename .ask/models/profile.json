@@ -29,7 +29,10 @@
         "scripts/render-icon-data.mjs",
         "scripts/catalog-message-arguments.mjs",
         "scripts/render-config-examples.ts",
-        "scripts/render-token-tables.ts"
+        "scripts/render-token-tables.ts",
+        "README.md",
+        "docs/ui-library-consumer-guide.ja.md",
+        "docs/ui-library-consumer-guide.en.md"
       ],
       "bindings": [
         {

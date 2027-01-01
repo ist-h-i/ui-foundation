@@ -1,4 +1,4 @@
-<!-- ASK_CLAUDE_FIXED_ENTRY_PROFILE {"v":"1.2","m":"investigation","k":"c","r":"ask-3.0.0","p":"d93dfe03275755091e9b06c23ada212a4e378926ec09c8161f58929a81e39218","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
+<!-- ASK_CLAUDE_FIXED_ENTRY_PROFILE {"v":"1.2","m":"investigation","k":"c","r":"ask-3.0.0","p":"213d480e160332402edbbad518ada04941e8f694362c8fb51f17b50f92597200","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
 ---
 description: Investigate an unknown cause through the fixed-entry Agent Spectrum Kernel profile.
 ---
