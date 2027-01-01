@@ -1,0 +1,81 @@
+{
+  "projects": [
+    {
+      "namespace": "ui-foundation",
+      "root": "../..",
+      "records": [
+        ".ask/models/records.json"
+      ],
+      "inputs": [
+        "src/config.ts",
+        "src/sync.ts",
+        "src/tokens.ts",
+        "templates/angular/action-control.ts",
+        "templates/angular/actions.ts",
+        "templates/angular/page-frame.ts"
+      ],
+      "bindings": [
+        {
+          "path": "src/config.ts",
+          "ref": {
+            "namespace": "ui-foundation",
+            "kind": "specification",
+            "artifact_id": "design__profiles--specification",
+            "observed_revision": 1,
+            "item_id": "profiles"
+          }
+        },
+        {
+          "path": "src/tokens.ts",
+          "ref": {
+            "namespace": "ui-foundation",
+            "kind": "specification",
+            "artifact_id": "design__tokens--specification",
+            "observed_revision": 1,
+            "item_id": "tokens"
+          }
+        },
+        {
+          "path": "src/sync.ts",
+          "ref": {
+            "namespace": "ui-foundation",
+            "kind": "specification",
+            "artifact_id": "generation__sync--specification",
+            "observed_revision": 1,
+            "item_id": "sync"
+          }
+        },
+        {
+          "path": "templates/angular/action-control.ts",
+          "ref": {
+            "namespace": "ui-foundation",
+            "kind": "specification",
+            "artifact_id": "actions__busy--specification",
+            "observed_revision": 1,
+            "item_id": "busy"
+          }
+        },
+        {
+          "path": "templates/angular/actions.ts",
+          "ref": {
+            "namespace": "ui-foundation",
+            "kind": "specification",
+            "artifact_id": "actions__copy--specification",
+            "observed_revision": 1,
+            "item_id": "copy"
+          }
+        },
+        {
+          "path": "templates/angular/page-frame.ts",
+          "ref": {
+            "namespace": "ui-foundation",
+            "kind": "specification",
+            "artifact_id": "layout__page--specification",
+            "observed_revision": 1,
+            "item_id": "page"
+          }
+        }
+      ]
+    }
+  ]
+}

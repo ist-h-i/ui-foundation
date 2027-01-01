@@ -185,6 +185,12 @@ Do not require session state for trivial edits, one-shot answers, or simple loca
 
 When `.agent-spectrum-kernel/findings/config.json` exists in the current project, follow [finding intake](docs/finding-intake.md) for meaningful task discoveries, user corrections and AI review findings. Prepare and capture the JSON as part of the work; do not ask the user to write it. Preserve source identity, uncertainty and later corrections. Before handoff or completion, check capture receipts and report unresolved storage failures. Collection never approves or applies a rule. Without enabled intake, do not create a store or scan conversation history automatically.
 
+## 7.7 Project development history
+
+When the project has approved `.ask/config/project.json` and selected `traceability-visualization`, follow that skill’s `references/work.md` without a separate request. Resume relevant topics at task start. During ordinary writable development, maintain affected model sources and record meaningful work, pending questions before a wait, and subsequent decisions and follow-through. Preserve human authority. Keep inquiries and independent reviews read-only. Never publish these records implicitly.
+
+If present, use `.ask/config/implementation-context.md` and `.ask/config/review-context.md` in preference to the corresponding `docs/ai/` templates. Keep shared templates free of project data.
+
 ## 8. Skill routing
 
 Choose by the requested outcome, constraints and repository evidence. No special phrasing is needed. `skills/operating-mode-router/SKILL.md` resolves mode ambiguity. `skills/skill-router/SKILL.md` owns delivery selection.
@@ -197,6 +203,8 @@ Choose by the requested outcome, constraints and repository evidence. No special
 | Non-trivial delivery/quality, design, investigation, review, risk-gated, or handoff work | `skill-router` |
 | Vague business intent, success condition, responsibility boundary, or durable domain rule impact | `skill-router` -> `requirement-grill` / `work-package-compiler` / `domain-rule-ledger` as appropriate |
 | Project overlay contains framework/domain-specific skills | When a relevant non-ASK project skill is available in the current context, you may consider it alongside the selected workflow. |
+
+Without `skill-router`, use the matching selected fixed entry for a settled task, including verification and handoff. This applies to Codex `minimal`, `implementation`, `investigation` and both adapters’ `review`. Preserve all required gates. `review` covers PR merge decisions and omits `release-readiness-gate`. For missing general routing or release readiness, report `capability_missing`. Suggest `daily` if it retains the selection, otherwise `organizational` or a compatible override.
 
 Stack implementation overlays:
 After generic workflow selection, use a matching stack overlay only when stack-specific implementation signals apply. Stack overlays supplement `controlled-implementation` with implementation constraints and `test-first-verification` with verification supplements; they do not replace the generic workflow.

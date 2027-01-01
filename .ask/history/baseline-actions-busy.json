@@ -1,0 +1,33 @@
+{
+  "id": "baseline-actions-busy",
+  "kind": "investigation",
+  "feature": "操作中の状態",
+  "models": [
+    {
+      "namespace": "ui-foundation",
+      "kind": "requirement",
+      "artifact_id": "actions__busy--requirement",
+      "observed_revision": 1
+    },
+    {
+      "namespace": "ui-foundation",
+      "kind": "specification",
+      "artifact_id": "actions__busy--specification",
+      "observed_revision": 1,
+      "item_id": "busy"
+    }
+  ],
+  "tickets": [
+    "https://github.com/ist-h-i/ui-foundation/issues/134"
+  ],
+  "evidence_refs": [
+    "初期分析（静的照合）",
+    "git:5872fb9276cfc8df828a9d7282b4d5ec06dda09b",
+    "tests/ui/actions-state.spec.ts",
+    "templates/angular/action-control.ts",
+    "docs/ui-components.md"
+  ],
+  "project": "ui-foundation",
+  "recorded_at": "2027-01-01T00:27:29.880Z",
+  "at": "2027-01-01T00:27:29.880Z"
+}

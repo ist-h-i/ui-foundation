@@ -62,6 +62,7 @@ Review architecture impact from repository evidence, not preference. A finding n
    - Trace the same input through base and head code, contracts and callers. Where available, compare each side's model at its own revision. Check for unexpected moves in responsibility, dependencies, state ownership, public behavior or failure paths against explicit constraints. An omitted edge is not a prohibition.
    - For an adopted trace profile with `traceability-visualization` selected, use its `--changed` report on each side to locate cross-project consumers and structural checks. Examine deletions on the base and additions on the head. Follow the actual dependencies when scope or evidence is incomplete. A green unit check on each side does not establish interoperability.
    - Distinguish a violated requirement or decision from a stale guide or model. In the existing finding show the evidence, effect and correct repair target. Missing diagrams alone do not fail review, add a gate or replace direct inspection.
+   - Test the declared category against observed responsibility, permission and compatibility at each affected caller. Keep the old decision in effect for unaffected scopes. Identify changed premises and new restrictions separately from implementation defects. A reviewer can supply these observations through `decision-impact.mjs --observations` when the optional trace profile is selected. Preserve counterexamples and unobserved callers in the current review even if a follow-up topic is opened.
 
 2. Classify architecture impact.
    - no architecture impact,
@@ -72,6 +73,7 @@ Review architecture impact from repository evidence, not preference. A finding n
    - insufficient architecture evidence.
 
 3. Check boundary areas without duplicating the full boundary rule set.
+   - Compare keeping the existing boundary with the proposed one on a concrete change. Identify consumers that gain isolation and those forced to migrate or maintain an extra interface. A compatibility adapter can protect a live client. A speculative extension point that leaks one implementation into every client can make the next change harder. Trace the actual dependency before recommending either.
    - Identify whether ownership, dependency direction, external I/O, DTO/error trust boundary, async lifetime, feature public API, usecase/repository/port/adapter/mapper, ID boundary, or guard rollout is affected.
    - If yes, check the finding against `application-boundary-architecture` or route that detailed review there.
    - If no, state why boundary mechanics were not needed.
@@ -83,19 +85,19 @@ Review architecture impact from repository evidence, not preference. A finding n
    - Unsupported correctness, readiness, reliability, security, performance, cost, or maintainability claim -> inline claim status; select `evidence-ledger` only for a closed formal-audit trigger.
    - Local implementation quality -> `review-ai-quality`.
 
-5. Decide required action.
-   - pass,
-   - pass with comments,
-   - fail,
-   - insufficient evidence.
+5. Determine the gate status from the evidence and identify any required action.
 
 ## Output
+
+Use the `review-router` report format. Summarize these working notes in one Additional required gates entry with the exact signal IDs. Report missing inputs under Missing evidence.
 
 Actionable architecture findings follow `ask.review-finding@1.0.0` in `docs/review-finding-contract.md` and join the one impact-ordered review inventory.
 
 ```text
 Architecture impact gate:
-- Gate status: pass | pass with comments | fail | insufficient evidence
+- Gate status: pass | pass_with_comments | fail | insufficient_evidence
+- Evidence: checked target, supporting facts and any residual risk
+- Actionable findings: shared fields, optional category `architecture`
 - Architecture area:
 - Boundary affected:
 - Dependency direction:
@@ -103,16 +105,6 @@ Architecture impact gate:
 - Persistence / infrastructure impact:
 - Boundary mechanics reviewed by application-boundary-architecture: yes | no | not needed
 - ADR needed: yes | no | update | supersede
-
-Findings:
-- Finding ID:
-  Severity:
-  Merge blocker:
-  Practical impact:
-  Trigger or failure trace:
-  Evidence location:
-  Required post-fix condition:
-  Category: architecture
 
 Routed signals:
 - Application boundary:

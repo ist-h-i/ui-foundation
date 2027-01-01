@@ -1,31 +1,44 @@
 // A replaceable projection of local sources. Queries always reopen the sources.
 import { linkSync, lstatSync, mkdirSync, readFileSync, renameSync, unlinkSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
+import { spawnSync } from 'node:child_process';
+import { dirname, join, posix } from 'node:path';
 import { architecture, inspector, selectedSkill } from './context-architecture.mjs';
 import { locationsFor } from './context-query.mjs';
 import { graph } from './decision-graph.mjs';
+import { appendGraphHistory, workConfigSnapshot } from './graph-history.mjs';
 import { refOf, regularPath, snapshot } from './decision-input.mjs';
 import { hash, list, requireValue, safe } from './sources.mjs';
 
 const contract = 'ask.development-graph@1.0.0';
+const cacheDir = '.ask/cache';
 const stateDir = '.agent-spectrum-kernel';
 const encode = doc => JSON.stringify(doc, null, 2) + '\n';
 
-function local(path) {
-  requireValue(!safe(path).split('/').some(p => p.toLowerCase() === stateDir), 'Model output cannot be an input');
+// The profile lives two levels under the workspace. Only this fixed prefix
+// may walk up, and the remaining subproject path must stay inside it.
+function workspaceRoot(root) {
+  if (root === '../..') return '.';
+  requireValue(typeof root === 'string' && root.startsWith('../../'),'Expected a workspace-relative project');
+  return safe(root.slice(6));
+}
+
+function local(path,base) {
+  const full = posix.join(workspaceRoot(base),safe(path));
+  requireValue(!full.split('/').some(p => p.toLowerCase() === stateDir)
+    && !/^\.ask(?:$|\/(?!models(?:\/|$)))/iu.test(full), 'Model output cannot be an input');
 }
 
 // Automatic work is confined to one workspace. Interactive queries can still
 // select a separate, trusted profile that spans external repositories.
-function readScope(file) {
+function readScope(file, work) {
   const bytes = readFileSync(regularPath(file));
   const profile = JSON.parse(bytes.toString('utf8'));
   for (const p of list(profile.projects)) {
-    if (p.root !== '.') local(p.root);
+    workspaceRoot(p.root);
     for (const role of ['adrs','records','indexes','models','tests','inputs','evidence'])
-      for (const path of list(p[role])) local(path);
+      for (const path of list(p[role])) local(path,p.root);
   }
-  return {profile,digest:hash(bytes)};
+  return {profile,digest:hash(bytes),work};
 }
 
 async function project(file, scope, day, inspect) {
@@ -78,9 +91,10 @@ async function project(file, scope, day, inspect) {
   }
 
   const models = scopes.flatMap(s => s.models);
-  for (const {model} of models) for (const s of model.scopes) {
-    for (const path of s.include) local(path);
-    for (const file of s.snapshot?.files ?? []) local(file.path);
+  for (const {model,namespace} of models) for (const s of model.scopes) {
+    const base = scope.profile.projects.find(p=>p.namespace===namespace).root;
+    for (const path of s.include) local(path,base);
+    for (const file of s.snapshot?.files ?? []) local(file.path,base);
   }
   const c4 = await architecture(models,data,{direction:'both'},new Set(),async () => inspect);
   for (const gap of c4.gaps) gaps.add(gap);
@@ -119,7 +133,7 @@ async function project(file, scope, day, inspect) {
 }
 
 function previous(root) {
-  const dir = join(root,stateDir);
+  const dir = join(root,cacheDir);
   if (!lstatSync(dir,{throwIfNoEntry:false})) return;
   const path = join(regularPath(dir,true),'model-graph.json');
   if (!lstatSync(path,{throwIfNoEntry:false})) return;
@@ -130,15 +144,32 @@ function previous(root) {
   return bytes;
 }
 
-function publish(root,before,bytes) {
-  const dir = join(root,stateDir);
+function publish(root,before,bytes,work,result) {
+  const dir = join(root,cacheDir);
   if (!lstatSync(dir,{throwIfNoEntry:false})) mkdirSync(dir);
+  const ignore = join(regularPath(dir,true),'.gitignore');
+  // A profile can be installed independently of work init. Never publish
+  // the cache into a tracked or visible path, even in a nested project.
+  for (let parent = root; ; parent = dirname(parent)) {
+    if (lstatSync(join(parent,'.git'),{throwIfNoEntry:false})) {
+      const ignored = () => spawnSync('git',['check-ignore','-q','--',cacheDir+'/model-graph.json'],{cwd:root}).status === 0;
+      if (!ignored()) {
+        if (!lstatSync(ignore,{throwIfNoEntry:false})) writeFileSync(ignore,'*\n',{flag:'wx'});
+        requireValue(ignored(),'Review Git tracking and ignore rules for .ask/cache/');
+      }
+      break;
+    }
+    if (parent === dirname(parent)) break;
+  }
   const dest = join(regularPath(dir,true),'model-graph.json');
   const lock = dest + '.lock';
   writeFileSync(lock,bytes,{flag:'wx',mode:0o600});
   let moved = false;
   try {
     requireValue(previous(root) === before,'Concurrent model graph update');
+    requireValue(workConfigSnapshot(root)?.digest === work?.digest,'Project history configuration changed');
+    if (work) appendGraphHistory(root,work.config.project,result);
+    if (before === bytes) return;
     if (before === undefined) linkSync(lock,dest);
     else { renameSync(lock,dest); moved = true; }
   } finally {
@@ -183,18 +214,23 @@ export async function prepareDevelopmentGraph(directory,expected) {
   const stateBytes = installation();
   const installed = stateBytes && hash(stateBytes);
   requireValue(selectedSkill('traceability-visualization',installed),'capability_missing: traceability-visualization');
-  const file = join(root,'ask-model.json');
-  const scope = readScope(file);
+  const file = join(root,'.ask/models/profile.json');
   const before = previous(root);
-  let state;
+  let state, work, workError;
+  try { work = workConfigSnapshot(root); }
+  catch (error) { workError = error; } // --check-graph only checks the projection.
+  const scope = readScope(file,work);
   if (expected !== undefined) {
-    const snapshot = hash(JSON.stringify([installed,scope.digest,before === undefined ? null : hash(before)]));
+    const pins = [installed,scope.digest,before === undefined ? null : hash(before)];
+    if (work) pins.push(work.digest);
+    const snapshot = hash(JSON.stringify(pins));
     requireValue(snapshot === expected,'Model snapshot changed during implementation');
     state = JSON.parse(stateBytes.toString('utf8'));
     checkProjection(root,state);
   }
   const inspect = scope.profile.projects.some(p => p.models?.length) ? await inspector(installed) : undefined;
   return async ({check=false}={}) => {
+    if (!check && workError) throw workError;
     const stable = () => requireValue((!state || hash(installation()) === installed) && readScope(file).digest === scope.digest && previous(root) === before,
       'Model installation, profile or output changed during development');
     stable();
@@ -206,7 +242,8 @@ export async function prepareDevelopmentGraph(directory,expected) {
     stable();
     const changed = before !== bytes;
     requireValue(!check || !changed,'Missing or stale development graph');
-    if (changed) publish(root,before,bytes);
+    if (!check && (changed || work)) publish(root,before,bytes,work,result);
+    else if (!check) requireValue(!workConfigSnapshot(root),'Project history configuration changed');
     return {status:check ? 'current' : changed ? 'updated' : 'unchanged',coverage:result.coverage,
       nodes:result.nodes.length,edges:result.edges.length,gaps:result.gaps};
   };

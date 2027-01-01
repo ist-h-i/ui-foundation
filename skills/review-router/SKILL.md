@@ -11,7 +11,7 @@ Require one ordinary semantic review result for every evaluative review request,
 
 ## Use when
 
-- Reviewing a PR, diff, commit, patch, design artifact, or generated code.
+- Reviewing a proposed plan or experiment, PR, diff, commit, patch, design artifact, or generated code.
 - A review request may need logic, design, compatibility, evidence, domain, architecture, output, adversarial, code-health, risk, ADR, release, or final-decision judgment.
 
 ## Do not use when
@@ -43,6 +43,7 @@ If a proposed change conflicts with a decision or check, trace both revisions, i
    - If the target is absent, the baseline result is insufficient evidence.
 
 2. Inspect the smallest applicable evidence set.
+   - For a plan, use the proposal (including one in the conversation), intended outcome and current constraints. Review what the work would change. Future execution results are required only for claims that depend on them. Planning alone does not request a review or add a gate.
    - target and changed files;
    - diff or changed artifact;
    - affected contracts and compatibility surface;
@@ -56,6 +57,8 @@ If a proposed change conflicts with a decision or check, trace both revisions, i
    - Use only IDs in signal_to_gates. Merge newly evidenced signals with prior observations and recompute additional gates without repeating the baseline. Unknown coverage differs from checked with no signals.
    - Evidence explains a signal but never acts as a trigger ID.
    - Unknown, free-form, negated, or inferred-from-layer signals do not select a gate.
+   - An explicit code-health audit of the target (including technical debt or instruction simplification) supplies `code_health_review_requested` even if no issue is found. Cite the request and scope. Never invent a defect signal to justify the audit.
+   - Preserve business invariants as review context. Require `review-domain-impact` for a mapped signal such as `business_rule_change`, not merely for touching code that implements an unchanged rule. If preservation cannot be established, mark the affected judgment `insufficient_evidence`.
    - automated_evidence_required selects review-automated-gate when a judgment depends on automated test/build/lint/typecheck/static-analysis/CI evidence.
 
 4. Run the baseline semantic review first.
@@ -76,7 +79,7 @@ If a proposed change conflicts with a decision or check, trace both revisions, i
    - Order merge blockers first, then blocker/major/minor/nit, then Finding ID in code-unit order.
    - Category is metadata. Do not emit empty category sections.
 
-   - If this project enabled `.agent-spectrum-kernel/findings/config.json`, capture meaningful findings using [finding intake](../../docs/finding-intake.md). Reuse source/Finding IDs on retries, retain evidence status, and keep current review blockers in this review. Saving a finding does not confirm it or authorize a durable rule.
+   - If this project enabled `.agent-spectrum-kernel/findings/config.json`, capture meaningful findings using the project-root `docs/finding-intake.md` linked from `AGENTS.md`. Reuse source/Finding IDs on retries, retain evidence status, and keep current review blockers in this review. Saving a finding does not confirm it or authorize a durable rule.
 
 7. Run review-final-merge-gate only when a final decision is explicitly requested.
    - It runs after baseline and every required additional gate.
@@ -97,11 +100,11 @@ Use the shared Execution Envelope from docs/execution-envelope-contract.md for r
 ~~~text
 Baseline review:
 - Gate: review-ai-quality
-- Status: pass | pass with comments | fail | insufficient evidence
+- Status: pass | pass_with_comments | fail | insufficient_evidence
 - Evidence: target and applicable evidence checked
 
 Additional required gates:
-- gate: status and exact triggering signal(s)
+- <gate>: status=<pass|pass_with_comments|fail|insufficient_evidence>; evidence=<non-empty text>; signals=<comma-separated exact signal IDs>
 
 Missing evidence:
 - {"gate_id":"<exact insufficient_evidence gate>","missing_input":"<non-empty missing input>","affected_judgment":"<non-empty affected judgment>","next_check":"<non-empty next check>"}
@@ -122,6 +125,8 @@ Suggestions:
 Decision:
 - approve | approve with comments | request changes | block | insufficient evidence
 ~~~
+
+Use specialist notes as inputs. Report each additional gate once in the line format above. Preserve reasons, findings references and residual risk in evidence. Use `pass_with_comments` for non-blocking observations only. Keep failures and missing evidence explicit. Do not append internal gate templates to the report.
 
 Omit Suggestions unless concise guidance grounded in work already reviewed adds decision-relevant value beyond the findings and verification stated. State relevant evidence limits and conditions; do not repeat findings or checks, invent defects, imply unperformed gates or CI passed, or turn missing evidence into approval. Guidance may be useful even when no material defect is found or evidence is missing. It is separate from a formal final merge judgment and does not grant permission for consequential action.
 

@@ -26,17 +26,7 @@ Create or update reusable review context so repeated PR reviews do not rediscove
 
 ## Default path
 
-Prefer:
-
-```text
-docs/ai/review-context.md
-```
-
-If the project prefers hidden agent files, use:
-
-```text
-.agent/review-context.md
-```
+Use `.ask/config/review-context.md` if present. In the ASK source repository always write project context there, keeping the distribution template in `docs/ai/` unchanged. In adopting projects keep an existing project-owned `docs/ai/review-context.md` in place. If neither file exists, use the project’s chosen location, defaulting to `.ask/config/review-context.md` for projects with shared ASK history and `docs/ai/review-context.md` otherwise. Maintain one copy.
 
 If the context belongs in permanent project rules, reference or update:
 
@@ -46,34 +36,7 @@ AGENTS.project.md
 
 ## Context status metadata
 
-The context file must include explicit metadata:
-
-```yaml
-context_status: template | initialized | stale
-last_updated:
-evidence_owner:
-source_scope:
-```
-
-Interpretation:
-
-- `template`: default uninitialized context. Treat placeholder rows, blank rows, and `Unknown` values as missing or insufficient evidence, not reusable project facts.
-- `initialized`: real project facts have been recorded with evidence status and source. Consumers may use the recorded claims according to their evidence status.
-- `stale`: previously initialized context may be outdated because source files, docs, workflows, product claims, accepted risks, known issues, or review gates changed. Refresh before relying on it, or downgrade affected claims to `Unknown` / `insufficient evidence`.
-
-## Evidence statuses
-
-Use these statuses for important claims:
-
-| Status | Meaning |
-|---|---|
-| `Verified` | Directly observed in repo files, docs, tests, runtime output, command output, or user input. |
-| `Supported` | Backed by indirect evidence but not fully proven. |
-| `Hypothesis` | Plausible inference that needs confirmation before being used as fact. |
-| `Unknown` | Not inspected, unavailable, ambiguous, or outside current evidence. |
-| `Falsified` | Direct evidence contradicts the claim and requires correction. |
-
-Use `ask.claim-evidence-status@1.0.0`; record human confirmation in source/owner metadata, not as another status.
+Use the shared context fields and claim vocabulary in the project-root `docs/claim-evidence-status-contract.md` (`ask.claim-evidence-status@1.0.0`). Check for stale evidence when source files, docs, workflows, product claims, accepted risks, known issues, or review gates change.
 
 ## Process
 
@@ -92,7 +55,8 @@ Use `ask.claim-evidence-status@1.0.0`; record human confirmation in source/owner
 3. Draft candidate context.
    - product / project identity,
    - project hero or product promise,
-   - primary users / personas,
+   - primary users / personas, operators and decision owners whose needs could change the recommendation,
+   - relevant operating evidence (for example shared devices, production usage or planned retirement), its scope and what would change the recommendation,
    - human and system / AI consumers,
    - critical workflows,
    - output quality standards,
