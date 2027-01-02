@@ -1,4 +1,4 @@
-<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-handoff-compact-v1","r":"ask-3.0.0","s":"29861f9f70b86413f642f7f161ec127a4ab5e929849c28b792441c2705397b60","p":"3fe1cf443fe298d368dfda8163330eca70eb26255284f808e2bc9001c7df2897","rc":"handoff-generation,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
+<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-handoff-compact-v1","r":"ask-3.0.0","s":"11fd2b51f38a3d7a7f631654ab1c794ba787389db0d66f835c199589832c233c","p":"def71d8c42ae98e5a60757b6c7dbbb941744e438a1738b000218de44c33e10a6","rc":"handoff-generation,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
 ---
 description: Produce a bounded handoff with the Codex compact ASK profile.
 ---

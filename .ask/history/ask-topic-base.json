@@ -1,0 +1,15 @@
+{
+  "id": "ask-topic-base",
+  "kind": "change",
+  "feature": "モデルと開発記録の可視化",
+  "summary": "論点を GitHub Issue と分け、問いの発見から判断、反映、検証までたどれるようにした。関連する実装と資料を照合し、次に確認する条件を記録した。",
+  "evidence_refs": [
+    ".agents/skills/traceability-visualization/references/work.md",
+    ".agents/skills/traceability-visualization/references/product-evidence.md",
+    ".ask/README.md",
+    "https://github.com/ist-h-i/agent-spectrum-kernel/commit/1f83e04f59214819a2d37254a04ed16dc146a1f8"
+  ],
+  "project": "ui-foundation",
+  "recorded_at": "2027-01-02T09:19:56.645Z",
+  "at": "2027-01-02T09:19:56.645Z"
+}

@@ -1,0 +1,77 @@
+{
+  "feature": "同期再生とシーク",
+  "evidence_refs": [
+    "docs/verification/dynamic-ui-recheck.ja.md:30-36",
+    "docs/adr/0012-playback.md:24",
+    "templates/angular/playback-media.ts:141-145",
+    "templates/angular/playback-media.ts:219",
+    "tests/ui/playback-media.spec.ts:16-23"
+  ],
+  "topic": {
+    "topic_id": "playback-first-frame-accuracy",
+    "kind": "investigation",
+    "revision": 1,
+    "state": "new",
+    "origin": "docs/verification/dynamic-ui-recheck.ja.md:30-36",
+    "question": "シーク直後の最初の画素は、通知と画面に示した時刻にどの条件で一致するか。",
+    "scope": "シークして直ちに編集を始める操作",
+    "reason": "通常再生の時刻差だけでは、停止位置で最初に見えるフレームの精度は分からない。Firefox の対策後の試行では一致した。WebKit で以前のずれは再現せず、解消の確認には至っていない。",
+    "investigator": "Codex",
+    "checkpoint": "フレーム単位の編集に対応するか、シーク直後の位置確定を変更するとき",
+    "resume": {
+      "operation": "implementation",
+      "namespace": "ui-foundation",
+      "path": "templates/angular/playback-media.ts"
+    },
+    "blocks": [
+      "最初に見える画素を編集位置として保証する変更"
+    ],
+    "can_continue": [
+      "通常の再生と共通時計を使った表示"
+    ],
+    "recommendation": "対象ブラウザーで初回の画素、通知時刻、表示時刻を同じ操作で照合する。許容差や編集の待ち時間が変わる場合に人へ確認する。",
+    "refs": [
+      {
+        "namespace": "ui-foundation",
+        "kind": "specification",
+        "artifact_id": "playback__timeline--specification",
+        "item_id": "timeline",
+        "observed_revision": 1
+      },
+      {
+        "namespace": "ui-foundation",
+        "kind": "adr",
+        "artifact_id": "playback__clock--adr",
+        "observed_revision": 1
+      }
+    ],
+    "evidence_refs": [
+      "docs/verification/dynamic-ui-recheck.ja.md:30-36",
+      "docs/adr/0012-playback.md:24",
+      "templates/angular/playback-media.ts:141-145",
+      "templates/angular/playback-media.ts:219",
+      "tests/ui/playback-media.spec.ts:16-23"
+    ],
+    "at": "2027-01-02"
+  },
+  "project": "ui-foundation",
+  "recorded_at": "2027-01-02T09:19:56.159Z",
+  "at": "2027-01-02T09:19:56.159Z",
+  "kind": "topic",
+  "id": "topic-playback-first-frame-accuracy-1",
+  "models": [
+    {
+      "namespace": "ui-foundation",
+      "kind": "specification",
+      "artifact_id": "playback__timeline--specification",
+      "item_id": "timeline",
+      "observed_revision": 1
+    },
+    {
+      "namespace": "ui-foundation",
+      "kind": "adr",
+      "artifact_id": "playback__clock--adr",
+      "observed_revision": 1
+    }
+  ]
+}
