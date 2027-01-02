@@ -1,4 +1,4 @@
-<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-investigation-compact-v1","r":"ask-3.0.0","s":"3e48648c46dc809f7c3edd582f2b6d515f0215c04859facd9cb40fd5c8e7e824","p":"3dd69d04b0643c0039189dd402d9e9de72595b9319184e31f9069f4f51f95086","rc":"doubt-driven-development,test-first-verification,controlled-implementation,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
+<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-investigation-compact-v1","r":"ask-3.0.0","s":"88f876ad9744c093439a97b7f61bf82fe21a743a33b583a1282fac73524df73e","p":"c46648367f93bb22e280561449f288a7b2d144da08fdcd9215d796892892c8b4","rc":"doubt-driven-development,test-first-verification,controlled-implementation,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
 ---
 description: Investigate an unknown cause with a compact ASK profile.
 ---
