@@ -157,4 +157,4 @@ node .agents/skills/traceability-visualization/references/work.mjs view
 
 「論点を見せて」で、今の問いと判断後の経緯をたどれます。GitHub Issue の開閉や資料の警告は、論点の結論を示しません。
 
-- [シーク直後の映像と表示時刻](issues/topic-playback-first-frame-accuracy-1.json)　フレーム単位の編集に進む前に、最初の画素と通知時刻を照合します。通常再生の測定結果だけでは、編集位置の精度は分かりません。
+- [シーク直後の映像と表示時刻](issues/topic-playback-first-frame-accuracy-2.json)　フレーム単位の編集に進む前に、最初の画素と通知時刻を照合します。通常再生の測定結果だけでは、編集位置の精度は分かりません。
