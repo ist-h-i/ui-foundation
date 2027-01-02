@@ -1,6 +1,6 @@
 ---
 context_status: initialized
-last_updated: 2027-01-01
+last_updated: 2027-01-02
 evidence_owner: Codex
 source_scope: "AGENTS.md, .ask/README.md, .ask/models/profile.json, .ask/models/records.json"
 ---
@@ -13,6 +13,6 @@ Verified — 生成先を直接編集しない。未保存の入力、狭幅で�
 
 ## 課題と証拠
 
-[未解決の課題](../../.ask/README.md#未解決の課題) から報告時の条件をたどり、最新の状態や再開履歴は [GitHub](https://github.com/ist-h-i/ui-foundation/issues) で確認する。内部の論点では、事実調査、人の判断、正本への反映を区別する。
+[論点ベース](../../.ask/README.md#論点ベース) で、事実調査、人の判断、仕様への反映を区別する。[未完了の GitHub Issue](../../.ask/README.md#未完了の-github-issue) から報告時の条件をたどり、最新の状態や再開履歴は [GitHub](https://github.com/ist-h-i/ui-foundation/issues) で確認する。
 
 Unknown — テストの存在だけでは実行結果、実利用者への効果、リスク受容を確認できない。
