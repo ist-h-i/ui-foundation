@@ -1,4 +1,4 @@
-<!-- ASK_CLAUDE_FIXED_ENTRY_PROFILE {"v":"1.2","m":"handoff","k":"c","r":"ask-3.0.0","p":"180347ddcb9d2637c639047df31e92c8b0e424f98b0dd6b29644af16c3eaf353","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
+<!-- ASK_CLAUDE_FIXED_ENTRY_PROFILE {"v":"1.2","m":"handoff","k":"c","r":"ask-3.0.0","p":"d204df433188570ccfddd49960bd2a88f7fff18bf4ff3e1232fc0b77ef67e7f1","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
 ---
 description: Fixed-entry Agent Spectrum Kernel handoff.
 ---

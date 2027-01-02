@@ -9,7 +9,7 @@
   "source": {
     "name": "agent-spectrum-kernel",
     "version": "3.0.0",
-    "git_revision": "1f83e04f59214819a2d37254a04ed16dc146a1f8"
+    "git_revision": "f17132d34f196d867111d87b32c49f09eb7c0744"
   },
   "selected_profile": "core",
   "installed_skills": [
@@ -1453,8 +1453,8 @@
     "skills/traceability-visualization/references/wiki-topics.js": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "62f657d3770f623965d93b2704758ebcdb52417890aab57ca6c58586e4667440",
-      "canonical_sha256": "62f657d3770f623965d93b2704758ebcdb52417890aab57ca6c58586e4667440"
+      "sha256": "db0f6943107294755fb8f97647b3e6f496a905543fd73de1b1cc6e0f759e37a1",
+      "canonical_sha256": "db0f6943107294755fb8f97647b3e6f496a905543fd73de1b1cc6e0f759e37a1"
     },
     "skills/traceability-visualization/references/work-view.mjs": {
       "kind": "skill",
@@ -1465,8 +1465,8 @@
     "skills/traceability-visualization/references/work.md": {
       "kind": "skill",
       "skill": "traceability-visualization",
-      "sha256": "91a8e4846c6a971c1235a3ad1275dadacf8ce916df8b008cd85194a781aabd8d",
-      "canonical_sha256": "91a8e4846c6a971c1235a3ad1275dadacf8ce916df8b008cd85194a781aabd8d"
+      "sha256": "80437be59bc3e9302914f1fb41f2d5a83164c0dd1405d98876a2d2dbebae6bc8",
+      "canonical_sha256": "80437be59bc3e9302914f1fb41f2d5a83164c0dd1405d98876a2d2dbebae6bc8"
     },
     "skills/traceability-visualization/references/work.mjs": {
       "kind": "skill",
