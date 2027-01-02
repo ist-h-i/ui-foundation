@@ -1,4 +1,4 @@
-<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-implementation-compact-v1","r":"ask-3.0.0","s":"29861f9f70b86413f642f7f161ec127a4ab5e929849c28b792441c2705397b60","p":"3fe1cf443fe298d368dfda8163330eca70eb26255284f808e2bc9001c7df2897","rc":"controlled-implementation,test-first-verification,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
+<!-- ASK_CODEX_COMPACT_PROFILE {"v":"1.2.0","id":"codex-implementation-compact-v1","r":"ask-3.0.0","s":"3e48648c46dc809f7c3edd582f2b6d515f0215c04859facd9cb40fd5c8e7e824","p":"3dd69d04b0643c0039189dd402d9e9de72595b9319184e31f9069f4f51f95086","rc":"controlled-implementation,test-first-verification,risk-gate","ci":"scope,verification,risk_approval,evidence,missing_evidence,output","a":"834446dc55f4a4925ec80f948304e067cac1556b03a4bc38b096098569451932"} -->
 ---
 description: Implement a scoped change with the Codex compact ASK profile.
 ---

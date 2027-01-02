@@ -2407,6 +2407,16 @@
           }
         },
         {
+          "path": "templates/angular/playback-editor-inspector.ts",
+          "ref": {
+            "namespace": "ui-foundation",
+            "kind": "specification",
+            "artifact_id": "playback__timeline--specification",
+            "item_id": "timeline",
+            "observed_revision": 1
+          }
+        },
+        {
           "path": "templates/angular/playback-editor-lists.ts",
           "ref": {
             "namespace": "ui-foundation",
@@ -2456,12 +2466,32 @@
           }
         },
         {
+          "path": "templates/angular/playback-editor-timeline.ts",
+          "ref": {
+            "namespace": "ui-foundation",
+            "kind": "specification",
+            "artifact_id": "playback__timeline--specification",
+            "item_id": "timeline",
+            "observed_revision": 1
+          }
+        },
+        {
           "path": "templates/angular/playback-editor.ts",
           "ref": {
             "namespace": "ui-foundation",
             "kind": "specification",
             "artifact_id": "playback__editing--specification",
             "item_id": "editing",
+            "observed_revision": 1
+          }
+        },
+        {
+          "path": "templates/angular/playback-editor.ts",
+          "ref": {
+            "namespace": "ui-foundation",
+            "kind": "specification",
+            "artifact_id": "playback__timeline--specification",
+            "item_id": "timeline",
             "observed_revision": 1
           }
         },

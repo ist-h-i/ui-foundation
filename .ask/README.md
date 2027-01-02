@@ -1,6 +1,6 @@
 # UI Foundation 開発 Wiki
 
-画面を作る人は[利用ガイド](../docs/ui-library-consumer-guide.ja.md)で必要な入口を選び、部品を直す人は[用途別の対応表](#用途から部品と検査を探す)から生成元と操作例を開けます。変更前に[未解決の課題](#未解決の課題)で、同じ操作に残る問題を確認してください。
+画面を作る人は[利用ガイド](../docs/ui-library-consumer-guide.ja.md)で必要な入口を選び、部品を直す人は[用途別の対応表](#用途から部品と検査を探す)から生成元と操作例を開けます。変更前に[未完了の GitHub Issue](#未完了の-github-issue)で、同じ操作に残る問題を確認してください。
 
 **調査の基点**　[957257c1](https://github.com/ist-h-i/ui-foundation/tree/957257c12afd5fc38ffea890fda032c4cdacd0ae) の [package.json](../package.json) は `0.10.1` です。以下の相対リンクは閲覧中の版を指します。npm の公開状況、利用アプリの導入版、今回の変更に対する試験結果は個別に確認します。
 
@@ -90,7 +90,7 @@
 - **フォーム、翻訳と方向**　[共通契約](../docs/ui-library-runtime-foundation-spec.ja.md)に従い、[入力値](../templates/angular/value-control.ts)と[表示言語](../templates/angular/locale.ts)を独立させます。表示言語や日付書式を変えても不正な下書きを残します。[安定メッセージ ID](../docs/ui-message-migration.ja.md)と[アプリ側の辞書検査](../src/check/i18n.ts)を併せて確認します。
 - **依存と配信**　[状態モデル](../docs/adr/0006-angular-state-and-io.md)を Angular から分離し、[アイコンの個別登録](../docs/adr/0007-generated-icon-loading.md)と[用途別入口](../docs/adr/0008-angular-feature-entries.md)を使います。互換用の `angular/index` は専門部品も型解決するため、全依存が必要です。`icons/lucide` は設定で選んだ場合に生成します。QR、バーコード、表計算では[開発用のビルドと配布版の参照先](../src/browser-engines.ts)が異なります。配布候補から利用アプリを作り、[入口ごとの依存](../scripts/package-verification/entry-matrix.mjs)、worker、配信資産、第三者の通知を確認します。
 
-## 未解決の課題
+## 未完了の GitHub Issue
 
 2027年1月1日 15時54分（日本時間）の GitHub Issue 40件のうち、未解決は次の5件でした。報告時の版と再現条件を示します。現行版での再現は未確認です。[最新の一覧](https://github.com/ist-h-i/ui-foundation/issues?q=is%3Aissue%20is%3Aopen)で状態と追試を確認してください。
 
@@ -102,7 +102,7 @@
 | [#122 連続コピーの成功表示](https://github.com/ist-h-i/ui-foundation/issues/122)・0.8.0、[0.9.0 と 0.10.1 の追試](https://github.com/ist-h-i/ui-foundation/issues/122#issuecomment-8218873709) | 2件成功、後の失敗、完了順の逆転を分ける。追試は合成した書き込みで、OS のクリップボードでの順序は未確認 | [CopyButton](../templates/angular/actions.ts)・[調査](history/copy-order.json) |
 | [#134 画面下端の処理中表示](https://github.com/ist-h-i/ui-foundation/issues/134)・0.9.0 | 固定フッターのない 320×640 CSS px、文字200%で、操作名とフォーカスに加えて折り返した「処理中」が読めるか | [ActionControl](../templates/angular/action-control.ts)・[調査](history/busy-visibility.json) |
 
-### 解決済みの Issue から背景を調べる
+### 終了した GitHub Issue から背景を調べる
 
 - **操作と表示**　[#81 フォーカス保持](https://github.com/ist-h-i/ui-foundation/issues/81)、[#103 処理中の折り返し](https://github.com/ist-h-i/ui-foundation/issues/103)、[#119 コピー失敗時の操作位置](https://github.com/ist-h-i/ui-foundation/issues/119)が扱った範囲と、上の5件で残る条件を分けて確認します。[#100 仮想行の末尾](https://github.com/ist-h-i/ui-foundation/issues/100)と[#131 同じ色の重複](https://github.com/ist-h-i/ui-foundation/issues/131)は、寸法の再測定や値の正規化を変えるときの回帰例です。
 - **導入と配布**　[#2 部品の拡張](https://github.com/ist-h-i/ui-foundation/issues/2)、[#37 設定例の分離](https://github.com/ist-h-i/ui-foundation/issues/37)、[#31 翻訳 ID](https://github.com/ist-h-i/ui-foundation/issues/31)、[#32 検査範囲](https://github.com/ist-h-i/ui-foundation/issues/32)、[#121 公開入口](https://github.com/ist-h-i/ui-foundation/issues/121)を起点に、[設定の履歴](history/config-contracts.json)、[検査の履歴](history/source-diagnostics.json)、[配布の履歴](history/angular-dependencies.json)をたどれます。
@@ -144,7 +144,7 @@ node .agents/skills/traceability-visualization/references/work.mjs topics
 node .agents/skills/traceability-visualization/references/work.mjs view
 ```
 
-`wiki` は現在のモデルと記録を読み直します。`models[].work_ids` では同じ版の活動を、`work[].tickets` では活動や最新の論点に結び付いたチケットを探せます。調査時点では独立した内部論点は未登録です。GitHub の開閉状態はリンク先で確かめてください。
+`wiki` は現在のモデルと記録を読み直します。`models[].work_ids` では同じ版の活動を、`work[].tickets` では活動や最新の論点に結び付いたチケットを探せます。GitHub の開閉状態はリンク先で確かめてください。
 
 ### 調査範囲と限界
 
@@ -152,3 +152,9 @@ node .agents/skills/traceability-visualization/references/work.mjs view
 - [モデルの読込範囲](models/profile.json)は `src/`、`templates/angular/`、指定した生成・検証スクリプトと既存テストです。部品、共通モデル、スタイルとエンジンを用途単位で関連付けました。両ディレクトリの README は入力に含まれますが、実装には数えません。個々の入力属性や全依存を網羅した解析は行っていません。
 - 処理中の状態、コピー結果、固定領域の3件は操作試験から抽出した要求です。正式な承認は未確認のため、モデルでは `unknown` としています。
 - `@trace` は既存テストが扱う仕様や制約の版を示します。各部品の全操作、利用アプリの実データ、現行版の合否はこの索引だけでは分かりません。[調査記録](history/catalog-scope.json)と対象版での実行結果を照合してください。
+
+## 論点ベース
+
+「論点を見せて」で、今の問いと判断後の経緯をたどれます。GitHub Issue の開閉や資料の警告は、論点の結論を示しません。
+
+- [シーク直後の映像と表示時刻](issues/topic-playback-first-frame-accuracy-2.json)　フレーム単位の編集に進む前に、最初の画素と通知時刻を照合します。[時間軸での位置指定](../templates/angular/playback-editor-timeline.ts#L104-L105)から[編集画面のシーク](../templates/angular/playback-editor.ts#L144-L151)、[キーを追加するときの時刻](../templates/angular/playback-editor-inspector.ts#L297-L301)までを確認します。通常再生の測定結果だけでは、編集位置の精度は分かりません。
