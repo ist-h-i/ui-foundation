@@ -1,0 +1,12 @@
+{
+  "id": "ask-report-explorer",
+  "kind": "change",
+  "feature": "モデルと開発記録の可視化",
+  "evidence_refs": [
+    ".agents/skills/traceability-visualization/references/product-evidence.md",
+    "https://github.com/ist-h-i/agent-spectrum-kernel/commit/05574dad2b55f55d329fc08d0038499dc8814046"
+  ],
+  "project": "ui-foundation",
+  "recorded_at": "2027-01-02T05:06:42.214Z",
+  "at": "2027-01-02T05:06:42.214Z"
+}
